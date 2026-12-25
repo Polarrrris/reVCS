@@ -9,6 +9,7 @@ endif()
 if(NOT CMAKE_BUILD_TYPE)
 	set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
 endif()
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=)	# messages name files below this folder, not where it was built
 include(cmake/Game.cmake)
 set(LCS_VENDOR vendor CACHE STRING "folder with librw, SDL2 and glslang")
 add_subdirectory(${LCS_VENDOR} vendor EXCLUDE_FROM_ALL)
