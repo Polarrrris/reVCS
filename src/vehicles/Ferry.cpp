@@ -1,0 +1,1 @@
+// CFerry: the class does not exist in VCS. Its LCS source is in ref/lcs/game/Ferry.cpp

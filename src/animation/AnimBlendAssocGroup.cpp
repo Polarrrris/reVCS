@@ -1,0 +1,160 @@
+// CAnimBlendAssocGroup (0x1B9818-0x1B9FF0). Shape after animation/AnimBlendAssocGroup.cpp of reVC, code from LCS
+#include "animblend.h"
+#include "general.h"
+#include "modelinfo.h"
+
+// the names of the animations and their ids come from the descriptions of CAnimManager
+void
+CAnimBlendAssocGroup::CreateAssociations(const char *blockName, RslElementGroup *group, int32 numAssocs)
+{
+	int32 i;
+	bool useIdleRoot;
+
+	if(assocList)
+		DestroyAssociations();
+
+	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
+	assocList = new CAnimBlendAssociation[numAssocs];
+	useIdleRoot = true;
+	if(blockName && (strcasecmp(blockName, "ped") == 0 || strcasecmp(blockName, "fight") == 0 || strcasecmp(blockName, "swim") == 0 || strcasecmp(blockName, "driveby") == 0))
+		useIdleRoot = false;
+	numAssociations = 0;
+	for(i = 0; i < numAssocs; i++){
+		const char *name = CAnimManager::Instance()->GetAnimAssocDesc(i + firstAnimDesc)->name;
+		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(name, animBlock);
+		assocList[i].Init(group, anim, false, useIdleRoot);
+		assocList[i].SetAnimId(i + CAnimManager::Instance()->GetAnimAssocDesc(firstAnimDesc)->animId);
+		assocList[i].SetGroupId(groupId);
+		numAssociations++;
+	}
+	numAssociations = numAssocs;
+}
+
+// a block of a cutscene: every animation belongs to the model of the same name
+void
+CAnimBlendAssocGroup::CreateAssociations(const char *blockName)
+{
+	int32 i;
+
+	if(assocList)
+		DestroyAssociations();
+
+	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
+	assocList = new CAnimBlendAssociation[animBlock->numAnims];
+	numAssociations = 0;
+	for(i = 0; i < animBlock->numAnims; i++){
+		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
+		CBaseModelInfo *model = GetModelFromName(anim->name);
+		if(model){
+			RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
+			RslAnimBlendElementGroupInit(clump);
+			assocList[i].Init(clump, anim, false, true);
+			if(IsElementGroupSkinned(clump))
+				RslElementGroupForAllElements(clump, ElementRemoveAnimFromSkinCB, nil);
+			RslElementGroupDestroy(clump);
+			assocList[i].SetAnimId(i + firstAnimDesc);
+			assocList[i].SetGroupId(groupId);
+		}
+		numAssociations++;
+	}
+	numAssociations = animBlock->numAnims;
+}
+
+// the same with a table that gives the model for each animation
+void
+CAnimBlendAssocGroup::CreateAssociations(const char *blockName, const char *animNames, const char *modelNames, int32 stride)
+{
+	int32 i, j;
+
+	if(modelNames == nil){
+		CreateAssociations(blockName);
+		return;
+	}
+	if(assocList)
+		DestroyAssociations();
+
+	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
+	assocList = new CAnimBlendAssociation[animBlock->numAnims];
+	numAssociations = 0;
+	for(i = 0; i < animBlock->numAnims; i++){
+		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
+		int32 index = -1;
+		for(j = 0; j < animBlock->numAnims; j++)
+			if(strcasecmp(anim->name, animNames + j * stride) == 0)
+				index = j;
+		if(index != -1){
+			CBaseModelInfo *model = GetModelFromName(&modelNames[index * stride]);
+			if(model){
+				RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
+				RslAnimBlendElementGroupInit(clump);
+				assocList[numAssociations].Init(clump, anim, true, true);
+				if(IsElementGroupSkinned(clump))
+					RslElementGroupForAllElements(clump, ElementRemoveAnimFromSkinCB, nil);
+				RslElementGroupDestroy(clump);
+				assocList[numAssociations].SetAnimId(i + firstAnimDesc);
+				assocList[numAssociations].SetGroupId(groupId);
+				numAssociations++;
+			}
+		}
+	}
+}
+
+void
+CAnimBlendAssocGroup::DestroyAssociations()
+{
+	if(assocList){
+		delete[] assocList;
+		assocList = nil;
+		numAssociations = 0;
+		animBlock = nil;
+	}
+}
+
+CAnimBlendAssociation*
+CAnimBlendAssocGroup::GetAnimation(const char *name)
+{
+	for(int32 i = 0; i < numAssociations; i++)
+		if(!CGeneral::faststricmp(assocList[i].hierarchy->name, name))
+			return &assocList[i];
+	for(int32 i = 0; i < numAssociations; i++)
+		;	// a debug listing of the names in the original
+	return nil;
+}
+
+CAnimBlendAssociation*
+CAnimBlendAssocGroup::GetAnimation(uint32 id)
+{
+	id -= CAnimManager::Instance()->GetAnimAssocDesc(firstAnimDesc)->animId;
+	return &assocList[id];
+}
+
+CAnimBlendAssociation*
+CAnimBlendAssocGroup::CopyAnimation(const char *name)
+{
+	CAnimBlendAssociation *anim = GetAnimation(name);
+	if(anim)
+		return new CAnimBlendAssociation(*anim);
+	return nil;
+}
+
+CAnimBlendAssociation*
+CAnimBlendAssocGroup::CopyAnimation(uint32 id)
+{
+	CAnimBlendAssociation *anim = GetAnimation(id);
+	if(anim)
+		return new CAnimBlendAssociation(*anim);
+	return nil;
+}
+
+CAnimBlendAssocGroup::CAnimBlendAssocGroup()
+{
+	animBlock = nil;
+	firstAnimDesc = -1;
+	assocList = nil;
+	numAssociations = 0;
+}
+
+CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
+{
+	DestroyAssociations();
+}

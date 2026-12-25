@@ -1,0 +1,44 @@
+// base::cStringT, the string class of the new code (LCS). Member names ours
+#pragma once
+#include "heap.h"
+extern "C" int memcmp(const void *a, const void *b, size_t n);
+namespace base {
+	template<class T> class cStringT { public:
+		uint32 m_length;	// 0x0
+		T *m_data;	// 0x4, in the main heap, a multiple of 32 bytes
+		static T msEmptyString[];
+		cStringT() { m_length = 0; m_data = msEmptyString; }
+		cStringT(const T *s, uint32 length) { Init(s, length); }
+		cStringT(const T *s) { Init(s, strlen(s)); }	// CommandAddEmpireHudTextElementWithNumbers
+		cStringT(const cStringT &s) { Init(s.m_data, s.m_length); }
+		cStringT(const T *a, uint32 lengthA, const T *b, uint32 lengthB);	// 0x474188, joins two
+		~cStringT() { if(m_data != msEmptyString) cMainMemoryManager::Instance()->Free(m_data); }
+		void Init(const T *s, uint32 length);	// 0x46F8C0, for the constructors; name ours
+		void SetImpl(const T *s, uint32 length);	// 0x46FE48
+		void operator=(const cStringT &s) { SetImpl(s.m_data, s.m_length); }
+		bool operator==(const cStringT &s) const { return m_length == s.m_length && memcmp(m_data, s.m_data, m_length) == 0; }
+		bool operator!=(const cStringT &s) const { return !(*this == s); }
+		T *begin() { return m_data; }
+		T *end() { return m_data + m_length; }
+		const T *begin() const { return m_data; }
+		const T *end() const { return m_data + m_length; }
+		void resize(uint32 length, T fill);	// 0x46F958
+		void operator=(const T *s) { SetImpl(s, s ? strlen(s) : 0); }
+		void operator+=(const T *s);	// 0x470D40
+		static uint32 GetSize(uint32 length) { return (length + 33) & ~31; }
+	};
+	template<class T> void cStringT<T>::resize(uint32 length, T fill)
+	{
+		if(m_data != msEmptyString){
+			if(cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
+				m_data = (T*)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+		}else{
+			m_data = (T*)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+			*m_data = 0;
+		}
+		if(m_length < length)
+			memset(m_data + m_length, fill, length - m_length);
+		m_length = length;
+		m_data[length] = 0;
+	}
+}

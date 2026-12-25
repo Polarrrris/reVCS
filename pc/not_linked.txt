@@ -1,0 +1,11 @@
+# files of game/ that the PC program does without (pc/order.py leaves them out): the movie player and the loading of the programs of the second processor. What the rest needs of them: pc/stubs.txt
+MovieCallbacks
+MovieDisplay
+MovieMemory
+MoviePlayer
+VideoDecoder
+AudioDecoder
+ViBuffer
+VoBuffer
+StrFile
+IOPModules

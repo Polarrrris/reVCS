@@ -1,0 +1,2905 @@
+// cAudioManager: sounds of the vehicles (part of AudioLogic.cpp in the original)
+#include "audiomanager.h"
+#include "audiosamples.h"
+#include "audioscriptobject.h"
+#include "modelindices.h"
+#include "musicmanager.h"
+#include "sampman.h"
+#include "camera.h"
+#include "pad.h"
+#include "ped.h"
+#include "playerinfo.h"
+#include "surface.h"
+#include "timer.h"
+#include "vehicle.h"
+#include "plane.h"
+#include "newvehicles.h"
+#include "weather.h"
+#include "world.h"
+#include "ZoneCull.h"
+class CGame { public: static int32 currArea; };	// see MusicManager.cpp
+extern "C" float sinf(float x);
+#define Clamp2(v, center, radius) ((v) > (center) ? Min(v, (center) + (radius)) : Max(v, (center) - (radius)))
+template<class T> static inline T MaxV(T a, T b) { return a > b ? a : b; }
+static inline bool DoorFree(CAutomobile *car, uint8 i) { return car->Doors[i].m_nDoorState == DOORST_OPEN || car->Doors[i].m_nDoorState == DOORST_CLOSED; }
+static inline float DoorVel2(CAutomobile *car, uint8 i) { return car->Doors[i].m_fAngVel; }
+static inline uint32 MinC(const uint32 limit, uint32 b) { uint32 l = limit; return l < b ? l : b; }
+static inline float UpTilt(const CVector &a, const CVector &b) { float d = a.x * b.x + a.y * b.y; if(d < b.z) d = -d; return d; }
+static inline CPed *GetDriver(CVehicle *veh) { return veh->pDriver; }	// to become a member of CVehicle
+static inline uint32 MODEL(CVehicle *veh) { return veh->m_modelIndex; }	// CVehicle needs a GetModelIndex that returns uint32 (work/trees/vehicles has it)
+
+inline tVehicleSampleData *SampleData(CBaseModelInfo *mi) { return (tVehicleSampleData*)&((CVehicleModelInfo*)mi)->unk_280[4]; }	// to become a member of CVehicleModelInfo
+extern uint32 gBankStartSample[] PC_NAME("BankStartOffset");	// 0x4CDB00, SampMan.cpp; first sample of each bank, name ours
+
+static const struct { int32 m_nIdle, m_nRev; } aEngineSamples[] = {	// 0x4A9538, index is the sample bank - 4
+	{ 58, 81 }, { 60, 83 }, { 61, 84 }, { 55, 78 }, { 64, 87 }, { 54, 76 }, { 51, 73 }, { 58, 81 },
+	{ 55, 78 }, { 57, 80 }, { 55, 78 }, { 52, 74 }, { 52, 74 }, { 52, 74 }, { 52, 74 }, { 52, 74 },
+	{ 66, 89 }, { 211, 212 }, { 53, 75 }, { 62, 85 }, { 65, 77 }, { 63, 86 }, { 65, 88 }, { 65, 88 },
+};
+extern const bool8 HornPattern[8][44] = {	// 0x3B3628
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0 },
+};
+static uint32 freqFrontPrev = 14287;	// 486568
+static uint32 freqPropellerPrev = 7143;
+static uint32 freqSkimmerPrev = 14287;
+static uint32 prevFreqHeli = 22050;	// 486574
+static bool8 bPlayerJustEnteredCar = FALSE;	// 48658C
+static int16 LastAccel = 0;	// 48658E
+static uint8 CurrentPretendGear = 1;
+static bool8 bLostTractionLastFrame = FALSE;
+static bool8 bHandbrakeOnLastFrame = FALSE;
+static uint32 nCruising = 0;	// 4865B4
+static bool8 bAccelSampleStopped = TRUE;
+static float fAudioWheelSpinLimit = 1.0f;	// 4865BC (another variable of this name is at 48A18C)
+static uint32 nWheelSpinFreq = 2500;	// 4865C0
+static uint32 nBikeLeanFreq = 5000;	// 4865C4
+static uint8 gJumboVolOffsetPercentage = 0;	// 486739
+
+void cAudioManager::ProcessVehicle(CPhysical *phys)
+{
+	cVehicleParams params;
+	CVehicle *veh = (CVehicle*)phys;
+	if(FindVehicleOfPlayer() != veh){
+		switch(CGame::currArea){
+		case 0: case 2: case 4: case 13: case 14: case 15: case 16: break;
+		default: return;
+		}
+	}
+	m_sQueueSample.m_vecPos = veh->GetPosition();
+	params.m_bDistanceCalculated = FALSE;
+	params.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	params.m_pVehicle = veh;
+	if(veh->pHandling) params.m_pTransmission = &veh->pHandling->Transmission;
+	else params.m_pTransmission = nil;
+	params.m_nIndex = veh->m_modelIndex - 170;
+	if(params.m_pVehicle->GetStatus() == STATUS_SIMPLE) params.m_fVelocityChange = params.m_pVehicle->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
+	else params.m_fVelocityChange = DotProduct(params.m_pVehicle->GetMoveSpeed(), params.m_pVehicle->GetForward());
+	params.m_VehicleType = params.m_pVehicle->m_vehType;
+	params.unk_1C = params.m_pVehicle->m_fWheelspinShake;
+	if(CGame::currArea == 4 && FindVehicleOfPlayer() != params.m_pVehicle){
+		ProcessVehicleOneShots(params);
+		ProcessVehicleSirenOrAlarm(params);
+		ProcessEngineDamage(params);
+		return;
+	}
+	switch(params.m_VehicleType){
+	case VEHICLE_TYPE_FERRY:
+		ProcessFerryNoise(params);
+		ProcessVehicleOneShots(params);
+		break;
+	case VEHICLE_TYPE_HELI:
+		ProcessCarHeli(params);
+		ProcessVehicleOneShots(params);
+		break;
+	case VEHICLE_TYPE_PLANE:
+		switch(MODEL(veh)){
+		case 198:
+			ProcessModelPlane(params);
+			ProcessVehicleHorn(params);
+			ProcessEngineDamage(params);
+			unk_1BD8D0(params);
+			ProcessVehicleOneShots(params);
+			break;
+		case 222: case 278:
+			ProcessCarHeli(params);
+			ProcessVehicleOneShots(params);
+			ProcessEngineDamage(params);
+			break;
+		default:
+			ProcessPlane(params);
+			ProcessVehicleOneShots(params);
+			ProcessVehicleFlatTyre(params);
+			break;
+		}
+		break;
+	case VEHICLE_TYPE_JETSKI:
+		ProcessJetskiEngine(params);
+		ProcessVehicleOneShots(params);
+		break;
+	case VEHICLE_TYPE_BOAT:
+		if(params.m_pVehicle->m_modelIndex == 278) ProcessCarHeli(params);
+		else ProcessBoatEngine(params);
+		ProcessBoatMovingOverWater(params);
+		ProcessVehicleOneShots(params);
+		ProcessEngineDamage(params);
+		break;
+	case VEHICLE_TYPE_BICYCLE:
+		UpdateGasPedalAudio(params.m_pVehicle, params.m_VehicleType);
+		ProcessVehicleSkidding(params);
+		ProcessVehicleHorn(params);
+		if(FindPlayerVehicle() == params.m_pVehicle) ProcessPlayersBicycle(params);
+		else ProcessBicycle(params);
+		((CBike*)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+		break;
+	case VEHICLE_TYPE_BIKE:
+		UpdateGasPedalAudio(params.m_pVehicle, params.m_VehicleType);
+		if(ProcessVehicleRoadNoise(params)){
+			if(CWeather::WetRoads > 0.0f) ProcessWetRoadNoise(params);
+			if(params.m_pVehicle->GetStatus() != STATUS_ABANDONED) ProcessVehicleSkidding(params);
+			ProcessVehicleHorn(params);
+			ProcessVehicleSirenOrAlarm(params);
+			ProcessCarBombTick(params);
+			ProcessEngineDamage(params);
+			ProcessVehicleEngine(params);
+			ProcessVehicleFlatTyre(params);
+		}
+		ProcessVehicleOneShots(params);
+		((CBike*)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+		break;
+	case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD:
+		UpdateGasPedalAudio(params.m_pVehicle, params.m_VehicleType);
+		switch(MODEL(veh)){
+		case (uint32)-943: case (uint32)-984:
+			ProcessModelVehicle(params);
+			ProcessEngineDamage(params);
+			break;
+		case (uint32)-972: case (uint32)-971:
+			ProcessModelHeliVehicle(params);
+			ProcessEngineDamage(params);
+			break;
+		default:
+			switch(params.m_pVehicle->GetVehicleAppearance()){
+			case VEHICLE_APPEARANCE_HELI:
+				ProcessCarHeli(params);
+				ProcessVehicleFlatTyre(params);
+				ProcessEngineDamage(params);
+				break;
+			case VEHICLE_APPEARANCE_BOAT: case VEHICLE_APPEARANCE_PLANE: break;
+			default:
+				if(veh->m_modelIndex == 251) unk_1BE640(params);
+				if(ProcessVehicleRoadNoise(params)){
+					ProcessReverseGear(params);
+					if(CWeather::WetRoads > 0.0f) ProcessWetRoadNoise(params);
+					ProcessVehicleSkidding(params);
+					ProcessVehicleFlatTyre(params);
+					ProcessVehicleHorn(params);
+					ProcessVehicleSirenOrAlarm(params);
+					if(UsesReverseWarning(params.m_nIndex)) ProcessVehicleReverseWarning(params);
+					if(HasAirBrakes(params.m_nIndex)) ProcessAirBrakes(params);
+					ProcessCarBombTick(params);
+					ProcessVehicleEngine(params);
+					ProcessEngineDamage(params);
+					ProcessVehicleDoors(params);
+				}
+				break;
+			}
+			break;
+		}
+		ProcessVehicleOneShots(params);
+		((CAutomobile*)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+		break;
+	default: break;
+	}
+	ProcessRainOnVehicle(params);
+}
+
+inline float PlaneTilt(CAirplane *plane) { return *(float*)&plane->unk_820; }	// still an int32 in plane.h
+inline float PropellerSpeed(CAirplane *plane) { return *(float*)&plane->unk_85C; }	// still an int32 in plane.h
+
+bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
+{
+	int16 accelerateState, brakeState;
+	uint32 freq;
+	uint8 vol;
+	CMatrix camMatrix;
+	CVector backPropellerPos, vecPosOld;
+	CBoat *boat = nil;
+	CAirplane *plane = nil;	// the Skimmer as boat and as plane
+	CAutomobile *automobile = nil;
+	float propellerSpeed, tilt, cameraAngle, volumeModifier;
+	bool hunter = false;
+	bool isSkimmerBankLoaded = false;
+	if(params.m_fDistance < 250.0f * 250.0f){
+		if(FindPlayerVehicle() == params.m_pVehicle){
+			accelerateState = Pads[0].GetAccelerate();
+			brakeState = Pads[0].GetBrake();
+		} else {
+			accelerateState = params.m_pVehicle->m_fGasPedal * 255.0f;
+			brakeState = params.m_pVehicle->m_fBrakePedal * 255.0f;
+		}
+		camMatrix = TheCamera;
+		float dot = DotProduct(params.m_pVehicle->GetForward(), camMatrix.GetForward());
+		tilt = UpTilt(params.m_pVehicle->GetUp(), CVector(0.0f, 1.0f, 0.0f));
+		cameraAngle = (dot + 1.0f) * 0.5f;
+		if(params.m_pVehicle->m_modelIndex == 278){
+			boat = (CBoat*)params.m_pVehicle;
+			propellerSpeed = boat->m_fMovingSpeed * 50.0f / 11.0f;
+			isSkimmerBankLoaded = SampleManager.IsSampleBankLoaded(35) == LOADING_STATUS_LOADED;
+		} else if(params.m_pVehicle->m_modelIndex == 222){
+			plane = (CAirplane*)params.m_pVehicle;
+			propellerSpeed = PropellerSpeed(plane) * 50.0f / 11.0f;
+			isSkimmerBankLoaded = SampleManager.IsSampleBankLoaded(35) == LOADING_STATUS_LOADED;
+		} else if(params.m_VehicleType == VEHICLE_TYPE_HELI) propellerSpeed = ((CAutomobile*)params.m_pVehicle)->m_aWheelSpeed[1] * 50.0f / 11.0f;
+		else {
+			automobile = (CAutomobile*)params.m_pVehicle;
+			propellerSpeed = automobile->m_aWheelSpeed[1] * 50.0f / 11.0f;
+		}
+		if(propellerSpeed == 0.0f) return true;
+		if(propellerSpeed > 1.0f) propellerSpeed = 1.0f;
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		if(m_sQueueSample.m_fDistance < 40.0f){
+			if(m_sQueueSample.m_fDistance < 25.0f) vol = 0;
+			else { float d = propellerSpeed * 75.0f / 15.0f; vol = (m_sQueueSample.m_fDistance - 25.0f) * d; }
+		} else vol = propellerSpeed * 75.0f;
+		if(vol > 0){
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 250.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 88;
+				if(boat || plane){
+					m_sQueueSample.m_nSampleIndex = 253;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					if(accelerateState > 0 || brakeState > 0){
+						m_sQueueSample.m_nFrequency = 4600;
+						float mult = Max(accelerateState, brakeState) / 255 * 563.0f;
+						m_sQueueSample.m_nFrequency += MinV<uint32>(563, (uint32)(tilt * mult));
+					} else {
+						uint32 lim = 949;
+						m_sQueueSample.m_nFrequency = 3651;
+						m_sQueueSample.m_nFrequency += MinR<uint32>(949, (uint32)(tilt * 949.0f));
+					}
+				} else {
+					m_sQueueSample.m_nSampleIndex = 178;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(178);
+				}
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 0;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReflections = FALSE;
+				m_sQueueSample.m_MaxDistance = 250.0f;
+				m_sQueueSample.m_nFramesToPlay = 5;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		if(automobile) automobile->GetComponentWorldPosition(19, backPropellerPos);
+		else if(params.m_VehicleType == VEHICLE_TYPE_HELI) *params.m_pVehicle * CVector(0.0f, -10.0f, 0.0f);
+		else backPropellerPos = m_sQueueSample.m_vecPos;
+		if(params.m_fDistance < 140.0f * 140.0f){
+			if(propellerSpeed < 0.4f) volumeModifier = 0.0f;
+			else volumeModifier = (propellerSpeed - 0.4f) / 0.6f;
+			if(!boat && !plane){
+				freq = MinV<uint32>(1300, (uint32)(tilt * 7000.0f));
+				if(FindPlayerVehicle() == params.m_pVehicle && (accelerateState > 0 || brakeState > 0) && freq < 1300) freq = 1300;
+				if(MODEL(params.m_pVehicle) == 275){
+					hunter = true;
+					if(SampleManager.IsSampleBankLoaded(30) != true){
+						CPlayerPed *ped = FindPlayerPed();
+						if(ped && ped->m_nPedState != PED_ENTER_CAR && ped->m_nPedState != PED_CARJACK && !ped->InVehicle()) SampleManager.LoadSampleBank(30);
+						return true;
+					}
+				}
+			}
+			vol = (1.0f - cameraAngle) * volumeModifier * 127.0f;
+			if(boat || plane){
+				if(accelerateState > 0 || brakeState > 0){
+					m_sQueueSample.m_nFrequency = 18000;
+					float mult = Max(accelerateState, brakeState) / 255 * 2204.0f;
+					m_sQueueSample.m_nFrequency += MinC(2204, (uint32)(tilt * mult));
+				} else {
+					m_sQueueSample.m_nFrequency = 14287;
+					uint32 lim = 3713;
+					m_sQueueSample.m_nFrequency += MinV<uint32>(lim, (uint32)(tilt * 3713.0f));
+				}
+				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+				if(m_sQueueSample.m_nFrequency >= freqFrontPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqFrontPrev + 197);
+				else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqFrontPrev - 197);
+				freqFrontPrev = m_sQueueSample.m_nFrequency;
+			}
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 140.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 3;
+				if(hunter){
+					m_sQueueSample.m_nSampleIndex = 5899;
+					m_sQueueSample.m_nBankIndex = 30;
+					{ uint32 f = (uint32)(volumeModifier * 16000.0f); f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
+				} else if(boat || plane){
+					if(isSkimmerBankLoaded){
+						m_sQueueSample.m_nSampleIndex = 5909;
+						m_sQueueSample.m_nBankIndex = 35;
+					} else m_sQueueSample.m_nVolume = 0;
+				} else {
+					m_sQueueSample.m_nSampleIndex = 39;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					{ uint32 f = (uint32)(volumeModifier * 16000.0f) + 16000; m_sQueueSample.m_nFrequency = f + freq; }
+				}
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 0;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+					m_sQueueSample.m_MaxDistance = 140.0f;
+					m_sQueueSample.m_nFramesToPlay = 5;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+			if(!boat && !plane && params.m_VehicleType != VEHICLE_TYPE_HELI && m_sQueueSample.m_fDistance < 30.0f && automobile->bEngineOn && propellerSpeed < 1.0f){
+				vol = (1.0f - propellerSpeed * 0.5f) * 70.0f;
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 30.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					if(hunter){
+						m_sQueueSample.m_nSampleIndex = 5901;
+						m_sQueueSample.m_nBankIndex = 30;
+						m_sQueueSample.m_nFrequency = (uint32)(propellerSpeed * 3000.0f) + 30000;
+					} else {
+						m_sQueueSample.m_nSampleIndex = 42;
+						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+						m_sQueueSample.m_nFrequency = (uint32)(propellerSpeed * 3000.0f) + 6000;
+					}
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_nCounter = 12;
+					m_sQueueSample.m_nPriority = 1;
+					m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+					m_sQueueSample.m_MaxDistance = 30.0f;
+					m_sQueueSample.m_nFramesToPlay = 30;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+			vol = (cameraAngle * 0.5f + 0.5f) * volumeModifier * 127.0f;
+			if(boat || plane){
+				if(accelerateState > 0 || brakeState > 0){
+					m_sQueueSample.m_nFrequency = 9000;
+					float mult = Max(accelerateState, brakeState) / 255 * 1102.0f;
+					m_sQueueSample.m_nFrequency += MinV<uint32>(1102, (uint32)(tilt * mult));
+				} else {
+					m_sQueueSample.m_nFrequency = 7143;
+					uint32 lim = 1857;
+					m_sQueueSample.m_nFrequency += MinR<uint32>(1857, (uint32)(tilt * 1857.0f));
+				}
+				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+				if(m_sQueueSample.m_nFrequency >= freqPropellerPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqPropellerPrev + 98);
+				else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqPropellerPrev - 98);
+				freqPropellerPrev = m_sQueueSample.m_nFrequency;
+			}
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 140.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 1;
+				if(hunter){
+					m_sQueueSample.m_nSampleIndex = 5900;
+					m_sQueueSample.m_nBankIndex = 30;
+					m_sQueueSample.m_nFrequency = (uint32)(volumeModifier * 16000.0f) + 16000; m_sQueueSample.m_nFrequency += freq;
+				} else if(boat || plane){
+					m_sQueueSample.m_nSampleIndex = 254;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				} else {
+					m_sQueueSample.m_nSampleIndex = 40;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					{ uint32 f = (uint32)(volumeModifier * 16000.0f); f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
+				}
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 0;
+				m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReflections = FALSE;
+				m_sQueueSample.m_MaxDistance = 140.0f;
+				m_sQueueSample.m_nFramesToPlay = 5;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+			if(boat || plane){
+				if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED && m_sQueueSample.m_fDistance < 20.0f && propellerSpeed > 0.0f){
+					vol = propellerSpeed * 100.0f;
+					m_sQueueSample.m_nVolume = ComputeVolume(vol, 20.0f, m_sQueueSample.m_fDistance);
+					if(accelerateState > 0 || brakeState > 0){
+						m_sQueueSample.m_nFrequency = 18000;
+						float mult = Max(accelerateState, brakeState) / 255 * 2204.0f;
+						m_sQueueSample.m_nFrequency += MinC(2204, (uint32)(tilt * mult));
+					} else {
+						uint32 lim = 3713;
+						m_sQueueSample.m_nFrequency = 14287;
+						m_sQueueSample.m_nFrequency += MinR<uint32>(3713, (uint32)(tilt * 3713.0f));
+					}
+					if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+					if(m_sQueueSample.m_nFrequency >= freqSkimmerPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqSkimmerPrev + 197);
+					else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqSkimmerPrev - 197);
+					freqSkimmerPrev = m_sQueueSample.m_nFrequency;
+					if(m_sQueueSample.m_nVolume > 0 && isSkimmerBankLoaded){
+						m_sQueueSample.m_nSampleIndex = 5910;
+						m_sQueueSample.m_nBankIndex = 35;
+						m_sQueueSample.m_nCounter = 12;
+						m_sQueueSample.m_bIs2D = FALSE;
+						m_sQueueSample.m_nPriority = 3;
+						m_sQueueSample.m_fSpeedMultiplier = 5.0f;
+						m_sQueueSample.m_MaxDistance = 20.0f;
+						m_sQueueSample.m_nLoopCount = 0;
+						m_sQueueSample.m_bStatic = FALSE;
+						m_sQueueSample.m_nFramesToPlay = 7;
+						m_sQueueSample.m_bReflections = FALSE;
+						AudioManager.AddSampleToRequestedQueue();
+					}
+				}
+			} else {
+				float distanceOld = params.m_fDistance;
+				vecPosOld = m_sQueueSample.m_vecPos;
+				bool8 distanceCalculatedOld = params.m_bDistanceCalculated;
+				m_sQueueSample.m_vecPos = backPropellerPos;
+				params.m_bDistanceCalculated = FALSE;
+				params.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
+				m_sQueueSample.m_vecPos = vecPosOld;
+				params.m_bDistanceCalculated = distanceCalculatedOld;
+				params.m_fDistance = distanceOld;
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+void cAudioManager::ProcessRainOnVehicle(cVehicleParams &params)
+{
+	if(params.m_fDistance < 22.0f * 22.0f && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())){
+		params.m_pVehicle->m_bRainAudioCounter++;
+		if(params.m_pVehicle->m_bRainAudioCounter > 1){
+			params.m_pVehicle->m_bRainAudioCounter = 0;
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			uint8 vol = CWeather::Rain * 30.0f;
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 22.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = params.m_pVehicle->m_bRainSamplesCounter++;
+				if(params.m_pVehicle->m_bRainSamplesCounter > 4) params.m_pVehicle->m_bRainSamplesCounter = 68;
+				m_sQueueSample.m_nSampleIndex = (m_anRandomTable[1] & 3) + 69;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 9;
+				m_sQueueSample.m_nFrequency = m_anRandomTable[1] % 4000 + 28000;
+				m_sQueueSample.m_nLoopCount = 1;
+				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+				m_sQueueSample.m_MaxDistance = 22.0f;
+				m_sQueueSample.m_bStatic = TRUE;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+	}
+}
+
+bool cAudioManager::ProcessReverseGear(cVehicleParams &params)
+{
+	float modificator;
+	if(params.m_fDistance < 30.0f * 30.0f){
+		if(MODEL(params.m_pVehicle) == (uint32)-1000) return true;
+		if(params.m_pVehicle->bEngineOn && (params.m_pVehicle->m_fGasPedal < 0.0f || params.m_pVehicle->m_nCurrentGear == 0)){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			CAutomobile *automobile = (CAutomobile*)params.m_pVehicle;
+			if(automobile->m_nDriveWheelsOnGround > 0) modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+			else {
+				if(automobile->m_nDriveWheelsOnGroundPrev > 0) automobile->m_fGasPedalAudio *= 0.4f;
+				modificator = automobile->m_fGasPedalAudio;
+			}
+			if(modificator < 0.0f) modificator = -modificator;
+			uint8 vol = modificator * 24.0f;
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 30.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				if(params.m_pVehicle->m_fGasPedal < 0.0f){
+					m_sQueueSample.m_nCounter = 61;
+					m_sQueueSample.m_nSampleIndex = 240;
+				} else {
+					m_sQueueSample.m_nCounter = 62;
+					m_sQueueSample.m_nSampleIndex = 241;
+				}
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_nFrequency = (uint32)(modificator * 6000.0f) + 7000;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+				m_sQueueSample.m_MaxDistance = 30.0f;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 5;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+void cAudioManager::ProcessModelHeliVehicle(cVehicleParams &params)
+{
+	bool isPlayerVeh;
+	uint16 accelerateState, brakeState;
+	uint32 freq;
+	if(params.m_fDistance < 35.0f * 35.0f){
+		if(SampleManager.IsSampleBankLoaded(18) != LOADING_STATUS_LOADED) return;
+		if(FindPlayerVehicle() == params.m_pVehicle) isPlayerVeh = true;
+		else if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle != nil) isPlayerVeh = true;
+		else isPlayerVeh = false;
+		if(isPlayerVeh){
+			accelerateState = Pads[0].GetAccelerate();
+			brakeState = Pads[0].GetBrake();
+			int16 gunUpDown = Pads[0].GetCarGunUpDown();
+			if(gunUpDown < 0) gunUpDown = -gunUpDown;
+			accelerateState = MaxV<int32>(accelerateState, gunUpDown * 2);
+		} else {
+			accelerateState = params.m_pVehicle->m_fGasPedal * 255.0f;
+			brakeState = params.m_pVehicle->m_fBrakePedal * 255.0f;
+		}
+		freq = 5 * Max(accelerateState, brakeState) + 22050;
+		if(isPlayerVeh){
+			if(freq > prevFreqHeli) freq = Min(freq, prevFreqHeli + 30);
+			else freq = Max(freq, prevFreqHeli - 30);
+		}
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		m_sQueueSample.m_nVolume = ComputeVolume(70, 35.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 2;
+			m_sQueueSample.m_nSampleIndex = 5869;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			m_sQueueSample.m_nBankIndex = 18;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nFrequency = freq;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+			m_sQueueSample.m_nFramesToPlay = 4;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		if(isPlayerVeh) prevFreqHeli = freq;
+	}
+}
+
+static float fPlaneMinVol = 70.0f, fPlaneMaxVol = 140.0f, fPlaneMinFreq = 0.8f, fPlaneMaxFreq = 1.15f, fPlaneTiltFreq = 0.15f;	// 486578, names ours
+static float fPlaneVolRange = fPlaneMaxVol - fPlaneMinVol;	// 4E71B4
+static float fPlaneFreqRange = fPlaneMaxFreq - fPlaneMinFreq;	// 4E71B8
+
+// The RC plane: volume and frequency follow the propeller and the tilt
+void cAudioManager::ProcessModelPlane(cVehicleParams &params)
+{
+	CPad *pad = CPad::GetPad(0);
+	if(params.m_fDistance < 50.0f * 50.0f){
+		CAirplane *plane = (CAirplane*)params.m_pVehicle;
+		if(plane->GetStatus() != STATUS_WRECKED){
+			float tilt = MaxF(MinF(Abs(PlaneTilt(plane) / 1.5f), 1.0f), 0.0f);
+			int16 accelerate, brake;
+			if(FindPlayerVehicle() == params.m_pVehicle){
+				if(params.m_fVelocityChange < 0.001f){
+					brake = 0;
+					accelerate = pad->GetAccelerate() - pad->GetBrake();
+				} else {
+					brake = pad->GetBrake();
+					accelerate = pad->GetAccelerate();
+				}
+			} else {
+				if(params.m_fVelocityChange < 0.001f){
+					brake = 0;
+					accelerate = plane->m_fGasPedal - plane->m_fBrakePedal;
+				} else {
+					brake = plane->m_fBrakePedal;
+					accelerate = plane->m_fGasPedal;
+				}
+			}
+			float pedal = 0.0f;
+			if(accelerate > 0) pedal = 0.1f;
+			if(brake > 0) pedal = -0.05f;
+			float speed = MaxF(MinF(PropellerSpeed(plane) * 50.0f / 17.0f, 1.0f), 0.0f);
+			float vol = fPlaneMinVol + speed * fPlaneVolRange;
+			float freq = fPlaneMinFreq + speed * fPlaneFreqRange + tilt * fPlaneTiltFreq + pedal;
+			if(plane->unk_8A0 < 0.0f) plane->unk_8A0 = freq;
+			if(plane->unk_8A0 <= freq) freq = MinF(plane->unk_8A0 + 0.0026666662f, freq);
+			else freq = MaxF(plane->unk_8A0 - 0.0026666662f, freq);
+			if(freq < fPlaneMinFreq) freq = fPlaneMinFreq;
+			plane->unk_8A0 = freq;
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				if(m_sQueueSample.m_nVolume > 127) m_sQueueSample.m_nVolume = 127;
+				m_sQueueSample.m_nFrequency = freq * 12000.0f;
+				m_sQueueSample.m_MaxDistance = 50.0f;
+				m_sQueueSample.m_nCounter = 40;
+				m_sQueueSample.m_nSampleIndex = 81;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 7;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+	}
+}
+
+void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
+{
+	CMatrix camMatrix;
+	int16 accelerateState, brakeState;
+	bool isPlayerVeh, vehSlowdown;
+	int32 vol;
+	uint32 freq;
+	float speed;
+	if(params.m_fDistance < 35.0f * 35.0f){
+		if(SampleManager.IsSampleBankLoaded(17) != true) return;
+		uint32 modelIndex = MODEL(params.m_pVehicle);
+		if(FindPlayerVehicle() == params.m_pVehicle) isPlayerVeh = true;
+		else if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle != nil) isPlayerVeh = true;
+		else isPlayerVeh = false;
+		if(modelIndex == (uint32)-943){
+			if(((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround != 0){
+				speed = Abs(params.m_fVelocityChange);
+				uint8 v = speed * 381.0f;
+				vol = MinV<int32>(127, v);
+				freq = (uint32)(speed * 8000.0f) + 14000;
+			} else {
+				vol = 127;
+				freq = 25000;
+			}
+			if(params.unk_1C > 0.3f && params.m_pVehicle->m_fBrakePedal == 1.0f && params.m_pVehicle->m_fGasPedal == 1.0f){
+				uint8 v = ((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio * 381.0f;
+				vol = MinV<int32>(127, v);
+				freq = (uint32)(((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio * 8000.0f) + 14000;
+			}
+			if(isPlayerVeh){
+				if(vol > params.m_pVehicle->unk_2C8) vol = Min(vol, params.m_pVehicle->unk_2C8 + 7);
+				else vol = Max(vol, params.m_pVehicle->unk_2C8 - 7);
+				if(freq > (uint32)params.m_pVehicle->unk_2C4) freq = Min(freq, (uint32)params.m_pVehicle->unk_2C4 + 800);
+				else freq = Max(freq, (uint32)params.m_pVehicle->unk_2C4 - 800);
+			}
+			if(vol > 0){
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 35.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_nCounter = 2;
+					m_sQueueSample.m_nSampleIndex = 5867;
+					m_sQueueSample.m_nBankIndex = 17;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 3;
+					m_sQueueSample.m_nFrequency = freq;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+					m_sQueueSample.m_MaxDistance = 35.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 4;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+			if(isPlayerVeh){
+				params.m_pVehicle->unk_2C8 = vol;
+				params.m_pVehicle->unk_2C4 = freq;
+			}
+		} else if(params.m_pVehicle){
+			if(isPlayerVeh){
+				accelerateState = Pads[0].GetAccelerate();
+				brakeState = Pads[0].GetBrake();
+			} else {
+				accelerateState = params.m_pVehicle->m_fGasPedal * 255.0f;
+				brakeState = params.m_pVehicle->m_fBrakePedal * 255.0f;
+			}
+			int32 state = Max(accelerateState, brakeState);
+			speed = Abs(params.m_fVelocityChange);
+			camMatrix = TheCamera;
+			CVector up(0.0f, 1.0f, 0.0f);
+			float tilt = params.m_pVehicle->GetUp().x * up.x + params.m_pVehicle->GetUp().y * up.y;
+			if(tilt < up.z) tilt = -tilt;
+			if(state > 0){
+				float mult = 127 * state / 255 * 3.0f;
+				vol = MinV<int32>(127, (int32)(speed * mult));
+				freq = 8000 * state / 255 + 14000;
+				float mult2 = freq * 3.0f;
+				freq = MinV<int32>(22000, (int32)(speed * mult2));
+				vehSlowdown = false;
+			} else {
+				vol = 127;
+				freq = 18000;
+				vehSlowdown = true;
+			}
+			if(isPlayerVeh && !vehSlowdown){
+				if(vol > params.m_pVehicle->unk_2C8) vol = Min(vol, params.m_pVehicle->unk_2C8 + 7);
+				else vol = Max(vol, params.m_pVehicle->unk_2C8 - 7);
+				if(freq > (uint32)params.m_pVehicle->unk_2C4) freq = Min(freq, (uint32)params.m_pVehicle->unk_2C4 + 800);
+				else freq = Max(freq, (uint32)params.m_pVehicle->unk_2C4 - 800);
+			}
+			if(!vehSlowdown) freq += (uint32)(tilt * 8000.0f);
+			if(params.m_pVehicle->bIsDrowning) vol >>= 2;
+			if(vol > 0){
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 35.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					if(vehSlowdown){
+						m_sQueueSample.m_nCounter = 0;
+						m_sQueueSample.m_nSampleIndex = 5866;
+						m_sQueueSample.m_nFramesToPlay = 6;
+					} else {
+						m_sQueueSample.m_nCounter = 2;
+						m_sQueueSample.m_nSampleIndex = 5867;
+						m_sQueueSample.m_nFramesToPlay = 4;
+					}
+					m_sQueueSample.m_nBankIndex = 17;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 3;
+					m_sQueueSample.m_nFrequency = freq;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+					m_sQueueSample.m_MaxDistance = 35.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+			if(isPlayerVeh && vehSlowdown){
+				params.m_pVehicle->unk_2C8 = vol;
+				params.m_pVehicle->unk_2C4 = freq;
+			}
+		}
+	}
+}
+
+bool cAudioManager::ProcessVehicleFlatTyre(cVehicleParams &params)
+{
+	uint8 i;
+	bool wheelBurst = false;
+	if(params.m_fDistance < 30.0f * 30.0f){
+		switch(params.m_VehicleType){
+		case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD:
+			for(i = 0; i < 4; i++){
+				if(((CAutomobile*)params.m_pVehicle)->Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST && ((CAutomobile*)params.m_pVehicle)->m_aWheelTimer[i] > 0.0f){
+					wheelBurst = true;
+					break;
+				}
+			}
+			if(!wheelBurst) return true;
+			break;
+		case VEHICLE_TYPE_BIKE:
+			for(i = 0; i < 2; i++){
+				if(((CBike*)params.m_pVehicle)->m_wheelStatus[i] == WHEEL_STATUS_BURST && ((CBike*)params.m_pVehicle)->m_aWheelTimer[i] > 0.0f){
+					wheelBurst = true;
+					break;
+				}
+			}
+			if(!wheelBurst) return true;
+			break;
+		default: return true;
+		}
+		float modifier = Min(1.0f, Abs(params.m_fVelocityChange) / (0.3f * params.m_pTransmission->fMaxVelocity));
+		if(modifier > 0.01f){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			uint8 vol = modifier * 100.0f;
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 30.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nCounter = 95;
+				m_sQueueSample.m_nPriority = 5;
+				m_sQueueSample.m_nSampleIndex = 283;
+				m_sQueueSample.m_nFrequency = (uint32)(modifier * 5500.0f) + 8000;
+				m_sQueueSample.m_MaxDistance = 30.0f;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_nFramesToPlay = 3;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessVehicleRoadNoise(cVehicleParams &params) { return true; }
+
+bool cAudioManager::ProcessWetRoadNoise(cVehicleParams &params)
+{
+	uint8 wheelsOnGround;
+	if(params.m_fDistance < 25.0f * 25.0f){
+		switch(params.m_VehicleType){
+		case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD: wheelsOnGround = ((CAutomobile*)params.m_pVehicle)->m_nWheelsOnGround; break;
+		case VEHICLE_TYPE_BIKE: wheelsOnGround = ((CBike*)params.m_pVehicle)->m_nWheelsOnGround; break;
+		default: wheelsOnGround = 4; break;
+		}
+		if(params.m_pTransmission != nil && wheelsOnGround > 0){
+			float velChange = Abs(params.m_fVelocityChange);
+			if(velChange > 0.0f){
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				float relativeVelocity = Min(1.0f, velChange / (params.m_pTransmission->fMaxVelocity * 0.5f));
+				float wetness = CWeather::WetRoads * 50.0f;
+				uint8 vol = relativeVelocity * wetness;
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 25.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					float multiplier = m_sQueueSample.m_fDistance / 25.0f * 0.5f;
+					m_sQueueSample.m_nCounter = 1;
+					m_sQueueSample.m_nSampleIndex = 244;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 3;
+					uint32 freq = SampleManager.GetSampleBaseFrequency(244);
+					m_sQueueSample.m_nFrequency = freq + (uint32)(multiplier * freq);
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+					m_sQueueSample.m_MaxDistance = 25.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 4;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessVehicleEngine(cVehicleParams &params)
+{
+	CVehicle *playerVehicle = FindPlayerVehicle();
+	if(playerVehicle == params.m_pVehicle && playerVehicle && playerVehicle->m_vehType == VEHICLE_TYPE_BICYCLE) return false;
+	bool isGolfCart = false, isMoped = false;
+	float modificator;
+	uint32 freq;
+	float traction = 0.0f;
+	uint8 currentGear, vol, wheelsOnGround, wheelsOnGroundPrev;
+	float *gasPedalAudioPtr;
+	tWheelState *wheelState;
+	if(params.m_fDistance < 37.0f * 37.0f || FindVehicleOfPlayer() == params.m_pVehicle){
+		if(FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED){
+			if(m_bIsSurround) SampleManager.StopChannel(21);
+			else SampleManager.StopChannel(43);
+			return true;
+		}
+		if(params.m_pVehicle->bEngineOn){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			if(FindPlayerVehicle() == params.m_pVehicle && MODEL(params.m_pVehicle) != (uint32)-1000){
+				if(SampleManager.IsSampleBankLoaded(GetVehicleSampleData(params.m_pVehicle->m_modelIndex)->m_nBank) == true) ProcessPlayersVehicleEngine(params, params.m_pVehicle);
+				return true;
+			}
+			if(params.m_pTransmission){
+				switch(MODEL(params.m_pVehicle)){
+				case 229: case (uint32)-968: case (uint32)-969:
+					isMoped = true;
+					currentGear = params.m_pTransmission->nNumberOfGears;
+					break;
+				case (uint32)-1000: case 174: case 184: case 208:
+					isGolfCart = true;
+					currentGear = params.m_pTransmission->nNumberOfGears;
+					break;
+				default:
+					currentGear = params.m_pVehicle->m_nCurrentGear;
+					break;
+				}
+				switch(params.m_VehicleType){
+				case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD:
+					wheelsOnGround = ((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround;
+					gasPedalAudioPtr = &((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio;
+					wheelsOnGroundPrev = ((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGroundPrev;
+					wheelState = ((CAutomobile*)params.m_pVehicle)->m_aWheelState;
+					break;
+				case VEHICLE_TYPE_BIKE:
+					wheelsOnGround = ((CBike*)params.m_pVehicle)->m_nDriveWheelsOnGround;
+					gasPedalAudioPtr = &((CBike*)params.m_pVehicle)->m_fGasPedalAudio;
+					wheelsOnGroundPrev = ((CBike*)params.m_pVehicle)->m_nDriveWheelsOnGroundPrev;
+					wheelState = ((CBike*)params.m_pVehicle)->m_aWheelState;
+					break;
+				default: return true;
+				}
+				if(wheelsOnGround > 0){
+					if(params.m_pVehicle->bIsHandbrakeOn && (!isMoped || !isGolfCart)){
+						if(params.m_fVelocityChange == 0.0f) traction = 0.9f;
+					} else if(params.m_pVehicle->GetStatus() == STATUS_SIMPLE || isMoped || isGolfCart) traction = 0.0f;
+					else {
+						switch(params.m_pTransmission->nDriveType){
+						case 'R':
+							if(params.m_VehicleType == VEHICLE_TYPE_BIKE){
+								if(wheelState[1] == WHEEL_STATE_SPINNING) traction += 0.2f;
+							} else {
+								if(wheelState[1] == WHEEL_STATE_SPINNING) traction += 0.1f;
+								if(wheelState[3] == WHEEL_STATE_SPINNING) traction += 0.1f;
+							}
+							break;
+						case 'F':
+							if(params.m_VehicleType == VEHICLE_TYPE_BIKE){
+								if(wheelState[0] == WHEEL_STATE_SPINNING) traction += 0.2f;
+							} else {
+								if(wheelState[0] == WHEEL_STATE_SPINNING) traction += 0.1f;
+								if(wheelState[2] == WHEEL_STATE_SPINNING) traction += 0.1f;
+							}
+							break;
+						case '4':
+							if(params.m_VehicleType == VEHICLE_TYPE_BIKE){
+								for(uint8 i = 0; i < 2; i++)
+									if(wheelState[i] == WHEEL_STATE_SPINNING) traction += 0.1f;
+							} else {
+								for(uint8 i = 0; i < 4; i++)
+									if(wheelState[i] == WHEEL_STATE_SPINNING) traction += 0.05f;
+							}
+							break;
+						}
+					}
+					if(params.m_pTransmission->fMaxVelocity > 0.0f){
+						if(isMoped || isGolfCart) modificator = MinF(Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity), 1.0f);
+						else if(currentGear != 0){
+							modificator = MinF((params.m_fVelocityChange - params.m_pTransmission->Gears[currentGear].fShiftDownVelocity) / params.m_pTransmission->fMaxVelocity * 2.5f, 1.0f);
+							if(traction == 0.0f && params.m_pVehicle->GetStatus() != STATUS_SIMPLE && params.m_fVelocityChange < params.m_pTransmission->Gears[1].fShiftUpVelocity) traction = 0.7f;
+							modificator = (1.0f - traction) * modificator + traction * *gasPedalAudioPtr * 0.95f;
+						} else {
+							float shift = params.m_pTransmission->Gears[0].fShiftDownVelocity;
+							modificator = MinF(1.0f - Abs((params.m_fVelocityChange - shift) / params.m_pTransmission->fMaxReverseVelocity), 1.0f);
+						}
+					} else modificator = 0.0f;
+				} else {
+					if(wheelsOnGroundPrev > 0) *gasPedalAudioPtr *= 0.4f;
+					modificator = *gasPedalAudioPtr;
+				}
+				if(currentGear == 0 && wheelsOnGround > 0){
+					if(params.m_VehicleType == VEHICLE_TYPE_BIKE) freq = 22050;
+					else freq = (uint32)(modificator * 13000.0f) + 14000;
+				} else {
+					freq = (uint32)(modificator * 18000.0f) + 14000;
+					freq += currentGear * 1200;
+				}
+				if(modificator < 0.75f) vol = modificator * 20.0f + 90.0f;
+				else vol = 105;
+			} else {
+				modificator = 0.0f;
+				vol = 90;
+			}
+			if(params.m_pVehicle->bIsDrowning) vol >>= 2;
+			if(isGolfCart){
+				vol = modificator * 100.0f;
+				freq = (uint32)(modificator * 2130.0f) + 4270;
+				m_sQueueSample.m_nCounter = 2;
+			}
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 37.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				if(!isGolfCart){
+					CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+					uint32 bank = SampleData(mi)->m_nBank - 4;
+					if(params.m_pVehicle->GetStatus() == STATUS_SIMPLE){
+						if(modificator < 0.02f){
+							m_sQueueSample.m_nSampleIndex = aEngineSamples[bank].m_nIdle;
+							freq = (uint32)(modificator * 10000.0f) + 22050;
+							m_sQueueSample.m_nCounter = 52;
+						} else {
+							m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+							m_sQueueSample.m_nCounter = 2;
+						}
+					} else {
+						if(params.m_pVehicle->m_fGasPedal < 0.02f){
+							m_sQueueSample.m_nSampleIndex = aEngineSamples[bank].m_nIdle;
+							freq = (uint32)(modificator * 10000.0f) + 22050;
+							m_sQueueSample.m_nCounter = 52;
+						} else {
+							m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+							m_sQueueSample.m_nCounter = 2;
+						}
+					}
+				}
+				if(isGolfCart){
+					if(FindVehicleOfPlayer() == params.m_pVehicle){
+						m_sQueueSample.m_nSampleIndex = 5861;
+						m_sQueueSample.m_nBankIndex = 15;
+					} else {
+						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+						m_sQueueSample.m_nSampleIndex = 74;
+					}
+					m_sQueueSample.m_nFrequency = freq + 20 * m_sQueueSample.m_nEntityIndex % 100;
+				} else {
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
+				}
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_bIs2D = FALSE;
+				if(m_sQueueSample.m_nSampleIndex == 64 || m_sQueueSample.m_nSampleIndex == 87) m_sQueueSample.m_nFrequency >>= 1;
+				m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_MaxDistance = 37.0f;
+				m_sQueueSample.m_nFramesToPlay = 8;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+void cAudioManager::UpdateGasPedalAudio(CVehicle *veh, int32 vehType)
+{
+	float gasPedal = Abs(veh->m_fGasPedal);
+	float *gasPedalAudioPtr;
+	switch(vehType){
+	case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD: gasPedalAudioPtr = &((CAutomobile*)veh)->m_fGasPedalAudio; break;
+	case VEHICLE_TYPE_BIKE: case VEHICLE_TYPE_BICYCLE: gasPedalAudioPtr = &((CBike*)veh)->m_fGasPedalAudio; break;
+	default: return;
+	}
+	if(*gasPedalAudioPtr < gasPedal) *gasPedalAudioPtr = Min(*gasPedalAudioPtr + 0.09f, gasPedal);
+	else *gasPedalAudioPtr = Max(*gasPedalAudioPtr - 0.07f, gasPedal);
+}
+
+void cAudioManager::PlayerJustGotInCar()
+{
+	if(m_bIsInitialised) bPlayerJustEnteredCar = TRUE;
+}
+
+void cAudioManager::PlayerJustLeftCar() {}
+
+void cAudioManager::AddPlayerCarSample(uint8 emittingVolume, uint32 freq, uint32 sample, uint8 bank, uint8 counter, uint8 bLooping, cVehicleParams &params)
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(emittingVolume, 37.0f, m_sQueueSample.m_fDistance);
+	if(params.m_fDistance >= 37.0f * 37.0f) m_sQueueSample.m_nVolume = 0;
+	m_sQueueSample.m_nCounter = counter;
+	m_sQueueSample.m_nSampleIndex = sample;
+	m_sQueueSample.m_nBankIndex = bank;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_nFrequency = freq;
+	if(bLooping){
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_nFramesToPlay = 8;
+	} else m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+	m_sQueueSample.m_MaxDistance = 37.0f;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_bReflections = FALSE;
+	AudioManager.AddSampleToRequestedQueue();
+}
+
+void cAudioManager::ProcessCesna(cVehicleParams &params)
+{
+	if(params.m_fDistance < 200.0f * 200.0f){
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		m_sQueueSample.m_nVolume = ComputeVolume(80, 200.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_MaxDistance = 200.0f;
+			m_sQueueSample.m_nCounter = 52;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_nSampleIndex = 65;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nFrequency = 12500;
+			m_sQueueSample.m_nFramesToPlay = 8;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_bReflections = FALSE;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		if(params.m_fDistance < 90.0f * 90.0f){
+			m_sQueueSample.m_nVolume = ComputeVolume(80, 90.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 2;
+				m_sQueueSample.m_nSampleIndex = 65;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_nFrequency = 25000;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 4;
+				m_sQueueSample.m_MaxDistance = 90.0f;
+				m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+	}
+}
+
+// a maximum of references with the result in a local (name ours): the original keeps currentGear in memory for it
+template<class T> inline T MaxRef(const T &a, const T &b) { T m = a; if(m < b) m = b; return m; }
+
+void cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh)
+{
+	static int32 GearFreqAdj[] = { 6000, 6000, 3400, 1200, 0, -1000 };	// 486598
+	int32 accelerateState;
+	int32 brakeState;
+	bool slowingDown;
+	uint8 channelUsed;
+	bool lostTraction;
+	CVehicle *vehicle;
+	float *gasPedalAudioPtr;
+	uint32 freq;
+	int32 frontRearPan;
+	uint8 currentGear;
+	uint32 baseSample;
+	int32 freqModifier, wheelSpinFreq;
+	bool processedAccelSampleStopped = false;
+	CVector pos;
+	uint32 wheelsOnGroundPrev;
+	bool isMoped = false;
+	int32 nChannel = 43;
+	bool isGolfCart = false;
+	int32 bank;
+	char buf[100];
+	uint8 vol, wheelsOnGround, engineSoundType;
+	if(m_bIsSurround) nChannel = 21;
+	float velocityChangeForAudio, gasPedalAudio, time;
+	if(bPlayerJustEnteredCar){
+		bPlayerJustEnteredCar = FALSE;
+		LastAccel = 0;
+		CurrentPretendGear = 1;
+		bHandbrakeOnLastFrame = FALSE;
+		bLostTractionLastFrame = FALSE;
+		nCruising = 0;
+		bAccelSampleStopped = TRUE;
+	}
+	if(MusicManager.PlayerInCar() && GetDriver(params.m_pVehicle) == FindPlayerPed()){
+		accelerateState = Pads[0].GetAccelerate();
+		brakeState = Pads[0].GetBrake();
+	} else {
+		accelerateState = 0;
+		brakeState = 0;
+	}
+	slowingDown = false;
+	if(params.m_fVelocityChange < -0.001f) slowingDown = true;
+	channelUsed = SampleManager.GetChannelUsedFlag(nChannel);
+	gasPedalAudio = MaxF(MinF((params.m_fVelocityChange + params.m_fVelocityChange) / params.m_pTransmission->fMaxVelocity, 1.0f), 0.0f);
+	switch(MODEL(params.m_pVehicle)){
+	case 174: case 184: case 208: case 229: case (uint32)-968: case (uint32)-969:
+		CurrentPretendGear = params.m_pTransmission->nNumberOfGears;
+		currentGear = CurrentPretendGear;
+		if(params.m_pVehicle->bIsHandbrakeOn){
+			nCruising = 0;
+			LastAccel = 0;
+			accelerateState = 0;
+			brakeState = 0;
+		} else nCruising = 1;
+		isMoped = true;
+		break;
+	default:
+		currentGear = params.m_pVehicle->m_nCurrentGear;
+		break;
+	}
+	switch(params.m_VehicleType){
+	case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD:
+		wheelsOnGround = ((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround;
+		wheelsOnGroundPrev = ((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGroundPrev;
+		gasPedalAudioPtr = &((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio;
+		velocityChangeForAudio = ((CAutomobile*)params.m_pVehicle)->m_fVelocityChangeForAudio;
+		break;
+	case VEHICLE_TYPE_BIKE:
+		wheelsOnGround = ((CBike*)params.m_pVehicle)->m_nDriveWheelsOnGround;
+		wheelsOnGroundPrev = ((CBike*)params.m_pVehicle)->m_nDriveWheelsOnGroundPrev;
+		velocityChangeForAudio = ((CBike*)params.m_pVehicle)->m_fVelocityChangeForAudio;
+		gasPedalAudioPtr = &((CBike*)params.m_pVehicle)->m_fGasPedalAudio;
+		break;
+	default: return;
+	}
+	vehicle = params.m_pVehicle;
+	if(vehicle->m_modelIndex == 174 || vehicle->m_modelIndex == 184) isGolfCart = true;
+	if(params.m_fVelocityChange != 0.0f){
+		time = vehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
+		if(time > 0.0f) freqModifier = -(int32)(uint32)(MinF(0.2f, time) * 15000.0f);
+		else freqModifier = (uint32)(MaxF(-0.2f, time) * -15000.0f);
+		if(slowingDown) freqModifier = -freqModifier;
+	} else freqModifier = 0;
+	lostTraction = false;
+	if(params.unk_1C > fAudioWheelSpinLimit) lostTraction = true;
+	float spin = MinF(fAudioWheelSpinLimit, params.unk_1C);
+	wheelSpinFreq = (uint32)(nWheelSpinFreq * (spin / fAudioWheelSpinLimit));
+	lostTraction = false;
+	if(params.unk_1C > fAudioWheelSpinLimit) lostTraction = true;
+	if(params.m_VehicleType == VEHICLE_TYPE_BIKE){
+		if(((CBike*)params.m_pVehicle)->bExtraSpeed) freqModifier += 1400;
+		freqModifier += (int32)(nBikeLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)));
+	}
+	engineSoundType = SampleData(CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex))->m_nBank;
+	bank = engineSoundType - 4;
+	sprintf(buf, "Bank %d Vehicle Index = %i\n", engineSoundType, params.m_nIndex);
+	baseSample = gBankStartSample[engineSoundType] - gBankStartSample[4];
+	if(accelerateState > 0){
+		if(nCruising > 0){
+PlayCruising:
+			bAccelSampleStopped = TRUE;
+			if(!isMoped && (accelerateState < 150 || wheelsOnGround == 0 || brakeState > 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction || currentGear < params.m_pTransmission->nNumberOfGears - 1)) nCruising = 0;
+			else {
+				if(accelerateState < 220 || params.m_fVelocityChange + 0.001f < velocityChangeForAudio){
+					if(nCruising > 3) nCruising--;
+				} else if(nCruising < 800) nCruising++;
+				freq = 22050;
+				if(isGolfCart) freq = 4270;
+				if(isGolfCart) freq = freq + params.m_fVelocityChange * 3000.0f;
+				else freq += freqModifier + wheelSpinFreq;
+				freq += nCruising * 27;
+				AddPlayerCarSample(127, engineSoundType == SFX_BANK_TRUCK ? freq >> 1 : freq, baseSample + 5828, engineSoundType, 64, TRUE, params);
+			}
+		} else {
+			bool stuckInSand = params.m_VehicleType == VEHICLE_TYPE_CAR && ((CAutomobile*)params.m_pVehicle)->bStuckInSand;
+			if(accelerateState < 150 || wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction ||
+				(currentGear < 2 && params.m_fVelocityChange - velocityChangeForAudio < 0.01f) || brakeState > 0){
+				if(((wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction) && !stuckInSand) || brakeState > 0){
+					if((wheelsOnGround == 0 && wheelsOnGroundPrev != 0) || (((params.m_pVehicle->bIsHandbrakeOn && !bHandbrakeOnLastFrame) || (lostTraction && !bLostTractionLastFrame)) && wheelsOnGround != 0))
+						*gasPedalAudioPtr *= 0.6f;
+					freqModifier = 0;
+					wheelSpinFreq = 0;
+					if(engineSoundType == 22 || engineSoundType == 23) freq = (uint32)(*gasPedalAudioPtr * 15000.0f) + 14000;
+					else freq = (uint32)(*gasPedalAudioPtr * 25000.0f) + 14000;
+					vol = (int32)(*gasPedalAudioPtr * 25.0f) + 80;
+				} else {
+					freq = (uint32)(gasPedalAudio * 8000.0f) + 16000;
+					*gasPedalAudioPtr = gasPedalAudio;
+					vol = (int32)(gasPedalAudio * 25.0f) + 80;
+				}
+				if(isGolfCart){
+					vol = gasPedalAudio * 100.0f;
+					freq = (uint32)(gasPedalAudio * 2130.0f) + 4270;
+				}
+				freq += freqModifier;
+				freq += wheelSpinFreq;
+				if(engineSoundType == SFX_BANK_TRUCK) freq >>= 1;
+				if(channelUsed){
+					SampleManager.StopChannel(nChannel);
+					bAccelSampleStopped = TRUE;
+				}
+				if(params.m_pVehicle->bIsDrowning) vol /= 4;
+				AddPlayerCarSample(vol, freq, aEngineSamples[bank].m_nRev, SFX_BANK_0, 2, TRUE, params);
+			} else {
+				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
+				int32 pan = ComputePan(37.0f, &pos);
+				if(m_bIsSurround) frontRearPan = ComputeFrontRearMix(37.0f, &pos);
+				if(bAccelSampleStopped){
+					if(CurrentPretendGear != 1 || currentGear != 2) CurrentPretendGear = Max<int32>(1, currentGear - 1);
+					processedAccelSampleStopped = true;
+					bAccelSampleStopped = FALSE;
+				}
+				if(!channelUsed){
+					if(!processedAccelSampleStopped){
+						if(CurrentPretendGear < params.m_pTransmission->nNumberOfGears - 1) CurrentPretendGear++;
+						else {
+							nCruising = 1;
+							params.m_pVehicle->bAudioChangingGear = TRUE;
+							goto PlayCruising;
+						}
+					}
+					params.m_pVehicle->bAudioChangingGear = TRUE;
+					SampleManager.InitialiseChannel(nChannel, baseSample + 5827, engineSoundType, 0, 0);
+				}
+				SampleManager.SetChannelVolume(nChannel, ComputeVolume(127, 37.0f, m_sQueueSample.m_fDistance), false);
+				SampleManager.SetChannelPan(nChannel, pan);
+				if(m_bIsSurround) SampleManager.SetChannelFrontRearPan(nChannel, frontRearPan);
+				if(engineSoundType == SFX_BANK_TRUCK){
+					int32 baseFreq = wheelSpinFreq + 22050;
+					freq = (freqModifier + baseFreq + GearFreqAdj[CurrentPretendGear]) >> 1;
+				} else if(engineSoundType == 15){
+					int32 baseFreq = wheelSpinFreq + 4270;
+					freq = freqModifier + baseFreq + GearFreqAdj[CurrentPretendGear];
+				} else {
+					int32 baseFreq = wheelSpinFreq + 22050;
+					freq = freqModifier + baseFreq + GearFreqAdj[CurrentPretendGear];
+				}
+				SampleManager.SetChannelFrequency(nChannel, freq);
+				if(!channelUsed) SampleManager.StartChannel(nChannel);
+			}
+		}
+	} else {
+		if(slowingDown){
+			if(channelUsed){
+				SampleManager.StopChannel(nChannel);
+				bAccelSampleStopped = TRUE;
+			}
+			if(wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction) gasPedalAudio = *gasPedalAudioPtr;
+			else if(params.m_VehicleType == VEHICLE_TYPE_BIKE) gasPedalAudio = 0.0f;
+			else gasPedalAudio = MinF(params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity, 1.0f);
+			if(gasPedalAudio < 0.0f) gasPedalAudio = 0.0f;
+			*gasPedalAudioPtr = gasPedalAudio;
+		} else if(LastAccel > 0){
+			if(channelUsed){
+				SampleManager.StopChannel(nChannel);
+				bAccelSampleStopped = TRUE;
+			}
+			nCruising = 0;
+			if(wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction || (params.m_fVelocityChange < 0.01f && *gasPedalAudioPtr > 0.2f)){
+				if(MODEL(params.m_pVehicle) == 229 || MODEL(params.m_pVehicle) == (uint32)-968 || MODEL(params.m_pVehicle) == (uint32)-969 || MODEL(params.m_pVehicle) == 174 || MODEL(params.m_pVehicle) == 184 || MODEL(params.m_pVehicle) == 208) gasPedalAudio = 0.0f;
+				else {
+					*gasPedalAudioPtr *= 0.6f;
+					gasPedalAudio = *gasPedalAudioPtr;
+				}
+			}
+			if(gasPedalAudio > 0.05f){
+				float relative = (gasPedalAudio - 0.05f) / 0.95f;
+				freq = (uint32)(relative * 5000.0f) + 19000;
+				vol = (int32)(relative * 25.0f) + 40;
+				if(params.m_pVehicle->bIsDrowning) vol >>= 2;
+				if(engineSoundType == SFX_BANK_TRUCK) freq >>= 1;
+				AddPlayerCarSample(vol, freq, baseSample + 5829, engineSoundType, 63, FALSE, params);
+			}
+		}
+		freq = (uint32)(gasPedalAudio * 10000.0f) + 22050;
+		vol = 127 - (int32)(gasPedalAudio * 40.0f);
+		if(isGolfCart){
+			freq = (uint32)(gasPedalAudio * 2000.0f) + 6000;
+			vol = 40 - (int32)(gasPedalAudio * 20.0f);
+		}
+		if(engineSoundType == SFX_BANK_TRUCK) freq >>= 1;
+		if(params.m_pVehicle->bIsDrowning) vol >>= 2;
+		AddPlayerCarSample(vol, freq, aEngineSamples[bank].m_nIdle, SFX_BANK_0, 52, TRUE, params);
+		CurrentPretendGear = MaxRef<uint8>(currentGear, 1);
+	}
+	LastAccel = accelerateState;
+	bHandbrakeOnLastFrame = params.m_pVehicle->bIsHandbrakeOn;
+	bLostTractionLastFrame = lostTraction;
+}
+
+bool cAudioManager::ProcessVehicleSkidding(cVehicleParams &params)
+{
+	uint8 numWheels, wheelsOnGround;
+	float gasPedalAudio, newSkidVal = 0.0f, skidVal = 0.0f;
+	tWheelState *wheelStateArr;
+	if(params.m_fDistance < 40.0f * 40.0f){
+		switch(params.m_VehicleType){
+		case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD: {
+			CAutomobile *automobile = (CAutomobile*)params.m_pVehicle;
+			numWheels = 4;
+			wheelStateArr = automobile->m_aWheelState;
+			wheelsOnGround = automobile->m_nWheelsOnGround;
+			gasPedalAudio = automobile->m_fGasPedalAudio;
+			break;
+		}
+		case VEHICLE_TYPE_BIKE: case VEHICLE_TYPE_BICYCLE: {
+			CBike *bike = (CBike*)params.m_pVehicle;
+			numWheels = 2;
+			wheelStateArr = bike->m_aWheelState;
+			wheelsOnGround = bike->m_nWheelsOnGround;
+			gasPedalAudio = bike->m_fGasPedalAudio;
+			break;
+		}
+		default: return true;
+		}
+		if(wheelsOnGround > 0){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			for(uint8 i = 0; i < numWheels; i++){
+				if(wheelStateArr[i] == WHEEL_STATE_NORMAL) continue;
+				cTransmission *transmission = params.m_pTransmission;
+				switch(transmission->nDriveType){
+				case 'R':
+					if(i == 1 || i == 3) newSkidVal = GetVehicleDriveWheelSkidValue(params.m_pVehicle, wheelStateArr[i], gasPedalAudio, transmission, params.m_fVelocityChange);
+					else newSkidVal = GetVehicleNonDriveWheelSkidValue(params.m_pVehicle, wheelStateArr[i], transmission, params.m_fVelocityChange);
+					break;
+				case 'F':
+					if(i == 0 || i == 2) newSkidVal = GetVehicleDriveWheelSkidValue(params.m_pVehicle, wheelStateArr[i], gasPedalAudio, transmission, params.m_fVelocityChange);
+					else newSkidVal = GetVehicleNonDriveWheelSkidValue(params.m_pVehicle, wheelStateArr[i], transmission, params.m_fVelocityChange);
+					break;
+				case '4':
+					newSkidVal = GetVehicleDriveWheelSkidValue(params.m_pVehicle, wheelStateArr[i], gasPedalAudio, transmission, params.m_fVelocityChange);
+					break;
+				default: break;
+				}
+				if(newSkidVal > skidVal) skidVal = newSkidVal;
+			}
+			if(skidVal > 0.0f){
+				uint8 vol = skidVal * 55.0f;
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 40.0f, m_sQueueSample.m_fDistance);
+				int32 volume = vol = m_sQueueSample.m_nVolume;
+				if(vol > 0){
+					m_sQueueSample.m_nCounter = 3;
+					switch(params.m_pVehicle->m_nSurfaceTouched){
+					case 2: case 25:
+						m_sQueueSample.m_nSampleIndex = 239;
+						m_sQueueSample.m_nFrequency = skidVal * 13000.0f + 35000.0f;
+						m_sQueueSample.m_nVolume >>= 2;
+						if(m_sQueueSample.m_nVolume == 0) return true;
+						break;
+					case 3: case 4: case 18: case SURFACE_WATER: case 33:
+						m_sQueueSample.m_nSampleIndex = 175;
+						m_sQueueSample.m_nFrequency = skidVal * 3000.0f + 5000.0f;
+						break;
+					default:
+						m_sQueueSample.m_nSampleIndex = 260;
+						m_sQueueSample.m_nFrequency = skidVal * 5000.0f + 11000.0f;
+						if(params.m_VehicleType == VEHICLE_TYPE_BIKE) m_sQueueSample.m_nFrequency += 2000;
+						break;
+					}
+					if(params.m_VehicleType == VEHICLE_TYPE_BICYCLE){
+						m_sQueueSample.m_nSampleIndex = 239;
+						m_sQueueSample.m_nVolume = volume >> 2;
+						if(params.m_pVehicle->m_nSurfaceTouched == 2) m_sQueueSample.m_nVolume >>= 1;
+					}
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 8;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+					m_sQueueSample.m_MaxDistance = 40.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 3;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+static inline CVector GetTurnSpeed(CVehicle *veh) { return veh->GetTurnSpeed(); }
+float cAudioManager::GetVehicleDriveWheelSkidValue(CVehicle *veh, tWheelState wheelState, float gasPedalAudio, cTransmission *transmission, float velocityChange)
+{
+	float relativeVelChange = 0.0f;
+	switch(wheelState){
+	case WHEEL_STATE_SPINNING:
+		if(gasPedalAudio > 0.4f) {
+			relativeVelChange = (gasPedalAudio - 0.4f) * 1.6666666f;
+			relativeVelChange *= 0.75f;
+		}
+		break;
+	case WHEEL_STATE_FIXED: {
+		if(gasPedalAudio > 0.4f) gasPedalAudio = (gasPedalAudio - 0.4f) * 1.6666666f;
+		velocityChange = Abs(velocityChange);
+		if(velocityChange > 0.04f) relativeVelChange = Min(1.0f, velocityChange / transmission->fMaxVelocity);
+		if(gasPedalAudio > relativeVelChange) relativeVelChange = gasPedalAudio;
+		break;
+	}
+	case WHEEL_STATE_SKIDDING:
+		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
+		break;
+	default: break;
+	}
+	return Max(relativeVelChange, Min(1.0f, Abs(GetTurnSpeed(veh).z) * 20.0f));
+}
+
+float cAudioManager::GetVehicleNonDriveWheelSkidValue(CVehicle *veh, tWheelState wheelState, cTransmission *transmission, float velocityChange)
+{
+	float relativeVelChange = 0.0f;
+	if(wheelState == WHEEL_STATE_SKIDDING) relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
+	return Max(relativeVelChange, Min(1.0f, Abs(GetTurnSpeed(veh).z) * 20.0f));
+}
+
+bool cAudioManager::ProcessVehicleHorn(cVehicleParams &params)
+{
+	if(params.m_fDistance < 40.0f * 40.0f){
+		if(params.m_pVehicle->m_bSirenOrAlarm && UsesSirenSwitching(params)) return true;
+		if(params.m_pVehicle->m_modelIndex == 244) return true;
+		if(params.m_pVehicle->IsAlarmOn()) return true;
+		if(params.m_VehicleType == VEHICLE_TYPE_BICYCLE) return true;
+		if(params.m_pVehicle->m_nCarHornTimer > 0){
+			if(params.m_pVehicle->GetStatus() != STATUS_PLAYER){
+				if(params.m_pVehicle->m_nCarHornTimer > 44) params.m_pVehicle->m_nCarHornTimer = 44;
+				if(params.m_pVehicle->m_nCarHornTimer == 44) params.m_pVehicle->m_nCarHornPattern = (m_sQueueSample.m_nEntityIndex + m_FrameCounter) % 8;
+				if(!HornPattern[params.m_pVehicle->m_nCarHornPattern][44 - params.m_pVehicle->m_nCarHornTimer]) return true;
+			}
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(params.m_pVehicle->bIsDrowning ? 20 : 80, 40.0f, m_sQueueSample.m_fDistance);
+			CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 4;
+				if(params.m_VehicleType == VEHICLE_TYPE_BICYCLE){
+					m_sQueueSample.m_nSampleIndex = 65;
+					m_sQueueSample.m_nFrequency = 22000;
+					m_sQueueSample.m_nLoopCount = 1;
+					m_sQueueSample.m_nFramesToPlay = 0;
+				} else {
+					m_sQueueSample.m_nFramesToPlay = 4;
+					m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
+					m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+					m_sQueueSample.m_nLoopCount = 0;
+				}
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 2;
+				m_sQueueSample.m_fSpeedMultiplier = 5.0f;
+				m_sQueueSample.m_MaxDistance = 40.0f;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::UsesSiren(const cVehicleParams &params) { return params.m_pVehicle->UsesSiren() != false; }
+
+bool cAudioManager::UsesSirenSwitching(const cVehicleParams &params)
+{
+	if(params.m_nIndex == 194 - 170 || params.m_nIndex == 244 - 170) return false;
+	return params.m_pVehicle->UsesSiren() != false;
+}
+
+bool cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams &params)
+{
+	if(params.m_pVehicle->GetStatus() == STATUS_WRECKED) return false;
+	if(CWorld::GetClosestSirenVehicle(0) != params.m_pVehicle && FindPlayerVehicle() != params.m_pVehicle) return false;
+	CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+	if(params.m_fDistance < 110.0f * 110.0f){
+		if(!params.m_pVehicle->m_bSirenOrAlarm && !params.m_pVehicle->IsAlarmOn()) return true;
+		if(params.m_pVehicle->IsAlarmOn()){
+			uint32 time = CTimer::GetTimeInMilliseconds();
+			if(time > params.m_pVehicle->m_nCarHornTimer) params.m_pVehicle->m_nCarHornTimer = time + 750;
+			if(params.m_pVehicle->m_nCarHornTimer < time + 375) return true;
+		}
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		m_sQueueSample.m_nVolume = ComputeVolume(params.m_pVehicle->bIsDrowning ? 20 : 80, 110.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 5;
+			if(UsesSiren(params)){
+				if(params.m_pVehicle->GetStatus() == STATUS_ABANDONED) return true;
+				if(params.m_pVehicle->m_nCarHornTimer > 0 && params.m_nIndex != 194 - 170 && params.m_nIndex != 244 - 170){
+					m_sQueueSample.m_nSampleIndex = 257;
+					if(params.m_nIndex == 193 - 170) m_sQueueSample.m_nFrequency = 12668;
+					else m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(257);
+					m_sQueueSample.m_nCounter = 60;
+				} else if(params.m_nIndex == 204 - 170){
+					m_sQueueSample.m_nSampleIndex = 229;
+					m_sQueueSample.m_nFrequency = 11440;
+				} else {
+					m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nSirenOrAlarmSample;
+					m_sQueueSample.m_nFrequency = SampleData(mi)->m_nSirenOrAlarmFrequency;
+				}
+			} else {
+				m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
+				m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+			}
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_MaxDistance = 110.0f;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 5;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::UsesReverseWarning(uint32 model)
+{
+	switch(model){
+	case 194 - 170: case 216 - 170: case 220 - 170: case 237 - 170: case 241 - 170: case (uint32)(-999 - 170): case (uint32)(-966 - 170): return true;
+	default: return false;
+	}
+}
+
+bool cAudioManager::ProcessVehicleReverseWarning(cVehicleParams &params)
+{
+	if(params.m_fDistance < 50.0f * 50.0f){
+		if(params.m_pVehicle->bEngineOn && params.m_pVehicle->m_fGasPedal < 0.0f){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(params.m_pVehicle->bIsDrowning ? 15 : 60, 50.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 12;
+				m_sQueueSample.m_nSampleIndex = 242;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 2;
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(242) + (100 * m_sQueueSample.m_nEntityIndex & 1023);
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+				m_sQueueSample.m_MaxDistance = 50.0f;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 3;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessVehicleDoors(cVehicleParams &params)
+{
+	if(params.m_fDistance < 40.0f * 40.0f){
+		CAutomobile *automobile = (CAutomobile*)params.m_pVehicle;
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		for(uint8 i = 0; i < 6; i++){
+			if((uint8)automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING){
+				if(DoorFree(automobile, i)){
+					float velocity = Abs(DoorVel2(automobile, i));
+					if(velocity > 0.0035f){
+						if(velocity > 0.3f) velocity = 0.3f;
+						uint8 vol = velocity * (100.0f / 0.3f);
+						m_sQueueSample.m_nVolume = ComputeVolume(vol, 40.0f, m_sQueueSample.m_fDistance);
+						if(m_sQueueSample.m_nVolume > 0){
+							m_sQueueSample.m_nCounter = i + 6;
+							m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 4 + 99;
+							m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) + RandomDisplacement(1000);
+							m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+							m_sQueueSample.m_MaxDistance = 40.0f;
+							m_sQueueSample.m_nPriority = 10;
+							m_sQueueSample.m_bIs2D = FALSE;
+							m_sQueueSample.m_fSpeedMultiplier = 1.0f;
+							m_sQueueSample.m_nLoopCount = 1;
+							m_sQueueSample.m_bStatic = TRUE;
+							m_sQueueSample.m_bReflections = TRUE;
+							AudioManager.AddSampleToRequestedQueue();
+						}
+					}
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessAirBrakes(cVehicleParams &params)
+{
+	if(params.m_fDistance < 30.0f * 30.0f){
+		CAutomobile *automobile = (CAutomobile*)params.m_pVehicle;
+		if(automobile->bEngineOn && ((automobile->m_fVelocityChangeForAudio >= 0.025f && params.m_fVelocityChange < 0.025f) || (automobile->m_fVelocityChangeForAudio <= -0.025f && params.m_fVelocityChange > -0.025f))){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			uint8 rand = m_anRandomTable[0] % 10 + 70;
+			m_sQueueSample.m_nVolume = ComputeVolume(rand, 30.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nCounter = 13;
+				m_sQueueSample.m_nSampleIndex = 0;
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(0);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 10;
+				m_sQueueSample.m_nLoopCount = 1;
+				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+				m_sQueueSample.m_MaxDistance = 30.0f;
+				m_sQueueSample.m_bStatic = TRUE;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::HasAirBrakes(uint32 model)
+{
+	switch(model){
+	case 24: case 46: case 48: case 50: case 67: case 71: case -999 - 170: case -966 - 170: return true;
+	default: return false;
+	}
+}
+
+bool cAudioManager::ProcessEngineDamage(cVehicleParams &params)
+{
+	uint8 vol;
+	if(params.m_fDistance < 30.0f * 30.0f){
+		if(MODEL(params.m_pVehicle) == (uint32)-1000) return true;
+		if(params.m_pVehicle->GetStatus() == STATUS_WRECKED) return true;
+		float health = params.m_pVehicle->m_fHealth;
+		if(health >= 390.0f) return true;
+		if(health < 250.0f){
+			m_sQueueSample.m_nSampleIndex = 68;
+			m_sQueueSample.m_nPriority = 7;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(68);
+			vol = 60;
+		} else {
+			vol = 30;
+			m_sQueueSample.m_nSampleIndex = 220;
+			m_sQueueSample.m_nPriority = 7;
+			m_sQueueSample.m_nFrequency = 27000;
+		}
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		if(params.m_pVehicle->bIsDrowning) vol >>= 2;
+		m_sQueueSample.m_nVolume = ComputeVolume(vol, 30.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 28;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 30.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 3;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessCarBombTick(cVehicleParams &params)
+{
+	uint32 bombType;
+	if(params.m_fDistance < 40.0f * 40.0f){
+		CVehicle *vehicle = params.m_pVehicle;
+		if(vehicle->bEngineOn){
+			switch(params.m_VehicleType){
+			case VEHICLE_TYPE_BIKE: bombType = ((CBike*)vehicle)->m_bombType; break;
+			case VEHICLE_TYPE_CAR: case VEHICLE_TYPE_QUAD: bombType = ((CAutomobile*)vehicle)->m_bombType; break;
+			default: return true;
+			}
+			if(bombType == CARBOMB_TIMEDACTIVE){
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				m_sQueueSample.m_nVolume = ComputeVolume(60, 40.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_nCounter = 35;
+					m_sQueueSample.m_nSampleIndex = 130;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 0;
+					m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(130);
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+					m_sQueueSample.m_MaxDistance = 40.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 3;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+// The volume lives in memory in ProcessVehicleOneShots, so the original limits it through a reference
+static inline float LimitVolume(float limit, const uint8 &vol) { float v = vol; return MinOp(limit, v); }	// min.s; with ?: the operands are swapped
+
+#define EVENT m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i]
+#define EVENTVOL m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]
+void cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
+{
+	cPedParams pedParams;
+	static uint8 WaveIndex = 41;	// 486728
+	static uint8 GunIndex = 53;
+	static uint32 WaterFallFrame = 0;	// 48672C
+	static uint8 HeliIndex = 0;	// 486730
+	static uint8 JumpIndex = 82;
+	static uint8 TyreIndex = 91;
+	float maxDist, eventRelVol, eventVol;
+	bool bLoop, stereo;
+	uint8 vol;
+	CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+	for(uint16 i = 0; i < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; i++){
+		stereo = false;
+		m_sQueueSample.m_bReflections = FALSE;
+		bLoop = false;
+		switch(EVENT){
+		case SOUND_HELI_BLADE: {
+			float bladeVol = ((CAutomobile*)params.m_pVehicle)->m_aWheelSpeed[1] * 50.0f / 11.0f;
+			if(bladeVol < 0.2f || bladeVol == 1.0f) continue;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			maxDist = 35.0f * 35.0f;
+			vol = (1.0f - bladeVol) * 70.0f;
+			m_sQueueSample.m_nSampleIndex = 41;
+			m_sQueueSample.m_nCounter = HeliIndex + 89;
+			if(HeliIndex == 1) HeliIndex = 0;
+			else HeliIndex++;
+			m_sQueueSample.m_nFrequency = (uint32)(bladeVol * 8000.0f) + 16000;
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
+			m_sQueueSample.m_nPriority = 2;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			break;
+		}
+		case SOUND_CAR_WINDSHIELD_CRACK:
+			vol = m_anRandomTable[1] % 30 + 80;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = 165;
+			maxDist = 40.0f * 40.0f;
+			m_sQueueSample.m_nCounter = 68;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(165);
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			break;
+		case SOUND_CAR_DOOR_OPEN_BONNET: case SOUND_CAR_DOOR_OPEN_BUMPER: case SOUND_CAR_DOOR_OPEN_FRONT_LEFT: case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT: case SOUND_CAR_DOOR_OPEN_BACK_LEFT: case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
+			vol = m_anRandomTable[1] % 10 + 117;
+			maxDist = 50.0f * 50.0f;
+			switch(SampleData(mi)->m_bDoorType){
+			case 0: m_sQueueSample.m_nSampleIndex = 219; break;
+			case 2: m_sQueueSample.m_nSampleIndex = 279; break;
+			case 3: m_sQueueSample.m_nSampleIndex = 0; break;
+			default: m_sQueueSample.m_nSampleIndex = 217; break;
+			}
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = EVENT + 10;
+			if(params.m_pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI) m_sQueueSample.m_nFrequency = 23459;
+			else m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_MaxDistance = 50.0f;
+			m_sQueueSample.m_bReflections = TRUE;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			break;
+		case SOUND_CAR_DOOR_CLOSE_BONNET: case SOUND_CAR_DOOR_CLOSE_BUMPER: case SOUND_CAR_DOOR_CLOSE_FRONT_LEFT: case SOUND_CAR_DOOR_CLOSE_FRONT_RIGHT: case SOUND_CAR_DOOR_CLOSE_BACK_LEFT: case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
+			vol = m_anRandomTable[2] % 5 + 122;
+			maxDist = 50.0f * 50.0f;
+			switch(SampleData(mi)->m_bDoorType){
+			case 0: m_sQueueSample.m_nSampleIndex = 218; break;
+			case 2: m_sQueueSample.m_nSampleIndex = 278; break;
+			case 3: m_sQueueSample.m_nSampleIndex = 0; break;
+			default: m_sQueueSample.m_nSampleIndex = 216; break;
+			}
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = EVENT + 22;
+			if(params.m_pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI) m_sQueueSample.m_nFrequency = 28062;
+			else m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_MaxDistance = 50.0f;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_bReflections = TRUE;
+			break;
+		case SOUND_CAR_ENGINE_START:
+			if(params.m_pVehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_CAR) continue;
+			if(MODEL(params.m_pVehicle) == (uint32)-1000) continue;
+			vol = 60;
+			m_sQueueSample.m_nSampleIndex = 90;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 33;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(90);
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			maxDist = 30.0f * 30.0f;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_MaxDistance = 30.0f;
+			m_sQueueSample.m_bReflections = TRUE;
+			break;
+		case SOUND_WEAPON_HIT_VEHICLE:
+			m_sQueueSample.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % (int32)ARRAY_SIZE(m_anRandomTable)] % 6 + 25;
+			m_sQueueSample.m_nCounter = 34;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_nPriority = 7;
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			maxDist = 40.0f * 40.0f;
+			vol = m_anRandomTable[3] % 20 + 90;
+			break;
+		case SOUND_BOMB_TIMED_ACTIVATED: case SOUND_91: case SOUND_BOMB_ONIGNITION_ACTIVATED: case SOUND_BOMB_TICK:
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = 6;
+			maxDist = 50.0f * 50.0f;
+			m_sQueueSample.m_nCounter = 36;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(6);
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_MaxDistance = 50.0f;
+			m_sQueueSample.m_bReflections = TRUE;
+			vol = 50;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			break;
+		case SOUND_CAR_LIGHT_BREAK:
+			m_sQueueSample.m_nCounter = 37;
+			m_sQueueSample.m_nSampleIndex = 166;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = 9 * SampleManager.GetSampleBaseFrequency(166) / 10;
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 3);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_nPriority = 5;
+			maxDist = 30.0f * 30.0f;
+			m_sQueueSample.m_MaxDistance = 30.0f;
+			vol = m_anRandomTable[4] % 10 + 30;
+			break;
+		case SOUND_PLANE_ON_GROUND:
+			maxDist = 180.0f * 180.0f;
+			m_sQueueSample.m_nSampleIndex = 186;
+			m_sQueueSample.m_nCounter = 81;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(186);
+			m_sQueueSample.m_nPriority = 2;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = 180.0f;
+			vol = m_anRandomTable[4] % 25 + 75;
+			break;
+		case SOUND_CAR_JERK:
+			m_sQueueSample.m_nSampleIndex = 255;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 87;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(255);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 3);
+			maxDist = 35.0f * 35.0f;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_nPriority = 5;
+			vol = m_anRandomTable[1] % 15 + 55;
+			break;
+		case SOUND_CAR_HYDRAULIC_1: case SOUND_CAR_HYDRAULIC_2:
+			if(EVENT == SOUND_CAR_HYDRAULIC_1) m_sQueueSample.m_nFrequency = 15600;
+			else m_sQueueSample.m_nFrequency = 13118;
+			m_sQueueSample.m_nSampleIndex = 270;
+			m_sQueueSample.m_nCounter = 51;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			maxDist = 35.0f * 35.0f;
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 3);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			m_sQueueSample.m_nPriority = 5;
+			vol = m_anRandomTable[0] % 15 + 55;
+			break;
+		case SOUND_CAR_HYDRAULIC_3:
+			maxDist = 35.0f * 35.0f;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = 271;
+			m_sQueueSample.m_nCounter = 86;
+			bLoop = true;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(270);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			m_sQueueSample.m_nFramesToPlay = 7;
+			vol = m_anRandomTable[0] % 15 + 55;
+			break;
+		case SOUND_WATER_FALL:
+			if(m_FrameCounter <= WaterFallFrame) continue;
+			maxDist = 40.0f * 40.0f;
+			WaterFallFrame = m_FrameCounter + 6;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = 267;
+			m_sQueueSample.m_nCounter = 15;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 16000;
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			vol = m_anRandomTable[4] % 20 + 90;
+			m_sQueueSample.m_bReflections = TRUE;
+			break;
+		case SOUND_CAR_BOMB_TICK:
+			m_sQueueSample.m_nSampleIndex = 23;
+			m_sQueueSample.m_nCounter = 80;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(23);
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_MaxDistance = 30.0f;
+			vol = 60;
+			m_sQueueSample.m_bReflections = TRUE;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			maxDist = 30.0f * 30.0f;
+			break;
+		case SOUND_CAR_SPLASH:
+			if(EVENTVOL > 150.0f){} else continue;
+			if(EVENTVOL > 800.0f) EVENTVOL = 800.0f;
+			eventRelVol = (EVENTVOL - 150.0f) / 650.0f;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[0] & 1) + 17;
+			m_sQueueSample.m_nCounter = WaveIndex++;
+			if(WaveIndex > 46) WaveIndex = 41;
+			m_sQueueSample.m_nFrequency = (uint32)(eventRelVol * 7000.0f) + 6000;
+			vol = eventRelVol * 35.0f;
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 60.0f;
+			maxDist = 60.0f * 60.0f;
+			break;
+		case SOUND_CAR_JUMP: case SOUND_CAR_JUMP_2: {
+			maxDist = 25.0f * 25.0f;
+			if(EVENT == SOUND_CAR_JUMP_2){
+				m_sQueueSample.m_nSampleIndex = 282;
+				vol = (int32)(60.0f * EVENTVOL) * 2;
+				vol = LimitVolume(50.0f, vol);
+			} else {
+				m_sQueueSample.m_nSampleIndex = 280;
+				vol = (int32)(100.0f * EVENTVOL) * 4;
+				vol = LimitVolume(40.0f, vol);
+			}
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = JumpIndex++;
+			if(JumpIndex > 85) JumpIndex = 82;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(280);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+			if(params.m_VehicleType == VEHICLE_TYPE_BIKE) m_sQueueSample.m_nFrequency *= 2;
+			m_sQueueSample.m_nPriority = 6;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 25.0f;
+			break;
+		}
+		case SOUND_CAR_TYRE_POP:
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nSampleIndex = 281;
+			m_sQueueSample.m_nCounter = TyreIndex++;
+			if(TyreIndex > 94) TyreIndex = 91;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(281);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(2000);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = 45.0f;
+			m_sQueueSample.m_nPriority = 2;
+			maxDist = 45.0f * 45.0f;
+			vol = m_anRandomTable[4] % 10 + 117;
+			break;
+		case SOUND_WEAPON_SHOT_FIRED:
+			switch(MODEL(params.m_pVehicle)){
+			case 261: case 275: case (uint32)-996: case (uint32)-995: case (uint32)-973: case (uint32)-964: {
+				if(MODEL(params.m_pVehicle) != 275 || CPad::GetPad(0)->GetHandBrake() || FindVehicleOfPlayer() != params.m_pVehicle){
+					m_sQueueSample.m_nSampleIndex = 196;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				} else {
+					m_sQueueSample.m_nSampleIndex = 246;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				}
+				vol = 127;
+				maxDist = 120.0f * 120.0f;
+				m_sQueueSample.m_nCounter = GunIndex++;
+				if(GunIndex > 58) GunIndex = 53;
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(196);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+				m_sQueueSample.m_MaxDistance = 120.0f;
+				m_sQueueSample.m_nPriority = 2;
+				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+				m_sQueueSample.m_bReflections = TRUE;
+				stereo = true;
+				break;
+			}
+			default:
+				vol = m_anRandomTable[2] % 7 + 120;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_nSampleIndex = 285;
+				maxDist = 120.0f * 120.0f;
+				m_sQueueSample.m_nCounter = GunIndex++;
+				if(GunIndex > 58) GunIndex = 53;
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(285);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_MaxDistance = 120.0f;
+				m_sQueueSample.m_bReflections = TRUE;
+				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+				break;
+			}
+			break;
+		case SOUND_TRAIN_DOOR_CLOSE: case SOUND_TRAIN_DOOR_OPEN:
+			m_sQueueSample.m_nCounter = 59;
+			m_sQueueSample.m_nSampleIndex = 0;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 11025;
+			maxDist = 35.0f * 35.0f;
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_fSpeedMultiplier = 5.0f;
+			m_sQueueSample.m_MaxDistance = 35.0f;
+			vol = m_anRandomTable[1] % 20 + 70;
+			break;
+		case SOUND_SPLATTER:
+			m_sQueueSample.m_nSampleIndex = (uint32)(EVENTVOL + 225.0f);
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 48;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(6000) + 16000;
+			maxDist = 40.0f * 40.0f;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			vol = m_anRandomTable[4] % 20 + 55;
+			m_sQueueSample.m_bReflections = TRUE;
+			break;
+		case SOUND_CAR_PED_COLLISION: {
+			eventVol = Min(20.0f, EVENTVOL);
+			eventVol /= 20.0f;
+			uint8 v = eventVol * 127.0f;
+			vol = Min(127, 3 * v >> 1);
+			if(vol == 0) continue;
+			m_sQueueSample.m_nCounter = 50;
+			m_sQueueSample.m_nSampleIndex = 148;
+			maxDist = 40.0f * 40.0f;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(148);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			break;
+		}
+		case SOUND_PED_HELI_PLAYER_FOUND:
+			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
+			pedParams.m_fDistance = params.m_fDistance;
+			SetupPedComments(pedParams, SOUND_PED_HELI_PLAYER_FOUND);
+			continue;
+		case SOUND_PED_VCPA_PLAYER_FOUND:
+			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
+			pedParams.m_fDistance = params.m_fDistance;
+			SetupPedComments(pedParams, SOUND_PED_VCPA_PLAYER_FOUND);
+			continue;
+		case SOUND_CAR_TANK_TURRET_ROTATE: {
+			float turretVol = EVENTVOL;
+			if(turretVol > 0.0384f) turretVol = 0.0384f;
+			m_sQueueSample.m_nSampleIndex = 272;
+			m_sQueueSample.m_nCounter = 79;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			float relVol = turretVol * 26.041666f;
+			m_sQueueSample.m_nFrequency = (uint32)(relVol * 3000.0f) + 9000;
+			bLoop = true;
+			m_sQueueSample.m_nPriority = 2;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			maxDist = 40.0f * 40.0f;
+			vol = (int32)(relVol * 37.0f) + 90;
+			m_sQueueSample.m_nFramesToPlay = 3;
+			m_sQueueSample.m_MaxDistance = 40.0f;
+			break;
+		}
+		default: continue;
+		}
+		if(params.m_fDistance < maxDist){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				if(bLoop){
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_bStatic = FALSE;
+				} else {
+					m_sQueueSample.m_nLoopCount = 1;
+					m_sQueueSample.m_bStatic = TRUE;
+				}
+				if(stereo){
+					if(m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance){
+						m_sQueueSample.m_nPan = 0;
+						m_sQueueSample.m_bIs2D = TRUE;
+					} else {
+						stereo = false;
+						m_sQueueSample.m_bIs2D = FALSE;
+					}
+				} else m_sQueueSample.m_bIs2D = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+				if(stereo){
+					m_sQueueSample.m_nPan = 127;
+					m_sQueueSample.m_nSampleIndex++;
+					m_sQueueSample.m_nCounter = GunIndex++;
+					if(GunIndex > 58) GunIndex = 53;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+	}
+}
+
+
+bool cAudioManager::ProcessFerryNoise(cVehicleParams &params)
+{
+	if(params.m_fDistance < 70.0f * 70.0f){
+		if(params.m_fVelocityChange > 0.0f){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			if(params.m_fDistance < 70.0f * 70.0f){
+				float multiplier = (70.0f * 70.0f - params.m_fDistance) / (70.0f * 70.0f);
+				m_sQueueSample.m_nVolume = multiplier * 30.0f;
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nSampleIndex = 20;
+					m_sQueueSample.m_nCounter = 33;
+					m_sQueueSample.m_nPriority = 5;
+					m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(20) + 100 * m_sQueueSample.m_nEntityIndex % 987;
+					m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+					m_sQueueSample.m_MaxDistance = 70.0f;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 3;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+					m_sQueueSample.m_nFrequency = 12000;
+					m_sQueueSample.m_bReflections = FALSE;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_nPriority = 3;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_nCounter = 40;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nSampleIndex = 19;
+					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+					m_sQueueSample.m_MaxDistance = 120.0f;
+					m_sQueueSample.m_nFramesToPlay = 7;
+					m_sQueueSample.m_nVolume = multiplier * 45.0f;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessBoatEngine(cVehicleParams &params)
+{
+	uint32 baseFreq;
+	float padRelativeAccelerate, freqModificator, volModificator;
+	uint8 baseVol;
+	bool isV12 = false, isPlayerVeh;
+	if(params.m_fDistance < 120.0f * 120.0f){
+		if(params.m_pVehicle->GetStatus() == STATUS_WRECKED) return true;
+		uint32 modelIndex = MODEL(params.m_pVehicle);
+		switch(modelIndex){
+		case 248: case 250:
+			baseFreq = 1782;
+			freqModificator = 463.0f;
+			volModificator = 30.0f;
+			baseVol = 75;
+			break;
+		case 214:
+			baseFreq = 3775;
+			freqModificator = 715.0f;
+			baseVol = 0;
+			volModificator = 105.0f;
+			break;
+		case 185: case 215: case 219: case 225: case 247: case 249: case 257: case 258: case 264: case 277: case (uint32)-997:
+			baseFreq = 9000;
+			freqModificator = 6000.0f;
+			volModificator = 30.0f;
+			isV12 = true;
+			baseVol = 75;
+			break;
+		default: return true;
+		}
+		CBoat *boat = (CBoat*)params.m_pVehicle;
+		if(!boat) return false;
+		if(boat->unk_444 == 0) boat->unk_444 = baseFreq;
+		if(FindPlayerVehicle() == params.m_pVehicle){
+			int32 accelerateState = Pads[0].GetAccelerate(), brakeState = Pads[0].GetBrake();
+			padRelativeAccelerate = (int16)((int16)accelerateState > (int16)brakeState ? accelerateState : brakeState) / 255.0f;
+			isPlayerVeh = true;
+		} else {
+			isPlayerVeh = false;
+			padRelativeAccelerate = Max(Abs(boat->m_fGasPedal), Abs(boat->m_fBrakePedal));
+		}
+		uint32 freq = baseFreq + (uint32)(padRelativeAccelerate * freqModificator);
+		int32 vol = baseVol + (uint8)(padRelativeAccelerate * volModificator);
+		if(!boat->bPropellerInWater) freq = 9 * freq >> 3;
+		if(isPlayerVeh){
+			if(freq > (uint32)boat->unk_444){
+				if(isV12) freq = Min(freq, (uint32)boat->unk_444 + 100);
+				else freq = Min(freq, (uint32)boat->unk_444 + 15);
+			} else {
+				if(isV12) freq = Max(freq, (uint32)boat->unk_444 - 100);
+				else freq = Max(freq, (uint32)boat->unk_444 - 15);
+			}
+			if(vol > boat->unk_448) vol = Min(vol, boat->unk_448 + 3);
+			else vol = Max(vol, boat->unk_448 - 3);
+		}
+		float speed = __builtin_sqrtf(SQR(boat->m_vecMoveSpeed.x) + SQR(boat->m_vecMoveSpeed.y));
+		if(vol > 0 && (isPlayerVeh || boat->AreThereAnyPassengers() || (boat->pDriver && boat->pDriver->bIsVisible != false))){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 120.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				if(m_sQueueSample.m_nVolume > MAX_VOLUME) m_sQueueSample.m_nVolume = MAX_VOLUME;
+				if(!isPlayerVeh && speed < 0.01f) m_sQueueSample.m_nVolume >>= 2;
+				m_sQueueSample.m_nFrequency = freq;
+				m_sQueueSample.m_nCounter = 40;
+				if(isV12) m_sQueueSample.m_nSampleIndex = 19;
+				else m_sQueueSample.m_nSampleIndex = 16;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_MaxDistance = 120.0f;
+				m_sQueueSample.m_nFramesToPlay = 7;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		if(modelIndex == 214){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(80, 120.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0 && (isPlayerVeh || boat->AreThereAnyPassengers() || boat->pDriver)){
+				m_sQueueSample.m_nFrequency = 6000;
+				m_sQueueSample.m_nCounter = 39;
+				m_sQueueSample.m_nSampleIndex = 152;
+				m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex * 65536) % 1000;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_MaxDistance = 120.0f;
+				m_sQueueSample.m_nFramesToPlay = 7;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		if(isPlayerVeh){
+			boat->unk_448 = vol;
+			boat->unk_444 = freq;
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessJetskiEngine(cVehicleParams &params)
+{
+	static uint32 LastFreq = 5000;	// 486734
+	static uint8 LastVol = 0;	// 486738
+	uint32 freq;
+	int32 vol;
+	bool isPlayerVeh;
+	if(params.m_fDistance < 120.0f * 120.0f){
+		CBoat *boat = (CBoat*)params.m_pVehicle;
+		if(boat->GetStatus() == STATUS_WRECKED) return true;
+		if(!boat->pDriver) return false;
+		float freqModificator = 3000.0f, volModificator = 27.0f;
+		if(!boat) return false;
+		CVehicle *playerVehicle = FindPlayerVehicle();
+		if(playerVehicle == params.m_pVehicle){
+			float relativeSpeed = playerVehicle->GetMoveSpeed().Magnitude();
+			if(relativeSpeed > 1.0f) relativeSpeed = 1.0f;
+			freq = (uint32)(relativeSpeed * freqModificator) + 5000;
+			vol = (uint8)(relativeSpeed * volModificator) + 100;
+			if(boat->unk_450 > 0.5f) freq += 500;
+			int32 accelerateState = Pads[0].GetAccelerate(), brakeState = Pads[0].GetBrake();
+			float padRelativeAccelerate = (int16)((int16)accelerateState > (int16)brakeState ? accelerateState : brakeState) / 255.0f;
+			isPlayerVeh = true;
+		} else {
+			isPlayerVeh = false;
+			float relativeSpeed = Max(Abs(boat->m_fGasPedal), Abs(boat->m_fBrakePedal));
+			freq = (uint32)(relativeSpeed * freqModificator) + 5000;
+			vol = (uint8)(relativeSpeed * volModificator) + 100;
+		}
+		int32 extraFreq = (int8)boat->m_boat_unused3 < 5 ? 0 : 1500;
+		if(isPlayerVeh){
+			if(freq > LastFreq) freq = Min(freq, LastFreq + 25);
+			else freq = Max(freq, LastFreq - 100);
+			if(vol > LastVol) vol = Min(vol, LastVol + 3);
+			else vol = Max(vol, LastVol - 3);
+		}
+		if(vol > 0 && (isPlayerVeh || boat->AreThereAnyPassengers() || (boat->pDriver && boat->pDriver->bIsVisible != false))){
+			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(vol, 120.0f, m_sQueueSample.m_fDistance);
+			if(m_sQueueSample.m_nVolume > 0){
+				m_sQueueSample.m_nVolume += 50;
+				if(m_sQueueSample.m_nVolume > MAX_VOLUME) m_sQueueSample.m_nVolume = MAX_VOLUME;
+				m_sQueueSample.m_nFrequency = freq + extraFreq;
+				m_sQueueSample.m_nCounter = 40;
+				m_sQueueSample.m_nSampleIndex = 16;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_MaxDistance = 120.0f;
+				m_sQueueSample.m_nFramesToPlay = 7;
+				m_sQueueSample.m_bReflections = FALSE;
+				AudioManager.AddSampleToRequestedQueue();
+			}
+		}
+		if(isPlayerVeh){
+			LastVol = vol;
+			LastFreq = freq;
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::ProcessBoatMovingOverWater(cVehicleParams &params)
+{
+	if(params.m_fDistance < 50.0f * 50.0f){
+		CBoat *boat = (CBoat*)params.m_pVehicle;
+		float velocityChange = Abs(params.m_fVelocityChange);
+		if(velocityChange > 0.0005f && boat->bBoatInWater){{
+				float multiplier = (Min(0.75f, velocityChange) - 0.0005f) * 1.3342229f;
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				uint8 vol = multiplier * 30.0f;
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_nCounter = 38;
+					m_sQueueSample.m_nSampleIndex = 20;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 3;
+					m_sQueueSample.m_nFrequency = (uint32)(multiplier * 6050.0f) + 16000;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+					m_sQueueSample.m_MaxDistance = 50.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 6;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::unk_1BD8D0(cVehicleParams &params)
+{
+	if(params.m_fDistance < 50.0f * 50.0f){
+		float velocityChange = Abs(params.m_fVelocityChange);
+		if(velocityChange > 0.0005f && params.m_pVehicle->bUnk268_29){{
+				float multiplier = (Min(0.75f, velocityChange) - 0.0005f) * 1.3342229f;
+				multiplier += multiplier;
+				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+				uint8 vol = multiplier * 30.0f;
+				m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > MAX_VOLUME) m_sQueueSample.m_nVolume = MAX_VOLUME;
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_nCounter = 38;
+					m_sQueueSample.m_nSampleIndex = 20;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nPriority = 3;
+					m_sQueueSample.m_nFrequency = (uint32)(multiplier * 6050.0f) + 16000;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+					m_sQueueSample.m_MaxDistance = 50.0f;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 6;
+					m_sQueueSample.m_bReflections = FALSE;
+					AudioManager.AddSampleToRequestedQueue();
+				}
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+void cAudioManager::ProcessPlane(cVehicleParams &params)
+{
+	switch(params.m_nIndex + 170){
+	case 280: ProcessJumbo(params); break;
+	case (uint32)-962: ProcessCesna(params); break;
+	default: break;
+	}
+}
+
+void DoJumboVolOffset()
+{
+	if(!(AudioManager.m_FrameCounter % (AudioManager.m_anRandomTable[0] % 6 + 3))) gJumboVolOffsetPercentage = AudioManager.m_anRandomTable[1] % 60;
+}
+
+#define PLANE_POS(plane) (CPlane::mspInst->PlanePathPosition[(plane)->m_nPlaneId])
+void cAudioManager::ProcessJumbo(cVehicleParams &params)
+{
+	if(params.m_fDistance < 440.0f * 440.0f){
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		CPlane *plane = (CPlane*)params.m_pVehicle;
+		DoJumboVolOffset();
+		float position = PLANE_POS(plane);
+		if(position > CPlane::mspInst->TakeOffPoint){
+			if(position > CPlane::mspInst->TakeOffPoint + 300.0f){
+				if(position > CPlane::mspInst->LandingPoint - 350.0f){
+					if(position > CPlane::mspInst->LandingPoint){
+						if(plane->m_fSpeed > 0.103344f) ProcessJumboDecel(plane);
+						else ProcessJumboTaxi();
+					} else ProcessJumboLanding(plane);
+				} else ProcessJumboFlying();
+			} else ProcessJumboTakeOff(plane);
+		} else if(plane->m_fSpeed > 0.103344f) ProcessJumboAccel(plane);
+		else ProcessJumboTaxi();
+	}
+}
+
+void cAudioManager::ProcessJumboTaxi()
+{
+	if(SetupJumboFlySound(20))
+		if(SetupJumboTaxiSound(75))
+			SetupJumboWhineSound(18, 29500);
+}
+
+void cAudioManager::ProcessJumboAccel(CPlane *plane)
+{
+	if(SetupJumboFlySound(20)){
+		float modificator = Min(1.0f, (plane->m_fSpeed - 0.103344f) * 1.6760077f);
+		if(SetupJumboRumbleSound(127.0f * modificator) && SetupJumboTaxiSound((1.0f - modificator) * 75.0f)){
+			uint8 vol;
+			uint32 engineFreq;
+			if(modificator >= 0.2f){
+				vol = 127;
+				modificator = 1.0f;
+				engineFreq = 22050;
+			} else {
+				modificator *= 5.0f;
+				vol = 127.0f * modificator;
+				engineFreq = (uint32)(modificator * 6050.0f) + 16000;
+			}
+			SetupJumboEngineSound(vol, engineFreq);
+			SetupJumboWhineSound(18, (uint32)(modificator * 14600.0f) + 29500);
+		}
+	}
+}
+
+void cAudioManager::ProcessJumboTakeOff(CPlane *plane)
+{
+	float modificator = (PLANE_POS(plane) - CPlane::mspInst->TakeOffPoint) / 300.0f;
+	float invModificator = 1.0f - modificator;
+	if(SetupJumboFlySound((int32)(modificator * 107.0f) + 20))
+		if(SetupJumboRumbleSound(invModificator * 127.0f))
+			if(SetupJumboEngineSound(127, 22050))
+				SetupJumboWhineSound(invModificator * 18.0f, 44100);
+}
+
+void cAudioManager::ProcessJumboFlying()
+{
+	if(SetupJumboFlySound(127)) SetupJumboEngineSound(63, 22050);
+}
+
+void cAudioManager::ProcessJumboLanding(CPlane *plane)
+{
+	float modificator = (CPlane::mspInst->LandingPoint - PLANE_POS(plane)) / 350.0f;
+	if(SetupJumboFlySound((int32)(modificator * 107.0f) + 20)){
+		if(SetupJumboTaxiSound((1.0f - modificator) * 75.0f)){
+			SetupJumboEngineSound(127, 22050);
+			uint32 freq = (uint32)(modificator * 14600.0f) + 29500;
+			SetupJumboWhineSound((1.0f - modificator) * 18.0f, freq);
+		}
+	}
+}
+
+void cAudioManager::ProcessJumboDecel(CPlane *plane)
+{
+	if(SetupJumboFlySound(20) && SetupJumboTaxiSound(75)){
+		float modificator = Min(1.0f, (plane->m_fSpeed - 0.103344f) * 1.6760077f);
+		SetupJumboEngineSound(127.0f * modificator, (uint32)(modificator * 6050.0f) + 16000);
+		SetupJumboWhineSound(18, 29500);
+	}
+}
+
+bool cAudioManager::SetupJumboTaxiSound(uint8 vol)
+{
+	if(m_sQueueSample.m_fDistance < 180.0f){
+		float ratio = m_sQueueSample.m_fDistance / 180.0f;
+		vol = (vol >> 1) + (int32)(ratio * (vol >> 1));
+		if(ratio < 0.7f) vol -= vol * gJumboVolOffsetPercentage / 100;
+		m_sQueueSample.m_nVolume = ComputeVolume(vol, 180.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 1;
+			m_sQueueSample.m_nSampleIndex = 188;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_nFrequency = GetJumboTaxiFreq();
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			m_sQueueSample.m_MaxDistance = 180.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 4;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::SetupJumboWhineSound(uint8 emittingVol, uint32 freq)
+{
+	if(m_sQueueSample.m_fDistance < 170.0f){
+		m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 170.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 2;
+			m_sQueueSample.m_nSampleIndex = 189;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_nFrequency = freq;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			m_sQueueSample.m_MaxDistance = 170.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 4;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::SetupJumboEngineSound(uint8 vol, uint32 freq)
+{
+	if(m_sQueueSample.m_fDistance < 180.0f){
+		uint8 emittingVol = vol - vol * gJumboVolOffsetPercentage / 100;
+		m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 180.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 3;
+			m_sQueueSample.m_nSampleIndex = 185;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_nFrequency = freq;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			m_sQueueSample.m_MaxDistance = 180.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 4;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::SetupJumboFlySound(uint8 emittingVol)
+{
+	if(m_sQueueSample.m_fDistance < 440.0f){
+		m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 440.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 0;
+			m_sQueueSample.m_nSampleIndex = 184;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(184);
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			m_sQueueSample.m_MaxDistance = 440.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 5;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+bool cAudioManager::SetupJumboRumbleSound(uint8 emittingVol)
+{
+	if(m_sQueueSample.m_fDistance < 240.0f){
+		m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 240.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 5;
+			m_sQueueSample.m_nSampleIndex = 187;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = TRUE;
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(187);
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+			m_sQueueSample.m_MaxDistance = 240.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 12;
+			m_sQueueSample.m_nPan = 0;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+			m_sQueueSample.m_nCounter = 6;
+			m_sQueueSample.m_nSampleIndex = 187;
+			m_sQueueSample.m_nFrequency += 200;
+			m_sQueueSample.m_nPan = 127;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+int32 cAudioManager::GetJumboTaxiFreq()
+{
+	float ratio = m_sQueueSample.m_fDistance / 180.0f;
+	return (uint32)(ratio * 10950.0f) + 22050;
+}
+
+bool cAudioManager::unk_1BE640(cVehicleParams &params)
+{
+	if(!((CAutomobile*)params.m_pVehicle)->unk_7F0) return false;
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	if(m_sQueueSample.m_fDistance < 40.0f){
+		m_sQueueSample.m_nVolume = ComputeVolume(60, 40.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nFrequency = 5000;
+			m_sQueueSample.m_nCounter = 40;
+			m_sQueueSample.m_nSampleIndex = 16;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 120.0f;
+			m_sQueueSample.m_nFramesToPlay = 7;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+		return true;
+	}
+	return false;
+}
+
+// Bicycles, new in VCS (names ours). In the original behind the functions of AudioPedTalk.cpp
+static inline double DoubleAbs(double x) { return x < 0.0 ? -x : x; }
+static float fWheelMinVol = 2.0f;	// 4867B8
+static float fChainMinVol = -10.0f;	// 4867BC
+static float fWheelSlowFreq = 0.95f;	// 4867C0
+static float fWheelMinFreq = 1.05f;	// 4867C4
+static float fWheelLeanFreq = 0.2f;	// 4867C8
+static float fChainMinFreq = 0.4f;	// 4867CC
+static float fChainMaxFreq = 1.1f;	// 4867D0
+static float fChainVolBase = 25.0f;	// 4867DC
+static float fWheelSpeedFreq = fWheelMinFreq - fWheelSlowFreq;	// 4E71E0
+static float fChainSpeedFreq = fChainMaxFreq - fChainMinFreq;	// 4E71E4
+struct tVolumePoint { float speed, volume; };
+static tVolumePoint aPedalVolume[5] = { { 0.0f, 0.0f }, { 0.1f, 0.3f }, { 0.2f, 0.45f }, { 0.5f, 0.85f }, { 1.0001f, 1.0f } };	// 4867F0
+
+void cAudioManager::ProcessBicycle(cVehicleParams &params)
+{
+	static bool8 wasPedalling = FALSE;	// 4867E0
+	if((float)DoubleAbs(params.m_fVelocityChange) < 0.01f) return;
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	float speed = MaxF(0.0f, MinF(1.0f, Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity)));
+	float wheels = ((CBike*)params.m_pVehicle)->m_nWheelsOnGround;
+	float vol = speed * (wheels * 0.25f) * 20.0f + fWheelMinVol;
+	float freq = fWheelMinFreq + speed * fWheelSpeedFreq + fWheelSpeedFreq * wheels * 0.125f;
+	freq *= fWheelLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)) + 1.0f;
+	bool8 isPedalling;
+	float pedalVol;
+	if(((CBicycle*)params.m_pVehicle)->unk_6E0){
+		pedalVol = unk_1C8410(speed);
+		isPedalling = TRUE;
+	} else {
+		pedalVol = 0.0f;
+		isPedalling = FALSE;
+	}
+	float chainVol = unk_1C8518(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
+	float chainFreq = fChainMinFreq + speed * fChainSpeedFreq;
+	if(vol < 0.0f) vol = 0.0f;
+	m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
+	m_sQueueSample.m_nPan = 63;
+	if(m_sQueueSample.m_nVolume > 0){
+		m_sQueueSample.m_nCounter = 38;
+		m_sQueueSample.m_nSampleIndex = 14;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nFrequency = freq * 18000.0f;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = 50.0f;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 6;
+		m_sQueueSample.m_bReflections = FALSE;
+		AudioManager.AddSampleToRequestedQueue();
+	}
+	if(chainVol < 0.0f) chainVol = 0.0f;
+	m_sQueueSample.m_nVolume = ComputeVolume(chainVol, 50.0f, m_sQueueSample.m_fDistance);
+	if(m_sQueueSample.m_nVolume > 0){
+		m_sQueueSample.m_nCounter = 38;
+		m_sQueueSample.m_nSampleIndex = 268;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nFrequency = chainFreq * 22000.0f;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = 50.0f;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 6;
+		m_sQueueSample.m_bReflections = FALSE;
+		AudioManager.AddSampleToRequestedQueue();
+	}
+	if(!isPedalling && wasPedalling){
+		m_sQueueSample.m_nVolume = ComputeVolume(vol * 0.5f, 50.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 38;
+			m_sQueueSample.m_nSampleIndex = 15;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nFrequency = 12000;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 50.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 6;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+	}
+	wasPedalling = isPedalling;
+}
+
+void cAudioManager::ProcessPlayersBicycle(cVehicleParams &params)
+{
+	static bool8 wasPedalling = FALSE;	// 4867E1
+	static float prevPedalTime = 0.0f;	// 4867E4
+	static float volBoost = 0.0f;	// 4867E8
+	if((float)DoubleAbs(params.m_fVelocityChange) < 0.01f) return;
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	CBicycle *bicycle = (CBicycle*)params.m_pVehicle;
+	if(bicycle->unk_6C4 > 5.0f && bicycle->unk_6CC * prevPedalTime < 7.0f && volBoost == 0.0f) volBoost = 6.0f;
+	volBoost = MaxF(volBoost - 0.7f, 0.0f);
+	float speed = MaxF(0.0f, MinF(1.0f, Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity)));
+	float wheels = ((CBike*)params.m_pVehicle)->m_nWheelsOnGround;
+	float quarter = 0.25f;
+	float vol = speed * quarter * wheels * 20.0f + fWheelMinVol;
+	vol += volBoost * 2.0f;
+	float freq = fWheelMinFreq + speed * fWheelSpeedFreq + fWheelSpeedFreq * wheels * 0.125f;
+	freq *= fWheelLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)) + 1.0f;
+	bool8 isPedalling;
+	float pedalVol;
+	if(((CBicycle*)params.m_pVehicle)->unk_6E0){
+		pedalVol = unk_1C8410(speed);
+		isPedalling = TRUE;
+	} else {
+		pedalVol = 0.0f;
+		isPedalling = FALSE;
+	}
+	float chainVol = unk_1C8518(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
+	float chainFreq = fChainMinFreq + speed * fChainSpeedFreq;
+	if(vol < 0.0f) vol = 0.0f;
+	m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
+	m_sQueueSample.m_nPan = 63;
+	if(m_sQueueSample.m_nVolume > 0){
+		m_sQueueSample.m_nCounter = 38;
+		m_sQueueSample.m_nSampleIndex = 14;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nFrequency = freq * 18000.0f;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = 50.0f;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 6;
+		m_sQueueSample.m_bReflections = FALSE;
+		AudioManager.AddSampleToRequestedQueue();
+	}
+	if(chainVol < 0.0f) chainVol = 0.0f;
+	m_sQueueSample.m_nVolume = ComputeVolume(chainVol, 50.0f, m_sQueueSample.m_fDistance);
+	if(m_sQueueSample.m_nVolume > 0){
+		m_sQueueSample.m_nCounter = 38;
+		m_sQueueSample.m_nSampleIndex = 268;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nFrequency = chainFreq * 22000.0f;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = 50.0f;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 6;
+		m_sQueueSample.m_bReflections = FALSE;
+		AudioManager.AddSampleToRequestedQueue();
+	}
+	if(!isPedalling && wasPedalling){
+		m_sQueueSample.m_nVolume = ComputeVolume(vol * 0.5f, 50.0f, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume > 0){
+			m_sQueueSample.m_nCounter = 38;
+			m_sQueueSample.m_nSampleIndex = 15;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nFrequency = 12000;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = 50.0f;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 6;
+			m_sQueueSample.m_bReflections = FALSE;
+			AudioManager.AddSampleToRequestedQueue();
+		}
+	}
+	prevPedalTime = ((CBicycle*)params.m_pVehicle)->unk_6CC;
+	wasPedalling = isPedalling;
+}
+
+float cAudioManager::unk_1C8410(float speed)
+{
+	int16 i;
+	for(i = 0; i < 5; i++)
+		if(speed < aPedalVolume[i].speed) break;
+	if(speed > 1.0f || i == 5) return aPedalVolume[4].volume;
+	if(speed < 0.0f || i == 0) return aPedalVolume[0].volume;
+	return aPedalVolume[i - 1].volume + (speed - aPedalVolume[i - 1].speed) / (aPedalVolume[i].speed - aPedalVolume[i - 1].speed) * (aPedalVolume[i].volume - aPedalVolume[i - 1].volume);
+}
+
+float cAudioManager::unk_1C8518(float speed)
+{
+	if(speed >= 0.000007079f) return -0.2f;
+	return -5.15f;
+}
