@@ -12,6 +12,7 @@
 #include "hud.h"
 #ifdef LCS_LIBRW
 #include "../extras/settings.h"
+#include "../extras/menurows.h"
 #endif
 
 extern "C" int sprintf(char *, const char *, ...);
@@ -101,6 +102,7 @@ int32 cPreferences::Get(int32 id, _STL::string *text)
 	case PREF_7C: value = GetMono(); break;
 	case PREF_VIBRATION: value = GetUseVibration(); break;
 	case PREF_TRAILS: value = GetTrails(); break;
+	REPLAY(default: if(id >= FIRST_OWN_PREFERENCE) value = GetOwnPreference(id); break;)
 	}
 	if(text){
 		char str[256];
@@ -127,7 +129,7 @@ void cPreferences::Set(int32 id, int32 value)
 	case PREF_RADIO_STATION: SetRadioStation(value); break;
 	case PREF_WIDESCREEN:
 		SetWidescreen(value != 0);
-		REPLAY(SetSettingWide(value != 0);)
+		REPLAY(SetSetting(SETTING_WIDE, value != 0);)
 		cMenu::Instance()->unk_3B85A0();
 		break;
 	case PREF_LANGUAGE:
@@ -137,6 +139,7 @@ void cPreferences::Set(int32 id, int32 value)
 	case PREF_7C: SetMono(value != 0); break;
 	case PREF_VIBRATION: SetUseVibration(value != 0); break;
 	case PREF_TRAILS: SetTrails(value != 0); break;
+	REPLAY(default: if(id >= FIRST_OWN_PREFERENCE) SetOwnPreference(id, value); break;)
 	}
 }
 

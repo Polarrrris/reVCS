@@ -46,12 +46,19 @@ VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves RW_VK_CACHE_DIR=~/reVCS/cache build
 
 Controllers work through SDL2; keyboard and mouse are laid out as in the PC version of Vice City. Alt + Enter switches to full screen.
 
-`settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
+The pause menu has a page for the picture: Display, PS2 GRAPHICS. It turns the effects of the PS2 on and off and sets the frame rate, the resolution and the shape of the screen; "Like the original PS2" sets all of it at once. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
 | Entry | Variable | |
 |---|---|---|
 | `widescreen` | `VCS_WIDE` | the picture fills the window; off: 4:3 |
-| `highrate` | `VCS_HIFPS` | pictures between the ticks of the game |
+| `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2), 40, 60, 90, 120, or 0: as many as the screen shows. `highrate` of older versions is taken over |
+| `resolution` | `VCS_RESOLUTION` | 0: 640x448, 1: 1280x896, 2: as the screen |
+| `ps2graphics` | `VCS_PS2GRAPHICS` | off: none of the four below |
+| `glow` | `VCS_GLOW` | bright parts shine; the most expensive effect on handhelds |
+| `colourfilter` | `VCS_COLOURFILTER` | the colours of the hour over the picture |
+| `tvsoftening` | `VCS_TVSOFTENING` | neighbouring lines blended, as the PS2's video output did |
+| `colours16bit` | `VCS_COLOURS16BIT` | 16 bit colours with dithering |
+| `sharpscaling` | `VCS_SHARPSCALING` | hard pixels when a smaller picture is enlarged |
 | `fullscreen` | `VCS_FULLSCREEN` | |
 | `simpleshaders` | `VCS_SIMPLE` | the short way of drawing, for handhelds; from the next start |
 
@@ -105,6 +112,6 @@ mkdir -p ~/reVCS/saves
 VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves build/reVCS
 ```
 
-遊戲邏輯維持原本的 30 Hz，畫面則內插到螢幕的更新率。寬螢幕、高更新率、全螢幕與簡化著色器可在存檔旁的 `settings.txt` 切換（1 開、0 關），Alt + Enter 可切換全螢幕。
+遊戲邏輯維持原本的 30 Hz，畫面則內插到螢幕的更新率。暫停選單的 Display → PS2 GRAPHICS 可以開關 PS2 畫面效果，並調整幀率、解析度與螢幕比例，「Like the original PS2」會一次設成原版的樣子。設定存在存檔旁的 `settings.txt`，全螢幕與簡化著色器也在裡面；Alt + Enter 可切換全螢幕。
 
 **目前狀態**：自動測試可以完成全部 58 個劇情任務，但這只表示任務能開始、執行且不會當掉，不等於有人實際玩過。開頭影片不會播放；PSP 版殘留的連線程式碼沒有作用；只測試過美版。

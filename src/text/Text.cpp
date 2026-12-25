@@ -4,6 +4,9 @@
 #include "messages.h"
 #include "preferences.h"
 #include "timer.h"
+#ifdef LCS_LIBRW
+#include "../extras/menurows.h"
+#endif
 
 extern "C" int strncmp(const char *, const char *, size_t);
 
@@ -409,6 +412,7 @@ CText::Unload()
 uint16*
 CText::Get(const char *key)
 {
+	REPLAY(if(uint16 *own = FindOwnText(key)) return own;)
 	uint8 result = false;
 	uint16 *outstr = keyArray.Search(key, &result);
 	if(!result && bHasMissionTextOffsets && bIsMissionTextLoaded)

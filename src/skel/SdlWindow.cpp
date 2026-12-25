@@ -34,7 +34,7 @@ HandleEvent(const SDL_Event &event)
 #ifndef LCS_EMPTY_DEVICE
 	if(event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_RETURN && (event.key.keysym.mod & KMOD_ALT)){
 		if(!event.key.repeat){
-			SetSettingFullscreen(!gfx::IsFullscreen());
+			SetSetting(SETTING_FULLSCREEN, !gfx::IsFullscreen());
 			gfx::SetFullscreen(!gfx::IsFullscreen());
 		}
 		return;

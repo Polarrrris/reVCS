@@ -358,36 +358,4 @@ const char *gCopyFragmentSource =
 "layout(location = 0) out vec4 fragColor;\n"
 "layout(location = 0) in vec2 v_uv;\n"
 "void main(void){ vec4 c = textureLod(tex0, v_uv, 0.0); if(u_copy.x == 1.0 && c.a < 0.999) discard; if(u_copy.x == 2.0) c.a = 1.0; fragColor = c; }\n";
-
-// ----- one round of the bloom: BLUR in gfx.h. The four layers of the original are one strip, so the triangles from the right edge of one to the left edge of the next
-// are three more, whose move changes from the left to the right. Each layer is cut off to whole steps of 1/255 like in the GS
-const char *gBlurFragmentSource =
-"uniform highp vec4 u_blur[3];\n"	// the moves (two in each) in parts of the texture; brightness, what is taken off, half a pixel of the target
-"uniform highp sampler2D tex0;\n"
-"layout(location = 0) out highp vec4 fragColor;\n"
-"layout(location = 0) in highp vec2 v_uv;\n"
-"highp vec3 Layer(highp vec2 move){ return floor(max(floor(textureLod(tex0, v_uv + move, 0.0).rgb * 255.0 + 0.5) - u_blur[2].y, 0.0) * u_blur[2].x + 1.0 / 512.0); }\n"
-"void main(void){\n"
-"	highp float x = v_uv.x - u_blur[2].z;\n"
-"	highp vec3 sum = Layer(u_blur[0].xy) + Layer(mix(u_blur[0].zw, u_blur[0].xy, x)) + Layer(u_blur[0].zw) + Layer(mix(u_blur[1].xy, u_blur[0].zw, x)) +\n"
-"		Layer(u_blur[1].xy) + Layer(mix(u_blur[1].zw, u_blur[1].xy, x)) + Layer(u_blur[1].zw);\n"
-"	fragColor = vec4(sum / 255.0, 1.0);\n"
-"}\n";
-
-// ----- the effects at the end of a picture in one draw: DrawEffect in gfx.cpp
-const char *gEffectFragmentSource =
-"uniform highp vec4 u_effect[5];\n"	// three layers: move, factor; colour of the layers; colour and factor of the picture before
-"uniform highp sampler2D tex0;\n"
-"uniform highp sampler2D tex1;\n"
-"layout(location = 0) out highp vec4 fragColor;\n"
-"layout(location = 0) in highp vec2 v_uv;\n"
-"void main(void){\n"		// in steps of 1/255, cut off after each like in the GS
-"	highp vec3 c = floor(textureLod(tex0, v_uv, 0.0).rgb * 255.0 + 0.5);\n"
-"	for(int i = 0; i < 3; i++){\n"
-"		highp vec3 layer = floor(textureLod(tex0, v_uv - u_effect[i].xy, 0.0).rgb * 255.0 * u_effect[3].rgb + 0.002);\n"
-"		c += floor((layer - c) * u_effect[i].z + 0.002);\n"
-"	}\n"
-"	c += floor((floor(textureLod(tex1, v_uv, 0.0).rgb * 255.0 * u_effect[4].rgb + 0.002) - c) * u_effect[4].a + 0.002);\n"
-"	fragColor = vec4(c / 255.0, 0.0);\n"
-"}\n";
 }

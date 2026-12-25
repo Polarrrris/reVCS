@@ -61,6 +61,7 @@ static void DrawRectangle(const sDisplayRect *source, const sDisplayRect *dest, 
 void
 DrawGlow(int32 alpha, int32 logSize, int32 format, CRGBA colour, float shiftX, float shiftY)	// 0x1D17D8
 {
+	if(!gfx::HasEffect(gfx::EFFECT_LAYERS)) return;
 	colour.r = 255 - colour.r;
 	colour.g = 255 - colour.g;
 	colour.b = 255 - colour.b;
@@ -171,6 +172,7 @@ DrawFullScreenAlpha(uint32 colour)	// 0x2640E8
 void
 DrawLastPicture(CRGBA colour)	// 0x272348
 {
+	if(!gfx::HasEffect(gfx::EFFECT_TRAILS)) return;
 	uint32 logWidth = 0, logHeight = 0;
 	uint8 r = colour.r >> 1, g = colour.g >> 1, b = colour.b >> 1, a = colour.a >> 1;
 	int32 source = GetShownPictureAddress();
@@ -273,6 +275,7 @@ Blur(uint32 source, uint32 dest, uint32 size, uint32 logSize, int32 format, cons
 void
 unk_32D880(int32 intensity, int32 limit)	// 0x32D880: a small copy of the picture, less the colour `limit`, is blurred and added with `intensity`
 {
+	if(intensity <= 0 || !gfx::HasEffect(gfx::EFFECT_BLOOM)) return;	// 0: nothing would be added, but the card would work for it
 	enum { LOG_SIZE = 8, SIZE = 1 << LOG_SIZE, BRIGHTNESS = 0x13 };
 	uint32 logWidth = 0, logHeight = 0;
 	uint32 picture = GetDrawnPictureAddress() << 11;

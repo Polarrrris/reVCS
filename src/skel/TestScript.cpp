@@ -15,6 +15,7 @@
 //   N garages         log: list of the garages
 //   N forklift        log: height of the fork, crates near it
 //   N god 1           health of the player and his vehicle full at every picture, the police leave him alone (0: off)
+//   N language 2      the menu's choice: 0 American, 1 French, 2 German, 3 Italian, 4 Spanish
 //   N god 2           and all persons and vehicles of the mission that have no red marker (Lance, the girls, the car to protect)
 //   N near M DX DY    beside the nearest person of the mission with model M (0: any)
 //   N kill M R        the persons of the mission with model M (0: all that are no friends) within R metres
@@ -68,6 +69,7 @@
 #include "vehicle.h"
 #include "waterlevel.h"
 #include "weather.h"
+#include "preferences.h"
 #include "heli.h"
 #include "newvehicles.h"
 #include "plane.h"
@@ -714,6 +716,7 @@ Run(const sTest &t)
 		CExplosion::AddExplosion(nil, nil, (eExplosionType)(int32)t.a[0], pos, 0, 1, true, false);
 	}else if(Is(t, "god")) gGod = (int32)t.a[0];
 	else if(Is(t, "kill") && t.a[0] == 0.0f && t.a[1] == 0.0f) CWorld::Players[0].KillPlayer();
+	else if(Is(t, "language")) cPreferences::Instance()->Set(PREF_LANGUAGE, (int32)t.a[0]);
 	else if(Is(t, "exit")) exit(1);
 	else if(Is(t, "arrest")) CWorld::Players[0].ArrestPlayer();
 	else if(Is(t, "newgame")) cMenuAction(0, "", "").NewGame();

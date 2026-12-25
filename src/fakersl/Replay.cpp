@@ -1416,6 +1416,25 @@ Report(double game, double draw, double show, uint32 pictures, double gameWork, 
 	}
 }
 
+// The player may want fewer pictures than the screen can show (menu, "FRAME RATE")
+static void
+WaitForWantedRate(double *now)
+{
+	static double due;
+	const int rate = GetSetting(SETTING_FRAMERATE);
+	const float screen = gfx::GetScreenRate();
+	if(rate <= 0 || (screen > 0.0f && rate >= screen - 1.0f))
+		return;
+	const double period = 1000.0 * (double)CYCLES_PER_MS / rate;
+	due += period;
+	if(due < *now - period || due > *now + 2.0 * period)	// a stop, or another rate before
+		due = *now;
+	while(due - *now >= (double)CYCLES_PER_MS){
+		WindowSleep((uint64)(due - *now));
+		*now = (double)WindowClock();
+	}
+}
+
 bool
 ReplayTick()
 {
@@ -1466,6 +1485,7 @@ ReplayTick()
 			WindowSleep((uint64)(gLastTime + least - now) + CYCLES_PER_MS);
 			now = (double)WindowClock();
 		}
+		WaitForWantedRate(&now);
 		Measure(now);
 		gNext += gPeriod;
 		PlatformSpend(0);	// sound, disc and vertical blank go on

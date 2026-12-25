@@ -34,12 +34,12 @@ static void DrawWaiting();	// see DrawMesh
 static SDL_Window *gWindow;
 static Camera *gWindowCamera;
 static Surface *gTarget;		// between beginUpdate and endUpdate
-static gl3::Shader *gScreenShader, *gExactShader, *gCopyShader, *gBlurShader, *gEffectShader, *gMeshShaders[256];
+static gl3::Shader *gScreenShader, *gExactShader, *gCopyShader, *gMeshShaders[256];
 static bool gSimple;			// InitParams::simple
 enum { SIMPLE_TEXTURED = 1, SIMPLE_TEST = 2, SIMPLE_DIRECT = 4, NUM_SIMPLE = 8, SIMPLE_SHINE = 8, NUM_SIMPLE_MESH = 16 };
 static gl3::Shader *gFlatShader, *gSimpleScreenShaders[NUM_SIMPLE], *gSimpleMeshShaders[256][NUM_SIMPLE_MESH];
 static int32 gTextureInfoOffset;
-static int32 u_pixel, u_target, u_vertex, u_bones, u_copy, u_simple, u_place, u_shine, u_effect, u_blur;
+static int32 u_pixel, u_target, u_vertex, u_bones, u_copy, u_simple, u_place, u_shine;
 
 static void
 NotSupported(const char *what, Word value)
@@ -104,7 +104,7 @@ void DestroyTexture(Texture *t) { DrawWaiting(); if(t){ ForgetLooks(t); t->destr
 TextureInfo *GetTextureInfo(Texture *t) { return PLUGINOFFSET(TextureInfo, t, gTextureInfoOffset); }
 
 // ----- pictures
-static rw::Texture *gBeforeName, *gEffectName;	// only names for rasters that belong to others, see Shutdown
+static rw::Texture *gBeforeName;	// only names for rasters that belong to others, see Shutdown
 static Surface *gStale, *gStaleFrom;	// the first one should hold what is in the second, see ShowSurface
 static Surface *gFresh;		// its depth was cleared and nothing is drawn yet, see IsSky
 static void Restore(Surface *s);
@@ -905,27 +905,20 @@ DrawEffect()	// what AddToEffect has taken
 	s->camera->clear(&c, Camera::CLEARIMAGE | (e.clearDepth ? Camera::CLEARZ : 0));
 	SetTarget(s);
 	ResetState();
-	SetRenderStatePtr(TEXTURERASTER, from);
-	SetBlend(false, 0, 0);
-	float u[5][4];
-	memset(u, 0, sizeof(u));
+	gl3::PS2Final f;
+	memset(&f, 0, sizeof(f));
+	f.numLayers = e.numLayers;
 	for(int i = 0; i < e.numLayers; i++){
-		u[i][0] = e.layers[i].x / s->width; u[i][1] = e.layers[i].y / s->height;
-		u[i][2] = e.layers[i].factor / 128.0f;
+		f.layers[i].x = e.layers[i].x / s->width; f.layers[i].y = e.layers[i].y / s->height;
+		f.layers[i].factor = e.layers[i].factor / 128.0f;
 	}
 	for(int k = 0; k < 3; k++){
-		u[3][k] = e.colour[k] / 128.0f;
-		if(e.trail) u[4][k] = e.trailVertices[0].colour[k] / 128.0f;
+		f.colour[k] = e.colour[k] / 128.0f;
+		if(e.trail) f.trailColour[k] = e.trailVertices[0].colour[k] / 128.0f;
 	}
-	if(e.trail) u[4][3] = BITS(e.trailState.alpha, 32, 8) / 128.0f;
-	gl3::setUniform(u_effect, u);
-	if(gEffectName == nil) gEffectName = rw::Texture::create(nil);
-	gEffectName->raster = e.trail ? e.trailState.textureSurface->raster : from;
-	gEffectName->filterAddressing = rw::Texture::LINEAR | rw::Texture::CLAMP << 8 | rw::Texture::CLAMP << 12;
-	gl3::setTexture(1, gEffectName);
-	DrawCopy(from, 0, rw::Texture::LINEAR, 1.0f, 1.0f, gEffectShader);
+	if(e.trail) f.trailFactor = BITS(e.trailState.alpha, 32, 8) / 128.0f;
+	gl3::drawPS2Final(from, e.trail ? e.trailState.textureSurface->raster : nil, &f);
 	ListDraw("effects", e.shrink, nil, e.numLayers, e.trail | e.clearDepth << 1, 6, 0);
-	gl3::setTexture(1, nil);
 	s->alphaVersion++;
 	s->sameVersion = s->alphaVersion; s->allOne = false;
 }
@@ -940,16 +933,10 @@ DrawBlur(const State &st, const ScreenVertex *v)	// BLUR in gfx.h
 	RGBA c = makeRGBA(0, 0, 0, 0);
 	s->camera->clear(&c, Camera::CLEARIMAGE);
 	ResetState();
-	SetBlend(false, 0, 0);
-	float u[3][4];
-	memset(u, 0, sizeof(u));
-	for(int i = 0; i < 4; i++){
-		u[i >> 1][(i & 1) * 2] = (v[i].s + 1.0f / 64.0f) / from->width;	// a little more: half pixels belong to the next one
-		u[i >> 1][(i & 1) * 2 + 1] = (v[i].t + 1.0f / 64.0f) / from->height;
-	}
-	u[2][0] = v[0].colour[0] / 128.0f; u[2][1] = v[0].z; u[2][2] = 0.5f / s->width;
-	gl3::setUniform(u_blur, u);
-	DrawCopy(from->raster, 0, rw::Texture::NEAREST, 1.0f, 1.0f, gBlurShader);
+	gl3::PS2Bloom b;
+	for(int i = 0; i < 4; i++){ b.moves[i][0] = v[i].s; b.moves[i][1] = v[i].t; }
+	b.brightness = v[0].colour[0] / 128.0f; b.limit = v[0].z; b.width = s->width;
+	gl3::drawPS2Bloom(from->raster, &b);
 	ListDraw("blur", st, nil, 0, 0, 6, 0);
 	s->alphaVersion++;
 	s->sameVersion = s->alphaVersion; s->allOne = true;
@@ -1791,17 +1778,18 @@ Init(const InitParams &given)
 	u_simple = gl3::registerUniform("u_simple", gl3::UNIFORM_VEC4, 4);
 	u_place = gl3::registerUniform("u_place", gl3::UNIFORM_VEC4, 1);
 	u_shine = gl3::registerUniform("u_shine", gl3::UNIFORM_VEC4, 3);
-	u_effect = gl3::registerUniform("u_effect", gl3::UNIFORM_VEC4, 5);
-	u_blur = gl3::registerUniform("u_blur", gl3::UNIFORM_VEC4, 3);
 	gSimple = params.simple;
 	gScreenShader = MakeShader("", gScreenVertexSource, gFragmentSource);
 	gExactShader = MakeShader("#define EXACT\n", gScreenVertexSource, gFragmentSource);
 	gCopyShader = MakeShader("", gCopyVertexSource, gCopyFragmentSource);
-	gBlurShader = MakeShader("", gCopyVertexSource, gBlurFragmentSource);
-	if(gSimple && (gEffectShader = MakeShader("", gCopyVertexSource, gEffectFragmentSource)) == nil) return false;
+	gl3::setPS2Effects(params.effects);
+	if(!gl3::openPS2Effects()) return false;
 	if(gSimple) MakeUsedShaders();
-	return gScreenShader && gExactShader && gCopyShader && gBlurShader;
+	return gScreenShader && gExactShader && gCopyShader;
 }
+
+void SetEffects(Word effects) { gl3::setPS2Effects(effects); }
+bool HasEffect(Effect which) { return (gl3::getPS2Effects() & which) != 0; }
 
 void
 Shutdown()
@@ -1815,11 +1803,10 @@ Shutdown()
 		if(gSimpleMeshShaders[i / NUM_SIMPLE_MESH][i % NUM_SIMPLE_MESH]) gSimpleMeshShaders[i / NUM_SIMPLE_MESH][i % NUM_SIMPLE_MESH]->destroy();
 	for(int i = 0; i < NUM_SIMPLE; i++)
 		if(gSimpleScreenShaders[i]) gSimpleScreenShaders[i]->destroy();
-	gScreenShader->destroy(); gCopyShader->destroy(); gBlurShader->destroy();
-	if(gEffectShader) gEffectShader->destroy();
+	gScreenShader->destroy(); gCopyShader->destroy();
+	gl3::closePS2Effects();
 	if(gFlatShader) gFlatShader->destroy();
-	for(rw::Texture *t : { gBeforeName, gEffectName })
-		if(t) t->raster = nil;	// the engine destroys the textures, and with them their rasters, which are gone or have another owner
+	if(gBeforeName) gBeforeName->raster = nil;	// the engine destroys the textures, and with them their rasters, which are gone or have another owner
 	DestroyCamera(gWindowCamera);
 	Engine::stop(); Engine::close(); Engine::term();
 }
@@ -1828,18 +1815,50 @@ sWork gWork;
 sWorkTime::sWorkTime(Long &s) : sum(s), start(WindowClock()) {}
 sWorkTime::~sWorkTime() { sum += WindowClock() - start; }
 
+static Output gOutput;
+static bool gOutputByLibrw;
+
 void
-EndFrame(Surface *picture, bool keepShape, bool vsync)
+SetOutput(const Output &o)
+{
+	static gl3::PS2Options plain;
+	static bool first = true;
+	if(memcmp(&o, &gOutput, sizeof(o)) == 0) return;
+	if(first) gl3::getPS2Options(&plain);
+	first = false;
+	gOutput = o;
+	gOutputByLibrw = o.softening || o.colours16;
+	gl3::PS2Options options = plain;
+	if(gOutputByLibrw){
+		options.enabled = 1;
+		options.width = o.width; options.height = o.height;
+		options.flicker = o.softening; options.dither16 = o.colours16; options.nearest = o.sharp;
+		options.aspect = o.shownWidth && o.shownHeight ? (float)o.shownWidth / o.shownHeight : 0.0f;
+	}
+	gl3::setPS2OutputOnly(1);	// the shaders here do the sums of the GS
+	gl3::setPS2Options(&options);
+}
+
+float
+GetScreenRate()
+{
+	SDL_DisplayMode mode;
+	int display = gWindow ? SDL_GetWindowDisplayIndex(gWindow) : -1;
+	return display >= 0 && SDL_GetCurrentDisplayMode(display, &mode) == 0 ? mode.refresh_rate : 0;
+}
+
+void
+EndFrame(Surface *picture, bool vsync)
 {
 	sWorkTime time(gWork.show);
 	DrawWaiting();
 	SetTarget(nil);
 	float x = 1.0f, y = 1.0f;
-	if(picture && keepShape){
+	if(picture && gOutput.shownWidth && gOutput.shownHeight && !gOutputByLibrw){
 		Word w, h;
 		GetWindowSize(&w, &h);
 		if(w && h){
-			x = (float)picture->rasterWidth / w; y = (float)picture->rasterHeight / h;
+			x = (float)gOutput.shownWidth / w; y = (float)gOutput.shownHeight / h;
 			float most = x > y ? x : y;	// the window may just have changed
 			x /= most; y /= most;
 		}
@@ -1851,7 +1870,7 @@ EndFrame(Surface *picture, bool keepShape, bool vsync)
 		ResetState();
 		SetRenderStatePtr(TEXTURERASTER, picture->raster);
 		SetBlend(false, 0, 0);
-		DrawCopy(picture->raster, 2, rw::Texture::LINEAR, x, y);
+		DrawCopy(picture->raster, 2, gOutput.sharp ? rw::Texture::NEAREST : rw::Texture::LINEAR, x, y);
 	}
 	gWindowCamera->endUpdate();
 	gWindowCamera->showRaster(vsync ? Raster::FLIPWAITVSYNCH : 0);

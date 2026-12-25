@@ -1,6 +1,9 @@
 // The menu (0x3b4580-0x3b89c8). VCS replaced CMenuManager of Liberty City Stories; the pages are read from XML files.
 // The names in this file are ours unless a comment says something else
 #include "menu.h"
+#ifdef LCS_LIBRW
+#include "../extras/menurows.h"
+#endif
 #include "multiplayer.h"
 #include "camera.h"
 #include "cdstream.h"
@@ -645,6 +648,7 @@ cMenu::LoadTextures()
 	AddPage("CtrlPg");
 	AddPage("AudPg");
 	AddPage("DspPg_US");
+	REPLAY(if(cMenuPage *own = MakeOwnPage()) m_pages.push_back(own);)
 	AddPage("CtrlPgW");
 	AddPage("MC1", "MCLdGS");
 	AddPage("MC1", "MCSNG");
