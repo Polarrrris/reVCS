@@ -5,22 +5,25 @@
 #include "rsl.h"
 #include "replay.h"
 #include <vector>
+#include <algorithm>
 #include <unordered_map>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 
-enum { PAGE_VERTICES = 0xFFFF, MAX_PAGES = 4, VERTICES_PER_TICK = 6000, WAIT = 8, UNUSED = 15 };	// WAIT: ticks until the card has drawn the last picture with them
+enum { PAGE_VERTICES = 0xFFFF, MAX_PAGES = 6, VERTICES_PER_TICK = 6000, WAIT = 8, UNUSED = 15 };	// WAIT: ticks until the card has drawn the last picture with them
 
 struct sCityModel { std::vector<gfx::PlainVertex> vertices; std::vector<uint16> indices; bool layersKnown; };
 struct sHole { uint32 first, num, tick; };	// free from this tick on
 struct sPage { gfx::Mesh *mesh; float origin[3]; std::vector<sHole> holes; };
-struct sAtPlace { gfx::Mesh *mesh; cVuMatrix world; float offset[3]; int32 page; uint32 first, num, tick, seen; };	// page -1: not yet
+struct sAtPlace { gfx::Mesh *mesh; cVuMatrix world; float offset[3]; int32 page; uint32 first, num, tick, seen, slot, prepared; };	// page -1: not yet, slot only with a page
 
 static std::unordered_map<gfx::Mesh*, sCityModel> gModels;
 static std::unordered_map<uint64, sAtPlace> gAtPlaces;
 static std::vector<sPage> gPages;
-static uint32 gVersion;
+static std::vector<uint32> gSlots, gFreeSlots;	// a number for each model in a page, another one when it has left: Replay.cpp keeps what it worked out from it
+static uint32 gVersion;	// how many have left
+static uint32 gPrepared = 2;	// what was made ready for this sector and for the one before stays, though nobody has drawn it yet
 static uint32 gTick, gLeft;	// gLeft: vertices that may still be worked out in this tick
 
 void
@@ -41,6 +44,8 @@ Leave(sAtPlace *p, uint32 wait)
 		gVersion++;
 		sHole hole = { p->first, p->num, gTick + wait };
 		gPages[p->page].holes.push_back(hole);
+		gSlots[p->slot]++;
+		gFreeSlots.push_back(p->slot);
 	}
 	p->page = -1;
 }
@@ -58,6 +63,8 @@ CityForgetModel(gfx::Mesh *mesh)
 			++it;
 }
 
+static bool IsBefore(const sHole &a, const sHole &b) { return a.first < b.first; }
+
 void
 CityStartTick()
 {
@@ -69,18 +76,21 @@ CityStartTick()
 				it = gAtPlaces.erase(it);
 			else
 				++it;
-	for(uint32 i = 0; i < gPages.size(); i++){	// holes side by side become one
+	static uint32 version;
+	static uint32 until;	// some of the holes are not free before that
+	if(version != gVersion)
+		until = gTick + WAIT + 1;
+	version = gVersion;
+	for(uint32 i = 0; i < gPages.size() && gTick <= until; i++){	// holes side by side become one
 		std::vector<sHole> &h = gPages[i].holes;
-		for(uint32 a = 0; a < h.size(); a++)
-			for(uint32 b = 0; b < h.size(); b++)
-				if(a != b && h[a].tick <= gTick && h[b].tick <= gTick && h[a].first + h[a].num == h[b].first){
-					h[a].num += h[b].num;
-					h[b] = h.back();
-					h.pop_back();
-					if(a >= h.size())
-						break;
-					b = (uint32)-1;
-				}
+		std::sort(h.begin(), h.end(), IsBefore);
+		uint32 num = 0;
+		for(uint32 k = 0; k < h.size(); k++)
+			if(num && h[num - 1].tick <= gTick && h[k].tick <= gTick && h[num - 1].first + h[num - 1].num == h[k].first)
+				h[num - 1].num += h[k].num;
+			else
+				h[num++] = h[k];
+		h.resize(num, h.empty() ? sHole() : h[0]);
 	}
 }
 
@@ -127,7 +137,7 @@ MakeRoom(sAtPlace *p, uint32 num)
 	tried = gTick;
 	uint32 left = 0;	// free when nobody has drawn them for long
 	for(std::unordered_map<uint64, sAtPlace>::iterator it = gAtPlaces.begin(); it != gAtPlaces.end(); )
-		if(gTick - it->second.tick > UNUSED){
+		if(gTick - it->second.tick > UNUSED && it->second.prepared + 1 < gPrepared){
 			left += it->second.page >= 0;
 			Leave(&it->second, 0);
 			it = gAtPlaces.erase(it);
@@ -256,30 +266,75 @@ FindLayers(gfx::Mesh *mesh, const std::vector<gfx::PlainVertex> &vertices, const
 	}
 }
 
-// A model at its place. False: not in a page (yet). offset: of the view, the matrices of the game lie around it
-bool
-CityFindPlace(sCityPlace *out, gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset)
+static void
+SetPlace(sAtPlace *p, gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset)
 {
-	uint32 words[20];
-	memcpy(words, (const void*)&world, 64);
-	memcpy(words + 16, &offset.x, 12);
-	words[19] = 0;
+	p->mesh = mesh; p->world = world;
+	memcpy(p->offset, &offset.x, 12);
+	p->page = -1; p->first = p->num = p->slot = p->prepared = 0; p->tick = gTick; p->seen = 0;
+}
+
+// Two sectors that lie side by side have the same houses, each with matrices around its own middle: they are the same place, or everything would be worked out again when the game
+// changes to the other sector. nil: something else is there in this tick
+static sAtPlace *
+FindPlace(gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset)
+{
+	const float *w = &world.right.x, *o = &offset.x;
+	uint32 words[12];
+	for(int32 i = 0; i < 3; i++){
+		memcpy(words + i * 3, w + i * 4, 12);
+		words[9 + i] = (int32)floorf((w[12 + i] - o[i]) * 64.0f);
+	}
 	uint64 key = (uintptr)mesh;
-	for(int32 i = 0; i < 20; i += 2){
+	for(int32 i = 0; i < 12; i += 2){
 		key = (key ^ ((uint64)words[i] << 32 | words[i + 1])) * 0x9E3779B97F4A7C15ull;
 		key ^= key >> 29;
 	}
 	std::unordered_map<uint64, sAtPlace>::iterator it = gAtPlaces.find(key);
 	if(it == gAtPlaces.end()){
 		sAtPlace p;
-		p.mesh = mesh; p.world = world;
-		memcpy(p.offset, &offset.x, 12);
-		p.page = -1; p.first = p.num = 0; p.tick = gTick; p.seen = 0;
+		SetPlace(&p, mesh, world, offset);
 		it = gAtPlaces.insert(std::make_pair(key, p)).first;
 	}
 	sAtPlace &p = it->second;
-	if(p.mesh != mesh || memcmp((const void*)&p.world, words, 64) != 0)
+	const float *v = &p.world.right.x;
+	bool same = p.mesh == mesh;
+	for(int32 i = 0; i < 3; i++)
+		same = same && memcmp(v + i * 4, w + i * 4, 12) == 0 && fabsf((v[12 + i] - p.offset[i]) - (w[12 + i] - o[i])) < 0.001f;
+	if(!same){	// something that has moved a little
+		if(p.tick == gTick)
+			return nil;
+		Leave(&p, WAIT);
+		SetPlace(&p, mesh, world, offset);
+	}
+	return &p;
+}
+
+static bool
+PutInPage(sAtPlace *p, const sCityModel &m)
+{
+	const uint32 num = m.vertices.size();
+	if(!MakeRoom(p, num))
 		return false;
+	gLeft -= Min(gLeft, num);
+	if(gFreeSlots.empty()){
+		gFreeSlots.push_back(gSlots.size());
+		gSlots.push_back(0);
+	}
+	p->slot = gFreeSlots.back();
+	gFreeSlots.pop_back();
+	WorkOut(*p, m);
+	return true;
+}
+
+// A model at its place. False: not in a page (yet). offset: of the view, the matrices of the game lie around it
+bool
+CityFindPlace(sCityPlace *out, gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset)
+{
+	sAtPlace *at = FindPlace(mesh, world, offset);
+	if(at == nil)
+		return false;
+	sAtPlace &p = *at;
 	if(p.tick != gTick){	// (models that Replay.cpp keeps set tick, not seen: they have their page)
 		p.seen = p.tick + 1 == gTick ? p.seen + 1 : 0;
 		p.tick = gTick;
@@ -297,17 +352,42 @@ CityFindPlace(sCityPlace *out, gfx::Mesh *mesh, const cVuMatrix &world, const CV
 			gLeft -= Min(gLeft, num);
 			return false;
 		}
-		if(!MakeRoom(&p, num))	// what moves has another matrix each time and never gets here
+		if(!PutInPage(&p, model->second))	// what moves has another matrix each time and never gets here
 			return false;
-		gLeft -= Min(gLeft, num);
-		WorkOut(p, model->second);
 	}
 	out->tick = &p.tick;
+	out->slot = p.slot; out->version = gSlots[p.slot];
 	out->page = p.page; out->first = p.first; out->indices = &model->second.indices[0];
 	return true;
 }
 
+bool
+CityPreparePlace(gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset)
+{
+	std::unordered_map<gfx::Mesh*, sCityModel>::iterator model = gModels.find(mesh);
+	if(model == gModels.end())
+		return true;
+	const uint32 num = model->second.vertices.size();
+	sAtPlace *p = FindPlace(mesh, world, offset);
+	if(p == nil)
+		return true;
+	if(p->page < 0){
+		if(num > gLeft && gLeft < VERTICES_PER_TICK)
+			return false;
+		if(!model->second.layersKnown){
+			FindLayers(mesh, model->second.vertices, model->second.indices);
+			model->second.layersKnown = true;
+		}
+		if(!PutInPage(p, model->second))
+			return true;
+	}
+	p->prepared = gPrepared;
+	return true;
+}
+
+void CityPrepare() { gPrepared++; }
+
 gfx::Mesh *CityPage(int32 page, float *origin) { memcpy(origin, gPages[page].origin, 12); return gPages[page].mesh; }
 int32 CityNumPages() { return gPages.size(); }
-uint32 CityVersion() { return gVersion; }
+bool CityIsThere(uint32 slot, uint32 version) { return gSlots[slot] == version; }
 uint32 CityTick() { return gTick; }

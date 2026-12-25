@@ -89,9 +89,9 @@ DrawJoinedParts()
 					indices.push_back(first + k);
 		gfx::Part all = { 0, (gfx::Word)indices.size(), nil };
 		gfx::Mesh *mesh = gfx::CreateMesh(&gJoinedVertices[0], gJoinedVertices.size(), &indices[0], indices.size(), &all, 1);
-		CMatrix world;
-		world.SetUnity();
-		SetWorldMatrix2(world);
+		cVuMatrix world;	// not CMatrix::SetUnity: that leaves the 4th number of each row as it was, and all 16 are used
+		world.SetIdentity();
+		SetWorldMatrix2((CMatrix&)world);
 		DrawMeshPart(mesh, 0);
 		LaterDestroyMesh(mesh);
 		gJoinedVertices.clear();

@@ -224,6 +224,28 @@ MakeModel(const sModelData *model, const void *const *textures)
 	return mesh;
 }
 
+// The next sector is known before it is drawn: its data need not be read through a second time in the tick of the change, or for each house of the same model.
+// quick: a few words of the data, in case something else lies there now
+struct sKnownHash { uint64 hash, quick; };
+static std::unordered_map<const void*, sKnownHash> gKnownHashes;
+static bool gMakingReady;	// only then they are written
+
+static uint64
+FindHash(const void *key, uint64 seed, const void *data, uint32 size)
+{
+	const uint8 *bytes = (const uint8*)data;
+	uint64 quick = Hash(seed, bytes, Min(size, (uint32)64));
+	if(size > 192)
+		quick = Hash(Hash(quick, bytes + (size / 2 & ~7), 64), bytes + (size - 64 & ~7), 64);
+	std::unordered_map<const void*, sKnownHash>::iterator it = gKnownHashes.find(key);
+	if(it != gKnownHashes.end() && it->second.quick == quick)
+		return it->second.hash;
+	const sKnownHash known = { Hash(seed, data, size), quick };
+	if(gMakingReady)
+		gKnownHashes[key] = known;
+	return known.hash;
+}
+
 static sKeptObject *
 GetModel(const sModelData *model, const void *const *textures)
 {
@@ -233,7 +255,7 @@ GetModel(const sModelData *model, const void *const *textures)
 		size += model->strips[i].size;
 		moving |= IsMoving(textures[i]);
 	}
-	const uint64 hash = Hash(moving << 63 | (uint64)model->numStrips << 32 | model->stripsSize, model->strips, size);
+	const uint64 hash = FindHash(model, moving << 63 | (uint64)model->numStrips << 32 | model->stripsSize, model->strips, size);
 	std::unordered_map<uint64, sKeptObject>::iterator it = gKeptObjects.find(hash);
 	if(it != gKeptObjects.end())
 		return &it->second;
@@ -255,7 +277,7 @@ GetTexture(const uint32 *texture)
 	for(uint32 i = 0; i < Max(flags >> 20 & 15, 1u); i++)
 		size += first >> 2 * i;
 	size += depth == 8 ? 1024 : 64;		// the palette
-	const uint64 hash = Hash(~(uint64)flags, pixels, size);
+	const uint64 hash = FindHash(texture, ~(uint64)flags, pixels, size);
 	std::unordered_map<uint64, sKeptObject>::iterator it = gKeptObjects.find(hash);
 	if(it != gKeptObjects.end())
 		return &it->second;
@@ -287,6 +309,9 @@ GetWorldTexture(sResource *resource)
 struct sJob { const void *data; int32 model; };	// model: first of gJobTextures, -1: a texture
 static std::vector<sJob> gJobs;		// the last one is next
 static std::vector<const void*> gJobTextures;
+struct sPlaceJob { const sModelData *model; int32 textures; const sInstance *instance; };	// textures: first of gJobTextures
+static std::vector<sPlaceJob> gPlaceJobs;	// after the objects: the models at their places in the pages of CityPages.cpp, or they are drawn one by one after the change
+CVector GetSectorPosition(float x, float y);	// WorldStream.cpp
 struct sJobsFor {	// what the addresses in the jobs belong to: also the areas and the current sector, whose resources are entered in the level
 	const sStreamedSector *place;
 	const sSector *sector;
@@ -312,6 +337,16 @@ AreaOf(const sStreamedSector *sector)	// nil: not there, or being replaced
 }
 
 static void
+AddPlace(const std::unordered_map<int32, sJob> &models, int32 id, const sInstance *instance)	// not for what the game moves
+{
+	std::unordered_map<int32, sJob>::const_iterator model = models.find(id);
+	if(model == models.end() || instance->matrix || instance->GetId() < WORLDSTREAM_NUM_ANIMATED)
+		return;
+	const sPlaceJob place = { (const sModelData*)model->second.data, model->second.model, instance };
+	gPlaceJobs.push_back(place);
+}
+
+static void
 FindJobs(const sStreamedSector *from)
 {
 	cWorldStream *stream = cWorldStream::Instance();
@@ -330,17 +365,24 @@ FindJobs(const sStreamedSector *from)
 		return found != data.end() ? found->second : stream->m_level->GetResource(id)->data;
 	};
 	std::unordered_map<int32, bool> seen;
+	std::unordered_map<int32, sJob> models;
 	const sInstance *end = from->sectors[0]->passes[WORLDSTREAM_NUM_PASSES];
 	for(const sInstance *instance = from->sectors[0]->passes[0]; instance != end; instance++){
 		const int32 id = instance->resource;
-		if(id == 0 || seen[id])
+		if(id == 0)
 			continue;
+		if(seen[id]){
+			AddPlace(models, id, instance);
+			continue;
+		}
 		seen[id] = true;
 		const sModelData *model = (const sModelData*)find(id);
 		if(model == nil)
 			continue;
 		const sJob job = { model, (int32)gJobTextures.size() };
 		gJobs.push_back(job);
+		models[id] = job;
+		AddPlace(models, id, instance);
 		for(int32 i = 0; i < model->numStrips; i++){
 			const int32 texture = model->strips[i].texture;
 			gJobTextures.push_back(texture == 0xFFFF ? nil : find(texture));
@@ -363,6 +405,7 @@ PrepareNextSector()	// once a tick
 	if(!gfx::IsSimple() || stream->m_level == nil || stream->mFade != 0 || next == nil || next->x <= 0 || !next->loaded || next->active || next->numSectors == 0 || next->sectors[0] == nil ||
 	   !stream->IsAreaAvailable(next->x / WORLDSTREAM_AREA_SIZE, next->y / WORLDSTREAM_AREA_SIZE)){	// its area was given up after a jump: the level has the resources of another one
 		gJobs.clear();
+		gPlaceJobs.clear();
 		gJobsFor.sector = nil;
 		return;
 	}
@@ -375,8 +418,12 @@ PrepareNextSector()	// once a tick
 		gJobsFor = now;
 		gJobs.clear();
 		gJobTextures.clear();
+		gPlaceJobs.clear();
+		CityPrepare();
+		gKnownHashes.clear();
 		FindJobs(next);
 	}
+	gMakingReady = true;
 	uint64 from = 0;
 	for(int32 done = 0; !gJobs.empty() && (gRealTime ? done == 0 || from == 0 || StopClock() - from < 2000 : done < 6); done++){	// microseconds
 		const sJob job = gJobs.back();
@@ -388,6 +435,22 @@ PrepareNextSector()	// once a tick
 		if(done == 0)		// the first one may have to wait for the card
 			from = StopClock();
 	}
+	if(gJobs.empty() && !gPlaceJobs.empty()){
+		const CVector at = GetSectorPosition(next->x, next->y);
+		const CVuVector offset(-at.x, -at.y, -next->height, 0.0f);
+		if(from == 0)
+			from = StopClock();
+		while(!gPlaceJobs.empty() && (!gRealTime || StopClock() - from < 2000)){
+			const sPlaceJob &job = gPlaceJobs.back();
+			gfx::Mesh *mesh = GetModel(job.model, &gJobTextures[job.textures])->mesh;
+			cVuMatrix world;
+			memcpy((void*)&world, job.instance->ownMatrix, 64);
+			if(mesh && !CityPreparePlace(mesh, world, offset))
+				break;
+			gPlaceJobs.pop_back();
+		}
+	}
+	gMakingReady = false;
 	DropUnused();
 }
 

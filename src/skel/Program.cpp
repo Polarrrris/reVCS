@@ -180,6 +180,8 @@ PlatformShowPicture()
 		const double now = ThreadTime();
 		if(gNumPictures > gWorkFrom)
 			gWork[gNumPictures - 1 & 1] += now - gWorkBefore;
+		if(times && gNumPictures > gWorkFrom)	// with VCS_TIMES: each picture, to find the ones that take long
+			printf("WORK %u %.2f\n", gNumPictures, now - gWorkBefore);
 		gWorkBefore = now;
 	}
 	if((int32)gNumPictures == gLastPicture){

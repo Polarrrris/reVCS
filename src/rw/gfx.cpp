@@ -1047,6 +1047,8 @@ DrawSky()
 {
 	std::vector<SkyDraw> sky;
 	sky.swap(gSky);		// first: drawing comes back here
+	Surface *target = sky[0].state.target;
+	const bool same = target->sameVersion == target->alphaVersion, one = target->allOne;	// the game has set the alpha of all pixels while the sky was waiting
 	for(SkyDraw &d : sky){
 		d.state.test = (d.state.test & ~(7ull << 16)) | 1 << 16 | 2 << 17;
 		for(ScreenVertex &v : d.vertices) v.z = 0.0f;
@@ -1059,7 +1061,8 @@ DrawSky()
 		}
 	}
 	if(gJoined.any) DrawJoined();
-	sky[0].state.target->alphaVersion++;	// not one alpha everywhere
+	target->alphaVersion++;		// not one alpha everywhere. But for the game this was before all of them were set: otherwise the water, which is drawn only where the alpha is
+	if(same){ target->sameVersion = target->alphaVersion; target->allOne = one; }	// still that one, had holes where the sky has another
 }
 
 // The small picture for the reflections on cars. The game makes it in the middle of a picture from what is there so far, and once more after the effects.

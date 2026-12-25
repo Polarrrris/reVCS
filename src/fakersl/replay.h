@@ -24,13 +24,15 @@ void NextPicture();
 void PrepareNextSector();		// WorldModels.cpp
 
 // CityPages.cpp: the models of the city at their places, all in one system of coordinates
-struct sCityPlace { int32 page; uint32 first; const uint16 *indices; uint32 *tick; };	// page -1: not there. first: is added to the indices of the mesh. tick: when it was drawn last
+struct sCityPlace { int32 page; uint32 first; const uint16 *indices; uint32 *tick, slot, version; };	// page -1: not there. first: is added to the indices of the mesh. tick: when it was drawn last. slot, version: for CityIsThere
 void CityStartTick();
 bool CityFindPlace(sCityPlace *out, gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset);
+void CityPrepare();		// for another sector now
+bool CityPreparePlace(gfx::Mesh *mesh, const cVuMatrix &world, const CVuVector &offset);	// before it is drawn. false: enough for this tick
 gfx::Mesh *CityPage(int32 page, float *origin);
 int32 CityNumPages();
 void CityForgetModel(gfx::Mesh *mesh);	// before it is destroyed
-uint32 CityVersion();		// another one: a place that was found before may be gone
+bool CityIsThere(uint32 slot, uint32 version);	// still at the place that was found before
 uint32 CityTick();
 bool IsSameCityState(bool keep);	// Display.cpp
 

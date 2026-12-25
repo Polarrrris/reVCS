@@ -80,7 +80,7 @@ extern "C" float fabsf(float);
 #define REPLAY(...) __VA_ARGS__	// calls of the functions of src/fakersl/Replay.cpp and DrawImmediate.cpp
 void ReplayScene();	// from here to the end of the picture the world is drawn
 void ReplayKey(uintptr key);	// what is drawn next belongs to this thing: any number that is the same in the next tick. 0: to nothing
-void ReplayPart(uintptr key, int32 first);	// many things in one draw: the vertices from number first on are this thing, until the next call. 0, 0: none any more
+void ReplayPart(uintptr key, int32 first);	// many things in one draw: the corners from place first of the index list on are this thing, until the next call. 0, 0: none any more
 void ReplayMoves(uintptr key, const float *position);	// the vertices that follow move with this point; several things may have the same key
 void ReplayMover(const void *thing, const float *matrix, const float *centre, const float *scale);	// cWorldStream: the model that follows can move (street lights, garage doors, bridges). matrix: of the model, 4 x 4; nil: the next ones cannot
 void ReplayFlare(float factor);	// the next sprite lies on the line from the centre of the picture to the last projected point; 1: beside this point and moves with it

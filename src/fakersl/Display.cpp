@@ -86,6 +86,10 @@ void
 SetWorldMatrix2(CMatrix &matrix)
 {
 	gWorldMatrix = (cVuMatrix&)matrix;
+#ifdef __SANITIZE_ADDRESS__	// CMatrix does not fill the 4th numbers by itself; left as they were they pull the model across the picture
+	if(gWorldMatrix.right.w != 0.0f || gWorldMatrix.up.w != 0.0f || gWorldMatrix.at.w != 0.0f || gWorldMatrix.pos.w != 1.0f)
+		printf("MATRIX not filled: %g %g %g %g from %p\n", gWorldMatrix.right.w, gWorldMatrix.up.w, gWorldMatrix.at.w, gWorldMatrix.pos.w, __builtin_return_address(0));
+#endif
 	gWorldPtr = nil;
 	gCullingDirty |= 4;
 }

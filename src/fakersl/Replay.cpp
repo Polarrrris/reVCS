@@ -29,14 +29,14 @@ struct sCityConstants { float rows[gfx::CITY_ROWS][4]; };
 struct sScreenDraw { gfx::State state; gfx::Primitive primitive; uint32 first, num, firstIndex, numIndices, key; int32 sprites; uint32 perSprite; bool indexed; };
 struct sWorldDraw { gfx::State state; gfx::Constants constants; cVuMatrix world; uint32 primitive, first, num, key; int32 view, before; bool moves; float position[3]; };	// before: the same vertices in the last tick, from this one of sTick::points on; -1: see the links
 struct sClearing { gfx::Surface *surface; bool colour, depth; };
-struct sSprite { float world[3], x, y, w, flare; uintptr key; };	// a point of the world and where it lies on the screen; w 0: none. flare 1: the sprite goes with it
+struct sSprite { float world[3], x, y, w, flare, visible; uintptr key; };	// a point of the world and where it lies on the screen; w 0: none. flare 1: the sprite goes with it. visible: see FadeCloud
 enum { DRAW_MESH, DRAW_CITY, DRAW_SCREEN, DRAW_WORLD, CLEAR, DRAW_JOINED, DRAW_KEPT };
 struct sJoined { int32 look, place, constants, page; uint32 first, num; };	// many parts of the city that look the same; first, num: of the indices of the tick
 struct sKeptDraw { int32 look; const uint16 *indices; uint32 num; bool free; float centre[3], half[3]; };	// free: may be drawn in any order. The box lies in the coordinates of the page
 struct sKeptModel {
 	gfx::Mesh *mesh; uint32 resource; cVuMatrix world; CVuVector offset;	// what it was made from
 	int32 base;
-	uint32 cityVersion, looksVersion, texturesVersion, tried;	// tried: tick
+	uint32 slot, slotVersion, looksVersion, texturesVersion, tried;	// tried: tick
 	int32 page; uint32 first, *tick;
 	std::vector<sKeptDraw> draws;		// empty: not kept
 };
@@ -147,6 +147,39 @@ CurrentView()
 	return gNew->views.size() - 1;
 }
 
+// Clouds are pictures as well, 40 metres above the camera or more. When the camera turns, one comes near its plane and would be tens of thousands of pixels large:
+// the sky flashes for one picture. The GS cannot draw more than 2048 pixels, so nobody saw that on the PS2. Here such a cloud fades away.
+// Between two ticks it can be small although it is too large in both or was behind the camera: there it is never more visible than on the way from the one to the other
+const uintptr KEY_CLOUDS = 0x620, KEY_FLUFFY = 0x640, KEY_HIGHLIGHTS = 0x680, KEY_CLOUDS_END = 0x6C0;	// Clouds.cpp
+
+static float
+CloudVisible(const gfx::ScreenVertex *v, uint32 num)
+{
+	const float MOST = 2048.0f;
+	float left = v[0].x, right = left, top = v[0].y, bottom = top;
+	for(uint32 i = 1; i < num; i++){
+		left = Min(left, v[i].x); right = Max(right, v[i].x);
+		top = Min(top, v[i].y); bottom = Max(bottom, v[i].y);
+	}
+	return Clamp(2.0f - Max(right - left, bottom - top) / MOST, 0.0f, 1.0f);
+}
+
+static void
+FadeCloud(gfx::ScreenVertex *v, uint32 num, uintptr key, float visible)
+{
+	if(visible >= 1.0f)
+		return;
+	const bool mixed = key >= KEY_FLUFFY && key < KEY_HIGHLIGHTS;	// by their alpha; the others are added
+	for(uint32 i = 0; i < num; i++){
+		if(mixed)
+			v[i].colour[3] = (gfx::Byte)(v[i].colour[3] * visible);
+		else
+			for(int32 k = 0; k < 3; k++) v[i].colour[k] = (gfx::Byte)(v[i].colour[k] * visible);
+		if(visible == 0.0f)
+			v[i].x = v[i].y = -100.0f;
+	}
+}
+
 void
 SubmitScreen(const gfx::State &state, gfx::Primitive primitive, const gfx::ScreenVertex *vertices, uint32 numVertices, const uint16 *indices, uint32 numIndices)
 {
@@ -172,6 +205,7 @@ SubmitScreen(const gfx::State &state, gfx::Primitive primitive, const gfx::Scree
 			sSprite none;
 			memset(&none, 0, sizeof(none));
 			gNew->sprites.push_back(i < gNumWaiting ? gBuffered[gFirstWaiting + i] : none);
+			gNew->sprites.back().visible = CloudVisible(&vertices[i * d.perSprite], d.perSprite);
 		}
 		const uint32 taken = Min(gNumWaiting, numVertices / d.perSprite);
 		gFirstWaiting += taken;
@@ -303,7 +337,7 @@ void CityTexturesGone() { gTexturesVersion++; }
 static bool
 IsFresh(const sKeptModel &m)
 {
-	return m.cityVersion == CityVersion() && m.looksVersion == gfx::LooksVersion() && m.texturesVersion == gTexturesVersion;
+	return CityIsThere(m.slot, m.slotVersion) && m.looksVersion == gfx::LooksVersion() && m.texturesVersion == gTexturesVersion;
 }
 
 bool
@@ -369,7 +403,7 @@ KeepModel(const void *instance, uint32 resource, gfx::Mesh *mesh, const cVuMatri
 			all.push_back(p);
 	}
 	m.page = at.page; m.first = at.first; m.tick = at.tick;
-	m.cityVersion = CityVersion(); m.looksVersion = gfx::LooksVersion(); m.texturesVersion = gTexturesVersion;
+	m.slot = at.slot; m.slotVersion = at.version; m.looksVersion = gfx::LooksVersion(); m.texturesVersion = gTexturesVersion;
 	for(uint32 i = 0; i < all.size(); i++){
 		const gfx::Range &r = all[i].range;
 		sKeptDraw d = { all[i].look, at.indices + r.firstIndex, r.numIndices, r.solid && !r.layer };
@@ -449,9 +483,10 @@ SubmitMesh(const gfx::State &state, uint32 stages, const gfx::Constants &constan
 	AddCommand(DRAW_MESH, gNew->meshes.size() - 1);
 }
 
-// Many small things that move by themselves in one draw (paper in the wind)
+// Many small things that move by themselves in one draw (paper in the wind). first: the corner in the list of the draw, not the vertex:
+// DrawVertices3D has already written out the indices when the draw comes here (a sheet: 4 vertices, 6 corners)
 struct sPart { uintptr key; uint32 first; };
-struct sPartBefore { uint32 tick, num; cVertex3D now[4]; };
+struct sPartBefore { uint32 tick, num; cVertex3D now[6]; };
 static std::vector<sPart> gParts;
 static std::unordered_map<uintptr, sPartBefore> gPartsBefore;
 
@@ -476,7 +511,7 @@ GetPartsBefore(std::vector<cVertex3D> *out, const cVertex3D *vertices, uint32 nu
 		gPartsBefore.clear();
 	for(uint32 i = 0; i < gParts.size(); i++){
 		const uint32 first = gParts[i].first, num = (i + 1 < gParts.size() ? gParts[i + 1].first : numVertices) - first;
-		if(first >= numVertices || num > 4)
+		if(first >= numVertices || num > 6)
 			continue;
 		sPartBefore &b = gPartsBefore[gParts[i].key];
 		const bool known = b.tick + 1 == tick && b.num == num && DistanceSqr(&b.now[0].x, &vertices[first].x) < JUMP * JUMP;
@@ -505,12 +540,12 @@ SubmitWorld(const gfx::State &state, const gfx::Constants &constants, uint32 pri
 	for(uint32 i = 0; i < d.num; i++)
 		gNew->points.push_back(vertices[indices ? indices[i] : i]);
 	d.before = -1;
-	if(!gParts.empty()){
+	if(!gParts.empty() && indices == nil){
 		static std::vector<cVertex3D> before;
 		GetPartsBefore(&before, vertices, numVertices);
 		d.before = gNew->points.size();
 		for(uint32 i = 0; i < d.num; i++)
-			gNew->points.push_back(before[indices ? indices[i] : i]);
+			gNew->points.push_back(before[i]);
 	}
 	gNew->worlds.push_back(d);
 	AddCommand(DRAW_WORLD, gNew->worlds.size() - 1);
@@ -928,33 +963,7 @@ MoveSprite(gfx::ScreenVertex *v, uint32 num, const sSprite &s, int32 link, const
 	}
 }
 
-// Clouds are pictures as well, 40 metres above the camera or more. When the camera turns, one comes near its plane and would be tens of thousands of pixels large:
-// the sky flashes for one picture. The GS cannot draw more than 2048 pixels, so nobody saw that on the PS2. Here such a cloud fades away
-const uintptr KEY_CLOUDS = 0x620, KEY_FLUFFY = 0x640, KEY_HIGHLIGHTS = 0x680, KEY_CLOUDS_END = 0x6C0;	// Clouds.cpp
-
-static void
-FadeCloud(gfx::ScreenVertex *v, uint32 num, uintptr key)
-{
-	const float MOST = 2048.0f;
-	float left = v[0].x, right = left, top = v[0].y, bottom = top;
-	for(uint32 i = 1; i < num; i++){
-		left = Min(left, v[i].x); right = Max(right, v[i].x);
-		top = Min(top, v[i].y); bottom = Max(bottom, v[i].y);
-	}
-	const float size = Max(right - left, bottom - top);
-	if(size <= MOST)
-		return;
-	const float part = Max(2.0f - size / MOST, 0.0f);
-	const bool mixed = key >= KEY_FLUFFY && key < KEY_HIGHLIGHTS;	// by their alpha; the others are added
-	for(uint32 i = 0; i < num; i++){
-		if(mixed)
-			v[i].colour[3] = (gfx::Byte)(v[i].colour[3] * part);
-		else
-			for(int32 k = 0; k < 3; k++) v[i].colour[k] = (gfx::Byte)(v[i].colour[k] * part);
-		if(part == 0.0f)
-			v[i].x = v[i].y = -100.0f;
-	}
-}
+static float gSpriteLayers;	// how often the sprites cover the whole picture, all pictures of the tick together, for Report
 
 static void
 ReplayScreen(const sScreenDraw &d, int32 link, float a, const cVuMatrix &toScreen, float limit, float factor)
@@ -983,10 +992,28 @@ ReplayScreen(const sScreenDraw &d, int32 link, float a, const cVuMatrix &toScree
 		}
 	}
 	if(clouds)
-		for(uint32 i = 0; i < d.num / d.perSprite; i++)
-			FadeCloud(&moved[i * d.perSprite], d.perSprite, gNew->sprites[d.sprites + i].key);
+		for(uint32 i = 0; i < d.num / d.perSprite; i++){
+			const sSprite &s = gNew->sprites[d.sprites + i];
+			float visible = s.visible;
+			if(moves){
+				const int32 before = gSpriteLinks[d.sprites + i];
+				visible = Min(CloudVisible(&moved[i * d.perSprite], d.perSprite), Mix(before >= 0 ? gOld->sprites[before].visible : 0.0f, s.visible, a));
+			}
+			FadeCloud(&moved[i * d.perSprite], d.perSprite, s.key, visible);
+		}
 	if(moves || clouds)
 		vertices = &moved[0];
+	if(d.sprites >= 0)
+		for(uint32 i = 0; i + d.perSprite <= d.num; i += d.perSprite){
+			float left = vertices[i].x, right = left, top = vertices[i].y, bottom = top;
+			for(uint32 k = 1; k < d.perSprite; k++){
+				left = Min(left, vertices[i + k].x); right = Max(right, vertices[i + k].x);
+				top = Min(top, vertices[i + k].y); bottom = Max(bottom, vertices[i + k].y);
+			}
+			const float width = Min(right, FAKERSL_PICTURE_WIDTH * 1.0f) - Max(left, 0.0f), height = Min(bottom, FAKERSL_PICTURE_HEIGHT * 1.0f) - Max(top, 0.0f);
+			if(width > 0.0f && height > 0.0f)
+				gSpriteLayers += width * height / (FAKERSL_PICTURE_WIDTH * FAKERSL_PICTURE_HEIGHT * 1.0f);
+		}
 	gfx::DrawScreen(d.state, d.primitive, vertices, d.num, d.indexed ? &gNew->indices[d.firstIndex] : nil, d.numIndices);
 }
 
@@ -1364,10 +1391,11 @@ Report(double game, double draw, double show, uint32 pictures, double gameWork, 
 	const double ms = CYCLES_PER_MS;
 	if(gNumStops < 400 && (game > 45.0 * ms || draw / pictures > 35.0 * ms) && start != 0.0){
 		gNumStops++;
-		PlatformLog("stop: picture %u game %.0f ms: %u reads %.1f, sound %.1f, %u models %.1f, %u textures %.1f; %u pictures: drawing %.0f, pipelines %.1f, showing %.0f\n", gNumPictures, game / ms, gStops.numReads, gStops.disc / 1000.0,
-			gStops.sound / 1000.0, gStops.numModels, gStops.models / 1000.0, gStops.numTextures, gStops.textures / 1000.0, pictures, draw / ms, pipelines1 - pipelines, show / ms);
+		PlatformLog("stop: picture %u game %.0f ms: %u reads %.1f, sound %.1f, %u models %.1f, %u textures %.1f; %u pictures: drawing %.0f (worked %.0f), %u draws, %.1f layers of sprites, pipelines %.1f, showing %.0f\n", gNumPictures, game / ms, gStops.numReads, gStops.disc / 1000.0,
+			gStops.sound / 1000.0, gStops.numModels, gStops.models / 1000.0, gStops.numTextures, gStops.textures / 1000.0, pictures, draw / ms, drawWork, draws1, gSpriteLayers / pictures, pipelines1 - pipelines, show / ms);
 	}
 	pipelines = pipelines1;
+	gSpriteLayers = 0.0f;
 	memset(&gStops, 0, sizeof(gStops));
 	drawsBefore = gfx::gCounters.draws; copiesBefore = gfx::gCounters.copies; marksBefore = gfx::gCounters.marks;
 	const double now = (double)WindowClock(), second = 1000.0 * (double)CYCLES_PER_MS;
@@ -1432,8 +1460,9 @@ ReplayTick()
 		draw += drawn - from;
 		show += now - drawn;
 		pictures++;
-		const double least = 4.0 * CYCLES_PER_MS;	// a screen that does not hold us up
-		if(now - gLastTime < least && gNumTimes > NUM_TIMES && gPeriod < least){
+		static const double slow = getenv("VCS_SCREEN_MS") ? atof(getenv("VCS_SCREEN_MS")) : 0.0;	// for tests: a machine that needs so long for each picture
+		const double least = (slow > 0.0 ? slow : 4.0) * CYCLES_PER_MS;	// a screen that does not hold us up
+		if(now - gLastTime < least && (slow > 0.0 || (gNumTimes > NUM_TIMES && gPeriod < least))){
 			WindowSleep((uint64)(gLastTime + least - now) + CYCLES_PER_MS);
 			now = (double)WindowClock();
 		}
@@ -1443,11 +1472,16 @@ ReplayTick()
 	}while(gNext < gStart + gLength);
 	gStart += gLength;
 	double late = gNext - gStart;
-	if(late > 2.0 * TICK){	// too slow for 30 ticks a second even with one picture each: the game gets slower, as the original does
+	if(late > 2.0 * TICK){	// too slow even with the longest ticks: the game gets slower, as the original does
 		gStart = gNext - TICK;
 		late = TICK;
 	}
-	gLength = late > TICK * 0.5 ? Min(TICK + late, LONGEST) : TICK;
+	// With fewer than 60 pictures a second a tick has two of them or one, but it stays as long as always: 30 ticks a second. Only a tick that no picture would fall into
+	// is longer, or pictures that take longer than a tick each. (Longer ticks from half a tick on, as before: 24 to 27 in a second, 33 and 55 ms by turns)
+	gLength = Max(TICK, gPeriod);
+	if(late > TICK * 0.98)
+		gLength = Max(gLength, late + gPeriod * 0.25);
+	gLength = Min(gLength, LONGEST);
 	gHaveLength = true;
 	lastEnd = (double)WindowClock();
 	lastWork = ThreadTime();

@@ -322,7 +322,7 @@ CRubbish::Render()
 					TempVertexBuffer[TempBufferVerticesStored + 3].SetV(1.0f);
 				}
 
-				REPLAY(ReplayPart((uintptr)sheet, TempBufferVerticesStored);)
+				REPLAY(ReplayPart((uintptr)sheet, TempBufferIndicesStored);)
 				for(int16 j = 0; j < 6; j++)
 					TempBufferRenderIndexList[TempBufferIndicesStored + j] = RubbishIndexList[j] + TempBufferVerticesStored;
 				TempBufferIndicesStored += 6;
