@@ -108,6 +108,7 @@ static rw::Texture *gBeforeName;	// only names for rasters that belong to others
 static Surface *gStale, *gStaleFrom;	// the first one should hold what is in the second, see ShowSurface
 static Surface *gFresh;		// its depth was cleared and nothing is drawn yet, see IsSky
 static void Restore(Surface *s);
+static void ForgetAlpha(Surface *s);
 
 static void
 SetTarget(Surface *s)
@@ -169,6 +170,7 @@ DestroySurface(Surface *s)
 	if(gStaleFrom == s) Restore(gStale);
 	if(gStale == s) gStale = nil;
 	if(gFresh == s) gFresh = nil;
+	ForgetAlpha(s);
 	if(gTarget == s) SetTarget(nil);
 	DestroySurface(s->copy);
 	if(s->spare) s->spare->destroy();
@@ -686,9 +688,27 @@ CoversTarget(const State &st, const ScreenVertex *v, Word numVertices, const Hal
 	return corners == 15;
 }
 
+// The alpha of all pixels that IsWithoutColour only noted. Where the game now changes the alpha of some pixels alone (the inside of boats, where no water is
+// drawn), the others need it too: without it there was no water in front of the sky as soon as a boat was near
+static struct { Surface *target; State state; Primitive primitive; ScreenVertex vertices[4]; } gUnwritten;
+static void DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *vertices, Word numVertices, const Half *indices, Word numIndices);
+
+static void ForgetAlpha(Surface *s) { if(gUnwritten.target == s) gUnwritten.target = nil; }
+
+static void
+WriteAlpha(const State &st)	// before a draw
+{
+	Surface *target = st.target;
+	if(target == nil || gUnwritten.target != target || st.frame >> 56 == 0xFF || (st.frame >> 32 & 0xFFFFFF) != 0xFFFFFF) return;
+	gUnwritten.target = nil;	// first: drawing comes back here
+	if(target->sameVersion != target->alphaVersion) return;
+	DrawScreenNow(gUnwritten.state, gUnwritten.primitive, gUnwritten.vertices, 4, nil, 0);
+}
+
 static void
 DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *vertices, Word numVertices, const Half *indices, Word numIndices)
 {
+	WriteAlpha(given);
 	static const PrimitiveType types[] = { PRIMTYPELINELIST, PRIMTYPEPOLYLINE, PRIMTYPETRILIST, PRIMTYPETRISTRIP, PRIMTYPETRIFAN };
 	Prepared p;
 	State state = given;
@@ -944,7 +964,7 @@ DrawBlur(const State &st, const ScreenVertex *v)	// BLUR in gfx.h
 
 // Two draws over the whole target that show nothing: the game clears the depth with one, and sets the alpha of all pixels with the other
 static bool
-IsWithoutColour(const State &st, const ScreenVertex *v, Word numVertices, const Half *indices)
+IsWithoutColour(const State &st, Primitive primitive, const ScreenVertex *v, Word numVertices, const Half *indices)
 {
 	if(((Word)(st.frame >> 32) & 0xFFFFFF) != 0xFFFFFF || !CoversTarget(st, v, numVertices, indices)) return false;
 	const bool writeAlpha = st.frame >> 56 != 0xFF, writeZ = !BITS(st.zbuf, 32, 1);
@@ -952,7 +972,8 @@ IsWithoutColour(const State &st, const ScreenVertex *v, Word numVertices, const 
 		if(writeZ || (st.prim & 0x10 && BITS(st.tex0, 34, 1))) return false;
 		const bool one = v[0].colour[3] >= 0x80;
 		for(int i = 1; i < 4; i++) if((v[i].colour[3] >= 0x80) != one) return false;
-		st.target->alphaVersion++;		// only the test of the destination alpha asks for it, see Prepare; the alpha itself is not written
+		st.target->alphaVersion++;		// only the test of the destination alpha asks for it, see Prepare; the alpha itself is not written, unless WriteAlpha has to
+		gUnwritten.target = st.target; gUnwritten.state = st; gUnwritten.primitive = primitive; memcpy(gUnwritten.vertices, v, sizeof(gUnwritten.vertices));
 		st.target->sameVersion = st.target->alphaVersion; st.target->allOne = one;
 		return true;
 	}
@@ -1098,7 +1119,7 @@ DrawScreen(const State &state, Primitive primitive, const ScreenVertex *vertices
 	}
 	if(gSky.size() && state.target == gSky[0].state.target && state.frame >> 56 != 0xFF && BITS(state.zbuf, 32, 1)){	// only the alpha of all pixels: the sky can go on waiting
 		DrawWaitingMesh();
-		if(IsWithoutColour(state, vertices, numVertices, indices)) return;
+		if(IsWithoutColour(state, primitive, vertices, numVertices, indices)) return;
 	}
 	gFresh = nil;
 	if(gSky.size()) DrawWaiting();
@@ -1116,7 +1137,7 @@ DrawScreen(const State &state, Primitive primitive, const ScreenVertex *vertices
 		return;
 	}
 	DrawWaiting();
-	if(gSimple && IsWithoutColour(state, vertices, numVertices, indices)) return;
+	if(gSimple && IsWithoutColour(state, primitive, vertices, numVertices, indices)) return;
 	DrawScreenNow(state, primitive, vertices, numVertices, indices, numIndices);
 }
 
@@ -1305,6 +1326,7 @@ SetShine(const State &state, const Constants &c)
 static bool
 DrawMeshNow(const State &state, Word stages, const Constants &c, Mesh *mesh, gl3::InstanceData *inst, const State *shine = nil)	// false: nothing was drawn
 {
+	WriteAlpha(state);
 	Prepared p;
 	if(shine && !SetShine(*shine, c)) return false;
 	if(mesh->numAttribs < 6) stages &= ~STAGE_SKIN;
