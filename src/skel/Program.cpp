@@ -1,6 +1,6 @@
-// Beginning of the PC program and what happens after every picture. VCS_DATA (or the first argument): directory of the disc, only read; VCS_SAVE: directory of the memory card.
-// VCS_CLOCK=virtual: every run is the same, as fast as it goes (pc-ref always). For tests:
-// VCS_PAD script for the pad, VCS_PICTURES end after so many, VCS_FRAME_MS time that a picture takes the processor (20), VCS_PAD_LEAVE how long SELECT and START end the program (ms, 0 never: Input.cpp), VCS_LOG=1 messages of the game, VCS_STATE every how many pictures a line (100), VCS_TIMES=1 where the real time of each picture went (0.1 ms). More: Trace.cpp
+// Beginning of the PC program and what happens after every picture. LCS_DATA (or the first argument): directory of the disc, only read; LCS_SAVE: directory of the memory card.
+// LCS_CLOCK=virtual: every run is the same, as fast as it goes (pc-ref always). For tests:
+// LCS_PAD script for the pad, LCS_PICTURES end after so many, LCS_FRAME_MS time that a picture takes the processor (20), LCS_PAD_LEAVE how long SELECT and START end the program (ms, 0 never: Input.cpp), LCS_LOG=1 messages of the game, LCS_STATE every how many pictures a line (100), LCS_TIMES=1 where the real time of each picture went (0.1 ms). More: Trace.cpp
 #include "skel.h"
 #include "timer.h"
 #include "world.h"
@@ -13,12 +13,16 @@
 #include "render.h"
 #include "streaming.h"
 #include "cutscenemgr.h"
+#ifndef GTA_VCS
+#include "frontend.h"
+#else /* GTA_VCS */
 #include "menu.h"
 #include "cdfile.h"
 #include "radar.h"
 #include "messages.h"
 #include "hud.h"
 #include "pickups.h"
+#endif /* GTA_VCS */
 #include "../extras/settings.h"
 extern "C" { typedef __builtin_va_list va_list_; int vfprintf(struct _IO_FILE *, const char *, va_list_); void _exit(int) __attribute__((noreturn)); }
 int32 GTAGameInit(int32 argc, char **argv);
@@ -33,15 +37,23 @@ static bool gLog;
 #include "../rw/gfx.h"
 extern uint64 gTimeWaited;
 #endif
+#ifdef GTA_VCS
 extern int32 gDiscError;
 extern "C" int32 CdStreamGetStatus(int32 channel);
+#endif /* GTA_VCS */
 
 cAudioManager::~cAudioManager() {}	// never called: the program ends with _exit
 
 static int32 Number(const char *name, int32 other) { const char *s = getenv(name); return s && *s ? atoi(s) : other; }
 void PlatformDebugPrint(const char *format, __builtin_va_list args) { if(gLog){ printf("[%u] ", gNumPictures); vfprintf(stdout, format, args); fflush(stdout); } }
 
+#ifndef GTA_VCS
+void AutoLog();	// AutoPlay.cpp: LCS_LOG_GAME=1
+
+static void
+#else /* GTA_VCS */
 void
+#endif /* GTA_VCS */
 StateLine()
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -54,6 +66,11 @@ StateLine()
 	if(CTheScripts::ScriptSpace)
 		for(CRunningScript *p = CTheScripts::pActiveScripts; p && scripts < 1000; p = p->next)
 			scripts++;
+#ifndef GTA_VCS
+	printf("picture %u frame %u time %u ms game %u ms | player %s %.2f %.2f %.2f | peds %d cars %d scripts %d | streamed %d KB clock %02d:%02d fade %d cutscene %d menu %d/%d | disc %u | list %u quads %u starts %u gif %u errors %u\n", gNumPictures, CTimer::m_FrameCounter,
+		(uint32)(gNow / CYCLES_PER_MS), CTimer::m_snTimeInMilliseconds, player ? "yes" : "no", pos.x, pos.y, pos.z, numPeds, numCars, scripts,
+		CStreaming::mspInst ? CStreaming::mspInst->ms_memoryUsed / 1024 : 0, CClock::GetHours(), CClock::GetMinutes(), CDraw::FadeValue, CCutsceneMgr::IsRunning(), FrontEndMenuManager.m_bMenuActive, FrontEndMenuManager.m_nCurrScreen, gNumDiscReads, d.lists, d.quads, d.programStarts, d.gifTags, d.errors);
+#else /* GTA_VCS */
 	printf("picture %u frame %u time %u ms game %u ms | player %s %.2f %.2f %.2f health %.0f state %d/%d mission %d | peds %d cars %d scripts %d | streamed %d KB clock %02d:%02d fade %d cutscene %d menu %d/%d | disc %u | list %u quads %u starts %u gif %u errors %u turns %u\n", gNumPictures, CTimer::m_FrameCounter,
 		(uint32)(gNow / CYCLES_PER_MS), CTimer::m_snTimeInMilliseconds, player ? "yes" : "no", pos.x, pos.y, pos.z, player ? player->m_fHealth : 0.0f, player ? (int32)player->m_nPedState : -1, (int32)CWorld::Players[0].m_WBState, player && CTheScripts::ScriptSpace ? *(int32*)&CTheScripts::ScriptSpace[684 * 4] : 0, numPeds, numCars, scripts,
 		CStreaming::mspInst ? CStreaming::mspInst->ms_memoryUsed / 1024 : 0, CClock::GetHours(), CClock::GetMinutes(), CDraw::FadeValue, CCutsceneMgr::Instance()->IsRunning(), cMenu::Instance()->IsActive(), cMenu::Instance()->m_nPage, gNumDiscReads, d.lists, d.quads, d.programStarts, d.gifTags, d.errors, gNumTurns);
@@ -87,10 +104,12 @@ ScriptLines()	// for the end of a run: where every script stands, pickups near t
 	}
 	for(int32 i = 0; i < MISSION_AUDIO_SLOTS; i++)
 		printf("mission audio %d: sample %u loading %u play %u frames %u\n", i, AudioManager.m_nMissionAudioSampleIndex[i], AudioManager.m_nMissionAudioLoadingStatus[i], AudioManager.m_nMissionAudioPlayStatus[i], AudioManager.m_nMissionAudioFramesToPlay[i]);
+#endif /* GTA_VCS */
 	fflush(stdout);
 }
 
-// New texts on the screen and new targets of the script on the radar (not the ones for short range), for VCS_LOG_GAME=1
+#ifdef GTA_VCS
+// New texts on the screen and new targets of the script on the radar (not the ones for short range), for LCS_LOG_GAME=1
 bool BlipPosition(const sRadarTrace &b, CVector &pos)	// also for TestScript.cpp
 {
 	CEntity *e = nil;
@@ -137,6 +156,9 @@ LogGame()
 	}
 }
 
+
+#endif /* GTA_VCS */
+
 #ifdef LCS_LIBRW
 static void
 TimesLine()
@@ -154,7 +176,6 @@ TimesLine()
 	memset(&gfx::gWork, 0, sizeof(gfx::gWork));
 }
 #endif
-
 void
 PlatformShowPicture()
 {
@@ -163,31 +184,37 @@ PlatformShowPicture()
 	LeavePicture();
 	gNumPictures++;
 #ifdef LCS_LIBRW
-	static bool times = getenv("VCS_TIMES") != nil;
+	static bool times = getenv(GAME_ENV "TIMES") != nil;
 	if(times) TimesLine();
 #endif
 	TracePicture();
-	static bool log = getenv("VCS_LOG_GAME") != nil;
+#ifndef GTA_VCS
+	AutoLog();
+#else /* GTA_VCS */
+	static bool log = getenv(GAME_ENV "LOG_GAME") != nil;
 	if(log && FindPlayerPed()) LogGame();
+#endif /* GTA_VCS */
 	if(gNumPictures % gStateEvery == 0)
 		StateLine();
 	uint32 errors = gDisplayStats.errors;
 	memset(&gDisplayStats, 0, sizeof(gDisplayStats));
 	gDisplayStats.errors = errors;	// of the whole run
-	static const uint32 gWorkFrom = getenv("VCS_WORKFROM") ? atoi(getenv("VCS_WORKFROM")) : 0;
-	static double gWorkBefore, gWork[2];	// even and odd pictures: something can be done in every second one, to compare (VCS_JOIN=2)
+	static const uint32 gWorkFrom = getenv(GAME_ENV "WORKFROM") ? atoi(getenv(GAME_ENV "WORKFROM")) : 0;
+	static double gWorkBefore, gWork[2];	// even and odd pictures: something can be done in every second one, to compare (LCS_JOIN=2)
 	if(gWorkFrom && gNumPictures >= gWorkFrom){
 		const double now = ThreadTime();
 		if(gNumPictures > gWorkFrom)
 			gWork[gNumPictures - 1 & 1] += now - gWorkBefore;
-		if(times && gNumPictures > gWorkFrom)	// with VCS_TIMES: each picture, to find the ones that take long
+		if(times && gNumPictures > gWorkFrom)	// with LCS_TIMES: each picture, to find the ones that take long
 			printf("WORK %u %.2f\n", gNumPictures, now - gWorkBefore);
 		gWorkBefore = now;
 	}
 	if((int32)gNumPictures == gLastPicture){
 		StateLine();
+#ifdef GTA_VCS
 		ScriptLines();
-		if(gWorkFrom)	// VCS_WORKFROM=n: what the main thread worked from picture n on, without waiting. With VCS_CLOCK=virtual the same content every time
+#endif /* GTA_VCS */
+		if(gWorkFrom)	// LCS_WORKFROM=n: what the main thread worked from picture n on, without waiting. With LCS_CLOCK=virtual the same content every time
 			printf("work: %.1f ms for %u pictures, even %.1f odd %.1f\n", gWork[0] + gWork[1], gNumPictures - gWorkFrom, gWork[0], gWork[1]);
 		printf("END after %u pictures\n", gNumPictures);
 		PlatformExit(0);
@@ -196,29 +223,37 @@ PlatformShowPicture()
 }
 
 // Without the destructors of the global variables: the original never runs them
+#ifndef GTA_VCS
+void CoverageExit();	// TestActivity.cpp
+void PlatformExit(int32 code) { CoverageExit(); TraceExit(); SoundExit(); WindowExit(); fflush(stdout); _exit(code); }
+#else /* GTA_VCS */
 void PlatformExit(int32 code) { TraceExit(); SoundExit(); WindowExit(); fflush(stdout); _exit(code); }
+#endif /* GTA_VCS */
 
 int
 main(int argc, char **argv)
 {
-	const char *data = argc > 1 ? argv[1] : getenv("VCS_DATA"), *clock = getenv("VCS_CLOCK");
+#ifdef _WIN32
+	_set_fmode(0x8000);	// _O_BINARY: no file is changed on the way, saved games above all
+#endif
+	const char *data = argc > 1 ? argv[1] : getenv(GAME_ENV "DATA"), *clock = getenv(GAME_ENV "CLOCK");
 	if(data == nil)
-		PlatformFail("where are the files of the disc? First argument or VCS_DATA");
+		PlatformFail("where are the files of the disc? First argument or LCS_DATA");
 #ifdef LCS_SDL
 	gRealTime = !(clock && strcmp(clock, "virtual") == 0);
 #endif
-	gLog = Number("VCS_LOG", 0) != 0;
-	gLastPicture = Number("VCS_PICTURES", -1);
-	gStateEvery = Max<int32>(Number("VCS_STATE", 100), 1);
-	gFrameMs = Number("VCS_FRAME_MS", 20);
-	DiscInit(data, getenv("VCS_DATA2"));
+	gLog = Number(GAME_ENV "LOG", 0) != 0;
+	gLastPicture = Number(GAME_ENV "PICTURES", -1);
+	gStateEvery = Max<int32>(Number(GAME_ENV "STATE", 100), 1);
+	gFrameMs = Number(GAME_ENV "FRAME_MS", 20);
+	DiscInit(data, getenv(GAME_ENV "DATA2"));
 	SoundInit(data);
-	PadScriptInit(getenv("VCS_PAD"));
+	PadScriptInit(getenv(GAME_ENV "PAD"));
 	TraceInit();
 	TestScriptInit();
-	CardDirectory(getenv("VCS_SAVE"));
+	CardDirectory(getenv(GAME_ENV "SAVE"));
 #ifdef LCS_LIBRW
-	SettingsInit(getenv("VCS_SAVE"), gRealTime);
+	SettingsInit(getenv(GAME_ENV "SAVE"), gRealTime);
 #endif
 	WindowInit();
 	GTAGameInit(argc, argv);

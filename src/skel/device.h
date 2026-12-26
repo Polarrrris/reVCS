@@ -1,6 +1,6 @@
-// The graphics device as skel sees it: part of rw/gfx.h. While the render layer has no gfx.cpp, EmptyDevice.cpp opens librw and shows an empty picture (CMakeLists.txt sets VCS_EMPTY_DEVICE)
+// The graphics device as skel sees it: part of rw/gfx.h. While the render layer has no gfx.cpp, EmptyDevice.cpp opens librw and shows an empty picture (CMakeLists.txt sets LCS_EMPTY_DEVICE)
 #pragma once
-#ifndef VCS_EMPTY_DEVICE
+#ifndef LCS_EMPTY_DEVICE
 #include "gfx.h"
 #else
 namespace gfx {

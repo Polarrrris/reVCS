@@ -1,14 +1,16 @@
-// The disc: a directory of this machine, only read; what it has not comes from a second one (VCS_DATA2: another version of the game on the same handheld has the same sound). Every file gets a place on a disc of our own (sectors), the module cdstream of the second processor
+// The disc: a directory of this machine, only read; what it has not comes from a second one (LCS_DATA2: another version of the game on the same handheld has the same sound). Every file gets a place on a disc of our own (sectors), the module cdstream of the second processor
 // is played by DiscRpc. A read ends after a time as on a real drive; only then the data are written into the memory
 #define _FILE_OFFSET_BITS 64
 #define _TIME_BITS 64
 #include <dirent.h>
+#include <pthread.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "winfiles.h"
 #include "skel.h"
 
 sStops gStops;
@@ -41,7 +43,7 @@ ReadNames(const char *path, sName *names, int32 n, int32 max, const char *second
 {
 	DIR *d = opendir(path);
 	if(d == nil)
-		PlatformFail("cannot open the directory %s (VCS_DATA)", path);
+		PlatformFail("cannot open the directory %s (LCS_DATA)", path);
 	int32 first = n;	// those before are of the first directory
 	while(struct dirent *e = readdir(d)){
 		if(e->d_name[0] == '.' || n >= max || (second && !WantedFromSecond(second, e->d_name)))
@@ -113,8 +115,8 @@ DiscPath(const char *name)
 	return nil;
 }
 
-static void
-ReadSectors(uint32 lsn, uint8 *out, uint32 bytes)
+static sFile &
+FileAt(uint32 lsn, uint32 bytes)	// opened
 {
 	for(int32 i = 0; i < gNumFiles; i++){
 		sFile &f = gFiles[i];
@@ -125,17 +127,104 @@ ReadSectors(uint32 lsn, uint8 *out, uint32 bytes)
 			PlatformLog("disc: read of sector %u, %u bytes goes over the end of %s\n", lsn - f.lsn, bytes, f.name);
 		if(f.fd < 0 && (f.fd = open(f.path, O_RDONLY)) < 0)
 			PlatformFail("cannot open %s", f.path);
-		uint32 done = 0;
-		while(done < bytes){
-			ssize_t n = pread(f.fd, out + done, bytes - done, (off_t)(lsn - f.lsn) * SECTOR + done);
-			if(n <= 0)
-				break;
-			done += n;
-		}
-		memset(out + done, 0, bytes - done);	// behind the end of the file: the rest of the last sector
-		return;
+		return f;
 	}
 	PlatformFail("disc: no file at sector %u", lsn);
+}
+
+static void
+ReadFrom(int fd, off_t offset, uint8 *out, uint32 bytes)	// also in the thread below
+{
+	uint32 done = 0;
+	while(done < bytes){
+		ssize_t n = pread(fd, out + done, bytes - done, offset + done);
+		if(n <= 0)
+			break;
+		done += n;
+	}
+	memset(out + done, 0, bytes - done);	// behind the end of the file: the rest of the last sector
+}
+
+static void
+ReadSectors(uint32 lsn, uint8 *out, uint32 bytes)
+{
+	const sFile &f = FileAt(lsn, bytes);
+	ReadFrom(f.fd, (off_t)(lsn - f.lsn) * SECTOR, out, bytes);
+}
+
+// In real time a thread of its own reads, as the second processor of the PS2 and the thread of reVC (CdStreamPosix.cpp) do: a card may need 70 ms for one read, and
+// without it the game stands still for so long. One read at a time, in the order of the requests; the game sees the end of it in DiscUpdate.
+// LCS_DISCTHREAD=0: without. For tests LCS_DISCSLOW=N: every read takes N ms more, and it is reported when somebody writes into the memory that is waiting for the data
+static struct {
+	pthread_mutex_t mutex; pthread_cond_t start, end;
+	bool running, wanted, done;
+	int fd; off_t offset; uint8 *out; uint32 bytes, before, time;	// time: of this read, microseconds
+} gReader = { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER, false, false, false, -1, 0, nil, 0, 0, 0 };
+static int32 gSlow;
+
+static uint32
+Sum(const uint8 *p, uint32 bytes)
+{
+	uint32 h = 2166136261u;
+	for(uint32 i = 0; i < bytes; i++) h = (h ^ p[i]) * 16777619u;
+	return h;
+}
+
+static void *
+ReaderThread(void *)
+{
+	pthread_mutex_lock(&gReader.mutex);
+	while(true){
+		while(!gReader.wanted)
+			pthread_cond_wait(&gReader.start, &gReader.mutex);
+		gReader.wanted = false;
+		pthread_mutex_unlock(&gReader.mutex);
+		const uint64 from = StopClock();
+		if(gSlow > 0){
+			usleep(gSlow * 1000);
+			if(Sum(gReader.out, gReader.bytes) != gReader.before)
+				PlatformLog("disc: MEMORY of a read was written to while it waited, %u bytes at %p\n", gReader.bytes, gReader.out);
+		}
+		ReadFrom(gReader.fd, gReader.offset, gReader.out, gReader.bytes);
+		pthread_mutex_lock(&gReader.mutex);
+		gReader.time = StopClock() - from;
+		gReader.done = true;
+		pthread_cond_signal(&gReader.end);
+	}
+	return nil;
+}
+
+static bool
+UseReader()
+{
+	static int32 state = -1;
+	if(state < 0){
+		const char *s = getenv(GAME_ENV "DISCTHREAD"), *slow = getenv(GAME_ENV "DISCSLOW");
+		state = gRealTime && !(s && *s == '0');
+		gSlow = slow ? atoi(slow) : 0;
+		pthread_t thread;
+		if(state && pthread_create(&thread, nil, ReaderThread, nil) != 0){
+			PlatformLog("disc: no thread, the game waits for each read\n");
+			state = 0;
+		}
+	}
+	return state != 0;
+}
+
+static bool
+ReaderDone(uint32 wait)	// at most so many microseconds
+{
+	pthread_mutex_lock(&gReader.mutex);
+	if(!gReader.done && wait){
+		timespec t;
+		clock_gettime(CLOCK_REALTIME, &t);
+		t.tv_nsec += wait * 1000;
+		if(t.tv_nsec >= 1000000000){ t.tv_nsec -= 1000000000; t.tv_sec++; }
+		pthread_cond_timedwait(&gReader.end, &gReader.mutex, &t);
+	}
+	const bool done = gReader.done;
+	pthread_mutex_unlock(&gReader.mutex);
+	return done;
 }
 
 // Directory for CdFile.cpp
@@ -156,7 +245,9 @@ sceDopen(const char *name)
 		}
 	return -1;
 }
+#ifdef GTA_VCS
 extern "C" int sceCdDiskReady(int mode) { return 2; }	// ready
+#endif /* GTA_VCS */
 extern "C" int sceDclose(int fd) { gDirs[fd].used = false; return 0; }
 extern "C" int
 sceDread(int fd, sceDirent *out)
@@ -208,6 +299,15 @@ uint32 gNumDiscReads;
 
 static uint32 Bytes(const sRequest &r) { return r.size < 0 ? -r.size : r.size * SECTOR; }	// negative: bytes
 static void
+CheckMemory(const sRequest &r)
+{
+	if(!IsOurMemory(r.buffer, Bytes(r)))
+		PlatformFail("disc: read of %u bytes to %p, not our memory", Bytes(r), r.buffer);
+	static const char *log = getenv(GAME_ENV "DISCLOG");
+	if(log)
+		LogRead(r.sector, Bytes(r));
+}
+static void
 Begin()
 {
 	gActive = -1;
@@ -220,21 +320,36 @@ Begin()
 	gEnd = gRealTime ? gNow : gNow + (r.sector == gHead ? 1 : 20) * CYCLES_PER_MS + (uint64)Bytes(r) * CYCLES_PER_MS / 4000;	// 4 MB a second. In real time nobody has to wait for a drive
 	gHead = r.sector + (Bytes(r) + SECTOR - 1) / SECTOR;
 	gLastPosn = gHead;
+	if(UseReader()){
+		const uint32 bytes = Bytes(r);
+		CheckMemory(r);
+		const sFile &f = FileAt(r.sector, bytes);
+		pthread_mutex_lock(&gReader.mutex);
+		gReader.fd = f.fd; gReader.offset = (off_t)(r.sector - f.lsn) * SECTOR; gReader.out = r.buffer; gReader.bytes = bytes;
+		if(gSlow > 0) gReader.before = Sum(r.buffer, bytes);
+		gReader.done = false;
+		gReader.wanted = true;
+		pthread_cond_signal(&gReader.start);
+		pthread_mutex_unlock(&gReader.mutex);
+	}
 }
+bool DiscBusy() { return gActive >= 0; }
 void
 DiscUpdate()
 {
 	while(gActive >= 0 && gNow >= gEnd){
-		sRequest &r = gChannels[gActive].request;
-		uint32 bytes = Bytes(r);
-		if(!IsOurMemory(r.buffer, bytes))
-			PlatformFail("disc: read of %u bytes to %p, not our memory", bytes, r.buffer);
-		static const char *log = getenv("VCS_DISCLOG");
-		if(log)
-			LogRead(r.sector, bytes);
-		const uint64 from = StopClock();
-		ReadSectors(r.sector, r.buffer, bytes);
-		gStops.disc += StopClock() - from;
+		const sRequest &r = gChannels[gActive].request;
+		if(UseReader()){
+			if(!ReaderDone(0))
+				return;
+			gStops.longestRead = Max(gStops.longestRead, gReader.time);
+		}else{
+			CheckMemory(r);
+			const uint64 from = StopClock();
+			if(gSlow > 0 && gRealTime) usleep(gSlow * 1000);
+			ReadSectors(r.sector, r.buffer, Bytes(r));
+			gStops.disc += StopClock() - from;
+		}
 		gStops.numReads++;
 		gNumDiscReads++;
 		gChannels[gActive].busy = false;
@@ -248,6 +363,8 @@ DiscRpc(uint32 function, const void *send, void *receive)
 	const sRequest *r = (const sRequest*)send;
 	int32 *out = (int32*)receive;	// value, error
 	int32 value = 0;
+	if(gRealTime)
+		DiscUpdate();	// what is finished by now
 	switch(function){
 	case INIT: return;
 	case READ:
@@ -268,11 +385,17 @@ DiscRpc(uint32 function, const void *send, void *receive)
 		value = 1;
 		break;
 	case GETSTATUS: gChannels[r->channel].asked = false; value = !gChannels[r->channel].busy ? 0 : r->channel == gActive ? 255 : 250; break;
-	case SYNC:
+	case SYNC: {
 		gChannels[r->channel].asked = false;
-		while(gChannels[r->channel].busy)
+		const uint64 from = StopClock();
+		const bool wait = UseReader() && gChannels[r->channel].busy;
+		while(gChannels[r->channel].busy){
+			if(wait) ReaderDone(2000);
 			PlatformAdvance(gEnd > gNow ? gEnd - gNow : 1);
+		}
+		if(wait) gStops.disc += StopClock() - from;
 		break;
+	}
 	case GETLASTPOSN: value = gLastPosn; break;
 	case GETERROR: break;
 	default: PlatformFail("disc: function %u", function);

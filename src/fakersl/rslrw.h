@@ -72,8 +72,12 @@ bool RslNodeDestroy(RslNode *node);
 RslNode *RslNodeCreate();
 RslNode *RslNodeForAllObjects(RslNode *node, RslObject *(*callback)(RslObject *, void *), void *data);
 RslMatrix *RslNodeGetLTM(RslNode *node);
+#ifndef GTA_VCS
+RslElement *RslElementDuplicate(RslElement *element);
+#else /* GTA_VCS */
 RslElement *RslElementDuplicate(RslElement *element, bool copyGeometry);	// the default value is in animblend.h and where else the game declares it
 RslSphere *RslElementGetBoundingSphere(RslElement *element);
+#endif /* GTA_VCS */
 RslElement *RslElementSetNode(RslElement *element, RslNode *node);
 RslObject *GetFirstObject(RslNode *node);
 RslElementGroup *RslElementGroupForAllElements(RslElementGroup *group, RslElement *(*callback)(RslElement *, void *), void *data);

@@ -4,11 +4,15 @@ extern "C" { typedef __builtin_va_list va_list_; int vprintf(const char *, va_li
 
 uint64 gNow;
 bool gRealTime;
-uint64 gTimeWaited;	// for VCS_TIMES
+uint64 gTimeWaited;	// for LCS_TIMES
 static uint64 gClockStart;	// real time - gNow
 static uint64 gNextEdge = CYCLES_PER_VBLANK;
 static bool gInVBlank;
 uint8 gIoRegisters[0x12000] __attribute__((aligned(16)));	// of the PS2; only memory here
+#ifdef _WIN32
+#define __executable_start __ImageBase
+#define _end __bss_end__
+#endif
 extern "C" char __executable_start[], _end[];
 static int32 (*gHandlers[4])(int32);	// for the causes 2 and 3
 static int32 gDisabled;
@@ -78,6 +82,16 @@ PlatformAdvance(uint64 cycles)
 	AdvanceTo(end);
 }
 
+bool DiscBusy();	// DiscFiles.cpp
+static void
+Delay(uint32 usec)	// the game asks again and again whether a read is over
+{
+	const uint64 from = StopClock();
+	const bool disc = gRealTime && DiscBusy();
+	PlatformAdvance((uint64)usec * CYCLES_PER_MS / 1000);
+	if(disc) gStops.disc += StopClock() - from;
+}
+
 void PlatformSpend(uint64 cycles) { AdvanceTo(gRealTime ? RealNow() : gNow + cycles); }
 
 // To the edge and no further, also when the machine wakes us late: past the end of the blank the game would not see that there was one and wait for another (pictures of 50 ms).
@@ -95,20 +109,21 @@ PlatformWait()
 	AdvanceTo(edge);
 }
 
-
 extern "C" {
 int32 DIntr() { gDisabled++; return 1; }
 int32 EIntr() { gDisabled = 0; return 1; }
 int32 AddIntcHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg) { if(cause != 2 && cause != 3) PlatformFail("AddIntcHandler %d", cause); gHandlers[cause] = handler; return cause; }
+#ifdef GTA_VCS
 int32 AddIntcHandler2(int32 cause, int32 (*handler)(int32), int32 next, void *arg) { return AddIntcHandler(cause, handler, next, arg); }
 int32 EnableIntc(int32 cause) { return 1; }
 int32 DisableIntc(int32 cause) { return 1; }
+#endif /* GTA_VCS */
 int32 RemoveIntcHandler(int32 cause, int32 id) { gHandlers[cause & 3] = nil; return 0; }
-void DelayThread(uint32 usec) { PlatformAdvance((uint64)usec * CYCLES_PER_MS / 1000); }
+void DelayThread(uint32 usec) { Delay(usec); }
 void FlushCache(int32 mode) {}
 void sceSifWriteBackDCache(void *start, void *end) {}
 }
-void DelayThread(int32 usec) { PlatformAdvance((uint64)usec * CYCLES_PER_MS / 1000); }
+void DelayThread(int32 usec) { Delay(usec); }
 
 // Timers
 static struct { bool used, running; uint64 value, since; } gTimers[16];
@@ -122,7 +137,7 @@ void StartTimer(int32 h) { if(!gTimers[h].running){ gTimers[h].running = true; g
 void StopTimer(int32 h) { gTimers[h].value = Value(h); gTimers[h].running = false; }
 // CTimer::Update looks here once a turn and adds whole milliseconds. While a splash screen stands the game draws nothing, so nobody waits, and on a fast machine a turn takes less
 // than one: the time of the game would stand still and the scripts wait for ever (Steam Deck, 0.08 ms). In real time a turn without a picture lasts at least one picture of the television
-uint32 gNumTurns;	// for the lines of VCS_STATE: far more than pictures means that somebody turns without waiting
+uint32 gNumTurns;	// for the lines of LCS_STATE: far more than pictures means that somebody turns without waiting
 
 uint64
 ReadTimer(int32 h)
@@ -140,7 +155,7 @@ ReadTimer(int32 h)
 	return Value(h);
 }
 uint64 ReadCycleCounter() { return gNow * 2; }	// the processor has twice the clock of the bus
-int64 GetTimeForSeed() { const char *s = getenv("VCS_SEED"); int64 seed = gRealTime ? (int64)WindowClock() : 0; if(s) seed = 0; while(s && *s >= '0' && *s <= '9') seed = seed * 10 + *s++ - '0'; return seed; }
+int64 GetTimeForSeed() { const char *s = getenv(GAME_ENV "SEED"); int64 seed = gRealTime ? (int64)WindowClock() : 0; if(s) seed = 0; while(s && *s >= '0' && *s <= '9') seed = seed * 10 + *s++ - '0'; return seed; }
 
 // Semaphores and event flags. With one thread a wait that is not fulfilled at once would never end
 struct sSemaphore { int32 count, maxCount, initCount, numWait; uint32 attr, option; };
@@ -207,7 +222,9 @@ void InitIOPModules(int32 mode, int32 reset, const char *directory, int32 unk) {
 bool LoadIOPModule(const char *name, int32 unk1, const char *arg, int32 unk2) { return true; }
 void sceGsResetGraph(int16 mode, int16 interlace, int16 videoMode, int16 frameMode) {}
 void sceGsResetPath() {}
+#ifndef _WIN32	// there it is the function that runs them, once
 void __main() {}	// the constructors have run already
+#endif
 }
 
 // Movies are skipped
@@ -215,22 +232,38 @@ void MoviePlayerOpen() {}
 void MoviePlayerClose() {}
 void PlayMovie(const char *name, int32 x, int32 y) { PlatformLog("movie %s skipped\n", name); }
 
-// The memory that the linker script of the PS2 leaves free, 0x74DF54 to 0x1FE0000. In our own data, so that it lies below 0x10000000 (addresses in tags for the DMA controller)
-#ifdef LCS_64
-#define LCS_HEAP "0x3000000"	// the objects are larger, and there are copies of some chunks. The streaming heap at its end keeps its size
+// The memory that the linker script of the PS2 leaves free: LCS 0x673168, VCS 0x74DF54 to 0x1FE0000. In our own data, so that it lies below 0x10000000 (addresses in tags for the DMA controller)
+#ifdef GTA_VCS
+#define FREE_FROM "0x74DF54"
+#define FREE_BEGIN "0x14"	// in its 64 bytes
 #else
-#define LCS_HEAP "0x1FE0000 - 0x74DF54"
+#define FREE_FROM "0x673168"
+#define FREE_BEGIN "0x28"
 #endif
-asm(".pushsection .bss\n\t.globl gProgramEnd, gStackEnd\n\t.balign 64\n\t.skip 0x14\ngProgramEnd:\n\t.skip " LCS_HEAP "\ngStackEnd:\n\t.skip 64\n\t.popsection");
+#ifdef LCS_64
+#define FREE_SIZE "0x3000000"	// the objects are larger, and there are copies of some chunks. The streaming heap at its end keeps its size
+#else
+#define FREE_SIZE "0x1FE0000 - " FREE_FROM
+#endif
+#ifdef _WIN32
+#define FREE_SECTION "\t.bss\n"
+#define FREE_SECTION_END "\n\t.text"
+#else
+#define FREE_SECTION ".pushsection .bss\n"
+#define FREE_SECTION_END "\n\t.popsection"
+#endif
+asm(FREE_SECTION "\t.globl gProgramEnd, gStackEnd\n\t.balign 64\n\t.skip " FREE_BEGIN "\ngProgramEnd:\n\t.skip " FREE_SIZE "\ngStackEnd:\n\t.skip 64" FREE_SECTION_END);
 
-// VCS_BIGHEAP=1: 32 MB for the streaming, so that nothing has to be thrown out. For tests: what the 32-bit and the 64-bit program throw out differs, because the blocks have other sizes
+#ifdef GTA_VCS
+// LCS_BIGHEAP=1: 32 MB for the streaming, so that nothing has to be thrown out. For tests: what the 32-bit and the 64-bit program throw out differs, because the blocks have other sizes
 void *PlatformStreamingMemory(uint32 *size)
 {
 	static uint8 memory[0x2000000] __attribute__((aligned(64)));
 	*size = sizeof(memory);
-	return getenv("VCS_BIGHEAP") ? memory : nil;
+	return getenv(GAME_ENV "BIGHEAP") ? memory : nil;
 }
 
 // Called by what pc/pending.py puts in the place of functions that are not written yet
 extern "C" void PlatformPending(const char *name) { PlatformFail("not written yet: %s", name); }
 extern "C" void PlatformPendingVirtual() { PlatformFail("not written yet: a virtual function"); }
+#endif /* GTA_VCS */

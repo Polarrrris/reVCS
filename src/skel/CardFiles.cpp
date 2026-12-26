@@ -1,4 +1,4 @@
-// Memory card in port 1: a directory of this machine (environment variable VCS_SAVE). Calls are done at once, sceMcSync gives the result.
+// Memory card in port 1: a directory of this machine (environment variable LCS_SAVE). Calls are done at once, sceMcSync gives the result.
 // Port 2 is empty
 #define _FILE_OFFSET_BITS 64
 #define _TIME_BITS 64
@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "winfiles.h"
 #include "skel.h"
 #include "libmc.h"
 
@@ -36,11 +37,13 @@ EndsWith(const char *name, const char *end)
 static void
 SyncDirectoryOf(const char *path)	// the names in it are on the disk
 {
+#ifndef _WIN32	// there RenameOver has seen to it
 	char dir[1024];
 	snprintf(dir, sizeof(dir), "%s", path);
 	if(char *p = strrchr(dir, '/')) *p = 0;
 	int f = open(dir, O_RDONLY | O_DIRECTORY);
 	if(f >= 0){ fsync(f); close(f); }
+#endif
 }
 
 // restore false: the files with the end OLD are not needed any more. True: only if there is a new one: the same name, or for a save (its name begins with the number of the slot) any with this number
@@ -68,7 +71,7 @@ CleanDirectory(const char *path, bool restore)
 				if(!EndsWith(names[j], OLD) && !EndsWith(names[j], NEW))
 					replaced = names[i][0] >= '0' && names[i][0] <= '9' ? names[j][0] == names[i][0] : strlen(names[j]) == length && strncmp(names[j], names[i], length) == 0;
 			snprintf(to, sizeof(to), "%s/%.*s", path, (int)length, names[i]);
-			changed |= (replaced ? unlink(from) : rename(from, to)) == 0;
+			changed |= (replaced ? unlink(from) : RenameOver(from, to)) == 0;
 			if(!replaced) PlatformLog("memory card: %s was not replaced completely, the old one is back\n", to);
 		}
 	}
@@ -120,9 +123,12 @@ CardDirectory(const char *path)
 	snprintf(plain, sizeof(plain), "%s/.test", gRoot);
 	snprintf(hard, sizeof(hard), "%s/.te:st.", gRoot);
 	const int a = open(plain, O_WRONLY | O_CREAT, 0644), b = open(hard, O_WRONLY | O_CREAT, 0644);
-	gEscaped = (a >= 0 && b < 0) || getenv("VCS_CARDNAMES");	// VCS_CARDNAMES: test
+	gEscaped = (a >= 0 && b < 0) || getenv(GAME_ENV "CARDNAMES");	// LCS_CARDNAMES: test
 	if(a >= 0){ close(a); unlink(plain); }
 	if(b >= 0){ close(b); unlink(hard); }
+#ifdef _WIN32
+	gEscaped = true;	// "a:b" can be opened there, but it is a hidden part of the file "a"
+#endif
 	CleanCard(true);
 }
 
@@ -243,7 +249,7 @@ sceMcClose(int fd)
 	if(gWritten[fd][0]){
 		char path[1040];
 		snprintf(path, sizeof(path), "%s%s", gWritten[fd], NEW);
-		ok = fsync(gHandles[fd]) == 0 && rename(path, gWritten[fd]) == 0;
+		ok = fsync(gHandles[fd]) == 0 && RenameOver(path, gWritten[fd]) == 0;
 		SyncDirectoryOf(path);
 	}
 	close(gHandles[fd]);
@@ -332,7 +338,7 @@ sceMcDelete(int port, int slot, const char *name)
 			char old[1040];
 			snprintf(old, sizeof(old), "%s%s", path, OLD);
 			gOldFiles = true;
-			ok = rename(path, old) == 0;
+			ok = RenameOver(path, old) == 0;
 		}
 	}
 	return Done(sceMcFuncNoDelete, ok ? sceMcResSucceed : sceMcResNoEntry);

@@ -4,14 +4,12 @@
 #include "fakersl.h"
 #include "../extras/picturefiles.h"
 #include "../extras/settings.h"
-#include "preferences.h"
+#include "gameside.h"
 #include "replay.h"
 
 enum { CLEAR_DEPTH = 1, CLEAR_COLOUR = 2 };
 enum { CAUSE_VBLANK = 2, CAUSE_VBLANK_END = 3 };
 
-int32 AddInterruptHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg);	// Timer.cpp
-int32 RemoveInterruptHandler(int32 cause, int32 id);
 void ResetGsContexts(uint32 picturePage, uint32 depthPage);	// Display.cpp
 void PlatformShowPicture();
 void PlatformWait();
@@ -150,7 +148,7 @@ FollowWindow()
 		return;
 	gfx::Output o;
 	memset(&o, 0, sizeof(o));
-	if(cPreferences::Instance()->GetWidescreen())
+	if(IsWideWanted())
 		gAspect = (float)w / h;
 	else{
 		if(w * 3 > h * 4)

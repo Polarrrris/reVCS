@@ -493,7 +493,11 @@ vkCacheDir(void)
 	if(d == nil)
 		d = "vkcache";
 	if(!made){
+#ifdef _WIN32
+		mkdir(d);
+#else
 		mkdir(d, 0755);
+#endif
 		made = true;
 	}
 	return d;
@@ -589,6 +593,32 @@ buildSource(const char **src, bool vertex)
 	return s;
 }
 
+// The bone indices are integers in the vertex data (R8G8B8A8_UINT), but the GL header declares them as vec4 for
+// glVertexAttribPointer. A shader that uses them gets the type of the data; the source of all others stays as it is
+// and with it their hash (shader cache, pipeline lists). Returns whether the input is an integer one; unused: it is the
+// header's vec4 and nothing reads it. Games with inputs of their own (other names, other types at this location) have neither.
+static bool
+declareIndices(std::string *vs, bool *unused)
+{
+	const std::string name = "in_indices";
+	*unused = false;
+	size_t decl = vs->find(name);
+	if(decl == std::string::npos)
+		return false;
+	size_t end = decl;
+	while(end > 0 && (*vs)[end-1] <= ' ') end--;
+	if(end >= 5 && vs->compare(end-5, 5, "uvec4") == 0)
+		return true;
+	if(end < 4 || vs->compare(end-4, 4, "vec4") != 0)
+		return false;
+	if(vs->find(name, decl + name.size()) == std::string::npos){
+		*unused = true;
+		return false;
+	}
+	vs->insert(end-4, "u");
+	return true;
+}
+
 static VkShaderModule
 makeModule(const std::vector<uint32> &code)
 {
@@ -606,6 +636,8 @@ Shader::create(const char **vsrc, const char **fsrc)
 {
 	std::string vs = buildSource(vsrc, true);
 	std::string fs = buildSource(fsrc, false);
+	bool unusedIndices;
+	bool intIndices = declareIndices(&vs, &unusedIndices);
 	uint64 hash = hashSource(vs, fs);
 	CompiledShader c;
 	if(!loadCached(hash, &c)){
@@ -620,6 +652,8 @@ Shader::create(const char **vsrc, const char **fsrc)
 	sd->inputMask = c.inputMask;
 	sd->numTexStages = c.numTexStages < 1 ? 1 : c.numTexStages;
 	sd->generic = true;
+	sd->intIndices = intIndices;
+	sd->unusedIndices = unusedIndices;
 	sd->blockSize = c.blockSize;
 	sd->entries = c.entries;
 	sd->resolvedUniforms = -1;

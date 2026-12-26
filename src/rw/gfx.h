@@ -12,7 +12,7 @@ typedef rw::Raster Texture;	// RslTexture::raster; what the GS wants to know of 
 struct Surface;		// a picture that can be drawn to and used as texture
 typedef rw::gl3::InstanceDataHeader Mesh;	// RslGeometry::instData: vertices and indices that stay on the card, with one entry for each mesh of the geometry
 
-// ----- where the time of a picture goes, for VCS_TIMES (Program.cpp writes it). In cycles of WindowClock
+// ----- where the time of a picture goes, for LCS_TIMES (Program.cpp writes it). In cycles of WindowClock
 struct sWork { Long textures, models, show; Word numTextures, numModels; };
 extern sWork gWork;
 struct sWorkTime { Long &sum, start; sWorkTime(Long &s); ~sWorkTime(); };	// adds the time until the end of the block

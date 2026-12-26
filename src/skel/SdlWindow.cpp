@@ -19,8 +19,8 @@ void
 WindowInit()
 {
 	sNormalFloats normal;	// also for the threads that SDL and the driver start here
-#ifdef VCS_EMPTY_DEVICE	// otherwise RslEngineInit opens the window, because the objects of librw need their plugins first
-	gfx::InitParams params = { "GTA Vice City Stories", 640, 448, nullptr, false };
+#ifdef LCS_EMPTY_DEVICE	// otherwise RslEngineInit opens the window, because the objects of librw need their plugins first
+	gfx::InitParams params = { "GTA", 640, 448, nullptr, false };
 	if(!gfx::Init(params))
 		PlatformFail("no window");
 #endif
@@ -81,7 +81,7 @@ WindowPicture()
 	int situation = GameSituation();
 	const bool stickDownLooksUp = GameStickDownLooksUp();
 	sNormalFloats normal;
-#ifdef VCS_EMPTY_DEVICE
+#ifdef LCS_EMPTY_DEVICE
 	gfx::EndFrame(nullptr);	// otherwise the end of the frame in fakersl has done it
 #endif
 	SDL_Event event;

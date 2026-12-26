@@ -396,6 +396,8 @@ FindJobs(const sStreamedSector *from)
 	}
 }
 
+int32 CitySector() { const sStreamedSector *s = cWorldStream::Instance()->m_current; return s ? s->x << 8 | (s->y & 0xFF) : -1; }	// for VCS_CITY=1
+
 void
 PrepareNextSector()	// once a tick
 {

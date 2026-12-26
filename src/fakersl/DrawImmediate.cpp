@@ -6,7 +6,7 @@
 #include "render.h"
 #include "lights.h"
 #include "fakersl.h"
-#include "preferences.h"
+#include "gameside.h"
 
 static inline uint16 GetIndex(const uint16 *indices, uint32 i) { return indices ? indices[i] : i; }
 void InitDisplay();	// 0x29CF80
@@ -65,7 +65,7 @@ GetScreenVertices(uint32 num)
 // ----- the layout of the screen displays is made for 16:9; in a window with another shape they get narrower or lower around the centre and keep their form.
 // What reaches from edge to edge (fades, bars, the scope) stays
 static bool gHudLayout;
-void HudLayout(bool on) { gHudLayout = on && cPreferences::Instance()->GetWidescreen(); }
+void HudLayout(bool on) { gHudLayout = on && IsWideWanted(); }
 
 // The clipping of the texts and of the panels goes with them; a side that reaches from edge to edge clips nothing and stays
 void

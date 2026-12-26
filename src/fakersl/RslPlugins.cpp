@@ -4,7 +4,7 @@
 #include "../rw/gfx.h"
 #include "native.h"
 #include "replay.h"
-void MainMemoryFree2(void *p);
+#include "gameside.h"
 
 int32 gNodePluginOffset, gElementPluginOffset, gElementGroupPluginOffset, gGeometryPluginOffset, gTexListPluginOffset;
 enum { ID_LCS = 0x4C4353 };	// 'LCS', names of ours
@@ -15,7 +15,7 @@ int32 gLoadingChunk;
 void *MainMemoryAllocate(uint32 size);
 namespace base { class cMemoryManager; }
 void *HeapPlace(uint32 size) { return gLoadingChunk ? nil : MainMemoryAllocate(size); }
-void FreeHeapPlace(void *place) { if(place) MainMemoryFree2(place); }
+void FreeHeapPlace(void *place) { if(place) FreeGameMemory(place); }
 
 void
 ReserveHeapOfDisplay()	// measured in pc-ref: number and mean size of the blocks. Programs of the vector unit, their chains and tables, the queue of the textures, camera, lights

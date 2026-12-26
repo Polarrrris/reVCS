@@ -3,6 +3,7 @@
 # The flags and definitions are called LCS_... because this port shares its platform layer with the one of Liberty City Stories.
 cmake_minimum_required(VERSION 3.20)
 project(reVCS C CXX ASM)
+add_compile_definitions(GTA_VCS GAME_ENV="VCS_")	# for the files that both games have
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 	add_compile_definitions(LCS_64)	# src/rw/DiscObjects.h: the data of the disc is made into objects with 64-bit pointers
 endif()

@@ -1,7 +1,11 @@
 #include "camera.h"
 #include "clock.h"
 #include "cutscenemgr.h"
+#ifndef GTA_VCS
+#include "frontend.h"
+#else /* GTA_VCS */
 #include "menu.h"
+#endif /* GTA_VCS */
 #include "pad.h"
 #include "ped.h"
 #include "vehicle.h"
@@ -13,10 +17,18 @@ enum { SITUATION_FOOT, SITUATION_FIRSTPERSON, SITUATION_CAR, SITUATION_FLY, SITU
 int
 GameSituation()
 {
+#ifndef GTA_VCS
+	if(FrontEndMenuManager.m_bMenuActive)
+#else /* GTA_VCS */
 	if(cMenu::Instance()->IsActive())
+#endif /* GTA_VCS */
 		return SITUATION_MENU;
 	CPlayerPed *player = FindPlayerPed();
+#ifndef GTA_VCS
+	if(player == nil || CCutsceneMgr::ms_running)
+#else /* GTA_VCS */
 	if(player == nil || CCutsceneMgr::GetRunning())
+#endif /* GTA_VCS */
 		return SITUATION_SCENE;
 	switch(TheCamera.Cams[TheCamera.ActiveCam].Mode){	// the modes in which the left stick or the mouse of CCam::Process_Sniper and the like turns the view
 	case CCam::MODE_SNIPER:
@@ -26,6 +38,11 @@ GameSituation()
 	case CCam::MODE_CAMERA:
 		return SITUATION_FIRSTPERSON;
 	}
+#ifndef GTA_VCS
+	if(FindPlayerVehicle())
+		return SITUATION_CAR;
+	return player->m_bFreeAim ? SITUATION_FIRSTPERSON : SITUATION_FOOT;
+#else /* GTA_VCS */
 	if(player->m_bFreeAim)	// with L3 while aiming, or as a passenger with a small machine gun: the left stick moves the sight
 		return SITUATION_FIRSTPERSON;
 	CVehicle *vehicle = FindPlayerVehicle();
@@ -37,6 +54,7 @@ GameSituation()
 		return SITUATION_FLY;
 	}
 	return SITUATION_CAR;
+#endif /* GTA_VCS */
 }
 
 void

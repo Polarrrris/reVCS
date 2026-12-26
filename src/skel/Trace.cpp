@@ -1,13 +1,17 @@
 // For tests: what refrun (the original in a processor written by us) prints too, so that both programs can be compared picture by picture (refrun/first.py).
-// VCS_TRACE=FILE: a line for every picture with the time, the seed of the random numbers, the calls to the second processor and a sum over place and speed of every ped, vehicle and object
-// VCS_TRACE_RAW=" p0 v13 ": the numbers of these too. VCS_TRACE_RPC=1: every call to the second processor. VCS_SAVEMENU=N: after picture N the save menu opens, as in the safe house
+// LCS_TRACE=FILE: a line for every picture with the time, the seed of the random numbers, the calls to the second processor and a sum over place and speed of every ped, vehicle and object
+// LCS_TRACE_RAW=" p0 v13 ": the numbers of these too. LCS_TRACE_RPC=1: every call to the second processor. LCS_SAVEMENU=N: after picture N the save menu opens, as in the safe house
 #include "skel.h"
 #include "timer.h"
 #include "world.h"
 #include "pools.h"
 #include "ped.h"
+#ifndef GTA_VCS
+#include "frontend.h"
+#else /* GTA_VCS */
 #include "menu.h"
 #include "particle.h"
+#endif /* GTA_VCS */
 typedef struct _IO_FILE FILE;
 extern "C" { FILE *fopen(const char *, const char *); int fputc(int, FILE *); int fclose(FILE *); }
 static FILE *gTrace;
@@ -19,9 +23,9 @@ int32 TraceRandomSeed();	// Random.cpp
 void
 TraceInit()
 {
-	if(const char *file = getenv("VCS_TRACE")) gTrace = fopen(file, "w");
-	if(const char *picture = getenv("VCS_SAVEMENU")) gSaveMenu = atoi(picture);
-	gRaw = getenv("VCS_TRACE_RAW"); gPrintRpc = getenv("VCS_TRACE_RPC") != nil;
+	if(const char *file = getenv(GAME_ENV "TRACE")) gTrace = fopen(file, "w");
+	if(const char *picture = getenv(GAME_ENV "SAVEMENU")) gSaveMenu = atoi(picture);
+	gRaw = getenv(GAME_ENV "TRACE_RAW"); gPrintRpc = getenv(GAME_ENV "TRACE_RPC") != nil;
 }
 
 void TraceExit() { if(gTrace) fclose(gTrace); gTrace = nil; }
@@ -56,6 +60,7 @@ TracePicture()
 	if(gTrace){
 		fprintf(gTrace, "T %u %08x now:%x cycles:%x rpc:%u-%x snd:%x", gNumPictures, TraceRandomSeed(), (uint32)gNow, CTimer::m_snFrameTimeInCycles, gRpcCount, gRpcSum, gSoundSum);
 		TracePool('p', CPools::ms_pPedPool); TracePool('v', CPools::ms_pVehiclePool); TracePool('o', CPools::ms_pObjectPool);
+#ifdef GTA_VCS
 		if(CPools::ms_pPedPool) for(int32 i = 0; i < CPools::ms_pPedPool->GetSize(); i++)	// the bones of the peds and how they aim
 			if(CPed *ped = CPools::ms_pPedPool->GetSlot(i)){
 				uint32 h = 0;
@@ -73,10 +78,15 @@ TracePicture()
 				h = ((h * 31 + *(uint32*)&p->m_vecPosition.x) * 31 + *(uint32*)&p->m_vecPosition.y) * 31 + *(uint32*)&p->m_vecPosition.z + *(uint32*)&p->m_fZGround;
 			if(n) fprintf(gTrace, " P%d:%u.%08x", i, n, h);
 		}
+#endif /* GTA_VCS */
 		fputc('\n', gTrace);
 	}
 	if(gSaveMenu && gNumPictures == gSaveMenu)
+#ifndef GTA_VCS
+		FrontEndMenuManager.m_bActivateSaveMenu = true;
+#else /* GTA_VCS */
 		gbOpenSaveMenu = true;
+#endif /* GTA_VCS */
 }
 
 void

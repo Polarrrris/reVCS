@@ -29,7 +29,7 @@ struct Surface {
 };
 
 Counters gCounters;
-static Word gPicture;		// number of EndFrame, for VCS_DRAWLIST
+static Word gPicture;		// number of EndFrame, for LCS_DRAWLIST
 static void DrawWaiting();	// see DrawMesh
 static SDL_Window *gWindow;
 static Camera *gWindowCamera;
@@ -281,11 +281,11 @@ DrawCopy(Raster *source, float mode, int filter, float x = 1.0f, float y = 1.0f,
 	gl3::im2dOverrideShader = nil;
 }
 
-// VCS_DRAWLIST=n: every draw of picture n in the log: what, shader (stages, short one), triangles, passes, and which part of the state is another one than before
+// LCS_DRAWLIST=n: every draw of picture n in the log: what, shader (stages, short one), triangles, passes, and which part of the state is another one than before
 static void
 ListDraw(const char *what, const State &st, const void *mesh, Word stages, int how, Word numIndices, int pass)
 {
-	static const char *wanted = getenv("VCS_DRAWLIST");
+	static const char *wanted = getenv(GAME_ENV "DRAWLIST");
 	static State last;
 	static const void *lastMesh;
 	if(wanted == nil || gPicture != (Word)atoi(wanted)) return;
@@ -746,7 +746,7 @@ DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *verti
 			if(how < 0) gl3::setUniform(u_pixel, p.pixel);
 			gl3::im2dOverrideShader = how < 0 ? (p.before ? gExactShader : gScreenShader) : IsFlat(how, vertices, numVertices) ? GetFlatShader() : GetSimpleScreenShader(how);
 			ListDraw("screen", state, nil, 0, how, numIndices, i);
-			if(getenv("VCS_DRAWLIST") && gPicture == (Word)atoi(getenv("VCS_DRAWLIST")) && primitive >= TRIANGLES){
+			if(getenv(GAME_ENV "DRAWLIST") && gPicture == (Word)atoi(getenv(GAME_ENV "DRAWLIST")) && primitive >= TRIANGLES){
 				float area = 0.0f;
 				const int step = primitive == TRIANGLES ? 3 : 1;
 				for(Word k = 0; k + 2 < numIndices; k += step){
@@ -843,13 +843,13 @@ DrawLayers(Primitive primitive)
 // picture is not made then. The shader cuts off after each layer like the GS: a card that rounds makes the picture brighter
 enum { MAX_EFFECT_LAYERS = 3 };
 static struct {
-	bool shrunk, trail, clearDepth;
+	bool shrunk, trail, clearDepth, added;
 	State shrink, trailState;
 	ScreenVertex shrinkVertices[4], trailVertices[4];
 	Primitive primitive;
 	int numLayers;
 	struct { float x, y, factor; } layers[MAX_EFFECT_LAYERS];	// moved by, in pixels
-	Byte colour[4];		// of all the layers
+	Byte colour[4], addedColour[4];	// of all the layers; of the one that is added after them
 } gEffect;
 
 static bool
@@ -874,7 +874,7 @@ AddToEffect(const State &st, Primitive primitive, const ScreenVertex *v, Word nu
 	if(!gEffect.shrunk){
 		if(st.target->width != 512 || !IsWholeTarget(st, v, numVertices, indices) || !ReadsWholePicture(st, v, (float)st.textureSurface->width, (float)st.textureSurface->height)) return false;
 		DrawWaiting();
-		gEffect.shrunk = true; gEffect.trail = gEffect.clearDepth = false; gEffect.numLayers = 0;
+		gEffect.shrunk = true; gEffect.trail = gEffect.clearDepth = gEffect.added = false; gEffect.numLayers = 0;
 		gEffect.shrink = st; gEffect.primitive = primitive;
 		memcpy(gEffect.shrinkVertices, v, sizeof(gEffect.shrinkVertices));
 		return true;
@@ -885,8 +885,14 @@ AddToEffect(const State &st, Primitive primitive, const ScreenVertex *v, Word nu
 		if(gEffect.trail) return false;
 		if(st.textureSurface == gEffect.shrink.target){
 			if(!ReadsWholePicture(st, v, 512.0f, 512.0f, 4.0f)) return false;
-			if(added) return (v[0].colour[0] | v[0].colour[1] | v[0].colour[2]) == 0;	// black is added, it does nothing
-			if(gEffect.numLayers == MAX_EFFECT_LAYERS || (gEffect.numLayers && memcmp(gEffect.colour, v[0].colour, 3) != 0)) return false;
+			if(added){	// in VCS always black, which does nothing; in LCS the colour of the hour
+				if((v[0].colour[0] | v[0].colour[1] | v[0].colour[2]) == 0) return true;
+				if(!gEffect.numLayers || gEffect.added || BITS(st.alpha, 32, 8) != 0x80) return false;
+				gEffect.added = true;
+				memcpy(gEffect.addedColour, v[0].colour, 4);
+				return true;
+			}
+			if(gEffect.added || gEffect.numLayers == MAX_EFFECT_LAYERS || (gEffect.numLayers && memcmp(gEffect.colour, v[0].colour, 3) != 0)) return false;
 			auto &l = gEffect.layers[gEffect.numLayers++];
 			l.x = v[0].x; l.y = v[0].y;
 			for(int i = 1; i < 4; i++){ l.x = fminf(l.x, v[i].x); l.y = fminf(l.y, v[i].y); }
@@ -934,6 +940,7 @@ DrawEffect()	// what AddToEffect has taken
 	}
 	for(int k = 0; k < 3; k++){
 		f.colour[k] = e.colour[k] / 128.0f;
+		if(e.added) f.addedColour[k] = e.addedColour[k] / 128.0f;
 		if(e.trail) f.trailColour[k] = e.trailVertices[0].colour[k] / 128.0f;
 	}
 	if(e.trail) f.trailFactor = BITS(e.trailState.alpha, 32, 8) / 128.0f;
@@ -1074,22 +1081,29 @@ DrawSky()
 }
 
 // The small picture for the reflections on cars. The game makes it in the middle of a picture from what is there so far, and once more after the effects.
-// Changing the target is dear on a small card (the whole picture is written and read again), so it is made once, from the finished scene before the effects:
-// the cars show the picture before
+// Changing the target is dear on a small card (the whole picture is written and read again), so it is made once.
+// LCS: from the finished scene before the effects, the cars show the picture before.
+// VCS: the one in the middle. The finished scene has the car itself in it and the brighter colours of the end, and what a car reflects of itself adds up from picture to picture: green cars
 static Surface *gReflection;
 static Word gReflectionPicture;
+enum Reflection { NO_REFLECTION, REFLECTION_LEFT_OUT, REFLECTION_NOW };	// now: before the effects that wait
 
-static bool
-IsReflection(const State &st, const ScreenVertex *vertices, Word numVertices, const Half *indices)	// true: nothing more to do
+static Reflection
+IsReflection(const State &st, const ScreenVertex *vertices, Word numVertices, const Half *indices)
 {
-	static bool making, leaving;
-	if(!gSimple || st.target == nil || st.target->width != 128) return making = leaving = false;
+	static Reflection how;
+	if(!gSimple || st.target == nil || st.target->width != 128) return how = NO_REFLECTION;
 	if(st.textureSurface && st.textureSurface->width >= 512){
-		making = gEffect.shrunk && gEffect.numLayers && gEffect.shrink.textureSurface == st.textureSurface;
-		leaving = !making && gReflection == st.target && gPicture - gReflectionPicture <= 2;
-		if(making){ gReflection = st.target; gReflectionPicture = gPicture; }
+		const bool end = gEffect.shrunk && gEffect.numLayers && gEffect.shrink.textureSurface == st.textureSurface;
+#ifdef GTA_VCS
+		how = !end ? NO_REFLECTION : gReflection == st.target && gReflectionPicture == gPicture ? REFLECTION_LEFT_OUT : REFLECTION_NOW;
+		if(!end){ gReflection = st.target; gReflectionPicture = gPicture; }
+#else
+		how = end ? REFLECTION_NOW : gReflection == st.target && gPicture - gReflectionPicture <= 2 ? REFLECTION_LEFT_OUT : NO_REFLECTION;
+		if(end){ gReflection = st.target; gReflectionPicture = gPicture; }
+#endif
 	}
-	return leaving || making;
+	return how;
 }
 
 void
@@ -1101,8 +1115,8 @@ DrawScreen(const State &state, Primitive primitive, const ScreenVertex *vertices
 		return;
 	}
 	if(AddToEffect(state, primitive, vertices, numVertices, indices)) return;
-	if(IsReflection(state, vertices, numVertices, indices)){
-		if(gReflectionPicture == gPicture && gEffect.shrunk){	// before the effects that wait
+	if(const Reflection how = IsReflection(state, vertices, numVertices, indices)){
+		if(how == REFLECTION_NOW && gEffect.shrunk){
 			gHold = true;
 			DrawScreenNow(state, primitive, vertices, numVertices, indices, numIndices);
 			gHold = false;
@@ -1288,7 +1302,7 @@ MakeUsedShaders()	// a slow computer needs a second for a new one: those of the 
 	gMakingShaders = true;
 	for(int how = 0; how < NUM_SIMPLE; how++) GetSimpleScreenShader(how);
 	GetFlatShader();
-	if(getenv("VCS_NOPIPELINES") == nil)	// see pc/record_pipelines.sh
+	if(getenv(GAME_ENV "NOPIPELINES") == nil)	// see pc/record_pipelines.sh
 		for(auto &s : pipeShaders) GetMeshShader(s[0], s[1]);
 	if(FILE *f = fopen(GetShaderList(), "r")){
 		unsigned stages;
@@ -1607,7 +1621,7 @@ MakeLook(const State &given, Word stages, const Constants &c, const Mesh *mesh, 
 	}
 	// Leaves, fences: the game draws them twice, the solid pixels with depth and the edges without. If the texture has hardly anything but solid and empty pixels they
 	// are drawn once: from half of the alpha on solid (mixed edges with depth would show the sky around the leaves). Glass stays as it is
-	static const bool softEdges = getenv("VCS_SOFTEDGES") && atoi(getenv("VCS_SOFTEDGES"));	// 1: twice, as the game
+	static const bool softEdges = getenv(GAME_ENV "SOFTEDGES") && atoi(getenv(GAME_ENV "SOFTEDGES"));	// 1: twice, as the game
 	if(!softEdges && l.numPasses == 2 && full && st.texture && GetTextureInfo(st.texture)->soft <= 25 && ((Word)st.alpha & 0xFF) == 0x44 && l.passes[0].depth && !l.passes[1].depth && p.passes[0].test == 1.0f && p.passes[1].test == 2.0f){
 		l.numPasses = 1;
 		l.passes[0].simple[1][3] = 63.75f / 128.0f;
@@ -1783,13 +1797,17 @@ Init(const InitParams &given)
 		gWholeScreen = driver && strcmp(driver, "KMSDRM") == 0;
 		if(gWholeScreen && SDL_GetCurrentDisplayMode(0, &mode) == 0 && mode.w > 0 && mode.h > 0){ params.width = mode.w; params.height = mode.h; }
 	}
+#ifdef _WIN32
+	if(getenv("RW_VK_ASTC") == nil) _putenv("RW_VK_ASTC=0");
+#else
 	setenv("RW_VK_ASTC", "0", 0);	// textures stay exact
+#endif
 	memset(&open, 0, sizeof(open));
 	open.window = &gWindow; open.width = params.width; open.height = params.height; open.windowtitle = params.title;
 	if(!Engine::init()) return false;
 	gTextureInfoOffset = Raster::registerPlugin(sizeof(TextureInfo), 0x4C4353, nil, nil, nil);
 	if(params.registerPlugins) params.registerPlugins();
-	if(params.simple && getenv("VCS_NOPIPELINES") == nil) gl3::setPipelineList(pipeDefaults, sizeof(pipeDefaults) / sizeof(pipeDefaults[0]));
+	if(params.simple && getenv(GAME_ENV "NOPIPELINES") == nil) gl3::setPipelineList(pipeDefaults, sizeof(pipeDefaults) / sizeof(pipeDefaults[0]));
 	if(!Engine::open(&open) || !Engine::start()){ fprintf(stderr, "gfx: %s\n", SDL_GetError()); return false; }
 	gWindowCamera = CreateCamera(Raster::create(params.width, params.height, 0, Raster::CAMERA), Raster::create(params.width, params.height, 0, Raster::ZBUFFER));
 	u_pixel = gl3::registerUniform("u_pixel", gl3::UNIFORM_VEC4, 12);
@@ -1816,7 +1834,7 @@ bool HasEffect(Effect which) { return (gl3::getPS2Effects() & which) != 0; }
 void
 Shutdown()
 {
-	if(getenv("VCS_RATE")) fprintf(stderr, "pipelines: %.1f ms while drawing\n", gl3::pipelineTime);	// what pipelines.inc and the cache did not prevent
+	if(getenv(GAME_ENV "RATE")) fprintf(stderr, "pipelines: %.1f ms while drawing\n", gl3::pipelineTime);	// what pipelines.inc and the cache did not prevent
 	DrawWaiting();
 	SetTarget(nil);
 	for(int i = 0; i < 256; i++)

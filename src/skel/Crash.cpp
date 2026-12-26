@@ -17,7 +17,7 @@ Crashed(int sig, siginfo_t *info, void *context)
 	int n = snprintf(text, sizeof(text), "\nCRASH signal %d (%s) picture %u address %p eip %08x esp %08x ebp %08x eax %08x ebx %08x ecx %08x edx %08x esi %08x edi %08x\n", sig, strsignal(sig), gNumPictures, info->si_addr,
 		r[REG_EIP], r[REG_ESP], r[REG_EBP], r[REG_EAX], r[REG_EBX], r[REG_ECX], r[REG_EDX], r[REG_ESI], r[REG_EDI]);
 	if(write(1, text, n) < 0) _exit(98);
-	for(const char *p = getenv("VCS_PEEK"); p && *p; ){	// VCS_PEEK="*86e4b00+10:8 ..." : words of the memory at the end; * means: the address stands there
+	for(const char *p = getenv(GAME_ENV "PEEK"); p && *p; ){	// LCS_PEEK="*86e4b00+10:8 ..." : words of the memory at the end; * means: the address stands there
 		char *e; bool deep = *p == '*';
 		unsigned long a = strtoul(p + deep, &e, 16), add = 0, count = 8;
 		if(*e == '+') add = strtoul(e + 1, &e, 16);

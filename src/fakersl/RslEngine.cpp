@@ -5,6 +5,7 @@
 #include "draw.h"
 #include "native.h"
 #include "fakersl.h"
+#include "gameside.h"
 #include "../extras/settings.h"
 
 static int32 gSrcBlend = rslBLENDSRCALPHA, gDestBlend = rslBLENDINVSRCALPHA;
@@ -15,7 +16,7 @@ void CreateOffscreenTextures(int32 interlace, int32 kind, int16 displayWidth, in
 bool
 RslEngineInit(uint32)
 {
-	gfx::InitParams params = { "GTA Vice City Stories", FAKERSL_PICTURE_WIDTH, FAKERSL_PICTURE_HEIGHT, RegisterRslPlugins, SettingSimple(), WantedEffects() };
+	gfx::InitParams params = { GAME_TITLE, FAKERSL_PICTURE_WIDTH, FAKERSL_PICTURE_HEIGHT, RegisterRslPlugins, SettingSimple(), WantedEffects() };
 	SettingSize(&params.width, &params.height);	// tests without a window
 	if(SettingAdapt() && !SettingSize(&params.width, &params.height)){	// the picture follows the window
 		params.width = 1280;

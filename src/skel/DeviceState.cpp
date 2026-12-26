@@ -1,4 +1,4 @@
-// DeviceState.cpp : is a slow picture the fault of the processor, of the graphics chip, or of the heat? For VCS_RATE
+// DeviceState.cpp : is a slow picture the fault of the processor, of the graphics chip, or of the heat? For LCS_RATE
 #include <stdio.h>
 #include <string.h>
 #include <time.h>

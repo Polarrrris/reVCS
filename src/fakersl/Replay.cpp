@@ -315,7 +315,7 @@ ReplayMover(const void *thing, const float *matrix, const float *centre, const f
 			m.moved = m.moved || memcmp((const void*)&m.world, (const void*)&m.old, 48) != 0;
 		}
 	}
-	static const bool wanted = getenv("VCS_MOVERS") == nil || atoi(getenv("VCS_MOVERS")) != 0;	// 0: they jump from tick to tick, to compare
+	static const bool wanted = getenv(GAME_ENV "MOVERS") == nil || atoi(getenv(GAME_ENV "MOVERS")) != 0;	// 0: they jump from tick to tick, to compare
 	if(!m.moved || !wanted)
 		return;
 	cVuMatrix from = m.old;
@@ -371,6 +371,9 @@ IsKeepingModel(const void *instance)
 void
 KeepModel(const void *instance, uint32 resource, gfx::Mesh *mesh, const cVuMatrix &world, const sKeptPart *parts, uint32 num)
 {
+	extern uint32 gCityKept; extern double gCityKeptMs;
+	static const bool log = getenv(GAME_ENV "CITY") != nil;
+	struct sTime { double from; ~sTime() { if(log){ gCityKept++; gCityKeptMs += ThreadTime() - from; } } } time = { log ? ThreadTime() : 0.0 };
 	sKeptModel &m = gKept[instance];
 	for(uint32 i = 0; i < gNew->kept.size(); i++)
 		if(gNew->kept[i].model == &m)	// drawn in this tick already, with another state
@@ -1301,11 +1304,11 @@ Replay(float a)
 }
 
 static int32
-TestParts()	// VCS_REPLAY=n with the virtual clock: n pictures for each tick, at 1/n, 2/n ... 1. 1: the same pictures as without this file
+TestParts()	// LCS_REPLAY=n with the virtual clock: n pictures for each tick, at 1/n, 2/n ... 1. 1: the same pictures as without this file
 {
 	static int32 parts = -1;
 	if(parts < 0){
-		const char *s = getenv("VCS_REPLAY");
+		const char *s = getenv(GAME_ENV "REPLAY");
 		parts = s ? atoi(s) : 0;
 	}
 	return parts;
@@ -1324,7 +1327,7 @@ BeginRecording()
 	gfx::StartLooks();
 	CityStartTick();
 	gRun.any = false;
-	static const int32 how = getenv("VCS_JOIN") ? atoi(getenv("VCS_JOIN")) : 1;	// 0: never; 2: every second tick, to measure (VCS_WORKFROM)
+	static const int32 how = getenv(GAME_ENV "JOIN") ? atoi(getenv(GAME_ENV "JOIN")) : 1;	// 0: never; 2: every second tick, to measure (LCS_WORKFROM)
 	gJoining = how == 2 ? (gNumPictures & 1) == 0 : how != 0;	// (the picture before is not counted yet: odd ones)
 	if(gKept.size() > 4096)	// those of sectors that are gone
 		gKept.clear();
@@ -1374,12 +1377,12 @@ Measure(double now)
 		gPeriod = gSum / Min(gNumTimes, (uint32)NUM_TIMES);
 }
 
-// VCS_RATE=1: a line in the log every ten seconds, and one for every stop
+// LCS_RATE=1: a line in the log every ten seconds, and one for every stop
 static uint32 gNumStops;
 static void
 Report(double game, double draw, double show, uint32 pictures, double gameWork, double drawWork)	// ...Work: ms without waiting
 {
-	static const bool wanted = getenv("VCS_RATE") != nil;
+	static const bool wanted = getenv(GAME_ENV "RATE") != nil;
 	static double games, draws, shows, longest, start, gameWorks, drawWorks;
 	static uint32 numPictures, ticks, drawsBefore, copiesBefore, marksBefore;
 	if(!wanted)
@@ -1391,7 +1394,7 @@ Report(double game, double draw, double show, uint32 pictures, double gameWork, 
 	const double ms = CYCLES_PER_MS;
 	if(gNumStops < 400 && (game > 45.0 * ms || draw / pictures > 35.0 * ms) && start != 0.0){
 		gNumStops++;
-		PlatformLog("stop: picture %u game %.0f ms: %u reads %.1f, sound %.1f, %u models %.1f, %u textures %.1f; %u pictures: drawing %.0f (worked %.0f), %u draws, %.1f layers of sprites, pipelines %.1f, showing %.0f\n", gNumPictures, game / ms, gStops.numReads, gStops.disc / 1000.0,
+		PlatformLog("stop: picture %u game %.0f ms: %u reads, waited %.1f (longest read %.1f), sound %.1f, %u models %.1f, %u textures %.1f; %u pictures: drawing %.0f (worked %.0f), %u draws, %.1f layers of sprites, pipelines %.1f, showing %.0f\n", gNumPictures, game / ms, gStops.numReads, gStops.disc / 1000.0, gStops.longestRead / 1000.0,
 			gStops.sound / 1000.0, gStops.numModels, gStops.models / 1000.0, gStops.numTextures, gStops.textures / 1000.0, pictures, draw / ms, drawWork, draws1, gSpriteLayers / pictures, pipelines1 - pipelines, show / ms);
 	}
 	pipelines = pipelines1;
@@ -1438,6 +1441,8 @@ WaitForWantedRate(double *now)
 bool
 ReplayTick()
 {
+	extern double gCityMark[3];
+	gCityMark[0] = ThreadTime();
 	if(!gRecording || gNew->camera < 0){
 		gRunning = gHaveLength = false;
 		return false;
@@ -1446,6 +1451,7 @@ ReplayTick()
 	GetBoxes();
 	JoinCity();
 	PrepareNextSector();
+	gCityMark[1] = ThreadTime();
 	if(!gRealTime){
 		do
 			WaitForVBlank();
@@ -1455,6 +1461,7 @@ ReplayTick()
 			Replay((float)i / parts);
 			ShowPicture(i < parts ? i : -1);
 		}
+		gCityMark[2] = ThreadTime();
 		return true;
 	}
 	double now = (double)WindowClock();
@@ -1479,7 +1486,7 @@ ReplayTick()
 		draw += drawn - from;
 		show += now - drawn;
 		pictures++;
-		static const double slow = getenv("VCS_SCREEN_MS") ? atof(getenv("VCS_SCREEN_MS")) : 0.0;	// for tests: a machine that needs so long for each picture
+		static const double slow = getenv(GAME_ENV "SCREEN_MS") ? atof(getenv(GAME_ENV "SCREEN_MS")) : 0.0;	// for tests: a machine that needs so long for each picture
 		const double least = (slow > 0.0 ? slow : 4.0) * CYCLES_PER_MS;	// a screen that does not hold us up
 		if(now - gLastTime < least && (slow > 0.0 || (gNumTimes > NUM_TIMES && gPeriod < least))){
 			WindowSleep((uint64)(gLastTime + least - now) + CYCLES_PER_MS);
@@ -1504,6 +1511,7 @@ ReplayTick()
 	gLength = Min(gLength, LONGEST);
 	gHaveLength = true;
 	lastEnd = (double)WindowClock();
+	gCityMark[2] = ThreadTime();
 	lastWork = ThreadTime();
 	Report(game, draw, show, pictures, gameWork, lastWork - work);
 	return true;

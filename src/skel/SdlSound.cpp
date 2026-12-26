@@ -11,7 +11,7 @@ enum { DEVICE_FRAMES = 1024 };	// 21 ms. The library works in steps of its own (
 static SDL_AudioDeviceID gDevice;
 static SDL_mutex *gLock;	// the library knows no threads: AudioMix comes from the thread of the device, the calls from that of the game
 static bool gPaused;
-static SDL_AudioStream *gStream;	// turns the 48000 Hz of the library into what the device has, see VCS_AUDIO_RATE; nil: the same
+static SDL_AudioStream *gStream;	// turns the 48000 Hz of the library into what the device has, see LCS_AUDIO_RATE; nil: the same
 static int32 gRate, gFrames;	// of the device, and of one block
 static SDL_atomic_t gVolume;
 static uint64 gDeviceTime;	// frames given to the device, under gLock
@@ -79,7 +79,7 @@ Fill(void *, Uint8 *stream, int bytes)
 	}
 }
 
-// ALSA without SDL, for VCS_AUDIO_BUFFER: SDL always takes the smallest buffer, two blocks, and on a handheld one is late now and then
+// ALSA without SDL, for LCS_AUDIO_BUFFER: SDL always takes the smallest buffer, two blocks, and on a handheld one is late now and then
 typedef struct snd_pcm snd_pcm_t;
 typedef struct snd_pcm_hw_params snd_pcm_hw_params_t;
 static struct {
@@ -88,6 +88,7 @@ static struct {
 	SDL_Thread *thread;
 	SDL_atomic_t quit, pause;
 	int32 gaps;
+	bool busy;	// another program has the device
 	long (*write)(snd_pcm_t *, const void *, unsigned long);
 	int (*recover)(snd_pcm_t *, int, int), (*close)(snd_pcm_t *);
 } gAlsa;
@@ -142,9 +143,13 @@ OpenAlsa(const char *name, int32 buffer)
 	snd_pcm_hw_params_t *params = nil;
 	unsigned long frames = gFrames, size = buffer;
 	const int PLAYBACK = 0, INTERLEAVED = 3, S16_LE = 2;
+	const int BUSY = -16;	// -EBUSY
+	int opened = -1;
+	gAlsa.busy = false;
 	bool ok = open && hw_params_malloc && hw_params_free && hw_params_any && hw_params_set_access && hw_params_set_format && hw_params_set_channels && hw_params_set_rate &&
 		hw_params_set_period_size_near && hw_params_set_buffer_size_near && hw_params && gAlsa.write && gAlsa.recover && gAlsa.close &&
-		open(&gAlsa.pcm, name ? name : "default", PLAYBACK, 0) >= 0;
+		(opened = open(&gAlsa.pcm, name ? name : "default", PLAYBACK, 0)) >= 0;
+	gAlsa.busy = opened == BUSY;
 	if(ok){
 		ok = hw_params_malloc(&params) >= 0 && hw_params_any(gAlsa.pcm, params) >= 0 && hw_params_set_access(gAlsa.pcm, params, INTERLEAVED) >= 0 &&
 			hw_params_set_format(gAlsa.pcm, params, S16_LE) >= 0 && hw_params_set_channels(gAlsa.pcm, params, 2) >= 0 && hw_params_set_rate(gAlsa.pcm, params, gRate, 0) >= 0 &&
@@ -174,10 +179,10 @@ bool
 SkelAudioInit(const tSkelAudio *config)
 {
 	gLog = config->log;
-	SDL_AtomicSet(&gVolume, getenv("VCS_VOLUME") ? SDL_clamp(atoi(getenv("VCS_VOLUME")), 0, 256) : 256);	// 0: tests with a device, without noise
+	SDL_AtomicSet(&gVolume, getenv(GAME_ENV "VOLUME") ? SDL_clamp(atoi(getenv(GAME_ENV "VOLUME")), 0, 256) : 256);	// 0: tests with a device, without noise
 	gDeviceTime = 0;
 	gPaused = false;
-	gSpuLimiter = config->device && !getenv("VCS_NOLIMITER");
+	gSpuLimiter = config->device && !getenv(GAME_ENV "NOLIMITER");
 	tSoundHost host = { config->data, config->wav, config->calls, config->path };
 	if(!SoundHostInit(&host))
 		return false;
@@ -190,7 +195,7 @@ SkelAudioInit(const tSkelAudio *config)
 	SDL_AudioSpec want, have;
 	SDL_zero(want);
 	// Handhelds: ALSA mixes at 44100 Hz and has only its coarsest converter
-	const char *rate = getenv("VCS_AUDIO_RATE"), *block = getenv("VCS_AUDIO_BLOCK");
+	const char *rate = getenv(GAME_ENV "AUDIO_RATE"), *block = getenv(GAME_ENV "AUDIO_BLOCK");
 	gRate = rate && atoi(rate) >= 8000 && atoi(rate) <= 192000 ? atoi(rate) : AUDIO_RATE;
 	want.freq = gRate;
 	want.format = AUDIO_S16SYS;
@@ -200,11 +205,23 @@ SkelAudioInit(const tSkelAudio *config)
 		gStream = SDL_NewAudioStream(AUDIO_S16SYS, 2, AUDIO_RATE, AUDIO_S16SYS, 2, gRate);
 	want.callback = Fill;
 	gLock = SDL_CreateMutex();
-	const char *buffer = getenv("VCS_AUDIO_BUFFER");
-	if(gLock && buffer && atoi(buffer) >= 2 * gFrames && OpenAlsa(config->deviceName, atoi(buffer)))
-		return true;
-	if(gLock)
+	const char *buffer = getenv(GAME_ENV "AUDIO_BUFFER");
+	const bool alsa = buffer && atoi(buffer) >= 2 * gFrames;
+	// The program before this one (the menu of a handheld) may still have the device. With one try the game stayed silent all the time then; as in reVC: up to 3 seconds
+	enum { TRIES = 30, PAUSE = 100 };
+	for(int32 tries = 0; gLock && tries < TRIES; tries++){
+		if(tries){
+			if(tries == 1) Log("the device does not open, trying again", alsa && gAlsa.busy ? "busy" : SDL_GetError());
+			SDL_Delay(PAUSE);
+		}
+		if(alsa && OpenAlsa(config->deviceName, atoi(buffer)))
+			return true;
+		if(alsa && gAlsa.busy && tries < TRIES - 1)
+			continue;
 		gDevice = SDL_OpenAudioDevice(config->deviceName, 0, &want, &have, 0);	// no changes allowed: SDL converts if the device wants something else
+		if(gDevice)
+			break;
+	}
 	if(gDevice == 0){
 		Log("no sound", SDL_GetError());
 		if(gLock)

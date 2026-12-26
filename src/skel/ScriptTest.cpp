@@ -1,6 +1,6 @@
-// Runs a test script for the commands that no mission reaches. VCS_SCRIPT=FILE.ts (made by asm.py of the scripts group), started by a line "N script" in the file of VCS_TEST.
+// Runs a test script for the commands that no mission reaches. LCS_SCRIPT=FILE.ts (made by asm.py of the scripts group), started by a line "N script" in the file of LCS_TEST.
 // The script stands in the place of a mission and is run from here, command by command, not by the game; the log gets one line for each:
-//   TS number place command cond result | changed local variables    (WAIT waits as in the game). VCS_SCRIPT_SKIP=5,17,.. leaves out commands by their number
+//   TS number place command cond result | changed local variables    (WAIT waits as in the game). LCS_SCRIPT_SKIP=5,17,.. leaves out commands by their number
 #include "skel.h"
 #include "script.h"
 #include "timer.h"
@@ -27,16 +27,16 @@ ScriptParamsBefore(uint32 ip)
 void
 ScriptTestStart()
 {
-	const char *name = getenv("VCS_SCRIPT");
+	const char *name = getenv(GAME_ENV "SCRIPT");
 	FILE *f = name ? fopen(name, "rb") : nil;
 	char magic[4];
-	if(f == nil || fread(magic, 1, 4, f) != 4 || strncmp(magic, "TS01", 4) != 0 || fread(&gNum, 4, 1, f) != 1 || gNum > MAX_COMMANDS || fread(gLengths, 2, gNum, f) != gNum){ printf("TS no script %s\n", name ? name : "(VCS_SCRIPT)"); if(f) fclose(f); return; }
+	if(f == nil || fread(magic, 1, 4, f) != 4 || strncmp(magic, "TS01", 4) != 0 || fread(&gNum, 4, 1, f) != 1 || gNum > MAX_COMMANDS || fread(gLengths, 2, gNum, f) != gNum){ printf("TS no script %s\n", name ? name : "(LCS_SCRIPT)"); if(f) fclose(f); return; }
 	if(CTheScripts::bAlreadyRunningAMissionScript){ printf("TS a mission is running\n"); fclose(f); return; }
 	uint32 size = 0;
 	for(uint32 i = 0; i < gNum; i++) size += gLengths[i];
 	if(size > CTheScripts::LargestMissionScriptSize || fread(&CTheScripts::ScriptSpace[CTheScripts::MainScriptSize], 1, size, f) != size){ printf("TS %u bytes: too long or not complete\n", size); fclose(f); return; }
 	fclose(f);
-	for(const char *s = getenv("VCS_SCRIPT_SKIP"); s && *s; s = strchr(s, ',') ? strchr(s, ',') + 1 : nil) if((uint32)atoi(s) < MAX_COMMANDS) gSkip[atoi(s)] = true;
+	for(const char *s = getenv(GAME_ENV "SCRIPT_SKIP"); s && *s; s = strchr(s, ',') ? strchr(s, ',') + 1 : nil) if((uint32)atoi(s) < MAX_COMMANDS) gSkip[atoi(s)] = true;
 	gScript = CTheScripts::StartNewScript(CTheScripts::MainScriptSize);
 	gScript->m_nWakeTime = NEVER;	// the game leaves it alone
 	gNext = gPlace = gWake = 0;

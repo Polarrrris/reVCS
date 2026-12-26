@@ -2,7 +2,7 @@
 // Written after the machine code at 0x361038-0x365200; one file for each object of the library, named as there. The PC program uses them too: the library of the PC gives other last bits.
 #pragma once
 #ifdef __cplusplus
-#include "types.h"
+#include "../core/types.h"
 #else	// the PS2 library is C, compiled with ee-gcc 2.9-991111 -O2 -G0 -fno-builtin (game/libm/build.sh)
 typedef unsigned int uint32; typedef int int32; typedef unsigned long uint64; typedef long int64;
 #define NULL 0
@@ -28,7 +28,11 @@ extern "C" {
 #ifdef LCS_PC
 #define __infinity_double HUGE	// the PS2 takes infinity and NaN for ordinary numbers above 3.4e38; on the PC the largest number stands for them
 #define NAN_DOUBLE HUGE
+#ifdef _WIN32
+#define __errno _errno
+#else
 #define __errno __errno_location
+#endif
 #else
 	extern const double __infinity_double;	// 0x3CCBA8, name ours
 #define NAN_DOUBLE (0.0 / 0.0)

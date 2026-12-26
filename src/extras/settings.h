@@ -5,7 +5,7 @@ enum eSetting {
 	SETTING_WIDE,		// the picture fills the window, whatever its shape; otherwise 4:3 in the middle. The entry "wide screen" of the game's menu as well
 	SETTING_FRAMERATE,	// pictures a second: 30 as on the PS2; others are made between the ticks of the game (fakersl/Replay.cpp); 0: that of the screen
 	SETTING_FULLSCREEN,	// changed with Alt + Enter
-	SETTING_SIMPLE,		// short shaders for slow graphics chips, not the last bit of the PS2 (rw/gfx.cpp). At the next start
+	SETTING_SIMPLE,		// short shaders for slow graphics chips, not the last bit of the PS2 (rw/gfx.cpp). At the next start. The environment only says what it is until the player chooses in the menu
 	SETTING_PS2GRAPHICS,	// what the PS2 does to the whole picture, all of it drawn by librw. Off: none of the ones below that say (PS2), and no trails
 	SETTING_GLOW,		// (PS2) bright parts shine
 	SETTING_COLOURFILTER,	// (PS2) the picture over itself, softer and in the colour of the hour
@@ -25,5 +25,5 @@ inline bool SettingWide() { return GetSetting(SETTING_WIDE) != 0; }
 inline bool SettingHighRate() { return GetSetting(SETTING_FRAMERATE) != 30; }
 inline bool SettingSimple() { return GetSetting(SETTING_SIMPLE) != 0; }
 inline bool SettingPs2(eSetting which) { return GetSetting(SETTING_PS2GRAPHICS) && GetSetting(which); }
-bool SettingAdapt();		// the picture has the pixels of the window. VCS_SIZE=1280x800: this size, for tests without a window
-bool SettingSize(unsigned int *width, unsigned int *height);	// VCS_SIZE
+bool SettingAdapt();		// the picture has the pixels of the window. LCS_SIZE=1280x800: this size, for tests without a window
+bool SettingSize(unsigned int *width, unsigned int *height);	// LCS_SIZE

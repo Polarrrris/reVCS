@@ -4,6 +4,8 @@
 #include "vumath.h"
 #include "rsl.h"
 #include "replay.h"
+#include "skel.h"
+int32 CitySector();	// WorldModels.cpp
 #include <vector>
 #include <algorithm>
 #include <unordered_map>
@@ -24,6 +26,10 @@ static std::vector<sPage> gPages;
 static std::vector<uint32> gSlots, gFreeSlots;	// a number for each model in a page, another one when it has left: Replay.cpp keeps what it worked out from it
 static uint32 gVersion;	// how many have left
 static uint32 gPrepared = 2;	// what was made ready for this sector and for the one before stays, though nobody has drawn it yet
+static double gStartMs, gRoomMs;	// LCS_CITY=1
+uint32 gCityKept;
+double gCityMark[3];
+double gCityKeptMs;
 static uint32 gTick, gLeft;	// gLeft: vertices that may still be worked out in this tick
 
 void
@@ -68,6 +74,23 @@ static bool IsBefore(const sHole &a, const sHole &b) { return a.first < b.first;
 void
 CityStartTick()
 {
+	static const bool log = getenv(GAME_ENV "CITY") != nil;
+	if(log){
+		static uint32 version;
+		uint32 numHoles = 0;
+		for(uint32 i = 0; i < gPages.size(); i++) numHoles += gPages[i].holes.size();
+		static double before;
+		static sStops old;
+		static uint32 draws;
+		const double now = ThreadTime();
+		PlatformLog("city: tick %u, %u left, start %.3f ms, room %.3f ms, %u kept again %.3f ms, %u places %u holes, all %.3f ms, %u vertices; draw calls worked out %.3f, linked %.3f, drawn %.3f, game %.3f; %u reads %.3f, sound %.3f, %u models %.3f, %u textures %.3f; %u draws, sector %d %d\n", gTick, gVersion - version, gStartMs, gRoomMs, gCityKept, gCityKeptMs, (uint32)gAtPlaces.size(), numHoles, now - before, VERTICES_PER_TICK - gLeft, gCityMark[0] - before, gCityMark[1] - gCityMark[0], gCityMark[2] - gCityMark[1], now - gCityMark[2],
+			gStops.numReads - old.numReads, (gStops.disc - old.disc) / 1000.0, (gStops.sound - old.sound) / 1000.0, gStops.numModels - old.numModels, (gStops.models - old.models) / 1000.0, gStops.numTextures - old.numTextures, (gStops.textures - old.textures) / 1000.0, gfx::gCounters.draws - draws, CitySector() >> 8, CitySector() & 255);
+		draws = gfx::gCounters.draws;
+		old = gStops;
+		before = now;
+		version = gVersion; gRoomMs = gCityKeptMs = 0.0; gCityKept = 0;
+	}
+	const double from = log ? ThreadTime() : 0.0;
 	gTick++;
 	gLeft = VERTICES_PER_TICK;
 	if(gTick % 64 == 0)	// what moves leaves an entry for each of its matrices
@@ -92,6 +115,7 @@ CityStartTick()
 				h[num++] = h[k];
 		h.resize(num, h.empty() ? sHole() : h[0]);
 	}
+	if(log) gStartMs = ThreadTime() - from;
 }
 
 static bool
@@ -120,7 +144,7 @@ MakeRoom(sAtPlace *p, uint32 num)
 {
 	if(FindHole(p, num))
 		return true;
-	static const uint32 most = getenv("VCS_PAGES") ? atoi(getenv("VCS_PAGES")) : MAX_PAGES;	// fewer, to test
+	static const uint32 most = getenv(GAME_ENV "PAGES") ? atoi(getenv(GAME_ENV "PAGES")) : MAX_PAGES;	// fewer, to test
 	if(gPages.size() < most){
 		sPage page;
 		page.mesh = gfx::CreateWorldPage(PAGE_VERTICES);
@@ -135,6 +159,7 @@ MakeRoom(sAtPlace *p, uint32 num)
 	if(tried == gTick)	// once in a tick is enough
 		return false;
 	tried = gTick;
+	const double from = ThreadTime();
 	uint32 left = 0;	// free when nobody has drawn them for long
 	for(std::unordered_map<uint64, sAtPlace>::iterator it = gAtPlaces.begin(); it != gAtPlaces.end(); )
 		if(gTick - it->second.tick > UNUSED && it->second.prepared + 1 < gPrepared){
@@ -144,6 +169,7 @@ MakeRoom(sAtPlace *p, uint32 num)
 		}else
 			++it;
 	const bool found = FindHole(p, num);
+	gRoomMs += ThreadTime() - from;
 	if(left || !found)
 		DebugPrintf("CITY PAGES FULL: %u models left, %s\n", left, found ? "room" : "no room");
 	return found;

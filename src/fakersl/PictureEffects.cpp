@@ -135,7 +135,11 @@ ClearRectangle(uint32 width, uint32 height, uint32 a, uint32 b, uint32 g, uint32
 	SetVertex(&vertices[1], left, top + height, 0, 0.0f, 0.0f, colour);
 	SetVertex(&vertices[2], left + width, top, 0, 0.0f, 0.0f, colour);
 	SetVertex(&vertices[3], left + width, top + height, 0, 0.0f, 0.0f, colour);
+#ifndef GTA_VCS
+	DrawScreenVertices(0, PRIMTYPE_TRISTRIP | PRIM_IIP, vertices, 4, nil, 0);
+#else /* GTA_VCS */
 	DrawScreenVertices(0, PRIMTYPE_TRISTRIP | PRIM_IIP | PRIM_ABE, vertices, 4, nil, 0);
+#endif /* GTA_VCS */
 }
 
 // ---- 0x263FD8

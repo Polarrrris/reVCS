@@ -1,11 +1,11 @@
 // The pads. Port 1: a script or, without one, what the window gives (SdlInput.cpp); port 2 is empty.
-// Script (environment variable VCS_PAD): lines "PICTURE LENGTH BUTTON[+BUTTON...] [LEFTX LEFTY [RIGHTX RIGHTY]]", # for remarks.
+// Script (environment variable LCS_PAD): lines "PICTURE LENGTH BUTTON[+BUTTON...] [LEFTX LEFTY [RIGHTX RIGHTY]]", # for remarks.
 // PICTURE counts from the start of the program; sticks 0 to 255. 
 #include "skel.h"
 struct sEvent { int32 from, to; sPadState state; };
 static sEvent gEvents[8192];
 static int32 gNumEvents;
-static bool gScripted;	// VCS_PAD is given, also without a line (then only the commands of VCS_TEST press something)
+static bool gScripted;	// LCS_PAD is given, also without a line (then only the commands of LCS_TEST press something)
 extern "C" { struct _IO_FILE *fopen(const char *, const char *); char *fgets(char *, int, struct _IO_FILE *); int fclose(struct _IO_FILE *); int sscanf(const char *, const char *, ...); }
 
 void
@@ -18,7 +18,7 @@ PadScriptInit(const char *name)
 	gScripted = true;
 	struct _IO_FILE *f = fopen(name, "r");
 	if(f == nil)
-		PlatformFail("no file %s (VCS_PAD)", name);
+		PlatformFail("no file %s (LCS_PAD)", name);
 	char line[256], keys[128];
 	while(fgets(line, sizeof(line), f)){
 		int32 from, length, x = 128, y = 128, rx = 128, ry = 128;
@@ -46,13 +46,13 @@ PadScriptInit(const char *name)
 }
 
 // SELECT and START of a controller, held together for two seconds, end the program like the close button of the window: the Steam Deck has no other way out. A shorter press does what it does in
-// the game. The original has nothing like it; VCS_PAD_LEAVE=0 switches it off, another number is the time in milliseconds.
+// the game. The original has nothing like it; LCS_PAD_LEAVE=0 switches it off, another number is the time in milliseconds.
 // A save is written within one call of the game (CMemoryCard::SaveSlot) without a picture, so it is complete here; CardIsWriting in case this changes
 void
 LeavePicture()
 {
 	enum { BOTH = 0x900, STEP_MAX = 100 };	// a picture that took long, as while loading, does not count more
-	static const char *setting = getenv("VCS_PAD_LEAVE");
+	static const char *setting = getenv(GAME_ENV "PAD_LEAVE");
 	static const uint64 needed = setting && *setting ? atoi(setting) : 2000;
 	static uint64 held, last;
 	uint16 buttons = 0;
@@ -96,12 +96,16 @@ extern "C" {
 int
 scePadRead(int port, int slot, unsigned char *r)
 {
+#ifndef GTA_VCS
+	if(port == 0) TestScriptPicture();
+#else /* GTA_VCS */
 	if(port == 0){
 		static uint32 pictures = ~0u;	// VCS reads the pads and runs the game without showing pictures as long as the loading picture stays: such a round takes time too
 		if(pictures == gNumPictures) PlatformSpend(20 * CYCLES_PER_MS);
 		pictures = gNumPictures;
 		TestScriptPicture();
 	}
+#endif /* GTA_VCS */
 	if(port != 0)
 		return 0;
 	const sPadState &s = PadState(port);
@@ -115,8 +119,10 @@ scePadRead(int port, int slot, unsigned char *r)
 		r[8 + i] = s.buttons >> pressure[i] & 1 ? 255 : 0;
 	return 32;
 }
+#ifdef GTA_VCS
 int scePadInit(int mode) { return 1; }
 int scePadPortOpen(int port, int slot, void *work) { return 1; }
+#endif /* GTA_VCS */
 int scePadGetState(int port, int slot) { return port == 0 ? 6 : 0; }	// stable, not connected
 int scePadGetReqState(int port, int slot) { return 0; }
 int scePadInfoAct(int port, int slot, int actno, int term) { return 2; }
@@ -128,3 +134,19 @@ int scePadInfoPressMode(int port, int slot) { return 1; }
 int scePadEnterPressMode(int port, int slot) { return 1; }
 }
 
+#ifndef GTA_VCS
+// The second reader of the pad, for cJoyPad (0x2D2528-0x2D2C00 in the original)
+struct sPadData { uint8 unk_0[0x100]; uint32 buttons; uint8 unk_104[0x34]; int8 leftX, leftY, rightX, rightY; uint8 unk_13C[0x84]; };	// see JoyPad.cpp
+void PadInit(int32 mode) {}
+void PadOpen(sPadData *pad, int32 port, int32 slot, int32 unk) { memset(pad, 0, sizeof(*pad)); pad->unk_13C[0] = port; }
+bool
+PadRead(sPadData *pad)
+{
+	if(pad->unk_13C[0] != 0)
+		return false;
+	const sPadState &s = PadState(0);
+	pad->buttons = s.buttons;
+	pad->leftX = s.leftX - 128; pad->leftY = s.leftY - 128; pad->rightX = s.rightX - 128; pad->rightY = s.rightY - 128;
+	return true;
+}
+#endif /* ! GTA_VCS */
