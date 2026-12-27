@@ -7,3 +7,6 @@ compile_commands.json
 saves/
 __pycache__/
 /data/
+/vendor/SDL2/
+*.tar.gz
+reVCS*-windows-x86_64.zip

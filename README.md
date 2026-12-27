@@ -1,6 +1,6 @@
 # reVCS
 
-GTA: Vice City Stories, decompiled from the PlayStation 2 version to C++, running natively on Linux (x86-64 and ARM64) with a Vulkan renderer.
+GTA: Vice City Stories, decompiled from the PlayStation 2 version to C++, running natively on Windows and Linux (x86-64, and ARM64 handhelds) with a Vulkan renderer.
 
 This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **7,654 of 8,124 functions compile to the same instructions as the original** (578,865 of 793,834 instructions). The others were written from the same machine code, but still differ in their instructions. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
 
@@ -23,6 +23,16 @@ No game files, executables or saves are included. You need your own disc of the 
 - The code of the multiplayer mode, left over from the PSP version, is there but does nothing.
 - Only SLUS-21590 was tested. Other versions will not work: the tables of the game fit this one.
 
+## Download and play
+
+You need a 64-bit PC with a Vulkan driver, and Windows 10 or 11, the Steam Deck, or Linux with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, SteamOS 3.7, or newer ones).
+
+1. Download `reVCS-…-windows-x86_64.zip` or `reVCS-…-linux-x86_64.tar.gz` from the [releases](https://github.com/Polarrrris/reVCS/releases) and unpack it.
+2. Copy the image of your disc into the folder, as an `.iso` or `.chd`. Any name will do.
+3. Start `play.exe` or `play.sh`. The first start makes the game's files from the image and needs 2.1 GB; then you can delete the image.
+
+On the Steam Deck, unpack it in Desktop Mode, add `play.sh` with "Add a Non-Steam Game", and start it in Game Mode. Windows may warn about a program it doesn't know (it isn't signed): "More info", "Run anyway". GitHub builds the packages after every change ([`package/`](package)); the builds between releases are under [Actions](https://github.com/Polarrrris/reVCS/actions/workflows/build.yml).
+
 ## Build on Linux
 
 You need Bash, Git, CMake, Ninja, GCC with its plugin headers (`gcc-14-plugin-dev` on Debian, included on Arch), and development files for SDL2 and zlib. Clang doesn't work, because the build uses a GCC plugin to group floating point products like the original compiler. Running the game needs a Vulkan driver.
@@ -33,9 +43,9 @@ cd reVCS
 ./build.sh
 ```
 
-This gives `build/reVCS`. `JOBS` sets the number of parallel jobs (default 4). `ARM64=1 ./build.sh` builds `build-arm64/reVCS` for handhelds with a cross compiler in a Docker container.
+This gives `build/reVCS`. `JOBS` sets the number of parallel jobs (default 4). `ARM64=1 ./build.sh` builds `build-arm64/reVCS` for handhelds with a cross compiler in a Docker container. `package/windows/build.sh` builds the Windows package on Linux, also in a container.
 
-## Play
+## Play your own build
 
 Copy all files of your disc into a folder (the one with `MAIN.SCM` and `SYSTEM.CNF`). The files are only read. Then:
 
@@ -76,7 +86,7 @@ The pause menu has a page for the picture: Display, PS2 GRAPHICS. It turns the e
 | `pc/` | small helpers for the build: floating point as on the PS2 |
 | `vendor/` | librw and glslang |
 
-`cmake/game_files.txt` lists the decompiled files; the others were written for this port. Addresses in comments are those of the original executable. Flags are called `LCS_...` because the port shares its platform layer with one for Liberty City Stories.
+`package/` builds the downloads. `cmake/game_files.txt` lists the decompiled files; the others were written for this port. Addresses in comments are those of the original executable. Flags are called `LCS_...` because the port shares its platform layer with one for Liberty City Stories.
 
 ## Origin and credits
 
@@ -97,15 +107,17 @@ This project is unofficial, isn't connected to Rockstar Games or Take-Two, and g
 
 ## 繁體中文說明
 
-這是《GTA：Vice City Stories》PS2 版的反編譯專案：從原版執行檔還原成 C++ 原始碼，可在 Linux（x86-64 與 ARM64）上原生執行，使用 Vulkan 繪圖。
+這是《GTA：Vice City Stories》PS2 版的反編譯專案：從原版執行檔還原成 C++ 原始碼，可在 Windows 與 Linux（x86-64，以及 ARM64 掌機）上原生執行，使用 Vulkan 繪圖。
 
 它不是 reVC 的模組。程式碼是依照美版（SLUS-21590）的機器碼寫成，並逐一比對：**8,124 個函式中有 7,654 個編譯後與原版指令完全相同**（793,834 條指令中的 578,865 條）。其餘函式同樣依機器碼寫成，但編譯後的指令仍有差異。
 
 這裡不含遊戲檔案、執行檔或存檔，請自備美版 PS2 光碟。R36S 等掌機請看 [reVCS-PortMaster](https://github.com/Polarrrris/reVCS-PortMaster)。
 
-**建置**：備妥 CMake、Ninja、GCC（含外掛標頭檔）、SDL2 與 zlib 的開發套件後執行 `./build.sh`，完成後會有 `build/reVCS`。不支援 Clang。`ARM64=1 ./build.sh` 會用 Docker 內的交叉編譯器建置掌機版。
+**下載即玩**（Windows、Linux 與 Steam Deck）：從 [Releases](https://github.com/Polarrrris/reVCS/releases) 下載 `reVCS-…-windows-x86_64.zip` 或 `reVCS-…-linux-x86_64.tar.gz` 並解壓縮，把自己的光碟映像（`.iso` 或 `.chd`）放進資料夾，執行 `play.exe` 或 `play.sh`。第一次啟動會自動匯入，需要 2.1 GB，之後就可以刪除映像。需要 Vulkan 驅動程式，以及 64 位元的 Windows 10／11，或 glibc 2.38 以上的 Linux（Ubuntu 24.04、Debian 13、SteamOS 3.7 或更新版本）。
 
-**遊玩**：把光碟裡的所有檔案複製到一個資料夾（含 `MAIN.SCM` 的那一層），然後執行：
+**自行建置**：備妥 CMake、Ninja、GCC（含外掛標頭檔）、SDL2 與 zlib 的開發套件後執行 `./build.sh`，完成後會有 `build/reVCS`。不支援 Clang。`ARM64=1 ./build.sh` 會用 Docker 內的交叉編譯器建置掌機版。
+
+**遊玩自行建置的版本**：把光碟裡的所有檔案複製到一個資料夾（含 `MAIN.SCM` 的那一層），然後執行：
 
 ```bash
 mkdir -p ~/reVCS/saves
