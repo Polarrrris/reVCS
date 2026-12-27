@@ -4,9 +4,10 @@
 - **Linux and Steam Deck:** the game itself was played on a Steam Deck, but not this package.
 - The movies at the start aren't played.
 
+**New since v1.0-test1**
+
+- **A save that can't be written no longer costs you the old one**, for example when the disk is full. The old save stays, and the menu says that saving failed. In v1.0-test1 it could be cut off or deleted.
+
 Please [open an issue](https://github.com/Polarrrris/reVCS/issues) and say which system and graphics card you have, what you did and what happened, and attach `log.txt` from the game's folder (`import.txt` if making the game's files failed). Please don't attach game files or the disc image.
 
-測試版：Windows 版目前只在 Wine 裡測過，還沒有人在真的 Windows 電腦上試過。無論正常或有問題，都歡迎到 [Issues](https://github.com/Polarrrris/reVCS/issues) 回報，請寫上系統、顯示卡、做了什麼、發生什麼，並附上遊戲資料夾裡的 `log.txt`（匯入失敗時附 `import.txt`）。請不要上傳遊戲檔案或光碟映像。
-
 ---
-

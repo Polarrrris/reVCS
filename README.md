@@ -14,8 +14,6 @@ No game files, executables or saves are included. You need your own disc of the 
 
 **Looking for the R36S / PortMaster package?** See [reVCS-PortMaster](https://github.com/Polarrrris/reVCS-PortMaster).
 
-[繁體中文說明](#繁體中文說明)
-
 ## State
 
 - An automatic test starts all 58 story missions and has the player put at each target. All of them can be finished that way. This shows that a mission starts, runs and doesn't crash; it isn't the same as somebody playing it.
@@ -104,26 +102,3 @@ Like re3 and reVC, this code has no license:
 > Please keep derivate work open source and give proper credit.
 
 This project is unofficial, isn't connected to Rockstar Games or Take-Two, and gives no rights to the original game.
-
-## 繁體中文說明
-
-這是《GTA：Vice City Stories》PS2 版的反編譯專案：從原版執行檔還原成 C++ 原始碼，可在 Windows 與 Linux（x86-64，以及 ARM64 掌機）上原生執行，使用 Vulkan 繪圖。
-
-它不是 reVC 的模組。程式碼是依照美版（SLUS-21590）的機器碼寫成，並逐一比對：**8,124 個函式中有 7,654 個編譯後與原版指令完全相同**（793,834 條指令中的 578,865 條）。其餘函式同樣依機器碼寫成，但編譯後的指令仍有差異。
-
-這裡不含遊戲檔案、執行檔或存檔，請自備美版 PS2 光碟。R36S 等掌機請看 [reVCS-PortMaster](https://github.com/Polarrrris/reVCS-PortMaster)。
-
-**下載即玩**（Windows、Linux 與 Steam Deck）：從 [Releases](https://github.com/Polarrrris/reVCS/releases) 下載 `reVCS-…-windows-x86_64.zip` 或 `reVCS-…-linux-x86_64.tar.gz` 並解壓縮，把自己的光碟映像（`.iso` 或 `.chd`）放進資料夾，執行 `play.exe` 或 `play.sh`。第一次啟動會自動匯入，需要 2.1 GB，之後就可以刪除映像。需要 Vulkan 驅動程式，以及 64 位元的 Windows 10／11，或 glibc 2.38 以上的 Linux（Ubuntu 24.04、Debian 13、SteamOS 3.7 或更新版本）。
-
-**自行建置**：備妥 CMake、Ninja、GCC（含外掛標頭檔）、SDL2 與 zlib 的開發套件後執行 `./build.sh`，完成後會有 `build/reVCS`。不支援 Clang。`ARM64=1 ./build.sh` 會用 Docker 內的交叉編譯器建置掌機版。
-
-**遊玩自行建置的版本**：把光碟裡的所有檔案複製到一個資料夾（含 `MAIN.SCM` 的那一層），然後執行：
-
-```bash
-mkdir -p ~/reVCS/saves
-VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves build/reVCS
-```
-
-遊戲邏輯維持原本的 30 Hz，畫面則內插到螢幕的更新率。暫停選單的 Display → PS2 GRAPHICS 可以開關 PS2 畫面效果，並調整幀率、解析度與螢幕比例，「Like the original PS2」會一次設成原版的樣子。設定存在存檔旁的 `settings.txt`，全螢幕與簡化著色器也在裡面；Alt + Enter 可切換全螢幕。
-
-**目前狀態**：自動測試可以完成全部 58 個劇情任務，但這只表示任務能開始、執行且不會當掉，不等於有人實際玩過。開頭影片不會播放；PSP 版殘留的連線程式碼沒有作用；只測試過美版。
