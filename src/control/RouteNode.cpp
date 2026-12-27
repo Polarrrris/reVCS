@@ -29,7 +29,7 @@ CRouteNode::RemoveRoute(int16 route)
 	uint16 num = last - first;
 	i = last;
 	for(; first < i; first++, last++)
-		gaRoutes[first] = gaRoutes[last];
+		PC_ONLY(if(last < NUM_ROUTE_POINTS)) gaRoutes[first] = gaRoutes[last];
 	for(first = NUM_ROUTE_POINTS - num; first < NUM_ROUTE_POINTS; first++)
 		gaRoutes[first].m_route = -1;
 }
