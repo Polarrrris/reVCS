@@ -38,7 +38,7 @@ extern char gString[];
 extern uint16 gUString[];
 
 #define PLAYERINFO CWorld::Players[CWorld::PlayerInFocus]
-#define WIDESCREEN (cPreferences::Instance()->GetWidescreen())
+#define WIDESCREEN WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen())
 #define SHOWHUD (cPreferences::Instance()->GetShowHud())
 struct sWeaponFilenames { const char *name, *mask; };
 sWeaponFilenames WeaponFilenames[NUM_HUD_SPRITES] = {
@@ -332,6 +332,7 @@ CHud::Draw()
 			if(CSpecialFX::DrunkLevel)
 				DrawTunnelVision();
 			if(m_Wants_To_Draw_Hud == 1){
+				REPLAY(HudPlace(1, -1);)
 				if(SHOWHUD)
 					DrawCash();
 				DrawWeapon();
@@ -347,9 +348,11 @@ CHud::Draw()
 				}
 				DrawWantedLevel();
 				DrawMediaAttention();
+				REPLAY(HudPlace(1, 1);)
 				if(!unk_18)
 					DrawZoneName();
 				DrawVehicleName();
+				REPLAY(HudPlace(1, -1);)
 				if(m_ClockState == 1 && SHOWHUD)
 					DrawTime();
 				m_numClocks = 0;
@@ -357,30 +360,40 @@ CHud::Draw()
 				DrawCounterTexts();
 				DrawTimer();
 				DrawCounters();
+				REPLAY(HudPlace(-1, 1);)
 				DrawRadar();
 			}else{
 				if(m_bAlwaysDrawSight)
 					DrawSight();
+				REPLAY(HudPlace(1, -1);)
 				if(m_bAlwaysDrawCash)
 					DrawCash();
 			}
 		}else{
 			if(m_bAlwaysDrawSight)
 				DrawSight();
+			REPLAY(HudPlace(1, -1);)
 			if(m_bAlwaysDrawCash)
 				DrawCash();
 		}
+		REPLAY(HudPlace(0, 0);)
 		if(m_Wants_To_Draw_3dMarkers == 1 && !TheCamera.m_WideScreenOn && m_Wants_To_Draw_Hud == 1)
-			CRadar::Instance()->Draw3dMarkers();
+			{ REPLAY(HudLayout(false);) CRadar::Instance()->Draw3dMarkers(); REPLAY(HudLayout(true);) }	// at points of the world
 		if(!CTimer::m_UserPause){
 			DrawScriptTexts();
+			REPLAY(HudPlace(0, 1);)
 			DrawSubtitles();
+			REPLAY(HudPlace(-1, -1);)
 			DrawHelpText();
+			REPLAY(HudPlace(0, 0);)
 			DrawMissionPassed();
 			DrawBigMessage7();
 			DrawWasted();
+			REPLAY(HudPlace(1, 1);)
 			DrawMissionTitle();
+			REPLAY(HudPlace(-1, -1);)
 			DrawPager();
+			REPLAY(HudPlace(0, 0);)
 		}
 	}
 	cNet2dStates::DrawAll();
@@ -437,8 +450,10 @@ CHud::DrawAfterFade()
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 	if(CTimer::m_UserPause)
 		return;
+	REPLAY(HudPlace(1, 1);)
 	if(unk_18)
 		DrawZoneName();
+	REPLAY(HudPlace(0, 1);)
 	if(m_Message[0] && !m_BigMessage[2][0] && m_MessageAfterFade == 1){
 		if(m_VehicleState != 0)
 			m_VehicleState = 3;
@@ -511,6 +526,7 @@ CHud::DrawAfterFade()
 		}
 	}
 
+	REPLAY(HudPlace(0, 1);)
 	if(m_BigMessage[3][0]){
 		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
@@ -580,6 +596,7 @@ CHud::DrawAfterFade()
 	}
 
 	// mission title
+	REPLAY(HudPlace(1, 1);)
 	if(m_BigMessage[1][0]){
 		if(BigMessageInUse[1] == 0.0f){
 			BigMessageX[1] = -60.0f;
@@ -1016,6 +1033,7 @@ CHud::DrawWeapon()
 					rect.left *= scaleX;
 					float halfWidth = (rect.right - rect.left) * 0.5f;
 					float halfHeight = (rect.bottom - rect.top) * 0.5f;
+					REPLAY(ReplayFixed();)
 					CSprite::RenderOneXLUSprite(rect.left + halfWidth, rect.top + halfHeight, 1.0f, halfWidth, halfHeight, 255, 255, 255, 255, 1.0f, m_HudAlpha);
 					RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)FALSE);
 				}
@@ -1846,6 +1864,7 @@ CHud::DrawSight()
 				RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDONE);
 				RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)FALSE);
 				RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpRocketSightTex));
+				REPLAY(ReplayFixed();)
 				CSprite::RenderOneXLUSprite(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 100.0f * bright, 200.0f * bright, 100.0f * bright, 255, 1.0f, 255);
 				RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 				RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)TRUE);
@@ -1858,6 +1877,7 @@ CHud::DrawSight()
 			RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDONE);
 			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)FALSE);
 			RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpRocketSightTex));
+			REPLAY(ReplayFixed();)
 			CSprite::RenderOneXLUSprite(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 100.0f * bright, 200.0f * bright, 100.0f * bright, 255, 1.0f, 255);
 			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)TRUE);
@@ -1906,6 +1926,7 @@ CHud::DrawSight()
 				dotPos = CVector(320.0f, 224.0f, 90.0f);
 				if(WIDESCREEN)
 					size *= 0.75f;
+				REPLAY(ReplayFixed();)
 				CSprite::RenderOneXLUSprite(dotPos.x, dotPos.y, dotPos.z, size, height, 255, 0, 0, intens, 1.0f, 255);
 				RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 			}else if(FindPlayerPed()->GetWeapon()->m_eWeaponType == 39 || m_bAlwaysDrawSight){

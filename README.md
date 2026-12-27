@@ -54,14 +54,15 @@ VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves RW_VK_CACHE_DIR=~/reVCS/cache build
 
 Controllers work through SDL2; keyboard and mouse are laid out as in the PC version of Vice City. Alt + Enter switches to full screen.
 
-The pause menu has a page for the picture: Display, PS2 GRAPHICS. It turns the effects of the PS2 on and off and sets the frame rate, the resolution and the shape of the screen; "Like the original PS2" sets all of it at once. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
+The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, the frame rate, the scaling and the shaders. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
 | Entry | Variable | |
 |---|---|---|
 | `widescreen` | `VCS_WIDE` | the picture fills the window; off: 4:3 |
 | `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2), 40, 60, 90, 120, or 0: as many as the screen shows. `highrate` of older versions is taken over |
-| `resolution` | `VCS_RESOLUTION` | 0: 640x448, 1: 1280x896, 2: as the screen |
-| `ps2graphics` | `VCS_PS2GRAPHICS` | off: none of the four below |
+| `scale` | `VCS_SCALE` | the size at which the picture is drawn: 0: half, 1: three quarters, 2: all pixels that are shown |
+| `ps2graphics` | `VCS_PS2GRAPHICS` | off: none of the five below, and no trails |
+| `ps2resolution` | `VCS_PS2RESOLUTION` | drawn with 640 x 448 pixels |
 | `glow` | `VCS_GLOW` | bright parts shine; the most expensive effect on handhelds |
 | `colourfilter` | `VCS_COLOURFILTER` | the colours of the hour over the picture |
 | `tvsoftening` | `VCS_TVSOFTENING` | neighbouring lines blended, as the PS2's video output did |

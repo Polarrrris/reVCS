@@ -171,7 +171,7 @@ void cFontFace::SetColour(const cColour &colour) { m_colour = colour; }
 cColour &cFontFace::GetColour() { return m_colour; }
 void cFontFace::SetScale(float scale) { m_scale = scale; }
 float cFontFace::GetScale() { return m_scale; }
-float cFontFace::GetAspectScale() { return cPreferences::Instance()->GetWidescreen() == false ? 1.0f : 0.75f; }
+float cFontFace::GetAspectScale() { return WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) == false ? 1.0f : 0.75f; }
 void cFontFace::SetProportional(bool on) { m_bProportional = on; }
 bool cFontFace::GetProportional() { return m_bProportional; }
 void cFontFace::SetJustify(uint32 justify) { m_justify = justify; }

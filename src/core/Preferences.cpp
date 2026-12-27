@@ -360,12 +360,12 @@ cHudBar::Draw(const CRect &rect, CSprite2d *front, CSprite2d *back, CSprite2d *o
 		u = 1.0f;
 		width = 64.0f;
 	}
-	width *= cPreferences::Instance()->GetWidescreen() ? 0.68f : 0.85f;
+	width *= WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f;
 	((CRGBA&)colour).a = (CHud::Instance()->GetHudAlpha() / 255.0f) * m_alpha;
 	CRect bar(rect.left, rect.top, rect.left + width, rect.bottom);
 	front->Draw(bar, (CRGBA&)colour, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
-	bar = CRect(rect.left + width, rect.top, rect.left + fullWidth * (cPreferences::Instance()->GetWidescreen() ? 0.68f : 0.85f), rect.bottom);
+	bar = CRect(rect.left + width, rect.top, rect.left + fullWidth * (WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f), rect.bottom);
 	back->Draw(bar, (CRGBA&)colour, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
-	bar = CRect(rect.left, rect.top, rect.left + fullWidth * (cPreferences::Instance()->GetWidescreen() ? 0.68f : 0.85f), rect.bottom);
+	bar = CRect(rect.left, rect.top, rect.left + fullWidth * (WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f), rect.bottom);
 	outline->Draw(bar, (CRGBA&)colour, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 }

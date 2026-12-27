@@ -103,7 +103,7 @@ cMapMenuItem::DrawMap()
 	CRadar::Instance()->SetMapSize(m_mapSize);
 	RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void*)rslFILTERLINEAR);
 	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void*)1);
-	float scale = cPreferences::Instance()->GetWidescreen() ? 1.0f : 4.0f/3.0f;
+	float scale = WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 1.0f : 4.0f/3.0f;
 	m_sprite.Draw(CRect(m_centreX - scale*m_mapSize, m_centreY - m_mapSize, m_centreX + scale*m_mapSize, m_centreY + m_mapSize), CRGBA(255, 255, 255, 255));
 	unk_26DCE8();
 	if(HasFocus())

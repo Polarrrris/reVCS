@@ -38,7 +38,7 @@
 #ifndef FLT_MAX
 #define FLT_MAX 3.402823466e+38f
 #endif
-#define WIDESCREEN (cPreferences::Instance()->GetWidescreen())
+#define WIDESCREEN WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen())
 #define ASPECT(x) (WIDESCREEN ? (x) : (x) * (4.0f / 3.0f))	// a width that looks the same on both screens
 
 // Sprites with an index of their own in the code

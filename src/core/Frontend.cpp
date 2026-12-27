@@ -330,7 +330,7 @@ cMenu::GetInput(int32 *input)
 cMenuPage*
 cMenu::GetHelpBar(int32 n)
 {
-	if(cPreferences::Instance()->GetWidescreen())
+	if(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()))
 		n += 6;
 	if((uint32)n < m_helpBars.size())
 		return m_helpBars[n];
@@ -357,7 +357,7 @@ cMenu::FindPage(const char *name)
 cMenuPage*
 cMenu::FindPageForScreen(const char *name, uint32 *index)
 {
-	if(cPreferences::Instance()->GetWidescreen()){
+	if(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen())){
 		char wide[256];
 		const char *suffix = "_WIDE";
 		uint32 length = strlen(name);
@@ -648,7 +648,7 @@ cMenu::LoadTextures()
 	AddPage("CtrlPg");
 	AddPage("AudPg");
 	AddPage("DspPg_US");
-	REPLAY(if(cMenuPage *own = MakeOwnPage()) m_pages.push_back(own);)
+	REPLAY(for(int32 i = 0; i < NUM_GRAPHICS_PAGES; i++) if(cMenuPage *own = MakeOwnPage(i)) m_pages.push_back(own);)
 	AddPage("CtrlPgW");
 	AddPage("MC1", "MCLdGS");
 	AddPage("MC1", "MCSNG");
@@ -988,7 +988,7 @@ cMenu::ShowHelpBarOf(cMenuPage *page)
 		SetHelpBar(m_helpBars.size());
 		return true;
 	}else{
-		SetHelpBar(cPreferences::Instance()->GetWidescreen() ? bar + 6 : bar);
+		SetHelpBar(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? bar + 6 : bar);
 		return true;
 	}
 }

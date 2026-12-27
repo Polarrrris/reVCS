@@ -1066,13 +1066,15 @@ void Render2dStuff()
 		}
 		int32 half = 210;
 		if(weapon == WEAPONTYPE_CAMERA || CHud::Instance()->m_bAlwaysDrawSight){
-			if(cPreferences::Instance()->GetWidescreen())
+			if(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()))
 				half = 170;
 		}
 		CSprite2d::DrawRect(CRect(0.0f, 0.0f, 240 - half, 272.0f), black, true);
 		CSprite2d::DrawRect(CRect(240 + half, 0.0f, 480.0f, 272.0f), black, true);
 	}
+	REPLAY(HudPlace(0, -1);)
 	MusicManager.DisplayRadioStationName();
+	REPLAY(HudPlace(0, 0);)
 	cEmpireHud::Instance()->Draw();
 	CHud::Instance()->Draw();
 	if(!CSpecialFX::bVideoCam)	// with the video camera they were drawn before the texts
@@ -1100,6 +1102,7 @@ void Render2dStuffAfterFade()
 	REPLAY(HudLayout(true);)
 	if(!requestSplashScreen)
 		CHud::Instance()->DrawAfterFade();
+	REPLAY(HudPlace(0, 0);)
 	DrawLoadingText();
 	REPLAY(HudLayout(false);)
 }
