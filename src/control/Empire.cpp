@@ -1,14 +1,16 @@
-// The buildings of the empires on the map (new in VCS): 30 sites, for each the model of its business, size and condition, one
-// building for the distance and the construction site while there is no business. No name of the original is known
+// The buildings of the empires on the map (new in VCS): 30 sites, for each the model of its business, size and
+// condition, one building for the distance and the construction site while there is no business. No name of the
+// original is known
 #include "empire.h"
 #include "modelinfo.h"
 #include "streaming.h"
 #include "world.h"
 #include "camera.h"
 
-bool4 gbEmpiresEnabled = BOOL4(false);	// 488060
+bool4 gbEmpiresEnabled = BOOL4(false); // 488060
 
-static const char *EmpireModelNames[NUM_EMPIRE_BUSINESSES][2 * NUM_EMPIRE_SIZES] = {	// 488068
+static const char *EmpireModelNames[NUM_EMPIRE_BUSINESSES][2 * NUM_EMPIRE_SIZES] = {
+	// 488068
 	{ "", "", "", "", "", "" },
 	{ "eb_prot_1_a", "eb_prot_2_a", "eb_prot_3_a", "eb_prot_1_b", "eb_prot_2_b", "eb_prot_3_b" },
 	{ "eb_loan_1_a", "eb_loan_2_a", "eb_loan_3_a", "eb_loan_1_b", "eb_loan_2_b", "eb_loan_3_b" },
@@ -17,7 +19,8 @@ static const char *EmpireModelNames[NUM_EMPIRE_BUSINESSES][2 * NUM_EMPIRE_SIZES]
 	{ "eb_smug_1_a", "eb_smug_2_a", "eb_smug_3_a", "eb_smug_1_b", "eb_smug_2_b", "eb_smug_3_b" },
 	{ "eb_rob_1_a", "eb_rob_2_a", "eb_rob_3_a", "eb_rob_1_b", "eb_rob_2_b", "eb_rob_3_b" },
 };
-static const char *EmpireLodModelNames[NUM_EMPIRE_BUSINESSES][NUM_EMPIRE_SIZES] = {	// 488120
+static const char *EmpireLodModelNames[NUM_EMPIRE_BUSINESSES][NUM_EMPIRE_SIZES] = {
+	// 488120
 	{ "", "", "" },
 	{ "eb_prot_1_c", "eb_prot_2_c", "eb_prot_3_c" },
 	{ "eb_loan_1_c", "eb_loan_2_c", "eb_loan_3_c" },
@@ -28,23 +31,23 @@ static const char *EmpireLodModelNames[NUM_EMPIRE_BUSINESSES][NUM_EMPIRE_SIZES] 
 };
 
 // 2e3568
-cEmpireManager::cEmpireManager()
- : m_numSites(0)
+cEmpireManager::cEmpireManager() : m_numSites(0)
 {
-	for(int32 i = 0; i < NUM_EMPIRE_BUSINESSES; i++){
-		for(int32 j = 0; j < 2 * NUM_EMPIRE_SIZES; j++){
+	for (int32 i = 0; i < NUM_EMPIRE_BUSINESSES; i++) {
+		for (int32 j = 0; j < 2 * NUM_EMPIRE_SIZES; j++) {
 			m_models[i][j] = -1;
-			if(i > 0 && CModelInfo::GetModelInfo(EmpireModelNames[i][j], &m_models[i][j])){
+			if (i > 0 && CModelInfo::GetModelInfo(EmpireModelNames[i][j], &m_models[i][j])) {
 				// the damaged building has the collision of the other one
-				if(j >= NUM_EMPIRE_SIZES && j < 2 * NUM_EMPIRE_SIZES)
-					CModelInfo::GetModelInfo(m_models[i][j])->SetColModel(CModelInfo::GetModelInfo(m_models[i][j - NUM_EMPIRE_SIZES])->GetColModel());
+				if (j >= NUM_EMPIRE_SIZES && j < 2 * NUM_EMPIRE_SIZES)
+					CModelInfo::GetModelInfo(m_models[i][j])
+						->SetColModel(CModelInfo::GetModelInfo(m_models[i][j - NUM_EMPIRE_SIZES])->GetColModel());
 			}
 		}
 	}
-	for(int32 i = 0; i < NUM_EMPIRE_BUSINESSES; i++){
-		for(int32 j = 0; j < NUM_EMPIRE_SIZES; j++){
+	for (int32 i = 0; i < NUM_EMPIRE_BUSINESSES; i++) {
+		for (int32 j = 0; j < NUM_EMPIRE_SIZES; j++) {
 			m_lodModels[i][j] = -1;
-			if(i > 0 && CModelInfo::GetModelInfo(EmpireLodModelNames[i][j], &m_lodModels[i][j]))
+			if (i > 0 && CModelInfo::GetModelInfo(EmpireLodModelNames[i][j], &m_lodModels[i][j]))
 				CStreaming::RequestModel(m_lodModels[i][j], STREAMFLAGS_DEPENDENCY | STREAMFLAGS_DONT_REMOVE, "Empire");
 		}
 	}
@@ -82,7 +85,7 @@ cEmpireManager::cEmpireManager()
 	AddSite(CVector(-65.17493f, -1380.8033f, 9.421162f), 0.0f, 0.0f, -0.6755902f, 0.7372773f);
 	AddSite(CVector(201.7105f, -1210.1691f, 9.401939f), 4.612f);
 
-	for(int32 i = 0; i < NUM_EMPIRE_OWNERS; i++){
+	for (int32 i = 0; i < NUM_EMPIRE_OWNERS; i++) {
 		m_colours[i] = CRGBA(255, 255, 255, 255);
 		m_gang[i] = 0;
 	}
@@ -90,79 +93,83 @@ cEmpireManager::cEmpireManager()
 }
 
 // 2e4278
-cEmpireManager::~cEmpireManager()
-{
-	RemoveAllBuildings();
-}
+cEmpireManager::~cEmpireManager() { RemoveAllBuildings(); }
 
 // 2e43c8
-void cEmpireManager::RemoveAllBuildings()
+void
+cEmpireManager::RemoveAllBuildings()
 {
-	for(int32 i = 0; i < m_numSites; i++)
+	for (int32 i = 0; i < m_numSites; i++)
 		m_sites[i].RemoveBuilding();
 }
 
 // 2e4428
-void cEmpireManager::UpdateSites()
+void
+cEmpireManager::UpdateSites()
 {
 	int32 waiting[16];
 	int32 numWaiting = 0;
 	int32 nearest = -1;
 	float nearestDist = 1000000.0f;
 
-	for(int32 i = 0; i < m_numSites; i++){
+	for (int32 i = 0; i < m_numSites; i++) {
 		float dist = m_sites[i].UpdateModel(m_models, m_lodModels);
 		m_sites[i].UpdateBuilding();
 		m_sites[i].UpdateConstruction(m_modelIndices[0]);
-		if(m_sites[i].m_model >= 0 && !CStreaming::HasModelLoaded(m_sites[i].m_model)){
-			if(dist < nearestDist){
+		if (m_sites[i].m_model >= 0 && !CStreaming::HasModelLoaded(m_sites[i].m_model)) {
+			if (dist < nearestDist) {
 				nearestDist = dist;
 				nearest = m_sites[i].m_model;
 			}
-			if(numWaiting < 16)
+			if (numWaiting < 16)
 				waiting[numWaiting++] = m_sites[i].m_model;
 		}
 	}
 
-	if(nearest >= 0)
+	if (nearest >= 0)
 		CStreaming::RequestModel(nearest, STREAMFLAGS_PRIORITY | STREAMFLAGS_DEPENDENCY, "Empire");
-	for(int32 i = 0; i < numWaiting; i++)
-		if(!waiting[i] == nearest)	// an error of the original, waiting[i] != nearest was meant
+	for (int32 i = 0; i < numWaiting; i++)
+		if (!waiting[i] == nearest) // an error of the original, waiting[i] != nearest was meant
 			CStreaming::RemoveModel(waiting[i]);
 }
 
 // 2e45a8
-int32 cEmpireManager::AddSite(const CVector &pos, float heading)
+int32
+cEmpireManager::AddSite(const CVector &pos, float heading)
 {
 	sEmpireSite site;
 	CVector *sitePos = &site.m_pos;
 	*sitePos = CVector(pos);
 	site.m_heading = heading;
-	if(pos.x == 0.0f && pos.y == 0.0f)
+	if (pos.x == 0.0f && pos.y == 0.0f)
 		site.m_business = -1;
 	m_sites.push_back(site);
 	return m_numSites++;
 }
 
 // 2e4a60
-int32 cEmpireManager::AddSite(const CVector &pos, float x, float y, float z, float w)
+int32
+cEmpireManager::AddSite(const CVector &pos, float x, float y, float z, float w)
 {
 	return AddSite(pos, 2.0f * Acos(w));
 }
 
 // 2e4ac8
-sEmpireSite *cEmpireManager::GetSite(int32 i)
+sEmpireSite *
+cEmpireManager::GetSite(int32 i)
 {
-	PC_ONLY(static sEmpireSite none; if(i < 0 || i >= m_numSites) return &none;)	// the original reads outside of the table for a job that was started without a site
+	// the original reads outside of the table for a job that was started without a site
+	PC_ONLY(static sEmpireSite none; if (i < 0 || i >= m_numSites) return &none;)
 	return &m_sites[i];
 }
 
 // 2e4ae0
-int32 cEmpireManager::FindSite(const CVector2D *pos)
+int32
+cEmpireManager::FindSite(const CVector2D *pos)
 {
-	for(int32 i = 0; i < m_numSites; i++){
+	for (int32 i = 0; i < m_numSites; i++) {
 		CVector2D sitePos(GetSite(i)->m_pos);
-		if(sitePos == *pos)
+		if (sitePos == *pos)
 			return i;
 	}
 	return -1;
@@ -170,8 +177,8 @@ int32 cEmpireManager::FindSite(const CVector2D *pos)
 
 // 2e4b88
 sEmpireSite::sEmpireSite()
- : m_owner(-1), m_business(EMPIRE_BUSINESS_NONE), m_size(1), m_condition(-1), m_state(-1), m_model(-1), m_bDamaged(false),
-   m_heading(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_pBuilding(nil), m_pConstruction(nil)
+	: m_owner(-1), m_business(EMPIRE_BUSINESS_NONE), m_size(1), m_condition(-1), m_state(-1), m_model(-1),
+	  m_bDamaged(false), m_heading(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_pBuilding(nil), m_pConstruction(nil)
 {
 }
 
@@ -183,9 +190,10 @@ sEmpireSite::~sEmpireSite()
 }
 
 // 2e4c20
-float sEmpireSite::GetHealth()
+float
+sEmpireSite::GetHealth()
 {
-	switch(m_size){
+	switch (m_size) {
 	case 1: return m_condition / 2.0f;
 	case 2: return m_condition / 3.0f;
 	case 3: return m_condition / 4.0f;
@@ -194,36 +202,38 @@ float sEmpireSite::GetHealth()
 }
 
 // 2e4cb8
-CRGBA sEmpireSite::GetColour()
+CRGBA
+sEmpireSite::GetColour()
 {
-	if(m_owner == -1)
+	if (m_owner == -1)
 		return CRGBA(140, 255, 140, 255);
 	return cEmpireManager::Instance()->m_colours[m_owner];
 }
 
 // 2e4d38
-float sEmpireSite::UpdateModel(const int32 (*models)[2 * NUM_EMPIRE_SIZES], const int32 (*lodModels)[NUM_EMPIRE_SIZES])
+float
+sEmpireSite::UpdateModel(const int32 (*models)[2 * NUM_EMPIRE_SIZES], const int32 (*lodModels)[NUM_EMPIRE_SIZES])
 {
 	CVector camPos = TheCamera.GetPosition();
-	if(m_pos.x == 0.0f && m_pos.y == 0.0f)
+	if (m_pos.x == 0.0f && m_pos.y == 0.0f)
 		return 1000000.0f;
 
 	CVector dist = camPos - m_pos;
 	dist.z = 0.0f;
 	float distSqr = dist.MagnitudeSqr();
-	if(distSqr > SQR(400.0f)){
-		if(m_model >= 0 && !CStreaming::HasModelLoaded(m_model))
+	if (distSqr > SQR(400.0f)) {
+		if (m_model >= 0 && !CStreaming::HasModelLoaded(m_model))
 			CStreaming::RemoveModel(m_model);
 		m_model = -1;
 		return distSqr;
 	}
-	if(m_size > 0 && m_business >= 0){
+	if (m_size > 0 && m_business >= 0) {
 		int32 i = m_size - 1;
-		if(Abs(dist.x) > 200.0f || Abs(camPos.y - m_pos.y) > 200.0f){
+		if (Abs(dist.x) > 200.0f || Abs(camPos.y - m_pos.y) > 200.0f) {
 			m_model = lodModels[m_business][i];
 			m_bLod = true;
-		}else{
-			if(m_bDamaged)
+		} else {
+			if (m_bDamaged)
 				i = m_size + NUM_EMPIRE_SIZES - 1;
 			m_model = models[m_business][i];
 			m_bLod = false;
@@ -233,40 +243,44 @@ float sEmpireSite::UpdateModel(const int32 (*models)[2 * NUM_EMPIRE_SIZES], cons
 }
 
 // 2e4ef0
-void sEmpireSite::UpdateBuilding()
+void
+sEmpireSite::UpdateBuilding()
 {
-	if(m_model < 0){
+	if (m_model < 0) {
 		RemoveBuilding();
 		return;
 	}
-	if(m_pBuilding && m_pBuilding->GetModelIndex() != m_model && (!m_bBuildingIsLod || CStreaming::HasModelLoaded(m_model)))
+	if (m_pBuilding && m_pBuilding->GetModelIndex() != m_model &&
+		(!m_bBuildingIsLod || CStreaming::HasModelLoaded(m_model)))
 		RemoveBuilding();
 
-	if(CStreaming::HasModelLoaded(m_model)){
-		if(m_pBuilding == nil){
+	if (CStreaming::HasModelLoaded(m_model)) {
+		if (m_pBuilding == nil) {
 			m_pBuilding = new CEmpireObject;
-			if(m_pBuilding){
+			if (m_pBuilding) {
 				m_bBuildingIsLod = m_bLod;
 				m_pBuilding->SetModelIndex(m_model);
 				m_pBuilding->SetPosition(m_pos);
 				m_pBuilding->SetOrientation(0.0f, 0.0f, m_heading);
-				if(m_pBuilding->m_attachment)
+				if (m_pBuilding->m_attachment)
 					m_pBuilding->UpdateRW();
 				m_pBuilding->UpdateRslNode();
 				m_pBuilding->SetIsStatic(true);
 				m_pBuilding->m_phy_flagA08 = true;
-				((CSimpleModelInfo*)CModelInfo::GetModelInfo(m_model))->m_flags |= 0x8000;
+				((CSimpleModelInfo *)CModelInfo::GetModelInfo(m_model))->m_flags |= 0x8000;
 				CWorld::Add(m_pBuilding);
 			}
 		}
-	}else if(m_bLod)
-		CStreaming::RequestModel(m_model, STREAMFLAGS_PRIORITY | STREAMFLAGS_DEPENDENCY | STREAMFLAGS_DONT_REMOVE, "Empire");
+	} else if (m_bLod)
+		CStreaming::RequestModel(
+			m_model, STREAMFLAGS_PRIORITY | STREAMFLAGS_DEPENDENCY | STREAMFLAGS_DONT_REMOVE, "Empire");
 }
 
 // 2e5250
-void sEmpireSite::RemoveBuilding()
+void
+sEmpireSite::RemoveBuilding()
 {
-	if(m_pBuilding){
+	if (m_pBuilding) {
 		CWorld::Remove(m_pBuilding);
 		delete m_pBuilding;
 		m_pBuilding = nil;
@@ -274,36 +288,38 @@ void sEmpireSite::RemoveBuilding()
 }
 
 // 2e52a8
-void sEmpireSite::UpdateConstruction(int32 model)
+void
+sEmpireSite::UpdateConstruction(int32 model)
 {
-	if(model < 0)
+	if (model < 0)
 		return;
-	if(m_state != EMPIRE_SITE_NO_BUSINESS || m_model == -1){
+	if (m_state != EMPIRE_SITE_NO_BUSINESS || m_model == -1) {
 		RemoveConstruction();
 		return;
 	}
 	CStreaming::RequestModel(model, STREAMFLAGS_PRIORITY | STREAMFLAGS_DEPENDENCY, "Empire");
-	if(CStreaming::HasModelLoaded(model) && m_pConstruction == nil){
+	if (CStreaming::HasModelLoaded(model) && m_pConstruction == nil) {
 		m_pConstruction = new CEmpireObject;
-		if(m_pConstruction){
+		if (m_pConstruction) {
 			m_pConstruction->SetModelIndex(model);
 			m_pConstruction->SetPosition(m_pos);
 			m_pConstruction->SetOrientation(0.0f, 0.0f, m_heading);
-			if(m_pConstruction->m_attachment)
+			if (m_pConstruction->m_attachment)
 				m_pConstruction->UpdateRW();
 			m_pConstruction->UpdateRslNode();
 			m_pConstruction->SetIsStatic(true);
 			m_pConstruction->m_phy_flagA08 = true;
-			((CSimpleModelInfo*)CModelInfo::GetModelInfo(model))->m_flags |= 0x8000;
+			((CSimpleModelInfo *)CModelInfo::GetModelInfo(model))->m_flags |= 0x8000;
 			CWorld::Add(m_pConstruction);
 		}
 	}
 }
 
 // 2e55d0
-void sEmpireSite::RemoveConstruction()
+void
+sEmpireSite::RemoveConstruction()
 {
-	if(m_pConstruction){
+	if (m_pConstruction) {
 		CWorld::Remove(m_pConstruction);
 		delete m_pConstruction;
 		m_pConstruction = nil;
@@ -311,9 +327,10 @@ void sEmpireSite::RemoveConstruction()
 }
 
 // 2e5628
-CPhysical *sEmpireSite::GetBuilding()
+CPhysical *
+sEmpireSite::GetBuilding()
 {
-	if(m_pBuilding && m_model != m_pBuilding->GetModelIndex())
+	if (m_pBuilding && m_model != m_pBuilding->GetModelIndex())
 		return nil;
 	return m_pBuilding;
 }

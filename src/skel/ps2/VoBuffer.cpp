@@ -9,11 +9,14 @@ VoBufferCreate(sVoBuffer *f, sPicture *pictures, sPictureTags *tags, int32 num)
 	f->m_tags = tags;
 	f->m_count = 0;
 	f->m_put = 0;
-	for(int32 i = 0; i < num; i++)
+	for (int32 i = 0; i < num; i++)
 		f->m_tags[i].m_status = PICTURE_EMPTY;
 }
 
-void VoBufferDelete(sVoBuffer *f) {}
+void
+VoBufferDelete(sVoBuffer *f)
+{
+}
 
 void
 VoBufferReset(sVoBuffer *f)
@@ -53,7 +56,7 @@ VoBufferIsEmpty(sVoBuffer *f)
 sPictureTags *
 VoBufferGetTags(sVoBuffer *f)
 {
-	if(VoBufferIsEmpty(f))
+	if (VoBufferIsEmpty(f))
 		return nil;
 	return &f->m_tags[(f->m_put - f->m_count + f->m_num) % f->m_num];
 }
@@ -61,6 +64,6 @@ VoBufferGetTags(sVoBuffer *f)
 void
 VoBufferDecCount(sVoBuffer *f)
 {
-	if(f->m_count > 0)
+	if (f->m_count > 0)
 		f->m_count--;
 }

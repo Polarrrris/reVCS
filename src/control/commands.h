@@ -96,18 +96,30 @@
 #define COP_PED_FIND_Z_OFFSET 10.0f
 #define GAME_SPEED_TO_METERS_PER_SECOND 50.0f
 #define METERS_PER_SECOND_TO_GAME_SPEED 0.02f
-#define PED_FEET_OFFSET 1.04f	// from the middle of a ped to its feet, name ours
+#define PED_FEET_OFFSET 1.04f // from the middle of a ped to its feet, name ours
 #define FEET_IN_METER 3.3333333f
 
 // Models of the peds with a class of their own, numbers of VCS, names ours
-enum { PEDMODEL_COP = 8, PEDMODEL_SWAT = 9, PEDMODEL_FBI = 10, PEDMODEL_ARMY = 11, PEDMODEL_MEDIC = 12, PEDMODEL_FIREMAN = 13, PEDMODEL_MALE01 = 14, PEDMODEL_COP2 = 119 };
+enum {
+	PEDMODEL_COP = 8,
+	PEDMODEL_SWAT = 9,
+	PEDMODEL_FBI = 10,
+	PEDMODEL_ARMY = 11,
+	PEDMODEL_MEDIC = 12,
+	PEDMODEL_FIREMAN = 13,
+	PEDMODEL_MALE01 = 14,
+	PEDMODEL_COP2 = 119
+};
 enum { VEHMODEL_PREDATOR = 219 };
 
-enum { ASSOC_SCRIPTED = 0x40000 };	// flag of CAnimBlendAssociation, name ours: played by the script
-bool IsVehicleNilOrWrecked(CVehicle *pVehicle);	// 0x3D0370, name ours
-void SetCarCoordinates(CRunningScript *script, CVehicle *pVehicle, float x, float y, float z, bool bDontAddHeight);	// 0x3D0C80, name ours
-void InitMissionChar(CPed *pPed);	// 0x412088, name ours
-void SetCharCoordinates(CRunningScript *script, CPed *pPed, float x, float y, float z, const char *scriptName, bool bDontAddHeight);	// 0x4126B0, name ours
+enum { ASSOC_SCRIPTED = 0x40000 }; // flag of CAnimBlendAssociation, name ours: played by the script
+bool IsVehicleNilOrWrecked(CVehicle *pVehicle); // 0x3D0370, name ours
+// 0x3D0C80, name ours
+void SetCarCoordinates(CRunningScript *script, CVehicle *pVehicle, float x, float y, float z, bool bDontAddHeight);
+void InitMissionChar(CPed *pPed); // 0x412088, name ours
+// 0x4126B0, name ours
+void SetCharCoordinates(
+	CRunningScript *script, CPed *pPed, float x, float y, float z, const char *scriptName, bool bDontAddHeight);
 
 extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
 extern int32 gIslands[2];
@@ -119,9 +131,16 @@ extern int32 unk_3CF0EC;
 extern bool gDeveloperFlag;
 extern bool gbEmergencyVehiclesEnabled;
 
-class CSetPieces { public: static void AddOne(uint8 type, CVector2D areaMin, CVector2D areaMax, CVector2D spawnCar1, CVector2D dirCar1, CVector2D spawnCar2, CVector2D dirCar2); };
+class CSetPieces {
+public:
+	static void AddOne(uint8 type, CVector2D areaMin, CVector2D areaMax, CVector2D spawnCar1, CVector2D dirCar1,
+		CVector2D spawnCar2, CVector2D dirCar2);
+};
 
-inline void BeforeScriptFade() {}	// name ours
+inline void
+BeforeScriptFade()
+{
+} // name ours
 void LoadSplash(const char *name);
 void RemoveAnimBlockReference(int32 block);
 void LoadScriptAnimBlock(int32 block);
@@ -130,17 +149,19 @@ void ClearMultiplayerSplashScreen();
 bool IsPedPointerValid(CPed *ped);
 
 // Height of a position from the script: a height of -100 or below -250 means "on the ground"; name ours
-inline float GetGroundZ(float x, float y, float z)
+inline float
+GetGroundZ(float x, float y, float z)
 {
-	if(z == MAP_Z_NONE || z <= MAP_Z_LOW_LIMIT)
+	if (z == MAP_Z_NONE || z <= MAP_Z_LOW_LIMIT)
 		z = CWorld::FindGroundZForCoord(x, y);
 	return z;
 }
 
 // name ours; an inline function in the original too (SetCharHeading)
-inline CVehicle *GetVehicleOfPed(CPed *pPed)
+inline CVehicle *
+GetVehicleOfPed(CPed *pPed)
 {
-	if(pPed->InVehicle())
+	if (pPed->InVehicle())
 		return pPed->m_pMyVehicle;
 	return nil;
 }

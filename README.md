@@ -87,6 +87,8 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 
 `package/` builds the downloads. `cmake/game_files.txt` lists the decompiled files; the others were written for this port. Addresses in comments are those of the original executable. Flags are called `LCS_...` because the port shares its platform layer with one for Liberty City Stories.
 
+The form of the source is set in `.clang-format`. `./format.sh` applies it, and GitHub checks it after every change.
+
 ## Origin and credits
 
 - Rockstar Leeds and Rockstar North made the game.

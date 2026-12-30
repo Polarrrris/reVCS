@@ -1,4 +1,5 @@
-// Writing and reading of the larger types in the messages of the network game (0x1B1B20 to 0x1B20F3, new in VCS, a remainder of the PSP version). Names ours
+// Writing and reading of the larger types in the messages of the network game (0x1B1B20 to 0x1B20F3, new in VCS, a
+// remainder of the PSP version). Names ours
 #include "netped.h"
 #include "basestring.h"
 
@@ -27,10 +28,10 @@ cNetWriter::Write(const CRGBA &colour)
 }
 
 void
-cNetWriter::Write(const base::cStringT<char> &s)	// up to 255 characters
+cNetWriter::Write(const base::cStringT<char> &s) // up to 255 characters
 {
 	WriteUint8(s.m_length);
-	for(const char *p = s.begin(); p != s.end(); ++p)
+	for (const char *p = s.begin(); p != s.end(); ++p)
 		WriteUint8(*p);
 }
 
@@ -53,7 +54,7 @@ void
 cNetReader::Read(base::cStringT<char> &s)
 {
 	s.resize(ReadUint8(), ' ');
-	for(char *p = s.begin(); p != s.end(); ++p)
+	for (char *p = s.begin(); p != s.end(); ++p)
 		*p = ReadUint8();
 }
 

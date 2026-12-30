@@ -1,5 +1,5 @@
-// The groups of a network game: a set of players and the things that these see (0x1ADC18 to 0x1AE123, new in VCS, a remainder of the PSP version).
-// All names ours
+// The groups of a network game: a set of players and the things that these see (0x1ADC18 to 0x1AE123, new in VCS, a
+// remainder of the PSP version). All names ours
 #include "netped.h"
 #include "stlalgo.h"
 

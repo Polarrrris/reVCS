@@ -2,12 +2,28 @@
 #include "paddata.h"
 #include "pad.h"
 
-extern "C" { bool LoadIOPModule(const char *name, int32 unk1, const char *arg, int32 unk2); int scePadInit(int mode); int scePadPortOpen(int port, int slot, void *buffer); }	// 0x448D98, 0x449148
+// 0x448D98, 0x449148
+extern "C" {
+bool LoadIOPModule(const char *name, int32 unk1, const char *arg, int32 unk2);
+int scePadInit(int mode);
+int scePadPortOpen(int port, int slot, void *buffer);
+}
 enum { PAD_DISCONNECTED = 0, PAD_FIND_CTP1 = 2, PAD_STABLE = 6, PAD_CLOSED = 7 };
 enum { PAD_REQ_COMPLETE = 0, PAD_REQ_FAILED = 1 };
-enum { PHASE_START = 0, PHASE_DIGITAL = 40, PHASE_SET_ANALOG, PHASE_WAIT_ANALOG, PHASE_ANALOG = 70, PHASE_WAIT_ACTUATORS, PHASE_PRESSURE, PHASE_SET_PRESSURE = 76, PHASE_WAIT_PRESSURE, PHASE_DONE = 99 };
+enum {
+	PHASE_START = 0,
+	PHASE_DIGITAL = 40,
+	PHASE_SET_ANALOG,
+	PHASE_WAIT_ANALOG,
+	PHASE_ANALOG = 70,
+	PHASE_WAIT_ACTUATORS,
+	PHASE_PRESSURE,
+	PHASE_SET_PRESSURE = 76,
+	PHASE_WAIT_PRESSURE,
+	PHASE_DONE = 99
+};
 
-static int32 gPadLibraryReady;	// 0x487FE8
+static int32 gPadLibraryReady; // 0x487FE8
 
 void
 PadInit(int32 mode)
@@ -24,11 +40,11 @@ void
 PadOpen(sPadData *pad, int32 port, int32 slot, int32 deadZone)
 {
 	int32 i;
-	for(i = 0; i < 6; i++){
+	for (i = 0; i < 6; i++) {
 		pad->m_actuators[i] = 0;
 		pad->m_actuatorAlign[i] = 0xFF;
 	}
-	for(i = 0; i < 12; i++)
+	for (i = 0; i < 12; i++)
 		pad->m_oldPressure[i] = 0;
 	pad->m_actuatorAlign[0] = 0;
 	pad->m_actuatorAlign[1] = 1;
@@ -38,7 +54,7 @@ PadOpen(sPadData *pad, int32 port, int32 slot, int32 deadZone)
 	pad->m_rawButtons = 0;
 	pad->m_numReads = 0;
 	pad->m_id = 0;
-	if(!gPadLibraryReady){
+	if (!gPadLibraryReady) {
 		scePadInit(0);
 		gPadLibraryReady = 1;
 	}
@@ -70,21 +86,21 @@ PadRead(sPadData *pad)
 	int32 oldId = pad->m_id;
 	pad->m_numReads++;
 	int32 state = scePadGetState(pad->m_port, pad->m_slot);
-	if(state == PAD_DISCONNECTED || state == PAD_CLOSED){
+	if (state == PAD_DISCONNECTED || state == PAD_CLOSED) {
 		pad->m_phase = PHASE_START;
 		pad->m_mode = 0;
 	}
 
-	switch(pad->m_phase){
+	switch (pad->m_phase) {
 	case PHASE_START:
-		if(state == PAD_STABLE || state == PAD_FIND_CTP1){
+		if (state == PAD_STABLE || state == PAD_FIND_CTP1) {
 			int32 id = scePadInfoMode(pad->m_port, pad->m_slot, 1, 0);
-			if(id == 0)
+			if (id == 0)
 				break;
 			int32 extended = scePadInfoMode(pad->m_port, pad->m_slot, 2, 0);
-			if(extended > 0)
+			if (extended > 0)
 				id = extended;
-			switch(id){
+			switch (id) {
 			case 4: pad->m_phase = PHASE_DIGITAL; break;
 			case 7: pad->m_phase = PHASE_ANALOG; break;
 			default: pad->m_phase = PHASE_DONE; break;
@@ -92,40 +108,40 @@ PadRead(sPadData *pad)
 		}
 		break;
 	case PHASE_DIGITAL:
-		if(scePadInfoMode(pad->m_port, pad->m_slot, 2, 0) == 0){
+		if (scePadInfoMode(pad->m_port, pad->m_slot, 2, 0) == 0) {
 			pad->m_mode = 1;
 			pad->m_phase = PHASE_DONE;
 			break;
 		}
 		pad->m_phase++;
 	case PHASE_SET_ANALOG:
-		if(scePadSetMainMode(pad->m_port, pad->m_slot, 1, 3) == 1)
+		if (scePadSetMainMode(pad->m_port, pad->m_slot, 1, 3) == 1)
 			pad->m_phase++;
 		break;
 	case PHASE_WAIT_ANALOG:
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
 			pad->m_phase--;
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE)
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE)
 			pad->m_phase = PHASE_START;
 		break;
 	case PHASE_ANALOG:
-		if(scePadInfoAct(pad->m_port, pad->m_slot, -1, 0) == 0){
+		if (scePadInfoAct(pad->m_port, pad->m_slot, -1, 0) == 0) {
 			pad->m_phase = PHASE_DONE;
 			break;
 		}
-		if(scePadSetActAlign(pad->m_port, pad->m_slot, pad->m_actuatorAlign)){
+		if (scePadSetActAlign(pad->m_port, pad->m_slot, pad->m_actuatorAlign)) {
 			pad->m_phase++;
 			scePadGetReqState(pad->m_port, pad->m_slot);
 		}
 		break;
 	case PHASE_WAIT_ACTUATORS:
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
 			pad->m_phase--;
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE)
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE)
 			pad->m_phase++;
 		break;
 	case PHASE_PRESSURE:
-		if(scePadInfoPressMode(pad->m_port, pad->m_slot) == 1){
+		if (scePadInfoPressMode(pad->m_port, pad->m_slot) == 1) {
 			pad->m_phase = PHASE_SET_PRESSURE;
 			break;
 		}
@@ -133,23 +149,21 @@ PadRead(sPadData *pad)
 		pad->m_phase = PHASE_DONE;
 		break;
 	case PHASE_SET_PRESSURE:
-		if(scePadEnterPressMode(pad->m_port, pad->m_slot) == 1)
+		if (scePadEnterPressMode(pad->m_port, pad->m_slot) == 1)
 			pad->m_phase++;
 		break;
 	case PHASE_WAIT_PRESSURE:
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_FAILED)
 			pad->m_phase--;
-		if(scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE){
+		if (scePadGetReqState(pad->m_port, pad->m_slot) == PAD_REQ_COMPLETE) {
 			pad->m_phase = PHASE_DONE;
 			pad->m_mode = 3;
 		}
 		break;
-	default:
-		bDone = true;
-		break;
+	default: bDone = true; break;
 	}
 
-	if(state != PAD_STABLE && state != PAD_FIND_CTP1){
+	if (state != PAD_STABLE && state != PAD_FIND_CTP1) {
 		pad->leftX = leftX;
 		pad->leftY = leftY;
 		pad->rightX = rightX;
@@ -157,9 +171,9 @@ PadRead(sPadData *pad)
 		return 0;
 	}
 
-	if(pad->m_mode){
+	if (pad->m_mode) {
 		pad->m_oldButtons = pad->m_buttons;
-		if(scePadRead(pad->m_port, pad->m_slot, data) == 0)
+		if (scePadRead(pad->m_port, pad->m_slot, data) == 0)
 			return 0;
 		uint16 oldRaw = pad->m_rawButtons;
 		uint16 raw = ~(data[2] << 8 | data[3]);
@@ -173,7 +187,7 @@ PadRead(sPadData *pad)
 		pad->m_justPressed = pad->m_toggles ^ pad->m_oldToggles;
 	}
 
-	if(pad->m_mode >= 2){
+	if (pad->m_mode >= 2) {
 		leftX = data[6] - 128;
 		leftY = data[7] - 128;
 		rightX = data[4] - 128;
@@ -186,18 +200,22 @@ PadRead(sPadData *pad)
 		pad->m_oldLeftY = leftY;
 		pad->m_oldRightX = rightX;
 		pad->m_oldRightY = rightY;
-		if(Abs(leftX) < pad->m_deadZone) leftX = 0;
-		if(Abs(leftY) < pad->m_deadZone) leftY = 0;
-		if(Abs(rightX) < pad->m_deadZone) rightX = 0;
-		if(Abs(rightY) < pad->m_deadZone) rightY = 0;
+		if (Abs(leftX) < pad->m_deadZone)
+			leftX = 0;
+		if (Abs(leftY) < pad->m_deadZone)
+			leftY = 0;
+		if (Abs(rightX) < pad->m_deadZone)
+			rightX = 0;
+		if (Abs(rightY) < pad->m_deadZone)
+			rightY = 0;
 	}
 	pad->leftX = leftX;
 	pad->leftY = leftY;
 	pad->rightX = rightX;
 	pad->rightY = rightY;
 
-	if(data[0] == 0 && pad->m_mode == 3){
-		for(int32 i = 0; i < 12; i++){
+	if (data[0] == 0 && pad->m_mode == 3) {
+		for (int32 i = 0; i < 12; i++) {
 			pad->m_deltaPressure[i] = data[8 + i] - pad->m_oldPressure[i];
 			pad->m_pressure[i] = data[8 + i];
 			pad->m_oldPressure[i] = data[8 + i];
@@ -205,7 +223,7 @@ PadRead(sPadData *pad)
 	}
 
 	pad->m_id = data[1];
-	if(bDone && pad->m_id > 0 && oldId && pad->m_id != oldId){	// another pad: start again
+	if (bDone && pad->m_id > 0 && oldId && pad->m_id != oldId) { // another pad: start again
 		pad->m_phase = PHASE_START;
 		pad->m_id = 0;
 		pad->m_mode = 0;

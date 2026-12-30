@@ -8,15 +8,16 @@
 #include "text.h"
 #include "preferences.h"
 
-cMenuItem::cMenuItem() : m_option(0), m_optionType(0), m_bLabel(false), m_label(""), m_labelX(0), m_labelY(0), m_colour(255, 255, 255, 255),
-	m_fontScaleX(0.5f), m_fontScale(0.7f), m_justify(0), m_justifyVertical(1), m_font(1)
+cMenuItem::cMenuItem()
+	: m_option(0), m_optionType(0), m_bLabel(false), m_label(""), m_labelX(0), m_labelY(0),
+	  m_colour(255, 255, 255, 255), m_fontScaleX(0.5f), m_fontScale(0.7f), m_justify(0), m_justifyVertical(1), m_font(1)
 {
 }
 
 cMenuItem::~cMenuItem()
 {
-	for(int32 i = 0; i < NUM_TRIGGERS; i++){
-		for(uint32 j = 0; j < m_actions[i].size(); j++)
+	for (int32 i = 0; i < NUM_TRIGGERS; i++) {
+		for (uint32 j = 0; j < m_actions[i].size(); j++)
 			delete m_actions[i][j];
 		m_actions[i].clear();
 	}
@@ -25,24 +26,24 @@ cMenuItem::~cMenuItem()
 bool
 cMenuItem::Load(TiXmlElement *element)
 {
-	if(!cMenuElement::Load(element))
+	if (!cMenuElement::Load(element))
 		return false;
 
 	TiXmlElement *child;
 	const char *text;
 	TiXmlElement *trigger = element->FirstChildElement(GetMenuTag(MENUTAG_TRIGGER, 0).c_str());
-	while(trigger){
+	while (trigger) {
 		text = trigger->Attribute(GetMenuTag(MENUTAG_TRIGGER_NAME, 0).c_str());
 		int32 input = GetTrigger(_STL::string(text));
 		child = trigger->FirstChildElement(GetMenuTag(MENUTAG_ACTION, 0).c_str());
-		while(child){
+		while (child) {
 			_STL::string target("");
 			_STL::string value("");
 			text = child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str());
 			int32 action = GetAction(_STL::string(text));
-			if(child->Attribute("P1"))
+			if (child->Attribute("P1"))
 				target = child->Attribute("P1");
-			if(child->Attribute("P2"))
+			if (child->Attribute("P2"))
 				value = child->Attribute("P2");
 			AddAction(input, action, target, value);
 			child = child->NextSiblingElement(GetMenuTag(MENUTAG_ACTION, 0).c_str());
@@ -51,34 +52,34 @@ cMenuItem::Load(TiXmlElement *element)
 	}
 
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_HOOK, 0).c_str());
-	if(child){
+	if (child) {
 		text = child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str());
-		if(text)
+		if (text)
 			m_option = GetHook(_STL::string(text));
 		text = child->Attribute("type");
-		if(text)
+		if (text)
 			m_optionType = GetHookType(_STL::string(text));
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_LABEL, 0).c_str());
-	if(child){
+	if (child) {
 		int32 value = atoi(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()));
 		m_bLabel = value != 0;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_LABEL_POSITION, 0).c_str());
-	if(child){
+	if (child) {
 		int32 x = atoi(child->Attribute("X"));
 		int32 y = atoi(child->Attribute("Y"));
 		m_labelX = x;
 		m_labelY = y;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_LABEL_TEXT, 0).c_str());
-	if(child){
+	if (child) {
 		text = child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str());
-		if(text)
+		if (text)
 			m_label = _STL::string(text);
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_COLOUR, 0).c_str());
-	if(child){
+	if (child) {
 		int32 r = atoi(child->Attribute("R"));
 		int32 g = atoi(child->Attribute("G"));
 		int32 b = atoi(child->Attribute("B"));
@@ -87,7 +88,7 @@ cMenuItem::Load(TiXmlElement *element)
 		m_colour = colour;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_FOCUS_COLOUR, 0).c_str());
-	if(child){
+	if (child) {
 		int32 r = atoi(child->Attribute("R"));
 		int32 g = atoi(child->Attribute("G"));
 		int32 b = atoi(child->Attribute("B"));
@@ -96,30 +97,30 @@ cMenuItem::Load(TiXmlElement *element)
 		m_focusColour = colour;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_FONT_SCALE, 0).c_str());
-	if(child){
+	if (child) {
 		float x = 0.5f;
 		float y = 0.7f;
-		if(child->Attribute("x"))
+		if (child->Attribute("x"))
 			x = atof(child->Attribute("x"));
-		if(child->Attribute("y"))
+		if (child->Attribute("y"))
 			y = atof(child->Attribute("y"));
 		m_fontScaleX = x;
 		m_fontScale = y;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_FONT, 0).c_str());
-	if(child){
+	if (child) {
 		uint16 style = 1;
-		if(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()))
+		if (child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()))
 			style = atoi(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()));
 		m_font = style;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_JUSTIFY, 0).c_str());
-	if(child){
+	if (child) {
 		text = child->Attribute("Horizontal");
-		if(text)
+		if (text)
 			m_justify = atoi(text);
 		text = child->Attribute("Vertical");
-		if(text)
+		if (text)
 			m_justifyVertical = atoi(text);
 	}
 	return true;
@@ -128,7 +129,7 @@ cMenuItem::Load(TiXmlElement *element)
 void
 cMenuItem::Draw()
 {
-	if(m_bLabel){
+	if (m_bLabel) {
 		SetTextState();
 		DrawLabel();
 	}
@@ -137,7 +138,7 @@ cMenuItem::Draw()
 void
 cMenuItem::DrawFocused()
 {
-	if(m_bLabel){
+	if (m_bLabel) {
 		SetTextState();
 		CRGBA colour = m_focusColour;
 		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
@@ -149,8 +150,8 @@ bool
 cMenuItem::AddAction(int32 input, int32 type, const _STL::string &target, const _STL::string &value)
 {
 	cMenuAction *action = new cMenuAction(type, target, value);
-	for(uint32 i = 0; i < m_actions[input].size(); i++)
-		if(m_actions[input][i] == action)
+	for (uint32 i = 0; i < m_actions[input].size(); i++)
+		if (m_actions[input][i] == action)
 			return true;
 	m_actions[input].push_back(action);
 	return true;
@@ -159,24 +160,28 @@ cMenuItem::AddAction(int32 input, int32 type, const _STL::string &target, const 
 void
 cMenuItem::ClearActions(int32 input)
 {
-	for(uint32 i = 0; i < m_actions[input].size(); i++)
+	for (uint32 i = 0; i < m_actions[input].size(); i++)
 		delete m_actions[input][i];
 	m_actions[input].clear();
 }
 
-bool cMenuItem::HasFocus() { return cMenu::Instance()->GetPageWithFocus()->m_focus == this; }
+bool
+cMenuItem::HasFocus()
+{
+	return cMenu::Instance()->GetPageWithFocus()->m_focus == this;
+}
 
 void
 cMenuItem::SetValue(int32 value)
 {
-	if(m_option)
+	if (m_option)
 		cPreferences::Instance()->Set(m_option, value);
 }
 
 int32
 cMenuItem::GetValue(_STL::string *text)
 {
-	if(m_option == 0)
+	if (m_option == 0)
 		return -1;
 	return cPreferences::Instance()->Get(m_option, text);
 }
@@ -190,16 +195,16 @@ cMenuItem::SetTextState()
 	CRGBA colour = m_colour;
 	CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
 	CFont::SetScale(m_fontScale);
-	if(m_justify == 2)
+	if (m_justify == 2)
 		CFont::SetJustify(TEXT_RIGHT);
-	else if(m_justify == 1)
+	else if (m_justify == 1)
 		CFont::SetJustify(TEXT_CENTRE);
 }
 
 void
 cMenuItem::HandleInput(int32 input)
 {
-	for(uint32 i = 0; i < m_actions[input].size(); i++)
+	for (uint32 i = 0; i < m_actions[input].size(); i++)
 		m_actions[input][i]->Execute();
 }
 

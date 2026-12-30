@@ -1,97 +1,98 @@
-// RslAnimBlendElementGroup* (0x145DF8-0x146510) and RslAnimBlendElementGroupUpdateAnimations' group data. Shape after animation/RpAnimBlend.cpp of reVC, code from LCS
+// RslAnimBlendElementGroup* (0x145DF8-0x146510) and RslAnimBlendElementGroupUpdateAnimations' group data. Shape after
+// animation/RpAnimBlend.cpp of reVC, code from LCS
 #include "animblend.h"
 #include "visibility.h"
 #include "general.h"
 
-AnimBlendNodeData *pNodeDataFound = nil;	// 0x3D02D8, after pFrameDataFound
+AnimBlendNodeData *pNodeDataFound = nil; // 0x3D02D8, after pFrameDataFound
 
 // the same with the name itself; Vice City has only this kind
 void
-NodeFindByStringCBskin(AnimBlendNodeData *node, void *arg)	// 0x145BE0
+NodeFindByStringCBskin(AnimBlendNodeData *node, void *arg) // 0x145BE0
 {
 	const char *name = ConvertBoneTag2BoneName(node->nodeID);
-	if(name)
-		if(!CGeneral::faststricmp((const char*)arg, name))
+	if (name)
+		if (!CGeneral::faststricmp((const char *)arg, name))
 			pNodeDataFound = node;
 }
 
 void
-NodeFindByStringCBnonskin(AnimBlendNodeData *node, void *arg)	// 0x145CB8
+NodeFindByStringCBnonskin(AnimBlendNodeData *node, void *arg) // 0x145CB8
 {
-	if(!CGeneral::faststricmp((const char*)arg, GetNodeNodeName(node->node)))
+	if (!CGeneral::faststricmp((const char *)arg, GetNodeNodeName(node->node)))
 		pNodeDataFound = node;
 }
 
-AnimBlendNodeData*
-RslAnimBlendElementGroupFindNodeByName(RslElementGroup *group, const char *name)	// 0x145D88
+AnimBlendNodeData *
+RslAnimBlendElementGroupFindNodeByName(RslElementGroup *group, const char *name) // 0x145D88
 {
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend(group);
 	pNodeDataFound = nil;
-	if(IsElementGroupSkinned(group))
-		data->ForAllNodes(NodeFindByStringCBskin, (void*)name);
+	if (IsElementGroupSkinned(group))
+		data->ForAllNodes(NodeFindByStringCBskin, (void *)name);
 	else
-		data->ForAllNodes(NodeFindByStringCBnonskin, (void*)name);
+		data->ForAllNodes(NodeFindByStringCBnonskin, (void *)name);
 	return pNodeDataFound;
 }
 
 void
-NodeFindByNameCBskin(AnimBlendNodeData *node, void *arg)	// 0x145DF8
+NodeFindByNameCBskin(AnimBlendNodeData *node, void *arg) // 0x145DF8
 {
 	const char *name = ConvertBoneTag2BoneName(node->nodeID);
-	if(name)
-		if(CKeyGen::GetUppercaseKey(name) == (uint32)arg)
+	if (name)
+		if (CKeyGen::GetUppercaseKey(name) == (uint32)arg)
 			pNodeDataFound = node;
 }
 
 void
-NodeFindByNameCBnonskin(AnimBlendNodeData *node, void *arg)	// 0x145E48
+NodeFindByNameCBnonskin(AnimBlendNodeData *node, void *arg) // 0x145E48
 {
-	if(CKeyGen::GetUppercaseKey(GetNodeNodeName(node->node)) == (uint32)arg)
+	if (CKeyGen::GetUppercaseKey(GetNodeNodeName(node->node)) == (uint32)arg)
 		pNodeDataFound = node;
 }
 
-AnimBlendNodeData*
+AnimBlendNodeData *
 RslAnimBlendElementGroupFindNode(RslElementGroup *group, const char *name)
 {
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend(group);
 	pNodeDataFound = nil;
-	if(IsElementGroupSkinned(group))
-		data->ForAllNodes(NodeFindByNameCBskin, (void*)name);
+	if (IsElementGroupSkinned(group))
+		data->ForAllNodes(NodeFindByNameCBskin, (void *)name);
 	else
-		data->ForAllNodes(NodeFindByNameCBnonskin, (void*)name);
+		data->ForAllNodes(NodeFindByNameCBnonskin, (void *)name);
 	return pNodeDataFound;
 }
 
 void
-NodeFindBoneCB(AnimBlendNodeData *node, void *arg)	// 0x145F00
+NodeFindBoneCB(AnimBlendNodeData *node, void *arg) // 0x145F00
 {
-	if((int32)arg == node->nodeID)
+	if ((int32)arg == node->nodeID)
 		pNodeDataFound = node;
 }
 
-AnimBlendNodeData*
+AnimBlendNodeData *
 RslAnimBlendElementGroupFindBone(RslElementGroup *group, uint32 bone)
 {
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend(group);
 	pNodeDataFound = nil;
-	data->ForAllNodes(NodeFindBoneCB, (void*)bone);
+	data->ForAllNodes(NodeFindBoneCB, (void *)bone);
 	return pNodeDataFound;
 }
 
 void
-FillNodeArrayCBnonskin(AnimBlendNodeData *node, void *arg)	// 0x145F48
+FillNodeArrayCBnonskin(AnimBlendNodeData *node, void *arg) // 0x145F48
 {
-	AnimBlendNodeData **nodes = (AnimBlendNodeData**)arg;
+	AnimBlendNodeData **nodes = (AnimBlendNodeData **)arg;
 	nodes[CVisibilityComponents::GetNodeTreeId(node->node)] = node;
 }
 
 void
-RslAnimBlendElementGroupFillNodeArraySkin(RslElementGroup *group, AnimBlendNodeData **nodes)	// 0x145F88
+RslAnimBlendElementGroupFillNodeArraySkin(RslElementGroup *group, AnimBlendNodeData **nodes) // 0x145F88
 {
 	int32 i;
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend(group);
 	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup(group);
-	for(i = 1; i < 18; i++)
+	for (i = 1; i < 18; i++)
 		nodes[i] = &data->nodes[RslTAnimIDGetIndex(tree, ConvertPedNode2BoneTag(i))];
 }
 
@@ -99,20 +100,20 @@ void
 RslAnimBlendElementGroupFillNodeArray(RslElementGroup *group, AnimBlendNodeData **nodes)
 {
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend(group);
-	if(IsElementGroupSkinned(group))
+	if (IsElementGroupSkinned(group))
 		RslAnimBlendElementGroupFillNodeArraySkin(group, nodes);
 	else
 		data->ForAllNodes(FillNodeArrayCBnonskin, nodes);
 }
 
 void
-NodeInitCBskin(AnimBlendNodeData *node, void *)	// 0x146080
+NodeInitCBskin(AnimBlendNodeData *node, void *) // 0x146080
 {
 	node->flag = 0;
 }
 
 void
-RslAnimBlendElementGroupInitSkinned(RslElementGroup *group)	// 0x146088
+RslAnimBlendElementGroupInitSkinned(RslElementGroup *group) // 0x146088
 {
 	RslV3 boneTab[64];
 	int32 i, numBones;
@@ -128,7 +129,7 @@ RslAnimBlendElementGroupInitSkinned(RslElementGroup *group)	// 0x146088
 	memset(boneTab, 0, sizeof(boneTab));
 	SkinGetBonePositionsToTable(group, boneTab);
 	nodes = data->nodes;
-	for(i = 0; i < numBones; i++){
+	for (i = 0; i < numBones; i++) {
 		nodes[i].nodeID = RslTAnimTreeGetNodeId(tree, i);
 		nodes[i].hanimFrame = RslTAnimTreeGetFrame(tree, i);
 		nodes[i].resetPos = boneTab[i];
@@ -137,26 +138,26 @@ RslAnimBlendElementGroupInitSkinned(RslElementGroup *group)	// 0x146088
 	data->nodes[0].flag |= AnimBlendNodeData::VELOCITY_EXTRACTION;
 }
 
-RslNode*
-CountNodesCB(RslNode *node, void *arg)	// 0x1461A8
+RslNode *
+CountNodesCB(RslNode *node, void *arg) // 0x1461A8
 {
-	(*(int32*)arg)++;
+	(*(int32 *)arg)++;
 	RslNodeForAllChildren(node, CountNodesCB, arg);
 	return node;
 }
 
 void
-NodeInitCBnonskin(AnimBlendNodeData *node, void *)	// 0x1461F0
+NodeInitCBnonskin(AnimBlendNodeData *node, void *) // 0x1461F0
 {
 	node->flag = 0;
 	node->resetPos = RslNodeGetMatrix(node->node)->pos;
 	node->nodeID = -1;
 }
 
-RslNode*
-CollectNodesCB(RslNode *node, void *arg)	// 0x146220
+RslNode *
+CollectNodesCB(RslNode *node, void *arg) // 0x146220
 {
-	AnimBlendNodeData **p = (AnimBlendNodeData**)arg;
+	AnimBlendNodeData **p = (AnimBlendNodeData **)arg;
 	(*p)->node = node;
 	(*p)++;
 	RslNodeForAllChildren(node, CollectNodesCB, arg);
@@ -164,7 +165,7 @@ CollectNodesCB(RslNode *node, void *arg)	// 0x146220
 }
 
 void
-RslAnimBlendElementGroupInitNonSkinned(RslElementGroup *group)	// 0x146270
+RslAnimBlendElementGroupInitNonSkinned(RslElementGroup *group) // 0x146270
 {
 	int32 numNodes = 0;
 	AnimBlendNodeData *nodes;
@@ -185,7 +186,7 @@ RslAnimBlendElementGroupInitNonSkinned(RslElementGroup *group)	// 0x146270
 void
 RslAnimBlendElementGroupInit(RslElementGroup *group)
 {
-	if(IsElementGroupSkinned(group))
+	if (IsElementGroupSkinned(group))
 		RslAnimBlendElementGroupInitSkinned(group);
 	else
 		RslAnimBlendElementGroupInitNonSkinned(group);
@@ -202,9 +203,9 @@ void
 RslAnimBlendElementGroupSetBlendDeltas(RslElementGroup *group, uint32 mask, float delta)
 {
 	CAnimBlendAssociation *assoc, *next;
-	for(assoc = (CAnimBlendAssociation*)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next){
+	for (assoc = (CAnimBlendAssociation *)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next) {
 		next = assoc->next;
-		if(mask == 0 || assoc->flags & mask)
+		if (mask == 0 || assoc->flags & mask)
 			assoc->blendDelta = delta;
 	}
 }
@@ -213,9 +214,9 @@ void
 RslAnimBlendElementGroupSetBlendDeltas(RslElementGroup *group, uint32 mask, uint32 exceptMask, float delta)
 {
 	CAnimBlendAssociation *assoc, *next;
-	for(assoc = (CAnimBlendAssociation*)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next){
+	for (assoc = (CAnimBlendAssociation *)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next) {
 		next = assoc->next;
-		if((mask == 0 || assoc->flags & mask) && (exceptMask == 0 || !(assoc->flags & exceptMask)))
+		if ((mask == 0 || assoc->flags & mask) && (exceptMask == 0 || !(assoc->flags & exceptMask)))
 			assoc->blendDelta = delta;
 	}
 }
@@ -230,46 +231,46 @@ void
 RslAnimBlendElementGroupRemoveAssociations(RslElementGroup *group, uint32 mask)
 {
 	CAnimBlendAssociation *assoc, *next;
-	if(RslElementGroupGetAnimBlend(group) == nil)
+	if (RslElementGroupGetAnimBlend(group) == nil)
 		return;
-	for(assoc = (CAnimBlendAssociation*)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next){
+	for (assoc = (CAnimBlendAssociation *)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = next) {
 		next = assoc->next;
-		if(mask == 0 || assoc->flags & mask)
+		if (mask == 0 || assoc->flags & mask)
 			delete assoc;
 	}
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 RslAnimBlendElementGroupGetAssociation(RslElementGroup *group, uint32 id)
 {
 	CAnimBlendAssociation *assoc;
-	for(assoc = (CAnimBlendAssociation*)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = assoc->next)
-		if(assoc->animId == id)
+	for (assoc = (CAnimBlendAssociation *)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = assoc->next)
+		if (assoc->animId == id)
 			return assoc;
 	return nil;
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 RslAnimBlendElementGroupGetFirstAssociation(RslElementGroup *group, uint32 mask)
 {
 	CAnimBlendAssociation *assoc;
-	for(assoc = (CAnimBlendAssociation*)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = assoc->next)
-		if(assoc->flags & mask)
+	for (assoc = (CAnimBlendAssociation *)RslElementGroupGetAnimBlend(group)->link.next; assoc; assoc = assoc->next)
+		if (assoc->flags & mask)
 			return assoc;
 	return nil;
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 RslAnimBlendGetNextAssociation(CAnimBlendAssociation *assoc)
 {
 	return assoc->next;
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 RslAnimBlendGetNextAssociation(CAnimBlendAssociation *assoc, uint32 mask)
 {
-	for(assoc = assoc->next; assoc; assoc = assoc->next)
-		if(assoc->flags & mask)
+	for (assoc = assoc->next; assoc; assoc = assoc->next)
+		if (assoc->flags & mask)
 			return assoc;
 	return nil;
 }

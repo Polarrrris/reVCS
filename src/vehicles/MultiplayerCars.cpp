@@ -3,21 +3,22 @@
 #include "vehicle.h"
 #include "stats.h"
 
-bool gMultiplayerCheat1 = false, gMultiplayerCheat2 = false, gMultiplayerCheat3 = false, gMultiplayerCheat4 = false;	// 3d02dc..3d02e8
-bool gDeveloperFlag = false;	// 0x48A624
+// 3d02dc..3d02e8
+bool gMultiplayerCheat1 = false, gMultiplayerCheat2 = false, gMultiplayerCheat3 = false, gMultiplayerCheat4 = false;
+bool gDeveloperFlag = false; // 0x48A624
 
 // 0 at the start, 1 to 3 after each island, 4 with 100 %
 int32
 GetLevelOfCompleteness()
 {
 	int32 level = 0;
-	if(CStats::IndustrialPassed || gMultiplayerCheat1)
+	if (CStats::IndustrialPassed || gMultiplayerCheat1)
 		level = 1;
-	if(CStats::CommercialPassed || gMultiplayerCheat2)
+	if (CStats::CommercialPassed || gMultiplayerCheat2)
 		level = 2;
-	if(CStats::SuburbanPassed || gMultiplayerCheat3)
+	if (CStats::SuburbanPassed || gMultiplayerCheat3)
 		level = 3;
-	if(CStats::GetPercentageProgress() >= 100.0f || gMultiplayerCheat4 || gDeveloperFlag)
+	if (CStats::GetPercentageProgress() >= 100.0f || gMultiplayerCheat4 || gDeveloperFlag)
 		level = 4;
 	return level;
 }
@@ -25,32 +26,32 @@ GetLevelOfCompleteness()
 bool
 IsCarAllowedInMultiplayer(uint32 model, bool special)
 {
-	if(model < 170)
+	if (model < 170)
 		return false;
-	if(model > gpModelIndices->MI_LAST_MULTIPLAYER_CAR)
+	if (model > gpModelIndices->MI_LAST_MULTIPLAYER_CAR)
 		return false;
-	if(special){
-		switch(model){
+	if (special) {
+		switch (model) {
 		case MI_POLICE:
 		case MI_TAXI:
-			if(GetLevelOfCompleteness() >= 0)
+			if (GetLevelOfCompleteness() >= 0)
 				return true;
 			break;
 		case 174:
 		case MI_CABBIE:
 		case MI_FBICAR:
 		case MI_AMBULAN:
-			if(GetLevelOfCompleteness() >= 1)
+			if (GetLevelOfCompleteness() >= 1)
 				return true;
 			break;
 		case 184:
 		case MI_ENFORCER:
-			if(GetLevelOfCompleteness() >= 3)
+			if (GetLevelOfCompleteness() >= 3)
 				return true;
 			break;
 		}
 	}
-	switch(model){	// the names of most of these models are not known yet
+	switch (model) { // the names of most of these models are not known yet
 	case 175:
 	case 182:
 	case 200:
@@ -64,7 +65,7 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 	case 252:
 	case 254:
 	case 273:
-		if(GetLevelOfCompleteness() >= 0)
+		if (GetLevelOfCompleteness() >= 0)
 			return true;
 		break;
 	case 176:
@@ -80,7 +81,7 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 	case 259:
 	case 265:
 	case 267:
-		if(GetLevelOfCompleteness() >= 1)
+		if (GetLevelOfCompleteness() >= 1)
 			return true;
 		break;
 	case 171:
@@ -92,7 +93,7 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 	case 270:
 	case 274:
 	case 276:
-		if(GetLevelOfCompleteness() >= 2)
+		if (GetLevelOfCompleteness() >= 2)
 			return true;
 		break;
 	case 187:
@@ -102,7 +103,7 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 	case 255:
 	case 266:
 	case 271:
-		if(GetLevelOfCompleteness() >= 3)
+		if (GetLevelOfCompleteness() >= 3)
 			return true;
 		break;
 	case 177:
@@ -116,10 +117,9 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 	case 238:
 	case 243:
 	case 272:
-		if(GetLevelOfCompleteness() >= 4)
+		if (GetLevelOfCompleteness() >= 4)
 			return true;
 		break;
 	}
 	return false;
 }
-

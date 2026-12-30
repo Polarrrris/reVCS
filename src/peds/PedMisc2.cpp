@@ -8,14 +8,16 @@
 #include "wanted.h"
 
 // Streaming.cpp (world)
-void CStreaming::CheckPointer(void *pointer)
+void
+CStreaming::CheckPointer(void *pointer)
 {
 }
 
 // Wanted.cpp (peds)
-void CWanted::ClearCops()
+void
+CWanted::ClearCops()
 {
-	for(int32 i = 0; i < MAX_COPS; i++)
+	for (int32 i = 0; i < MAX_COPS; i++)
 		m_pCops[i] = nil;
 	m_CurrentCops = 0;
 }

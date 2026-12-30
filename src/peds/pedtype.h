@@ -1,9 +1,9 @@
-// Ped types (relations) and ped stats. Both tables are loaded as resource chunks: there is no code of these classes in the executable
+// Ped types (relations) and ped stats. Both tables are loaded as resource chunks: there is no code of these classes in
+// the executable
 #pragma once
 #include "types.h"
 // Index into the PedType array
-enum ePedType
-{
+enum ePedType {
 	PEDTYPE_PLAYER1,
 	PEDTYPE_PLAYER2,
 	PEDTYPE_PLAYER3,
@@ -29,8 +29,7 @@ enum ePedType
 	PEDTYPE_UNUSED2,
 	NUM_PEDTYPES
 };
-enum
-{
+enum {
 	PED_FLAG_PLAYER1 = 1 << 0,
 	PED_FLAG_PLAYER2 = 1 << 1,
 	PED_FLAG_PLAYER3 = 1 << 2,
@@ -58,10 +57,11 @@ enum
 	PED_FLAG_FIREMAN = 1 << 24,
 	PED_FLAG_DEADPEDS = 1 << 25,
 };
-class CPedType { public:	// size 0xC: the five floats of LCS are gone
-	uint32 m_flag;		// 0x0 ok (ScanForThreats)
-	uint32 m_threats;	// 0x4 ok (constructor of CPed, MayhemCheat)
-	uint32 m_avoid;		// 0x8 ok (CPed::Avoid)
+class CPedType {
+public: // size 0xC: the five floats of LCS are gone
+	uint32 m_flag;  // 0x0 ok (ScanForThreats)
+	uint32 m_threats; // 0x4 ok (constructor of CPed, MayhemCheat)
+	uint32 m_avoid;  // 0x8 ok (CPed::Avoid)
 	static CPedType **ms_apPedType;
 	static uint32 GetFlag(int type) { return ms_apPedType[type]->m_flag; }
 	static uint32 GetAvoid(int type) { return ms_apPedType[type]->m_avoid; }
@@ -71,8 +71,7 @@ class CPedType { public:	// size 0xC: the five floats of LCS are gone
 	static void RemoveThreat(int type, int threat) { ms_apPedType[type]->m_threats &= ~threat; }
 	static bool IsThreat(int type, int threat) { return ms_apPedType[type]->m_threats & threat; }
 };
-enum ePedStats
-{
+enum ePedStats {
 	PEDSTAT_PLAYER,
 	PEDSTAT_COP,
 	PEDSTAT_MEDIC,
@@ -84,7 +83,7 @@ enum ePedStats
 	PEDSTAT_GANG5,
 	PEDSTAT_GANG6,
 	PEDSTAT_GANG7,
-	PEDSTAT_GANG8,	// LCS has nine gangs; PEDSTAT_SKATER is 39 (CPed::PlayFootSteps)
+	PEDSTAT_GANG8, // LCS has nine gangs; PEDSTAT_SKATER is 39 (CPed::PlayFootSteps)
 	PEDSTAT_GANG9,
 	PEDSTAT_STREET_GUY,
 	PEDSTAT_SUIT_GUY,
@@ -118,8 +117,7 @@ enum ePedStats
 	NUM_PEDSTATS
 };
 // flags
-enum
-{
+enum {
 	STAT_PUNCH_ONLY = 1,
 	STAT_CAN_KNEE_HEAD = 2,
 	STAT_CAN_KICK = 4,
@@ -129,16 +127,18 @@ enum
 	STAT_SHOPPING_BAGS = 0x40,
 	STAT_GUN_PANIC = 0x80
 };
-class CPedStats { public:	// size 0x1C, probably (the end of the last member); the name of LCS is gone and the small members are last
-	ePedStats m_type;		// 0x00 ok
-	float m_fleeDistance;		// 0x04, not proved: no access found
-	float m_headingChangeRate;	// 0x08 ok (CPed::ProcessControl, CPed::RestoreHeadingRateCB)
-	float m_attackStrength;		// 0x0C, not proved: no access found
-	float m_defendWeakness;		// 0x10 ok (CPed::CollideWithPed, CPed::InflictDamage)
-	int16 m_flags;			// 0x14 ok (CPed::SetAttack)
-	int8 m_fear;			// 0x16 ok
-	int8 m_temper;			// 0x17 ok
-	int8 m_lawfulness;		// 0x18 ok (CCivilianPed::CivilianAI)
-	int8 m_sexiness;		// 0x19 ok (CPed::LookForSexyPeds)
+// size 0x1C, probably (the end of the last member); the name of LCS is gone and the small members are last
+class CPedStats {
+public:
+	ePedStats m_type;  // 0x00 ok
+	float m_fleeDistance;  // 0x04, not proved: no access found
+	float m_headingChangeRate; // 0x08 ok (CPed::ProcessControl, CPed::RestoreHeadingRateCB)
+	float m_attackStrength;  // 0x0C, not proved: no access found
+	float m_defendWeakness;  // 0x10 ok (CPed::CollideWithPed, CPed::InflictDamage)
+	int16 m_flags;   // 0x14 ok (CPed::SetAttack)
+	int8 m_fear;   // 0x16 ok
+	int8 m_temper;   // 0x17 ok
+	int8 m_lawfulness;  // 0x18 ok (CCivilianPed::CivilianAI)
+	int8 m_sexiness;  // 0x19 ok (CPed::LookForSexyPeds)
 	static CPedStats **ms_apPedStats;
 };

@@ -1,13 +1,18 @@
 // Member functions from the symbol table, return types as in Vice City (int32 where unknown)
 #pragma once
 #include "ped.h"
-class CDummyObject; class CObject;
-struct PedGroup { int32 models[16]; int32 GetModel(int32 i) { return *(models + i); } };	// ok
-class CPopulation { public:
-	static PedGroup *ms_pPedGroups;	// part of the level resource
-	static int32 GetModelOfPedGroup(int32 group, int32 i) { return *(i + ms_pPedGroups[group].models); }	// name ours
+class CDummyObject;
+class CObject;
+struct PedGroup {
+	int32 models[16];
+	int32 GetModel(int32 i) { return *(models + i); }
+}; // ok
+class CPopulation {
+public:
+	static PedGroup *ms_pPedGroups; // part of the level resource
+	static int32 GetModelOfPedGroup(int32 group, int32 i) { return *(i + ms_pPedGroups[group].models); } // name ours
 	static void Initialise();
-	static void Shutdown();	// removed by the linker, only its strings are left
+	static void Shutdown(); // removed by the linker, only its strings are left
 	static void Update(bool);
 	static void GeneratePedsAtStartOfGame();
 	static void ManagePopulation();
@@ -39,23 +44,26 @@ class CPopulation { public:
 	static void PlaceGangMembers(ePedType, int32, const CVector &);
 	static void PlaceGangMembersInFormation(ePedType, int32, const CVector &);
 	static void PlaceGangMembersInCircle(ePedType, int32, const CVector &);
-	static void PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 group);	// 0x2B52E8, new, name as in Vice City
+	// 0x2B52E8, new, name as in Vice City
+	static void PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 group);
 	static void PlaceCouple(ePedType, int32, ePedType, int32, CVector);
 	static int32 ms_nTotalCarPassengerPeds;
 	static int32 NumMiamiViceCops;
 	// Names of the counters as in Vice City (the tables have only two of them), order in memory ok
-	static int32 ms_nNumCivMale, ms_nNumCivFemale, ms_nNumCop, ms_nNumEmergency;	// 0x3DA144
-	static int32 ms_nNumGang1, ms_nNumGang2, ms_nNumGang3, ms_nNumGang4, ms_nNumGang5, ms_nNumGang6, ms_nNumGang7, ms_nNumGang8, ms_nNumGang9;	// 0x3DA154
-	static int32 ms_nNumDummy, ms_nTotalCivPeds, ms_nTotalGangPeds, ms_nTotalPeds;	// 0x3DA178
+	static int32 ms_nNumCivMale, ms_nNumCivFemale, ms_nNumCop, ms_nNumEmergency; // 0x3DA144
+	// 0x3DA154
+	static int32 ms_nNumGang1, ms_nNumGang2, ms_nNumGang3, ms_nNumGang4, ms_nNumGang5, ms_nNumGang6, ms_nNumGang7,
+		ms_nNumGang8, ms_nNumGang9;
+	static int32 ms_nNumDummy, ms_nTotalCivPeds, ms_nTotalGangPeds, ms_nTotalPeds; // 0x3DA178
 	static int32 ms_nTotalMissionPeds;
-	static int32 MaxNumberOfPedsInUse, MaxNumberOfPedsInUseInterior;	// 0x3D7CE8
+	static int32 MaxNumberOfPedsInUse, MaxNumberOfPedsInUseInterior; // 0x3D7CE8
 	static uint8 m_CountDownToPedsAtStart;
 	static float PedDensityMultiplier;
 	static int32 m_AllRandomPedsThisType;
 	static bool bZoneChangeHasHappened, ms_bGivePedsWeapons;
-	static bool IsMale(int32);	// not in the tables
+	static bool IsMale(int32); // not in the tables
 	static bool IsFemale(int32);
 	static bool IsSecurityGuard(ePedType);
 	static int32 ComputeRandomisedGangSize();
-	static bool unk_2EF9E8();	// returns true, name not known
+	static bool unk_2EF9E8(); // returns true, name not known
 };

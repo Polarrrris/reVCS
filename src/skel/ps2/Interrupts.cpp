@@ -2,7 +2,7 @@
 #include "types.h"
 
 void
-DisableInterrupts()	// 0x1767D8
+DisableInterrupts() // 0x1767D8
 {
 #ifndef LCS_PC
 	__asm__ volatile("sync\n\tsync.p\n\tdi" : : : "memory");
@@ -10,7 +10,7 @@ DisableInterrupts()	// 0x1767D8
 }
 
 void
-EnableInterrupts()	// 0x1767F8
+EnableInterrupts() // 0x1767F8
 {
 #ifndef LCS_PC
 	__asm__ volatile("sync\n\tsync.p\n\tei" : : : "memory");

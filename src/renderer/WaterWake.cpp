@@ -6,30 +6,47 @@
 #include "render.h"
 #include "rgba.h"
 #include "waterlevel.h"
-extern "C" void *memset(void*, int, size_t);
+extern "C" void *memset(void *, int, size_t);
 extern RslPixelData *gpBoatWakePixelData;
 
-float gWaterWakeSpeedDampingXY = 0.9f;	// 0x486048
-float gWaterWakeEdgeSpeedDamping = 0.4f;	// 0x48604C
-float gWaterWakeGravity = 2.0f;	// 0x486050
-uint32 gWaterWakeAlpha = 255;	// 0x486054, at the boat
-uint32 gWaterWakeEdgeAlpha = 0;	// 0x486058
+float gWaterWakeSpeedDampingXY = 0.9f; // 0x486048
+float gWaterWakeEdgeSpeedDamping = 0.4f; // 0x48604C
+float gWaterWakeGravity = 2.0f; // 0x486050
+uint32 gWaterWakeAlpha = 255; // 0x486054, at the boat
+uint32 gWaterWakeEdgeAlpha = 0; // 0x486058
 
-inline void SetVertexPos(cVertex3D *vertices, int32 i, RslV3 pos) { vertices[i].x = pos.x; vertices[i].y = pos.y; vertices[i].z = pos.z; }
-inline void SetVertexPos(cVertex3D *vertex, RslV3 pos) { vertex->x = pos.x; vertex->y = pos.y; vertex->z = pos.z; }
-inline RslV3 GetVertexPos(cVertex3D *vertex) { return *(RslV3*)vertex; }
-inline void SetVertexAlpha(cVertex3D *vertex, uint8 a) { vertex->a = a; }
-CWaterWake::CWaterWake()
+inline void
+SetVertexPos(cVertex3D *vertices, int32 i, RslV3 pos)
 {
-	Init();
+	vertices[i].x = pos.x;
+	vertices[i].y = pos.y;
+	vertices[i].z = pos.z;
 }
+inline void
+SetVertexPos(cVertex3D *vertex, RslV3 pos)
+{
+	vertex->x = pos.x;
+	vertex->y = pos.y;
+	vertex->z = pos.z;
+}
+inline RslV3
+GetVertexPos(cVertex3D *vertex)
+{
+	return *(RslV3 *)vertex;
+}
+inline void
+SetVertexAlpha(cVertex3D *vertex, uint8 a)
+{
+	vertex->a = a;
+}
+CWaterWake::CWaterWake() { Init(); }
 
 void
 CWaterWake::Init()
 {
 	memset(m_points, 0, sizeof(m_points));
 	m_first = 0;
-	for(int32 i = NUM_WAKE_VERTICES-1; i >= 0; i--)
+	for (int32 i = NUM_WAKE_VERTICES - 1; i >= 0; i--)
 		m_indices[i] = i;
 
 	int32 green, blue;
@@ -39,14 +56,14 @@ CWaterWake::Init()
 
 	memset(m_vertices, 0, sizeof(m_vertices));
 	bool bRight = true;
-	for(int32 i = 1; i < NUM_WAKE_VERTICES; i += 2){
+	for (int32 i = 1; i < NUM_WAKE_VERTICES; i += 2) {
 		cVertex3D *vertex = &m_vertices[i];
 		vertex->SetRGBA(red, green, blue, 255);
 		vertex->v = 1.0f;
 		vertex->u = bRight ? 1.0f : 0.0f;
 		bRight = !bRight;
 	}
-	for(int32 i = 0; i < NUM_WAKE_VERTICES; i += 2){
+	for (int32 i = 0; i < NUM_WAKE_VERTICES; i += 2) {
 		cVertex3D *vertex = &m_vertices[i];
 		vertex->SetRGBA(red, green, blue, 255);
 		vertex->v = 0.0f;
@@ -65,13 +82,13 @@ CWaterWake::AddPoint(CVector pos, CVector speed1, CVector speed2)
 	vertexPos.y = pos.y;
 	vertexPos.z = pos.z;
 	SetVertexPos(&m_vertices[m_first], vertexPos);
-	SetVertexPos(&m_vertices[m_first+1], vertexPos);
+	SetVertexPos(&m_vertices[m_first + 1], vertexPos);
 	m_points[m_first].speed = speed2;
-	m_points[m_first+1].speed = m_lastSpeed;
+	m_points[m_first + 1].speed = m_lastSpeed;
 	m_points[m_first].active = true;
-	m_points[m_first+1].active = true;
+	m_points[m_first + 1].active = true;
 	m_points[m_first].alpha = gWaterWakeEdgeAlpha;
-	m_points[m_first+1].alpha = gWaterWakeAlpha;
+	m_points[m_first + 1].alpha = gWaterWakeAlpha;
 }
 
 void
@@ -82,18 +99,18 @@ CWaterWake::Update()
 	int32 blue = MaxF(0.0f, MinF(255.0f, pTimeCycle->m_fCurrentWaterBlue + 64.0f));
 
 	m_first -= 2;
-	if(m_first < 0)
-		m_first = NUM_WAKE_VERTICES-2;
+	if (m_first < 0)
+		m_first = NUM_WAKE_VERTICES - 2;
 	m_points[m_first].active = false;
-	m_points[m_first+1].active = false;
+	m_points[m_first + 1].active = false;
 
-	for(int32 i = 1; i < NUM_WAKE_VERTICES; i += 2){
+	for (int32 i = 1; i < NUM_WAKE_VERTICES; i += 2) {
 		cVertex3D *vertex = &m_vertices[i];
-		Point *point = &m_points[i], *edgePoint = &m_points[i-1];
+		Point *point = &m_points[i], *edgePoint = &m_points[i - 1];
 		vertex->SetRGBA(red, green, blue, 255);
 		vertex[-1].SetRGBA(red, green, blue, 255);
-		cVertex3D *edge = &m_vertices[i-1];
-		if(point->active){
+		cVertex3D *edge = &m_vertices[i - 1];
+		if (point->active) {
 			RslV3 pos, edgePos;
 			CVector step = CTimer::GetTimeStep() * point->speed;
 			pos = GetVertexPos(vertex);
@@ -109,7 +126,7 @@ CWaterWake::Update()
 			edgePos.z += step.z;
 			SetVertexPos(edge, edgePos);
 
-			if(edgePos.z > pos.z){
+			if (edgePos.z > pos.z) {
 				point->active = false;
 				edgePoint->active = false;
 			}
@@ -139,14 +156,14 @@ CWaterWake::Render()
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, gpBoatWakePixelData);
 	int32 numIndices = 0;
 	uint16 vertex = m_first;
-	for(uint16 i = 0; i < NUM_WAKE_VERTICES; i++){
-		if(m_points[vertex].active)
+	for (uint16 i = 0; i < NUM_WAKE_VERTICES; i++) {
+		if (m_points[vertex].active)
 			m_indices[numIndices++] = vertex;
 		vertex++;
-		if(vertex >= NUM_WAKE_VERTICES)
+		if (vertex >= NUM_WAKE_VERTICES)
 			vertex = 0;
 	}
-	if(numIndices >= 4){
+	if (numIndices >= 4) {
 		Draw3DBegin(m_vertices, NUM_WAKE_VERTICES, nil, 0);
 		Draw3DIndexedPrimitive(4, m_indices, numIndices);
 		Draw3DEnd();
@@ -163,17 +180,17 @@ CTimeCycle::GetSplashColour(float scale, float directional, int32 minAlpha, int3
 	int32 red = scale * fRed;
 	int32 green = scale * fGreen;
 	int32 blue = scale * fBlue;
-	if(red < 0)
+	if (red < 0)
 		red = 0;
-	else if(red > 255)
+	else if (red > 255)
 		red = 255;
-	if(green < 0)
+	if (green < 0)
 		green = 0;
-	else if(green > 255)
+	else if (green > 255)
 		green = 255;
-	if(blue < 0)
+	if (blue < 0)
 		blue = 0;
-	else if(blue > 255)
+	else if (blue > 255)
 		blue = 255;
 	int32 alpha = CGeneral::GetRandomNumberInRange(minAlpha, maxAlpha);
 	RslRGBA colour = { red, green, blue, alpha };

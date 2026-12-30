@@ -145,7 +145,6 @@ int32 CStats::BestAccuracyShootingRange;
 float CStats::FavoriteRadioStationList[NUM_RADIOS];
 float CStats::TotalProgressInGame;
 
-
 void
 CStats::Init()
 {
@@ -156,7 +155,7 @@ CStats::Init()
 	CarsExploded = 0;
 	BoatsExploded = 0;
 	RoundsFiredByPlayer = 0;
-	for(i = 0; i < NUM_PEDTYPES; i++)
+	for (i = 0; i < NUM_PEDTYPES; i++)
 		PedsKilledOfThisType[i] = 0;
 	HelisDestroyed = 0;
 	ProgressMade = 0.0f;
@@ -212,33 +211,33 @@ CStats::Init()
 	PropertyDestroyed = 0;
 	HighestChaseValue = 0.0f;
 	CheatedCount = 0;
-	for(i = 0; i < TOTAL_HIGHEST_SCORES; i++)
+	for (i = 0; i < TOTAL_HIGHEST_SCORES; i++)
 		HighestScores[i] = 0;
-	for(i = 0; i < TOTAL_RACES; i++)
+	for (i = 0; i < TOTAL_RACES; i++)
 		BestStreetRacePositions[i] = INT_MAX;
-	for(i = 0; i < TOTAL_RACES; i++)
+	for (i = 0; i < TOTAL_RACES; i++)
 		FastestStreetRaceLapTimes[i] = 0;
-	for(i = 0; i < TOTAL_RACES; i++)
+	for (i = 0; i < TOTAL_RACES; i++)
 		FastestStreetRaceTimes[i] = 0;
-	for(i = 0; i < TOTAL_SANCHEZ_TRACKS; i++)
+	for (i = 0; i < TOTAL_SANCHEZ_TRACKS; i++)
 		FastestSanchezLapTimes[i] = 0;
-	for(i = 0; i < TOTAL_SANCHEZ_TRACKS; i++)
+	for (i = 0; i < TOTAL_SANCHEZ_TRACKS; i++)
 		FastestSanchezTimes[i] = 0;
-	for(i = 0; i < TOTAL_BMX_TRACKS; i++)
+	for (i = 0; i < TOTAL_BMX_TRACKS; i++)
 		FastestBmxLapTimes[i] = 0;
-	for(i = 0; i < TOTAL_BMX_TRACKS; i++)
+	for (i = 0; i < TOTAL_BMX_TRACKS; i++)
 		FastestBmxTimes[i] = 0;
-	for(i = 0; i < TOTAL_QUAD_TRACKS; i++)
+	for (i = 0; i < TOTAL_QUAD_TRACKS; i++)
 		FastestQuadLapTimes[i] = 0;
-	for(i = 0; i < TOTAL_QUAD_TRACKS; i++)
+	for (i = 0; i < TOTAL_QUAD_TRACKS; i++)
 		FastestQuadTimes[i] = 0;
-	for(i = 0; i < TOTAL_JETSKI_TRACKS; i++)
+	for (i = 0; i < TOTAL_JETSKI_TRACKS; i++)
 		FastestWaterSportsLapTimes[i] = 0;
-	for(i = 0; i < TOTAL_JETSKI_TRACKS; i++)
+	for (i = 0; i < TOTAL_JETSKI_TRACKS; i++)
 		FastestWaterSportsTimes[i] = 0;
-	for(i = 0; i < TOTAL_BUSINESS_TYPES; i++)
+	for (i = 0; i < TOTAL_BUSINESS_TYPES; i++)
 		PropertiesOwned[i] = 0;
-	for(i = 0; i < TOTAL_BUSINESS_TYPES; i++)
+	for (i = 0; i < TOTAL_BUSINESS_TYPES; i++)
 		BusinessJobsCompleted[i] = 0;
 	FastestGolfLapTime = 0;
 	FastestGolfTime = 0;
@@ -256,7 +255,7 @@ CStats::Init()
 	EmpireSitesOwnedByBikers = 0;
 	KillsSinceLastCheckpoint = 0;
 	TotalLegitimateKills = 0;
-	for(i = 0; i < 8; i++)
+	for (i = 0; i < 8; i++)
 		LastMissionPassedName[i] = 0;
 	IndustrialPassed = 0;
 	CommercialPassed = 0;
@@ -318,7 +317,7 @@ CStats::RegisterBestRacePosition(int32 index, int32 position)
 void
 CStats::RegisterFastestRaceLapTime(int32 index, int32 time)
 {
-	if(FastestStreetRaceLapTimes[index] == 0)
+	if (FastestStreetRaceLapTimes[index] == 0)
 		FastestStreetRaceLapTimes[index] = time;
 	else
 		FastestStreetRaceLapTimes[index] = Min(FastestStreetRaceLapTimes[index], time);
@@ -327,7 +326,7 @@ CStats::RegisterFastestRaceLapTime(int32 index, int32 time)
 void
 CStats::RegisterFastestRaceTime(int32 index, int32 time)
 {
-	if(FastestStreetRaceTimes[index] == 0)
+	if (FastestStreetRaceTimes[index] == 0)
 		FastestStreetRaceTimes[index] = time;
 	else
 		FastestStreetRaceTimes[index] = Min(FastestStreetRaceTimes[index], time);
@@ -336,7 +335,7 @@ CStats::RegisterFastestRaceTime(int32 index, int32 time)
 void
 CStats::RegisterFastestSanchezLapTime(int32 index, int32 time)
 {
-	if(FastestSanchezLapTimes[index] == 0)
+	if (FastestSanchezLapTimes[index] == 0)
 		FastestSanchezLapTimes[index] = time;
 	else
 		FastestSanchezLapTimes[index] = Min(FastestSanchezLapTimes[index], time);
@@ -345,7 +344,7 @@ CStats::RegisterFastestSanchezLapTime(int32 index, int32 time)
 void
 CStats::RegisterFastestSanchezTime(int32 index, int32 time)
 {
-	if(FastestSanchezTimes[index] == 0)
+	if (FastestSanchezTimes[index] == 0)
 		FastestSanchezTimes[index] = time;
 	else
 		FastestSanchezTimes[index] = Min(FastestSanchezTimes[index], time);
@@ -354,7 +353,7 @@ CStats::RegisterFastestSanchezTime(int32 index, int32 time)
 void
 CStats::RegisterFastestBmxLapTime(int32 index, int32 time)
 {
-	if(FastestBmxLapTimes[index] == 0)
+	if (FastestBmxLapTimes[index] == 0)
 		FastestBmxLapTimes[index] = time;
 	else
 		FastestBmxLapTimes[index] = Min(FastestBmxLapTimes[index], time);
@@ -363,7 +362,7 @@ CStats::RegisterFastestBmxLapTime(int32 index, int32 time)
 void
 CStats::RegisterFastestBmxTime(int32 index, int32 time)
 {
-	if(FastestBmxTimes[index] == 0)
+	if (FastestBmxTimes[index] == 0)
 		FastestBmxTimes[index] = time;
 	else
 		FastestBmxTimes[index] = Min(FastestBmxTimes[index], time);
@@ -372,7 +371,7 @@ CStats::RegisterFastestBmxTime(int32 index, int32 time)
 void
 CStats::RegisterFastestQuadLapTime(int32 index, int32 time)
 {
-	if(FastestQuadLapTimes[index] == 0)
+	if (FastestQuadLapTimes[index] == 0)
 		FastestQuadLapTimes[index] = time;
 	else
 		FastestQuadLapTimes[index] = Min(FastestQuadLapTimes[index], time);
@@ -381,7 +380,7 @@ CStats::RegisterFastestQuadLapTime(int32 index, int32 time)
 void
 CStats::RegisterFastestQuadTime(int32 index, int32 time)
 {
-	if(FastestQuadTimes[index] == 0)
+	if (FastestQuadTimes[index] == 0)
 		FastestQuadTimes[index] = time;
 	else
 		FastestQuadTimes[index] = Min(FastestQuadTimes[index], time);
@@ -390,7 +389,7 @@ CStats::RegisterFastestQuadTime(int32 index, int32 time)
 void
 CStats::RegisterFastestGolfLapTime(int32 time)
 {
-	if(FastestGolfLapTime == 0)
+	if (FastestGolfLapTime == 0)
 		FastestGolfLapTime = time;
 	else
 		FastestGolfLapTime = Min(FastestGolfLapTime, time);
@@ -399,7 +398,7 @@ CStats::RegisterFastestGolfLapTime(int32 time)
 void
 CStats::RegisterFastestGolfTime(int32 time)
 {
-	if(FastestGolfTime == 0)
+	if (FastestGolfTime == 0)
 		FastestGolfTime = time;
 	else
 		FastestGolfTime = Min(FastestGolfTime, time);
@@ -408,7 +407,7 @@ CStats::RegisterFastestGolfTime(int32 time)
 void
 CStats::RegisterFastestJetSkiLapTime(int32 index, int32 time)
 {
-	if(FastestWaterSportsLapTimes[index] == 0)
+	if (FastestWaterSportsLapTimes[index] == 0)
 		FastestWaterSportsLapTimes[index] = time;
 	else
 		FastestWaterSportsLapTimes[index] = Min(FastestWaterSportsLapTimes[index], time);
@@ -417,7 +416,7 @@ CStats::RegisterFastestJetSkiLapTime(int32 index, int32 time)
 void
 CStats::RegisterFastestJetSkiTime(int32 index, int32 time)
 {
-	if(FastestWaterSportsTimes[index] == 0)
+	if (FastestWaterSportsTimes[index] == 0)
 		FastestWaterSportsTimes[index] = time;
 	else
 		FastestWaterSportsTimes[index] = Min(FastestWaterSportsTimes[index], time);
@@ -428,23 +427,27 @@ CStats::PopulateFavoriteRadioStationList()
 {
 	bool silent = true;
 	float *times = DMAudio.GetListenTimeArray();
-	for(int i = 0; i < NUM_RADIOS; i++){
+	for (int i = 0; i < NUM_RADIOS; i++) {
 		FavoriteRadioStationList[i] = times[i];
-		if(FavoriteRadioStationList[i] != 0.0f)
+		if (FavoriteRadioStationList[i] != 0.0f)
 			silent = false;
 	}
 	return silent;
 }
 
-float CStats::GetFavoriteRadioStationList(int32 station) { return FavoriteRadioStationList[station]; }
+float
+CStats::GetFavoriteRadioStationList(int32 station)
+{
+	return FavoriteRadioStationList[station];
+}
 
 int32
 CStats::FindMostFavoriteRadioStation()
 {
 	int32 best = 0;
 	float time = FavoriteRadioStationList[0];
-	for(int i = 1; i < NUM_RADIOS; i++)
-		if(time < FavoriteRadioStationList[i]){
+	for (int i = 1; i < NUM_RADIOS; i++)
+		if (time < FavoriteRadioStationList[i]) {
 			time = FavoriteRadioStationList[i];
 			best = i;
 		}
@@ -456,134 +459,249 @@ CStats::FindLeastFavoriteRadioStation()
 {
 	int32 worst = 0;
 	float time = FavoriteRadioStationList[0];
-	for(int i = 1; i < NUM_RADIOS; i++)
-		if(time > FavoriteRadioStationList[i]){
+	for (int i = 1; i < NUM_RADIOS; i++)
+		if (time > FavoriteRadioStationList[i]) {
 			time = FavoriteRadioStationList[i];
 			worst = i;
 		}
 	return worst;
 }
 
-void CStats::AnotherLifeSavedWithAmbulance() { LivesSavedWithAmbulance++; }
-void CStats::AnotherCriminalCaught() { CriminalsCaught++; }
-void CStats::AnotherFireExtinguished() { FiresExtinguished++; }
-void CStats::RegisterLevelVigilanteMission(int32 level) { HighestLevelVigilanteMission = Max(HighestLevelVigilanteMission, level); }
-void CStats::RegisterLevelAmbulanceMission(int32 level) { HighestLevelAmbulanceMission = Max(HighestLevelAmbulanceMission, level); }
-void CStats::RegisterLevelFireMission(int32 level) { HighestLevelFireMission = Max(HighestLevelFireMission, level); }
+void
+CStats::AnotherLifeSavedWithAmbulance()
+{
+	LivesSavedWithAmbulance++;
+}
+void
+CStats::AnotherCriminalCaught()
+{
+	CriminalsCaught++;
+}
+void
+CStats::AnotherFireExtinguished()
+{
+	FiresExtinguished++;
+}
+void
+CStats::RegisterLevelVigilanteMission(int32 level)
+{
+	HighestLevelVigilanteMission = Max(HighestLevelVigilanteMission, level);
+}
+void
+CStats::RegisterLevelAmbulanceMission(int32 level)
+{
+	HighestLevelAmbulanceMission = Max(HighestLevelAmbulanceMission, level);
+}
+void
+CStats::RegisterLevelFireMission(int32 level)
+{
+	HighestLevelFireMission = Max(HighestLevelFireMission, level);
+}
 
 _STL::string
 CStats::FindCriminalRatingString()
 {
 	int32 rating = FindCriminalRatingNumber();
 
-	if(rating < 0){
-		if(rating > -500) return "RATNG53";
-		if(rating > -2000) return "RATNG54";
-		if(rating > -4000) return "RATNG55";
-		if(rating > -6000) return "RATNG56";
+	if (rating < 0) {
+		if (rating > -500)
+			return "RATNG53";
+		if (rating > -2000)
+			return "RATNG54";
+		if (rating > -4000)
+			return "RATNG55";
+		if (rating > -6000)
+			return "RATNG56";
 		return "RATNG57";
 	}
-	if(rating < 20) return "RATNG1";
-	if(rating < 50) return "RATNG2";
-	if(rating < 75) return "RATNG3";
-	if(rating < 100) return "RATNG4";
-	if(rating < 120) return "RATNG5";
-	if(rating < 150) return "RATNG6";
-	if(rating < 200) return "RATNG7";
-	if(rating < 240) return "RATNG8";
-	if(rating < 270) return "RATNG9";
-	if(rating < 300) return "RATNG10";
-	if(rating < 335) return "RATNG11";
-	if(rating < 370) return "RATNG12";
-	if(rating < 400) return "RATNG13";
-	if(rating < 450) return "RATNG14";
-	if(rating < 500) return "RATNG15";
-	if(rating < 550) return "RATNG16";
-	if(rating < 600) return "RATNG17";
-	if(rating < 610) return "RATNG18";
-	if(rating < 650) return "RATNG19";
-	if(rating < 700) return "RATNG20";
-	if(rating < 850) return "RATNG21";
-	if(rating < 1000) return "RATNG22";
-	if(rating < 1005) return "RATNG23";
-	if(rating < 1150) return "RATNG24";
-	if(rating < 1300){
-		if(TimesArrested > 0) return "RATNG25";
+	if (rating < 20)
+		return "RATNG1";
+	if (rating < 50)
+		return "RATNG2";
+	if (rating < 75)
+		return "RATNG3";
+	if (rating < 100)
+		return "RATNG4";
+	if (rating < 120)
+		return "RATNG5";
+	if (rating < 150)
+		return "RATNG6";
+	if (rating < 200)
+		return "RATNG7";
+	if (rating < 240)
+		return "RATNG8";
+	if (rating < 270)
+		return "RATNG9";
+	if (rating < 300)
+		return "RATNG10";
+	if (rating < 335)
+		return "RATNG11";
+	if (rating < 370)
+		return "RATNG12";
+	if (rating < 400)
+		return "RATNG13";
+	if (rating < 450)
+		return "RATNG14";
+	if (rating < 500)
+		return "RATNG15";
+	if (rating < 550)
+		return "RATNG16";
+	if (rating < 600)
+		return "RATNG17";
+	if (rating < 610)
+		return "RATNG18";
+	if (rating < 650)
+		return "RATNG19";
+	if (rating < 700)
+		return "RATNG20";
+	if (rating < 850)
+		return "RATNG21";
+	if (rating < 1000)
+		return "RATNG22";
+	if (rating < 1005)
+		return "RATNG23";
+	if (rating < 1150)
+		return "RATNG24";
+	if (rating < 1300) {
+		if (TimesArrested > 0)
+			return "RATNG25";
 		return "RATNG24";
 	}
-	if(rating < 1500) return "RATNG26";
-	if(rating < 1700) return "RATNG27";
-	if(rating < 2000) return "RATNG28";
-	if(rating < 2100) return "RATNG29";
-	if(rating < 2300) return "RATNG30";
-	if(rating < 2500) return "RATNG31";
-	if(rating < 2750) return "RATNG32";
-	if(rating < 3000) return "RATNG33";
-	if(rating < 3500) return "RATNG34";
-	if(rating < 4000) return "RATNG35";
-	if(rating < 5000) return "RATNG36";
-	if(rating < 7500) return "RATNG37";
-	if(rating < 10000) return "RATNG38";
-	if(rating < 20000) return "RATNG39";
-	if(rating < 30000) return "RATNG40";
-	if(rating < 40000) return "RATNG41";
-	if(rating < 50000) return "RATNG42";
-	if(rating < 65000) return "RATNG43";
-	if(rating < 80000) return "RATNG44";
-	if(rating < 100000) return "RATNG45";
-	if(rating < 150000) return "RATNG46";
-	if(rating < 200000) return "RATNG47";
-	if(rating < 300000) return "RATNG48";
-	if(rating < 375000) return "RATNG49";
-	if(rating < 500000) return "RATNG50";
-	if(rating < 1000000) return "RATNG51";
-	if(FindPlayerInfo()->m_nVisibleMoney > 10000000) return "RATNG52";
+	if (rating < 1500)
+		return "RATNG26";
+	if (rating < 1700)
+		return "RATNG27";
+	if (rating < 2000)
+		return "RATNG28";
+	if (rating < 2100)
+		return "RATNG29";
+	if (rating < 2300)
+		return "RATNG30";
+	if (rating < 2500)
+		return "RATNG31";
+	if (rating < 2750)
+		return "RATNG32";
+	if (rating < 3000)
+		return "RATNG33";
+	if (rating < 3500)
+		return "RATNG34";
+	if (rating < 4000)
+		return "RATNG35";
+	if (rating < 5000)
+		return "RATNG36";
+	if (rating < 7500)
+		return "RATNG37";
+	if (rating < 10000)
+		return "RATNG38";
+	if (rating < 20000)
+		return "RATNG39";
+	if (rating < 30000)
+		return "RATNG40";
+	if (rating < 40000)
+		return "RATNG41";
+	if (rating < 50000)
+		return "RATNG42";
+	if (rating < 65000)
+		return "RATNG43";
+	if (rating < 80000)
+		return "RATNG44";
+	if (rating < 100000)
+		return "RATNG45";
+	if (rating < 150000)
+		return "RATNG46";
+	if (rating < 200000)
+		return "RATNG47";
+	if (rating < 300000)
+		return "RATNG48";
+	if (rating < 375000)
+		return "RATNG49";
+	if (rating < 500000)
+		return "RATNG50";
+	if (rating < 1000000)
+		return "RATNG51";
+	if (FindPlayerInfo()->m_nVisibleMoney > 10000000)
+		return "RATNG52";
 	return "RATNG51";
 }
 
 const char *
 CStats::FindChaseString(float mediaLevel)
 {
-	if(mediaLevel < 20.0f) return "CHASE1";
-	if(mediaLevel < 50.0f) return "CHASE2";
-	if(mediaLevel < 75.0f) return "CHASE3";
-	if(mediaLevel < 100.0f) return "CHASE4";
-	if(mediaLevel < 150.0f) return "CHASE5";
-	if(mediaLevel < 200.0f) return "CHASE6";
-	if(mediaLevel < 250.0f) return "CHASE7";
-	if(mediaLevel < 300.0f) return "CHASE8";
-	if(mediaLevel < 350.0f) return "CHASE9";
-	if(mediaLevel < 400.0f) return "CHASE10";
-	if(mediaLevel < 500.0f) return "CHASE11";
-	if(mediaLevel < 600.0f) return "CHASE12";
-	if(mediaLevel < 700.0f) return "CHASE13";
-	if(mediaLevel < 800.0f) return "CHASE14";
-	if(mediaLevel < 900.0f) return "CHASE15";
-	if(mediaLevel < 1000.0f) return "CHASE16";
-	if(mediaLevel < 1200.0f) return "CHASE17";
-	if(mediaLevel < 1400.0f) return "CHASE18";
-	if(mediaLevel < 1600.0f) return "CHASE19";
-	if(mediaLevel < 1800.0f) return "CHASE20";
+	if (mediaLevel < 20.0f)
+		return "CHASE1";
+	if (mediaLevel < 50.0f)
+		return "CHASE2";
+	if (mediaLevel < 75.0f)
+		return "CHASE3";
+	if (mediaLevel < 100.0f)
+		return "CHASE4";
+	if (mediaLevel < 150.0f)
+		return "CHASE5";
+	if (mediaLevel < 200.0f)
+		return "CHASE6";
+	if (mediaLevel < 250.0f)
+		return "CHASE7";
+	if (mediaLevel < 300.0f)
+		return "CHASE8";
+	if (mediaLevel < 350.0f)
+		return "CHASE9";
+	if (mediaLevel < 400.0f)
+		return "CHASE10";
+	if (mediaLevel < 500.0f)
+		return "CHASE11";
+	if (mediaLevel < 600.0f)
+		return "CHASE12";
+	if (mediaLevel < 700.0f)
+		return "CHASE13";
+	if (mediaLevel < 800.0f)
+		return "CHASE14";
+	if (mediaLevel < 900.0f)
+		return "CHASE15";
+	if (mediaLevel < 1000.0f)
+		return "CHASE16";
+	if (mediaLevel < 1200.0f)
+		return "CHASE17";
+	if (mediaLevel < 1400.0f)
+		return "CHASE18";
+	if (mediaLevel < 1600.0f)
+		return "CHASE19";
+	if (mediaLevel < 1800.0f)
+		return "CHASE20";
 	return "CHASE21";
 }
 
-void CStats::AnotherKillFrenzyPassed() { NumberKillFrenziesPassed++; }
-void CStats::SetTotalNumberKillFrenzies(int32 total) { TotalNumberKillFrenzies = total; }
-void CStats::AnotherNeckSnap() { NecksSnapped++; }
-void CStats::MoneySpentOnWeapons(int32 money) { WeaponBudget += money; }
+void
+CStats::AnotherKillFrenzyPassed()
+{
+	NumberKillFrenziesPassed++;
+}
+void
+CStats::SetTotalNumberKillFrenzies(int32 total)
+{
+	TotalNumberKillFrenzies = total;
+}
+void
+CStats::AnotherNeckSnap()
+{
+	NecksSnapped++;
+}
+void
+CStats::MoneySpentOnWeapons(int32 money)
+{
+	WeaponBudget += money;
+}
 
 void
 CStats::AddUnlockedCostume(uint8 costume)
 {
-	if(costume < NUM_COSTUMES && !(UnlockedCostumes >> costume & 1))
+	if (costume < NUM_COSTUMES && !(UnlockedCostumes >> costume & 1))
 		UnlockedCostumes |= 1 << costume;
 }
-
 
 void
 CStats::RemoveUnlockedCostume(uint8 costume)
 {
-	if(costume < NUM_COSTUMES && UnlockedCostumes & 1 << costume)
+	if (costume < NUM_COSTUMES && UnlockedCostumes & 1 << costume)
 		UnlockedCostumes &= ~(1 << costume);
 }
 
@@ -594,27 +712,30 @@ CStats::CheckPointReachedSuccessfully()
 	KillsSinceLastCheckpoint = 0;
 }
 
-void CStats::CheckPointReachedUnsuccessfully() { KillsSinceLastCheckpoint = 0; }
+void
+CStats::CheckPointReachedUnsuccessfully()
+{
+	KillsSinceLastCheckpoint = 0;
+}
 
 int32
 CStats::FindCriminalRatingNumber()
 {
 	int32 rating;
 
-	rating = TotalLegitimateKills - 3 * TimesArrested - 3 * TimesDied
-		+ 30 * HelisDestroyed + LivesSavedWithAmbulance + CriminalsCaught
-		+ 10 * HighestLevelAmbulanceMission + 10 * HighestLevelFireMission + FiresExtinguished
-		+ FindPlayerInfo()->m_nMoney / 5000;
-	if(CPad::bHasPlayerCheated || CheatedCount > 0){
+	rating = TotalLegitimateKills - 3 * TimesArrested - 3 * TimesDied + 30 * HelisDestroyed + LivesSavedWithAmbulance +
+		CriminalsCaught + 10 * HighestLevelAmbulanceMission + 10 * HighestLevelFireMission + FiresExtinguished +
+		FindPlayerInfo()->m_nMoney / 5000;
+	if (CPad::bHasPlayerCheated || CheatedCount > 0) {
 		rating -= CheatedCount;
-		if(rating <= -10000)
+		if (rating <= -10000)
 			rating = -10000;
-	}else if(rating <= 0)
+	} else if (rating <= 0)
 		rating = 0;
 
-	if(RoundsFiredByPlayer > 100)
+	if (RoundsFiredByPlayer > 100)
 		rating += (float)BulletsThatHit / (float)RoundsFiredByPlayer * 500.0f;
-	if(TotalProgressInGame)
+	if (TotalProgressInGame)
 		rating += ProgressMade / TotalProgressInGame * 1000.0f;
 	return rating;
 }
@@ -627,15 +748,14 @@ CStats::GetPercentageProgress()
 	return percentage;
 }
 
-
-
 void
 CStats::SaveStats(uint8 *buffer, uint32 *size)
 {
 	uint8 *buf;
 	CheckPointReachedSuccessfully();
 	uint32 total = 922;
-	for(int i = 0; i < NUM_RADIOS; i++) total += sizeof(FavoriteRadioStationList[i]);
+	for (int i = 0; i < NUM_RADIOS; i++)
+		total += sizeof(FavoriteRadioStationList[i]);
 	*size = total;
 	buf = buffer;
 
@@ -763,7 +883,7 @@ CStats::SaveStats(uint8 *buffer, uint32 *size)
 	CopyToBuf(buf, BestScoreShootingRange);
 	CopyToBuf(buf, BestAccuracyShootingRange);
 	PopulateFavoriteRadioStationList();
-	for(int i = 0; i < NUM_RADIOS; i++)
+	for (int i = 0; i < NUM_RADIOS; i++)
 		CopyToBuf(buf, FavoriteRadioStationList[i]);
 }
 
@@ -893,7 +1013,7 @@ CStats::LoadStats(uint8 *buf, uint32 size)
 	CopyFromBuf(buf, BestTimeShootingRange);
 	CopyFromBuf(buf, BestScoreShootingRange);
 	CopyFromBuf(buf, BestAccuracyShootingRange);
-	for(int i = 0; i < NUM_RADIOS; i++)
+	for (int i = 0; i < NUM_RADIOS; i++)
 		CopyFromBuf(buf, FavoriteRadioStationList[i]);
 }
 
@@ -901,7 +1021,7 @@ int32
 CStats::ConvertToMins(int32 seconds)
 {
 	int32 minutes = 0;
-	while(seconds >= 60){
+	while (seconds >= 60) {
 		seconds -= 60;
 		minutes++;
 	}
@@ -911,7 +1031,7 @@ CStats::ConvertToMins(int32 seconds)
 int32
 CStats::ConvertToSecs(int32 seconds)
 {
-	while(seconds >= 60)
+	while (seconds >= 60)
 		seconds -= 60;
-	return seconds > -1 ? seconds : -seconds;	// Abs() gives other code
+	return seconds > -1 ? seconds : -seconds; // Abs() gives other code
 }

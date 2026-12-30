@@ -5,8 +5,10 @@
 #include "surface.h"
 
 struct CTempColModels {
-	static CColModel ms_colModelCutObj[10], ms_colModelPed2, ms_colModelPedGroundHit, ms_colModelDoor1, ms_colModelBumper1, ms_colModelPanel1;
-	static CColModel ms_colModelBonnet1, ms_colModelBoot1, ms_colModelWheel1, ms_colModelBodyPart1, ms_colModelBodyPart2, ms_colModelGround;
+	static CColModel ms_colModelCutObj[10], ms_colModelPed2, ms_colModelPedGroundHit, ms_colModelDoor1,
+		ms_colModelBumper1, ms_colModelPanel1;
+	static CColModel ms_colModelBonnet1, ms_colModelBoot1, ms_colModelWheel1, ms_colModelBodyPart1,
+		ms_colModelBodyPart2, ms_colModelGround;
 	static void Initialise();
 };
 CColModel CTempColModels::ms_colModelCutObj[10];
@@ -20,12 +22,14 @@ CColModel CTempColModels::ms_colModelBoot1;
 CColModel CTempColModels::ms_colModelWheel1;
 CColModel CTempColModels::ms_colModelBodyPart1;
 CColModel CTempColModels::ms_colModelBodyPart2;
-CColModel CTempColModels::ms_colModelGround;	// 0x4E6B50, name ours; the docked ferry is gone
-float gGroundHeight;	// 0x4CD2E4, name ours
+CColModel CTempColModels::ms_colModelGround; // 0x4E6B50, name ours; the docked ferry is gone
+float gGroundHeight; // 0x4CD2E4, name ours
 
 static CColBox s_aGroundBoxes[1];
-static CColSphere s_aPedSpheres[3], s_aTwoPedsSpheres[6], s_aPed3Spheres[3], s_aPed2Spheres[3], s_aPedGSpheres[4], s_aDoorSpheres[4], s_aBumperSpheres[4], s_aPanelSpheres[4];
-static CColSphere s_aBonnetSpheres[4], s_aBootSpheres[4], s_aWheelSpheres[2], s_aBodyPartSpheres1[2], s_aBodyPartSpheres2[2];
+static CColSphere s_aPedSpheres[3], s_aTwoPedsSpheres[6], s_aPed3Spheres[3], s_aPed2Spheres[3], s_aPedGSpheres[4],
+	s_aDoorSpheres[4], s_aBumperSpheres[4], s_aPanelSpheres[4];
+static CColSphere s_aBonnetSpheres[4], s_aBootSpheres[4], s_aWheelSpheres[2], s_aBodyPartSpheres1[2],
+	s_aBodyPartSpheres2[2];
 
 #define SET_COLMODEL_SPHERES(colmodel, sphrs) \
 	colmodel.numSpheres = sizeof(sphrs) / sizeof(sphrs[0]); \
@@ -35,15 +39,17 @@ static CColSphere s_aBonnetSpheres[4], s_aBootSpheres[4], s_aWheelSpheres[2], s_
 	colmodel.boundingSphere.Set(radius, centre); \
 	colmodel.boundingBox.Set(min, max)
 #define SET_SURFACES(sphrs, n, surf) \
-	for(int32 i = 0; i < n PC_ONLY(&& i < (int32)ARRAY_SIZE(sphrs)); i++){ \
+	for (int32 i = 0; i < n PC_ONLY(&&i < (int32)ARRAY_SIZE(sphrs)); i++) { \
 		sphrs[i].surface.type = surf; \
 		sphrs[i].surface.piece = 0; \
 	}
 
-void CTempColModels::Initialise()
+void
+CTempColModels::Initialise()
 {
-	for(int32 i = 0; i < 10; i++){
-		SET_BOUNDS(ms_colModelCutObj[i], 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+	for (int32 i = 0; i < 10; i++) {
+		SET_BOUNDS(ms_colModelCutObj[i], 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-2.0f, -2.0f, -2.0f),
+			CVector(2.0f, 2.0f, 2.0f));
 		ms_colModelCutObj[i].level = LEVEL_GENERIC;
 	}
 
@@ -56,8 +62,9 @@ void CTempColModels::Initialise()
 	s_aPedSpheres[2].center = CVector(0.0f, 0.0f, 1.55f - 1.0f);
 	SET_SURFACES(s_aPedSpheres, 3, SURFACE_PED);
 
-	// new, like the standing ped: twice, the second 0.75 in front of the first (two peds on a motorcycle?), and once more
-	for(int32 i = 0; i < 6; i++){
+	// new, like the standing ped: twice, the second 0.75 in front of the first (two peds on a motorcycle?), and once
+	// more
+	for (int32 i = 0; i < 6; i++) {
 		s_aTwoPedsSpheres[i].radius = 0.35f;
 		s_aTwoPedsSpheres[i].surface.type = SURFACE_PED;
 		s_aTwoPedsSpheres[i].surface.piece = 0;
@@ -84,7 +91,8 @@ void CTempColModels::Initialise()
 	s_aPed2Spheres[1].center = CVector(0.0f, 0.0f, -0.9f);
 	s_aPed2Spheres[2].center = CVector(0.0f, -0.35f, -0.9f);
 	SET_SURFACES(s_aPed2Spheres, 3, SURFACE_PED);
-	SET_BOUNDS(ms_colModelPed2, 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
+	SET_BOUNDS(
+		ms_colModelPed2, 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
 	SET_COLMODEL_SPHERES(ms_colModelPed2, s_aPed2Spheres);
 
 	// ped lying on the ground
@@ -96,13 +104,14 @@ void CTempColModels::Initialise()
 	s_aPedGSpheres[1].center = CVector(0.0f, 0.9f - 1.0f, -0.9f);
 	s_aPedGSpheres[2].center = CVector(0.0f, 1.25f - 1.0f, -0.9f);
 	s_aPedGSpheres[3].center = CVector(0.0f, 1.65f - 1.0f, -0.9f);
-	for(int32 i = 0; i < 4; i++)
+	for (int32 i = 0; i < 4; i++)
 		s_aPedGSpheres[i].surface.type = SURFACE_PED;
 	s_aPedGSpheres[0].surface.piece = 4;
 	s_aPedGSpheres[1].surface.piece = 1;
 	s_aPedGSpheres[2].surface.piece = 0;
 	s_aPedGSpheres[3].surface.piece = 6;
-	SET_BOUNDS(ms_colModelPedGroundHit, 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.4f, -1.0f, -1.25f), CVector(0.4f, 1.2f, -0.5f));
+	SET_BOUNDS(ms_colModelPedGroundHit, 2.0f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.4f, -1.0f, -1.25f),
+		CVector(0.4f, 1.2f, -0.5f));
 	SET_COLMODEL_SPHERES(ms_colModelPedGroundHit, s_aPedGSpheres);
 
 	// only three of the four door spheres are filled in
@@ -113,7 +122,8 @@ void CTempColModels::Initialise()
 	s_aDoorSpheres[1].center = CVector(0.0f, -0.95f, -0.35f);
 	s_aDoorSpheres[2].center = CVector(0.0f, -0.6f, 0.25f);
 	SET_SURFACES(s_aDoorSpheres, 3, SURFACE_CAR_PANEL);
-	SET_BOUNDS(ms_colModelDoor1, 1.5f, CVector(0.0f, -0.6f, 0.0f), CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+	SET_BOUNDS(
+		ms_colModelDoor1, 1.5f, CVector(0.0f, -0.6f, 0.0f), CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
 	ms_colModelDoor1.numSpheres = 3;
 	ms_colModelDoor1.spheres = s_aDoorSpheres;
 	ms_colModelDoor1.level = LEVEL_GENERIC;
@@ -127,7 +137,8 @@ void CTempColModels::Initialise()
 	s_aBumperSpheres[2].center = CVector(-0.4f, 0.05f, 0.0f);
 	s_aBumperSpheres[3].center = CVector(-0.85f, -0.05f, 0.0f);
 	SET_SURFACES(s_aBumperSpheres, 4, SURFACE_CAR_PANEL);
-	SET_BOUNDS(ms_colModelBumper1, 2.2f, CVector(0.0f, 0.0f, 0.0f), CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
+	SET_BOUNDS(
+		ms_colModelBumper1, 2.2f, CVector(0.0f, 0.0f, 0.0f), CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
 	SET_COLMODEL_SPHERES(ms_colModelBumper1, s_aBumperSpheres);
 
 	s_aPanelSpheres[0].radius = 0.15f;
@@ -139,7 +150,8 @@ void CTempColModels::Initialise()
 	s_aPanelSpheres[2].center = CVector(-0.15f, -0.45f, 0.0f);
 	s_aPanelSpheres[3].center = CVector(-0.15f, 0.45f, 0.0f);
 	SET_SURFACES(s_aPanelSpheres, 4, SURFACE_CAR_PANEL);
-	SET_BOUNDS(ms_colModelPanel1, 1.4f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.3f, -0.6f, -0.15f), CVector(0.3f, 0.6f, 0.15f));
+	SET_BOUNDS(
+		ms_colModelPanel1, 1.4f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.3f, -0.6f, -0.15f), CVector(0.3f, 0.6f, 0.15f));
 	SET_COLMODEL_SPHERES(ms_colModelPanel1, s_aPanelSpheres);
 
 	s_aBonnetSpheres[0].radius = 0.2f;
@@ -151,7 +163,8 @@ void CTempColModels::Initialise()
 	s_aBonnetSpheres[2].center = CVector(0.4f, 0.1f, 0.0f);
 	s_aBonnetSpheres[3].center = CVector(0.4f, 0.9f, 0.0f);
 	SET_SURFACES(s_aBonnetSpheres, 4, SURFACE_CAR_PANEL);
-	SET_BOUNDS(ms_colModelBonnet1, 1.7f, CVector(0.0f, 0.5f, 0.0f), CVector(-0.7f, -0.2f, -0.3f), CVector(0.7f, 1.2f, 0.3f));
+	SET_BOUNDS(
+		ms_colModelBonnet1, 1.7f, CVector(0.0f, 0.5f, 0.0f), CVector(-0.7f, -0.2f, -0.3f), CVector(0.7f, 1.2f, 0.3f));
 	SET_COLMODEL_SPHERES(ms_colModelBonnet1, s_aBonnetSpheres);
 
 	s_aBootSpheres[0].radius = 0.2f;
@@ -163,15 +176,17 @@ void CTempColModels::Initialise()
 	s_aBootSpheres[2].center = CVector(0.4f, -0.1f, 0.0f);
 	s_aBootSpheres[3].center = CVector(0.4f, -0.6f, 0.0f);
 	SET_SURFACES(s_aBootSpheres, 4, SURFACE_CAR_PANEL);
-	SET_BOUNDS(ms_colModelBoot1, 1.4f, CVector(0.0f, -0.4f, 0.0f), CVector(-0.7f, -0.9f, -0.3f), CVector(0.7f, 0.2f, 0.3f));
+	SET_BOUNDS(
+		ms_colModelBoot1, 1.4f, CVector(0.0f, -0.4f, 0.0f), CVector(-0.7f, -0.9f, -0.3f), CVector(0.7f, 0.2f, 0.3f));
 	SET_COLMODEL_SPHERES(ms_colModelBoot1, s_aBootSpheres);
 
 	s_aWheelSpheres[0].radius = 0.35f;
 	s_aWheelSpheres[1].radius = 0.35f;
 	s_aWheelSpheres[0].center = CVector(-0.3f, 0.0f, 0.0f);
 	s_aWheelSpheres[1].center = CVector(0.3f, 0.0f, 0.0f);
-	SET_SURFACES(s_aWheelSpheres, 4, SURFACE_WHEELBASE);	// two too many, in the original too
-	SET_BOUNDS(ms_colModelWheel1, 1.4f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+	SET_SURFACES(s_aWheelSpheres, 4, SURFACE_WHEELBASE); // two too many, in the original too
+	SET_BOUNDS(
+		ms_colModelWheel1, 1.4f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
 	SET_COLMODEL_SPHERES(ms_colModelWheel1, s_aWheelSpheres);
 
 	s_aBodyPartSpheres1[0].radius = 0.2f;
@@ -179,7 +194,8 @@ void CTempColModels::Initialise()
 	s_aBodyPartSpheres1[0].center = CVector(0.0f, 0.0f, 0.0f);
 	s_aBodyPartSpheres1[1].center = CVector(0.8f, 0.0f, 0.0f);
 	SET_SURFACES(s_aBodyPartSpheres1, 2, SURFACE_PED);
-	SET_BOUNDS(ms_colModelBodyPart1, 0.7f, CVector(0.4f, 0.0f, 0.0f), CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
+	SET_BOUNDS(
+		ms_colModelBodyPart1, 0.7f, CVector(0.4f, 0.0f, 0.0f), CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
 	SET_COLMODEL_SPHERES(ms_colModelBodyPart1, s_aBodyPartSpheres1);
 
 	s_aBodyPartSpheres2[0].radius = 0.15f;
@@ -187,7 +203,8 @@ void CTempColModels::Initialise()
 	s_aBodyPartSpheres2[0].center = CVector(0.0f, 0.0f, 0.0f);
 	s_aBodyPartSpheres2[1].center = CVector(0.5f, 0.0f, 0.0f);
 	SET_SURFACES(s_aBodyPartSpheres2, 2, SURFACE_PED);
-	SET_BOUNDS(ms_colModelBodyPart2, 0.5f, CVector(0.25f, 0.0f, 0.0f), CVector(-0.2f, -0.2f, -0.2f), CVector(0.7f, 0.2f, 0.2f));
+	SET_BOUNDS(ms_colModelBodyPart2, 0.5f, CVector(0.25f, 0.0f, 0.0f), CVector(-0.2f, -0.2f, -0.2f),
+		CVector(0.7f, 0.2f, 0.2f));
 	SET_COLMODEL_SPHERES(ms_colModelBodyPart2, s_aBodyPartSpheres2);
 
 	// new: a flat ground under the whole map, for places whose collision is not loaded (0x3C51C0)

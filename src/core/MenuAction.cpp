@@ -10,17 +10,24 @@ extern "C" int atoi(const char *s);
 extern "C" int strncmp(const char *a, const char *b, size_t n);
 extern volatile bool gbStartNewGame;
 extern bool gbGameRestarted;
-extern int32 gMemoryCardAnswer;	// Frontend.cpp
-void DoSettingsBeforeStartingAGame();	// 0x3BAD28, the tables have it in CMenuManager
+extern int32 gMemoryCardAnswer; // Frontend.cpp
+void DoSettingsBeforeStartingAGame(); // 0x3BAD28, the tables have it in CMenuManager
 
-cMenuAction::cMenuAction(int32 type, const _STL::string &target, const _STL::string &value) : m_type(type), m_target(target), m_value(value) {}
+cMenuAction::cMenuAction(int32 type, const _STL::string &target, const _STL::string &value)
+	: m_type(type), m_target(target), m_value(value)
+{
+}
 cMenuAction::~cMenuAction() {}
-float cMenuAction::ToFloat(const _STL::string &s) { return atoi(s.c_str()); }
+float
+cMenuAction::ToFloat(const _STL::string &s)
+{
+	return atoi(s.c_str());
+}
 
 bool
 cMenuAction::Execute()
 {
-	switch(m_type){
+	switch (m_type) {
 	case ACTION_HIGHLIGHT_ELEMENT_BY_NAME: return HighlightElementByName();
 	case ACTION_NEXT_MENU_STATE: return NextMenuState();
 	case ACTION_PREV_MENU_STATE: return PrevMenuState();
@@ -56,7 +63,7 @@ bool
 cMenuAction::HighlightElementByName()
 {
 	cMenuPage *page = cMenu::Instance()->GetPageWithFocus();
-	if(!page->SetFocus(m_target))
+	if (!page->SetFocus(m_target))
 		return false;
 	page->m_focus->HandleInput(TRIGGER_ON_HIGHLIGHT);
 	DMAudio.PlayFrontEndSound(0xC5, 0);
@@ -67,9 +74,9 @@ bool
 cMenuAction::NextMenuState()
 {
 	cMenuElement *element = cMenu::Instance()->GetPageWithFocus()->FindItem(m_target);
-	if(element){
+	if (element) {
 		cMenuItem *item = MenuCast<cMenuItem>(element);
-		if(item){
+		if (item) {
 			DMAudio.PlayFrontEndSound(0xC6, 0);
 			item->Next();
 			return true;
@@ -82,9 +89,9 @@ bool
 cMenuAction::PrevMenuState()
 {
 	cMenuElement *element = cMenu::Instance()->GetPageWithFocus()->FindItem(m_target);
-	if(element){
+	if (element) {
 		cMenuItem *item = MenuCast<cMenuItem>(element);
-		if(item){
+		if (item) {
 			DMAudio.PlayFrontEndSound(0xC6, 0);
 			item->Previous();
 			return true;
@@ -121,7 +128,7 @@ cMenuAction::FocusToMasterPage()
 {
 	DMAudio.PlayFrontEndSound(0xC6, 0);
 	cMenu::Instance()->FocusTabs();
-	if(cPreferences::Instance()->GetLanguageChanged())
+	if (cPreferences::Instance()->GetLanguageChanged())
 		cMenu::Instance()->ChangeLanguage();
 	CPad::GetPad(0)->OldState = CPad::GetPad(0)->NewState;
 	return true;
@@ -131,9 +138,9 @@ bool
 cMenuAction::ResetScrollingText()
 {
 	cMenuElement *element = cMenu::Instance()->GetPageWithFocus()->FindItem(m_target);
-	if(element){
+	if (element) {
 		cScrollingMenuItem *item = MenuCast<cScrollingMenuItem>(element);
-		if(item){
+		if (item) {
 			item->Open();
 			return true;
 		}
@@ -141,7 +148,11 @@ cMenuAction::ResetScrollingText()
 	return false;
 }
 
-bool cMenuAction::LoadGame() { return false; }
+bool
+cMenuAction::LoadGame()
+{
+	return false;
+}
 
 bool
 cMenuAction::NewGame()
@@ -152,7 +163,11 @@ cMenuAction::NewGame()
 	return false;
 }
 
-bool cMenuAction::DeleteGame() { return cMenu::Instance()->DeleteSlot(gSelectedSlot); }
+bool
+cMenuAction::DeleteGame()
+{
+	return cMenu::Instance()->DeleteSlot(gSelectedSlot);
+}
 
 bool
 cMenuAction::RefreshPage()
@@ -161,13 +176,17 @@ cMenuAction::RefreshPage()
 	return true;
 }
 
-bool cMenuAction::UnloadMultiplayerModules() { return true; }
+bool
+cMenuAction::UnloadMultiplayerModules()
+{
+	return true;
+}
 
 bool
 cMenuAction::SetNamedElementVisible()
 {
 	cMenuElement *item = cMenu::Instance()->GetPageWithFocus()->FindItem(m_target);
-	if(!item)
+	if (!item)
 		return false;
 	item->m_bVisible = atoi(m_value.c_str()) != 0;
 	return true;
@@ -183,7 +202,7 @@ cMenuAction::ReturnToGame()
 bool
 cMenuAction::SaveGame()
 {
-	if(strncmp(cMenu::Instance()->GetPageWithFocus()->m_name.c_str(), "YESNO_FORMAT", 12) == 0)
+	if (strncmp(cMenu::Instance()->GetPageWithFocus()->m_name.c_str(), "YESNO_FORMAT", 12) == 0)
 		return cMenu::Instance()->FormatCard();
 	return cMenu::Instance()->SaveSlot(gSelectedSlot);
 }
@@ -194,22 +213,45 @@ cMenuAction::LoadGameConfirmYes()
 	return cMenu::Instance()->LoadGame(gSelectedSlot);
 }
 
-bool cMenuAction::LoadGameConfirmNo() { gbGameRestarted = false; return true; }
-bool cMenuAction::MemCardProceed() { gMemoryCardAnswer = 1; return true; }
-bool cMenuAction::MemCardRecheck() { gMemoryCardAnswer = 2; return true; }
+bool
+cMenuAction::LoadGameConfirmNo()
+{
+	gbGameRestarted = false;
+	return true;
+}
+bool
+cMenuAction::MemCardProceed()
+{
+	gMemoryCardAnswer = 1;
+	return true;
+}
+bool
+cMenuAction::MemCardRecheck()
+{
+	gMemoryCardAnswer = 2;
+	return true;
+}
 
-static inline uint8 SelectedSlot() { return gSelectedSlot; }
-static inline int32 SlotStatus(int32 slot) { return Slots[slot]; }
+static inline uint8
+SelectedSlot()
+{
+	return gSelectedSlot;
+}
+static inline int32
+SlotStatus(int32 slot)
+{
+	return Slots[slot];
+}
 
 // a slot with a game asks before it is overwritten; other pages need a slot with a game
 bool
 cMenuAction::SetActivePageIfSlotValid()
 {
-	if(strncmp(m_target.c_str(), "YESNO_SAVE_GAME_PAGE", 20) == 0){
+	if (strncmp(m_target.c_str(), "YESNO_SAVE_GAME_PAGE", 20) == 0) {
 		_STL::string name("AreSureSaveOverWrite");
 		cMenuElement *item = cMenu::Instance()->FindPage("YESNO_SAVE_GAME_PAGE")->FindItem(name);
 		bool overwrite;
-		if(SlotStatus(SelectedSlot()) == 1)
+		if (SlotStatus(SelectedSlot()) == 1)
 			overwrite = false;
 		else
 			overwrite = SlotStatus(SelectedSlot()) != 2;
@@ -217,7 +259,7 @@ cMenuAction::SetActivePageIfSlotValid()
 		cMenu::Instance()->OpenPage(m_target.c_str());
 		return true;
 	}
-	if(SlotStatus(SelectedSlot()) == 1 || SlotStatus(SelectedSlot()) == 2)
+	if (SlotStatus(SelectedSlot()) == 1 || SlotStatus(SelectedSlot()) == 2)
 		return false;
 	cMenu::Instance()->OpenPage(m_target.c_str());
 	return true;
@@ -227,14 +269,14 @@ bool
 cMenuAction::PreLoadSlotCheck()
 {
 	CheckCardState();
-	if(gCardState == CARDSTATE_OK){
+	if (gCardState == CARDSTATE_OK) {
 		cMenu::Instance()->OpenPage("LOAD_GAME_SLOT_PAGE");
 		cMenu::Instance()->FocusPage();
-	}else{
+	} else {
 		cMenu::Instance()->OpenPage("LOAD_NOCARD");
 		cMenu::Instance()->FocusPage();
 		cMenuPage *page = cMenu::Instance()->GetPageWithFocus();
-		if(gCardState == CARDSTATE_UNFORMATTED)
+		if (gCardState == CARDSTATE_UNFORMATTED)
 			page->SetChoice("SaveResult", 1);
 		else
 			page->SetChoice("SaveResult", 0);
@@ -246,14 +288,14 @@ bool
 cMenuAction::PreDeleteSlotCheck()
 {
 	CheckCardState();
-	if(gCardState == CARDSTATE_OK){
+	if (gCardState == CARDSTATE_OK) {
 		cMenu::Instance()->OpenPage("DELETE_GAME_SLOT_PAGE");
 		cMenu::Instance()->FocusPage();
-	}else{
+	} else {
 		cMenu::Instance()->OpenPage("DELETE_NOCARD");
 		cMenu::Instance()->FocusPage();
 		cMenuPage *page = cMenu::Instance()->GetPageWithFocus();
-		if(gCardState == CARDSTATE_UNFORMATTED)
+		if (gCardState == CARDSTATE_UNFORMATTED)
 			page->SetChoice("SaveResult", 1);
 		else
 			page->SetChoice("SaveResult", 0);
@@ -261,7 +303,11 @@ cMenuAction::PreDeleteSlotCheck()
 	return true;
 }
 
-bool cMenuAction::PreSaveSlotCheck() { return OpenSavePage(); }
+bool
+cMenuAction::PreSaveSlotCheck()
+{
+	return OpenSavePage();
+}
 
 bool
 cMenuAction::SetButtonConfig()
@@ -276,7 +322,7 @@ cMenuAction::ResetGameOptions()
 	cPreferences::Instance()->SetDefaults();
 	DMAudio.SetMusicMasterVolume(80);
 	DMAudio.SetEffectsMasterVolume(112);
-	for(int32 i = 0; i < 2; i++){
+	for (int32 i = 0; i < 2; i++) {
 		CPad::GetPad(i)->Clear(true);
 		CPad::GetPad(i)->Mode = 2;
 		CPad::m_bSwapNippleAndDPad = false;
@@ -288,7 +334,7 @@ cMenuAction::ResetGameOptions()
 bool
 cMenuAction::VibratePad()
 {
-	if(cMenu::Instance()->GetPageWithFocus()->FindItem(m_target)){
+	if (cMenu::Instance()->GetPageWithFocus()->FindItem(m_target)) {
 		CPad::GetPad(0)->StartShake(1024, 128);
 		return true;
 	}

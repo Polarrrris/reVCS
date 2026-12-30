@@ -1,4 +1,5 @@
-// CPed: aiming and shooting out of a vehicle, and the point a ped holds on to (0x2161F8 to 0x2183F8), new in VCS. Names ours
+// CPed: aiming and shooting out of a vehicle, and the point a ped holds on to (0x2161F8 to 0x2183F8), new in VCS. Names
+// ours
 #include "camera.h"
 #include "ped.h"
 #include "vehicle.h"
@@ -11,13 +12,13 @@
 void
 VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg)
 {
-	CPed *ped = (CPed*)arg;
+	CPed *ped = (CPed *)arg;
 
 	if (!ped->bAimsFromVehicle)
 		return;
 	if (ped->IsPlayer()) {
 		ped->ClearLookFlag();
-		ped->SetPointGunAt(((CPlayerPed*)ped)->GetFreeAimTarget());
+		ped->SetPointGunAt(((CPlayerPed *)ped)->GetFreeAimTarget());
 	}
 	CAnimBlendAssociation *next = NULL;
 	if (assoc->animId == ANIM_VEHICLEAIM_RHS_START) {
@@ -47,9 +48,12 @@ static inline bool
 HasDriveByWeapon(CPed *ped)
 {
 	CWeapon *weapon = ped->GetWeapon();
-	uint32 type = weapon->GetWeaponType();	// not used: the original reads the type before it tests the pointer (and compares four times, so through the accessor)
-	return weapon && (weapon->GetWeaponType() == WEAPONTYPE_TEC9 || weapon->GetWeaponType() == WEAPONTYPE_UZI
-	  || weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5);
+	// not used: the original reads the type before it tests the pointer (and compares four times, so through the
+	// accessor)
+	uint32 type = weapon->GetWeaponType();
+	return weapon &&
+		(weapon->GetWeaponType() == WEAPONTYPE_TEC9 || weapon->GetWeaponType() == WEAPONTYPE_UZI ||
+			weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5);
 }
 
 void
@@ -94,13 +98,12 @@ CPed::ProcessVehicleAim()
 void
 CPed::RemoveVehicleAimAnims()
 {
-	int32 anims[] = {
-		ANIM_VEHICLEAIM_RHS_START, ANIM_VEHICLEAIM_RHS_RIGHT, ANIM_VEHICLEAIM_RHS_LEFT, ANIM_VEHICLEAIM_RHS_TOLEFT_BACK,
-		ANIM_VEHICLEAIM_RHS_TORIGHT_BACK, ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT, ANIM_VEHICLEAIM_RHS_TORIGHT_FRONT,
-		ANIM_VEHICLEAIM_LHS_START, ANIM_VEHICLEAIM_LHS_LEFT, ANIM_VEHICLEAIM_LHS_RIGHT, ANIM_VEHICLEAIM_LHS_TORIGHT_BACK,
-		ANIM_VEHICLEAIM_LHS_TOLEFT_BACK, ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT, ANIM_VEHICLEAIM_LHS_TOLEFT_FRONT, ANIM_VEHICLEAIM_QUAD,
-		ANIM_BIKE_DRIVEBY_LHS, ANIM_BIKE_DRIVEBY_RHS, ANIM_BIKE_DRIVEBY_FORWARD, ANIM_STD_NUM
-	};
+	int32 anims[] = { ANIM_VEHICLEAIM_RHS_START, ANIM_VEHICLEAIM_RHS_RIGHT, ANIM_VEHICLEAIM_RHS_LEFT,
+		ANIM_VEHICLEAIM_RHS_TOLEFT_BACK, ANIM_VEHICLEAIM_RHS_TORIGHT_BACK, ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT,
+		ANIM_VEHICLEAIM_RHS_TORIGHT_FRONT, ANIM_VEHICLEAIM_LHS_START, ANIM_VEHICLEAIM_LHS_LEFT,
+		ANIM_VEHICLEAIM_LHS_RIGHT, ANIM_VEHICLEAIM_LHS_TORIGHT_BACK, ANIM_VEHICLEAIM_LHS_TOLEFT_BACK,
+		ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT, ANIM_VEHICLEAIM_LHS_TOLEFT_FRONT, ANIM_VEHICLEAIM_QUAD,
+		ANIM_BIKE_DRIVEBY_LHS, ANIM_BIKE_DRIVEBY_RHS, ANIM_BIKE_DRIVEBY_FORWARD, ANIM_STD_NUM };
 	for (int32 i = 0; anims[i] != ANIM_STD_NUM; i++) {
 		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), anims[i]);
 		if (assoc)
@@ -387,7 +390,8 @@ CPed::AttackUsingFlyby(CEntity *target, int32 aim)
 	if (!aim) {
 		if (GetVehicleAnim() && GetVehicleAnim()->animId == 413) {
 			GetVehicleAnim()->blendDelta = -1000.0f;
-			SetVehicleAnim(CAnimManager::Instance()->BlendAnimation(GetClump(), (AssocGroupId)89, (AnimationId)414, 1.0f));
+			SetVehicleAnim(
+				CAnimManager::Instance()->BlendAnimation(GetClump(), (AssocGroupId)89, (AnimationId)414, 1.0f));
 		}
 	} else if (target) {
 		CVector dir = target->GetPosition() - GetPosition();

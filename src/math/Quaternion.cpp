@@ -41,15 +41,15 @@ CQuaternion::Get(RslMatrix *matrix)
 void
 CQuaternion::Slerp(const CQuaternion &q1, const CQuaternion &q2, float theta, float invSin, float t)
 {
-	if(theta == 0.0f)
+	if (theta == 0.0f)
 		Copy(q2);
-	else{
+	else {
 		float w1, w2;
-		if(theta > PI / 2){
+		if (theta > PI / 2) {
 			theta = PI - theta;
 			w1 = Sin((1.0f - t) * theta) * invSin;
 			w2 = -Sin(t * theta) * invSin;
-		}else{
+		} else {
 			w1 = Sin((1.0f - t) * theta) * invSin;
 			w2 = Sin(t * theta) * invSin;
 		}
@@ -77,7 +77,7 @@ CQuaternion::operator=(const CQuaternion &q)
 }
 
 void
-CQuaternion::Invert()	// Conjugate would have been a better name
+CQuaternion::Invert() // Conjugate would have been a better name
 {
 	x = -x;
 	y = -y;
@@ -93,9 +93,9 @@ CQuaternion::MagnitudeSqr() const
 void
 CQuaternion::Normalise()
 {
-	if(MagnitudeSqr() == 0.0f)
+	if (MagnitudeSqr() == 0.0f)
 		w = 1.0f;
-	else{
+	else {
 		float invsqrt = RecipSqrt(MagnitudeSqr());
 		x *= invsqrt;
 		y *= invsqrt;
@@ -152,17 +152,17 @@ CQuaternion::Copy(const CQuaternion &q)
 }
 
 void
-RotateVector(CQuaternion *q, CVector *v)	// 0x404BE0, name ours
+RotateVector(CQuaternion *q, CVector *v) // 0x404BE0, name ours
 {
-	float x = q->w*v->x + q->y*v->z - q->z*v->y;
-	float y = q->w*v->y - q->x*v->z + q->z*v->x;
-	float z = q->w*v->z + q->x*v->y - q->y*v->x;
-	float w = -(q->x*v->x) - q->y*v->y - q->z*v->z;
+	float x = q->w * v->x + q->y * v->z - q->z * v->y;
+	float y = q->w * v->y - q->x * v->z + q->z * v->x;
+	float z = q->w * v->z + q->x * v->y - q->y * v->x;
+	float w = -(q->x * v->x) - q->y * v->y - q->z * v->z;
 	float ix = -q->x;
 	float iy = -q->y;
 	float iz = -q->z;
-	v->x = w*ix + x*q->w + y*iz - z*iy;
-	v->y = w*iy - x*iz + y*q->w + z*ix;
-	v->z = w*iz + x*iy - y*ix + z*q->w;
+	v->x = w * ix + x * q->w + y * iz - z * iy;
+	v->y = w * iy - x * iz + y * q->w + z * ix;
+	v->z = w * iz + x * iy - y * ix + z * q->w;
 	v->w = 1.0f;
 }

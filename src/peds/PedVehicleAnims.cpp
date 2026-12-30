@@ -42,16 +42,16 @@ CPedVehicleAnim::Initialise()
 void
 CPedVehicleAnim::SetAnimation(int32 action, int32 anim)
 {
-	for(int32 i = 0; i < NUM_VEHICLEKINDS; i++)
+	for (int32 i = 0; i < NUM_VEHICLEKINDS; i++)
 		ms_animations[action][i] = anim;
 }
 
 void
 CPedVehicleAnim::SetAnimations(int32 action, int32 left, int32 right)
 {
-	for(int32 i = 0; i < VEHICLEKIND_RIGHT_SIDE; i++)
+	for (int32 i = 0; i < VEHICLEKIND_RIGHT_SIDE; i++)
 		ms_animations[action][i] = left;
-	for(int32 i = VEHICLEKIND_RIGHT_SIDE; i < NUM_VEHICLEKINDS; i++)
+	for (int32 i = VEHICLEKIND_RIGHT_SIDE; i < NUM_VEHICLEKINDS; i++)
 		ms_animations[action][i] = right;
 }
 
@@ -76,9 +76,10 @@ CPedVehicleAnim::SetJetskiAnimations(int32 action, int32 left, int32 right)
 	ms_animations[action][VEHICLEKIND_JETSKI_IN_WATER + VEHICLEKIND_RIGHT_SIDE] = right;
 }
 
-CPedVehicleAnim::CPedVehicleAnim(CPed *ped, CVehicle *vehicle, eDoors door) : m_vehicle(vehicle), m_ped(ped), m_door(door)
+CPedVehicleAnim::CPedVehicleAnim(CPed *ped, CVehicle *vehicle, eDoors door)
+	: m_vehicle(vehicle), m_ped(ped), m_door(door)
 {
-	if(!ms_initialised)
+	if (!ms_initialised)
 		Initialise();
 	FindKind();
 }
@@ -86,33 +87,28 @@ CPedVehicleAnim::CPedVehicleAnim(CPed *ped, CVehicle *vehicle, eDoors door) : m_
 void
 CPedVehicleAnim::FindKind()
 {
-	if(m_vehicle->bIsVan && (m_door == DOOR_REAR_LEFT || m_door == DOOR_REAR_RIGHT))
+	if (m_vehicle->bIsVan && (m_door == DOOR_REAR_LEFT || m_door == DOOR_REAR_RIGHT))
 		m_kind = VEHICLEKIND_VAN_REAR;
-	else if(m_vehicle->bLowVehicle)
+	else if (m_vehicle->bLowVehicle)
 		m_kind = VEHICLEKIND_LOW;
-	else if(m_vehicle->m_vehType == VEHICLE_TYPE_JETSKI && m_vehicle->bIsInWater)
+	else if (m_vehicle->m_vehType == VEHICLE_TYPE_JETSKI && m_vehicle->bIsInWater)
 		m_kind = VEHICLEKIND_JETSKI_IN_WATER;
 	else
 		m_kind = VEHICLEKIND_NORMAL;
-	if(m_door == DOOR_FRONT_RIGHT || m_door == DOOR_REAR_RIGHT)
+	if (m_door == DOOR_FRONT_RIGHT || m_door == DOOR_REAR_RIGHT)
 		m_kind += VEHICLEKIND_RIGHT_SIDE;
 }
 
 AssocGroupId
 CPedVehicleAnim::GetGroup(int32 anim)
 {
-	switch(anim){
-	case ANIM_STD_VAN_OPEN_DOOR_REAR_LHS ... ANIM_STD_VAN_GET_OUT_REAR_RHS:
-		return ASSOCGRP_VAN;
-	case ANIM_STD_VAN_GET_OUT_REAR_RHS + 1 ... ANIM_STD_COACH_GET_OUT_LHS:
-		return ASSOCGRP_COACH;
-	case 412:
-		return (AssocGroupId)89;
+	switch (anim) {
+	case ANIM_STD_VAN_OPEN_DOOR_REAR_LHS ... ANIM_STD_VAN_GET_OUT_REAR_RHS: return ASSOCGRP_VAN;
+	case ANIM_STD_VAN_GET_OUT_REAR_RHS + 1 ... ANIM_STD_COACH_GET_OUT_LHS: return ASSOCGRP_COACH;
+	case 412: return (AssocGroupId)89;
 	case ANIM_STD_COACH_GET_OUT_LHS + 1 ... 204:
-	case ANIM_208 ... ANIM_213:
-		return m_vehicle->GetAnimGroupId();
-	default:
-		return ASSOCGRP_STD;
+	case ANIM_208 ... ANIM_213: return m_vehicle->GetAnimGroupId();
+	default: return ASSOCGRP_STD;
 	}
 }
 
@@ -120,50 +116,52 @@ void
 CPedVehicleAnim::Add(int32 action)
 {
 	int32 anim = GetAnimation(ChooseAction(action), m_kind);
-	m_ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation((RslElementGroup*)m_ped->m_rslObject, GetGroup(anim), (AnimationId)anim));
+	m_ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
+		(RslElementGroup *)m_ped->m_rslObject, GetGroup(anim), (AnimationId)anim));
 }
 
 void
 CPedVehicleAnim::Blend(int32 action, float delta)
 {
 	int32 anim = GetAnimation(ChooseAction(action), m_kind);
-	m_ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation((RslElementGroup*)m_ped->m_rslObject, GetGroup(anim), (AnimationId)anim, delta));
+	m_ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation(
+		(RslElementGroup *)m_ped->m_rslObject, GetGroup(anim), (AnimationId)anim, delta));
 }
 
 int32
 CPedVehicleAnim::ChooseAction(int32 action)
 {
-	switch(action){
+	switch (action) {
 	case VEHICLEACTION_JACKED:
-		if(m_ped->bWillBeQuickJacked && m_door == DOOR_FRONT_LEFT)
+		if (m_ped->bWillBeQuickJacked && m_door == DOOR_FRONT_LEFT)
 			return VEHICLEACTION_QUICK_JACKED;
 		break;
 	case VEHICLEACTION_ALIGN: {
 		CVector doorPos;
 		doorPos = m_ped->GetPositionToOpenCarDoor(m_vehicle, m_ped->m_vehDoor, m_ped);
-		if(doorPos.z - m_ped->GetPosition().z > 4.4f)
+		if (doorPos.z - m_ped->GetPosition().z > 4.4f)
 			return VEHICLEACTION_ALIGN_HIGH;
 		break;
 	}
 	case VEHICLEACTION_GET_OUT: {
 		bool isBike = m_vehicle->IsBikeType();
-		if(!m_vehicle->CanPedExitCar(false) && m_ped->IsPlayer()){
-			if(isBike){
-				if(m_vehicle->CanPedJumpOutCar())
+		if (!m_vehicle->CanPedExitCar(false) && m_ped->IsPlayer()) {
+			if (isBike) {
+				if (m_vehicle->CanPedJumpOutCar())
 					return VEHICLEACTION_JUMP_OFF;
-			}else if(m_vehicle->CanPedJumpOutCar()){
-				if(m_vehicle->m_vehType == VEHICLE_TYPE_HELI)
+			} else if (m_vehicle->CanPedJumpOutCar()) {
+				if (m_vehicle->m_vehType == VEHICLE_TYPE_HELI)
 					return VEHICLEACTION_JUMP_OUT_HELI;
-				if(m_vehicle->m_vehType == VEHICLE_TYPE_PLANE && !m_vehicle->IsSeaplane())
+				if (m_vehicle->m_vehType == VEHICLE_TYPE_PLANE && !m_vehicle->IsSeaplane())
 					return VEHICLEACTION_GET_OUT;
-				if(m_vehicle->m_vehType == VEHICLE_TYPE_CAR)
-					((CAutomobile*)m_vehicle)->SetDoorSwinging(DOOR_FRONT_LEFT);
+				if (m_vehicle->m_vehType == VEHICLE_TYPE_CAR)
+					((CAutomobile *)m_vehicle)->SetDoorSwinging(DOOR_FRONT_LEFT);
 				return VEHICLEACTION_ROLL_OUT;
 			}
 		}
-		if(isBike)
+		if (isBike)
 			return VEHICLEACTION_GET_OFF;
-		if(m_vehicle->bIsBus && (m_door == DOOR_FRONT_LEFT || m_door == DOOR_FRONT_RIGHT))
+		if (m_vehicle->bIsBus && (m_door == DOOR_FRONT_LEFT || m_door == DOOR_FRONT_RIGHT))
 			return VEHICLEACTION_COACH_GET_OUT;
 		break;
 	}

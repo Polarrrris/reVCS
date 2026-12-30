@@ -2,7 +2,8 @@
 #define TIXML_DIR "tinyxml/"
 #include "tinyxml.h"
 
-const char *TiXmlBase::errorString[TIXML_ERROR_STRING_COUNT] = {	// 0x488330
+const char *TiXmlBase::errorString[TIXML_ERROR_STRING_COUNT] = {
+	// 0x488330
 	"No error",
 	"Error",
 	"Failed to open file",

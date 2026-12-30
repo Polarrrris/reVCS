@@ -10,16 +10,18 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName, RslElementGroup 
 	int32 i;
 	bool useIdleRoot;
 
-	if(assocList)
+	if (assocList)
 		DestroyAssociations();
 
 	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
 	assocList = new CAnimBlendAssociation[numAssocs];
 	useIdleRoot = true;
-	if(blockName && (strcasecmp(blockName, "ped") == 0 || strcasecmp(blockName, "fight") == 0 || strcasecmp(blockName, "swim") == 0 || strcasecmp(blockName, "driveby") == 0))
+	if (blockName &&
+		(strcasecmp(blockName, "ped") == 0 || strcasecmp(blockName, "fight") == 0 ||
+			strcasecmp(blockName, "swim") == 0 || strcasecmp(blockName, "driveby") == 0))
 		useIdleRoot = false;
 	numAssociations = 0;
-	for(i = 0; i < numAssocs; i++){
+	for (i = 0; i < numAssocs; i++) {
 		const char *name = CAnimManager::Instance()->GetAnimAssocDesc(i + firstAnimDesc)->name;
 		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(name, animBlock);
 		assocList[i].Init(group, anim, false, useIdleRoot);
@@ -36,23 +38,23 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName)
 {
 	int32 i;
 
-	if(assocList)
+	if (assocList)
 		DestroyAssociations();
 
 	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
 	assocList = new CAnimBlendAssociation[animBlock->numAnims];
 	numAssociations = 0;
-	for(i = 0; i < animBlock->numAnims; i++){
+	for (i = 0; i < animBlock->numAnims; i++) {
 		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
 		CBaseModelInfo *model = GetModelFromName(anim->name);
-		if(!model){
+		if (!model) {
 			numAssociations++;
 			continue;
-		}else{
-			RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
+		} else {
+			RslElementGroup *clump = (RslElementGroup *)model->CreateInstance();
 			RslAnimBlendElementGroupInit(clump);
 			assocList[i].Init(clump, anim, false, true);
-			if(IsElementGroupSkinned(clump))
+			if (IsElementGroupSkinned(clump))
 				RslElementGroupForAllElements(clump, ElementRemoveAnimFromSkinCB, nil);
 			RslElementGroupDestroy(clump);
 			assocList[i].SetAnimId(i + firstAnimDesc);
@@ -65,34 +67,35 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName)
 
 // the same with a table that gives the model for each animation
 void
-CAnimBlendAssocGroup::CreateAssociations(const char *blockName, const char *animNames, const char *modelNames, int32 stride)
+CAnimBlendAssocGroup::CreateAssociations(
+	const char *blockName, const char *animNames, const char *modelNames, int32 stride)
 {
 	int32 i, j;
 
-	if(modelNames == nil){
+	if (modelNames == nil) {
 		CreateAssociations(blockName);
 		return;
 	}
-	if(assocList)
+	if (assocList)
 		DestroyAssociations();
 
 	animBlock = CAnimManager::Instance()->GetAnimationBlock(blockName);
 	assocList = new CAnimBlendAssociation[animBlock->numAnims];
 	numAssociations = 0;
-	for(i = 0; i < animBlock->numAnims; i++){
+	for (i = 0; i < animBlock->numAnims; i++) {
 		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
 		int32 index = -1;
 		const char *name = animNames;
-		for(j = 0; j < animBlock->numAnims; j++, name += stride)
-			if(strcasecmp(anim->name, name) == 0)
+		for (j = 0; j < animBlock->numAnims; j++, name += stride)
+			if (strcasecmp(anim->name, name) == 0)
 				index = j;
-		if(index != -1){
+		if (index != -1) {
 			CBaseModelInfo *model = GetModelFromName(&modelNames[stride * index]);
-			if(model){
-				RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
+			if (model) {
+				RslElementGroup *clump = (RslElementGroup *)model->CreateInstance();
 				RslAnimBlendElementGroupInit(clump);
 				assocList[numAssociations].Init(clump, anim, true, true);
-				if(IsElementGroupSkinned(clump))
+				if (IsElementGroupSkinned(clump))
 					RslElementGroupForAllElements(clump, ElementRemoveAnimFromSkinCB, nil);
 				RslElementGroupDestroy(clump);
 				assocList[numAssociations].SetAnimId(i + firstAnimDesc);
@@ -106,7 +109,7 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName, const char *anim
 void
 CAnimBlendAssocGroup::DestroyAssociations()
 {
-	if(assocList){
+	if (assocList) {
 		delete[] assocList;
 		assocList = nil;
 		numAssociations = 0;
@@ -114,38 +117,38 @@ CAnimBlendAssocGroup::DestroyAssociations()
 	}
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 CAnimBlendAssocGroup::GetAnimation(const char *name)
 {
-	for(int32 i = 0; i < numAssociations; i++)
-		if(!CGeneral::faststricmp(assocList[i].hierarchy->name, name))
+	for (int32 i = 0; i < numAssociations; i++)
+		if (!CGeneral::faststricmp(assocList[i].hierarchy->name, name))
 			return &assocList[i];
-	for(int32 i = 0; i < numAssociations; i++)
-		;	// a debug listing of the names in the original
+	for (int32 i = 0; i < numAssociations; i++)
+		; // a debug listing of the names in the original
 	return nil;
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 CAnimBlendAssocGroup::GetAnimation(uint32 id)
 {
 	id -= CAnimManager::Instance()->GetAnimAssocDesc(firstAnimDesc)->animId;
 	return &assocList[id];
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 CAnimBlendAssocGroup::CopyAnimation(const char *name)
 {
 	CAnimBlendAssociation *anim = GetAnimation(name);
-	if(anim)
+	if (anim)
 		return new CAnimBlendAssociation(*anim);
 	return nil;
 }
 
-CAnimBlendAssociation*
+CAnimBlendAssociation *
 CAnimBlendAssocGroup::CopyAnimation(uint32 id)
 {
 	CAnimBlendAssociation *anim = GetAnimation(id);
-	if(anim)
+	if (anim)
 		return new CAnimBlendAssociation(*anim);
 	return nil;
 }
@@ -158,7 +161,4 @@ CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 	numAssociations = 0;
 }
 
-CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
-{
-	DestroyAssociations();
-}
+CAnimBlendAssocGroup::~CAnimBlendAssocGroup() { DestroyAssociations(); }

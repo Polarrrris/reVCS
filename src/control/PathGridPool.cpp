@@ -3,20 +3,20 @@
 
 CPathGridPool::CPathGridPool()
 {
-	*(CPathGrid**)&m_grids[0] = nil;
+	*(CPathGrid **)&m_grids[0] = nil;
 	m_firstFree = &m_grids[0];
 }
 
 CPathGridPool *
 CPathGridPool::GetInstance()
 {
-	static CPathGridPool pool;	// 0x520690
+	static CPathGridPool pool; // 0x520690
 	return &pool;
 }
 
 void
 CPathGridPool::Free(CPathGrid *grid)
 {
-	*(CPathGrid**)grid = m_firstFree;
+	*(CPathGrid **)grid = m_firstFree;
 	m_firstFree = grid;
 }

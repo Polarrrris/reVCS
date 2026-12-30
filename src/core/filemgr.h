@@ -1,7 +1,8 @@
 // CFileMgr
 #pragma once
 #include "types.h"
-class CFileMgr { public:
+class CFileMgr {
+public:
 	static void Initialise();
 	static void SetDir(const char *dir);
 	static uint32 OpenFile(const char *file, const char *mode);

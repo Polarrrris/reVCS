@@ -5,9 +5,10 @@
 
 CObjectInfo *CObjectData::ms_aObjectInfo = nil;
 
-void CObjectData::SetObjectData(int32 modelId, CObject &object)
+void
+CObjectData::SetObjectData(int32 modelId, CObject &object)
 {
-	if(!CModelInfo::GetModelInfo(modelId)->HasObjectData())
+	if (!CModelInfo::GetModelInfo(modelId)->HasObjectData())
 		return;
 	CObjectInfo *info = &ms_aObjectInfo[CModelInfo::GetModelInfo(modelId)->GetObjectID()];
 	object.m_fMass = info->m_fMass;
@@ -22,7 +23,7 @@ void CObjectData::SetObjectData(int32 modelId, CObject &object)
 	object.m_bCameraToAvoidThisObject = info->m_bCameraToAvoidThisObject;
 	object.m_breakEffect = info->m_breakEffect;
 	object.m_destroyEffect = info->m_destroyEffect;
-	if(info->m_fMass >= 99998.0f){
+	if (info->m_fMass >= 99998.0f) {
 		object.bInfiniteMass = true;
 		object.m_phy_flagA08 = true;
 		object.bAffectedByGravity = false;

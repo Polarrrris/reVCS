@@ -3,47 +3,55 @@
 #include "ped.h"
 #include "vehicle.h"
 
-CSeekTarget *CSeekTarget::GetNext()
+CSeekTarget *
+CSeekTarget::GetNext()
 {
 	return CSeekTargetPool::GetInstance()->Get(m_next);
 }
 
-CSeekTarget *CSeekTarget::GetPrev()
+CSeekTarget *
+CSeekTarget::GetPrev()
 {
 	return CSeekTargetPool::GetInstance()->Get(m_prev);
 }
 
 // Sets the point to the height of the player's feet unless it is already near to it
-void CSeekTarget::AdjustHeight(CVector *pos, int32 *unused)
+void
+CSeekTarget::AdjustHeight(CVector *pos, int32 *unused)
 {
 	CPlayerPed *player = FindPlayerPed();
 	float z = player->GetPosition().z - 1.04f + 0.3f;
-	if(player->m_pMyVehicle && player->m_pMyVehicle->m_vehType != VEHICLE_TYPE_CAR)
+	if (player->m_pMyVehicle && player->m_pMyVehicle->m_vehType != VEHICLE_TYPE_CAR)
 		return;
-	if(pos->z < z - 1.0f || pos->z > z + 1.0f)
+	if (pos->z < z - 1.0f || pos->z > z + 1.0f)
 		pos->z = z;
 }
 
-void CSeekTarget::Leave()
+void
+CSeekTarget::Leave()
 {
 	SetMoved();
 }
 
-void CSeekTarget::ProcessEnd(CSeekWay *way, sSeekState *state)
+void
+CSeekTarget::ProcessEnd(CSeekWay *way, sSeekState *state)
 {
 }
 
-int32 CSeekTarget::Compare(CSeekTarget *other)
+int32
+CSeekTarget::Compare(CSeekTarget *other)
 {
 	return 2;
 }
 
-float CSeekTarget::GetStepHeight()
+float
+CSeekTarget::GetStepHeight()
 {
 	return 0.3f;
 }
 
-void CSeekTarget::Clear()
+void
+CSeekTarget::Clear()
 {
 	bDone = false;
 	bUnk4_2 = false;
@@ -54,7 +62,8 @@ void CSeekTarget::Clear()
 	m_prev = SEEK_TARGET_NO_INDEX;
 }
 
-CVector CSeekTarget::GetSeekPosition()
+CVector
+CSeekTarget::GetSeekPosition()
 {
 	return GetPosition();
 }

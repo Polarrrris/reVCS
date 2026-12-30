@@ -17,22 +17,25 @@ void
 CKeyArray::Load(uint32 length, uint32 file, uint32 *offset)
 {
 #ifdef LCS_64
-	struct { uint32 value; char key[8]; } entry;	// in the file
+	struct {
+		uint32 value;
+		char key[8];
+	} entry; // in the file
 	numEntries = length / sizeof(entry);
 	entries = new CKeyEntry[numEntries];
-	for(uint32 i = 0; i < numEntries; i++){
-		CFileMgr::Read(file, (char*)&entry, sizeof(entry));
-		entries[i].value = (uint16*)(uintptr)entry.value;	// Update makes an address of it
+	for (uint32 i = 0; i < numEntries; i++) {
+		CFileMgr::Read(file, (char *)&entry, sizeof(entry));
+		entries[i].value = (uint16 *)(uintptr)entry.value; // Update makes an address of it
 		memcpy(entries[i].key, entry.key, sizeof(entry.key));
 		*offset += sizeof(entry);
 	}
 #else
 	numEntries = length / sizeof(CKeyEntry);
 	entries = new CKeyEntry[numEntries];
-	for(uint32 i = 0; i < length; i++){
+	for (uint32 i = 0; i < length; i++) {
 		char c;
 		CFileMgr::Read(file, &c, 1);
-		((char*)entries)[i] = c;
+		((char *)entries)[i] = c;
 		(*offset)++;
 	}
 #endif
@@ -42,7 +45,7 @@ CKeyArray::Load(uint32 length, uint32 file, uint32 *offset)
 void
 CKeyArray::Unload()
 {
-	if(entries){
+	if (entries) {
 		delete[] entries;
 		entries = nil;
 	}
@@ -54,23 +57,23 @@ void
 CKeyArray::Update(uint16 *chars)
 {
 	CKeyEntry *entry = entries;
-	for(uint32 i = 0; i < numEntries; i++){
-		entry->value = (uint16*)((uint8*)chars + (uintptr)entry->value);
+	for (uint32 i = 0; i < numEntries; i++) {
+		entry->value = (uint16 *)((uint8 *)chars + (uintptr)entry->value);
 		entry++;
 	}
 }
 
 // 0x332058
-uint16*
+uint16 *
 CKeyArray::Search(const char *key, uint8 *result)
 {
 	char errstr[25];
-	CKeyEntry *found = BinarySearch(key, entries, 0, numEntries-1);
+	CKeyEntry *found = BinarySearch(key, entries, 0, numEntries - 1);
 
-	if(found == nil){
+	if (found == nil) {
 		*result = false;
 		sprintf(errstr, "");
-		for(uint16 i = 0; i < 25; i++)
+		for (uint16 i = 0; i < 25; i++)
 			WideErrorString[i] = errstr[i];
 		return WideErrorString;
 	}
@@ -79,20 +82,20 @@ CKeyArray::Search(const char *key, uint8 *result)
 }
 
 // 0x332100
-CKeyEntry*
+CKeyEntry *
 CKeyArray::BinarySearch(const char *key, CKeyEntry *entries, int16 low, int16 high)
 {
-	if(low > high)
+	if (low > high)
 		return nil;
 
-	uint16 mid = (low + high)/2;
+	uint16 mid = (low + high) / 2;
 	int32 diff = strcmp(key, entries[mid].key);
-	if(diff == 0)
+	if (diff == 0)
 		return &entries[mid];
-	if(diff < 0)
-		return BinarySearch(key, entries, low, mid-1);
-	if(diff > 0)
-		return BinarySearch(key, entries, mid+1, high);
+	if (diff < 0)
+		return BinarySearch(key, entries, low, mid - 1);
+	if (diff > 0)
+		return BinarySearch(key, entries, mid + 1, high);
 	return nil;
 }
 
@@ -102,10 +105,10 @@ CData::Load(uint32 length, size_t file, uint32 *offset)
 {
 	numChars = length / sizeof(uint16);
 	chars = new uint16[numChars];
-	for(uint32 i = 0; i < length; i++){
+	for (uint32 i = 0; i < length; i++) {
 		char c;
 		CFileMgr::Read(file, &c, 1);
-		((char*)chars)[i] = c;
+		((char *)chars)[i] = c;
 		(*offset)++;
 	}
 }
@@ -114,7 +117,7 @@ CData::Load(uint32 length, size_t file, uint32 *offset)
 void
 CData::Unload()
 {
-	if(chars){
+	if (chars) {
 		delete[] chars;
 		chars = nil;
 	}
@@ -127,23 +130,25 @@ CMissionTextOffsets::Load(uint32 table_size, size_t file, uint32 *bytes_read, in
 {
 	uint32 num = table_size / sizeof(Entry);
 	uint16 i = 0;
-	if(i < table_size / sizeof(Entry)) do{
-		char offset[4];
-		for(uint16 j = 0; j < 8; j++){
-			char c;
-			CFileMgr::Read(file, &c, 1);
-			data[i].szMissionName[j] = c;
-			(*bytes_read)++;
-		}
-		for(uint16 j = 0; j < 4; j++){
-			CFileMgr::Read(file, &offset[j], 1);
-			(*bytes_read)++;
-		}
-		data[i].offset = *(uint32*)offset;
-	} while(++i < num);
+	if (i < table_size / sizeof(Entry))
+		do {
+			char offset[4];
+			for (uint16 j = 0; j < 8; j++) {
+				char c;
+				CFileMgr::Read(file, &c, 1);
+				data[i].szMissionName[j] = c;
+				(*bytes_read)++;
+			}
+			for (uint16 j = 0; j < 4; j++) {
+				CFileMgr::Read(file, &offset[j], 1);
+				(*bytes_read)++;
+			}
+			data[i].offset = *(uint32 *)offset;
+		} while (++i < num);
 	size = num;
 }
 
+// clang-format off
 uint16 UpperCaseTable[128] = {
 	128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
 	144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136,
@@ -164,42 +169,43 @@ uint16 FrenchUpperCaseTable[128] = {
 	224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239,
 	240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
+// clang-format on
 
 // 0x332420
 uint16
 CText::GetUpperCase(uint16 c)
 {
-	switch(encoding){
+	switch (encoding) {
 	case 'e':
-		if(c >= 'a' && c <= 'z')
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
 		break;
 	case 'f':
-		if(c >= 'a' && c <= 'z')
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
-		if(c >= 128 && c <= 255)
-			return FrenchUpperCaseTable[c-128];
+		if (c >= 128 && c <= 255)
+			return FrenchUpperCaseTable[c - 128];
 		break;
 	case 'g':
 	case 'i':
 	case 's':
-		if(c >= 'a' && c <= 'z')
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
-		if(c >= 128 && c <= 255)
-			return UpperCaseTable[c-128];
+		if (c >= 128 && c <= 255)
+			return UpperCaseTable[c - 128];
 		break;
 	}
 	return c;
 }
 
 // 0x3324E0
-char*
+char *
 UnicodeToAscii(uint16 *src)
 {
 	static char aStr[256];
 	int32 len;
-	for(len = 0; src != nil && len < 256-1 && *src != 0; src++, len++){
-		if(*src >= 128)
+	for (len = 0; src != nil && len < 256 - 1 && *src != 0; src++, len++) {
+		if (*src >= 128)
 			aStr[len] = '#';
 		else
 			aStr[len] = *src;
@@ -209,25 +215,25 @@ UnicodeToAscii(uint16 *src)
 }
 
 // 0x332550
-char*
+char *
 UnicodeToAnsi(uint16 *src)
 {
 	static char aStr[256];
 	int32 len;
-	for(len = 0; src != nil && len < 256-1 && *src != 0; src++, len++)
+	for (len = 0; src != nil && len < 256 - 1 && *src != 0; src++, len++)
 		aStr[len] = *src;
 	aStr[len] = '\0';
 	return aStr;
 }
 
 // 0x3325B0. 256 characters and the end are one byte more than the buffer holds: a bug of the original
-char*
+char *
 UnicodeToAsciiForSaveLoad(uint16 *src)
 {
 	static char aStr[256];
 	int32 len;
-	for(len = 0; src != nil && len < 256 && *src != 0; src++, len++){
-		if(*src >= 256)
+	for (len = 0; src != nil && len < 256 && *src != 0; src++, len++) {
+		if (*src >= 256)
 			aStr[len] = '#';
 		else
 			aStr[len] = *src;
@@ -240,8 +246,8 @@ UnicodeToAsciiForSaveLoad(uint16 *src)
 void
 CText::ReadChunkHeader(ChunkHeader *buf, uint32 file, uint32 *bytes_read)
 {
-	char *p = (char*)buf;
-	for(uint16 i = 0; i < sizeof(ChunkHeader); i++){
+	char *p = (char *)buf;
+	for (uint16 i = 0; i < sizeof(ChunkHeader); i++) {
 		char c;
 		CFileMgr::Read(file, &c, 1);
 		p[i] = c;
@@ -256,7 +262,7 @@ CText::Load()
 	ChunkHeader header;
 	char filename[32];
 	header.size = 0;
-	for(int32 i = 0; i < 4; i++)
+	for (int32 i = 0; i < 4; i++)
 		header.magic[i] = '\0';
 	bIsMissionTextLoaded = false;
 	bHasMissionTextOffsets = false;
@@ -264,7 +270,7 @@ CText::Load()
 	Unload();
 
 	CFileMgr::SetDir("RUNDATA");
-	switch(cLanguage::Instance()->language){
+	switch (cLanguage::Instance()->language) {
 	case cLanguage::AMERICAN: sprintf(filename, "ENGLISH.GXT"); break;
 	case cLanguage::FRENCH: sprintf(filename, "FRENCH.GXT"); break;
 	case cLanguage::GERMAN: sprintf(filename, "GERMAN.GXT"); break;
@@ -274,21 +280,21 @@ CText::Load()
 
 	uint32 file = CFileMgr::OpenFile(filename, "rb");
 	uint32 offset = 0;
-	while(!tkey_loaded || !tdat_loaded){
+	while (!tkey_loaded || !tdat_loaded) {
 		ReadChunkHeader(&header, file, &offset);
-		if(header.size == 0)
+		if (header.size == 0)
 			continue;
-		if(strncmp(header.magic, "TABL", 4) == 0){
+		if (strncmp(header.magic, "TABL", 4) == 0) {
 			MissionTextOffsets.Load(header.size, file, &offset, 0x58000);
 			bHasMissionTextOffsets = true;
-		}else if(strncmp(header.magic, "TKEY", 4) == 0){
+		} else if (strncmp(header.magic, "TKEY", 4) == 0) {
 			keyArray.Load(header.size, file, &offset);
 			tkey_loaded = true;
-		}else if(strncmp(header.magic, "TDAT", 4) == 0){
+		} else if (strncmp(header.magic, "TDAT", 4) == 0) {
 			data.Load(header.size, file, &offset);
 			tdat_loaded = true;
-		}else{
-			for(uint16 i = 0; i < header.size; i++){
+		} else {
+			for (uint16 i = 0; i < header.size; i++) {
 				char c;
 				CFileMgr::Read(file, &c, 1);
 				offset++;
@@ -330,12 +336,12 @@ CText::LoadMissionText(char *MissionTableName)
 	mission_keyArray.Unload();
 	mission_data.Unload();
 	bIsMissionTextLoaded = false;
-	for(i = 0; i < 8; i++)
+	for (i = 0; i < 8; i++)
 		szMissionTableName[i] = '\0';
 
 	bool found = false;
-	for(i = 0; i < MissionTextOffsets.size && !found;){
-		if(strcmp(MissionTextOffsets.data[i].szMissionName, MissionTableName) == 0)
+	for (i = 0; i < MissionTextOffsets.size && !found;) {
+		if (strcmp(MissionTextOffsets.data[i].szMissionName, MissionTableName) == 0)
 			found = true;
 		else
 			i++;
@@ -343,11 +349,11 @@ CText::LoadMissionText(char *MissionTableName)
 
 	int16 table = i;
 	sprintf(str, "CText::LoadMissionText - couldn't find %s", MissionTableName);
-	if(!found)
+	if (!found)
 		return;
 
 	CFileMgr::SetDir("RUNDATA");
-	switch(cLanguage::Instance()->language){
+	switch (cLanguage::Instance()->language) {
 	case cLanguage::AMERICAN: sprintf(filename, "ENGLISH.GXT"); break;
 	case cLanguage::FRENCH: sprintf(filename, "FRENCH.GXT"); break;
 	case cLanguage::GERMAN: sprintf(filename, "GERMAN.GXT"); break;
@@ -360,25 +366,25 @@ CText::LoadMissionText(char *MissionTableName)
 	CFileMgr::Seek(file, offset, 0);
 
 	uint32 bytes_read = 0;
-	for(i = 0; i < 8; i++){
+	for (i = 0; i < 8; i++) {
 		CFileMgr::Read(file, &TableCheck[i], 1);
 		bytes_read++;
 	}
-	if(strncmp(TableCheck, MissionTableName, 8) != 0)
+	if (strncmp(TableCheck, MissionTableName, 8) != 0)
 		sprintf(str, "CText::LoadMissionText - expected to find %s in the text file", MissionTableName);
 
-	while(!tkey_loaded || !tdat_loaded){
+	while (!tkey_loaded || !tdat_loaded) {
 		ReadChunkHeader(&header, file, &bytes_read);
-		if(header.size == 0)
+		if (header.size == 0)
 			continue;
-		if(strncmp(header.magic, "TKEY", 4) == 0){
+		if (strncmp(header.magic, "TKEY", 4) == 0) {
 			mission_keyArray.Load(header.size, file, &bytes_read);
 			tkey_loaded = true;
-		}else if(strncmp(header.magic, "TDAT", 4) == 0){
+		} else if (strncmp(header.magic, "TDAT", 4) == 0) {
 			mission_data.Load(header.size, file, &bytes_read);
 			tdat_loaded = true;
-		}else{
-			for(uint16 i = 0; i < header.size; i++){
+		} else {
+			for (uint16 i = 0; i < header.size; i++) {
 				char c;
 				CFileMgr::Read(file, &c, 1);
 				bytes_read++;
@@ -405,18 +411,18 @@ CText::Unload()
 	mission_keyArray.Unload();
 	mission_data.Unload();
 	bIsMissionTextLoaded = false;
-	for(uint16 i = 0; i < 8; i++)
+	for (uint16 i = 0; i < 8; i++)
 		szMissionTableName[i] = '\0';
 }
 
 // 0x332E68
-uint16*
+uint16 *
 CText::Get(const char *key)
 {
-	REPLAY(if(uint16 *own = FindOwnText(key)) return own;)
+	REPLAY(if (uint16 *own = FindOwnText(key)) return own;)
 	uint8 result = false;
 	uint16 *outstr = keyArray.Search(key, &result);
-	if(!result && bHasMissionTextOffsets && bIsMissionTextLoaded)
+	if (!result && bHasMissionTextOffsets && bIsMissionTextLoaded)
 		outstr = mission_keyArray.Search(key, &result);
 	return outstr;
 }
@@ -427,7 +433,7 @@ CText::Exists(const char *key)
 {
 	uint8 result = false;
 	keyArray.Search(key, &result);
-	if(!result && bHasMissionTextOffsets && bIsMissionTextLoaded)
+	if (!result && bHasMissionTextOffsets && bIsMissionTextLoaded)
 		mission_keyArray.Search(key, &result);
 	return result;
 }
@@ -440,18 +446,42 @@ CText::CText()
 	bHasMissionTextOffsets = false;
 	bDiscMessagesLoaded = false;
 	bIsLoaded = false;
-	for(uint16 i = 0; i < 8; i++)
+	for (uint16 i = 0; i < 8; i++)
 		szMissionTableName[i] = '\0';
-	for(uint16 i = 0; i < 25; i++)
+	for (uint16 i = 0; i < 25; i++)
 		WideErrorString[i] = 0;
 }
 
-uint16 *CText::GetDiscErrorMessage() { return msgDiscError; }
-uint16 *CText::GetLoadingMessage() { return msgLoading; }
-uint16 *CText::GetWrongDiscMessage() { return msgWrongDisc; }
-uint16 *CText::GetOpenCoverMessage() { return msgOpenCover; }
-uint16 *CText::GetNoDiscMessage() { return msgNoDisc; }
-uint8 CText::AreDiscMessagesLoaded() { return bDiscMessagesLoaded; }
+uint16 *
+CText::GetDiscErrorMessage()
+{
+	return msgDiscError;
+}
+uint16 *
+CText::GetLoadingMessage()
+{
+	return msgLoading;
+}
+uint16 *
+CText::GetWrongDiscMessage()
+{
+	return msgWrongDisc;
+}
+uint16 *
+CText::GetOpenCoverMessage()
+{
+	return msgOpenCover;
+}
+uint16 *
+CText::GetNoDiscMessage()
+{
+	return msgNoDisc;
+}
+uint8
+CText::AreDiscMessagesLoaded()
+{
+	return bDiscMessagesLoaded;
+}
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-CText *CText::msInstance;	// 0x3D89B8
+CText *CText::msInstance; // 0x3D89B8

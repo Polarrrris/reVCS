@@ -2,8 +2,21 @@
 #include "devicemanager.h"
 #include "paddata.h"
 
-static sPadData gaPads[2];	// 0x60B8C0
-enum { PAD_L1 = 4, PAD_R1 = 8, PAD_TRIANGLE = 0x10, PAD_CIRCLE = 0x20, PAD_CROSS = 0x40, PAD_SQUARE = 0x80, PAD_SELECT = 0x100, PAD_START = 0x800, PAD_UP = 0x1000, PAD_RIGHT = 0x2000, PAD_DOWN = 0x4000, PAD_LEFT = 0x8000 };
+static sPadData gaPads[2]; // 0x60B8C0
+enum {
+	PAD_L1 = 4,
+	PAD_R1 = 8,
+	PAD_TRIANGLE = 0x10,
+	PAD_CIRCLE = 0x20,
+	PAD_CROSS = 0x40,
+	PAD_SQUARE = 0x80,
+	PAD_SELECT = 0x100,
+	PAD_START = 0x800,
+	PAD_UP = 0x1000,
+	PAD_RIGHT = 0x2000,
+	PAD_DOWN = 0x4000,
+	PAD_LEFT = 0x8000
+};
 
 cJoyPad::cJoyPad(int32 port)
 {
@@ -14,9 +27,9 @@ cJoyPad::cJoyPad(int32 port)
 bool
 cJoyPad::Open()
 {
-	if(m_isOpen)
+	if (m_isOpen)
 		return true;
-	if(m_port == 0)
+	if (m_port == 0)
 		PadInit(0);
 	PadOpen(&gaPads[m_port], m_port, 0, 32);
 	m_isOpen = true;
@@ -33,29 +46,37 @@ cJoyPad::Close()
 void
 cJoyPad::Update()
 {
-	if(!m_isOpen)
+	if (!m_isOpen)
 		return;
 	ClearAll();
-	if(!PadRead(&gaPads[m_port]))
+	if (!PadRead(&gaPads[m_port]))
 		return;
 	uint32 state = 0;
-	if(gaPads[m_port].m_buttons & PAD_LEFT)
+	if (gaPads[m_port].m_buttons & PAD_LEFT)
 		state = 0x80;
-	else if(gaPads[m_port].m_buttons & PAD_RIGHT)
+	else if (gaPads[m_port].m_buttons & PAD_RIGHT)
 		state = 0x20;
-	if(gaPads[m_port].m_buttons & PAD_UP)
+	if (gaPads[m_port].m_buttons & PAD_UP)
 		state |= 0x10;
-	else if(gaPads[m_port].m_buttons & PAD_DOWN)
+	else if (gaPads[m_port].m_buttons & PAD_DOWN)
 		state |= 0x40;
-	if(gaPads[m_port].m_buttons & PAD_SQUARE) state |= 0x8000;
-	if(gaPads[m_port].m_buttons & PAD_CIRCLE) state |= 0x2000;
-	if(gaPads[m_port].m_buttons & PAD_TRIANGLE) state |= 0x1000;
-	if(gaPads[m_port].m_buttons & PAD_CROSS) state |= 0x4000;
-	if(gaPads[m_port].m_buttons & PAD_START) state |= 8;
-	if(gaPads[m_port].m_buttons & PAD_SELECT) state |= 1;
-	if(gaPads[m_port].m_buttons & PAD_L1) state |= 0x100;
-	if(gaPads[m_port].m_buttons & PAD_R1) state |= 0x200;
-	pressed = (state ^ buttons) & state;	// the buttons were cleared above
+	if (gaPads[m_port].m_buttons & PAD_SQUARE)
+		state |= 0x8000;
+	if (gaPads[m_port].m_buttons & PAD_CIRCLE)
+		state |= 0x2000;
+	if (gaPads[m_port].m_buttons & PAD_TRIANGLE)
+		state |= 0x1000;
+	if (gaPads[m_port].m_buttons & PAD_CROSS)
+		state |= 0x4000;
+	if (gaPads[m_port].m_buttons & PAD_START)
+		state |= 8;
+	if (gaPads[m_port].m_buttons & PAD_SELECT)
+		state |= 1;
+	if (gaPads[m_port].m_buttons & PAD_L1)
+		state |= 0x100;
+	if (gaPads[m_port].m_buttons & PAD_R1)
+		state |= 0x200;
+	pressed = (state ^ buttons) & state; // the buttons were cleared above
 	buttons = state;
 	leftX = gaPads[m_port].leftX * (1.0f / 128.0f);
 	leftY = gaPads[m_port].leftY * (1.0f / 128.0f);
@@ -66,8 +87,8 @@ cJoyPad::Update()
 void
 cJoyPad::ClearAll()
 {
-	uint32 *p = unk_8;	// and the sticks behind it
-	for(int32 i = 19; i >= 0; i--)
+	uint32 *p = unk_8; // and the sticks behind it
+	for (int32 i = 19; i >= 0; i--)
 		p[i] = 0;
 	buttons = 0;
 	pressed = 0;

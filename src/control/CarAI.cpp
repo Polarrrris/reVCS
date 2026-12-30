@@ -17,56 +17,72 @@
 // a macro in the original too: the first argument is evaluated four times
 #define DISTANCE2D(a, b) Sqrt(((a).x - (b).x) * ((a).x - (b).x) + ((a).y - (b).y) * ((a).y - (b).y))
 
-float CCarAI::FindSwitchDistanceClose(CVehicle *pVehicle)
+float
+CCarAI::FindSwitchDistanceClose(CVehicle *pVehicle)
 {
 	return pVehicle->AutoPilot.GetSwitchDistance();
 }
 
-static inline float FindSwitchDistanceFarNormalVehicle(CVehicle *pVehicle) { return pVehicle->AutoPilot.GetSwitchDistance() + 5.0f; }
-
-float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
+static inline float
+FindSwitchDistanceFarNormalVehicle(CVehicle *pVehicle)
 {
-	if(pVehicle->bIsLawEnforcer)
+	return pVehicle->AutoPilot.GetSwitchDistance() + 5.0f;
+}
+
+float
+CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
+{
+	if (pVehicle->bIsLawEnforcer)
 		return 50.0f;
 	return FindSwitchDistanceFarNormalVehicle(pVehicle);
 }
 
-void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
+void
+CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
 {
-	if(FindPlayerPed()->m_Wanted.m_bIgnoredByEveryone || pVehicle->bIsLawEnforcer &&
-		(FindPlayerPed()->m_Wanted.m_nWantedLevel == 0 || FindPlayerPed()->m_Wanted.m_bIgnoredByCops || CCullZones::NoPolice())){
+	if (FindPlayerPed()->m_Wanted.m_bIgnoredByEveryone ||
+		pVehicle->bIsLawEnforcer &&
+			(FindPlayerPed()->m_Wanted.m_nWantedLevel == 0 || FindPlayerPed()->m_Wanted.m_bIgnoredByCops ||
+				CCullZones::NoPolice())) {
 		CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 		pVehicle->AutoPilot.SetCarMission(MISSION_CRUISE);
 		pVehicle->AutoPilot.SetDrivingStyle(DRIVINGSTYLE_STOP_FOR_CARS);
 		pVehicle->m_bSirenOrAlarm = false;
-		if(CCullZones::NoPolice())
+		if (CCullZones::NoPolice())
 			pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 	}
 }
 
-#define IsFarFromPlayer(pos, dist) (Abs(FindPlayerCoors().x - (pos).x) > (dist) || Abs(FindPlayerCoors().y - (pos).y) > (dist))
+#define IsFarFromPlayer(pos, dist) \
+	(Abs(FindPlayerCoors().x - (pos).x) > (dist) || Abs(FindPlayerCoors().y - (pos).y) > (dist))
 
-static inline bool IsAlmostEqual(float a, float b, float eps) { return AbsRef(a - b) < eps; }
-static inline float FindSpeedMultiplierWithSpeedFromNodes(int8 type)
+static inline bool
+IsAlmostEqual(float a, float b, float eps)
 {
-	switch(type){
+	return AbsRef(a - b) < eps;
+}
+static inline float
+FindSpeedMultiplierWithSpeedFromNodes(int8 type)
+{
+	switch (type) {
 	case 1: return 1.5f;
 	case 2: return 2.0f;
 	}
 	return 1.0f;
 }
 
-void CCarAI::UpdateCarAI(CVehicle *pVehicle)
+void
+CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
-	if(pVehicle->bIsLawEnforcer){
-		if(pVehicle->AutoPilot.GetCarMission() == MISSION_BLOCKPLAYER_FARAWAY ||
+	if (pVehicle->bIsLawEnforcer) {
+		if (pVehicle->AutoPilot.GetCarMission() == MISSION_BLOCKPLAYER_FARAWAY ||
 			pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY ||
 			pVehicle->AutoPilot.GetCarMission() == MISSION_BLOCKPLAYER_CLOSE ||
 			pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_CLOSE)
 			pVehicle->AutoPilot.SetCruiseSpeed(FindPoliceCarSpeedForWantedLevel(pVehicle));
 	}
 	float distance;
-	switch(pVehicle->GetStatus()){
+	switch (pVehicle->GetStatus()) {
 	case STATUS_PLAYER:
 	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
 	case STATUS_TRAIN_MOVING:
@@ -76,160 +92,159 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 	case STATUS_HELI:
 	case STATUS_PLANE:
 	case STATUS_PLAYER_REMOTE:
-	case STATUS_PLAYER_DISABLED:
-		break;
+	case STATUS_PLAYER_DISABLED: break;
 	case STATUS_SIMPLE:
-		if((pVehicle->m_randomSeed & 63) == (CTimer::GetFrameCounter() & 63)){
+		if ((pVehicle->m_randomSeed & 63) == (CTimer::GetFrameCounter() & 63)) {
 			CColPoint point;
 			CEntity *entity;
-			if(!CWorld::ProcessVerticalLine(pVehicle->GetPosition(), -2.0f, point, entity, true, false, false, false, true, false, nil))
+			if (!CWorld::ProcessVerticalLine(
+					pVehicle->GetPosition(), -2.0f, point, entity, true, false, false, false, true, false, nil))
 				pVehicle->SetStatus(STATUS_PHYSICS);
 		}
 	case STATUS_PHYSICS:
-		switch(pVehicle->AutoPilot.GetCarMission()){
-		case MISSION_RAMPLAYER_FARAWAY:
-		{
+		switch (pVehicle->AutoPilot.GetCarMission()) {
+		case MISSION_RAMPLAYER_FARAWAY: {
 			distance = DISTANCE2D(FindPlayerCoors(), pVehicle->GetPosition());
-			if(distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding()){
+			if (distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding()) {
 				pVehicle->AutoPilot.SetCarMission(MISSION_RAMPLAYER_CLOSE);
-				if(pVehicle->UsesSiren())
+				if (pVehicle->UsesSiren())
 					pVehicle->m_bSirenOrAlarm = true;
 			}
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		}
-		case MISSION_RAMPLAYER_CLOSE:
-		{
+		case MISSION_RAMPLAYER_CLOSE: {
 			distance = DISTANCE2D(FindPlayerCoors(), pVehicle->GetPosition());
-			if(distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()){
+			if (distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()) {
 				bool joined = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true);
-				if(!joined){
+				if (!joined) {
 					pVehicle->AutoPilot.SetCarMission(MISSION_RAMPLAYER_FARAWAY);
 					pVehicle->m_bSirenOrAlarm = false;
 					pVehicle->m_nCarHornTimer = 0;
 				}
-			}else{
-				if(FindPlayerVehicle()){
-					if(pVehicle->GetHasCollidedWith(FindPlayerVehicle())){
-						if(pVehicle->AutoPilot.GetTempAction() != TEMPACT_TURNLEFT && pVehicle->AutoPilot.GetTempAction() != TEMPACT_TURNRIGHT){
-							if(FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f){
+			} else {
+				if (FindPlayerVehicle()) {
+					if (pVehicle->GetHasCollidedWith(FindPlayerVehicle())) {
+						if (pVehicle->AutoPilot.GetTempAction() != TEMPACT_TURNLEFT &&
+							pVehicle->AutoPilot.GetTempAction() != TEMPACT_TURNRIGHT) {
+							if (FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f) {
 								pVehicle->AutoPilot.SetTempAction(TEMPACT_REVERSE);
 								pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 800);
-							}else{
+							} else {
 								pVehicle->AutoPilot.SetTempAction(TEMPACT_REVERSE);
 								pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 50);
 							}
 						}
 					}
 				}
-				if(FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
+				if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 					pVehicle->m_nTimeBlocked += Quotient(1000.0f, 60.0f) * CTimer::GetTimeStep();
 				else
 					pVehicle->m_nTimeBlocked = 0;
-				if(!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
-					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f && pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING){
-					if(pVehicle->bIsLawEnforcer && (pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) && distance < 14.0f){
+				if (!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
+					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f &&
+						pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING) {
+					if (pVehicle->bIsLawEnforcer &&
+						(pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) && distance < 14.0f) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.SetCruiseSpeed(0);
 						pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
-						if(FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
+						if (FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
 							pVehicle->m_bSirenOrAlarm = false;
 					}
 				}
 			}
-			if(pVehicle->bIsLawEnforcer)
+			if (pVehicle->bIsLawEnforcer)
 				MellowOutChaseSpeed(pVehicle);
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		}
-		case MISSION_BLOCKPLAYER_FARAWAY:
-		{
+		case MISSION_BLOCKPLAYER_FARAWAY: {
 			distance = DISTANCE2D(FindPlayerCoors(), pVehicle->GetPosition());
-			if(distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding()){
+			if (distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding()) {
 				pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_CLOSE);
-				if(pVehicle->UsesSiren())
+				if (pVehicle->UsesSiren())
 					pVehicle->m_bSirenOrAlarm = true;
 			}
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		}
-		case MISSION_BLOCKPLAYER_CLOSE:
-		{
+		case MISSION_BLOCKPLAYER_CLOSE: {
 			distance = DISTANCE2D(FindPlayerCoors(), pVehicle->GetPosition());
-			if(distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()){
+			if (distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()) {
 				bool joined = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true);
-				if(!joined){
+				if (!joined) {
 					pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_FARAWAY);
 					pVehicle->m_bSirenOrAlarm = false;
 					pVehicle->m_nCarHornTimer = 0;
 				}
-			}else{
-				if(FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.04f)
+			} else {
+				if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.04f)
 					pVehicle->m_nTimeBlocked += Quotient(1000.0f, 60.0f) * CTimer::GetTimeStep();
 				else
 					pVehicle->m_nTimeBlocked = 0;
-				if(!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
-					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.04f && pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING){
-					if(pVehicle->bIsLawEnforcer && (pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) && distance < 14.0f){
+				if (!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
+					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.04f &&
+						pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING) {
+					if (pVehicle->bIsLawEnforcer &&
+						(pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) && distance < 14.0f) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.SetCruiseSpeed(0);
 						pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
-						if(FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
+						if (FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
 							pVehicle->m_bSirenOrAlarm = false;
 					}
 				}
 			}
-			if(pVehicle->bIsLawEnforcer)
+			if (pVehicle->bIsLawEnforcer)
 				MellowOutChaseSpeed(pVehicle);
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		}
 		case MISSION_GOTOCOORDS:
 			distance = DISTANCE2D(pVehicle->AutoPilot.GetDestinationCoors(), pVehicle->GetPosition());
-			if(distance < pVehicle->AutoPilot.GetSwitchDistance() ||
-				pVehicle->AutoPilot.GetIgnorePathfinding())
+			if (distance < pVehicle->AutoPilot.GetSwitchDistance() || pVehicle->AutoPilot.GetIgnorePathfinding())
 				pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS_STRAIGHT);
 			break;
 		case MISSION_GOTOCOORDS_ACCURATE:
 			distance = DISTANCE2D(pVehicle->AutoPilot.GetDestinationCoors(), pVehicle->GetPosition());
-			if(distance < pVehicle->AutoPilot.GetSwitchDistance() ||
-				pVehicle->AutoPilot.GetIgnorePathfinding())
+			if (distance < pVehicle->AutoPilot.GetSwitchDistance() || pVehicle->AutoPilot.GetIgnorePathfinding())
 				pVehicle->AutoPilot.SetCarMission(MISSION_GOTO_COORDS_STRAIGHT_ACCURATE);
 			break;
-		case MISSION_GOTOCOORDS_STRAIGHT:
-		{
+		case MISSION_GOTOCOORDS_STRAIGHT: {
 			distance = DISTANCE2D(pVehicle->AutoPilot.GetDestinationCoors(), pVehicle->GetPosition());
-			if((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
+			if ((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
 				pVehicle->AutoPilot.SetCarMission(MISSION_EMERGENCYVEHICLE_STOP);
-			if(distance < 3.0f){
+			if (distance < 3.0f) {
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
-				if(pVehicle->bParking){
+				if (pVehicle->bParking) {
 					TellOccupantsToLeaveCar(pVehicle);
 					pVehicle->bParking = false;
 				}
-			}else if(distance > FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding() && (CTimer::GetFrameCounter() & 7) == 0){
+			} else if (distance > FindSwitchDistanceFarNormalVehicle(pVehicle) &&
+				!pVehicle->AutoPilot.GetIgnorePathfinding() && (CTimer::GetFrameCounter() & 7) == 0) {
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
-				if(CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.GetDestinationCoors(), true))
+				if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.GetDestinationCoors(), true))
 					pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS_STRAIGHT);
 				else
 					pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS);
 			}
 			break;
 		}
-		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-		{
+		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE: {
 			distance = DISTANCE2D(pVehicle->AutoPilot.GetDestinationCoors(), pVehicle->GetPosition());
-			if(distance < 1.0f){
+			if (distance < 1.0f) {
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
-				if(pVehicle->bParking){
+				if (pVehicle->bParking) {
 					TellOccupantsToLeaveCar(pVehicle);
 					pVehicle->bParking = false;
 				}
-			}else if(distance > FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding() && (CTimer::GetFrameCounter() & 7) == 0){
+			} else if (distance > FindSwitchDistanceFarNormalVehicle(pVehicle) &&
+				!pVehicle->AutoPilot.GetIgnorePathfinding() && (CTimer::GetFrameCounter() & 7) == 0) {
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
-				if(CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.GetDestinationCoors(), true))
+				if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.GetDestinationCoors(), true))
 					pVehicle->AutoPilot.SetCarMission(MISSION_GOTO_COORDS_STRAIGHT_ACCURATE);
 				else
 					pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS_ACCURATE);
@@ -237,35 +252,35 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 			break;
 		}
 		case MISSION_EMERGENCYVEHICLE_STOP:
-			if(pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
+			if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f) {
 				float dist;
-				if(pVehicle->bIsAmbulanceOnDuty){
+				if (pVehicle->bIsAmbulanceOnDuty) {
 					dist = 30.0f;
-					if(gAccidentManager.FindNearestAccident(pVehicle->GetPosition(), &dist)){
+					if (gAccidentManager.FindNearestAccident(pVehicle->GetPosition(), &dist)) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.SetCarMission(MISSION_STOP_FOREVER);
-					}else{
+					} else {
 						CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 						pVehicle->AutoPilot.SetCarMission(MISSION_CRUISE);
 						pVehicle->m_bSirenOrAlarm = false;
 						pVehicle->AutoPilot.SetCruiseSpeed(17);
 						float dist;
-				if(pVehicle->bIsAmbulanceOnDuty){
+						if (pVehicle->bIsAmbulanceOnDuty) {
 							pVehicle->bIsAmbulanceOnDuty = false;
 							--CCarCtrl::NumAmbulancesOnDuty;
 						}
 					}
-				}else if(pVehicle->bIsFireTruckOnDuty){
+				} else if (pVehicle->bIsFireTruckOnDuty) {
 					dist = 30.0f;
-					if(gFireManager.FindNearestFire(pVehicle->GetPosition(), &dist)){
+					if (gFireManager.FindNearestFire(pVehicle->GetPosition(), &dist)) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.SetCarMission(MISSION_STOP_FOREVER);
-					}else{
+					} else {
 						CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 						pVehicle->AutoPilot.SetCarMission(MISSION_CRUISE);
 						pVehicle->m_bSirenOrAlarm = false;
 						pVehicle->AutoPilot.SetCruiseSpeed(17);
-						if(pVehicle->bIsFireTruckOnDuty){
+						if (pVehicle->bIsFireTruckOnDuty) {
 							pVehicle->bIsFireTruckOnDuty = false;
 							--CCarCtrl::NumFiretrucksOnDuty;
 						}
@@ -274,121 +289,117 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 			}
 			break;
 		case MISSION_RAMCAR_FARAWAY:
-			if(pVehicle->AutoPilot.GetTargetCar()){
+			if (pVehicle->AutoPilot.GetTargetCar()) {
 				distance = DISTANCE2D(pVehicle->AutoPilot.GetTargetCar()->GetPosition(), pVehicle->GetPosition());
-				if(distance < FindSwitchDistanceClose(pVehicle) ||
-					pVehicle->AutoPilot.GetIgnorePathfinding())
+				if (distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding())
 					pVehicle->AutoPilot.SetCarMission(MISSION_RAMCAR_CLOSE);
-			}else
+			} else
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 			break;
 		case MISSION_RAMCAR_CLOSE:
-			if(pVehicle->AutoPilot.GetTargetCar()){
+			if (pVehicle->AutoPilot.GetTargetCar()) {
 				BackToCruisingIfNoWantedLevel(pVehicle);
 				distance = DISTANCE2D(pVehicle->AutoPilot.GetTargetCar()->GetPosition(), pVehicle->GetPosition());
-				if(distance > FindSwitchDistanceFar(pVehicle) &&
-					!pVehicle->AutoPilot.GetIgnorePathfinding()){
+				if (distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()) {
 					pVehicle->AutoPilot.SetCarMission(MISSION_RAMCAR_FARAWAY);
 					CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-				}else{
-					if(pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.GetTargetCar())){
-						if(pVehicle->GetMoveSpeed().Magnitude() < 0.04f){
+				} else {
+					if (pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.GetTargetCar())) {
+						if (pVehicle->GetMoveSpeed().Magnitude() < 0.04f) {
 							pVehicle->AutoPilot.SetTempAction(TEMPACT_REVERSE);
 							pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 800);
 						}
 					}
 				}
-			}else
+			} else
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 			break;
 		case MISSION_BLOCKCAR_FARAWAY:
-			if(pVehicle->AutoPilot.GetTargetCar()){
+			if (pVehicle->AutoPilot.GetTargetCar()) {
 				distance = DISTANCE2D(pVehicle->AutoPilot.GetTargetCar()->GetPosition(), pVehicle->GetPosition());
-				if(distance < FindSwitchDistanceClose(pVehicle) ||
-					pVehicle->AutoPilot.GetIgnorePathfinding()){
+				if (distance < FindSwitchDistanceClose(pVehicle) || pVehicle->AutoPilot.GetIgnorePathfinding()) {
 					pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKCAR_CLOSE);
-					if(pVehicle->UsesSiren())
+					if (pVehicle->UsesSiren())
 						pVehicle->m_bSirenOrAlarm = true;
 				}
-			}else
+			} else
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 			break;
 		case MISSION_BLOCKCAR_CLOSE:
-			if(pVehicle->AutoPilot.GetTargetCar()){
+			if (pVehicle->AutoPilot.GetTargetCar()) {
 				distance = DISTANCE2D(pVehicle->AutoPilot.GetTargetCar()->GetPosition(), pVehicle->GetPosition());
-				if(distance > FindSwitchDistanceFar(pVehicle) &&
-					!pVehicle->AutoPilot.GetIgnorePathfinding()){
+				if (distance > FindSwitchDistanceFar(pVehicle) && !pVehicle->AutoPilot.GetIgnorePathfinding()) {
 					pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKCAR_FARAWAY);
 					pVehicle->m_bSirenOrAlarm = false;
 					pVehicle->m_nCarHornTimer = 0;
 					CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 				}
-			}else
+			} else
 				pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 			break;
 		case MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
 			distance = DISTANCE2D(pVehicle->AutoPilot.GetDestinationCoors(), pVehicle->GetPosition());
-			if(distance < 1.5f)
+			if (distance < 1.5f)
 				pVehicle->AutoPilot.SetCarMission(MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2);
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
-		case MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
-		{
+		case MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2: {
 			distance = DISTANCE2D(FindPlayerCoors(), pVehicle->GetPosition());
-			if(distance < 13.0f){
+			if (distance < 13.0f) {
 				TellOccupantsToLeaveCar(pVehicle);
 				pVehicle->AutoPilot.SetCruiseSpeed(0);
 				pVehicle->AutoPilot.SetCarMission(MISSION_STOP_FOREVER);
 			}
-			if(distance > 70.0f || FindPlayerPed()->m_Wanted.m_bIgnoredByEveryone || pVehicle->bIsLawEnforcer &&
-				(FindPlayerPed()->m_Wanted.m_nWantedLevel == 0 || FindPlayerPed()->m_Wanted.m_bIgnoredByCops || CCullZones::NoPolice())){
+			if (distance > 70.0f || FindPlayerPed()->m_Wanted.m_bIgnoredByEveryone ||
+				pVehicle->bIsLawEnforcer &&
+					(FindPlayerPed()->m_Wanted.m_nWantedLevel == 0 || FindPlayerPed()->m_Wanted.m_bIgnoredByCops ||
+						CCullZones::NoPolice())) {
 				TellOccupantsToLeaveCar(pVehicle);
 				pVehicle->AutoPilot.SetCruiseSpeed(0);
 				pVehicle->AutoPilot.SetCarMission(MISSION_STOP_FOREVER);
 			}
 			break;
 		}
-		case MISSION_BLOCKPLAYER_FORWARDANDBACK:
-		{
+		case MISSION_BLOCKPLAYER_FORWARDANDBACK: {
 			float dx = FindPlayerCoors().x - pVehicle->GetPosition().x;
 			float dy = FindPlayerCoors().y - pVehicle->GetPosition().y;
 			float distance = MaxF(Sqrt(dx * dx + dy * dy), 0.001f);
 			dx /= distance;
 			dy /= distance;
-			if(!FindPlayerVehicle() || dx * FindPlayerSpeed().x + dy * FindPlayerSpeed().y > 0.05f)
+			if (!FindPlayerVehicle() || dx * FindPlayerSpeed().x + dy * FindPlayerSpeed().y > 0.05f)
 				pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_CLOSE);
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		}
 		case MISSION_ATTACKPLAYER:
-			if(pVehicle->bIsLawEnforcer)
+			if (pVehicle->bIsLawEnforcer)
 				MellowOutChaseSpeedBoat(pVehicle);
 			BackToCruisingIfNoWantedLevel(pVehicle);
 			break;
 		default:
-			if(pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel > 0 && !CCullZones::NoPolice()){
-				if(IsFarFromPlayer(pVehicle->GetPosition(), 14.0f)){
+			if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel > 0 && !CCullZones::NoPolice()) {
+				if (IsFarFromPlayer(pVehicle->GetPosition(), 14.0f)) {
 					pVehicle->AutoPilot.SetCruiseSpeed(FindPoliceCarSpeedForWantedLevel(pVehicle));
 					pVehicle->SetStatus(STATUS_PHYSICS);
-					if(pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT)
+					if (pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT)
 						pVehicle->AutoPilot.SetCarMission(FindPoliceBoatMissionForWantedLevel(pVehicle));
-					else if(pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
+					else if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
 						pVehicle->AutoPilot.SetCarMission(FindPoliceBikeMissionForWantedLevel(pVehicle));
 					else
 						pVehicle->AutoPilot.SetCarMission(FindPoliceCarMissionForWantedLevel(pVehicle));
 					pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
 					pVehicle->AutoPilot.SetDrivingStyle(DRIVINGSTYLE_AVOID_CARS);
-				}else if(pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE){
-					if(pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT){
+				} else if (pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE) {
+					if (pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT) {
 						pVehicle->AutoPilot.SetCarMission(FindPoliceBoatMissionForWantedLevel(pVehicle));
 						pVehicle->AutoPilot.SetDrivingStyle(DRIVINGSTYLE_AVOID_CARS);
 						pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
-					}else{
+					} else {
 						pVehicle->SetStatus(STATUS_PHYSICS);
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.SetCruiseSpeed(0);
 						pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
-						if(FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
+						if (FindPlayerPed()->m_Wanted.m_nWantedLevel <= 1)
 							pVehicle->m_bSirenOrAlarm = false;
 					}
 				}
@@ -402,45 +413,52 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 		pVehicle->AutoPilot.SetCruiseSpeed(0);
 		break;
 	}
-	if(pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel >= 1 && CCullZones::PoliceAbandonCars()){
+	if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel >= 1 && CCullZones::PoliceAbandonCars()) {
 		TellOccupantsToLeaveCar(pVehicle);
 		pVehicle->AutoPilot.SetCruiseSpeed(0);
 		pVehicle->AutoPilot.SetCarMission(MISSION_NONE);
 	}
 	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
-	if(flatSpeed > SQR(0.018f)){
+	if (flatSpeed > SQR(0.018f)) {
 		pVehicle->AutoPilot.SetTimeToStartMission(CTimer::GetTimeInMilliseconds());
 		pVehicle->AutoPilot.SetAntiReverseTimer(CTimer::GetTimeInMilliseconds());
 	}
-	if(pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.GetTempAction() == TEMPACT_NONE){
-		if(pVehicle->AutoPilot.GetCarMission() != MISSION_NONE){
-			if(pVehicle->AutoPilot.GetCarMission() != MISSION_STOP_FOREVER && pVehicle->AutoPilot.GetCarMission() != MISSION_BLOCKPLAYER_HANDBRAKESTOP &&
+	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.GetTempAction() == TEMPACT_NONE) {
+		if (pVehicle->AutoPilot.GetCarMission() != MISSION_NONE) {
+			if (pVehicle->AutoPilot.GetCarMission() != MISSION_STOP_FOREVER &&
+				pVehicle->AutoPilot.GetCarMission() != MISSION_BLOCKPLAYER_HANDBRAKESTOP &&
 				pVehicle->AutoPilot.GetCruiseSpeed() != 0 &&
-				(pVehicle->VehicleCreatedBy != RANDOM_VEHICLE || pVehicle->AutoPilot.GetCarMission() != MISSION_CRUISE)){
-				if(pVehicle->VehicleCreatedBy == MISSION_VEHICLE || pVehicle->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_STOP_FOR_CARS &&
-					pVehicle->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS){
-					if(CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
+				(pVehicle->VehicleCreatedBy != RANDOM_VEHICLE ||
+					pVehicle->AutoPilot.GetCarMission() != MISSION_CRUISE)) {
+				if (pVehicle->VehicleCreatedBy == MISSION_VEHICLE ||
+					pVehicle->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_STOP_FOR_CARS &&
+						pVehicle->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS) {
+					if (CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
 						pVehicle->AutoPilot.SetAntiReverseTimer(CTimer::GetTimeInMilliseconds());
-					if(flatSpeed < SQR(0.018f) && CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.GetAntiReverseTimer() > 2000){
+					if (flatSpeed < SQR(0.018f) &&
+						CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.GetAntiReverseTimer() > 2000) {
 						pVehicle->AutoPilot.SetTempAction(TEMPACT_REVERSE);
-						if(pVehicle->AutoPilot.GetCarMission() != MISSION_NONE && pVehicle->AutoPilot.GetCarMission() != MISSION_CRUISE ||
+						if (pVehicle->AutoPilot.GetCarMission() != MISSION_NONE &&
+								pVehicle->AutoPilot.GetCarMission() != MISSION_CRUISE ||
 							pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
 							pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 1500);
 						else
 							pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 700);
 						pVehicle->AutoPilot.SetAntiReverseTimer(CTimer::GetTimeInMilliseconds());
-						if(pVehicle->VehicleCreatedBy == RANDOM_VEHICLE)
-							pVehicle->AutoPilot.SetDrivingStyle(MaxR<int8>(DRIVINGSTYLE_AVOID_CARS, pVehicle->AutoPilot.GetDrivingStyle()));
+						if (pVehicle->VehicleCreatedBy == RANDOM_VEHICLE)
+							pVehicle->AutoPilot.SetDrivingStyle(
+								MaxR<int8>(DRIVINGSTYLE_AVOID_CARS, pVehicle->AutoPilot.GetDrivingStyle()));
 						pVehicle->PlayCarHorn();
 					}
 				}
 			}
 		}
 	}
-	if((pVehicle->m_randomSeed & 7) == 0){
-		if(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.GetTimeToStartMission() > 30000 &&
+	if ((pVehicle->m_randomSeed & 7) == 0) {
+		if (CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.GetTimeToStartMission() > 30000 &&
 			CTimer::GetPreviousTimeInMilliseconds() - pVehicle->AutoPilot.GetTimeToStartMission() <= 30000 &&
-			pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE && !CTrafficLights::ShouldCarStopForBridge(pVehicle)){
+			pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE &&
+			!CTrafficLights::ShouldCarStopForBridge(pVehicle)) {
 			pVehicle->SetStatus(STATUS_PHYSICS);
 			CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
 			pVehicle->AutoPilot.SetDrivingStyle(DRIVINGSTYLE_AVOID_CARS);
@@ -448,32 +466,35 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 			pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 400);
 		}
 	}
-	if(pVehicle->bIsLawEnforcer){
-		if(pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY || pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_CLOSE){
-			if(FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE)
+	if (pVehicle->bIsLawEnforcer) {
+		if (pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY ||
+			pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_CLOSE) {
+			if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE)
 				pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_FARAWAY);
 		}
 	}
-	if(pVehicle->GetUp().z < -0.7f){
+	if (pVehicle->GetUp().z < -0.7f) {
 		pVehicle->AutoPilot.SetTempAction(TEMPACT_WAIT);
 		pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 1000);
 	}
-	if(pVehicle->AutoPilot.GetTempAction() == TEMPACT_NONE){
-		switch(pVehicle->AutoPilot.GetCarMission()){
+	if (pVehicle->AutoPilot.GetTempAction() == TEMPACT_NONE) {
+		switch (pVehicle->AutoPilot.GetCarMission()) {
 		case MISSION_RAMPLAYER_FARAWAY:
 		case MISSION_RAMPLAYER_CLOSE:
 		case MISSION_BLOCKPLAYER_FARAWAY:
 		case MISSION_BLOCKPLAYER_CLOSE:
-			if(FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude()){
-				if(FindPlayerSpeed().Magnitude() > 0.1f){
-					if(FindPlayerVehicle()->GetForward().x * pVehicle->GetForward().x + FindPlayerVehicle()->GetForward().y * pVehicle->GetForward().y > 0.0f){
+			if (FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude()) {
+				if (FindPlayerSpeed().Magnitude() > 0.1f) {
+					if (FindPlayerVehicle()->GetForward().x * pVehicle->GetForward().x +
+							FindPlayerVehicle()->GetForward().y * pVehicle->GetForward().y >
+						0.0f) {
 						float dx = pVehicle->GetPosition().x - FindPlayerCoors().x;
 						float dy = pVehicle->GetPosition().y - FindPlayerCoors().y;
 						float distance = Sqrt(dx * dx + dy * dy);
 						float sx = FindPlayerSpeed().x;
 						float sy = FindPlayerSpeed().y;
-						if(0.5f * distance * Sqrt(sx * sx + sy * sy) < dx * sx + dy * sy){
-							if((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() > 12.0f){
+						if (0.5f * distance * Sqrt(sx * sx + sy * sy) < dx * sx + dy * sy) {
+							if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() > 12.0f) {
 								pVehicle->AutoPilot.SetTempAction(TEMPACT_WAIT);
 								pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 500);
 							}
@@ -485,38 +506,39 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 		default: break;
 		}
 	}
-	if(pVehicle->pDriver && pVehicle->pDriver->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS){
-		if((pVehicle->GetPosition() - FindPlayerCoors()).Magnitude() < 15.0f){
-			if(!FindPlayerVehicle() || pVehicle->GetHasCollidedWith(FindPlayerVehicle())){
+	if (pVehicle->pDriver && pVehicle->pDriver->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if ((pVehicle->GetPosition() - FindPlayerCoors()).Magnitude() < 15.0f) {
+			if (!FindPlayerVehicle() || pVehicle->GetHasCollidedWith(FindPlayerVehicle())) {
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_WAIT);
 				pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 3000);
 			}
 		}
 	}
-	if(pVehicle->m_bSirenOrAlarm){
-		if(((pVehicle->m_randomSeed ^ CGeneral::GetRandomNumber()) & 0xFF) == 0xAD)
+	if (pVehicle->m_bSirenOrAlarm) {
+		if (((pVehicle->m_randomSeed ^ CGeneral::GetRandomNumber()) & 0xFF) == 0xAD)
 			pVehicle->m_nCarHornTimer = 45;
 	}
 	float target = 1.0f;
-	if(pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE)
+	if (pVehicle->AutoPilot.GetCarMission() == MISSION_CRUISE)
 		target = FindSpeedMultiplierWithSpeedFromNodes(pVehicle->AutoPilot.GetCruiseSpeedMultiplierType());
 	float change = CTimer::GetTimeStep() * 0.01f;
-	if(IsAlmostEqual(pVehicle->AutoPilot.GetCruiseSpeedMultiplier(), target, change))
+	if (IsAlmostEqual(pVehicle->AutoPilot.GetCruiseSpeedMultiplier(), target, change))
 		pVehicle->AutoPilot.SetCruiseSpeedMultiplier(target);
-	else if(pVehicle->AutoPilot.GetCruiseSpeedMultiplier() > target)
+	else if (pVehicle->AutoPilot.GetCruiseSpeedMultiplier() > target)
 		pVehicle->AutoPilot.SetCruiseSpeedMultiplier(pVehicle->AutoPilot.GetCruiseSpeedMultiplier() - change);
 	else
 		pVehicle->AutoPilot.SetCruiseSpeedMultiplier(pVehicle->AutoPilot.GetCruiseSpeedMultiplier() + change);
 
-	if(pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel > 0){
-		if(!FindPlayerVehicle() || FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
-			FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE){
-			if(pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT){
+	if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_Wanted.m_nWantedLevel > 0) {
+		if (!FindPlayerVehicle() || FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
+			FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
+			if (pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT) {
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_WAIT);
 				pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 1000);
 			}
-		}else if(FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT){
-			if(pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR || pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE){
+		} else if (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT) {
+			if (pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
+				pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
 				pVehicle->AutoPilot.SetTempAction(TEMPACT_WAIT);
 				pVehicle->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 1000);
 			}
@@ -524,27 +546,30 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::CarHasReasonToStop(CVehicle *pVehicle)
+void
+CCarAI::CarHasReasonToStop(CVehicle *pVehicle)
 {
 	pVehicle->AutoPilot.SetAntiReverseTimer(CTimer::GetTimeInMilliseconds());
 }
 
 #define IsFurtherThan(a, b, dist) (Abs((a).x - (b).x) > (dist) || Abs((a).y - (b).y) > (dist))
 
-float CCarAI::GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTarget)
+float
+CCarAI::GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTarget)
 {
-	if(pVehicle->AutoPilot.GetCarMission() == MISSION_GOTOCOORDS || pVehicle->AutoPilot.GetCarMission() == MISSION_GOTOCOORDS_STRAIGHT){
+	if (pVehicle->AutoPilot.GetCarMission() == MISSION_GOTOCOORDS ||
+		pVehicle->AutoPilot.GetCarMission() == MISSION_GOTOCOORDS_STRAIGHT) {
 		bool changed = IsFurtherThan(*pTarget, pVehicle->AutoPilot.GetDestinationCoors(), 2.0f);
-		if(changed)
+		if (changed)
 			pVehicle->AutoPilot.SetDestinationCoors(pVehicle, *pTarget);
-	}else{
+	} else {
 		pVehicle->AutoPilot.SetDrivingStyle(DRIVINGSTYLE_AVOID_CARS);
 		pVehicle->AutoPilot.SetTempAction(TEMPACT_NONE);
 		pVehicle->AutoPilot.SetCruiseSpeed(20);
 		pVehicle->AutoPilot.SetAntiReverseTimer(CTimer::GetTimeInMilliseconds());
 		pVehicle->SetStatus(STATUS_PHYSICS);
 		bool joined = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTarget, false);
-		if(joined)
+		if (joined)
 			pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS_STRAIGHT);
 		else
 			pVehicle->AutoPilot.SetCarMission(MISSION_GOTOCOORDS);
@@ -552,7 +577,8 @@ float CCarAI::GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTarget)
 	return DISTANCE2D(pVehicle->GetPosition(), *pTarget);
 }
 
-float CCarAI::GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTarget)
+float
+CCarAI::GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTarget)
 {
 	GetCarToGoToCoors(pVehicle, pTarget);
 	pVehicle->bParking = true;
@@ -560,21 +586,20 @@ float CCarAI::GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTarget)
 	return DISTANCE2D(pVehicle->GetPosition(), *pTarget);
 }
 
-void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle)
+void
+CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle)
 {
-	if(pVehicle->bOccupantsHaveBeenGenerated)
+	if (pVehicle->bOccupantsHaveBeenGenerated)
 		return;
 	pVehicle->bOccupantsHaveBeenGenerated = true;
-	switch(pVehicle->GetModelIndex()){
+	switch (pVehicle->GetModelIndex()) {
 	case MI_POLICEBIKE:
-	case MI_PREDATOR:
-		pVehicle->SetUpDriver();
-		return;
+	case MI_PREDATOR: pVehicle->SetUpDriver(); return;
 	case MI_POLICE:
 	case MI_RHINO:
 	case MI_BARRACKS:
 		pVehicle->SetUpDriver();
-		if(FindPlayerPed()->m_Wanted.m_nWantedLevel > 1)
+		if (FindPlayerPed()->m_Wanted.m_nWantedLevel > 1)
 			pVehicle->SetupPassenger(0);
 		return;
 	case MI_FBICAR:
@@ -584,8 +609,7 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle)
 		pVehicle->SetupPassenger(1);
 		pVehicle->SetupPassenger(2);
 		return;
-	case MI_VICECHEE:
-	{
+	case MI_VICECHEE: {
 		CPed *cop = pVehicle->SetUpDriver();
 		cop->bMiamiViceCop = true;
 		cop = pVehicle->SetupPassenger(0);
@@ -598,38 +622,38 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::AddAmbulanceOccupants(CVehicle *pVehicle)
+void
+CCarAI::AddAmbulanceOccupants(CVehicle *pVehicle)
 {
 	pVehicle->SetUpDriver();
 	pVehicle->SetupPassenger(1);
 }
 
-void CCarAI::AddFiretruckOccupants(CVehicle *pVehicle)
+void
+CCarAI::AddFiretruckOccupants(CVehicle *pVehicle)
 {
 	pVehicle->SetUpDriver();
 	pVehicle->SetupPassenger(0);
 }
 
-void CCarAI::TellOccupantsToLeaveCar(CVehicle *pVehicle)
+void
+CCarAI::TellOccupantsToLeaveCar(CVehicle *pVehicle)
 {
-	if(pVehicle->pDriver){
+	if (pVehicle->pDriver) {
 		pVehicle->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);
-		switch(pVehicle->GetModelIndex()){
+		switch (pVehicle->GetModelIndex()) {
 		case MI_FIRETRUCK:
 		case MI_FBICAR:
 		case MI_ENFORCER:
 		case MI_BARRACKS:
 		case MI_RHINO:
-		case MI_POLICE:
-			break;
-		case MI_AMBULAN:
-			pVehicle->pDriver->Say(SOUND_PED_LEAVE_VEHICLE);
-			break;
+		case MI_POLICE: break;
+		case MI_AMBULAN: pVehicle->pDriver->Say(SOUND_PED_LEAVE_VEHICLE); break;
 		}
 	}
 	int32 timer = 100;
-	for(int32 i = 0; i < pVehicle->m_nNumMaxPassengers; i++){
-		if(pVehicle->GetPassenger(i)){
+	for (int32 i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
+		if (pVehicle->GetPassenger(i)) {
 			pVehicle->GetPassenger(i)->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + timer;
 			pVehicle->GetPassenger(i)->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);
 			timer += CGeneral::GetRandomNumberInRange(200, 400);
@@ -637,26 +661,24 @@ void CCarAI::TellOccupantsToLeaveCar(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::TellOccupantsToFleeCar(CVehicle *pVehicle)
+void
+CCarAI::TellOccupantsToFleeCar(CVehicle *pVehicle)
 {
-	if(pVehicle->pDriver && !pVehicle->pDriver->IsPlayer()){
+	if (pVehicle->pDriver && !pVehicle->pDriver->IsPlayer()) {
 		pVehicle->pDriver->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
-		switch(pVehicle->GetModelIndex()){
+		switch (pVehicle->GetModelIndex()) {
 		case MI_FIRETRUCK:
 		case MI_FBICAR:
 		case MI_ENFORCER:
 		case MI_BARRACKS:
 		case MI_RHINO:
-		case MI_POLICE:
-			break;
-		case MI_AMBULAN:
-			pVehicle->pDriver->Say(SOUND_PED_LEAVE_VEHICLE);
-			break;
+		case MI_POLICE: break;
+		case MI_AMBULAN: pVehicle->pDriver->Say(SOUND_PED_LEAVE_VEHICLE); break;
 		}
 	}
 	int32 timer = 100;
-	for(int32 i = 0; i < pVehicle->m_nNumMaxPassengers; i++){
-		if(pVehicle->GetPassenger(i)){
+	for (int32 i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
+		if (pVehicle->GetPassenger(i)) {
 			pVehicle->GetPassenger(i)->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + timer;
 			pVehicle->GetPassenger(i)->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 			timer += CGeneral::GetRandomNumberInRange(200, 400);
@@ -664,7 +686,8 @@ void CCarAI::TellOccupantsToFleeCar(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::TellCarToRamOtherCar(CVehicle *pVehicle, CVehicle *pTarget)
+void
+CCarAI::TellCarToRamOtherCar(CVehicle *pVehicle, CVehicle *pTarget)
 {
 	pVehicle->AutoPilot.SetTargetCar(pVehicle, pTarget);
 	pVehicle->AutoPilot.SetCarMission(MISSION_RAMCAR_FARAWAY);
@@ -673,11 +696,12 @@ void CCarAI::TellCarToRamOtherCar(CVehicle *pVehicle, CVehicle *pTarget)
 	pVehicle->AutoPilot.SetCruiseSpeed(speed > minSpeed ? speed : minSpeed);
 }
 
-uint8 CCarAI::FindPoliceCarMissionForWantedLevel(CVehicle *pVehicle)
+uint8
+CCarAI::FindPoliceCarMissionForWantedLevel(CVehicle *pVehicle)
 {
-	if(!FindPlayerPed()->IsNotFlyingAbove(pVehicle->GetPosition().z))
+	if (!FindPlayerPed()->IsNotFlyingAbove(pVehicle->GetPosition().z))
 		return MISSION_CRUISE;
-	switch(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel){
+	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 	case 0:
 	case 1: return (CGeneral::GetRandomNumber() & 2) >= 1 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
 	case 2: return (CGeneral::GetRandomNumber() & 7) >= 3 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
@@ -689,11 +713,12 @@ uint8 CCarAI::FindPoliceCarMissionForWantedLevel(CVehicle *pVehicle)
 	}
 }
 
-uint8 CCarAI::FindPoliceBikeMissionForWantedLevel(CVehicle *pVehicle)
+uint8
+CCarAI::FindPoliceBikeMissionForWantedLevel(CVehicle *pVehicle)
 {
-	if(!FindPlayerPed()->IsNotFlyingAbove(pVehicle->GetPosition().z))
+	if (!FindPlayerPed()->IsNotFlyingAbove(pVehicle->GetPosition().z))
 		return MISSION_CRUISE;
-	switch(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel){
+	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 	case 0:
 	case 1:
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
@@ -705,9 +730,10 @@ uint8 CCarAI::FindPoliceBikeMissionForWantedLevel(CVehicle *pVehicle)
 	}
 }
 
-uint8 CCarAI::FindPoliceBoatMissionForWantedLevel(CVehicle *pVehicle)
+uint8
+CCarAI::FindPoliceBoatMissionForWantedLevel(CVehicle *pVehicle)
 {
-	switch(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel){
+	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 	case 0:
 	case 1:
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
@@ -719,18 +745,19 @@ uint8 CCarAI::FindPoliceBoatMissionForWantedLevel(CVehicle *pVehicle)
 	}
 }
 
-static float fPoliceCarSpeed[] = { 1.1f, 1.2f, 1.25f, 1.3f };	// 0x48A950, name ours: wanted level 3 to 6
+static float fPoliceCarSpeed[] = { 1.1f, 1.2f, 1.25f, 1.3f }; // 0x48A950, name ours: wanted level 3 to 6
 
-int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
+int32
+CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
 {
-	if(pVehicle->m_modelIndex == MI_POLICEBIKE){
+	if (pVehicle->m_modelIndex == MI_POLICEBIKE) {
 		// a police motorcycle does not ram
-		if(pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY)
+		if (pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY)
 			pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_FARAWAY);
-		else if(pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_CLOSE)
+		else if (pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_CLOSE)
 			pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_CLOSE);
 	}
-	switch(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel){
+	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 	case 0: return CGeneral::GetRandomNumberInRange(12.0f, 16.0f);
 	case 1: return 25;
 	case 2: return 34;
@@ -742,55 +769,56 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
+void
+CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
 {
-	if(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel == 1){
+	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel == 1) {
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
-		if(FindPlayerVehicle()){
-			if(distanceToPlayer < 10.0f)
+		if (FindPlayerVehicle()) {
+			if (distanceToPlayer < 10.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(15);
-			else if(distanceToPlayer < 20.0f)
+			else if (distanceToPlayer < 20.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(22);
 			else
 				pVehicle->AutoPilot.SetCruiseSpeed(25);
-		}else{
-			if(distanceToPlayer < 20.0f)
+		} else {
+			if (distanceToPlayer < 20.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(5);
-			else if(distanceToPlayer < 40.0f)
+			else if (distanceToPlayer < 40.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(13);
 			else
 				pVehicle->AutoPilot.SetCruiseSpeed(25);
 		}
-	}else if(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel == 2){
+	} else if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel == 2) {
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
-		if(FindPlayerVehicle()){
-			if(distanceToPlayer < 10.0f)
+		if (FindPlayerVehicle()) {
+			if (distanceToPlayer < 10.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(27);
-			else if(distanceToPlayer < 20.0f)
+			else if (distanceToPlayer < 20.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(30);
 			else
 				pVehicle->AutoPilot.SetCruiseSpeed(34);
-		}else{
-			if(distanceToPlayer < 20.0f)
+		} else {
+			if (distanceToPlayer < 20.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(5);
-			else if(distanceToPlayer < 40.0f)
+			else if (distanceToPlayer < 40.0f)
 				pVehicle->AutoPilot.SetCruiseSpeed(18);
 			else
 				pVehicle->AutoPilot.SetCruiseSpeed(34);
 		}
 	}
-	if(!FindPlayerVehicle() && FindPlayerPed()->GetMoveSpeed().Magnitude() < 0.07f){
-		if((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < 30.0f)
-		{
+	if (!FindPlayerVehicle() && FindPlayerPed()->GetMoveSpeed().Magnitude() < 0.07f) {
+		if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < 30.0f) {
 			int32 speed = pVehicle->AutoPilot.GetCruiseSpeed(), maxSpeed = 10;
 			pVehicle->AutoPilot.SetCruiseSpeed(speed < maxSpeed ? speed : maxSpeed);
 		}
 	}
 }
 
-void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
+void
+CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 {
-	switch(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel){
+	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 	case 0: pVehicle->AutoPilot.SetCruiseSpeed(8); break;
 	case 1: pVehicle->AutoPilot.SetCruiseSpeed(10); break;
 	case 2: pVehicle->AutoPilot.SetCruiseSpeed(15); break;
@@ -801,48 +829,53 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
+void
+CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
 	float speedX = pVehicle->GetMoveSpeed().x;
 	float speedY = pVehicle->GetMoveSpeed().y;
 	float speed = Sqrt(speedX * speedX + speedY * speedY);
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	int32 i = pool->GetSize();
-	if(speed < 0.1f)
+	if (speed < 0.1f)
 		return;
 	float forwardX = speedX / speed;
 	float forwardY = speedY / speed;
-	while(i--){
+	while (i--) {
 		CVehicle *pOther = pool->GetSlot(i);
-		if(pOther && (pOther->m_vehType == VEHICLE_TYPE_CAR || pOther->m_vehType == VEHICLE_TYPE_BIKE) &&
+		if (pOther && (pOther->m_vehType == VEHICLE_TYPE_CAR || pOther->m_vehType == VEHICLE_TYPE_BIKE) &&
 			(pOther->GetStatus() == STATUS_SIMPLE || pOther->GetStatus() == STATUS_PHYSICS) &&
 			pOther->VehicleCreatedBy == RANDOM_VEHICLE && !pOther->bIsLawEnforcer && pOther != pVehicle &&
-			!pOther->bIsAmbulanceOnDuty && !pOther->bIsFireTruckOnDuty && pOther->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_AVOID_CARS &&
-			Abs(pVehicle->GetPosition().z - pOther->GetPosition().z) < 5.0f){
+			!pOther->bIsAmbulanceOnDuty && !pOther->bIsFireTruckOnDuty &&
+			pOther->AutoPilot.GetDrivingStyle() != DRIVINGSTYLE_AVOID_CARS &&
+			Abs(pVehicle->GetPosition().z - pOther->GetPosition().z) < 5.0f) {
 			float distX = pOther->GetPosition().x - pVehicle->GetPosition().x;
 			float distY = pOther->GetPosition().y - pVehicle->GetPosition().y;
 			float distance = Sqrt(distX * distX + distY * distY);
-			if(distance < speed * 45.0f + 20.0f){
+			if (distance < speed * 45.0f + 20.0f) {
 				float otherSpeedX = pOther->GetMoveSpeed().x;
 				float otherSpeedY = pOther->GetMoveSpeed().y;
-				if(Sqrt(otherSpeedX * otherSpeedX + otherSpeedY * otherSpeedY) > 0.05f){
+				if (Sqrt(otherSpeedX * otherSpeedX + otherSpeedY * otherSpeedY) > 0.05f) {
 					float correlation = (forwardX * distX + forwardY * distY) / distance;
-					if(correlation > 0.0f){
-						if(correlation > 0.8f){
-							if(forwardX * pOther->GetForward().x + forwardY * pOther->GetForward().y > 0.7f){
-								if(pOther->AutoPilot.GetTempAction() != TEMPACT_SWERVELEFT && pOther->AutoPilot.GetTempAction() != TEMPACT_SWERVERIGHT){
-									if(distX * forwardY - distY * forwardX > 0.0f)
+					if (correlation > 0.0f) {
+						if (correlation > 0.8f) {
+							if (forwardX * pOther->GetForward().x + forwardY * pOther->GetForward().y > 0.7f) {
+								if (pOther->AutoPilot.GetTempAction() != TEMPACT_SWERVELEFT &&
+									pOther->AutoPilot.GetTempAction() != TEMPACT_SWERVERIGHT) {
+									if (distX * forwardY - distY * forwardX > 0.0f)
 										pOther->AutoPilot.SetTempAction(TEMPACT_SWERVELEFT);
 									else
 										pOther->AutoPilot.SetTempAction(TEMPACT_SWERVERIGHT);
 									pOther->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 2000);
 								}
 								pOther->SetStatus(STATUS_PHYSICS);
-							}else if(otherSpeedX * distX + otherSpeedY * distY < 0.0f && pOther->AutoPilot.GetTempAction() != TEMPACT_WAIT){
+							} else if (otherSpeedX * distX + otherSpeedY * distY < 0.0f &&
+								pOther->AutoPilot.GetTempAction() != TEMPACT_WAIT) {
 								pOther->AutoPilot.SetTempAction(TEMPACT_WAIT);
 								pOther->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 2000);
 							}
-						}else if(otherSpeedX * distX + otherSpeedY * distY < 0.0f && pOther->AutoPilot.GetTempAction() != TEMPACT_WAIT){
+						} else if (otherSpeedX * distX + otherSpeedY * distY < 0.0f &&
+							pOther->AutoPilot.GetTempAction() != TEMPACT_WAIT) {
 							pOther->AutoPilot.SetTempAction(TEMPACT_WAIT);
 							pOther->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 2000);
 						}
@@ -857,14 +890,14 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 bool
 CPed::IsNotFlyingAbove(float z)
 {
-	if(InVehicle()){
+	if (InVehicle()) {
 		CVehicle *vehicle = m_pMyVehicle;
-		if(!vehicle)
+		if (!vehicle)
 			return true;
-		if(vehicle->m_vehType != VEHICLE_TYPE_PLANE)
-			if(vehicle->m_vehType != VEHICLE_TYPE_HELI)
+		if (vehicle->m_vehType != VEHICLE_TYPE_PLANE)
+			if (vehicle->m_vehType != VEHICLE_TYPE_HELI)
 				return true;
-		if(GetPosition().z - z > 3.0f)
+		if (GetPosition().z - z > 3.0f)
 			return false;
 	}
 	return true;

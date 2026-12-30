@@ -1,5 +1,5 @@
-// Debug screen for a full heap: what was asked for, how full the heaps are and which blocks of the streaming memory cannot be moved (0x106918-0x106EE0).
-// Nothing in the released game calls it. All names ours
+// Debug screen for a full heap: what was asked for, how full the heaps are and which blocks of the streaming memory
+// cannot be moved (0x106918-0x106EE0). Nothing in the released game calls it. All names ours
 #include "types.h"
 #include "heap.h"
 #include "volatileram.h"
@@ -9,9 +9,10 @@
 #include "pad.h"
 #include "main.h"
 
-bool DoRslStuffBeginFrame(int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
+bool DoRslStuffBeginFrame(
+	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
 void DoRslStuffEndFrame(bool flip);
-void unk_21C258();	// empty
+void unk_21C258(); // empty
 extern "C" {
 int sprintf(char *to, const char *format, ...);
 size_t strlen(const char *s);
@@ -20,8 +21,8 @@ void *memcpy(void *to, const void *from, size_t size);
 }
 
 enum { NUM_NOTES = 20, NOTE_SIZE = 128, NUM_FRAMES = 4 };
-static int32 sNumNotes = 0;	// 0x4818A8
-static char sNotes[NUM_NOTES][NOTE_SIZE];	// 0x728A80
+static int32 sNumNotes = 0; // 0x4818A8
+static char sNotes[NUM_NOTES][NOTE_SIZE]; // 0x728A80
 
 static void BeginMemoryScreen(uint8 red, uint8 green, uint8 blue, const char *title);
 static void PrintLine(const char *text, int32 x, int32 y);
@@ -31,11 +32,11 @@ void
 ShowMemoryScreen(base::cMemoryManager *manager, uint32 size)
 {
 	char text[512];
-	for(int32 i = 0; i < NUM_FRAMES; i++){
+	for (int32 i = 0; i < NUM_FRAMES; i++) {
 		const char *name;
-		if(manager == cMainMemoryManager::Instance())
+		if (manager == cMainMemoryManager::Instance())
 			name = "MAIN";
-		else if(manager == &cSmallHeap::msInstance)
+		else if (manager == &cSmallHeap::msInstance)
 			name = "STREAMING";
 		else
 			name = "VOLATILE";
@@ -43,7 +44,8 @@ ShowMemoryScreen(base::cMemoryManager *manager, uint32 size)
 		sprintf(text, "Requested %i from %s", size, name);
 		PrintLine(text, 8, 30);
 		sprintf(text, "main: total %ik free %ik largest free %ik", cMainMemoryManager::Instance()->GetSize() / 1024,
-			cMainMemoryManager::Instance()->GetFreeMemory() / 1024, cMainMemoryManager::Instance()->GetLargestFreeBlock() / 1024);
+			cMainMemoryManager::Instance()->GetFreeMemory() / 1024,
+			cMainMemoryManager::Instance()->GetLargestFreeBlock() / 1024);
 		PrintLine(text, 8, 50);
 		sprintf(text, "streaming: total %ik free %ik largest free %ik", cSmallHeap::msInstance.GetSize() / 1024,
 			cSmallHeap::msInstance.GetFreeMemory() / 1024, cSmallHeap::msInstance.GetLargestFreeBlock() / 1024);
@@ -56,13 +58,14 @@ ShowMemoryScreen(base::cMemoryManager *manager, uint32 size)
 		CFont::SetScale(0.5f);
 
 		int32 x = 8, y = 110;
-		if(cSmallHeap::msInstance.GetNumFixedBlocks() != 0 && cSmallHeap::msInstance.m_start != nil){
-			base::cMemoryBlock *end = (base::cMemoryBlock*)cSmallHeap::msInstance.m_end;
-			for(base::cMemoryBlock *block = (base::cMemoryBlock*)cSmallHeap::msInstance.m_start; block != end; block = block->GetNext()){
-				if(block->flags >= 0 && (block->flags >> 28 & 1) == 0){
-					const char *mark = (char*)block->GetData();
+		if (cSmallHeap::msInstance.GetNumFixedBlocks() != 0 && cSmallHeap::msInstance.m_start != nil) {
+			base::cMemoryBlock *end = (base::cMemoryBlock *)cSmallHeap::msInstance.m_end;
+			for (base::cMemoryBlock *block = (base::cMemoryBlock *)cSmallHeap::msInstance.m_start; block != end;
+				block = block->GetNext()) {
+				if (block->flags >= 0 && (block->flags >> 28 & 1) == 0) {
+					const char *mark = (char *)block->GetData();
 					char type = mark[2];
-					switch(type){	// the mark of the file: "ldm", "mina" ..
+					switch (type) { // the mark of the file: "ldm", "mina" ..
 					case 'n':
 						sprintf(text, "BLOCK %x is %d bytes ANIM\n", block->GetData(), block->GetDataSize());
 						break;
@@ -84,7 +87,7 @@ ShowMemoryScreen(base::cMemoryManager *manager, uint32 size)
 					}
 					PrintLine(text, x, y);
 					y += 10;
-					if(y >= 250){
+					if (y >= 250) {
 						x = 240;
 						y = 110;
 					}
@@ -120,18 +123,26 @@ PrintLine(const char *text, int32 x, int32 y)
 	CFont::PrintString(wide, x, y);
 }
 
-static inline bool StartJustUp(CPad *pad) { return !pad->NewState.Start && pad->OldState.Start; }
-static inline bool SelectJustUp(CPad *pad) { return !pad->NewState.Select && pad->OldState.Select; }
+static inline bool
+StartJustUp(CPad *pad)
+{
+	return !pad->NewState.Start && pad->OldState.Start;
+}
+static inline bool
+SelectJustUp(CPad *pad)
+{
+	return !pad->NewState.Select && pad->OldState.Select;
+}
 
 // Until start is pressed, or select, which keeps the note
 bool
 WaitForStart(const char *note)
 {
-	for(;;){
+	for (;;) {
 		CPad::UpdatePads();
-		if(StartJustUp(CPad::GetPad(0)))
+		if (StartJustUp(CPad::GetPad(0)))
 			return true;
-		if(note && SelectJustUp(CPad::GetPad(0)) && sNumNotes < NUM_NOTES){
+		if (note && SelectJustUp(CPad::GetPad(0)) && sNumNotes < NUM_NOTES) {
 			memset(sNotes[sNumNotes], 0, NOTE_SIZE);
 			int32 length = strlen(note);
 			memcpy(sNotes[sNumNotes], note, length <= NOTE_SIZE ? length : NOTE_SIZE);

@@ -2,14 +2,15 @@
 #include "commands.h"
 
 // 40 CHAR_WANDER_DIR
-int32 CRunningScript::CommandCharWanderDir(int32 command)
+int32
+CRunningScript::CommandCharWanderDir(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->ClearAll();
 	int32 path;
-	if(ScriptParams[1] < 0 || ScriptParams[1] > 7)
+	if (ScriptParams[1] < 0 || ScriptParams[1] > 7)
 		path = CGeneral::GetRandomNumberInRange(0, 7);
 	else
 		path = ScriptParams[1];
@@ -18,7 +19,8 @@ int32 CRunningScript::CommandCharWanderDir(int32 command)
 }
 
 // 42 CHAR_SET_IDLE
-int32 CRunningScript::CommandCharSetIdle(int32 command)
+int32
+CRunningScript::CommandCharSetIdle(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -29,7 +31,8 @@ int32 CRunningScript::CommandCharSetIdle(int32 command)
 }
 
 // A2 SET_CHAR_OBJ_NO_OBJ
-int32 CRunningScript::CommandSetCharObjNoObj(int32 command)
+int32
+CRunningScript::CommandSetCharObjNoObj(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -41,20 +44,22 @@ int32 CRunningScript::CommandSetCharObjNoObj(int32 command)
 }
 
 // A3 IS_CHAR_OBJECTIVE_PASSED
-int32 CRunningScript::CommandIsCharObjectivePassed(int32 command)
+int32
+CRunningScript::CommandIsCharObjectivePassed(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool flag = true;
-	if(!pPed->bScriptObjectiveCompleted)
+	if (!pPed->bScriptObjectiveCompleted)
 		flag = false;
 	UpdateCompareFlag(flag);
 	return 0;
 }
 
 // DF SET_CHAR_OBJ_WAIT_ON_FOOT
-int32 CRunningScript::CommandSetCharObjWaitOnFoot(int32 command)
+int32
+CRunningScript::CommandSetCharObjWaitOnFoot(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -65,7 +70,8 @@ int32 CRunningScript::CommandSetCharObjWaitOnFoot(int32 command)
 }
 
 // E0 SET_CHAR_OBJ_FLEE_ON_FOOT_TILL_SAFE
-int32 CRunningScript::CommandSetCharObjFleeOnFootTillSafe(int32 command)
+int32
+CRunningScript::CommandSetCharObjFleeOnFootTillSafe(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -76,7 +82,8 @@ int32 CRunningScript::CommandSetCharObjFleeOnFootTillSafe(int32 command)
 }
 
 // E1 SET_CHAR_OBJ_GUARD_SPOT
-int32 CRunningScript::CommandSetCharObjGuardSpot(int32 command)
+int32
+CRunningScript::CommandSetCharObjGuardSpot(int32 command)
 {
 	CollectParameters(&m_nIp, 4);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
@@ -90,7 +97,8 @@ int32 CRunningScript::CommandSetCharObjGuardSpot(int32 command)
 }
 
 // E2 SET_CHAR_OBJ_GUARD_AREA
-int32 CRunningScript::CommandSetCharObjGuardArea(int32 command)
+int32
+CRunningScript::CommandSetCharObjGuardArea(int32 command)
 {
 	CPed *pPed;
 	float infX, infY, supX, supY;
@@ -100,12 +108,12 @@ int32 CRunningScript::CommandSetCharObjGuardArea(int32 command)
 	infY = GET_FLOAT_PARAM(2);
 	supX = GET_FLOAT_PARAM(3);
 	supY = GET_FLOAT_PARAM(4);
-	if(supX < infX){
+	if (supX < infX) {
 		float temp = infX;
 		infX = supX;
 		supX = temp;
 	}
-	if(supY < infY){
+	if (supY < infY) {
 		float temp = infY;
 		infY = supY;
 		supY = temp;
@@ -114,7 +122,7 @@ int32 CRunningScript::CommandSetCharObjGuardArea(int32 command)
 	float centreY = (infY + supY) / 2;
 	float ground = FindPlayerPed()->GetPosition().z - PED_FEET_OFFSET + 0.1f;
 	float radius;
-	if(centreX - infX > centreY - infY)
+	if (centreX - infX > centreY - infY)
 		radius = centreX - infX;
 	else
 		radius = centreY - infY;
@@ -124,7 +132,8 @@ int32 CRunningScript::CommandSetCharObjGuardArea(int32 command)
 }
 
 // E3 SET_CHAR_OBJ_WAIT_IN_CAR
-int32 CRunningScript::CommandSetCharObjWaitInCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjWaitInCar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -135,7 +144,8 @@ int32 CRunningScript::CommandSetCharObjWaitInCar(int32 command)
 }
 
 // E4 SET_CHAR_OBJ_KILL_CHAR_ON_FOOT
-int32 CRunningScript::CommandSetCharObjKillCharOnFoot(int32 command)
+int32
+CRunningScript::CommandSetCharObjKillCharOnFoot(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -147,7 +157,8 @@ int32 CRunningScript::CommandSetCharObjKillCharOnFoot(int32 command)
 }
 
 // E5 SET_CHAR_OBJ_KILL_CHAR_ANY_MEANS
-int32 CRunningScript::CommandSetCharObjKillCharAnyMeans(int32 command)
+int32
+CRunningScript::CommandSetCharObjKillCharAnyMeans(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -159,7 +170,8 @@ int32 CRunningScript::CommandSetCharObjKillCharAnyMeans(int32 command)
 }
 
 // E6 SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS
-int32 CRunningScript::CommandSetCharObjFleeCharOnFootAlways(int32 command)
+int32
+CRunningScript::CommandSetCharObjFleeCharOnFootAlways(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -171,7 +183,8 @@ int32 CRunningScript::CommandSetCharObjFleeCharOnFootAlways(int32 command)
 }
 
 // E7 SET_CHAR_OBJ_GOTO_CHAR_ON_FOOT
-int32 CRunningScript::CommandSetCharObjGotoCharOnFoot(int32 command)
+int32
+CRunningScript::CommandSetCharObjGotoCharOnFoot(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -183,7 +196,8 @@ int32 CRunningScript::CommandSetCharObjGotoCharOnFoot(int32 command)
 }
 
 // E8 SET_CHAR_OBJ_LEAVE_CAR
-int32 CRunningScript::CommandSetCharObjLeaveCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjLeaveCar(int32 command)
 {
 	CPed *pPed;
 	CVehicle *pVehicle;
@@ -196,7 +210,8 @@ int32 CRunningScript::CommandSetCharObjLeaveCar(int32 command)
 }
 
 // E9 SET_CHAR_OBJ_ENTER_CAR_AS_PASSENGER
-int32 CRunningScript::CommandSetCharObjEnterCarAsPassenger(int32 command)
+int32
+CRunningScript::CommandSetCharObjEnterCarAsPassenger(int32 command)
 {
 	CPed *pPed;
 	CVehicle *pVehicle;
@@ -209,7 +224,8 @@ int32 CRunningScript::CommandSetCharObjEnterCarAsPassenger(int32 command)
 }
 
 // EA SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER
-int32 CRunningScript::CommandSetCharObjEnterCarAsDriver(int32 command)
+int32
+CRunningScript::CommandSetCharObjEnterCarAsDriver(int32 command)
 {
 	CPed *pPed;
 	CVehicle *pVehicle;
@@ -222,7 +238,8 @@ int32 CRunningScript::CommandSetCharObjEnterCarAsDriver(int32 command)
 }
 
 // EB SET_CHAR_OBJ_DESTROY_OBJECT
-int32 CRunningScript::CommandSetCharObjDestroyObject(int32 command)
+int32
+CRunningScript::CommandSetCharObjDestroyObject(int32 command)
 {
 	CPed *pPed;
 	CObject *pObject;
@@ -235,7 +252,8 @@ int32 CRunningScript::CommandSetCharObjDestroyObject(int32 command)
 }
 
 // EC SET_CHAR_OBJ_DESTROY_CAR
-int32 CRunningScript::CommandSetCharObjDestroyCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjDestroyCar(int32 command)
 {
 	CPed *pPed;
 	CVehicle *pVehicle;
@@ -248,7 +266,8 @@ int32 CRunningScript::CommandSetCharObjDestroyCar(int32 command)
 }
 
 // ED SET_CHAR_OBJ_GOTO_AREA_ON_FOOT
-int32 CRunningScript::CommandSetCharObjGotoAreaOnFoot(int32 command)
+int32
+CRunningScript::CommandSetCharObjGotoAreaOnFoot(int32 command)
 {
 	CPed *pPed;
 	float infX, infY, supX, supY;
@@ -258,12 +277,12 @@ int32 CRunningScript::CommandSetCharObjGotoAreaOnFoot(int32 command)
 	infY = GET_FLOAT_PARAM(2);
 	supX = GET_FLOAT_PARAM(3);
 	supY = GET_FLOAT_PARAM(4);
-	if(supX < infX){
+	if (supX < infX) {
 		float temp = infX;
 		infX = supX;
 		supX = temp;
 	}
-	if(supY < infY){
+	if (supY < infY) {
 		float temp = infY;
 		infY = supY;
 		supY = temp;
@@ -272,7 +291,7 @@ int32 CRunningScript::CommandSetCharObjGotoAreaOnFoot(int32 command)
 	float centreY = (infY + supY) / 2;
 	float ground = FindPlayerPed()->GetPosition().z - PED_FEET_OFFSET + 0.1f;
 	float radius;
-	if(centreX - infX > centreY - infY)
+	if (centreX - infX > centreY - infY)
 		radius = centreX - infX;
 	else
 		radius = centreY - infY;
@@ -282,7 +301,8 @@ int32 CRunningScript::CommandSetCharObjGotoAreaOnFoot(int32 command)
 }
 
 // EE SET_CHAR_OBJ_GOTO_COORD_ON_FOOT
-int32 CRunningScript::CommandSetCharObjGotoCoordOnFoot(int32 command)
+int32
+CRunningScript::CommandSetCharObjGotoCoordOnFoot(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 3);
@@ -296,7 +316,8 @@ int32 CRunningScript::CommandSetCharObjGotoCoordOnFoot(int32 command)
 }
 
 // EF SET_CHAR_OBJ_FOLLOW_CHAR_IN_FORMATION
-int32 CRunningScript::CommandSetCharObjFollowCharInFormation(int32 command)
+int32
+CRunningScript::CommandSetCharObjFollowCharInFormation(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 3);
@@ -309,7 +330,8 @@ int32 CRunningScript::CommandSetCharObjFollowCharInFormation(int32 command)
 }
 
 // F0 SET_CHAR_OBJ_STEAL_ANY_CAR
-int32 CRunningScript::CommandSetCharObjStealAnyCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjStealAnyCar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -320,7 +342,8 @@ int32 CRunningScript::CommandSetCharObjStealAnyCar(int32 command)
 }
 
 // F1 SET_CHAR_OBJ_LEAVE_ANY_CAR
-int32 CRunningScript::CommandSetCharObjLeaveAnyCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjLeaveAnyCar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -331,7 +354,8 @@ int32 CRunningScript::CommandSetCharObjLeaveAnyCar(int32 command)
 }
 
 // F2 SET_CHAR_OBJ_FLEE_CAR
-int32 CRunningScript::CommandSetCharObjFleeCar(int32 command)
+int32
+CRunningScript::CommandSetCharObjFleeCar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -343,7 +367,8 @@ int32 CRunningScript::CommandSetCharObjFleeCar(int32 command)
 }
 
 // F3 SET_CHAR_OBJ_WALK_TO_CHAR
-int32 CRunningScript::CommandSetCharObjWalkToChar(int32 command)
+int32
+CRunningScript::CommandSetCharObjWalkToChar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -355,7 +380,8 @@ int32 CRunningScript::CommandSetCharObjWalkToChar(int32 command)
 }
 
 // F4 SET_CHAR_OBJ_AIM_GUN_AT_CHAR
-int32 CRunningScript::CommandSetCharObjAimGunAtChar(int32 command)
+int32
+CRunningScript::CommandSetCharObjAimGunAtChar(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
@@ -367,7 +393,8 @@ int32 CRunningScript::CommandSetCharObjAimGunAtChar(int32 command)
 }
 
 // F5 SET_CHAR_OBJ_SPRINT_TO_COORD
-int32 CRunningScript::CommandSetCharObjSprintToCoord(int32 command)
+int32
+CRunningScript::CommandSetCharObjSprintToCoord(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 3);
@@ -381,7 +408,8 @@ int32 CRunningScript::CommandSetCharObjSprintToCoord(int32 command)
 }
 
 // 11B SET_CHAR_OBJ_FOLLOW_ROUTE
-int32 CRunningScript::CommandSetCharObjFollowRoute(int32 command)
+int32
+CRunningScript::CommandSetCharObjFollowRoute(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 3);
@@ -392,7 +420,8 @@ int32 CRunningScript::CommandSetCharObjFollowRoute(int32 command)
 }
 
 // 158 SET_CHAR_OBJ_RUN_TO_COORD
-int32 CRunningScript::CommandSetCharObjRunToCoord(int32 command)
+int32
+CRunningScript::CommandSetCharObjRunToCoord(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 3);
@@ -406,7 +435,8 @@ int32 CRunningScript::CommandSetCharObjRunToCoord(int32 command)
 }
 
 // 219 SET_CHAR_OBJ_HAIL_TAXI
-int32 CRunningScript::CommandSetCharObjHailTaxi(int32 command)
+int32
+CRunningScript::CommandSetCharObjHailTaxi(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -417,7 +447,8 @@ int32 CRunningScript::CommandSetCharObjHailTaxi(int32 command)
 }
 
 // 317 IS_CHAR_OBJ_NO_OBJ
-int32 CRunningScript::CommandIsCharObjNoObj(int32 command)
+int32
+CRunningScript::CommandIsCharObjNoObj(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
@@ -427,7 +458,8 @@ int32 CRunningScript::CommandIsCharObjNoObj(int32 command)
 }
 
 // 359 SET_CHAR_OBJ_BUY_ICE_CREAM
-int32 CRunningScript::CommandSetCharObjBuyIceCream(int32 command)
+int32
+CRunningScript::CommandSetCharObjBuyIceCream(int32 command)
 {
 	CPed *pPed;
 	CVehicle *pVehicle;
@@ -435,14 +467,17 @@ int32 CRunningScript::CommandSetCharObjBuyIceCream(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	ScriptParams[0] = 0;
-	if(pPed->m_objective == OBJECTIVE_NONE && !pPed->bHasAlreadyUsedAttractor){
-		C2dEffect *pEffect = (C2dEffect*)GetPedAttractorManager()->GetEffectForIceCreamVan(pVehicle, pPed->GetPosition()); // has to be casted, because inner methods are const
-		if(pEffect){
+	if (pPed->m_objective == OBJECTIVE_NONE && !pPed->bHasAlreadyUsedAttractor) {
+		// has to be casted, because inner methods are const
+		C2dEffect *pEffect =
+			(C2dEffect *)GetPedAttractorManager()->GetEffectForIceCreamVan(pVehicle, pPed->GetPosition());
+		if (pEffect) {
 			CVector pos;
 			CPedAttractorManager::ComputeEffectPos(pEffect, pVehicle->GetMatrix(), pos);
-			if((pPed->GetPosition() - pos).MagnitudeSqr() < SQR(20.0f)){
-				if(GetPedAttractorManager()->HasEmptySlot(pEffect) && GetPedAttractorManager()->IsApproachable(pEffect, pVehicle->GetMatrix(), 0, pPed)){
-					if(GetPedAttractorManager()->RegisterPedWithAttractor(pPed, pEffect, pVehicle->GetMatrix()))
+			if ((pPed->GetPosition() - pos).MagnitudeSqr() < SQR(20.0f)) {
+				if (GetPedAttractorManager()->HasEmptySlot(pEffect) &&
+					GetPedAttractorManager()->IsApproachable(pEffect, pVehicle->GetMatrix(), 0, pPed)) {
+					if (GetPedAttractorManager()->RegisterPedWithAttractor(pPed, pEffect, pVehicle->GetMatrix()))
 						ScriptParams[0] = 1;
 				}
 			}
@@ -453,13 +488,14 @@ int32 CRunningScript::CommandSetCharObjBuyIceCream(int32 command)
 }
 
 // 41 CHAR_FOLLOW_PATH
-int32 CRunningScript::CommandCharFollowPath(int32 command)
+int32
+CRunningScript::CommandCharFollowPath(int32 command)
 {
 	CPed *pPed;
 	float x, y, z;
 	CollectParameters(&m_nIp, 6);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if(pPed->GetPedState() == PED_ATTACK || !pPed->IsPedInControl() || pPed->GetPedState() == PED_FIGHT)
+	if (pPed->GetPedState() == PED_ATTACK || !pPed->IsPedInControl() || pPed->GetPedState() == PED_FIGHT)
 		return 0;
 	x = GET_FLOAT_PARAM(1);
 	y = GET_FLOAT_PARAM(2);
@@ -468,10 +504,10 @@ int32 CRunningScript::CommandCharFollowPath(int32 command)
 	float radius;
 	radius = GET_FLOAT_PARAM(4);
 	eMoveState state;
-	switch(ScriptParams[5]){
+	switch (ScriptParams[5]) {
 	case 0: state = PEDMOVE_WALK; break;
 	case 1: state = PEDMOVE_RUN; break;
-	default: state = PEDMOVE_WALK; break;	// not set in the source of the original, its machine code gives this value
+	default: state = PEDMOVE_WALK; break; // not set in the source of the original, its machine code gives this value
 	}
 	pPed->ClearAll();
 	pPed->SetPathNodeTimer(0);
@@ -480,12 +516,13 @@ int32 CRunningScript::CommandCharFollowPath(int32 command)
 }
 
 // 338 CLEAR_CHAR_FOLLOW_PATH
-int32 CRunningScript::CommandClearCharFollowPath(int32 command)
+int32
+CRunningScript::CommandClearCharFollowPath(int32 command)
 {
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if(pPed->GetPedState() == PED_FOLLOW_PATH){
+	if (pPed->GetPedState() == PED_FOLLOW_PATH) {
 		pPed->RestorePreviousState();
 		pPed->ClearFollowPath();
 	}

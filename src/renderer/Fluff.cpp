@@ -22,12 +22,13 @@ extern "C" size_t strlen(const char *s);
 #include "streaming.h"
 #include "worldstream.h"
 extern RslTexture *gpRubbishTexture[4];
-int32 gScrollBarConcertState = 0;	// 0x487048, set by the script command 1263, name ours
-extern bool gbHidePlaneTrails;		// 0x48A678, Plane.cpp
-bool gbDeletingObject = false;		// 0x4873F0, set around the deletion of steps, name ours
+int32 gScrollBarConcertState = 0; // 0x487048, set by the script command 1263, name ours
+extern bool gbHidePlaneTrails;  // 0x48A678, Plane.cpp
+bool gbDeletingObject = false;  // 0x4873F0, set around the deletion of steps, name ours
 
-enum { SCROLL_HYMAN_MEMORIAL };	// name ours, the only type
+enum { SCROLL_HYMAN_MEMORIAL }; // name ours, the only type
 
+// clang-format off
 uint8 ScrollCharSet[59 * 5] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, // ' '
 	0x00, 0x00, 0x1D, 0x00, 0x00, // '!'
@@ -89,6 +90,7 @@ uint8 ScrollCharSet[59 * 5] = {
 	0x18, 0x04, 0x03, 0x04, 0x18, // 'Y'
 	0x11, 0x13, 0x15, 0x19, 0x11, // 'Z'
 };
+// clang-format on
 
 uint16 CMovingThings::Num;
 CMovingThing CMovingThings::aMovingThings[NUMMOVINGTHINGS];
@@ -98,7 +100,8 @@ CScrollBar aScrollBars[1];
 CPlaneTrail CPlaneTrails::aArray[6];
 CPlaneBanner CPlaneBanners::aArray[5];
 
-void CMovingThings::Init()
+void
+CMovingThings::Init()
 {
 	StartCloseList.m_pNext = &EndCloseList;
 	StartCloseList.m_pPrev = nil;
@@ -110,55 +113,61 @@ void CMovingThings::Init()
 	CPointLights::Init();
 
 	Num = 0;
-	for(int32 i = 0; i < NUMMOVINGTHINGS; i++){
+	for (int32 i = 0; i < NUMMOVINGTHINGS; i++) {
 		aMovingThings[i].m_nType = 0;
 		aMovingThings[i].m_farAway = 0;
 	}
 
-	for(int32 i = 0; i < NUMSECTORS_X; i++)
-		for(int32 j = 0; j < NUMSECTORS_Y; j++)
-			for(CPtrNode *node = CWorld::GetSector(j, i)->m_lists[ENTITYLIST_BUILDINGS].first; node; node = node->next)
-				PossiblyAddThisEntity((CEntity*)node->item);
+	for (int32 i = 0; i < NUMSECTORS_X; i++)
+		for (int32 j = 0; j < NUMSECTORS_Y; j++)
+			for (CPtrNode *node = CWorld::GetSector(j, i)->m_lists[ENTITYLIST_BUILDINGS].first; node; node = node->next)
+				PossiblyAddThisEntity((CEntity *)node->item);
 
-	for(int32 i = 0; i < 4; i++){
+	for (int32 i = 0; i < 4; i++) {
 		CPtrNode *node = CWorld::ms_bigBuildingsList[i].first;
-		while(node){
-			CEntity *ent = (CEntity*)node->item;
+		while (node) {
+			CEntity *ent = (CEntity *)node->item;
 			node = node->next;
 			PossiblyAddThisEntity(ent);
 		}
 	}
 
-	aScrollBars[0].Init(CVector(-1069.209f, 1320.126f, 19.448f), CVector(-1069.209f, 1342.299f, 23.212f), SCROLL_HYMAN_MEMORIAL, 128, 255, 0, 0.3f);
+	aScrollBars[0].Init(CVector(-1069.209f, 1320.126f, 19.448f), CVector(-1069.209f, 1342.299f, 23.212f),
+		SCROLL_HYMAN_MEMORIAL, 128, 255, 0, 0.3f);
 }
 
-void CMovingThings::PossiblyAddThisEntity(CEntity *ent)
+void
+CMovingThings::PossiblyAddThisEntity(CEntity *ent)
 {
-	if(ent->GetModelIndex() == gpModelIndices->MI_LIGHTBEAM)
+	if (ent->GetModelIndex() == gpModelIndices->MI_LIGHTBEAM)
 		RegisterOne(ent, 5);
-	else if(ent->GetModelIndex() == gpModelIndices->MI_AIRPORTRADAR)
+	else if (ent->GetModelIndex() == gpModelIndices->MI_AIRPORTRADAR)
 		RegisterOne(ent, 2);
-	else if(ent->GetModelIndex() == gpModelIndices->MI_MALLFAN || ent->GetModelIndex() == gpModelIndices->MI_HOTELFAN_NIGHT ||
-	        ent->GetModelIndex() == gpModelIndices->MI_HOTELFAN_DAY || ent->GetModelIndex() == gpModelIndices->MI_HOTROOMFAN)
+	else if (ent->GetModelIndex() == gpModelIndices->MI_MALLFAN ||
+		ent->GetModelIndex() == gpModelIndices->MI_HOTELFAN_NIGHT ||
+		ent->GetModelIndex() == gpModelIndices->MI_HOTELFAN_DAY ||
+		ent->GetModelIndex() == gpModelIndices->MI_HOTROOMFAN)
 		RegisterOne(ent, 3);
 }
 
-void CMovingThings::Shutdown()
+void
+CMovingThings::Shutdown()
 {
 	CEscalators::Shutdown();
-	for(int32 i = 0; i < 1; i++)
+	for (int32 i = 0; i < 1; i++)
 		aScrollBars[i].SetVisibility(false);
 }
 
-void CMovingThings::RegisterOne(CEntity *ent, uint16 type)
+void
+CMovingThings::RegisterOne(CEntity *ent, uint16 type)
 {
-	if(Num < NUMMOVINGTHINGS){
+	if (Num < NUMMOVINGTHINGS) {
 		aMovingThings[Num].m_pEntity = ent;
 		aMovingThings[Num].m_nType = type;
 		aMovingThings[Num].m_farAway = 0;
 		aMovingThings[Num].m_nIndex = 0;
-		for(int32 i = 0; i < Num; i++)
-			if(aMovingThings[i].m_nType == type)
+		for (int32 i = 0; i < Num; i++)
+			if (aMovingThings[i].m_nType == type)
 				aMovingThings[Num].m_nIndex++;
 		aMovingThings[Num].m_vecPosn = ent->GetPosition();
 		aMovingThings[Num].AddToList(&StartCloseList);
@@ -166,30 +175,32 @@ void CMovingThings::RegisterOne(CEntity *ent, uint16 type)
 	}
 }
 
-void CMovingThings::Update()
+void
+CMovingThings::Update()
 {
 	CPlaneBanners::Update();
 	CPlaneTrails::Update();
 	CEscalators::Update();
 
 	int16 i;
-	int32 block = (uint16)CTimer::GetFrameCounter() % 8;	// frames to process all of them
-	for(i = (block * NUMMOVINGTHINGS) / 8; i < ((block + 1) * NUMMOVINGTHINGS) / 8; i++)
-		if(aMovingThings[i].m_farAway == 1)
+	int32 block = (uint16)CTimer::GetFrameCounter() % 8; // frames to process all of them
+	for (i = (block * NUMMOVINGTHINGS) / 8; i < ((block + 1) * NUMMOVINGTHINGS) / 8; i++)
+		if (aMovingThings[i].m_farAway == 1)
 			aMovingThings[i].Update();
-	for(i = 0; i < Num; i++)
-		if(aMovingThings[i].m_farAway == 0)
+	for (i = 0; i < Num; i++)
+		if (aMovingThings[i].m_farAway == 0)
 			aMovingThings[i].Update();
 
-	for(int32 j = 0; j < 1; j++)
-		if(aScrollBars[j].IsVisible() || (j + CTimer::GetFrameCounter()) % 8 == 0)
+	for (int32 j = 0; j < 1; j++)
+		if (aScrollBars[j].IsVisible() || (j + CTimer::GetFrameCounter()) % 8 == 0)
 			aScrollBars[j].Update();
 }
 
-void CMovingThings::Render()
+void
+CMovingThings::Render()
 {
-	for(uint32 i = 0; i < 1; i++)
-		if(aScrollBars[i].IsVisible())
+	for (uint32 i = 0; i < 1; i++)
+		if (aScrollBars[i].IsVisible())
 			aScrollBars[i].Render();
 	CPlaneTrails::Render();
 	CPlaneBanners::Render();
@@ -199,23 +210,29 @@ void CMovingThings::Render()
 static float maxUpdateDists[6] = { 100.0f, 1500.0f, 400.0f, 100.0f, 2000.0f, 1500.0f };
 
 // name ours
-static inline bool IsNear2D(const CMatrix &a, const CMatrix &b, float dist) { return Abs(a.px - b.px) < dist && Abs(a.py - b.py) < dist; }
+static inline bool
+IsNear2D(const CMatrix &a, const CMatrix &b, float dist)
+{
+	return Abs(a.px - b.px) < dist && Abs(a.py - b.py) < dist;
+}
 
 // Parts of the level that the level renderer draws. Names ours
-static inline void SetAnimatedMatrix(cWorldStream &stream, int32 i, const CMatrix &matrix)
+static inline void
+SetAnimatedMatrix(cWorldStream &stream, int32 i, const CMatrix &matrix)
 {
 	stream.m_animated[i].changed = 1;
 	stream.m_animated[i].original = matrix;
 }
 #define UPDATE_ANIMATED(i) \
-	if(WorldStream.m_animated[i].active) \
+	if (WorldStream.m_animated[i].active) \
 		SetAnimatedMatrix(WorldStream, i, m_pEntity->GetMatrix());
 
-void CMovingThing::Update()
+void
+CMovingThing::Update()
 {
 	float angle, c, s;
 
-	switch(m_nType){
+	switch (m_nType) {
 	case 1: {
 		angle = (CTimer::GetTimeInMilliseconds() % 0x4000) * (TWOPI / 0x4000);
 		c = Cos(angle);
@@ -229,14 +246,16 @@ void CMovingThing::Update()
 		m_pEntity->ux = c;
 		m_pEntity->uy = s;
 		m_pEntity->uz = 0.0f;
-		if(CClock::GetHours() > 19 || CClock::GetHours() < 5){
-			if(IsNear2D(TheCamera, *m_pEntity, 600.0f)){
+		if (CClock::GetHours() > 19 || CClock::GetHours() < 5) {
+			if (IsNear2D(TheCamera, *m_pEntity, 600.0f)) {
 				CVector delta = m_pEntity->GetPosition() - TheCamera.GetPosition();
 				delta *= 1.0f / delta.Magnitude();
 				float dot = DotProduct(delta, CVector(-s, c, 0.0f));
-				if(dot < -0.92f){
+				if (dot < -0.92f) {
 					CVector coors = m_pEntity->GetPosition() - 10.0f * delta;
-					CCoronas::RegisterCorona(43, 128, 128, 100, 255, coors, 70.0f, 600.0f, CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, false, 1.5f);
+					CCoronas::RegisterCorona(43, 128, 128, 100, 255, coors, 70.0f, 600.0f, CCoronas::TYPE_STAR,
+						CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF,
+						0.0f, false, 1.5f);
 				}
 			}
 		}
@@ -272,7 +291,7 @@ void CMovingThing::Update()
 		m_pEntity->ux = 0.0f;
 		m_pEntity->uy = 0.0f;
 		m_pEntity->uz = 1.0f;
-		switch(m_nIndex){
+		switch (m_nIndex) {
 		case 0: UPDATE_ANIMATED(4) break;
 		case 1: UPDATE_ANIMATED(5) break;
 		case 2: UPDATE_ANIMATED(6) break;
@@ -317,20 +336,23 @@ void CMovingThing::Update()
 	m_pEntity->GetMatrix().UpdateRW();
 	m_pEntity->UpdateRslNode();
 
-	if(SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) + SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) < SQR(maxUpdateDists[m_nType])){
-		if(m_farAway == 1){
+	if (SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) +
+			SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) <
+		SQR(maxUpdateDists[m_nType])) {
+		if (m_farAway == 1) {
 			AddToList(&CMovingThings::StartCloseList);
 			m_farAway = 0;
 		}
-	}else{
-		if(m_farAway == 0){
+	} else {
+		if (m_farAway == 0) {
 			RemoveFromList();
 			m_farAway = 1;
 		}
 	}
 }
 
-void CMovingThing::AddToList(CMovingThing *thing)
+void
+CMovingThing::AddToList(CMovingThing *thing)
 {
 	m_pNext = thing->m_pNext;
 	m_pPrev = thing;
@@ -338,22 +360,26 @@ void CMovingThing::AddToList(CMovingThing *thing)
 	m_pNext->m_pPrev = this;
 }
 
-void CMovingThing::RemoveFromList()
+void
+CMovingThing::RemoveFromList()
 {
 	m_pNext->m_pPrev = m_pPrev;
 	m_pPrev->m_pNext = m_pNext;
 }
 
 // writable arrays in .data, names ours
-static char aHymanComing[] = "COMING ATTRACTIONS TO HYMAN MEMORIAL: HOTRING, BLOODRING, DIRT RING. . .   ";	// 4871a0
-static char aHymanTickets[] = "FOR ADVANCE TICKETS TO THE ACTION CALL 555-3766 . . .   ";	// 4871f0
-static char aConcertComing[] = "COMING ATTRACTION: PHIL COLLINS TO PLAY HYMAN MEMORIAL . . .   ";	// 487230
-static char aConcertTickets[] = "BOOK NOW TO AVOID DISAPPOINTMENT. CALL 555-3764 . . .   ";	// 487270
-static char aConcertTonight[] = "MAIN EVENT TONIGHT: PHIL COLLINS LIVE IN CONCERT . . .   ";	// 4872b0
-static char aConcertSoldOut[] = "SOLD OUT. . .   SOLD OUT. . .   ";	// 4872f0
-static char aHymanSlogan[] = "HYMAN MEMORIAL STADIUM: GOD'S OWN SPORTS, CONCERT, AND EXHIBITION ARENA. ENJOY A GREAT FAMILY NIGHT OUT AT HYMAN. . .   DEATH SPORTS COMING SOON. . .  ";	// 487318
+static char aHymanComing[] = "COMING ATTRACTIONS TO HYMAN MEMORIAL: HOTRING, BLOODRING, DIRT RING. . .   "; // 4871a0
+static char aHymanTickets[] = "FOR ADVANCE TICKETS TO THE ACTION CALL 555-3766 . . .   "; // 4871f0
+static char aConcertComing[] = "COMING ATTRACTION: PHIL COLLINS TO PLAY HYMAN MEMORIAL . . .   "; // 487230
+static char aConcertTickets[] = "BOOK NOW TO AVOID DISAPPOINTMENT. CALL 555-3764 . . .   "; // 487270
+static char aConcertTonight[] = "MAIN EVENT TONIGHT: PHIL COLLINS LIVE IN CONCERT . . .   "; // 4872b0
+static char aConcertSoldOut[] = "SOLD OUT. . .   SOLD OUT. . .   "; // 4872f0
+// 487318
+static char aHymanSlogan[] =
+	"HYMAN MEMORIAL STADIUM: GOD'S OWN SPORTS, CONCERT, AND EXHIBITION ARENA. ENJOY A GREAT FAMILY NIGHT OUT AT HYMAN. . .   DEATH SPORTS COMING SOON. . .  ";
 char String_Time[] = "THE TIME IS 12:34    ";
-const char *FindTimeMessage()
+const char *
+FindTimeMessage()
 {
 	String_Time[12] = '0' + CClock::GetHours() / 10;
 	String_Time[13] = '0' + CClock::GetHours() % 10;
@@ -364,9 +390,10 @@ const char *FindTimeMessage()
 
 static char EmptyMessage[] = ". ";
 
-void CScrollBar::Init(CVector pos1, CVector pos2, uint8 type, uint8 red, uint8 green, uint8 blue, float scale)
+void
+CScrollBar::Init(CVector pos1, CVector pos2, uint8 type, uint8 red, uint8 green, uint8 blue, float scale)
 {
-	for(int32 i = 0; i < 40; i++)
+	for (int32 i = 0; i < 40; i++)
 		m_MessageBar[i] = 0;
 	m_pMessage = EmptyMessage;
 	m_MessageCurrentChar = 0;
@@ -384,36 +411,38 @@ void CScrollBar::Init(CVector pos1, CVector pos2, uint8 type, uint8 red, uint8 g
 	m_fScale = scale * 2.0f;
 }
 
-void CScrollBar::Update()
+void
+CScrollBar::Update()
 {
-	float distance = Sqrt(SQR(TheCamera.GetPosition().x - m_Position.x) + SQR(TheCamera.GetPosition().y - m_Position.y));
-	if(distance > 100.0f){
+	float distance =
+		Sqrt(SQR(TheCamera.GetPosition().x - m_Position.x) + SQR(TheCamera.GetPosition().y - m_Position.y));
+	if (distance > 100.0f) {
 		m_bVisible = false;
 		return;
 	}
 	m_bVisible = true;
-	if(distance < 75.0f)
+	if (distance < 75.0f)
 		m_fIntensity = 1.0f;
 	else
 		m_fIntensity = 1.0f - (distance - 75.0f) * 0.04f;
 
 	uint32 counter = ++m_Counter % 8;
-	if(counter == 0 && ++m_MessageCurrentChar >= m_MessageLength){
+	if (counter == 0 && ++m_MessageCurrentChar >= m_MessageLength) {
 		// the message is through: take another one
 		const char *previousMessage = m_pMessage;
-		switch(m_Type){
+		switch (m_Type) {
 		case SCROLL_HYMAN_MEMORIAL:
-			while(previousMessage == m_pMessage){
-				switch((uint16)base::Random() % 3){
+			while (previousMessage == m_pMessage) {
+				switch ((uint16)base::Random() % 3) {
 				case 0:
-					switch(gScrollBarConcertState){
+					switch (gScrollBarConcertState) {
 					case 0: m_pMessage = aHymanComing; break;
 					case 1: m_pMessage = aConcertComing; break;
 					case 2: m_pMessage = aConcertTonight; break;
 					}
 					break;
 				case 1:
-					switch(gScrollBarConcertState){
+					switch (gScrollBarConcertState) {
 					case 0: m_pMessage = aHymanTickets; break;
 					case 1: m_pMessage = aConcertTickets; break;
 					case 2: m_pMessage = aConcertSoldOut; break;
@@ -429,18 +458,19 @@ void CScrollBar::Update()
 		m_MessageCurrentChar = 0;
 	}
 
-	for(int32 i = 0; i < 39; i++)
+	for (int32 i = 0; i < 39; i++)
 		m_MessageBar[i] = m_MessageBar[i + 1];
 	m_MessageBar[39] = counter < 5 ? ScrollCharSet[(m_pMessage[m_MessageCurrentChar] - ' ') * 5 + counter] : 0;
 }
 
-void CScrollBar::Render()
+void
+CScrollBar::Render()
 {
 	CVector centre = m_Position;
 	centre.x += m_Size.x * 20.0f;
 	centre.y += m_Size.y * 20.0f;
-	centre.z += m_Size.z * 2.5f;	// not used below
-	if(!TheCamera.IsSphereVisible(m_Position, (Abs(m_Size.x) + Abs(m_Size.y)) * 20.0f * 2.0f))
+	centre.z += m_Size.z * 2.5f; // not used below
+	if (!TheCamera.IsSphereVisible(m_Position, (Abs(m_Size.x) + Abs(m_Size.y)) * 20.0f * 2.0f))
 		return;
 
 	CSprite::InitSpriteBuffer();
@@ -450,30 +480,32 @@ void CScrollBar::Render()
 	uint8 halfR = r / 2;
 	uint8 halfG = g / 2;
 	uint8 halfB = b / 2;
-	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)false);
-	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDONE);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDONE);
-	RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void*)rslFILTERLINEAR);
+	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)false);
+	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDONE);
+	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDONE);
+	RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERLINEAR);
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpCoronaTexture[0]));
-	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)true);
 
 	// two columns and rows of the size of a dot, every second one is drawn
-	for(int32 i = 1; i < 40; i++){
-		for(int32 j = 0; j < 5; j++){
-			if(((i + j * 5) & 0x1F) == 0)
+	for (int32 i = 1; i < 40; i++) {
+		for (int32 j = 0; j < 5; j++) {
+			if (((i + j * 5) & 0x1F) == 0)
 				continue;
 			// BUG: y is not halved (102828, no multiplication before 10283c), signs along y are twice as wide
 			CVector coors = m_Position + CVector(i * m_Size.x * 0.5f, i * m_Size.y, j * m_Size.z * 0.5f);
 			CVector screen;
-			if(m_MessageBar[i] & (1 << j)){
+			if (m_MessageBar[i] & (1 << j)) {
 				float w, h;
-				if(CSprite::CalcScreenCoors(coors, &screen, &w, &h, true))
-					CSprite::RenderBufferedOneXLUSprite(screen.x, screen.y, screen.z, w * m_fScale, h * m_fScale, r, g, b, 255, 1.0f / screen.z, 255);
-			}else if(m_MessageBar[i-1] & (1 << j)){
+				if (CSprite::CalcScreenCoors(coors, &screen, &w, &h, true))
+					CSprite::RenderBufferedOneXLUSprite(
+						screen.x, screen.y, screen.z, w * m_fScale, h * m_fScale, r, g, b, 255, 1.0f / screen.z, 255);
+			} else if (m_MessageBar[i - 1] & (1 << j)) {
 				float w, h;
-				if(CSprite::CalcScreenCoors(coors, &screen, &w, &h, true))
-					CSprite::RenderBufferedOneXLUSprite(screen.x, screen.y, screen.z, w * m_fScale * 0.8f, h * m_fScale * 0.8f, halfR, halfG, halfB, 255, 1.0f / screen.z, 255);
+				if (CSprite::CalcScreenCoors(coors, &screen, &w, &h, true))
+					CSprite::RenderBufferedOneXLUSprite(screen.x, screen.y, screen.z, w * m_fScale * 0.8f,
+						h * m_fScale * 0.8f, halfR, halfG, halfB, 255, 1.0f / screen.z, 255);
 			}
 		}
 	}
@@ -483,31 +515,36 @@ void CScrollBar::Render()
 // CScriptPath and CScriptPaths (0x244d00-0x245740)
 CScriptPath CScriptPaths::aArray[3];
 
-void CScriptPaths::Init()
+void
+CScriptPaths::Init()
 {
-	for(int32 i = 0; i < 3; i++)
+	for (int32 i = 0; i < 3; i++)
 		aArray[i].Clear();
 }
 
-void CScriptPaths::Update()
+void
+CScriptPaths::Update()
 {
-	for(int32 i = 0; i < 3; i++)
+	for (int32 i = 0; i < 3; i++)
 		aArray[i].Update();
 }
 
-void CScriptPath::Clear()
+void
+CScriptPath::Clear()
 {
-	if(m_pNode)
+	if (m_pNode)
 		delete[] m_pNode;
 	m_pNode = nil;
 	m_numNodes = 0;
-	for(int32 i = 0; i < 6; i++)
+	for (int32 i = 0; i < 6; i++)
 		m_pObjects[i] = nil;
 	m_state = SCRIPT_PATH_DISABLED;
 }
 
-// Not in the binary: nothing calls it and the linker removed it, only its string is still there (0x4ADD88). Body as in LCS
-void CScriptPath::InitialiseOne(int32 numNodes, float length)
+// Not in the binary: nothing calls it and the linker removed it, only its string is still there (0x4ADD88). Body as in
+// LCS
+void
+CScriptPath::InitialiseOne(int32 numNodes, float length)
 {
 	char dest[32];
 	sprintf(dest, "CITY\\paths\\spath%d.dat", numNodes);
@@ -517,18 +554,20 @@ void CScriptPath::InitialiseOne(int32 numNodes, float length)
 	m_state = SCRIPT_PATH_INITIALIZED;
 }
 
-void CScriptPath::Update()
+void
+CScriptPath::Update()
 {
-	if(m_state != SCRIPT_PATH_ACTIVE)
+	if (m_state != SCRIPT_PATH_ACTIVE)
 		return;
 
 	m_fPosition += CTimer::GetTimeStep() * m_fSpeed / 50.0f;
 	m_fPosition = MaxOp(MinOp(m_fPosition, m_fTotalLength), 0.0f);
 
-	if(m_pObjects[0] || m_pObjects[1] || m_pObjects[2] || m_pObjects[3] || m_pObjects[4] || m_pObjects[5]){
+	if (m_pObjects[0] || m_pObjects[1] || m_pObjects[2] || m_pObjects[3] || m_pObjects[4] || m_pObjects[5]) {
 		CVector pos1, pos2;
 		FindCoorsFromDistanceOnPath(MaxOp(m_fPosition - m_fObjectLength / 2.0f, 0.0f), &pos1.x, &pos1.y, &pos1.z);
-		FindCoorsFromDistanceOnPath(MinOp(m_fPosition + m_fObjectLength / 2.0f, m_fTotalLength), &pos2.x, &pos2.y, &pos2.z);
+		FindCoorsFromDistanceOnPath(
+			MinOp(m_fPosition + m_fObjectLength / 2.0f, m_fTotalLength), &pos2.x, &pos2.y, &pos2.z);
 
 		CVector newUp, newForward, newRight;
 		newForward = pos2 - pos1;
@@ -538,8 +577,8 @@ void CScriptPath::Update()
 		newRight.Normalise();
 		newUp = CrossProduct(newRight, newForward);
 
-		for(int32 i = 0; i < 6; i++){
-			if(m_pObjects[i]){
+		for (int32 i = 0; i < 6; i++) {
+			if (m_pObjects[i]) {
 				CMatrix prevMat(*m_pObjects[i]);
 				CVector newMoveSpeed, newTurnSpeed, prevPosition;
 				prevPosition = m_pObjects[i]->GetPosition();
@@ -557,18 +596,20 @@ void CScriptPath::Update()
 				m_pObjects[i]->UpdateRW();
 				m_pObjects[i]->UpdateRslNode();
 
-				if(m_pObjects[i]->bIsBIGBuilding == 0 && prevPosition != m_pObjects[i]->GetPosition())
+				if (m_pObjects[i]->bIsBIGBuilding == 0 && prevPosition != m_pObjects[i]->GetPosition())
 					m_pObjects[i]->RemoveAndAdd();
 
 				m_pObjects[i]->UpdateRW();
 				m_pObjects[i]->UpdateRslNode();
 
-				newMoveSpeed = CVector(m_pObjects[i]->px - prevMat.px, m_pObjects[i]->py - prevMat.py, m_pObjects[i]->pz - prevMat.pz);
+				newMoveSpeed = CVector(
+					m_pObjects[i]->px - prevMat.px, m_pObjects[i]->py - prevMat.py, m_pObjects[i]->pz - prevMat.pz);
 				newMoveSpeed *= 1.0f / CTimer::GetTimeStep();
 				m_pObjects[i]->SetMoveSpeed(newMoveSpeed);
 
 				float heading = Atan2(-m_pObjects[i]->GetForward().x, m_pObjects[i]->GetForward().y);
-				float deltaAngle = CGeneral::LimitRadianAngle(heading - Atan2(-prevMat.GetForward().x, prevMat.GetForward().y));
+				float deltaAngle =
+					CGeneral::LimitRadianAngle(heading - Atan2(-prevMat.GetForward().x, prevMat.GetForward().y));
 				float turnSpeed = deltaAngle / CTimer::GetTimeStep();
 
 				newTurnSpeed.x = 0.0f;
@@ -582,12 +623,13 @@ void CScriptPath::Update()
 	}
 }
 
-void CScriptPath::FindCoorsFromDistanceOnPath(float t, float *pX, float *pY, float *pZ)
+void
+CScriptPath::FindCoorsFromDistanceOnPath(float t, float *pX, float *pY, float *pZ)
 {
 	int32 i = 0;
-	while(m_pNode[i + 1].t < t){
+	while (m_pNode[i + 1].t < t) {
 		i++;
-		if(i == m_numNodes - 1){
+		if (i == m_numNodes - 1) {
 			// do not go beyond the last node
 			*pX = m_pNode[m_numNodes - 1].x;
 			*pY = m_pNode[m_numNodes - 1].y;
@@ -601,40 +643,44 @@ void CScriptPath::FindCoorsFromDistanceOnPath(float t, float *pX, float *pY, flo
 	*pZ = f * m_pNode[i + 1].z + (1.0f - f) * m_pNode[i].z;
 }
 
+// clang-format off
 uint16 TrailIndices[32] = {
 	0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9,
 	10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16
 };
+// clang-format on
 
-void CPlaneTrail::Init()
+void
+CPlaneTrail::Init()
 {
-	for(int32 i = 0; i < 16; i++)
+	for (int32 i = 0; i < 16; i++)
 		m_time[i] = 0;
 }
 
-void CPlaneTrail::Render(float visibility)
+void
+CPlaneTrail::Render(float visibility)
 {
 	int32 numVerts = 0;
-	if(!TheCamera.IsSphereVisible(m_pos[0], 1000.0f))
+	if (!TheCamera.IsSphereVisible(m_pos[0], 1000.0f))
 		return;
 	int32 alpha = visibility * 110.0f;
-	if(alpha == 0)
+	if (alpha == 0)
 		return;
 
-	for(int32 i = 0; i < 16; i++){
+	for (int32 i = 0; i < 16; i++) {
 		uint32 time = CTimer::GetTimeInMilliseconds() - m_time[i];
-		if(time > 30000)
+		if (time > 30000)
 			m_time[i] = 0;
-		if(m_time[i] != 0){
+		if (m_time[i] != 0) {
 			float fade = Min(1.0f, (30000.0f - time) / 10000.0f);
 			TempVertexBuffer[numVerts].SetRGBA(255, 255, 255, alpha * fade);
 			TempVertexBuffer[numVerts].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z);
 			numVerts++;
 		}
 	}
-	if(numVerts > 1){
+	if (numVerts > 1) {
 		REPLAY(ReplayKey((uintptr)this);)
-		if(Draw3DBegin(TempVertexBuffer, numVerts, nil, 0x18)){
+		if (Draw3DBegin(TempVertexBuffer, numVerts, nil, 0x18)) {
 			Draw3DIndexedPrimitive(2, TrailIndices, (numVerts - 1) * 2);
 			Draw3DEnd();
 		}
@@ -642,234 +688,275 @@ void CPlaneTrail::Render(float visibility)
 	}
 }
 
-void CPlaneTrail::RegisterPoint(CVector pos)
+void
+CPlaneTrail::RegisterPoint(CVector pos)
 {
 	bool newPoint = false;
-	if(m_time[0] != 0 && CTimer::GetTimeInMilliseconds() - m_time[0] > 2000){
+	if (m_time[0] != 0 && CTimer::GetTimeInMilliseconds() - m_time[0] > 2000) {
 		newPoint = true;
-		for(int32 i = 15; i > 0; i--){
-			m_pos[i] = m_pos[i-1];
-			m_time[i] = m_time[i-1];
+		for (int32 i = 15; i > 0; i--) {
+			m_pos[i] = m_pos[i - 1];
+			m_time[i] = m_time[i - 1];
 		}
 	}
 	m_pos[0] = pos;
-	if(newPoint || m_time[0] == 0)
+	if (newPoint || m_time[0] == 0)
 		m_time[0] = CTimer::GetTimeInMilliseconds();
 }
 
-void CPlaneTrails::Init()
+void
+CPlaneTrails::Init()
 {
-	for(int32 i = 0; i < 6; i++)
+	for (int32 i = 0; i < 6; i++)
 		aArray[i].Init();
 }
 
-void CPlaneTrails::Render()
+void
+CPlaneTrails::Render()
 {
-	if(gbHidePlaneTrails)
+	if (gbHidePlaneTrails)
 		return;
 	float visibility = Min(1.0f - CWeather::CloudCoverage, 1.0f - CWeather::Foggyness);
 	visibility = Min(visibility, 1.0f - CWeather::Rain);
-	visibility = MinF(Max(Max(pTimeCycle->m_nCurrentSkyTopRed, pTimeCycle->m_nCurrentSkyTopGreen), pTimeCycle->m_nCurrentSkyTopBlue) / 256.0f, visibility);
-	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
+	visibility = MinF(
+		Max(Max(pTimeCycle->m_nCurrentSkyTopRed, pTimeCycle->m_nCurrentSkyTopGreen), pTimeCycle->m_nCurrentSkyTopBlue) /
+			256.0f,
+		visibility);
+	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
+	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, nil);
-	if(visibility > 0.0001f)
-		for(int32 i = 0; i < 6; i++)
+	if (visibility > 0.0001f)
+		for (int32 i = 0; i < 6; i++)
 			aArray[i].Render(visibility);
 }
 
-void CPlaneTrails::RegisterPoint(CVector pos, uint32 id) { aArray[id].RegisterPoint(pos); }
+void
+CPlaneTrails::RegisterPoint(CVector pos, uint32 id)
+{
+	aArray[id].RegisterPoint(pos);
+}
 
-void CPlaneTrails::Update()
+void
+CPlaneTrails::Update()
 {
 	CVector planePos;
 
-	planePos = CVector(Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1590.0f, Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1200.0f, 550.0f);
+	planePos = CVector(Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1590.0f,
+		Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1200.0f, 550.0f);
 	aArray[3].RegisterPoint(planePos);
-	if(CClock::GetHours() > 22 || CClock::GetHours() < 7){
-		if(CTimer::GetTimeInMilliseconds() & 0x200)
-			CCoronas::RegisterCorona(101, 255, 0, 0, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, false, 1.5f);
+	if (CClock::GetHours() > 22 || CClock::GetHours() < 7) {
+		if (CTimer::GetTimeInMilliseconds() & 0x200)
+			CCoronas::RegisterCorona(101, 255, 0, 0, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL,
+				CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f,
+				false, 1.5f);
 		else
 			CCoronas::UpdateCoronaCoors(101, planePos, 2000.0f, 0.0f);
 	}
 
-	planePos = CVector(Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1000.0f, Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * -1600.0f, 500.0f);
+	planePos = CVector(Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1000.0f,
+		Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * -1600.0f, 500.0f);
 	aArray[4].RegisterPoint(planePos);
-	if(CClock::GetHours() > 21 || CClock::GetHours() < 7){
-		if((CTimer::GetTimeInMilliseconds() + 350) & 0x200)
-			CCoronas::RegisterCorona(102, 255, 255, 128, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, false, 1.5f);
+	if (CClock::GetHours() > 21 || CClock::GetHours() < 7) {
+		if ((CTimer::GetTimeInMilliseconds() + 350) & 0x200)
+			CCoronas::RegisterCorona(102, 255, 255, 128, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL,
+				CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f,
+				false, 1.5f);
 		else
 			CCoronas::UpdateCoronaCoors(102, planePos, 2000.0f, 0.0f);
 	}
 
-	planePos = CVector(Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1100.0f, Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 700.0f, 600.0f);
+	planePos = CVector(Cos((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 1100.0f,
+		Sin((CTimer::GetTimeInMilliseconds() % 0x20000) * (TWOPI / 0x20000)) * 700.0f, 600.0f);
 	aArray[5].RegisterPoint(planePos);
-	if(CClock::GetHours() > 20 || CClock::GetHours() < 6){
-		if((CTimer::GetTimeInMilliseconds() + 200) & 0x200)
-			CCoronas::RegisterCorona(103, 255, 255, 255, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, false, 1.5f);
+	if (CClock::GetHours() > 20 || CClock::GetHours() < 6) {
+		if ((CTimer::GetTimeInMilliseconds() + 200) & 0x200)
+			CCoronas::RegisterCorona(103, 255, 255, 255, 255, planePos, 5.0f, 2000.0f, CCoronas::TYPE_NORMAL,
+				CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f,
+				false, 1.5f);
 		else
 			CCoronas::UpdateCoronaCoors(103, planePos, 2000.0f, 0.0f);
 	}
 }
 
-void CPlaneBanner::Init()
+void
+CPlaneBanner::Init()
 {
-	for(int32 i = 0; i < 8; i++)
+	for (int32 i = 0; i < 8; i++)
 		m_pos[i] = CVector(i, 0.0f, -60.0f);
 }
 
-void CPlaneBanner::Render()
+void
+CPlaneBanner::Render()
 {
-	if(m_pos[0].z > -50.0f){
+	if (m_pos[0].z > -50.0f) {
 		float camDist = (TheCamera.GetPosition() - m_pos[0]).Magnitude();
-		if(TheCamera.IsSphereVisible(m_pos[4], 32.0f) && camDist < 300.0f){
+		if (TheCamera.IsSphereVisible(m_pos[4], 32.0f) && camDist < 300.0f) {
 			TempBufferIndicesStored = 0;
 			TempBufferVerticesStored = 0;
 			uint8 alpha;
-			if(camDist < 250.0f)
+			if (camDist < 250.0f)
 				alpha = 160;
 			else
 				alpha = (300.0f - camDist) / (300.0f - 250.0f) * 160.0f;
 
-			TempVertexBuffer[TempBufferVerticesStored+0].SetRGBA(255, 255, 255, alpha);
-			TempVertexBuffer[TempBufferVerticesStored+0].SetPos(m_pos[2].x, m_pos[2].y, m_pos[2].z);
-			TempVertexBuffer[TempBufferVerticesStored+1].SetRGBA(255, 255, 255, alpha);
-			TempVertexBuffer[TempBufferVerticesStored+1].SetPos(m_pos[2].x, m_pos[2].y, m_pos[2].z - 4.0f);
-			TempVertexBuffer[TempBufferVerticesStored+0].SetU(0.0f);
-			TempVertexBuffer[TempBufferVerticesStored+0].SetV(0.0f);
-			TempVertexBuffer[TempBufferVerticesStored+1].SetU(0.0f);
-			TempVertexBuffer[TempBufferVerticesStored+1].SetV(1.0f);
+			TempVertexBuffer[TempBufferVerticesStored + 0].SetRGBA(255, 255, 255, alpha);
+			TempVertexBuffer[TempBufferVerticesStored + 0].SetPos(m_pos[2].x, m_pos[2].y, m_pos[2].z);
+			TempVertexBuffer[TempBufferVerticesStored + 1].SetRGBA(255, 255, 255, alpha);
+			TempVertexBuffer[TempBufferVerticesStored + 1].SetPos(m_pos[2].x, m_pos[2].y, m_pos[2].z - 4.0f);
+			TempVertexBuffer[TempBufferVerticesStored + 0].SetU(0.0f);
+			TempVertexBuffer[TempBufferVerticesStored + 0].SetV(0.0f);
+			TempVertexBuffer[TempBufferVerticesStored + 1].SetU(0.0f);
+			TempVertexBuffer[TempBufferVerticesStored + 1].SetV(1.0f);
 			TempBufferVerticesStored += 2;
-			for(int32 i = 2; i < 8; i++){
-				TempBufferRenderIndexList[TempBufferIndicesStored+0] = TempBufferVerticesStored-2;
-				TempBufferRenderIndexList[TempBufferIndicesStored+1] = TempBufferVerticesStored-1;
-				TempBufferRenderIndexList[TempBufferIndicesStored+2] = TempBufferVerticesStored+1;
-				TempBufferRenderIndexList[TempBufferIndicesStored+3] = TempBufferVerticesStored-2;
-				TempBufferRenderIndexList[TempBufferIndicesStored+4] = TempBufferVerticesStored+1;
-				TempBufferRenderIndexList[TempBufferIndicesStored+5] = TempBufferVerticesStored;
-				TempVertexBuffer[TempBufferVerticesStored+0].SetRGBA(255, 255, 255, alpha);
-				TempVertexBuffer[TempBufferVerticesStored+0].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z);
-				TempVertexBuffer[TempBufferVerticesStored+1].SetRGBA(255, 255, 255, alpha);
-				TempVertexBuffer[TempBufferVerticesStored+1].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z - 4.0f);
-				TempVertexBuffer[TempBufferVerticesStored+0].SetU((i - 2.0f) / 5.0f);
-				TempVertexBuffer[TempBufferVerticesStored+0].SetV(0.0f);
-				TempVertexBuffer[TempBufferVerticesStored+1].SetU((i - 2.0f) / 5.0f);
-				TempVertexBuffer[TempBufferVerticesStored+1].SetV(1.0f);
+			for (int32 i = 2; i < 8; i++) {
+				TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - 2;
+				TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - 1;
+				TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
+				TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored - 2;
+				TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
+				TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored;
+				TempVertexBuffer[TempBufferVerticesStored + 0].SetRGBA(255, 255, 255, alpha);
+				TempVertexBuffer[TempBufferVerticesStored + 0].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z);
+				TempVertexBuffer[TempBufferVerticesStored + 1].SetRGBA(255, 255, 255, alpha);
+				TempVertexBuffer[TempBufferVerticesStored + 1].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z - 4.0f);
+				TempVertexBuffer[TempBufferVerticesStored + 0].SetU((i - 2.0f) / 5.0f);
+				TempVertexBuffer[TempBufferVerticesStored + 0].SetV(0.0f);
+				TempVertexBuffer[TempBufferVerticesStored + 1].SetU((i - 2.0f) / 5.0f);
+				TempVertexBuffer[TempBufferVerticesStored + 1].SetV(1.0f);
 				TempBufferIndicesStored += 6;
 				TempBufferVerticesStored += 2;
 			}
-			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)false);
-			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)true);
-			RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
-			RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDSRCALPHA);
-			RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
-			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)true);
+			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)false);
+			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)true);
+			RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
+			RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
+			RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
+			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)true);
 			RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpRubbishTexture[2]));
-			if(Draw3DBegin(TempVertexBuffer, TempBufferVerticesStored, nil, 1)){
+			if (Draw3DBegin(TempVertexBuffer, TempBufferVerticesStored, nil, 1)) {
 				Draw3DIndexedPrimitive(rslPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
 				Draw3DEnd();
 			}
-			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)true);
-			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)false);
-			RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
-			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)false);
+			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)true);
+			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)false);
+			RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
+			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)false);
 			TempBufferIndicesStored = 0;
 			TempBufferVerticesStored = 0;
 		}
 	}
 }
 
-void CPlaneBanner::Update()
+void
+CPlaneBanner::Update()
 {
-	if(m_pos[0].z > -50.0f){
+	if (m_pos[0].z > -50.0f) {
 		m_pos[0].z = Max(m_pos[0].z - CTimer::GetTimeStep() * 0.05f, -100.0f);
-		for(int32 i = 1; i < 8; i++){
+		for (int32 i = 1; i < 8; i++) {
 			CVector dist;
-			dist = m_pos[i] - m_pos[i-1];
+			dist = m_pos[i] - m_pos[i - 1];
 			float len = dist.Magnitude();
-			if(len > 8.0f)
-				m_pos[i] = m_pos[i-1] + 8.0f / len * dist;
+			if (len > 8.0f)
+				m_pos[i] = m_pos[i - 1] + 8.0f / len * dist;
 		}
 	}
 }
 
-void CPlaneBanner::RegisterPoint(CVector pos) { m_pos[0] = pos; }
-
-void CPlaneBanners::Init()
+void
+CPlaneBanner::RegisterPoint(CVector pos)
 {
-	for(int32 i = 0; i < 5; i++)
+	m_pos[0] = pos;
+}
+
+void
+CPlaneBanners::Init()
+{
+	for (int32 i = 0; i < 5; i++)
 		aArray[i].Init();
 }
 
-void CPlaneBanners::Render()
+void
+CPlaneBanners::Render()
 {
-	for(int32 i = 0; i < 5; i++)
+	for (int32 i = 0; i < 5; i++)
 		aArray[i].Render();
 }
 
-void CPlaneBanners::Update()
+void
+CPlaneBanners::Update()
 {
-	for(int32 i = 0; i < 5; i++)
+	for (int32 i = 0; i < 5; i++)
 		aArray[i].Update();
 }
 
-void CPlaneBanners::RegisterPoint(CVector pos, uint32 id) { aArray[id].RegisterPoint(pos); }
+void
+CPlaneBanners::RegisterPoint(CVector pos, uint32 id)
+{
+	aArray[id].RegisterPoint(pos);
+}
 
 uint32 CEscalators::NumEscalators;
 CEscalator *CEscalators::aEscalators;
 
 // the escalators are in the level data
-void CEscalators::SetData(CEscalator *escalators, uint32 num)
+void
+CEscalators::SetData(CEscalator *escalators, uint32 num)
 {
 	aEscalators = escalators;
 	NumEscalators = num;
-	for(uint32 i = 0; i < NumEscalators; i++)
-		for(int32 j = 0; j < 32; j++)
+	for (uint32 i = 0; i < NumEscalators; i++)
+		for (int32 j = 0; j < 32; j++)
 			aEscalators[i].m_pSteps[j] = nil;
 }
 
-void CEscalators::Update()
+void
+CEscalators::Update()
 {
-	for(uint32 i = 0; i < NumEscalators; i++)
+	for (uint32 i = 0; i < NumEscalators; i++)
 		aEscalators[i].Update();
 }
 
-void CEscalators::Shutdown()
+void
+CEscalators::Shutdown()
 {
-	for(uint32 i = 0; i < NumEscalators; i++)
+	for (uint32 i = 0; i < NumEscalators; i++)
 		aEscalators[i].SwitchOff();
 }
 
-void CEscalator::Update()
+void
+CEscalator::Update()
 {
 	int32 i;
-	if(!m_bIsActive){
-		if((TheCamera.GetPosition() - m_midPoint).Magnitude() < 25.0f) if(TheCamera.IsSphereVisible(m_midPoint, m_radius)) if(CPools::GetObjectPool()->GetNoOfFreeSpaces() > m_stepsCount + 10){
-			while(!CStreaming::HasModelLoaded(gpModelIndices->MI_ESCALATORSTEP)){
-				CStreaming::RequestModel(gpModelIndices->MI_ESCALATORSTEP, STREAMFLAGS_DONT_REMOVE, "Escalator");
-				CStreaming::LoadAllRequestedModels(false);
-			}
-			m_bIsActive = true;
-			for(i = 0; i < m_stepsCount; i++){
-				m_pSteps[i] = new CObject(gpModelIndices->MI_ESCALATORSTEP, true);
-				if(m_pSteps[i]){
-					m_pSteps[i]->SetTranslateOnly(m_pos1);
-					CWorld::Add(m_pSteps[i]);
-					m_pSteps[i]->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
+	if (!m_bIsActive) {
+		if ((TheCamera.GetPosition() - m_midPoint).Magnitude() < 25.0f)
+			if (TheCamera.IsSphereVisible(m_midPoint, m_radius))
+				if (CPools::GetObjectPool()->GetNoOfFreeSpaces() > m_stepsCount + 10) {
+					while (!CStreaming::HasModelLoaded(gpModelIndices->MI_ESCALATORSTEP)) {
+						CStreaming::RequestModel(
+							gpModelIndices->MI_ESCALATORSTEP, STREAMFLAGS_DONT_REMOVE, "Escalator");
+						CStreaming::LoadAllRequestedModels(false);
+					}
+					m_bIsActive = true;
+					for (i = 0; i < m_stepsCount; i++) {
+						m_pSteps[i] = new CObject(gpModelIndices->MI_ESCALATORSTEP, true);
+						if (m_pSteps[i]) {
+							m_pSteps[i]->SetTranslateOnly(m_pos1);
+							CWorld::Add(m_pSteps[i]);
+							m_pSteps[i]->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
+						}
+					}
 				}
-			}
-		}
 	}
 
-	if(m_bIsActive){
+	if (m_bIsActive) {
 		float time = (CTimer::GetTimeInMilliseconds() % 16384) / 16384.0f;
-		for(i = 0; i < m_stepsCount; i++){
-			if(m_pSteps[i]){
+		for (i = 0; i < m_stepsCount; i++) {
+			if (m_pSteps[i]) {
 				float t = time + i / (float)m_stepsCount;
-				if(t > 1.0f)
+				if (t > 1.0f)
 					t -= 1.0f;
-				if(m_bIsMovingDown)
+				if (m_bIsMovingDown)
 					t = 1.0f - t;
 
 				float ratio;
@@ -877,13 +964,13 @@ void CEscalator::Update()
 				oldPosition = CVector(m_pSteps[i]->px, m_pSteps[i]->py, m_pSteps[i]->pz);
 				m_pSteps[i]->GetMatrix() = m_matrix;
 
-				if(t < m_lowerEnd){
+				if (t < m_lowerEnd) {
 					ratio = t / m_lowerEnd;
 					newPosition = ratio * m_pos1 + (1.0f - ratio) * m_pos0;
-				}else if(t < m_upperEnd){
+				} else if (t < m_upperEnd) {
 					ratio = (t - m_lowerEnd) / (m_upperEnd - m_lowerEnd);
 					newPosition = ratio * m_pos2 + (1.0f - ratio) * m_pos1;
-				}else{
+				} else {
 					ratio = (t - m_upperEnd) / (1.0f - m_upperEnd);
 					newPosition = ratio * m_pos3 + (1.0f - ratio) * m_pos2;
 				}
@@ -896,17 +983,19 @@ void CEscalator::Update()
 				m_pSteps[i]->UpdateRslNode();
 			}
 		}
-		bool bSwitchOff = (TheCamera.GetPosition() - m_midPoint).Magnitude() > 28.0f || !TheCamera.IsSphereVisible(m_midPoint, m_radius);
-		if(bSwitchOff)
+		bool bSwitchOff = (TheCamera.GetPosition() - m_midPoint).Magnitude() > 28.0f ||
+			!TheCamera.IsSphereVisible(m_midPoint, m_radius);
+		if (bSwitchOff)
 			SwitchOff();
 	}
 }
 
-void CEscalator::SwitchOff()
+void
+CEscalator::SwitchOff()
 {
-	if(m_bIsActive){
-		for(int32 i = 0; i < 32; i++){
-			if(m_pSteps[i]){
+	if (m_bIsActive) {
+		for (int32 i = 0; i < 32; i++) {
+			if (m_pSteps[i]) {
 				CWorld::Remove(m_pSteps[i]);
 				gbDeletingObject = true;
 				delete m_pSteps[i];

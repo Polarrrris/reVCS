@@ -1,12 +1,14 @@
-// cPedTalk: comments of the pedestrians, one function for each model or character. The numbers are samples: first one and count
+// cPedTalk: comments of the pedestrians, one function for each model or character. The numbers are samples: first one
+// and count
 #include "audiomanager.h"
 #include "ped.h"
 #include "pedtalk.h"
 cPedTalk PedTalk;
 
-uint32 cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)
 {
-	switch(ped->GetModelIndex()){
+	switch (ped->GetModelIndex()) {
 	case 120: return GetModel120TalkSfx(ped, sound);
 	case 121: return GetModel121TalkSfx(ped, sound);
 	case 97: return GetModel97TalkSfx(ped, sound);
@@ -138,10 +140,11 @@ uint32 cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)
 	}
 }
 
-uint32 cPedTalk::GetModel120TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel120TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 299, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 296, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 293, 3); break;
@@ -151,10 +154,11 @@ uint32 cPedTalk::GetModel120TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel121TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel121TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 310, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 307, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 305, 2); break;
@@ -163,10 +167,11 @@ uint32 cPedTalk::GetModel121TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_158F68(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_158F68(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 365, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 390, 6); break;
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 381, 3); break;
@@ -179,10 +184,11 @@ uint32 cPedTalk::unk_158F68(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel97TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel97TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 331, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 333, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 325, 3); break;
@@ -198,10 +204,11 @@ uint32 cPedTalk::GetModel97TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel98TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel98TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 356, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 358, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 350, 3); break;
@@ -217,10 +224,11 @@ uint32 cPedTalk::GetModel98TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel122TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel122TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 401, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 398, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 396, 2); break;
@@ -230,10 +238,11 @@ uint32 cPedTalk::GetModel122TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel47TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel47TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 424, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 426, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 418, 3); break;
@@ -249,10 +258,11 @@ uint32 cPedTalk::GetModel47TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel43TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel43TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 448, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 450, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 443, 3); break;
@@ -268,10 +278,11 @@ uint32 cPedTalk::GetModel43TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel39TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel39TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 473, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 475, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 467, 3); break;
@@ -287,10 +298,11 @@ uint32 cPedTalk::GetModel39TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel51TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel51TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 497, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 499, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 492, 3); break;
@@ -306,10 +318,11 @@ uint32 cPedTalk::GetModel51TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel45TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel45TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 522, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 524, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 516, 3); break;
@@ -325,10 +338,11 @@ uint32 cPedTalk::GetModel45TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel50TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel50TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 546, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 548, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 541, 3); break;
@@ -344,10 +358,11 @@ uint32 cPedTalk::GetModel50TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel42TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel42TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 571, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 573, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 565, 3); break;
@@ -363,10 +378,11 @@ uint32 cPedTalk::GetModel42TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel38TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel38TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 595, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 597, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 590, 3); break;
@@ -382,10 +398,11 @@ uint32 cPedTalk::GetModel38TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel101TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel101TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 622, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 624, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 616, 3); break;
@@ -401,10 +418,11 @@ uint32 cPedTalk::GetModel101TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_15A188(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_15A188(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 646, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 648, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 640, 3); break;
@@ -420,10 +438,11 @@ uint32 cPedTalk::unk_15A188(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_15A2F0(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_15A2F0(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 668, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 670, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 665, 3); break;
@@ -438,10 +457,11 @@ uint32 cPedTalk::unk_15A2F0(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel119TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel119TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 698, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 716, 6); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 711, 2); break;
@@ -454,10 +474,11 @@ uint32 cPedTalk::GetModel119TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel48TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel48TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 741, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 743, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 735, 3); break;
@@ -473,10 +494,11 @@ uint32 cPedTalk::GetModel48TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel36TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel36TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 766, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 768, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 760, 3); break;
@@ -492,10 +514,11 @@ uint32 cPedTalk::GetModel36TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel41TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel41TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 791, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 793, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 785, 3); break;
@@ -511,10 +534,11 @@ uint32 cPedTalk::GetModel41TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel52TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel52TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 816, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 818, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 810, 3); break;
@@ -530,10 +554,11 @@ uint32 cPedTalk::GetModel52TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel54TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel54TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 840, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 842, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 834, 3); break;
@@ -549,10 +574,11 @@ uint32 cPedTalk::GetModel54TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel46TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel46TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 865, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 867, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 859, 3); break;
@@ -568,10 +594,11 @@ uint32 cPedTalk::GetModel46TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel49TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel49TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 890, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 892, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 884, 3); break;
@@ -587,10 +614,11 @@ uint32 cPedTalk::GetModel49TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel37TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel37TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 915, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 917, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 909, 3); break;
@@ -606,10 +634,11 @@ uint32 cPedTalk::GetModel37TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel53TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel53TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 940, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 942, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 934, 3); break;
@@ -625,10 +654,11 @@ uint32 cPedTalk::GetModel53TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel44TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel44TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 965, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 967, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 959, 3); break;
@@ -644,10 +674,11 @@ uint32 cPedTalk::GetModel44TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel40TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel40TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 990, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 992, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 984, 3); break;
@@ -663,10 +694,11 @@ uint32 cPedTalk::GetModel40TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter2TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter2TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1002, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 999, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 996, 3); break;
@@ -676,10 +708,11 @@ uint32 cPedTalk::GetCharacter2TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel93TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel93TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1051, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1053, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1044, 4); break;
@@ -695,10 +728,11 @@ uint32 cPedTalk::GetModel93TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel94TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel94TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1076, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1078, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1070, 3); break;
@@ -714,10 +748,11 @@ uint32 cPedTalk::GetModel94TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter3TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter3TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1088, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1085, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1082, 3); break;
@@ -727,10 +762,11 @@ uint32 cPedTalk::GetCharacter3TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel8ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel8ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1106, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1125, 6); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1111, 6); break;
@@ -743,10 +779,11 @@ uint32 cPedTalk::GetModel8ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_15BB68(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_15BB68(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1131, 1); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1151, 6); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1136, 6); break;
@@ -759,10 +796,11 @@ uint32 cPedTalk::unk_15BB68(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel8BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel8BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1157, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1175, 6); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1162, 6); break;
@@ -775,10 +813,11 @@ uint32 cPedTalk::GetModel8BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel8CTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel8CTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1181, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1200, 7); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1186, 6); break;
@@ -791,10 +830,11 @@ uint32 cPedTalk::GetModel8CTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel8DTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel8DTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1207, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1226, 6); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1212, 6); break;
@@ -807,10 +847,11 @@ uint32 cPedTalk::GetModel8DTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel8ETalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel8ETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ARREST_COP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1232, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1251, 6); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1237, 6); break;
@@ -823,10 +864,11 @@ uint32 cPedTalk::GetModel8ETalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel91TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel91TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1301, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1303, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1296, 3); break;
@@ -842,10 +884,11 @@ uint32 cPedTalk::GetModel91TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel92TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel92TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1328, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1330, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1322, 3); break;
@@ -861,10 +904,11 @@ uint32 cPedTalk::GetModel92TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter4TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter4TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1340, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1337, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1334, 3); break;
@@ -874,10 +918,11 @@ uint32 cPedTalk::GetCharacter4TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter5TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter5TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1352, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1349, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1346, 3); break;
@@ -887,10 +932,11 @@ uint32 cPedTalk::GetCharacter5TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel128TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel128TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1432, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1360, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1358, 2); break;
@@ -900,10 +946,11 @@ uint32 cPedTalk::GetModel128TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel109TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel109TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1380, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1382, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1374, 3); break;
@@ -919,10 +966,11 @@ uint32 cPedTalk::GetModel109TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel110TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel110TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1402, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1404, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1396, 3); break;
@@ -937,10 +985,11 @@ uint32 cPedTalk::GetModel110TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter6TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter6TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1442, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1439, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1436, 3); break;
@@ -950,10 +999,11 @@ uint32 cPedTalk::GetCharacter6TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter7TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter7TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1454, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1451, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1448, 3); break;
@@ -963,10 +1013,11 @@ uint32 cPedTalk::GetCharacter7TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter8TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter8TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1466, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1463, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1460, 3); break;
@@ -976,10 +1027,11 @@ uint32 cPedTalk::GetCharacter8TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter9TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter9TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1494, 5); break;
 	case SOUND_PED_LEAVE_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1499, 2); break;
 	default: return AudioManager.GetGenericMaleTalkSfx(ped, sound);
@@ -987,10 +1039,11 @@ uint32 cPedTalk::GetCharacter9TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel13TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel13TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1602, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1604, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1596, 3); break;
@@ -1005,10 +1058,11 @@ uint32 cPedTalk::GetModel13TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel124TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel124TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1612, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1610, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1608, 2); break;
@@ -1018,10 +1072,11 @@ uint32 cPedTalk::GetModel124TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel111TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel111TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1635, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1637, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1629, 3); break;
@@ -1037,10 +1092,11 @@ uint32 cPedTalk::GetModel111TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel112TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel112TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1662, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1664, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1656, 3); break;
@@ -1056,10 +1112,11 @@ uint32 cPedTalk::GetModel112TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter10TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter10TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1698, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1695, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1692, 3); break;
@@ -1069,10 +1126,11 @@ uint32 cPedTalk::GetCharacter10TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter11TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter11TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1710, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1707, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1704, 3); break;
@@ -1082,10 +1140,11 @@ uint32 cPedTalk::GetCharacter11TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_15D340(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_15D340(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1723, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1718, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1716, 2); break;
@@ -1096,10 +1155,11 @@ uint32 cPedTalk::unk_15D340(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter12TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter12TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1735, 6); break;
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1730, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1727, 3); break;
@@ -1109,10 +1169,11 @@ uint32 cPedTalk::GetCharacter12TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel25TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel25TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1760, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1762, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1754, 3); break;
@@ -1128,10 +1189,11 @@ uint32 cPedTalk::GetModel25TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel21TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel21TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1782, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1784, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1779, 3); break;
@@ -1146,10 +1208,11 @@ uint32 cPedTalk::GetModel21TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel17TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel17TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1806, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1808, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1801, 2); break;
@@ -1165,10 +1228,11 @@ uint32 cPedTalk::GetModel17TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel32TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel32TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1831, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1833, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1825, 3); break;
@@ -1184,10 +1248,11 @@ uint32 cPedTalk::GetModel32TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel24TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel24TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1856, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1858, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1850, 3); break;
@@ -1203,10 +1268,11 @@ uint32 cPedTalk::GetModel24TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel28TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel28TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1881, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1883, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1875, 3); break;
@@ -1222,10 +1288,11 @@ uint32 cPedTalk::GetModel28TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel30TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel30TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1907, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1909, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1901, 3); break;
@@ -1241,10 +1308,11 @@ uint32 cPedTalk::GetModel30TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel29TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel29TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1931, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1933, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1926, 2); break;
@@ -1260,10 +1328,11 @@ uint32 cPedTalk::GetModel29TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel31TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel31TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1956, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1958, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1950, 3); break;
@@ -1279,10 +1348,11 @@ uint32 cPedTalk::GetModel31TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel20TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel20TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1981, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1983, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 1975, 3); break;
@@ -1298,10 +1368,11 @@ uint32 cPedTalk::GetModel20TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel16TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel16TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2006, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2008, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2000, 3); break;
@@ -1317,10 +1388,11 @@ uint32 cPedTalk::GetModel16TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel107TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel107TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2031, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2033, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2025, 3); break;
@@ -1336,10 +1408,11 @@ uint32 cPedTalk::GetModel107TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel108TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel108TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2053, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2055, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2050, 3); break;
@@ -1354,10 +1427,11 @@ uint32 cPedTalk::GetModel108TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter13TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter13TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2065, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2062, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2059, 3); break;
@@ -1367,10 +1441,11 @@ uint32 cPedTalk::GetCharacter13TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel133ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel133ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2077, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2074, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2071, 3); break;
@@ -1380,10 +1455,11 @@ uint32 cPedTalk::GetModel133ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel133BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel133BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2089, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2086, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2083, 3); break;
@@ -1393,10 +1469,11 @@ uint32 cPedTalk::GetModel133BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel27TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel27TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2113, 3); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2116, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2107, 3); break;
@@ -1412,10 +1489,11 @@ uint32 cPedTalk::GetModel27TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel35TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel35TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2139, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2141, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2133, 3); break;
@@ -1431,10 +1509,11 @@ uint32 cPedTalk::GetModel35TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel23TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel23TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2165, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2167, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2158, 4); break;
@@ -1450,10 +1529,11 @@ uint32 cPedTalk::GetModel23TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel19TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel19TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2189, 3); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2192, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2183, 3); break;
@@ -1468,10 +1548,11 @@ uint32 cPedTalk::GetModel19TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel33TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel33TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2214, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2216, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2208, 3); break;
@@ -1487,10 +1568,11 @@ uint32 cPedTalk::GetModel33TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel34TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel34TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2238, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2240, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2232, 3); break;
@@ -1506,10 +1588,11 @@ uint32 cPedTalk::GetModel34TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel26TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel26TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2263, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2265, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2257, 3); break;
@@ -1525,10 +1608,11 @@ uint32 cPedTalk::GetModel26TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel22TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel22TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2289, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2291, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2283, 3); break;
@@ -1544,10 +1628,11 @@ uint32 cPedTalk::GetModel22TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel18TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel18TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2314, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2316, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2308, 3); break;
@@ -1563,10 +1648,11 @@ uint32 cPedTalk::GetModel18TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter14TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter14TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2326, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2323, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2320, 3); break;
@@ -1576,10 +1662,11 @@ uint32 cPedTalk::GetCharacter14TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel135TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel135TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2372, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2370, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2368, 2); break;
@@ -1589,10 +1676,11 @@ uint32 cPedTalk::GetModel135TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter15TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter15TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2381, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2378, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2375, 3); break;
@@ -1602,10 +1690,11 @@ uint32 cPedTalk::GetCharacter15TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter16TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter16TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2393, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2390, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2387, 3); break;
@@ -1615,10 +1704,11 @@ uint32 cPedTalk::GetCharacter16TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel87TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel87TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2418, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2420, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2412, 3); break;
@@ -1634,10 +1724,11 @@ uint32 cPedTalk::GetModel87TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel88TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel88TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2442, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2444, 4); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2436, 3); break;
@@ -1653,10 +1744,11 @@ uint32 cPedTalk::GetModel88TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel138TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel138TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2462, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2460, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2458, 2); break;
@@ -1666,10 +1758,11 @@ uint32 cPedTalk::GetModel138TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel89TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel89TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2485, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2487, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2479, 3); break;
@@ -1685,10 +1778,11 @@ uint32 cPedTalk::GetModel89TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel90TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel90TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2510, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2512, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2504, 3); break;
@@ -1704,10 +1798,11 @@ uint32 cPedTalk::GetModel90TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel142TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel142TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2692, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2690, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2688, 2); break;
@@ -1717,10 +1812,11 @@ uint32 cPedTalk::GetModel142TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel103TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel103TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2658, 3); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2661, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2652, 3); break;
@@ -1736,10 +1832,11 @@ uint32 cPedTalk::GetModel103TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel104TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel104TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2684, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2678, 3); break;
 	case SOUND_PED_EVADE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2674, 2); break;
@@ -1754,10 +1851,11 @@ uint32 cPedTalk::GetModel104TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel143TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel143TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2702, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2699, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2696, 3); break;
@@ -1767,10 +1865,11 @@ uint32 cPedTalk::GetModel143TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel113TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel113TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2727, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2729, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2721, 3); break;
@@ -1786,10 +1885,11 @@ uint32 cPedTalk::GetModel113TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel114TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel114TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2752, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2754, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2746, 3); break;
@@ -1805,10 +1905,11 @@ uint32 cPedTalk::GetModel114TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel12ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel12ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HEALING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2790, 4); break;
 	case SOUND_PED_LEAVE_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2786, 4); break;
 	case SOUND_PED_158: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2783, 3); break;
@@ -1817,10 +1918,11 @@ uint32 cPedTalk::GetModel12ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel12BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel12BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HEALING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2798, 4); break;
 	case SOUND_PED_LEAVE_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2794, 4); break;
 	default: return AudioManager.GetGenericMaleTalkSfx(ped, sound);
@@ -1828,10 +1930,11 @@ uint32 cPedTalk::GetModel12BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter17TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter17TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2808, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2805, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2802, 3); break;
@@ -1841,10 +1944,11 @@ uint32 cPedTalk::GetCharacter17TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel147TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel147TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2818, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2816, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2814, 2); break;
@@ -1854,10 +1958,11 @@ uint32 cPedTalk::GetModel147TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel146TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel146TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2826, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2824, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2822, 2); break;
@@ -1867,10 +1972,11 @@ uint32 cPedTalk::GetModel146TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel149TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel149TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2834, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2832, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2830, 2); break;
@@ -1880,10 +1986,11 @@ uint32 cPedTalk::GetModel149TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel148TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel148TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2840, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2838, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2836, 2); break;
@@ -1893,10 +2000,11 @@ uint32 cPedTalk::GetModel148TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter18TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter18TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2852, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2849, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2846, 3); break;
@@ -1906,10 +2014,11 @@ uint32 cPedTalk::GetCharacter18TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel99TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel99TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2876, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2878, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2870, 3); break;
@@ -1925,10 +2034,11 @@ uint32 cPedTalk::GetModel99TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel100TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel100TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2901, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2903, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2895, 3); break;
@@ -1944,50 +2054,55 @@ uint32 cPedTalk::GetModel100TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter19TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter19TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2907, 3); break;
 	default: return AudioManager.GetGenericFemaleTalkSfx(ped, sound);
 	}
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter20TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter20TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2910, 3); break;
 	default: return AudioManager.GetGenericFemaleTalkSfx(ped, sound);
 	}
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter21TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter21TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2913, 3); break;
 	default: return AudioManager.GetGenericFemaleTalkSfx(ped, sound);
 	}
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter22TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter22TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2916, 5); break;
 	default: return AudioManager.GetGenericFemaleTalkSfx(ped, sound);
 	}
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel95TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel95TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2927, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2924, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2921, 3); break;
@@ -1997,10 +2112,11 @@ uint32 cPedTalk::GetModel95TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel96TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel96TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2939, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2936, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2933, 3); break;
@@ -2010,10 +2126,11 @@ uint32 cPedTalk::GetModel96TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel152ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel152ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2951, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2948, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2945, 3); break;
@@ -2023,10 +2140,11 @@ uint32 cPedTalk::GetModel152ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel152BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel152BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2963, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2960, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2957, 3); break;
@@ -2036,10 +2154,11 @@ uint32 cPedTalk::GetModel152BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel152CTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel152CTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2975, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2972, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2969, 3); break;
@@ -2049,10 +2168,11 @@ uint32 cPedTalk::GetModel152CTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel152DTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel152DTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2987, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2984, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2981, 3); break;
@@ -2062,10 +2182,11 @@ uint32 cPedTalk::GetModel152DTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel144TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel144TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2999, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2996, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 2993, 3); break;
@@ -2075,10 +2196,11 @@ uint32 cPedTalk::GetModel144TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel145TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel145TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3011, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3008, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3005, 3); break;
@@ -2088,10 +2210,11 @@ uint32 cPedTalk::GetModel145TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_1619F8(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_1619F8(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3036, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3038, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3030, 3); break;
@@ -2107,10 +2230,11 @@ uint32 cPedTalk::unk_1619F8(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_161B70(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_161B70(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3061, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3063, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3055, 3); break;
@@ -2126,10 +2250,11 @@ uint32 cPedTalk::unk_161B70(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter23TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter23TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3073, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3070, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3067, 3); break;
@@ -2139,10 +2264,11 @@ uint32 cPedTalk::GetCharacter23TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter24TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter24TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3085, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3082, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3079, 3); break;
@@ -2152,10 +2278,11 @@ uint32 cPedTalk::GetCharacter24TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel9ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel9ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_COP_HELIPILOTPHRASE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3094, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3096, 5); break;
 	case SOUND_PED_158: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3091, 3); break;
@@ -2164,10 +2291,11 @@ uint32 cPedTalk::GetModel9ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel9BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel9BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_COP_HELIPILOTPHRASE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3104, 2); break;
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3106, 5); break;
 	case SOUND_PED_158: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3101, 3); break;
@@ -2176,10 +2304,11 @@ uint32 cPedTalk::GetModel9BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel150ATalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel150ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3117, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3114, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3111, 3); break;
@@ -2189,10 +2318,11 @@ uint32 cPedTalk::GetModel150ATalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel150BTalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel150BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3129, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3126, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3123, 3); break;
@@ -2202,10 +2332,11 @@ uint32 cPedTalk::GetModel150BTalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter25TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter25TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3141, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3138, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3135, 3); break;
@@ -2215,10 +2346,11 @@ uint32 cPedTalk::GetCharacter25TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter26TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter26TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3153, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3150, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3147, 3); break;
@@ -2228,10 +2360,11 @@ uint32 cPedTalk::GetCharacter26TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel153TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel153TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3164, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3162, 2); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3159, 3); break;
@@ -2241,10 +2374,11 @@ uint32 cPedTalk::GetModel153TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerAngry0TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerAngry0TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3396, 13); break;
 	case SOUND_PED_COP_LITTLECOPSAROUND: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3331, 10); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3351, 8); break;
@@ -2261,16 +2395,18 @@ uint32 cPedTalk::GetPlayerAngry0TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerCalm0TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerCalm0TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3474, 10); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3431, 8); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3439, 3); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3442, 8); break;
 	case SOUND_PED_PLAYER_BEFORESEX: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3471, 3); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3414, 8); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3414, 8); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3409, 5); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3422, 9); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3461, 10); break;
@@ -2280,15 +2416,17 @@ uint32 cPedTalk::GetPlayerCalm0TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerPissedOff0TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerPissedOff0TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3544, 13); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3508, 5); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3513, 3); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3516, 8); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3489, 9); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3489, 9); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3484, 5); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3498, 10); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3534, 10); break;
@@ -2298,10 +2436,11 @@ uint32 cPedTalk::GetPlayerPissedOff0TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerWisecracking0TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerWisecracking0TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3601, 9); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3563, 8); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3571, 3); break;
@@ -2315,16 +2454,18 @@ uint32 cPedTalk::GetPlayerWisecracking0TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerAngry2TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerAngry2TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3781, 35); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3662, 12); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3674, 12); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3686, 25); break;
 	case SOUND_PED_PLAYER_BEFORESEX: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3771, 10); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3618, 19); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3618, 19); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3610, 8); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3637, 25); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3741, 30); break;
@@ -2334,16 +2475,18 @@ uint32 cPedTalk::GetPlayerAngry2TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerCalm2TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerCalm2TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4001, 35); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3867, 19); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3886, 15); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3901, 30); break;
 	case SOUND_PED_PLAYER_BEFORESEX: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3991, 10); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3824, 18); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3824, 18); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3816, 8); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3842, 25); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 3956, 35); break;
@@ -2353,15 +2496,17 @@ uint32 cPedTalk::GetPlayerCalm2TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerPissedOff2TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerPissedOff2TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4160, 35); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4085, 10); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4095, 10); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4105, 20); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4042, 24); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4042, 24); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4036, 6); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4066, 19); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4130, 30); break;
@@ -2371,10 +2516,11 @@ uint32 cPedTalk::GetPlayerPissedOff2TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerWisecracking2TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerWisecracking2TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4286, 15); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4213, 10); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4223, 8); break;
@@ -2388,16 +2534,18 @@ uint32 cPedTalk::GetPlayerWisecracking2TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerAngry1TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerAngry1TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4456, 38); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4344, 12); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4356, 13); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4369, 23); break;
 	case SOUND_PED_PLAYER_BEFORESEX: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4444, 12); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4309, 17); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4309, 17); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4301, 8); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4326, 18); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4415, 29); break;
@@ -2407,16 +2555,18 @@ uint32 cPedTalk::GetPlayerAngry1TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerCalm1TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerCalm1TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4662, 31); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4537, 16); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4553, 15); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4568, 30); break;
 	case SOUND_PED_PLAYER_BEFORESEX: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4650, 12); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4501, 15); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4501, 15); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4494, 7); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4516, 21); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4622, 28); break;
@@ -2426,15 +2576,17 @@ uint32 cPedTalk::GetPlayerCalm1TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerPissedOff1TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerPissedOff1TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4802, 32); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4733, 9); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4742, 8); break;
 	case SOUND_PED_CAR_JACKING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4750, 17); break;
-	case SOUND_PED_COP_LITTLECOPSAROUND: case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4699, 19); break;
+	case SOUND_PED_COP_LITTLECOPSAROUND:
+	case SOUND_PED_PLAYER_FARFROMCOPS: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4699, 19); break;
 	case SOUND_PED_PLAYER_REACTTOCOP: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4693, 6); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4718, 15); break;
 	case SOUND_PED_AIMING: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4772, 30); break;
@@ -2444,10 +2596,11 @@ uint32 cPedTalk::GetPlayerPissedOff1TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetPlayerWisecracking1TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetPlayerWisecracking1TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_ON_FIRE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4918, 15); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4848, 10); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4858, 8); break;
@@ -2461,10 +2614,11 @@ uint32 cPedTalk::GetPlayerWisecracking1TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter27TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter27TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4939, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4936, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4933, 3); break;
@@ -2474,10 +2628,11 @@ uint32 cPedTalk::GetCharacter27TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel66TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel66TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4965, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4967, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4959, 3); break;
@@ -2493,10 +2648,11 @@ uint32 cPedTalk::GetModel66TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel69TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel69TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4990, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4992, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 4984, 3); break;
@@ -2512,10 +2668,11 @@ uint32 cPedTalk::GetModel69TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel61TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel61TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5015, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5017, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5009, 3); break;
@@ -2531,10 +2688,11 @@ uint32 cPedTalk::GetModel61TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel86TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel86TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5040, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5042, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5034, 3); break;
@@ -2550,10 +2708,11 @@ uint32 cPedTalk::GetModel86TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel57TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel57TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5065, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5067, 2); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5059, 3); break;
@@ -2569,10 +2728,11 @@ uint32 cPedTalk::GetModel57TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel77TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel77TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5089, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5091, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5083, 3); break;
@@ -2588,10 +2748,11 @@ uint32 cPedTalk::GetModel77TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel64TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel64TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5114, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5116, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5108, 3); break;
@@ -2607,10 +2768,11 @@ uint32 cPedTalk::GetModel64TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel73TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel73TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5139, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5141, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5133, 3); break;
@@ -2626,10 +2788,11 @@ uint32 cPedTalk::GetModel73TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel81TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel81TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5164, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5166, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5158, 3); break;
@@ -2645,10 +2808,11 @@ uint32 cPedTalk::GetModel81TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel71TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel71TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5189, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5191, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5183, 3); break;
@@ -2664,10 +2828,11 @@ uint32 cPedTalk::GetModel71TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_164630(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_164630(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5213, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5215, 4); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5208, 2); break;
@@ -2683,10 +2848,11 @@ uint32 cPedTalk::unk_164630(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel60TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel60TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5239, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5241, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5233, 3); break;
@@ -2702,10 +2868,11 @@ uint32 cPedTalk::GetModel60TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel85TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel85TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5264, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5266, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5258, 3); break;
@@ -2721,10 +2888,11 @@ uint32 cPedTalk::GetModel85TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel83TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel83TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5288, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5290, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5282, 3); break;
@@ -2740,10 +2908,11 @@ uint32 cPedTalk::GetModel83TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel56TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel56TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5313, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5315, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5307, 3); break;
@@ -2759,10 +2928,11 @@ uint32 cPedTalk::GetModel56TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel14TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel14TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5339, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5341, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5333, 3); break;
@@ -2778,10 +2948,11 @@ uint32 cPedTalk::GetModel14TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel67TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel67TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5364, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5366, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5358, 3); break;
@@ -2797,10 +2968,11 @@ uint32 cPedTalk::GetModel67TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel75TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel75TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5390, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5392, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5384, 3); break;
@@ -2816,10 +2988,11 @@ uint32 cPedTalk::GetModel75TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel80TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel80TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5415, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5417, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5409, 3); break;
@@ -2834,10 +3007,11 @@ uint32 cPedTalk::GetModel80TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel70TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel70TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5439, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5441, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5433, 3); break;
@@ -2853,10 +3027,11 @@ uint32 cPedTalk::GetModel70TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel63TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel63TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5464, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5466, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5458, 3); break;
@@ -2872,10 +3047,11 @@ uint32 cPedTalk::GetModel63TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel59TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel59TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5489, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5491, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5483, 3); break;
@@ -2891,10 +3067,11 @@ uint32 cPedTalk::GetModel59TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel78TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel78TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5514, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5516, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5508, 3); break;
@@ -2910,10 +3087,11 @@ uint32 cPedTalk::GetModel78TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel65TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel65TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5539, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5541, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5533, 3); break;
@@ -2929,10 +3107,11 @@ uint32 cPedTalk::GetModel65TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel74TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel74TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5564, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5566, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5558, 3); break;
@@ -2948,10 +3127,11 @@ uint32 cPedTalk::GetModel74TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel55TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel55TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5589, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5591, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5583, 3); break;
@@ -2967,10 +3147,11 @@ uint32 cPedTalk::GetModel55TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel68TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel68TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5614, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5616, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5608, 3); break;
@@ -2986,10 +3167,11 @@ uint32 cPedTalk::GetModel68TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::unk_165EF0(CPed *ped, uint16 sound)
+uint32
+cPedTalk::unk_165EF0(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5638, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5640, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5633, 2); break;
@@ -3005,10 +3187,11 @@ uint32 cPedTalk::unk_165EF0(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel82TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel82TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5663, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5665, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5657, 3); break;
@@ -3024,10 +3207,11 @@ uint32 cPedTalk::GetModel82TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel72TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel72TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5688, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5690, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5682, 3); break;
@@ -3043,10 +3227,11 @@ uint32 cPedTalk::GetModel72TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel79TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel79TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5713, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5715, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5707, 3); break;
@@ -3062,10 +3247,11 @@ uint32 cPedTalk::GetModel79TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel62TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel62TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5738, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5740, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5732, 3); break;
@@ -3081,10 +3267,11 @@ uint32 cPedTalk::GetModel62TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel84TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel84TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5763, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5765, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5757, 3); break;
@@ -3100,10 +3287,11 @@ uint32 cPedTalk::GetModel84TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetModel58TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetModel58TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_HANDS_COWER: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5789, 2); break;
 	case SOUND_PED_CAR_JACKED: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5791, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5783, 3); break;
@@ -3119,10 +3307,11 @@ uint32 cPedTalk::GetModel58TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter29TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter29TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5801, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5798, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5795, 3); break;
@@ -3132,10 +3321,11 @@ uint32 cPedTalk::GetCharacter29TalkSfx(CPed *ped, uint16 sound)
 	return sfx;
 }
 
-uint32 cPedTalk::GetCharacter28TalkSfx(CPed *ped, uint16 sound)
+uint32
+cPedTalk::GetCharacter28TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
-	switch(sound){
+	switch (sound) {
 	case SOUND_PED_FLEE_SPRINT: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5813, 3); break;
 	case SOUND_PED_ATTACK: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5810, 3); break;
 	case SOUND_PED_CRASH_VEHICLE: AudioManager.GetPhrase(sfx, ped->m_lastComment, 5807, 3); break;

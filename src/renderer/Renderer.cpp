@@ -25,7 +25,10 @@
 #include "animblend.h"
 
 #include "plane.h"
-class CMattRenderer : public base::cSingleton<CMattRenderer> { public: void ResetRenderStates(); };
+class CMattRenderer : public base::cSingleton<CMattRenderer> {
+public:
+	void ResetRenderStates();
+};
 RslElement *RslElementSetGeometry(RslElement *element, RslGeometry *geometry, uint32 flags);
 RslV2 *RslCameraGetViewWindow(const RslCamera *camera);
 RslNode *RslCameraGetNode(const RslCamera *camera);
@@ -37,17 +40,24 @@ void SetAmbientColoursForPedsCarsAndObjects();
 void SetAmbientAndDirectionalColours(float mult);
 void ReSetAmbientAndDirectionalColours();
 void WorldReplaceNormalLightsWithScorched(float level);
-CVector *RslV3TransformPoints(CVector *out, const CVector *in, int num, const RslMatrix *matrix);	// another function than the one for RslV3 (stride 16)
-void PS2VehicleAlphaFunc();	// 0x35CD78, name from the table; draws the environment map of the vehicles
+// another function than the one for RslV3 (stride 16)
+CVector *RslV3TransformPoints(CVector *out, const CVector *in, int num, const RslMatrix *matrix);
+void PS2VehicleAlphaFunc(); // 0x35CD78, name from the table; draws the environment map of the vehicles
 
-void AlphaFuncReset();	// 0x23E498, name ours
-void *VehicleType();	// 0x470C20, name ours: returns its own address, which stands for the type
-struct sEntityOwner { uint8 unk_0[0x84]; virtual void unk_vt8(); virtual bool IsA(void *(*type)()); };	// names ours
-struct CEntity7 : public CPhysical { sEntityOwner *m_owner; };	// 0x160
+void AlphaFuncReset(); // 0x23E498, name ours
+void *VehicleType(); // 0x470C20, name ours: returns its own address, which stands for the type
+struct sEntityOwner {
+	uint8 unk_0[0x84];
+	virtual void unk_vt8();
+	virtual bool IsA(void *(*type)());
+}; // names ours
+struct CEntity7 : public CPhysical {
+	sEntityOwner *m_owner;
+}; // 0x160
 
 extern bool4 gbLighting;
-bool4 gbLightAlphaEntities;	// 0x4864CC, name ours: another ambient light (Lights.cpp 0x1A750C)
-extern bool gbUseDepthOffset;	// 0x489EB8, name ours, read by the geometry code (0x39F094)
+bool4 gbLightAlphaEntities; // 0x4864CC, name ours: another ambient light (Lights.cpp 0x1A750C)
+extern bool gbUseDepthOffset; // 0x489EB8, name ours, read by the geometry code (0x39F094)
 extern bool gbForceEnvOff;
 extern void *gpGlobalEnvironmentMap;
 
@@ -55,101 +65,114 @@ extern void *gpGlobalEnvironmentMap;
 #define FADE_DISTANCE 20.0f
 #define STREAM_DISTANCE 30.0f
 #define SQR(x) ((x) * (x))
-enum { NUMRENDERLISTS = 12 };	// the two lists of the buildings, which cWorldStream draws, are left out
+enum { NUMRENDERLISTS = 12 }; // the two lists of the buildings, which cWorldStream draws, are left out
 
-int32 ms_nNoOfVisibleEntities;	// names as in Vice City, members of CRenderer there
+int32 ms_nNoOfVisibleEntities; // names as in Vice City, members of CRenderer there
 int32 ms_nNoOfVisibleVehicles;
-int32 ms_nNoOfAlphaEntities;	// 0x4CD5A0, name ours: the entities that RenderAlphaEntities draws, new in VCS
+int32 ms_nNoOfAlphaEntities; // 0x4CD5A0, name ours: the entities that RenderAlphaEntities draws, new in VCS
 int32 ms_nNoOfInVisibleEntities;
 CEntity *ms_aVisibleEntityPtrs[NUMVISIBLEENTITIES];
 CEntity *ms_aVisibleVehiclePtrs[NUMVISIBLEENTITIES];
 CEntity *ms_aInVisibleEntityPtrs[NUMINVISIBLEENTITIES];
-CEntity *ms_aAlphaEntityPtrs[NUMINVISIBLEENTITIES];	// 0x746C80
-CEntity **gBuildingsWithEffects;	// 0x4887F0, name ours: the buildings whose model has 2d effects
-int32 gNumBuildingsWithEffects;	// 0x4887F4
+CEntity *ms_aAlphaEntityPtrs[NUMINVISIBLEENTITIES]; // 0x746C80
+CEntity **gBuildingsWithEffects; // 0x4887F0, name ours: the buildings whose model has 2d effects
+int32 gNumBuildingsWithEffects; // 0x4887F4
 CLinkList<EntityInfo> gSortedVehiclesAndPeds;
 CVector CRenderer::ms_vecCameraPosition;
 CVehicle *CRenderer::m_pFirstPersonVehicle;
 bool CRenderer::m_loadingPriority;
-bool smallMovement;	// 0x3D9A24, name as in Vice City (a static in ScanWorld there); only written
+bool smallMovement; // 0x3D9A24, name as in Vice City (a static in ScanWorld there); only written
 
 // names of the inline functions as in Vice City
-#define IsRoad(ent) ((ent)->IsBuilding() && ((CSimpleModelInfo*)CModelInfo::GetModelInfo((ent)->GetModelIndex()))->m_flags & CSimpleModelInfo::FLAG_WET_ROAD_REFLECTION)
+#define IsRoad(ent) \
+	((ent)->IsBuilding() && \
+		((CSimpleModelInfo *)CModelInfo::GetModelInfo((ent)->GetModelIndex()))->m_flags & \
+			CSimpleModelInfo::FLAG_WET_ROAD_REFLECTION)
 // 0x35C058, name ours: a swimming ped or the driver of a vehicle in the water is drawn with the water vehicles
-static bool IsPedInWater(CPed *ped)
+static bool
+IsPedInWater(CPed *ped)
 {
-	if(ped->bIsSwimming)
+	if (ped->bIsSwimming)
 		return true;
-	if(ped->InVehicle() && ped->m_pMyVehicle && ped->m_pMyVehicle->bTouchesWater)
+	if (ped->InVehicle() && ped->m_pMyVehicle && ped->m_pMyVehicle->bTouchesWater)
 		return true;
 	return false;
 }
 
-inline bool PutIntoSortedVehicleList(CEntity *ent)
+inline bool
+PutIntoSortedVehicleList(CEntity *ent)
 {
 	bool sorted = false;
-	if(ent->IsVehicle()){
-		CVehicle *veh = (CVehicle*)ent;
-		if(veh->GetVehicleType() == VEHICLE_TYPE_BOAT || veh->GetVehicleType() == VEHICLE_TYPE_JETSKI){
+	if (ent->IsVehicle()) {
+		CVehicle *veh = (CVehicle *)ent;
+		if (veh->GetVehicleType() == VEHICLE_TYPE_BOAT || veh->GetVehicleType() == VEHICLE_TYPE_JETSKI) {
 			int32 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-			if(!(mode == CCam::MODE_WHEELCAM ||
-			   mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD && TheCamera.GetLookDirection() != LOOKING_BEHIND))
-				if(CVisibilityComponents::GetElementGroupAlpha((RslElementGroup*)veh->m_rslObject) == 255) sorted = true;
-		}else
-			if(veh->bTouchingWater == true) sorted = true;
-	}else if(ent->IsPed()){
-		if(IsPedInWater((CPed*)ent)) sorted = true;
+			if (!(mode == CCam::MODE_WHEELCAM ||
+					mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
+						TheCamera.GetLookDirection() != LOOKING_BEHIND))
+				if (CVisibilityComponents::GetElementGroupAlpha((RslElementGroup *)veh->m_rslObject) == 255)
+					sorted = true;
+		} else if (veh->bTouchingWater == true)
+			sorted = true;
+	} else if (ent->IsPed()) {
+		if (IsPedInWater((CPed *)ent))
+			sorted = true;
 	}
 	return sorted;
 }
 // name ours: these are drawn after all others (RenderAlphaEntities)
-inline bool IsAlphaEntity(CEntity *ent)
+inline bool
+IsAlphaEntity(CEntity *ent)
 {
 	bool alpha = false;
-	if(ent->IsEmpireObject() && ent->GetModelIndex() != cEmpireManager::Instance()->m_modelIndices[0] ||
-	   ent->IsObject() && ((CObject*)ent)->bRenderWithAlpha)
+	if (ent->IsEmpireObject() && ent->GetModelIndex() != cEmpireManager::Instance()->m_modelIndices[0] ||
+		ent->IsObject() && ((CObject *)ent)->bRenderWithAlpha)
 		alpha = true;
 	return alpha;
 }
-inline void CRenderer::InsertEntityIntoList(CEntity *ent)
+inline void
+CRenderer::InsertEntityIntoList(CEntity *ent)
 {
-	if(ent->IsVehicle() || ent->bIsNetVehicle || ent->IsPed() || ent->bIsNetPed)
+	if (ent->IsVehicle() || ent->bIsNetVehicle || ent->IsPed() || ent->bIsNetPed)
 		ms_aVisibleVehiclePtrs[ms_nNoOfVisibleVehicles++] = ent;
-	else if(IsAlphaEntity(ent))
+	else if (IsAlphaEntity(ent))
 		ms_aAlphaEntityPtrs[ms_nNoOfAlphaEntities++] = ent;
 	else
 		ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities++] = ent;
 }
 
 // 0x35C0F8, name ours
-static void FindBuildingsWithEffects()
+static void
+FindBuildingsWithEffects()
 {
 	CPool<CBuilding> *pool = CPools::GetBuildingPool();
 	int32 i;
 	gNumBuildingsWithEffects = 0;
 	i = pool->GetSize();
-	while(i--){
+	while (i--) {
 		CBuilding *building = pool->GetSlot(i);
-		if(building && CModelInfo::GetModelInfo(building->GetModelIndex())->GetNum2dEffects())
+		if (building && CModelInfo::GetModelInfo(building->GetModelIndex())->GetNum2dEffects())
 			gNumBuildingsWithEffects++;
 	}
 	i = pool->GetSize();
 	int32 n = 0;
-	gBuildingsWithEffects = new CEntity*[gNumBuildingsWithEffects];
-	while(i--){
+	gBuildingsWithEffects = new CEntity *[gNumBuildingsWithEffects];
+	while (i--) {
 		CBuilding *building = pool->GetSlot(i);
-		if(building && CModelInfo::GetModelInfo(building->GetModelIndex())->GetNum2dEffects())
+		if (building && CModelInfo::GetModelInfo(building->GetModelIndex())->GetNum2dEffects())
 			gBuildingsWithEffects[n++] = building;
 	}
 }
 
-void CRenderer::Init()
+void
+CRenderer::Init()
 {
 	gSortedVehiclesAndPeds.Init(40);
 	FindBuildingsWithEffects();
 }
 
-void CRenderer::ClearLists()
+void
+CRenderer::ClearLists()
 {
 	ms_nNoOfVisibleEntities = 0;
 	ms_nNoOfVisibleVehicles = 0;
@@ -158,9 +181,10 @@ void CRenderer::ClearLists()
 	gSortedVehiclesAndPeds.Clear();
 }
 
-int16 gUnk3D9A20, gUnk3D9A22;	// never read
+int16 gUnk3D9A20, gUnk3D9A22; // never read
 
-void CRenderer::ConstructRenderList()
+void
+CRenderer::ConstructRenderList()
 {
 	COcclusion::ProcessBeforeRendering();
 	ms_vecCameraPosition = TheCamera.GetPosition();
@@ -169,36 +193,39 @@ void CRenderer::ConstructRenderList()
 }
 
 // 0x35C378, name ours. Buildings below -50 are interiors: only those on the side of the player
-static void ProcessEffectsOfBuildings()
+static void
+ProcessEffectsOfBuildings()
 {
 	bool aboveGround = true;
-	if(FindPlayerPed() && FindPlayerPed()->GetPosition().z <= -50.0f)
+	if (FindPlayerPed() && FindPlayerPed()->GetPosition().z <= -50.0f)
 		aboveGround = false;
-	for(int32 i = 0; i < gNumBuildingsWithEffects; i++){
+	for (int32 i = 0; i < gNumBuildingsWithEffects; i++) {
 		CEntity *ent = gBuildingsWithEffects[i];
-		if(ent->bIsVisible == false)
+		if (ent->bIsVisible == false)
 			continue;
-		if(aboveGround){
-			if(ent->GetPosition().z >= -50.0f)
+		if (aboveGround) {
+			if (ent->GetPosition().z >= -50.0f)
 				ent->unk_32E750();
-		}else{
-			if(ent->GetPosition().z <= -50.0f)
+		} else {
+			if (ent->GetPosition().z <= -50.0f)
 				ent->unk_32E750();
 		}
 	}
 	cWorldStream::Instance()->ProcessLightsForEntities();
 }
 
-void CRenderer::PreRender()
+void
+CRenderer::PreRender()
 {
 	int32 i;
-	for(i = 0; i < ms_nNoOfVisibleEntities; i++)
+	for (i = 0; i < ms_nNoOfVisibleEntities; i++)
 		ms_aVisibleEntityPtrs[i]->PreRender();
-	for(i = 0; i < ms_nNoOfVisibleVehicles; i++)
+	for (i = 0; i < ms_nNoOfVisibleVehicles; i++)
 		ms_aVisibleVehiclePtrs[i]->PreRender();
-	for(i = 0; i < ms_nNoOfInVisibleEntities; i++)
+	for (i = 0; i < ms_nNoOfInVisibleEntities; i++)
 		ms_aInVisibleEntityPtrs[i]->PreRender();
-	for(CLink<CVisibilityComponents::AlphaObjectInfo> *node = CVisibilityComponents::m_alphaEntityList.head.next; node != &CVisibilityComponents::m_alphaEntityList.tail; node = node->next)
+	for (CLink<CVisibilityComponents::AlphaObjectInfo> *node = CVisibilityComponents::m_alphaEntityList.head.next;
+		node != &CVisibilityComponents::m_alphaEntityList.tail; node = node->next)
 		node->item.entity->PreRender();
 
 	ProcessEffectsOfBuildings();
@@ -206,75 +233,86 @@ void CRenderer::PreRender()
 	CShadows::RenderExtraPlayerShadows();
 }
 
-void CRenderer::RenderRoads()
+void
+CRenderer::RenderRoads()
 {
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
 	DeActivateDirectional();
 	SetAmbientColours();
-	for(int32 i = 0; i < ms_nNoOfVisibleEntities; i++){
+	for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++) {
 		CEntity *ent = ms_aVisibleEntityPtrs[i];
-		if(IsRoad(ent))
+		if (IsRoad(ent))
 			RenderOneRoad(ent);
 	}
 }
 
-void CRenderer::RenderFadingInEntities()
+void
+CRenderer::RenderFadingInEntities()
 {
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
 	DeActivateDirectional();
 	SetAmbientColours();
 	CVisibilityComponents::RenderFadingEntities();
 }
 
-void CRenderer::RenderEverythingBarRoads()
+void
+CRenderer::RenderEverythingBarRoads()
 {
-	for(int32 i = 0; i < ms_nNoOfVisibleEntities; i++){
+	for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++) {
 		CEntity *ent = ms_aVisibleEntityPtrs[i];
-		if(IsRoad(ent))
+		if (IsRoad(ent))
 			continue;
-		if((ent->IsPed() || ent->bIsNetPed) && CVisibilityComponents::GetElementGroupAlpha((RslElementGroup*)ent->m_rslObject) != 255){
-			if(!CVisibilityComponents::InsertEntityIntoSortedList(ent, (ms_vecCameraPosition - ent->GetPosition()).Magnitude())){
+		if ((ent->IsPed() || ent->bIsNetPed) &&
+			CVisibilityComponents::GetElementGroupAlpha((RslElementGroup *)ent->m_rslObject) != 255) {
+			if (!CVisibilityComponents::InsertEntityIntoSortedList(
+					ent, (ms_vecCameraPosition - ent->GetPosition()).Magnitude())) {
 				RenderOneNonRoad(ent, false);
 			}
-		}else
+		} else
 			RenderOneNonRoad(ent, false);
 	}
 }
 
-void CRenderer::RenderVehicles()
+void
+CRenderer::RenderVehicles()
 {
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
+	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
+	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 	PS2VehicleAlphaFunc();
 	gbLighting = true;
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
 	CVisibilityComponents::InitAlphaEntityList();
 	CVisibilityComponents::InitAlphaRotorList();
-	for(int32 i = 0; i < ms_nNoOfVisibleVehicles; i++){
+	for (int32 i = 0; i < ms_nNoOfVisibleVehicles; i++) {
 		CEntity *ent = ms_aVisibleVehiclePtrs[i];
-		bool sorted = false;	// boats and vehicles in the water are drawn by RenderBoats
+		bool sorted = false; // boats and vehicles in the water are drawn by RenderBoats
 		bool lookingForward = false;
-		if(ent->bIsNetPed && ((CPed*)ent)->m_nPedState == PED_DRIVING)
-			if(TheCamera.GetLookDirection() == LOOKING_FORWARD)
+		if (ent->bIsNetPed && ((CPed *)ent)->m_nPedState == PED_DRIVING)
+			if (TheCamera.GetLookDirection() == LOOKING_FORWARD)
 				lookingForward = true;
-		if((ent->IsPed() || ent->bIsNetPed) && ((CPed*)ent)->m_nPedState != PED_DRIVING && !lookingForward){
+		if ((ent->IsPed() || ent->bIsNetPed) && ((CPed *)ent)->m_nPedState != PED_DRIVING && !lookingForward) {
 			bool inWater;
-			if(ent->bIsNetPed) inWater = ((CPhysical*)ent)->bIsInWater;
-			else inWater = IsPedInWater((CPed*)ent);
-			if(!inWater)
+			if (ent->bIsNetPed)
+				inWater = ((CPhysical *)ent)->bIsInWater;
+			else
+				inWater = IsPedInWater((CPed *)ent);
+			if (!inWater)
 				RenderOneNonRoad(ent, false);
-		}else{
-			if(ent->IsVehicle())
-			if(((CVehicle*)ent)->GetVehicleType() == VEHICLE_TYPE_BOAT || ((CVehicle*)ent)->GetVehicleType() == VEHICLE_TYPE_JETSKI){
-				int32 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-				if(!(mode == CCam::MODE_WHEELCAM ||
-				     mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD && TheCamera.GetLookDirection() != LOOKING_BEHIND))
-					if(CVisibilityComponents::GetElementGroupAlpha((RslElementGroup*)ent->m_rslObject) == 255)
-						sorted = true;
-			}else if(((CPhysical*)ent)->bTouchingWater == true)
-				sorted = true;
-			if(!sorted)
-				if(!CVisibilityComponents::InsertEntityIntoSortedList(ent, (ms_vecCameraPosition - ent->GetPosition()).Magnitude())){
+		} else {
+			if (ent->IsVehicle())
+				if (((CVehicle *)ent)->GetVehicleType() == VEHICLE_TYPE_BOAT ||
+					((CVehicle *)ent)->GetVehicleType() == VEHICLE_TYPE_JETSKI) {
+					int32 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+					if (!(mode == CCam::MODE_WHEELCAM ||
+							mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
+								TheCamera.GetLookDirection() != LOOKING_BEHIND))
+						if (CVisibilityComponents::GetElementGroupAlpha((RslElementGroup *)ent->m_rslObject) == 255)
+							sorted = true;
+				} else if (((CPhysical *)ent)->bTouchingWater == true)
+					sorted = true;
+			if (!sorted)
+				if (!CVisibilityComponents::InsertEntityIntoSortedList(
+						ent, (ms_vecCameraPosition - ent->GetPosition()).Magnitude())) {
 					RenderOneNonRoad(ent, false);
 				}
 		}
@@ -283,34 +321,36 @@ void CRenderer::RenderVehicles()
 	CPlane::RenderAllRemaning();
 	gpGlobalEnvironmentMap = nil;
 	CMattRenderer::Instance()->ResetRenderStates();
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
 	gbLighting = false;
 }
 
 // 0x35D0B8, name ours
-static RslMaterial *SwitchOffMatFXCB(RslMaterial *material, void *data)
+static RslMaterial *
+SwitchOffMatFXCB(RslMaterial *material, void *data)
 {
-	if(RslMaterialGetMatFX(material))
+	if (RslMaterialGetMatFX(material))
 		RslMatFXSetType(RslMaterialGetMatFX(material), 0);
 	return material;
 }
 
 // 0x35D0D0, name ours. The buildings of the empires are drawn a second time with their other model
-void CRenderer::RenderAlphaEntities()
+void
+CRenderer::RenderAlphaEntities()
 {
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
 	gbLighting = true;
 	gbLightAlphaEntities = true;
 	DefinedState();
-	for(int32 i = 0; i < ms_nNoOfAlphaEntities; i++){
+	for (int32 i = 0; i < ms_nNoOfAlphaEntities; i++) {
 		CEntity *ent = ms_aAlphaEntityPtrs[i];
-		if(ent->IsEmpireObject()){
+		if (ent->IsEmpireObject()) {
 			RenderOneNonRoad(ent, false);
-			CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->GetModelIndex());
-			if(mi && mi->GetNumElements() > 1){
-				RslElement *obj = (RslElement*)ent->m_rslObject;
+			CSimpleModelInfo *mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(ent->GetModelIndex());
+			if (mi && mi->GetNumElements() > 1) {
+				RslElement *obj = (RslElement *)ent->m_rslObject;
 				RslElement *second = mi->GetElement(1);
-				if(second && obj){
+				if (second && obj) {
 					RslGeometryForAllMaterials(RslElementGetGeometry(obj), SwitchOffMatFXCB, nil);
 					RslGeometryForAllMaterials(RslElementGetGeometry(second), SwitchOffMatFXCB, nil);
 					gbUseDepthOffset = true;
@@ -323,98 +363,104 @@ void CRenderer::RenderAlphaEntities()
 		}
 	}
 	gbLightAlphaEntities = false;
-	for(int32 i = 0; i < ms_nNoOfAlphaEntities; i++){
+	for (int32 i = 0; i < ms_nNoOfAlphaEntities; i++) {
 		CEntity *ent = ms_aAlphaEntityPtrs[i];
-		RslGeometryForAllMaterials(RslElementGetGeometry((RslElement*)ent->m_rslObject), SwitchOffMatFXCB, nil);
-		if(ent->IsObject())
+		RslGeometryForAllMaterials(RslElementGetGeometry((RslElement *)ent->m_rslObject), SwitchOffMatFXCB, nil);
+		if (ent->IsObject())
 			RenderOneNonRoad(ent, false);
 	}
 }
 
-void CRenderer::RenderBoats()
+void
+CRenderer::RenderBoats()
 {
 	gbLighting = true;
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
 	CHeli::SpecialHeliPreRender();
 	CVisibilityComponents::InitAlphaRotorList();
 	gSortedVehiclesAndPeds.Clear();
-	for(int32 i = 0; i < ms_nNoOfVisibleVehicles; i++){
+	for (int32 i = 0; i < ms_nNoOfVisibleVehicles; i++) {
 		CEntity *ent = ms_aVisibleVehiclePtrs[i];
-		if(PutIntoSortedVehicleList(ent)){
+		if (PutIntoSortedVehicleList(ent)) {
 			EntityInfo info;
 			info.ent = ent;
 			info.sort = (ms_vecCameraPosition - ent->GetPosition()).MagnitudeSqr();
 			gSortedVehiclesAndPeds.InsertSorted(info);
 		}
 	}
-	for(CLink<EntityInfo> *node = gSortedVehiclesAndPeds.tail.prev; node != &gSortedVehiclesAndPeds.head; node = node->prev)
+	for (CLink<EntityInfo> *node = gSortedVehiclesAndPeds.tail.prev; node != &gSortedVehiclesAndPeds.head;
+		node = node->prev)
 		RenderOneNonRoad(node->item.ent, false);
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
 	gbLighting = false;
 }
 
-void CRenderer::RenderFirstPersonVehicle()
+void
+CRenderer::RenderFirstPersonVehicle()
 {
-	if(m_pFirstPersonVehicle == nil)
+	if (m_pFirstPersonVehicle == nil)
 		return;
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void*)true);
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)true);
+	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
+	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 	RenderOneNonRoad(m_pFirstPersonVehicle, false);
-	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
+	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
 }
 
-void CRenderer::RenderOneRoad(CEntity *ent)
+void
+CRenderer::RenderOneRoad(CEntity *ent)
 {
 	ent->Render();
 }
 
-// The second argument (always false in the calls that are left) puts the entities that are drawn after all others into a list
-void CRenderer::RenderOneNonRoad(CEntity *ent, bool sort)
+// The second argument (always false in the calls that are left) puts the entities that are drawn after all others into
+// a list
+void
+CRenderer::RenderOneNonRoad(CEntity *ent, bool sort)
 {
-	if(gDisplayList.GetFree() < 76800)
+	if (gDisplayList.GetFree() < 76800)
 		return;
 
-	if(sort){
-		if(IsAlphaEntity(ent)){
+	if (sort) {
+		if (IsAlphaEntity(ent)) {
 			ms_aAlphaEntityPtrs[ms_nNoOfAlphaEntities++] = ent;
 			return;
 		}
 	}
 
-	if((ent->IsPed() || ent->bIsNetPed) && ((CPed*)ent)->m_nPedState == PED_DRIVING)
+	if ((ent->IsPed() || ent->bIsNetPed) && ((CPed *)ent)->m_nPedState == PED_DRIVING)
 		return;
 
 	bool resetLights = ent->SetupLighting();
-	if(ent->IsTree() && ent->GetPosition().z < -150.0f)
-		RslElementSetLowered((RslElement*)ent->m_rslObject, 1);
+	if (ent->IsTree() && ent->GetPosition().z < -150.0f)
+		RslElementSetLowered((RslElement *)ent->m_rslObject, 1);
 
 	bool isVehicle;
-	if(ent->Is7())
-		isVehicle = ((CEntity7*)ent)->m_owner->IsA(VehicleType);
+	if (ent->Is7())
+		isVehicle = ((CEntity7 *)ent)->m_owner->IsA(VehicleType);
 	else
 		isVehicle = ent->IsVehicle();
-	if(isVehicle){
-		CVisibilityComponents::SetupVehicleVariables((RslElementGroup*)ent->m_rslObject);
+	if (isVehicle) {
+		CVisibilityComponents::SetupVehicleVariables((RslElementGroup *)ent->m_rslObject);
 		CVisibilityComponents::InitAlphaElementList();
 	}
 
 	// the peds in a vehicle before the vehicle itself
-	if(ent->IsVehicle()){
-		CVehicle *veh = (CVehicle*)ent;
-		if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
+	if (ent->IsVehicle()) {
+		CVehicle *veh = (CVehicle *)ent;
+		if (veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
 			veh->pDriver->Render();
-		for(int32 i = 0; i < veh->m_nNumMaxPassengers; i++)
-			if(veh->GetPassenger(i) && veh->GetPassenger(i)->m_nPedState == PED_DRIVING)
+		for (int32 i = 0; i < veh->m_nNumMaxPassengers; i++)
+			if (veh->GetPassenger(i) && veh->GetPassenger(i)->m_nPedState == PED_DRIVING)
 				veh->GetPassenger(i)->Render();
 	}
-	if(isVehicle)
+	if (isVehicle)
 		PS2VehicleAlphaFunc();
 	ent->Render();
-	if(isVehicle){
+	if (isVehicle) {
 		PS2VehicleAlphaFunc();
 		CVisibilityComponents::RenderAlphaElements();
 		AlphaFuncReset();
@@ -423,17 +469,18 @@ void CRenderer::RenderOneNonRoad(CEntity *ent, bool sort)
 }
 
 // The trees fade out between 90 and 299 m
-bool CEntity::SetupLighting()
+bool
+CEntity::SetupLighting()
 {
-	if(IsTree()){
+	if (IsTree()) {
 		SetLightsWithTimeOfDayColour();
 		int32 alpha = 255;
 		float dist = (GetPosition() - TheCamera.GetPosition()).Magnitude();
-		if(dist <= 90.0f)
+		if (dist <= 90.0f)
 			alpha = 255;
-		else{
+		else {
 			alpha = (1.0f - (dist - 90.0f) / 209.0f) * 255.0f;
-			if(alpha < 0)
+			if (alpha < 0)
 				alpha = 0;
 		}
 		GetDisplayState()->material->SetAlpha(alpha);
@@ -442,27 +489,29 @@ bool CEntity::SetupLighting()
 	return false;
 }
 
-void CEntity::RemoveLighting(bool reset)
+void
+CEntity::RemoveLighting(bool reset)
 {
-	if(reset){
+	if (reset) {
 		SetAmbientColours();
 		GetDisplayState()->material->SetAlpha(255);
 	}
 }
 
-bool CObject::SetupLighting()
+bool
+CObject::SetupLighting()
 {
 	gbForceEnvOff = false;
-	if(bRenderScorched == true){
+	if (bRenderScorched == true) {
 		WorldReplaceNormalLightsWithScorched(0.1f);
 		gbForceEnvOff = true;
 		return true;
 	}
-	if(bIsPickup){
+	if (bIsPickup) {
 		SetFullAmbient();
 		return true;
 	}
-	if(bIsWeapon == true){
+	if (bIsWeapon == true) {
 		ActivateDirectional();
 		SetAmbientColoursForPedsCarsAndObjects();
 		return true;
@@ -470,117 +519,127 @@ bool CObject::SetupLighting()
 	return false;
 }
 
-void CObject::RemoveLighting(bool reset)
+void
+CObject::RemoveLighting(bool reset)
 {
-	if(reset){
+	if (reset) {
 		SetAmbientColours();
 		DeActivateDirectional();
 	}
 	gbForceEnvOff = false;
 }
 
-void CRenderer::RemoveVehiclePedLights(CEntity *ent, bool reset)
+void
+CRenderer::RemoveVehiclePedLights(CEntity *ent, bool reset)
 {
-	if(ent->bRenderScorched == false){
+	if (ent->bRenderScorched == false) {
 		CPointLights::RemoveLightsAffectingObject();
-		if(reset)
+		if (reset)
 			ReSetAmbientAndDirectionalColours();
 	}
 	gbForceEnvOff = false;
 }
 
-bool CPed::SetupLighting()
+bool
+CPed::SetupLighting()
 {
 	ActivateDirectional();
 	SetAmbientColoursForPedsCarsAndObjects();
 	gbForceEnvOff = false;
-	if(bRenderScorched == false){
+	if (bRenderScorched == false) {
 		CVector pos = GetPosition();
 		float lighting = CPointLights::GenerateLightsAffectingObject(&pos);
-		if(lighting != 1.0f){
+		if (lighting != 1.0f) {
 			SetAmbientAndDirectionalColours(lighting);
 			return true;
 		}
-	}else{
+	} else {
 		WorldReplaceNormalLightsWithScorched(0.1f);
 		gbForceEnvOff = true;
 	}
 	return false;
 }
 
-void CPed::RemoveLighting(bool reset)
+void
+CPed::RemoveLighting(bool reset)
 {
 	CRenderer::RemoveVehiclePedLights(this, reset);
 	SetAmbientColours();
 	DeActivateDirectional();
 }
 
-bool CVehicle::SetupLighting()
+bool
+CVehicle::SetupLighting()
 {
 	ActivateDirectional();
 	SetAmbientColoursForPedsCarsAndObjects();
 	gbForceEnvOff = false;
-	if(bRenderScorched == false){
+	if (bRenderScorched == false) {
 		CVector pos = GetPosition();
 		float lighting = CPointLights::GenerateLightsAffectingObject(&pos);
-		if(lighting != 1.0f){
+		if (lighting != 1.0f) {
 			SetAmbientAndDirectionalColours(lighting);
 			return true;
 		}
-	}else{
+	} else {
 		WorldReplaceNormalLightsWithScorched(0.1f);
 		gbForceEnvOff = true;
 	}
 	return false;
 }
 
-void CVehicle::RemoveLighting(bool reset)
+void
+CVehicle::RemoveLighting(bool reset)
 {
 	CRenderer::RemoveVehiclePedLights(this, reset);
 	SetAmbientColours();
 	DeActivateDirectional();
 }
 
-bool CCutsceneObject::SetupLighting()
+bool
+CCutsceneObject::SetupLighting()
 {
 	ActivateDirectional();
 	SetAmbientColoursForPedsCarsAndObjects();
 	gbForceEnvOff = false;
-	if(bRenderScorched == false){
+	if (bRenderScorched == false) {
 		CVector pos = GetPosition();
 		float lighting = CPointLights::GenerateLightsAffectingObject(&pos);
-		if(lighting != 1.0f){
+		if (lighting != 1.0f) {
 			SetAmbientAndDirectionalColours(lighting);
 			return true;
 		}
-	}else{
+	} else {
 		WorldReplaceNormalLightsWithScorched(0.1f);
 		gbForceEnvOff = true;
 	}
 	return false;
 }
 
-void CCutsceneObject::RemoveLighting(bool reset)
+void
+CCutsceneObject::RemoveLighting(bool reset)
 {
 	CRenderer::RemoveVehiclePedLights(this, reset);
 	SetAmbientColours();
 	DeActivateDirectional();
 }
 
-float CalcNewDelta(RslV2 *a, RslV2 *b)
+float
+CalcNewDelta(RslV2 *a, RslV2 *b)
 {
 	return (b->x - a->x) / (b->y - a->y);
 }
 
 #define TOINT(x) ((int32)(x))
 // Calls scanfunc for the sectors that a convex polygon (in sector coordinates) covers
-void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(CPtrList *))
+void
+CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(CPtrList *))
 {
 	float miny, maxy;
 	int32 y, yend;
 	int32 xstart, xend;
 	int32 i;
-	int32 a1, a2, b1, b2;	// b1 is also used as a plain index (first loop and scan)
+	int32 a1, a2, b1, b2; // b1 is also used as a plain index (first loop and scan)
 	float deltaA, deltaB;
 	float xA, xB;
 	float dy;
@@ -591,11 +650,11 @@ void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(
 	xstart = 9999;
 	xend = -9999;
 
-	for(b1 = 1; b1 < numVertices; b1++){
-		if(poly[b1].y < miny){
+	for (b1 = 1; b1 < numVertices; b1++) {
+		if (poly[b1].y < miny) {
 			miny = poly[b1].y;
 			first = b1;
-		}else if(poly[b1].y > maxy)
+		} else if (poly[b1].y > maxy)
 			maxy = poly[b1].y;
 	}
 	y = TOINT(miny);
@@ -604,21 +663,23 @@ void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(
 
 	b2 = a2;
 	i = 0;
-	do{
+	do {
 		i++;
 		b1 = b2--;
-		if(b2 < 0) b2 = numVertices - 1;
-		if(poly[b1].x < xstart)
+		if (b2 < 0)
+			b2 = numVertices - 1;
+		if (poly[b1].x < xstart)
 			xstart = TOINT(poly[b1].x);
-	}while(TOINT(poly[b1].y) == TOINT(poly[b2].y) && i < numVertices);
+	} while (TOINT(poly[b1].y) == TOINT(poly[b2].y) && i < numVertices);
 	i = 0;
-	do{
+	do {
 		i++;
 		a1 = a2++;
-		if(a2 == numVertices) a2 = 0;
-		if(poly[a1].x > xend)
+		if (a2 == numVertices)
+			a2 = 0;
+		if (poly[a1].x > xend)
 			xend = TOINT(poly[a1].x);
-	}while(TOINT(poly[a1].y) == TOINT(poly[a2].y) && i < numVertices);
+	} while (TOINT(poly[a1].y) == TOINT(poly[a2].y) && i < numVertices);
 	// prestep x1 and x2 to next integer y
 	dy = ceilf(poly[a1].y) - poly[a1].y;
 	xA = poly[a1].x;
@@ -629,19 +690,19 @@ void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(
 	deltaB = CalcNewDelta(&poly[b1], &poly[b2]);
 	xB += deltaB * dy;
 
-	if(y != yend){
-		if(deltaB < 0.0f && TOINT(xB) < xstart)
+	if (y != yend) {
+		if (deltaB < 0.0f && TOINT(xB) < xstart)
 			xstart = TOINT(xB);
-		if(deltaA >= 0.0f && TOINT(xA) > xend)
+		if (deltaA >= 0.0f && TOINT(xA) > xend)
 			xend = TOINT(xA);
 	}
 
-	while(y <= yend && y < NUMSECTORS_Y){
+	while (y <= yend && y < NUMSECTORS_Y) {
 		// scan one x-line
-		if(y >= 0 && xstart < NUMSECTORS_X){
+		if (y >= 0 && xstart < NUMSECTORS_X) {
 			CSector *sector = xstart >= 0 ? CWorld::GetSector(xstart, y) : CWorld::GetSector(0, y);
-			for(b1 = xstart; b1 <= xend && b1 != NUMSECTORS_X; b1++)
-				if(b1 >= 0){
+			for (b1 = xstart; b1 <= xend && b1 != NUMSECTORS_X; b1++)
+				if (b1 >= 0) {
 					scanfunc(sector->m_lists);
 					sector++;
 				}
@@ -653,70 +714,74 @@ void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(
 		y++;
 
 		// update left side
-		if(y == TOINT(poly[b2].y)){
+		if (y == TOINT(poly[b2].y)) {
 			// reached end of edge
-			if(y != yend){
+			if (y != yend) {
 				// switch edges
-				if(deltaB < 0.0f)
+				if (deltaB < 0.0f)
 					xstart = TOINT(poly[b2].x);
 				else
 					xstart = TOINT(xB - deltaB);
-				do{
+				do {
 					b1 = b2--;
-					if(b2 < 0) b2 = numVertices - 1;
+					if (b2 < 0)
+						b2 = numVertices - 1;
 					xB = poly[b1].x;
-					if(TOINT(xB) < xstart)
+					if (TOINT(xB) < xstart)
 						xstart = TOINT(xB);
-				}while(y == TOINT(poly[b2].y));
+				} while (y == TOINT(poly[b2].y));
 				deltaB = CalcNewDelta(&poly[b1], &poly[b2]);
 				dy = ceilf(poly[b1].y) - poly[b1].y;
 				xB += deltaB * dy;
-				if(deltaB < 0.0f && TOINT(xB) < xstart)
+				if (deltaB < 0.0f && TOINT(xB) < xstart)
 					xstart = TOINT(xB);
-			}else if(deltaB < 0.0f){
-				do{
+			} else if (deltaB < 0.0f) {
+				do {
 					xstart = TOINT(poly[b2--].x);
-					if(b2 < 0) b2 = numVertices - 1;
-				}while(xstart > TOINT(poly[b2].x));
-			}else
+					if (b2 < 0)
+						b2 = numVertices - 1;
+				} while (xstart > TOINT(poly[b2].x));
+			} else
 				xstart = TOINT(xB - deltaB);
-		}else{
-			if(deltaB < 0.0f)
+		} else {
+			if (deltaB < 0.0f)
 				xstart = TOINT(xB);
 			else
 				xstart = TOINT(xB - deltaB);
 		}
 
 		// update right side
-		if(y == TOINT(poly[a2].y)){
+		if (y == TOINT(poly[a2].y)) {
 			// reached end of edge
-			if(y != yend){
+			if (y != yend) {
 				// switch edges
-				if(deltaA >= 0.0f)
+				if (deltaA >= 0.0f)
 					xend = TOINT(poly[a2].x);
 				else
 					xend = TOINT(xA - deltaA);
-				do{
+				do {
 					a1 = a2++;
-					if(a2 == numVertices) a2 = 0;
+					if (a2 == numVertices)
+						a2 = 0;
 					xA = poly[a1].x;
-					if(TOINT(xA) > xend)
+					if (TOINT(xA) > xend)
 						xend = TOINT(xA);
-				}while(y == TOINT(poly[a2].y));
+				} while (y == TOINT(poly[a2].y));
 				deltaA = CalcNewDelta(&poly[a1], &poly[a2]);
 				dy = ceilf(poly[a1].y) - poly[a1].y;
 				xA += deltaA * dy;
-				if(deltaA >= 0.0f && TOINT(xA) > xend)
+				if (deltaA >= 0.0f && TOINT(xA) > xend)
 					xend = TOINT(xA);
-			}else if(deltaA >= 0.0f){
-				do{
+			} else if (deltaA >= 0.0f) {
+				do {
 					xend = TOINT(poly[a2++].x);
-					if(a2 == numVertices) a2 = 0;
-				}while(xend < TOINT(poly[a2].x));
-			}else
+					if (a2 == numVertices)
+						a2 = 0;
+				} while (xend < TOINT(poly[a2].x));
+			} else
 				xend = TOINT(xA - deltaA);
-		}else{
-			if(deltaA >= 0.0f)
+		} else {
+			if (deltaA >= 0.0f)
 				xend = TOINT(xA);
 			else
 				xend = TOINT(xA - deltaA);
@@ -724,15 +789,27 @@ void CRenderer::ScanSectorPoly(RslV2 *poly, int32 numVertices, void (*scanfunc)(
 	}
 }
 
-void LimitFrustumVector(CVector &vec1, const CVector &vec2, float l)
+void
+LimitFrustumVector(CVector &vec1, const CVector &vec2, float l)
 {
 	float f = (l - vec2.z) / (vec1.z - vec2.z);
 	vec1 = vec2 + f * (vec1 - vec2);
 }
 
-enum Corners { CORNER_CAM, CORNER_FAR_TOPLEFT, CORNER_FAR_TOPRIGHT, CORNER_FAR_BOTRIGHT, CORNER_FAR_BOTLEFT, CORNER_LOD_LEFT, CORNER_LOD_RIGHT, CORNER_PRIO_LEFT, CORNER_PRIO_RIGHT };
+enum Corners {
+	CORNER_CAM,
+	CORNER_FAR_TOPLEFT,
+	CORNER_FAR_TOPRIGHT,
+	CORNER_FAR_BOTRIGHT,
+	CORNER_FAR_BOTLEFT,
+	CORNER_LOD_LEFT,
+	CORNER_LOD_RIGHT,
+	CORNER_PRIO_LEFT,
+	CORNER_PRIO_RIGHT
+};
 
-void CRenderer::ScanWorld()
+void
+CRenderer::ScanWorld()
 {
 	static CVector prevPos;
 	static CVector prevFwd;
@@ -740,13 +817,8 @@ void CRenderer::ScanWorld()
 	RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
 	REPLAY(RslV2 wide = { ReplayWiden(vw->x), ReplayWiden(vw->y) }; vw = &wide;)
 	float f = RslCameraGetFarClipPlane(TheCamera.m_pRslCamera);
-	CVector vectors[9] = {
-		CVector(0.0f, 0.0f, 0.0f),
-		CVector(-vw->x * f, vw->y * f, f),
-		CVector(vw->x * f, vw->y * f, f),
-		CVector(vw->x * f, -vw->y * f, f),
-		CVector(-vw->x * f, -vw->y * f, f)
-	};
+	CVector vectors[9] = { CVector(0.0f, 0.0f, 0.0f), CVector(-vw->x * f, vw->y * f, f),
+		CVector(vw->x * f, vw->y * f, f), CVector(vw->x * f, -vw->y * f, f), CVector(-vw->x * f, -vw->y * f, f) };
 	RslV2 poly[3];
 
 	RslMatrix *cammatrix = RslNodeGetMatrix(RslCameraGetNode(TheCamera.m_pRslCamera));
@@ -756,18 +828,19 @@ void CRenderer::ScanWorld()
 	CWorld::AdvanceCurrentScanCode();
 
 	// not used
-	if(((TheCamera.GetPosition() - prevPos).MagnitudeSqr() < SQR(4.0f) && DotProduct(TheCamera.GetForward(), prevFwd) > 0.98f) != false)
+	if (((TheCamera.GetPosition() - prevPos).MagnitudeSqr() < SQR(4.0f) &&
+			DotProduct(TheCamera.GetForward(), prevFwd) > 0.98f) != false)
 		smallMovement = true;
 	else
 		smallMovement = false;
 	prevPos = TheCamera.GetPosition();
 	prevFwd = TheCamera.GetForward();
 
-	if(cammatrix->at.z <= 0.0f){
+	if (cammatrix->at.z <= 0.0f) {
 		// looking down, top corners are further away
 		vectors[CORNER_LOD_LEFT] = 1.0f / f * (vectors[CORNER_FAR_TOPLEFT] * LOD_DISTANCE);
 		vectors[CORNER_LOD_RIGHT] = 1.0f / f * (vectors[CORNER_FAR_TOPRIGHT] * LOD_DISTANCE);
-	}else{
+	} else {
 		// looking up, bottom corners are further away
 		vectors[CORNER_LOD_LEFT] = 1.0f / f * (vectors[CORNER_FAR_BOTLEFT] * LOD_DISTANCE);
 		vectors[CORNER_LOD_RIGHT] = 1.0f / f * (vectors[CORNER_FAR_BOTRIGHT] * LOD_DISTANCE);
@@ -781,9 +854,10 @@ void CRenderer::ScanWorld()
 	RslV3TransformPoints(vectors, vectors, 9, cammatrix);
 
 	m_loadingPriority = false;
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOPDOWN && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED){
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOPDOWN &&
+		TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED) {
 		CVehicle *train = FindPlayerTrain();
-		if(train && train->GetPosition().z < 0.0f){
+		if (train && train->GetPosition().z < 0.0f) {
 			poly[0].x = CWorld::SectorX(vectors[CORNER_CAM].x);
 			poly[0].y = CWorld::SectorY(vectors[CORNER_CAM].y);
 			poly[1].x = CWorld::SectorX(vectors[CORNER_LOD_LEFT].x);
@@ -791,7 +865,7 @@ void CRenderer::ScanWorld()
 			poly[2].x = CWorld::SectorX(vectors[CORNER_LOD_RIGHT].x);
 			poly[2].y = CWorld::SectorY(vectors[CORNER_LOD_RIGHT].y);
 			ScanSectorPoly(poly, 3, ScanSectorList_Subway);
-		}else if(f > LOD_DISTANCE){
+		} else if (f > LOD_DISTANCE) {
 			// priority
 			poly[0].x = CWorld::SectorX(vectors[CORNER_CAM].x);
 			poly[0].y = CWorld::SectorY(vectors[CORNER_CAM].y);
@@ -809,7 +883,7 @@ void CRenderer::ScanWorld()
 			poly[2].x = CWorld::SectorX(vectors[CORNER_LOD_RIGHT].x);
 			poly[2].y = CWorld::SectorY(vectors[CORNER_LOD_RIGHT].y);
 			ScanSectorPoly(poly, 3, ScanSectorList);
-		}else{
+		} else {
 			poly[0].x = CWorld::SectorX(vectors[CORNER_CAM].x);
 			poly[0].y = CWorld::SectorY(vectors[CORNER_CAM].y);
 			poly[1].x = CWorld::SectorX(vectors[CORNER_FAR_TOPLEFT].x);
@@ -818,7 +892,7 @@ void CRenderer::ScanWorld()
 			poly[2].y = CWorld::SectorY(vectors[CORNER_FAR_TOPRIGHT].y);
 			ScanSectorPoly(poly, 3, ScanSectorList);
 		}
-	}else{
+	} else {
 		CRect rect;
 		LimitFrustumVector(vectors[CORNER_FAR_TOPLEFT], vectors[CORNER_CAM], -100.0f);
 		rect.ContainPoint(vectors[CORNER_FAR_TOPLEFT]);
@@ -830,43 +904,52 @@ void CRenderer::ScanWorld()
 		rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
 		int32 left = CWorld::SectorIndexX(rect.left);
 		int32 x1 = 0;
-		if(x1 < left)
+		if (x1 < left)
 			x1 = left;
 		uint32 x2 = Min(CWorld::SectorIndexX(rect.right), NUMSECTORS_X - 1);
 		uint32 y1 = Max(CWorld::SectorIndexY(rect.top), 0);
 		uint32 y2 = Min(CWorld::SectorIndexY(rect.bottom), NUMSECTORS_Y - 1);
-		for(; x1 <= x2; x1++)
-			for(uint32 y = y1; y <= y2; y++)
+		for (; x1 <= x2; x1++)
+			for (uint32 y = y1; y <= y2; y++)
 				ScanSectorList(CWorld::GetSector(x1, y)->m_lists);
 	}
 }
 
-inline void IncreaseAlpha(CSimpleModelInfo *mi) { if(mi->m_alpha >= 0xEF) mi->m_alpha = 0xFF; else mi->m_alpha += 0x10; }
-
-int32 CRenderer::SetupEntityVisibility(CEntity *ent)
+inline void
+IncreaseAlpha(CSimpleModelInfo *mi)
 {
-	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex);
+	if (mi->m_alpha >= 0xEF)
+		mi->m_alpha = 0xFF;
+	else
+		mi->m_alpha += 0x10;
+}
+
+int32
+CRenderer::SetupEntityVisibility(CEntity *ent)
+{
+	CSimpleModelInfo *mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(ent->m_modelIndex);
 	float dist;
 
 	// these two are visible from further away
-	if(ent->GetModelIndex() == 7454)
+	if (ent->GetModelIndex() == 7454)
 		mi->m_lodDistances[0] = 300.0f;
-	if(ent->GetModelIndex() == 6389)
+	if (ent->GetModelIndex() == 6389)
 		mi->m_lodDistances[0] = 300.0f;
 
-	if(ent->IsEmpireObject())
+	if (ent->IsEmpireObject())
 		return ent->IsVisible() ? VIS_VISIBLE : VIS_OFFSCREEN;
 
 	// objects that are in the data of the level are drawn by cWorldStream
-	if(mi->GetModelType() == MITYPE_SIMPLE && (ent->IsDummy() || ent->IsObject())){
+	if (mi->GetModelType() == MITYPE_SIMPLE && (ent->IsDummy() || ent->IsObject())) {
 		int32 damaged = 0;
-		if(ent->IsObject() && ent->bRenderDamaged == true)
-			damaged = ((CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex))->m_flags & CSimpleModelInfo::FLAG_FIRST_DAMAGED;
+		if (ent->IsObject() && ent->bRenderDamaged == true)
+			damaged = ((CSimpleModelInfo *)CModelInfo::GetModelInfo(ent->m_modelIndex))->m_flags &
+				CSimpleModelInfo::FLAG_FIRST_DAMAGED;
 		const sDynamic *dynamic = cWorldStream::Instance()->HasInstanceOfModel(ent->m_modelIndex, damaged);
-		if(dynamic){
-			if(!ent->bIsVisible)
+		if (dynamic) {
+			if (!ent->bIsVisible)
 				return VIS_INVISIBLE;
-			if(ent->GetIsOnScreen()){
+			if (ent->GetIsOnScreen()) {
 				cWorldStream::Instance()->AddDynamic(dynamic, ent);
 				return VIS_VISIBLE;
 			}
@@ -875,38 +958,40 @@ int32 CRenderer::SetupEntityVisibility(CEntity *ent)
 	}
 
 	bool request = true;
-	if(mi->GetModelType() == MITYPE_TIME){
-		CTimeModelInfo *ti = (CTimeModelInfo*)mi;
+	if (mi->GetModelType() == MITYPE_TIME) {
+		CTimeModelInfo *ti = (CTimeModelInfo *)mi;
 		int32 other = ti->GetOtherTimeModel();
-		if(!CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
+		if (!CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())) {
 			// Hide if possible
-			if(other == -1 || CModelInfo::GetModelInfo(other)->GetRslObject()){
+			if (other == -1 || CModelInfo::GetModelInfo(other)->GetRslObject()) {
 				ent->DeleteRslObject();
 				return VIS_INVISIBLE;
 			}
 			// can't cull, so we'll try to draw this one, but don't request
 			// it since what we really want is the other one.
 			request = false;
-		}else{
+		} else {
 			// don't fade in, or between time objects
-			if(other != -1 && CModelInfo::GetModelInfo(other)->GetRslObject())
+			if (other != -1 && CModelInfo::GetModelInfo(other)->GetRslObject())
 				mi->m_alpha = 255;
 		}
-	}else if(mi->GetModelType() != MITYPE_SIMPLE && mi->GetModelType() != MITYPE_WEAPON){
+	} else if (mi->GetModelType() != MITYPE_SIMPLE && mi->GetModelType() != MITYPE_WEAPON) {
 		CCam *cam;
-		if(FindPlayerVehicle() == ent && (cam = &TheCamera.Cams[TheCamera.ActiveCam])->Mode == CCam::MODE_1STPERSON && CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == nil){
+		if (FindPlayerVehicle() == ent && (cam = &TheCamera.Cams[TheCamera.ActiveCam])->Mode == CCam::MODE_1STPERSON &&
+			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == nil) {
 			// Player's vehicle in first person mode
 			int32 direction = cam->DirectionWasLooking;
-			if(FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_BIKE || !((CBike*)FindPlayerVehicle())->bWheelieCam){
-				CVehicle *veh = (CVehicle*)ent;
+			if (FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_BIKE || !((CBike *)FindPlayerVehicle())->bWheelieCam) {
+				CVehicle *veh = (CVehicle *)ent;
 				uint32 model;
-				if(direction == LOOKING_FORWARD || (model = ent->GetModelIndex(), model == VCS_MI_RHINO) || model == VCS_MI_COACH || model == VCS_MI_BUS ||
-				   TheCamera.m_bInATunnelAndABigVehicle || direction == LOOKING_BEHIND && veh->pHandling->ModelFlags & HANDLING_UNKNOWN){
+				if (direction == LOOKING_FORWARD || (model = ent->GetModelIndex(), model == VCS_MI_RHINO) ||
+					model == VCS_MI_COACH || model == VCS_MI_BUS || TheCamera.m_bInATunnelAndABigVehicle ||
+					direction == LOOKING_BEHIND && veh->pHandling->ModelFlags & HANDLING_UNKNOWN) {
 					ent->bNoBrightHeadLights = true;
 					return VIS_OFFSCREEN;
 				}
-				if(direction != LOOKING_BEHIND || veh->m_vehType != VEHICLE_TYPE_BOAT || model == VCS_MI_REEFER || model == VCS_MI_TROPIC ||
-				   model == VCS_MI_PREDATOR || model == VCS_MI_SKIMMER){
+				if (direction != LOOKING_BEHIND || veh->m_vehType != VEHICLE_TYPE_BOAT || model == VCS_MI_REEFER ||
+					model == VCS_MI_TROPIC || model == VCS_MI_PREDATOR || model == VCS_MI_SKIMMER) {
 					m_pFirstPersonVehicle = veh;
 					ent->bNoBrightHeadLights = false;
 					return VIS_OFFSCREEN;
@@ -915,23 +1000,25 @@ int32 CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 
 		// All sorts of element groups
-		if(ent->m_rslObject == nil || ent->bIsVisible == false)
+		if (ent->m_rslObject == nil || ent->bIsVisible == false)
 			return VIS_INVISIBLE;
-		if(!ent->GetIsOnScreen() || ent->IsEntityOccluded())
+		if (!ent->GetIsOnScreen() || ent->IsEntityOccluded())
 			return VIS_OFFSCREEN;
-		if(ent->bDrawLast == true){
-			CVisibilityComponents::InsertEntityIntoSortedList(ent, (ent->GetPosition() - ms_vecCameraPosition).Magnitude());
+		if (ent->bDrawLast == true) {
+			CVisibilityComponents::InsertEntityIntoSortedList(
+				ent, (ent->GetPosition() - ms_vecCameraPosition).Magnitude());
 			ent->bDistanceFade = false;
 			return VIS_INVISIBLE;
 		}
 		return VIS_VISIBLE;
-	}else if(ent->bDontStream == true){
-		if(ent->m_rslObject == nil || ent->bIsVisible == false)
+	} else if (ent->bDontStream == true) {
+		if (ent->m_rslObject == nil || ent->bIsVisible == false)
 			return VIS_INVISIBLE;
-		if(!ent->GetIsOnScreen() || ent->IsEntityOccluded())
+		if (!ent->GetIsOnScreen() || ent->IsEntityOccluded())
 			return VIS_OFFSCREEN;
-		if(ent->bDrawLast == true){
-			CVisibilityComponents::InsertEntityIntoSortedList(ent, (ent->GetPosition() - ms_vecCameraPosition).Magnitude());
+		if (ent->bDrawLast == true) {
+			CVisibilityComponents::InsertEntityIntoSortedList(
+				ent, (ent->GetPosition() - ms_vecCameraPosition).Magnitude());
 			ent->bDistanceFade = false;
 			return VIS_INVISIBLE;
 		}
@@ -942,31 +1029,31 @@ int32 CRenderer::SetupEntityVisibility(CEntity *ent)
 	CVector delta = ent->GetPosition();
 	delta -= ms_vecCameraPosition;
 	dist = delta.Magnitude();
-	if(LOD_DISTANCE + STREAM_DISTANCE < dist && dist < mi->GetLargestLodDistance())
+	if (LOD_DISTANCE + STREAM_DISTANCE < dist && dist < mi->GetLargestLodDistance())
 		dist = mi->GetLargestLodDistance();
 
-	if(ent->IsObject() && ent->bRenderDamaged == true)
+	if (ent->IsObject() && ent->bRenderDamaged == true)
 		mi->m_flags |= CSimpleModelInfo::FLAG_IS_DAMAGED;
 
 	RslElement *element = mi->GetElementFromDistance(dist);
-	if(element){
+	if (element) {
 		mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
-		if(ent->m_rslObject == nil)
+		if (ent->m_rslObject == nil)
 			ent->CreateRslObject();
-		RslElement *obj = (RslElement*)ent->m_rslObject;
+		RslElement *obj = (RslElement *)ent->m_rslObject;
 		// the geometry has to be that of this draw distance
-		if(RslElementGetGeometry(element) != RslElementGetGeometry(obj))
+		if (RslElementGetGeometry(element) != RslElementGetGeometry(obj))
 			RslElementSetGeometry(obj, RslElementGetGeometry(element), 4);
 		IncreaseAlpha(mi);
-		if(ent->m_rslObject == nil || ent->bIsVisible == false)
+		if (ent->m_rslObject == nil || ent->bIsVisible == false)
 			return VIS_INVISIBLE;
-		if(ent->GetIsOnScreen() && !ent->IsEntityOccluded()){
-			if(mi->m_alpha != 255){
+		if (ent->GetIsOnScreen() && !ent->IsEntityOccluded()) {
+			if (mi->m_alpha != 255) {
 				CVisibilityComponents::InsertEntityIntoSortedList(ent, dist);
 				ent->bDistanceFade = true;
 				return VIS_INVISIBLE;
 			}
-			if(mi->m_flags & CSimpleModelInfo::FLAG_DRAW_LAST || ent->bDrawLast == true){
+			if (mi->m_flags & CSimpleModelInfo::FLAG_DRAW_LAST || ent->bDrawLast == true) {
 				CVisibilityComponents::InsertEntityIntoSortedList(ent, dist);
 				ent->bDistanceFade = false;
 				return VIS_INVISIBLE;
@@ -978,101 +1065,101 @@ int32 CRenderer::SetupEntityVisibility(CEntity *ent)
 	}
 
 	// Object is not loaded, figure out what to do
-	if(mi->m_flags & CSimpleModelInfo::FLAG_NO_FADE){
+	if (mi->m_flags & CSimpleModelInfo::FLAG_NO_FADE) {
 		mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
 		// request model
-		if(mi->GetLargestLodDistance() > dist - STREAM_DISTANCE)
-			if(request)
+		if (mi->GetLargestLodDistance() > dist - STREAM_DISTANCE)
+			if (request)
 				return VIS_STREAMME;
-	}else{
+	} else {
 		// We might be fading
 		element = mi->GetLastElement(dist - FADE_DISTANCE);
 		mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
-		if(element){
-			if(ent->m_rslObject == nil)
+		if (element) {
+			if (ent->m_rslObject == nil)
 				ent->CreateRslObject();
-			RslElement *obj = (RslElement*)ent->m_rslObject;
-			if(RslElementGetGeometry(element) != RslElementGetGeometry(obj))
+			RslElement *obj = (RslElement *)ent->m_rslObject;
+			if (RslElementGetGeometry(element) != RslElementGetGeometry(obj))
 				RslElementSetGeometry(obj, RslElementGetGeometry(element), 4);
 			IncreaseAlpha(mi);
-			if(ent->m_rslObject == nil || ent->bIsVisible == false)
+			if (ent->m_rslObject == nil || ent->bIsVisible == false)
 				return VIS_INVISIBLE;
-			if(ent->GetIsOnScreen() && !ent->IsEntityOccluded()){
+			if (ent->GetIsOnScreen() && !ent->IsEntityOccluded()) {
 				CVisibilityComponents::InsertEntityIntoSortedList(ent, dist);
 				ent->bDistanceFade = true;
-			}else
+			} else
 				mi->m_alpha = 255;
 			return VIS_OFFSCREEN;
 		}
 
 		// request model
-		if(mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
-			if(request)
+		if (mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
+			if (request)
 				return VIS_STREAMME;
 	}
 	return VIS_INVISIBLE;
 }
 
-bool CRenderer::ShouldModelBeStreamed(CEntity *ent, const CVector &campos)
+bool
+CRenderer::ShouldModelBeStreamed(CEntity *ent, const CVector &campos)
 {
-	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->GetModelIndex());
-	if(mi->GetModelType() == MITYPE_SIMPLE && (ent->IsDummy() || ent->IsObject()))
-		if(cWorldStream::Instance()->HasInstanceOfModel(ent->GetModelIndex(), 0))
+	CSimpleModelInfo *mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(ent->GetModelIndex());
+	if (mi->GetModelType() == MITYPE_SIMPLE && (ent->IsDummy() || ent->IsObject()))
+		if (cWorldStream::Instance()->HasInstanceOfModel(ent->GetModelIndex(), 0))
 			return false;
-	if(mi->GetModelType() == MITYPE_TIME)
-		if(!CClock::GetIsTimeInRange(((CTimeModelInfo*)mi)->GetTimeOn(), ((CTimeModelInfo*)mi)->GetTimeOff()))
+	if (mi->GetModelType() == MITYPE_TIME)
+		if (!CClock::GetIsTimeInRange(((CTimeModelInfo *)mi)->GetTimeOn(), ((CTimeModelInfo *)mi)->GetTimeOff()))
 			return false;
 	CVector delta = ent->GetPosition();
 	delta -= campos;
 	float dist = delta.Magnitude();
-	if(mi->m_flags & CSimpleModelInfo::FLAG_NO_FADE){
-		if(mi->GetLargestLodDistance() > dist - STREAM_DISTANCE)
+	if (mi->m_flags & CSimpleModelInfo::FLAG_NO_FADE) {
+		if (mi->GetLargestLodDistance() > dist - STREAM_DISTANCE)
 			return true;
-	}else{
-		if(mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
+	} else {
+		if (mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
 			return true;
 	}
 	return false;
 }
 
-void CRenderer::ScanSectorList(CPtrList *lists)
+void
+CRenderer::ScanSectorList(CPtrList *lists)
 {
 	lists += ENTITYLIST_TYPE_7;
 	int32 i = NUMRENDERLISTS;
-	while(i--){
+	while (i--) {
 		CPtrNode *node = lists->first;
 		lists++;
-		while(node){
-			CEntity *ent = (CEntity*)node->item;
+		while (node) {
+			CEntity *ent = (CEntity *)node->item;
 			node = node->next;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
+			if (ent->m_scanCode == CWorld::GetCurrentScanCode())
+				continue; // already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			ent->bOffscreen = false;
 			int32 visibility = SetupEntityVisibility(ent);
-			if(ent->bHiddenByCamera == true){
+			if (ent->bHiddenByCamera == true) {
 				ent->bHiddenByCamera = false;
 				ent->bIsVisible = true;
 			}
-			switch(visibility){
+			switch (visibility) {
 			case VIS_STREAMME:
-				if(!CStreaming::IsDisabled())
-					if(!m_loadingPriority)
+				if (!CStreaming::IsDisabled())
+					if (!m_loadingPriority)
 						CStreaming::RequestModel(ent->GetModelIndex(), "World Model");
 				break;
-			case VIS_VISIBLE:
-				InsertEntityIntoList(ent);
-				break;
+			case VIS_VISIBLE: InsertEntityIntoList(ent); break;
 			case VIS_INVISIBLE:
-				if(!IsGlass(ent->GetModelIndex()))
+				if (!IsGlass(ent->GetModelIndex()))
 					break;
 				// fall through
 			case VIS_OFFSCREEN: {
 				ent->bOffscreen = true;
 				float dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-				if(dx > -30.0f && dx < 30.0f){
+				if (dx > -30.0f && dx < 30.0f) {
 					float dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(dy > -30.0f && dy < 30.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+					if (dy > -30.0f && dy < 30.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 				}
 				break;
@@ -1082,50 +1169,49 @@ void CRenderer::ScanSectorList(CPtrList *lists)
 	}
 }
 
-void CRenderer::ScanSectorList_Priority(CPtrList *lists)
+void
+CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
 	lists += ENTITYLIST_TYPE_7;
 	int32 i = NUMRENDERLISTS;
-	while(i--){
+	while (i--) {
 		CPtrNode *node = lists->first;
 		lists++;
-		while(node){
-			CEntity *ent = (CEntity*)node->item;
+		while (node) {
+			CEntity *ent = (CEntity *)node->item;
 			node = node->next;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
+			if (ent->m_scanCode == CWorld::GetCurrentScanCode())
+				continue; // already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			ent->bOffscreen = false;
 			int32 visibility = SetupEntityVisibility(ent);
-			if(ent->bHiddenByCamera == true){
+			if (ent->bHiddenByCamera == true) {
 				ent->bHiddenByCamera = false;
 				ent->bIsVisible = true;
 			}
-			switch(visibility){
+			switch (visibility) {
 			case VIS_STREAMME:
-				if(!CStreaming::IsDisabled()){
+				if (!CStreaming::IsDisabled()) {
 					// objects have to be there as soon as possible
 					int32 flags = 0;
-					if(ent->IsObject() && !CStreaming::HasModelLoaded(ent->GetModelIndex()))
+					if (ent->IsObject() && !CStreaming::HasModelLoaded(ent->GetModelIndex()))
 						flags = STREAMFLAGS_20;
 					CStreaming::RequestModel(ent->GetModelIndex(), flags, "World Model");
-					if(!CStreaming::HasModelLoaded(ent->GetModelIndex()))
+					if (!CStreaming::HasModelLoaded(ent->GetModelIndex()))
 						m_loadingPriority = true;
 				}
 				break;
-			case VIS_VISIBLE:
-				InsertEntityIntoList(ent);
-				break;
+			case VIS_VISIBLE: InsertEntityIntoList(ent); break;
 			case VIS_INVISIBLE:
-				if(!IsGlass(ent->GetModelIndex()))
+				if (!IsGlass(ent->GetModelIndex()))
 					break;
 				// fall through
 			case VIS_OFFSCREEN: {
 				ent->bOffscreen = true;
 				float dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-				if(dx > -30.0f && dx < 30.0f){
+				if (dx > -30.0f && dx < 30.0f) {
 					float dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(dy > -30.0f && dy < 30.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+					if (dy > -30.0f && dy < 30.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 				}
 				break;
@@ -1135,29 +1221,28 @@ void CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	}
 }
 
-void CRenderer::ScanSectorList_Subway(CPtrList *lists)
+void
+CRenderer::ScanSectorList_Subway(CPtrList *lists)
 {
 	lists += ENTITYLIST_TYPE_7;
 	int32 i = NUMRENDERLISTS;
-	while(i--){
+	while (i--) {
 		CPtrNode *node = lists->first;
 		lists++;
-		while(node){
-			CEntity *ent = (CEntity*)node->item;
+		while (node) {
+			CEntity *ent = (CEntity *)node->item;
 			node = node->next;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
+			if (ent->m_scanCode == CWorld::GetCurrentScanCode())
+				continue; // already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			if(ent->bIsSubway == true || ent->IsVehicle() || ent->IsPed() || ent->bIsNetPed){
-				switch(SetupEntityVisibility(ent)){
-				case VIS_VISIBLE:
-					InsertEntityIntoList(ent);
-					break;
+			if (ent->bIsSubway == true || ent->IsVehicle() || ent->IsPed() || ent->bIsNetPed) {
+				switch (SetupEntityVisibility(ent)) {
+				case VIS_VISIBLE: InsertEntityIntoList(ent); break;
 				case VIS_OFFSCREEN: {
 					float dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-					if(dx > -65.0f && dx < 65.0f){
+					if (dx > -65.0f && dx < 65.0f) {
 						float dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-						if(dy > -65.0f && dy < 65.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+						if (dy > -65.0f && dy < 65.0f && ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 							ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 					}
 					break;
@@ -1168,55 +1253,53 @@ void CRenderer::ScanSectorList_Subway(CPtrList *lists)
 	}
 }
 
-void CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
+void
+CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
 {
 	lists += ENTITYLIST_TYPE_7;
 	int32 i = NUMRENDERLISTS;
-	while(i--){
+	while (i--) {
 		CPtrNode *node = lists->first;
 		lists++;
-		while(node){
-			CEntity *ent = (CEntity*)node->item;
+		while (node) {
+			CEntity *ent = (CEntity *)node->item;
 			node = node->next;
-			if(ent->m_scanCode != CWorld::GetCurrentScanCode()){
+			if (ent->m_scanCode != CWorld::GetCurrentScanCode()) {
 				ent->m_scanCode = CWorld::GetCurrentScanCode();
-				if(ShouldModelBeStreamed(ent, ms_vecCameraPosition))
+				if (ShouldModelBeStreamed(ent, ms_vecCameraPosition))
 					CStreaming::RequestModel(ent->GetModelIndex(), "World Model");
 			}
 		}
 	}
 }
 
-void CRenderer::RequestObjectsInFrustum()
+void
+CRenderer::RequestObjectsInFrustum()
 {
 	RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
 	REPLAY(RslV2 wide = { ReplayWiden(vw->x), ReplayWiden(vw->y) }; vw = &wide;)
 	float f = RslCameraGetFarClipPlane(TheCamera.m_pRslCamera);
-	RslV3 vectors[9] = {
-		{ 0.0f, 0.0f, 0.0f },
-		{ -vw->x * f, vw->y * f, f },
-		{ vw->x * f, vw->y * f, f },
-		{ vw->x * f, -vw->y * f, f },
-		{ -vw->x * f, -vw->y * f, f }
-	};
+	RslV3 vectors[9] = { { 0.0f, 0.0f, 0.0f }, { -vw->x * f, vw->y * f, f }, { vw->x * f, vw->y * f, f },
+		{ vw->x * f, -vw->y * f, f }, { -vw->x * f, -vw->y * f, f } };
 	RslV2 poly[3];
 
 	RslMatrix *cammatrix = RslNodeGetMatrix(RslCameraGetNode(TheCamera.m_pRslCamera));
 	CWorld::AdvanceCurrentScanCode();
 	ms_vecCameraPosition = TheCamera.GetPosition();
 
-	if(cammatrix->at.z <= 0.0f){
+	if (cammatrix->at.z <= 0.0f) {
 		// looking down, top corners are further away
 		vectors[CORNER_LOD_LEFT] = 1.0f / f * (CVector(vectors[CORNER_FAR_TOPLEFT]) * LOD_DISTANCE);
 		vectors[CORNER_LOD_RIGHT] = 1.0f / f * (CVector(vectors[CORNER_FAR_TOPRIGHT]) * LOD_DISTANCE);
-	}else{
+	} else {
 		// looking up, bottom corners are further away
 		vectors[CORNER_LOD_LEFT] = 1.0f / f * (CVector(vectors[CORNER_FAR_BOTLEFT]) * LOD_DISTANCE);
 		vectors[CORNER_LOD_RIGHT] = 1.0f / f * (CVector(vectors[CORNER_FAR_BOTRIGHT]) * LOD_DISTANCE);
 	}
 	RslV3TransformPoints(vectors, vectors, 9, cammatrix);
 
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOPDOWN && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED){
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOPDOWN &&
+		TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED) {
 		poly[0].x = CWorld::SectorX(vectors[CORNER_CAM].x);
 		poly[0].y = CWorld::SectorY(vectors[CORNER_CAM].y);
 		poly[1].x = CWorld::SectorX(vectors[CORNER_LOD_LEFT].x);
@@ -1224,30 +1307,30 @@ void CRenderer::RequestObjectsInFrustum()
 		poly[2].x = CWorld::SectorX(vectors[CORNER_LOD_RIGHT].x);
 		poly[2].y = CWorld::SectorY(vectors[CORNER_LOD_RIGHT].y);
 		ScanSectorPoly(poly, 3, ScanSectorList_RequestModels);
-	}else{
+	} else {
 		CRect rect;
-		LimitFrustumVector((CVector&)vectors[CORNER_FAR_TOPLEFT], (CVector&)vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint((CVector&)vectors[CORNER_FAR_TOPLEFT]);
-		LimitFrustumVector((CVector&)vectors[CORNER_FAR_TOPRIGHT], (CVector&)vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint((CVector&)vectors[CORNER_FAR_TOPRIGHT]);
-		LimitFrustumVector((CVector&)vectors[CORNER_FAR_BOTRIGHT], (CVector&)vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint((CVector&)vectors[CORNER_FAR_BOTRIGHT]);
-		LimitFrustumVector((CVector&)vectors[CORNER_FAR_BOTLEFT], (CVector&)vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint((CVector&)vectors[CORNER_FAR_BOTLEFT]);
+		LimitFrustumVector((CVector &)vectors[CORNER_FAR_TOPLEFT], (CVector &)vectors[CORNER_CAM], -100.0f);
+		rect.ContainPoint((CVector &)vectors[CORNER_FAR_TOPLEFT]);
+		LimitFrustumVector((CVector &)vectors[CORNER_FAR_TOPRIGHT], (CVector &)vectors[CORNER_CAM], -100.0f);
+		rect.ContainPoint((CVector &)vectors[CORNER_FAR_TOPRIGHT]);
+		LimitFrustumVector((CVector &)vectors[CORNER_FAR_BOTRIGHT], (CVector &)vectors[CORNER_CAM], -100.0f);
+		rect.ContainPoint((CVector &)vectors[CORNER_FAR_BOTRIGHT]);
+		LimitFrustumVector((CVector &)vectors[CORNER_FAR_BOTLEFT], (CVector &)vectors[CORNER_CAM], -100.0f);
+		rect.ContainPoint((CVector &)vectors[CORNER_FAR_BOTLEFT]);
 		int32 left = CWorld::SectorIndexX(rect.left);
 		int32 x1 = 0;
-		if(x1 < left)
+		if (x1 < left)
 			x1 = left;
 		uint32 x2 = Min(CWorld::SectorIndexX(rect.right), NUMSECTORS_X - 1);
 		uint32 y1 = Max(CWorld::SectorIndexY(rect.top), 0);
 		uint32 y2 = Min(CWorld::SectorIndexY(rect.bottom), NUMSECTORS_Y - 1);
-		for(; x1 <= x2; x1++)
-			for(uint32 y = y1; y <= y2; y++)
+		for (; x1 <= x2; x1++)
+			for (uint32 y = y1; y <= y2; y++)
 				ScanSectorList_RequestModels(CWorld::GetSector(x1, y)->m_lists);
 	}
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-bool4 gbLighting;	// 0x3D0B38
-float CRenderer::ms_lodDistScale = 1.0f;	// 0x3D7578
-void *gpGlobalEnvironmentMap;	// 0x3D7C40
+bool4 gbLighting; // 0x3D0B38
+float CRenderer::ms_lodDistScale = 1.0f; // 0x3D7578
+void *gpGlobalEnvironmentMap; // 0x3D7C40

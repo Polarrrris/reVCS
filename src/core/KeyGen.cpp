@@ -1,10 +1,17 @@
-// CKeyGen: the CRC-32 of a name in capital letters, without the final inversion. The table is the usual one (polynomial 0xEDB88320)
+// CKeyGen: the CRC-32 of a name in capital letters, without the final inversion. The table is the usual one (polynomial
+// 0xEDB88320)
 #include "types.h"
 #include "general.h"
 #include "modelinfo.h"
 
-static inline int toupper_(int c) { return islower(c) ? c - 0x20 : c; }	// as in the C library; unlike ToUpper in general.h without a call
+// as in the C library; unlike ToUpper in general.h without a call
+static inline int
+toupper_(int c)
+{
+	return islower(c) ? c - 0x20 : c;
+}
 
+// clang-format off
 static uint32 keyTable[256] = {
 	0x00000000, 0x77073096, 0xee0e612c, 0x990951ba,
 	0x076dc419, 0x706af48f, 0xe963a535, 0x9e6495a3,
@@ -71,20 +78,23 @@ static uint32 keyTable[256] = {
 	0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94,
 	0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d,
 };
+// clang-format on
 
 // 366428: the letters as they are
-uint32 CKeyGen::GetKey(const char *str)
+uint32
+CKeyGen::GetKey(const char *str)
 {
 	uint32 key = 0xFFFFFFFF;
-	for(; *str != '\0'; str++)
+	for (; *str != '\0'; str++)
 		key = (key >> 8) ^ keyTable[(key & 0xFF) ^ (*str & 0xFF)];
 	return key;
 }
 
-uint32 CKeyGen::GetUppercaseKey(const char *str)
+uint32
+CKeyGen::GetUppercaseKey(const char *str)
 {
 	uint32 key = 0xFFFFFFFF;
-	for(; *str != '\0'; str++){
+	for (; *str != '\0'; str++) {
 		key = (key >> 8) ^ keyTable[(uint8)(key ^ toupper_(*str))];
 	}
 	return key;

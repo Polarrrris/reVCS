@@ -16,17 +16,17 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 	// marker is at time
 	uint32 numFrames = spline[0];
 	bool canAdvance = true;
-	if((marker - 1) / 10 > numFrames){
+	if ((marker - 1) / 10 > numFrames) {
 		canAdvance = false;
 		marker = 10 * (numFrames - 1) + 1;
 	}
 	uint32 timeDelta = MS(spline[marker] - spline[marker - 10]);
 	uint32 endTime = MS(spline[10 * (numFrames - 1) + 1]);
-	if(time < endTime){
+	if (time < endTime) {
 		// skips short pieces
-		while(timeDelta <= 75 && canAdvance == true){
+		while (timeDelta <= 75 && canAdvance == true) {
 			marker += 10;
-			if((marker - 1) / 10 > numFrames){
+			if ((marker - 1) / 10 > numFrames) {
 				canAdvance = false;
 				marker = 10 * (numFrames - 1) + 1;
 			}
@@ -34,19 +34,19 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 		}
 	}
 
-	if((marker - 1) / 10 > numFrames){
+	if ((marker - 1) / 10 > numFrames) {
 		// here was a debug message
 	}
 
-	if(timeDelta <= 0.0f)
+	if (timeDelta <= 0.0f)
 		timeDelta = 0;
 	uint32 startTime = MS(spline[marker - 10]);
 	float a = ((float)time - (float)startTime) / (float)timeDelta;
-	if(a > 1.0f)
+	if (a > 1.0f)
 		a = 1.0f;
-	if(a < 0.0f)
+	if (a < 0.0f)
 		a = 0.0f;
-	if(time > endTime)
+	if (time > endTime)
 		a = 1.0f;
 	float b = 1.0f - a;
 	bool linear = false;
@@ -59,15 +59,15 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 	p2.x = spline[marker + 4];
 	p2.y = spline[marker + 5];
 	p2.z = spline[marker + 6];
-	if(p1.x == spline[marker - 9] && p1.y == spline[marker - 8] && p1.z == spline[marker - 7])	// new in LCS
+	if (p1.x == spline[marker - 9] && p1.y == spline[marker - 8] && p1.z == spline[marker - 7]) // new in LCS
 		linear = true;
-	if(!linear){
+	if (!linear) {
 		float threeA = 3.0f * a;
 		float threeB2 = 3.0f * b2;
 		out->x = b3 * spline[marker - 9] + a * threeB2 * p1.x + a * threeA * p2.x * b + a * a * a * spline[marker + 1];
 		out->y = b3 * spline[marker - 8] + a * threeB2 * p1.y + a * threeA * p2.y * b + a * a * a * spline[marker + 2];
 		out->z = b3 * spline[marker - 7] + a * threeB2 * p1.z + a * threeA * p2.z * b + a * a * a * spline[marker + 3];
-	}else{
+	} else {
 		out->x = spline[marker - 9] + a * (spline[marker + 1] - spline[marker - 9]);
 		out->y = spline[marker - 8] + a * (spline[marker + 2] - spline[marker - 8]);
 		out->z = spline[marker - 7] + a * (spline[marker + 3] - spline[marker - 7]);
@@ -80,19 +80,19 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 {
 	uint32 numFrames = spline[0];
 	bool canAdvance = true;
-	if((marker - 1) / 4 > numFrames){
+	if ((marker - 1) / 4 > numFrames) {
 		canAdvance = false;
 		marker = 4 * (numFrames - 1) + 1;
 	}
 	float duration = (spline[marker] - spline[marker - 4]) * 1000.0f;
 	uint32 timeDelta = duration;
-	if(timeDelta == 0)
-		timeDelta = -floorf(-duration);	// round up
+	if (timeDelta == 0)
+		timeDelta = -floorf(-duration); // round up
 	uint32 endTime = MS(spline[4 * (numFrames - 1) + 1]);
-	if(time < endTime){
-		while(timeDelta <= 75 && canAdvance == true){
+	if (time < endTime) {
+		while (timeDelta <= 75 && canAdvance == true) {
 			marker += 4;
-			if((marker - 1) / 4 > numFrames){
+			if ((marker - 1) / 4 > numFrames) {
 				canAdvance = false;
 				marker = 4 * (numFrames - 1) + 1;
 			}
@@ -101,11 +101,11 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	}
 	uint32 startTime = MS(spline[marker - 4]);
 	float a = ((float)time - (float)startTime) / (float)timeDelta;
-	if(a > 1.0f)
+	if (a > 1.0f)
 		a = 1.0f;
-	if(a < 0.0f)
+	if (a < 0.0f)
 		a = 0.0f;
-	if(time > endTime)
+	if (time > endTime)
 		a = 1.0f;
 	float b = 1.0f - a;
 	float b3 = b * b * b;
@@ -113,12 +113,11 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	bool linear = false;
 	float p1 = spline[marker - 1];
 	float p2 = spline[marker + 2];
-	if(p1 == spline[marker - 3])	// new in LCS
+	if (p1 == spline[marker - 3]) // new in LCS
 		linear = true;
-	if(!linear)
-	{
+	if (!linear) {
 		b2 *= 3.0f;
 		*out = b3 * spline[marker - 3] + a * b2 * p1 + 3.0f * a * a * p2 * b + a * a * a * spline[marker + 1];
-	}	else
+	} else
 		*out = spline[marker - 3] + a * (spline[marker + 1] - spline[marker - 3]);
 }

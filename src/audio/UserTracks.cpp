@@ -2,8 +2,9 @@
 #include "usertracks.h"
 
 namespace base {
-template<> cUserTracks *cSingleton<cUserTracks>::mspInstance = nil;	// 48fcb0
-template<> void cSingleton<cUserTracks>::CreateInstance()
+template<> cUserTracks *cSingleton<cUserTracks>::mspInstance = nil; // 48fcb0
+template<> void
+cSingleton<cUserTracks>::CreateInstance()
 {
 	mspInstance = new cUserTracks;
 	cResidentList::Instance()->Add(mspInstance);

@@ -1,7 +1,8 @@
-// The messages of the network game (0x328978 to 0x328A1F, new in VCS, a remainder of the PSP version). Only the one that the pickups use
+// The messages of the network game (0x328978 to 0x328A1F, new in VCS, a remainder of the PSP version). Only the one
+// that the pickups use
 #include "netmessages.h"
 
-const char *gNetMessageNames[66];	// 0x72A590, other files with messages of their own fill it too
+const char *gNetMessageNames[66]; // 0x72A590, other files with messages of their own fill it too
 // 0x6EE218
 cNetMessageType gNetMsgSyncPeerGroup(61, "SYNC_PEER_GROUP");
 cNetMessageType gNetMsgPlayRemoteSound(15, "PLAYREMOTESOUND");
@@ -27,4 +28,7 @@ cNetMessageType gNetMsgSetVehicleInfiniteMass(26, "SETVEHICLEINFINITEMASS");
 cNetMessageType gNetMsgCreateLuaObject(64, "MSG_CREATELUAOBJECT");
 cNetMessageType gNetMsgServerReadyToGo(65, "MSG_SERVER_READY_TO_GO");
 
-void SendNetVehicleMessage(const tNetVehicleMessage &, int32, const tNetTime &, bool) {}
+void
+SendNetVehicleMessage(const tNetVehicleMessage &, int32, const tNetTime &, bool)
+{
+}

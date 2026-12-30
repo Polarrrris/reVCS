@@ -2,19 +2,21 @@
 #include "commands.h"
 
 // 3C GENERATE_RANDOM_FLOAT
-int32 CRunningScript::CommandGenerateRandomFloat(int32 command)
+int32
+CRunningScript::CommandGenerateRandomFloat(int32 command)
 {
 	int32 *ptr;
 	ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 	CGeneral::GetRandomNumber();
 	CGeneral::GetRandomNumber();
-	CGeneral::GetRandomNumber();	// to make it EXTRA random
-	*(float*)ptr = CGeneral::GetRandomNumber() / 65536.0f;
+	CGeneral::GetRandomNumber(); // to make it EXTRA random
+	*(float *)ptr = CGeneral::GetRandomNumber() / 65536.0f;
 	return 0;
 }
 
 // 3D GENERATE_RANDOM_INT
-int32 CRunningScript::CommandGenerateRandomInt(int32 command)
+int32
+CRunningScript::CommandGenerateRandomInt(int32 command)
 {
 	int32 *ptr;
 	ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
@@ -23,7 +25,8 @@ int32 CRunningScript::CommandGenerateRandomInt(int32 command)
 }
 
 // 131 SQRT
-int32 CRunningScript::CommandSqrt(int32 command)
+int32
+CRunningScript::CommandSqrt(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	SET_FLOAT_PARAM(0, Sqrt(GET_FLOAT_PARAM(0)));
@@ -32,7 +35,8 @@ int32 CRunningScript::CommandSqrt(int32 command)
 }
 
 // 138 GENERATE_RANDOM_FLOAT_IN_RANGE
-int32 CRunningScript::CommandGenerateRandomFloatInRange(int32 command)
+int32
+CRunningScript::CommandGenerateRandomFloatInRange(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	float low = GET_FLOAT_PARAM(0);
@@ -43,7 +47,8 @@ int32 CRunningScript::CommandGenerateRandomFloatInRange(int32 command)
 }
 
 // 139 GENERATE_RANDOM_INT_IN_RANGE
-int32 CRunningScript::CommandGenerateRandomIntInRange(int32 command)
+int32
+CRunningScript::CommandGenerateRandomIntInRange(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	ScriptParams[0] = CGeneral::GetRandomNumberInRange(ScriptParams[0], ScriptParams[1]);
@@ -52,7 +57,8 @@ int32 CRunningScript::CommandGenerateRandomIntInRange(int32 command)
 }
 
 // 1D2 SIN
-int32 CRunningScript::CommandSin(int32 command)
+int32
+CRunningScript::CommandSin(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	SET_FLOAT_PARAM(0, Sin(DEGTORAD(GET_FLOAT_PARAM(0))));
@@ -61,7 +67,8 @@ int32 CRunningScript::CommandSin(int32 command)
 }
 
 // 1D3 COS
-int32 CRunningScript::CommandCos(int32 command)
+int32
+CRunningScript::CommandCos(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	SET_FLOAT_PARAM(0, Cos(DEGTORAD(GET_FLOAT_PARAM(0))));
@@ -70,7 +77,8 @@ int32 CRunningScript::CommandCos(int32 command)
 }
 
 // 292 CONVERT_METRES_TO_FEET
-int32 CRunningScript::CommandConvertMetresToFeet(int32 command)
+int32
+CRunningScript::CommandConvertMetresToFeet(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	SET_FLOAT_PARAM(0, GET_FLOAT_PARAM(0) * FEET_IN_METER);
@@ -79,7 +87,8 @@ int32 CRunningScript::CommandConvertMetresToFeet(int32 command)
 }
 
 // 297 CONVERT_METRES_TO_FEET_INT
-int32 CRunningScript::CommandConvertMetresToFeetInt(int32 command)
+int32
+CRunningScript::CommandConvertMetresToFeetInt(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	ScriptParams[0] = ScriptParams[0] * FEET_IN_METER;
@@ -88,7 +97,8 @@ int32 CRunningScript::CommandConvertMetresToFeetInt(int32 command)
 }
 
 // 31D GET_DISTANCE_BETWEEN_COORDS_2D
-int32 CRunningScript::CommandGetDistanceBetweenCoords2d(int32 command)
+int32
+CRunningScript::CommandGetDistanceBetweenCoords2d(int32 command)
 {
 	float x1, y1, x2, y2;
 	CollectParameters(&m_nIp, 4);
@@ -106,7 +116,8 @@ int32 CRunningScript::CommandGetDistanceBetweenCoords2d(int32 command)
 }
 
 // 31E GET_DISTANCE_BETWEEN_COORDS_3D
-int32 CRunningScript::CommandGetDistanceBetweenCoords3d(int32 command)
+int32
+CRunningScript::CommandGetDistanceBetweenCoords3d(int32 command)
 {
 	float x1, y1, z1, x2, y2, z2;
 	CollectParameters(&m_nIp, 6);
@@ -126,16 +137,20 @@ int32 CRunningScript::CommandGetDistanceBetweenCoords3d(int32 command)
 }
 
 // 372 GET_DOT_PRODUCT_2D
-int32 CRunningScript::CommandGetDotProduct2d(int32 command)
+int32
+CRunningScript::CommandGetDotProduct2d(int32 command)
 {
 	CollectParameters(&m_nIp, 4);
-	SET_FLOAT_PARAM(0, DotProduct2D(CVector2D(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1)), CVector2D(GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3))));
+	SET_FLOAT_PARAM(0,
+		DotProduct2D(
+			CVector2D(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1)), CVector2D(GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3))));
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 
 // 373 GET_DOT_PRODUCT_3D
-int32 CRunningScript::CommandGetDotProduct3d(int32 command)
+int32
+CRunningScript::CommandGetDotProduct3d(int32 command)
 {
 	CollectParameters(&m_nIp, 6);
 	SET_FLOAT_PARAM(0, DotProduct(GET_VECTOR_PARAM(0), GET_VECTOR_PARAM(3)));
@@ -144,10 +159,12 @@ int32 CRunningScript::CommandGetDotProduct3d(int32 command)
 }
 
 // 3EE GET_ANGLE_BETWEEN_POINTS
-int32 CRunningScript::CommandGetAngleBetweenPoints(int32 command)
+int32
+CRunningScript::CommandGetAngleBetweenPoints(int32 command)
 {
 	CollectParameters(&m_nIp, 4);
-	float angle = CGeneral::GetAngleBetweenPoints(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3));
+	float angle =
+		CGeneral::GetAngleBetweenPoints(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3));
 	SET_FLOAT_PARAM(0, angle);
 	StoreParameters(&m_nIp, 1);
 	return 0;
@@ -155,7 +172,8 @@ int32 CRunningScript::CommandGetAngleBetweenPoints(int32 command)
 
 // 48D SET_BITS
 // Sanny Builder library: BIT_OR
-int32 CRunningScript::CommandSetBits(int32 command)
+int32
+CRunningScript::CommandSetBits(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	ScriptParams[0] = ScriptParams[1] = ScriptParams[1] | ScriptParams[0];
@@ -165,7 +183,8 @@ int32 CRunningScript::CommandSetBits(int32 command)
 
 // 48E CLEAR_BITS: of the second number those of the first
 // Sanny Builder library: BIT_AND
-int32 CRunningScript::CommandClearBits(int32 command)
+int32
+CRunningScript::CommandClearBits(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	ScriptParams[0] = ScriptParams[1] = ScriptParams[1] & ~ScriptParams[0];
@@ -175,10 +194,11 @@ int32 CRunningScript::CommandClearBits(int32 command)
 
 // 48F ARE_BITS_SET
 // name: Sanny Builder library
-int32 CRunningScript::CommandIsAnyBitSet(int32 command)
+int32
+CRunningScript::CommandIsAnyBitSet(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	if(ScriptParams[1] & ScriptParams[0]){
+	if (ScriptParams[1] & ScriptParams[0]) {
 		UpdateCompareFlag(true);
 		return 0;
 	}

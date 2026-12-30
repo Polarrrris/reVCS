@@ -21,10 +21,11 @@ cParticleTexList::~cParticleTexList()
 	unk_24 = 0;
 }
 
-void cParticleTexList::DeleteEntity()
+void
+cParticleTexList::DeleteEntity()
 {
-	if(m_entity){
-		if(m_entity->m_rslObject)
+	if (m_entity) {
+		if (m_entity->m_rslObject)
 			m_entity->DeleteRslObject();
 		delete m_entity;
 		m_entity = nil;

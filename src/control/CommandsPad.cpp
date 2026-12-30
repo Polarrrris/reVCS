@@ -2,7 +2,8 @@
 #include "commands.h"
 
 // 7F IS_BUTTON_PRESSED
-int32 CRunningScript::CommandIsButtonPressed(int32 command)
+int32
+CRunningScript::CommandIsButtonPressed(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	UpdateCompareFlag(GetPadState(ScriptParams[0], ScriptParams[1]) != 0);
@@ -10,7 +11,8 @@ int32 CRunningScript::CommandIsButtonPressed(int32 command)
 }
 
 // 1A5 GET_CONTROLLER_MODE
-int32 CRunningScript::CommandGetControllerMode(int32 command)
+int32
+CRunningScript::CommandGetControllerMode(int32 command)
 {
 	ScriptParams[0] = CPad::GetPad(0)->Mode;
 	StoreParameters(&m_nIp, 1);
@@ -18,7 +20,8 @@ int32 CRunningScript::CommandGetControllerMode(int32 command)
 }
 
 // 2D7 GET_POSITION_OF_ANALOGUE_STICKS
-int32 CRunningScript::CommandGetPositionOfAnalogueSticks(int32 command)
+int32
+CRunningScript::CommandGetPositionOfAnalogueSticks(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CPad *pPad = CPad::GetPad(ScriptParams[0]);
@@ -31,10 +34,11 @@ int32 CRunningScript::CommandGetPositionOfAnalogueSticks(int32 command)
 }
 
 // 377 GET_PAD_ACTION
-int32 CRunningScript::CommandGetPadAction(int32 command)
+int32
+CRunningScript::CommandGetPadAction(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	switch(ScriptParams[0]){
+	switch (ScriptParams[0]) {
 	case 0: ScriptParams[0] = CPad::GetPad(0)->GetOddJobTrigger(); break;
 	case 1: ScriptParams[0] = CPad::GetPad(0)->GetBrake(); break;
 	case 2: ScriptParams[0] = CPad::GetPad(0)->GetSteeringLeftRight(); break;
@@ -81,7 +85,7 @@ int32 CRunningScript::CommandGetPadAction(int32 command)
 	case 43: ScriptParams[0] = CPad::GetPad(0)->GetTriangle(); break;
 	case 44:
 		ScriptParams[0] = CPad::GetPad(0)->GetCrossJustDown();
-		if(ScriptParams[0])
+		if (ScriptParams[0])
 			TheCamera.m_bIgnoreFadingStuffForMusic = false;
 		break;
 	}

@@ -5,34 +5,56 @@
 #include "ped.h"
 
 struct tCollectiveNode {
-	tCollectiveNode *pNext;		// 0x00
-	CEntity *pEntity;		// 0x04
-};	// size 8
+	tCollectiveNode *pNext;  // 0x00
+	CEntity *pEntity;  // 0x04
+}; // size 8
 
 struct tCollective {
-	tCollectiveNode *pFirst;	// 0x00
-	int32 nNumPeds;			// 0x04
-	int32 nLastIndex;		// 0x08 the member that GetPed returned last
-	tCollectiveNode *pLastNode;	// 0x0C
-	int32 nAttackMode;		// 0x10 1 and 2, commands 43C and 43D
-	float fRange;			// 0x14
-	int8 nTarget; 			// 0x18 number of the other collective
-	int32 bHasObjective : 1;	// 0x18, bit 8
-	tCollective() { pFirst = nil; nNumPeds = 0; nLastIndex = -2; pLastNode = nil; bHasObjective = false; }
-};	// size 0x1C
+	tCollectiveNode *pFirst; // 0x00
+	int32 nNumPeds;   // 0x04
+	int32 nLastIndex;  // 0x08 the member that GetPed returned last
+	tCollectiveNode *pLastNode; // 0x0C
+	int32 nAttackMode;  // 0x10 1 and 2, commands 43C and 43D
+	float fRange;   // 0x14
+	int8 nTarget;    // 0x18 number of the other collective
+	int32 bHasObjective : 1; // 0x18, bit 8
+	tCollective()
+	{
+		pFirst = nil;
+		nNumPeds = 0;
+		nLastIndex = -2;
+		pLastNode = nil;
+		bHasObjective = false;
+	}
+}; // size 0x1C
 
-class CCollectives { public:
+class CCollectives {
+public:
 	enum { MAX_COLLECTIVES = 4, FREE_NODES = MAX_COLLECTIVES, NUM_NODES = 32 };
-	int32 m_bUpdateNow;					// 0x00 set by command 4FD
-	tCollectiveNode m_aNodes[NUM_NODES];			// 0x04
-	tCollective m_aCollectives[MAX_COLLECTIVES + 1];	// 0x104 the last one holds the free nodes
+	int32 m_bUpdateNow;     // 0x00 set by command 4FD
+	tCollectiveNode m_aNodes[NUM_NODES];   // 0x04
+	tCollective m_aCollectives[MAX_COLLECTIVES + 1]; // 0x104 the last one holds the free nodes
 
 	CCollectives();
-	int32 GetNodeIndex(tCollectiveNode *node) { if(node == nil) return -1; return node - m_aNodes; }
-	tCollectiveNode *GetNode(int32 index) { if(index == -1) return nil; return &m_aNodes[index]; }
+	int32 GetNodeIndex(tCollectiveNode *node)
+	{
+		if (node == nil)
+			return -1;
+		return node - m_aNodes;
+	}
+	tCollectiveNode *GetNode(int32 index)
+	{
+		if (index == -1)
+			return nil;
+		return &m_aNodes[index];
+	}
 	static CCollectives *GetInstance();
 	int32 GetNumPeds(int32 id) { return m_aCollectives[id].nNumPeds; }
-	bool Contains(int32 id, CPed *ped) { tCollectiveNode *prev, *node; return FindPed(id, ped, &prev, &node); }
+	bool Contains(int32 id, CPed *ped)
+	{
+		tCollectiveNode *prev, *node;
+		return FindPed(id, ped, &prev, &node);
+	}
 	tCollectiveNode *GetFreeNode();
 	void FreeNode(tCollectiveNode *node);
 	bool FindPed(int32 id, CPed *ped, tCollectiveNode **prev, tCollectiveNode **node);
@@ -55,5 +77,5 @@ class CCollectives { public:
 	void AttackPed(CPed *ped, CPed *target, int32 mode);
 	bool HasNoObjective(int32 id);
 	void Fight(int32 id, int32 targetId, float range);
-	void Update();	// 0x11C958
-};	// size 0x190
+	void Update(); // 0x11C958
+}; // size 0x190

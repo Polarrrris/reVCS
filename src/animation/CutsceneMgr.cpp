@@ -15,8 +15,9 @@
 
 // 0x280028
 CCutsceneMgr::CCutsceneMgr()
- : m_bUnk14(false), m_animLoaded(false), m_running(false), m_cutsceneProcessing(false), m_useLodMultiplier(false),
-   m_useCutsceneShadows(true), m_wasCutsceneSkipped(false), m_cutscenePlayStatus(CUTSCENE_PLAY_NONE), m_cutsceneLoadStatus(CUTSCENE_NOT_LOADED)
+	: m_bUnk14(false), m_animLoaded(false), m_running(false), m_cutsceneProcessing(false), m_useLodMultiplier(false),
+	  m_useCutsceneShadows(true), m_wasCutsceneSkipped(false), m_cutscenePlayStatus(CUTSCENE_PLAY_NONE),
+	  m_cutsceneLoadStatus(CUTSCENE_NOT_LOADED)
 {
 	m_numLoadObjectNames = 0;
 	m_numTextOutput = 0;
@@ -35,15 +36,13 @@ CCutsceneMgr::CCutsceneMgr()
 }
 
 // 0x2800B8
-CCutsceneMgr::~CCutsceneMgr()
-{
-}
+CCutsceneMgr::~CCutsceneMgr() {}
 
 // 0x280138
 void
 CCutsceneMgr::Initialise(void *dir)
 {
-	m_pCutsceneDir = (CDirectory*)dir;
+	m_pCutsceneDir = (CDirectory *)dir;
 	m_running = false;
 	m_animLoaded = false;
 	m_cutsceneProcessing = false;
@@ -81,7 +80,7 @@ CCutsceneMgr::DeleteCutsceneData()
 void
 CCutsceneMgr::DeleteEverything()
 {
-	if(m_bReloadEverything)
+	if (m_bReloadEverything)
 		return;
 	cSmallHeap::msInstance.GetFreeMemory();
 	CWorld::ClearExcitingStuffFromArea(FindPlayerCoors(), 4000.0f, true);
@@ -90,9 +89,9 @@ CCutsceneMgr::DeleteEverything()
 	CPlayerPed *player = FindPlayerPed();
 	player->RemoveWeaponAnims(0, -1000.0f);
 	m_numSavedWeapons = 0;
-	for(int32 i = 0; i < TOTAL_WEAPON_SLOTS; i++){
+	for (int32 i = 0; i < TOTAL_WEAPON_SLOTS; i++) {
 		CWeapon *weapon = &player->m_weapons[i];
-		if(weapon->m_eWeaponType != WEAPONTYPE_UNARMED){
+		if (weapon->m_eWeaponType != WEAPONTYPE_UNARMED) {
 			m_pData->m_savedWeaponIDs[m_numSavedWeapons] = weapon->m_eWeaponType;
 			m_pData->m_savedWeaponAmmo[m_numSavedWeapons] = weapon->m_nAmmoTotal;
 			m_numSavedWeapons++;
@@ -108,15 +107,16 @@ CCutsceneMgr::LoadEverythingBecauseCutsceneDeletedAllOfIt()
 {
 	m_bReloadEverything = false;
 	CPlayerPed *player = FindPlayerPed();
-	for(int32 i = 0; i < m_numSavedWeapons; i++){
+	for (int32 i = 0; i < m_numSavedWeapons; i++) {
 		int32 model = CWeaponInfo::GetWeaponInfo((eWeaponType)m_pData->m_savedWeaponIDs[i])->m_nModelId;
 		CStreaming::GetModelFlags(model);
 		CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE, "Weapon");
-		if(CWeaponInfo::GetWeaponInfo((eWeaponType)m_pData->m_savedWeaponIDs[i])->m_nModel2Id != -1)
-			CStreaming::RequestModel(CWeaponInfo::GetWeaponInfo((eWeaponType)m_pData->m_savedWeaponIDs[i])->m_nModel2Id, STREAMFLAGS_DONT_REMOVE, "Weapon");
+		if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_pData->m_savedWeaponIDs[i])->m_nModel2Id != -1)
+			CStreaming::RequestModel(CWeaponInfo::GetWeaponInfo((eWeaponType)m_pData->m_savedWeaponIDs[i])->m_nModel2Id,
+				STREAMFLAGS_DONT_REMOVE, "Weapon");
 	}
 	CStreaming::LoadAllRequestedModels(false);
-	for(int32 i = 0; i < m_numSavedWeapons; i++)
+	for (int32 i = 0; i < m_numSavedWeapons; i++)
 		player->GiveWeapon((eWeaponType)m_pData->m_savedWeaponIDs[i], m_pData->m_savedWeaponAmmo[i], true);
 	m_numSavedWeapons = 0;
 }
@@ -125,7 +125,7 @@ CCutsceneMgr::LoadEverythingBecauseCutsceneDeletedAllOfIt()
 void
 CCutsceneMgr::Update()
 {
-	if(m_cutsceneLoadStatus != CUTSCENE_NOT_LOADED)
+	if (m_cutsceneLoadStatus != CUTSCENE_NOT_LOADED)
 		Update_overlay();
 }
 
@@ -137,7 +137,7 @@ CCutsceneMgr::IsCutsceneSkipButtonBeingPressed()
 }
 
 // 0x2804B0
-CCutsceneObject*
+CCutsceneObject *
 CCutsceneMgr::GetObject(int32 id)
 {
 	return m_pData->m_pCutsceneObjects[id];
@@ -147,7 +147,7 @@ CCutsceneMgr::GetObject(int32 id)
 void
 CCutsceneMgr::DrawLetterbox()
 {
-	if(m_cutsceneLoadStatus == CUTSCENE_NOT_LOADED || cPreferences::Instance()->GetWidescreen())
+	if (m_cutsceneLoadStatus == CUTSCENE_NOT_LOADED || cPreferences::Instance()->GetWidescreen())
 		return;
 	CSprite2d::DrawRect(CRect(0.0f, 34.0f, 480.0f, 0.0f), CRGBA(0, 0, 0, 255), true);
 	CSprite2d::DrawRect(CRect(0.0f, 272.0f, 480.0f, 238.0f), CRGBA(0, 0, 0, 255), true);

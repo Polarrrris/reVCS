@@ -2,12 +2,12 @@
 #include "movie.h"
 #include "pad.h"
 
-#define D_CTRL (*(volatile uint32*)0x1000E000)
-#define D_STAT (*(volatile uint32*)0x1000E010)
+#define D_CTRL (*(volatile uint32 *)0x1000E000)
+#define D_STAT (*(volatile uint32 *)0x1000E010)
 #define READ_SIZE 0x10000
 
 void
-MoviePlayerOpen()	// 0x40d7d8
+MoviePlayerOpen() // 0x40d7d8
 {
 	CreateMovieMemory();
 	sceSifInitRpc(0);
@@ -24,43 +24,46 @@ MoviePlayerOpen()	// 0x40d7d8
 }
 
 void
-MoviePlayerClose()	// 0x40d898
+MoviePlayerClose() // 0x40d898
 {
 	DeleteMovieMemory();
 }
 
 void
-PlayMovie(const char *name, int32 bCanSkip, int32 skipAfter)	// 0x40d8b8
+PlayMovie(const char *name, int32 bCanSkip, int32 skipAfter) // 0x40d8b8
 {
-	InitMovie((char*)name);
+	InitMovie((char *)name);
 	PlayStream(&gMovie->m_video, &gMovie->m_readBuffer, &gMovie->m_file, bCanSkip, skipAfter);
 	ShutdownMovie();
 }
 
-void unk_40D928() {}	// 0x40d928
+void
+unk_40D928()
+{
+} // 0x40d928
 
 int32
-PlayStream(sVideoDecoder *vd, sReadBuffer *buffer, sStrFile *file, int32 bCanSkip, int32 skipAfter)	// 0x40d930
+PlayStream(sVideoDecoder *vd, sReadBuffer *buffer, sStrFile *file, int32 bCanSkip, int32 skipAfter) // 0x40d930
 {
 	bool bStarted = false;
 	int32 toPlay = file->m_size;
 	int32 running = 1;
 	int32 toRead = toPlay;
 	int32 skipLimit = toPlay;
-	if(skipAfter)
+	if (skipAfter)
 		skipLimit = skipAfter;
 	skipLimit = toPlay - skipLimit;
 	uint8 *put, *get;
 
-	while(running == 1 && toPlay >= 5 && VideoDecoderGetState(vd) != VD_STATE_END){
+	while (running == 1 && toPlay >= 5 && VideoDecoderGetState(vd) != VD_STATE_END) {
 		CPad::UpdatePads();
-		if(CPad::GetPad(0)->NewState.LeftShoulder1 && CPad::GetPad(0)->NewState.RightShoulder1 &&
-		   CPad::GetPad(0)->NewState.Cross && CPad::GetPad(0)->GetDPadDown())
+		if (CPad::GetPad(0)->NewState.LeftShoulder1 && CPad::GetPad(0)->NewState.RightShoulder1 &&
+			CPad::GetPad(0)->NewState.Cross && CPad::GetPad(0)->GetDPadDown())
 			unk_40D928();
-		if(!bCanSkip)
+		if (!bCanSkip)
 			bCanSkip = toPlay < skipLimit;
-		if(bCanSkip){
-			if(CPad::GetPad(0)->GetCrossJustDown_()){
+		if (bCanSkip) {
+			if (CPad::GetPad(0)->GetCrossJustDown_()) {
 				running = 0;
 				SetInputVolume(0);
 				SetMasterVolume(0);
@@ -69,7 +72,7 @@ PlayStream(sVideoDecoder *vd, sReadBuffer *buffer, sStrFile *file, int32 bCanSki
 		}
 
 		int32 space = ReadBufferBeginPut(buffer, &put);
-		if(toRead > 0 && space >= READ_SIZE){
+		if (toRead > 0 && space >= READ_SIZE) {
 			int32 n = StrFileRead(file, put, READ_SIZE);
 			ReadBufferEndPut(buffer, n);
 			toRead -= n;
@@ -77,73 +80,74 @@ PlayStream(sVideoDecoder *vd, sReadBuffer *buffer, sStrFile *file, int32 bCanSki
 		SwitchThread();
 
 		int32 count = ReadBufferBeginGet(buffer, &get);
-		if(count > 0){
+		if (count > 0) {
 			int32 n = sceMpegDemuxPssRing(&vd->m_mpeg, get, count, buffer->m_data, buffer->m_size);
 			ReadBufferEndGet(buffer, n);
 			toPlay -= n;
 		}
 		FeedAudio();
-		if(!bStarted && VoBufferIsFull(&gMovie->m_voBuffer) && IsAudioReady()){
+		if (!bStarted && VoBufferIsFull(&gMovie->m_voBuffer) && IsAudioReady()) {
 			StartDisplay(1);
-			if(gMovie->m_bSound)
+			if (gMovie->m_bSound)
 				AudioDecoderStart(&gMovie->m_audio);
 			bStarted = true;
 		}
 	}
 
-	while(!VideoDecoderFlush(vd))
+	while (!VideoDecoderFlush(vd))
 		SwitchThread();
-	while(!VideoDecoderIsFlushed(vd) && VideoDecoderGetState(vd) != VD_STATE_END)
+	while (!VideoDecoderIsFlushed(vd) && VideoDecoderGetState(vd) != VD_STATE_END)
 		SwitchThread();
 	EndDisplay();
-	if(gMovie->m_bSound)
+	if (gMovie->m_bSound)
 		AudioDecoderReset(&gMovie->m_audio);
 	return true;
 }
 
 void
-SwitchThread()	// 0x40dc30
+SwitchThread() // 0x40dc30
 {
 	RotateThreadReadyQueue(1);
 }
 
 bool
-IsAudioReady()	// 0x40dc50
+IsAudioReady() // 0x40dc50
 {
 	return gMovie->m_bSound ? AudioDecoderIsPreset(&gMovie->m_audio) : true;
 }
 
 // Until there is a DVD in the drive again
 void
-WaitForDisc()	// 0x40dc98
+WaitForDisc() // 0x40dc98
 {
-	for(;;){
+	for (;;) {
 		int32 status = sceCdStatus();
 		int32 ready = sceCdDiskReady(1);
-		if(status == 1 || ready == 6){
+		if (status == 1 || ready == 6) {
 			DelayThread(1000);
 			continue;
 		}
 		sceCdDiskReady(0);
-		if(sceCdGetDiskType() == 20)
+		if (sceCdGetDiskType() == 20)
 			break;
 		DelayThread(1000);
 	}
 }
 
 void
-InitMovie(char *name)	// 0x40dd30
+InitMovie(char *name) // 0x40dd30
 {
 	sThreadParam param;
 	D_CTRL |= 3;
 	D_STAT = 4;
 	ReadBufferCreate(&gMovie->m_readBuffer);
-	VideoDecoderCreate(&gMovie->m_video, gMovie->m_mpegWork, sizeof(gMovie->m_mpegWork), gMovie->m_viData, gMovie->m_viTags, 256, gMovie->m_timeStamps, 512);
+	VideoDecoderCreate(&gMovie->m_video, gMovie->m_mpegWork, sizeof(gMovie->m_mpegWork), gMovie->m_viData,
+		gMovie->m_viTags, 256, gMovie->m_timeStamps, 512);
 	AudioDecoderCreate(&gMovie->m_audio, gMovie->m_audioData, sizeof(gMovie->m_audioData), 0x6000);
 	VideoDecoderSetStream(&gMovie->m_video, 0, 0, VideoCallback, &gMovie->m_readBuffer);
-	if(gMovie->m_bSound)
+	if (gMovie->m_bSound)
 		VideoDecoderSetStream(&gMovie->m_video, 2, 0, AudioCallback, &gMovie->m_readBuffer);
-	VoBufferCreate(&gMovie->m_voBuffer, (sPicture*)UNCACHED(gMovie->m_pictures), gMovie->m_pictureTags, NUM_PICTURES);
+	VoBufferCreate(&gMovie->m_voBuffer, (sPicture *)UNCACHED(gMovie->m_pictures), gMovie->m_pictureTags, NUM_PICTURES);
 
 	param.entry = IdleThread;
 	param.stack = gMovie->m_idleStack;
@@ -163,7 +167,7 @@ InitMovie(char *name)	// 0x40dd30
 	gMovie->m_videoThread = CreateThread(&param);
 	StartThread(gMovie->m_videoThread, &gMovie->m_video);
 
-	while(!StrFileOpen(&gMovie->m_file, name))
+	while (!StrFileOpen(&gMovie->m_file, name))
 		WaitForDisc();
 	gMovie->m_vblankHandler = AddIntcHandler(2, MovieVBlankHandler, 0);
 	EnableIntc(2);
@@ -172,7 +176,7 @@ InitMovie(char *name)	// 0x40dd30
 }
 
 void
-ShutdownMovie()	// 0x40e008
+ShutdownMovie() // 0x40e008
 {
 	ReadBufferDelete(&gMovie->m_readBuffer);
 	VoBufferDelete(&gMovie->m_voBuffer);
@@ -190,16 +194,19 @@ ShutdownMovie()	// 0x40e008
 }
 
 void
-IdleThread(void*)	// 0x40e110
+IdleThread(void *) // 0x40e110
 {
-	for(;;)
+	for (;;)
 		SwitchThread();
 }
 
-void MovieError(const char *text) {}	// 0x40e130
+void
+MovieError(const char *text)
+{
+} // 0x40e130
 
 void
-FeedAudio()	// 0x40e138
+FeedAudio() // 0x40e138
 {
 	AudioDecoderSendToIop(&gMovie->m_audio);
 }

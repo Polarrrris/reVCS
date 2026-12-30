@@ -5,101 +5,108 @@
 cPlayerFightAttackers::cPlayerFightAttackers()
 {
 	m_owner = NULL;
-	for(int32 i = 0; i < NUM_ATTACKERS; i++)
+	for (int32 i = 0; i < NUM_ATTACKERS; i++)
 		m_attackers[i] = NULL;
 }
 
-cPlayerFightAttackers::~cPlayerFightAttackers()
-{
-}
+cPlayerFightAttackers::~cPlayerFightAttackers() {}
 
-bool cPlayerFightAttackers::Has(CEntity *entity)
+bool
+cPlayerFightAttackers::Has(CEntity *entity)
 {
-	for(int32 i = 0; i < NUM_ATTACKERS; i++)
-		if(Get(i) == entity)
+	for (int32 i = 0; i < NUM_ATTACKERS; i++)
+		if (Get(i) == entity)
 			return true;
 	return false;
 }
 
-void cPlayerFightAttackers::Add(CEntity *entity)
+void
+cPlayerFightAttackers::Add(CEntity *entity)
 {
-	if(!entity->IsPed())
+	if (!entity->IsPed())
 		return;
-	if(GetFight((CPed*)entity)->bIsHeld)
+	if (GetFight((CPed *)entity)->bIsHeld)
 		return;
-	for(int32 i = 0; i < NUM_ATTACKERS; i++){
-		if(Get(i) == entity)
+	for (int32 i = 0; i < NUM_ATTACKERS; i++) {
+		if (Get(i) == entity)
 			return;
-		if(m_attackers[i] == NULL){
+		if (m_attackers[i] == NULL) {
 			Set(i, entity);
 			return;
 		}
 	}
 }
 
-void cPlayerFightAttackers::Force(CEntity *entity)
+void
+cPlayerFightAttackers::Force(CEntity *entity)
 {
-	if(!entity->IsPed())
+	if (!entity->IsPed())
 		return;
 	Add(entity);
-	if(!Has(entity))
+	if (!Has(entity))
 		Set(0, entity);
 }
 
-void cPlayerFightAttackers::Update()
+void
+cPlayerFightAttackers::Update()
 {
-	for(int32 i = 0; i < NUM_ATTACKERS; i++){
-		if(Get(i)){
-			if(!Get(i)->IsPed() || GetFight((CPed*)Get(i))->m_opponent != m_owner || GetFight((CPed*)Get(i))->bIsHeld)
+	for (int32 i = 0; i < NUM_ATTACKERS; i++) {
+		if (Get(i)) {
+			if (!Get(i)->IsPed() || GetFight((CPed *)Get(i))->m_opponent != m_owner ||
+				GetFight((CPed *)Get(i))->bIsHeld)
 				Set(i, NULL);
 		}
 	}
 }
 
-void cPlayerFightAttackers::SetOwner(CEntity *owner)
+void
+cPlayerFightAttackers::SetOwner(CEntity *owner)
 {
 	m_owner = owner;
 }
 
-void cPlayerFightAttackers::Set(int32 i, CEntity *entity)
+void
+cPlayerFightAttackers::Set(int32 i, CEntity *entity)
 {
-	if(m_attackers[i])
+	if (m_attackers[i])
 		m_attackers[i]->CleanUpOldReference(&m_attackers[i]);
 	m_attackers[i] = entity;
-	if(entity)
+	if (entity)
 		entity->RegisterReference(&m_attackers[i]);
 }
 
-CEntity *cPlayerFightAttackers::Get(int32 i)
+CEntity *
+cPlayerFightAttackers::Get(int32 i)
 {
 	return m_attackers[i];
 }
 
-cNoFightAttackers::cNoFightAttackers()
+cNoFightAttackers::cNoFightAttackers() {}
+
+cNoFightAttackers::~cNoFightAttackers() {}
+
+void
+cNoFightAttackers::Add(CEntity *entity)
 {
 }
 
-cNoFightAttackers::~cNoFightAttackers()
-{
-}
-
-void cNoFightAttackers::Add(CEntity *entity)
-{
-}
-
-bool cNoFightAttackers::Has(CEntity *entity)
+bool
+cNoFightAttackers::Has(CEntity *entity)
 {
 	return true;
 }
 
-void cNoFightAttackers::Force(CEntity *entity)
+void
+cNoFightAttackers::Force(CEntity *entity)
 {
 }
 
-void cNoFightAttackers::Update()
+void
+cNoFightAttackers::Update()
 {
 }
 
-void cNoFightAttackers::SetOwner(CEntity *owner)
+void
+cNoFightAttackers::SetOwner(CEntity *owner)
 {
 }

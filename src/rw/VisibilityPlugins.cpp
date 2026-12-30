@@ -1,4 +1,5 @@
-// CVisibilityComponents (CVisibilityPlugins in Vice City): what is visible of an element, and the sorted lists of transparent things
+// CVisibilityComponents (CVisibilityPlugins in Vice City): what is visible of an element, and the sorted lists of
+// transparent things
 #include "world.h"
 #include "renderer.h"
 #include "visibility.h"
@@ -6,16 +7,25 @@
 #include "camera.h"
 #include "render.h"
 
-namespace base { void RegisterRelocatableChunkFunc(const void *func); }
+namespace base {
+void RegisterRelocatableChunkFunc(const void *func);
+}
 RslElement *ElementDefaultRenderCallBack(RslElement *element);
 RslElement *RslElementSetGeometry(RslElement *element, RslGeometry *geometry, uint32 flags);
 RslMatrix *RslNodeGetLTM(RslNode *node);
 RslNode *RslCameraGetNode(const RslCamera *camera);
-RslGeometry *RslGeometryForAllMaterials(RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
+RslGeometry *RslGeometryForAllMaterials(
+	RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
 
 #define RENDERCALLBACK ElementDefaultRenderCallBack
 #define SQR(x) ((x) * (x))
-enum { NUMMODELS = 9000, NUMALPHALIST = 20, NUMALPHAROTORLIST = 16, NUMALPHAENTITYLIST = 200, NUMALPHAUNDERWATERENTITYLIST = 30 };
+enum {
+	NUMMODELS = 9000,
+	NUMALPHALIST = 20,
+	NUMALPHAROTORLIST = 16,
+	NUMALPHAENTITYLIST = 200,
+	NUMALPHAUNDERWATERENTITYLIST = 30
+};
 
 CLinkList<CVisibilityComponents::AlphaObjectInfo> CVisibilityComponents::m_alphaList;
 CLinkList<CVisibilityComponents::AlphaRotorInfo> CVisibilityComponents::m_alphaRotorList;
@@ -31,10 +41,11 @@ float CVisibilityComponents::ms_pedLodDist;
 float CVisibilityComponents::ms_vehicleLod1Dist;
 float CVisibilityComponents::ms_vehicleFadeDist;
 float CVisibilityComponents::ms_pedFadeDist;
-float DistToCameraSq;	// names as in Vice City
+float DistToCameraSq; // names as in Vice City
 float PitchToCamera;
 
-void CVisibilityComponents::Initialise()
+void
+CVisibilityComponents::Initialise()
 {
 	m_alphaList.Init(NUMALPHALIST);
 	m_alphaList.head.item.sort = 0.0f;
@@ -52,63 +63,69 @@ void CVisibilityComponents::Initialise()
 	m_alphaUnderwaterEntityList.head.item.sort = 0.0f;
 	m_alphaUnderwaterEntityList.tail.item.sort = 100000000.0f;
 
-	base::RegisterRelocatableChunkFunc((void*)ElementDefaultRenderCallBack);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleReallyLowDetailCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailAlphaCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderTrainHiDetailCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderTrainHiDetailAlphaCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderWheelElementCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleRotorAlphaCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleTailRotorAlphaCB);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleReallyLowDetailCB_BigVehicle);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleLowDetailCB_BigVehicle);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailCB_BigVehicle);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleLowDetailAlphaCB_BigVehicle);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailAlphaCB_BigVehicle);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailCB_Boat);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleLoDetailCB_Boat);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleHiDetailCB_Boat_Far);
-	base::RegisterRelocatableChunkFunc((void*)RenderVehicleLoDetailCB_Boat_Far);
-	base::RegisterRelocatableChunkFunc((void*)RenderPedCB);
+	base::RegisterRelocatableChunkFunc((void *)ElementDefaultRenderCallBack);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleReallyLowDetailCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailAlphaCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderTrainHiDetailCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderTrainHiDetailAlphaCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderWheelElementCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleRotorAlphaCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleTailRotorAlphaCB);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleReallyLowDetailCB_BigVehicle);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleLowDetailCB_BigVehicle);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailCB_BigVehicle);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleLowDetailAlphaCB_BigVehicle);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailAlphaCB_BigVehicle);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailCB_Boat);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleLoDetailCB_Boat);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleHiDetailCB_Boat_Far);
+	base::RegisterRelocatableChunkFunc((void *)RenderVehicleLoDetailCB_Boat_Far);
+	base::RegisterRelocatableChunkFunc((void *)RenderPedCB);
 }
 
-void CVisibilityComponents::SetElementModelInfo(RslElement *element, CBaseModelInfo *modelInfo)
+void
+CVisibilityComponents::SetElementModelInfo(RslElement *element, CBaseModelInfo *modelInfo)
 {
-	if(modelInfo)
-		for(int32 i = 0; i < NUMMODELS; i++)
-			if(modelInfo == CModelInfo::GetModelInfo(i)){
+	if (modelInfo)
+		for (int32 i = 0; i < NUMMODELS; i++)
+			if (modelInfo == CModelInfo::GetModelInfo(i)) {
 				RslElementSetModelId(element, i);
 				return;
 			}
 	RslElementSetModelId(element, -1);
 }
 
-CBaseModelInfo *CVisibilityComponents::GetElementModelInfo(RslElement *element)
+CBaseModelInfo *
+CVisibilityComponents::GetElementModelInfo(RslElement *element)
 {
-	if(RslElementGetModelId(element) == -1)
+	if (RslElementGetModelId(element) == -1)
 		return nil;
 	return CModelInfo::GetModelInfo(RslElementGetModelId(element));
 }
 
-void CVisibilityComponents::SetElementFlag(RslElement *element, int32 flag)
+void
+CVisibilityComponents::SetElementFlag(RslElement *element, int32 flag)
 {
 	RslElementSetVisibilityFlags(element, RslElementGetVisibilityFlags(element) | flag);
 }
 
-void CVisibilityComponents::ClearElementFlag(RslElement *element, int32 flag)
+void
+CVisibilityComponents::ClearElementFlag(RslElement *element, int32 flag)
 {
 	RslElementSetVisibilityFlags(element, RslElementGetVisibilityFlags(element) & ~flag);
 }
 
-int32 CVisibilityComponents::GetElementId(RslElement *element)
+int32
+CVisibilityComponents::GetElementId(RslElement *element)
 {
 	return (int16)RslElementGetVisibilityFlags(element);
 }
 
-void CVisibilityComponents::SetupVehicleVariables(RslElementGroup *vehicle)
+void
+CVisibilityComponents::SetupVehicleVariables(RslElementGroup *vehicle)
 {
-	if(RslElementGroupGetType(vehicle) != RSL_ELEMENTGROUP)
+	if (RslElementGroupGetType(vehicle) != RSL_ELEMENTGROUP)
 		return;
 	RslNode *node = RslElementGroupGetNode(vehicle);
 	DistToCameraSq = GetDistanceSquaredFromCamera(node);
@@ -118,43 +135,48 @@ void CVisibilityComponents::SetupVehicleVariables(RslElementGroup *vehicle)
 	PitchToCamera = Atan2(distToCam.z, dist2d);
 }
 
-RslMaterial *SetAlphaCB(RslMaterial *material, void *data)
+RslMaterial *
+SetAlphaCB(RslMaterial *material, void *data)
 {
 	RslMaterialSetAlpha(material, (uint32)data);
 	return material;
 }
 
-RslElement *CVisibilityComponents::RenderWheelElementCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderWheelElementCB(RslElement *element)
 {
-	CSimpleModelInfo *mi = (CSimpleModelInfo*)GetElementModelInfo(element);
+	CSimpleModelInfo *mi = (CSimpleModelInfo *)GetElementModelInfo(element);
 	RslElement *lodElement = mi->GetElementFromDistance(Sqrt(DistToCameraSq));
-	if(lodElement){
-		if(RslElementGetGeometry(lodElement) != RslElementGetGeometry(element))
+	if (lodElement) {
+		if (RslElementGetGeometry(lodElement) != RslElementGetGeometry(element))
 			RslElementSetGeometry(element, RslElementGetGeometry(lodElement), 4);
 		RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-void CVisibilityComponents::RenderAlphaElement(RslElement *element, int32 alpha)
+void
+CVisibilityComponents::RenderAlphaElement(RslElement *element, int32 alpha)
 {
 	RslGeometry *geometry = RslElementGetGeometry(element);
 	uint8 flags = RslGeometryGetFlags(geometry);
 	RslGeometrySetFlags(geometry, flags | rslGEOMETRYMODULATEMATERIALCOLOR);
-	RslGeometryForAllMaterials(geometry, SetAlphaCB, (void*)alpha);
+	RslGeometryForAllMaterials(geometry, SetAlphaCB, (void *)alpha);
 	RENDERCALLBACK(element);
-	RslGeometryForAllMaterials(geometry, SetAlphaCB, (void*)255);
+	RslGeometryForAllMaterials(geometry, SetAlphaCB, (void *)255);
 	RslGeometrySetFlags(geometry, flags);
 }
 
-RslElement *CVisibilityComponents::RenderVehicleReallyLowDetailCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleReallyLowDetailCB(RslElement *element)
 {
-	if(DistToCameraSq >= ms_vehicleLod0Dist)
+	if (DistToCameraSq >= ms_vehicleLod0Dist)
 		RenderAlphaElement(element, GetElementGroupAlpha(RslElementGetGroup(element)));
 	return element;
 }
 
-float CVisibilityComponents::GetDotProductWithCameraVector(RslMatrix *elementMat, RslMatrix *groupMat, uint32 flags)
+float
+CVisibilityComponents::GetDotProductWithCameraVector(RslMatrix *elementMat, RslMatrix *groupMat, uint32 flags)
 {
 	RslV3 dist;
 	float dot, dotdoor;
@@ -169,40 +191,41 @@ float CVisibilityComponents::GetDotProductWithCameraVector(RslMatrix *elementMat
 	dist.y = y - camPos->y;
 	dist.z = z - camPos->z;
 	// forward/backward facing
-	if(flags & (ELEMENT_FLAG_FRONT | ELEMENT_FLAG_REAR))
+	if (flags & (ELEMENT_FLAG_FRONT | ELEMENT_FLAG_REAR))
 		dot = RslV3DotProduct(&dist, &groupMat->up);
 	// left/right facing
-	else if(flags & (ELEMENT_FLAG_LEFT | ELEMENT_FLAG_RIGHT))
+	else if (flags & (ELEMENT_FLAG_LEFT | ELEMENT_FLAG_RIGHT))
 		dot = RslV3DotProduct(&dist, &groupMat->right);
 	else
 		dot = 0.0f;
-	if(flags & (ELEMENT_FLAG_LEFT | ELEMENT_FLAG_REAR))
+	if (flags & (ELEMENT_FLAG_LEFT | ELEMENT_FLAG_REAR))
 		dot = -dot;
 
-	if(flags & (ELEMENT_FLAG_REARDOOR | ELEMENT_FLAG_FRONTDOOR)){
-		if(flags & ELEMENT_FLAG_REARDOOR)
+	if (flags & (ELEMENT_FLAG_REARDOOR | ELEMENT_FLAG_FRONTDOOR)) {
+		if (flags & ELEMENT_FLAG_REARDOOR)
 			dotdoor = -RslV3DotProduct(&dist, &groupMat->up);
-		else if(flags & ELEMENT_FLAG_FRONTDOOR)
+		else if (flags & ELEMENT_FLAG_FRONTDOOR)
 			dotdoor = RslV3DotProduct(&dist, &groupMat->up);
 
-		if(dot < 0.0f && dotdoor < 0.0f)
+		if (dot < 0.0f && dotdoor < 0.0f)
 			dot += dotdoor;
-		if(dot > 0.0f && dotdoor > 0.0f)
+		if (dot > 0.0f && dotdoor > 0.0f)
 			dot += dotdoor;
 	}
 
 	return dot;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_vehicleLod0Dist){
+	if (DistToCameraSq < ms_vehicleLod0Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		uint32 flags = GetElementId(element);
-		if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f){
+		if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f) {
 			RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 			float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-			if(dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
+			if (dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
 				return element;
 		}
 		RENDERCALLBACK(element);
@@ -210,62 +233,67 @@ RslElement *CVisibilityComponents::RenderVehicleHiDetailCB(RslElement *element)
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailAlphaCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailAlphaCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_vehicleLod0Dist){
+	if (DistToCameraSq < ms_vehicleLod0Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		uint32 flags = GetElementId(element);
 		float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-		if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
-			if(dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
+		if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
+			if (dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
 				return element;
 
-		if(!(flags & ELEMENT_FLAG_DRAWLAST ? InsertElementIntoSortedList(element, DistToCameraSq - 0.0001f, false) : InsertElementIntoSortedList(element, DistToCameraSq + dot, false)))
+		if (!(flags & ELEMENT_FLAG_DRAWLAST ? InsertElementIntoSortedList(element, DistToCameraSq - 0.0001f, false)
+											: InsertElementIntoSortedList(element, DistToCameraSq + dot, false)))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleRotorAlphaCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleRotorAlphaCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod1Dist){
+	if (DistToCameraSq < ms_bigVehicleLod1Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		RslMatrix *groupMat = RslNodeGetLTM(groupNode);
 		RslV3 dist;
 		RslV3Sub(&dist, &elementMat->pos, ms_pCameraPosn);
 		float dot = RslV3DotProduct(&dist, &groupMat->at);
-		if(!InsertElementIntoSortedList(element, DistToCameraSq + dot, true))
+		if (!InsertElementIntoSortedList(element, DistToCameraSq + dot, true))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleTailRotorAlphaCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleTailRotorAlphaCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_vehicleLod0Dist){
+	if (DistToCameraSq < ms_vehicleLod0Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		RslMatrix *groupMat = RslNodeGetLTM(groupNode);
 		RslV3 dist;
 		RslV3Sub(&dist, &elementMat->pos, ms_pCameraPosn);
 		float dot = RslV3DotProduct(&dist, &groupMat->right);
-		if(!InsertElementIntoSortedList(element, DistToCameraSq - dot, true))
+		if (!InsertElementIntoSortedList(element, DistToCameraSq - dot, true))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderTrainHiDetailCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderTrainHiDetailCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod1Dist){
+	if (DistToCameraSq < ms_bigVehicleLod1Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		uint32 flags = GetElementId(element);
-		if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f){
+		if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f) {
 			RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 			float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-			if(dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
+			if (dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
 				return element;
 		}
 		RENDERCALLBACK(element);
@@ -273,38 +301,43 @@ RslElement *CVisibilityComponents::RenderTrainHiDetailCB(RslElement *element)
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderTrainHiDetailAlphaCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderTrainHiDetailAlphaCB(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod1Dist){
+	if (DistToCameraSq < ms_bigVehicleLod1Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		uint32 flags = GetElementId(element);
 		float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-		if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
-			if(dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
+		if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
+			if (dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
 				return element;
 
-		if(!(flags & ELEMENT_FLAG_DRAWLAST ? InsertElementIntoSortedList(element, DistToCameraSq, false) : InsertElementIntoSortedList(element, DistToCameraSq + dot, false)))
+		if (!(flags & ELEMENT_FLAG_DRAWLAST ? InsertElementIntoSortedList(element, DistToCameraSq, false)
+											: InsertElementIntoSortedList(element, DistToCameraSq + dot, false)))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleReallyLowDetailCB_BigVehicle(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleReallyLowDetailCB_BigVehicle(RslElement *element)
 {
-	if(DistToCameraSq >= ms_bigVehicleLod1Dist)
+	if (DistToCameraSq >= ms_bigVehicleLod1Dist)
 		RENDERCALLBACK(element);
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleLowDetailCB_BigVehicle(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleLowDetailCB_BigVehicle(RslElement *element)
 {
-	if(DistToCameraSq >= ms_bigVehicleLod0Dist && DistToCameraSq < ms_bigVehicleLod1Dist){
+	if (DistToCameraSq >= ms_bigVehicleLod0Dist && DistToCameraSq < ms_bigVehicleLod1Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
-		if(DistToCameraSq > ms_cullCompsDist && (GetElementId(element) & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f){
+		if (DistToCameraSq > ms_cullCompsDist && (GetElementId(element) & ELEMENT_FLAG_NOCULL) == 0 &&
+			PitchToCamera < 0.2f) {
 			RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 			RslMatrix *groupMat = RslNodeGetLTM(groupNode);
-			if(GetDotProductWithCameraVector(elementMat, groupMat, GetElementId(element)) > 0.0f)
+			if (GetDotProductWithCameraVector(elementMat, groupMat, GetElementId(element)) > 0.0f)
 				return element;
 		}
 		RENDERCALLBACK(element);
@@ -312,14 +345,16 @@ RslElement *CVisibilityComponents::RenderVehicleLowDetailCB_BigVehicle(RslElemen
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailCB_BigVehicle(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailCB_BigVehicle(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod0Dist){
+	if (DistToCameraSq < ms_bigVehicleLod0Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
-		if(DistToCameraSq > ms_cullCompsDist && (GetElementId(element) & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f){
+		if (DistToCameraSq > ms_cullCompsDist && (GetElementId(element) & ELEMENT_FLAG_NOCULL) == 0 &&
+			PitchToCamera < 0.2f) {
 			RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 			RslMatrix *groupMat = RslNodeGetLTM(groupNode);
-			if(GetDotProductWithCameraVector(elementMat, groupMat, GetElementId(element)) > 0.0f)
+			if (GetDotProductWithCameraVector(elementMat, groupMat, GetElementId(element)) > 0.0f)
 				return element;
 		}
 		RENDERCALLBACK(element);
@@ -327,90 +362,100 @@ RslElement *CVisibilityComponents::RenderVehicleHiDetailCB_BigVehicle(RslElement
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleLowDetailAlphaCB_BigVehicle(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleLowDetailAlphaCB_BigVehicle(RslElement *element)
 {
-	if(DistToCameraSq >= ms_bigVehicleLod0Dist && DistToCameraSq < ms_bigVehicleLod1Dist){
+	if (DistToCameraSq >= ms_bigVehicleLod0Dist && DistToCameraSq < ms_bigVehicleLod1Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		uint32 flags = GetElementId(element);
 		float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-		if(dot > 0.0f)
-			if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
+		if (dot > 0.0f)
+			if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
 				return element;
 
-		if(!InsertElementIntoSortedList(element, DistToCameraSq + dot, false))
+		if (!InsertElementIntoSortedList(element, DistToCameraSq + dot, false))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailAlphaCB_BigVehicle(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailAlphaCB_BigVehicle(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod0Dist){
+	if (DistToCameraSq < ms_bigVehicleLod0Dist) {
 		RslNode *groupNode = RslElementGroupGetNode(RslElementGetGroup(element));
 		RslMatrix *elementMat = RslNodeGetLTM(RslElementGetNode(element));
 		uint32 flags = GetElementId(element);
 		float dot = GetDotProductWithCameraVector(elementMat, RslNodeGetLTM(groupNode), flags);
-		if(DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
-			if(dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
+		if (DistToCameraSq > ms_cullCompsDist && (flags & ELEMENT_FLAG_NOCULL) == 0 && PitchToCamera < 0.2f)
+			if (dot > 0.0f && ((flags & ELEMENT_FLAG_ANGLECULL) || 0.1f * DistToCameraSq < dot * dot))
 				return element;
 
-		if(!InsertElementIntoSortedList(element, DistToCameraSq + dot, false))
+		if (!InsertElementIntoSortedList(element, DistToCameraSq + dot, false))
 			RENDERCALLBACK(element);
 	}
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleLoDetailCB_Boat(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleLoDetailCB_Boat(RslElement *element)
 {
-	if(DistToCameraSq >= ms_vehicleLod0Dist)
+	if (DistToCameraSq >= ms_vehicleLod0Dist)
 		RenderAlphaElement(element, GetElementGroupAlpha(RslElementGetGroup(element)));
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailCB_Boat(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailCB_Boat(RslElement *element)
 {
-	if(DistToCameraSq < ms_vehicleLod0Dist)
+	if (DistToCameraSq < ms_vehicleLod0Dist)
 		RENDERCALLBACK(element);
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleLoDetailCB_Boat_Far(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleLoDetailCB_Boat_Far(RslElement *element)
 {
-	if(DistToCameraSq >= ms_bigVehicleLod1Dist)
+	if (DistToCameraSq >= ms_bigVehicleLod1Dist)
 		RenderAlphaElement(element, GetElementGroupAlpha(RslElementGetGroup(element)));
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderVehicleHiDetailCB_Boat_Far(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderVehicleHiDetailCB_Boat_Far(RslElement *element)
 {
-	if(DistToCameraSq < ms_bigVehicleLod1Dist)
+	if (DistToCameraSq < ms_bigVehicleLod1Dist)
 		RENDERCALLBACK(element);
 	return element;
 }
 
-RslElement *CVisibilityComponents::RenderPedCB(RslElement *element)
+RslElement *
+CVisibilityComponents::RenderPedCB(RslElement *element)
 {
 	RslElementGroup *group = RslElementGetGroup(element);
-	if(GetDistanceSquaredFromCamera(RslElementGroupGetNode(group)) < ms_pedLodDist)
+	if (GetDistanceSquaredFromCamera(RslElementGroupGetNode(group)) < ms_pedLodDist)
 		RenderAlphaElement(element, GetElementGroupAlpha(group));
 	return element;
 }
 
-void CVisibilityComponents::SetElementRenderCallback(RslElement *element, RslElement *(*callback)(RslElement *))
+void
+CVisibilityComponents::SetElementRenderCallback(RslElement *element, RslElement *(*callback)(RslElement *))
 {
-	if(callback == nil)
-		callback = RENDERCALLBACK;	// not necessary
+	if (callback == nil)
+		callback = RENDERCALLBACK; // not necessary
 	RslElementSetRenderCallBack(element, callback);
 }
 
-void CVisibilityComponents::SetRslCamera(RslCamera *camera)
+void
+CVisibilityComponents::SetRslCamera(RslCamera *camera)
 {
 	ms_pCamera = camera;
 	RslMatrix *matrix = RslNodeGetMatrix(RslCameraGetNode(camera));
 	ms_pCameraPosn = &matrix->pos;
 
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED)
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED)
 		ms_cullCompsDist = 1000000.0f;
 	else
 		ms_cullCompsDist = SQR(TheCamera.LODDistMultiplier * 20.0f);
@@ -424,52 +469,60 @@ void CVisibilityComponents::SetRslCamera(RslCamera *camera)
 	ms_pedFadeDist = SQR(70.0f * TheCamera.LODDistMultiplier);
 }
 
-int32 CVisibilityComponents::GetNodeTreeId(RslNode *node)
+int32
+CVisibilityComponents::GetNodeTreeId(RslNode *node)
 {
 	return RslNodeGetTreeId(node);
 }
 
-void CVisibilityComponents::SetElementGroupAlpha(RslElementGroup *group, int32 alpha)
+void
+CVisibilityComponents::SetElementGroupAlpha(RslElementGroup *group, int32 alpha)
 {
 	RslElementGroupSetAlpha(group, alpha);
 }
 
-int32 CVisibilityComponents::GetElementGroupAlpha(RslElementGroup *group)
+int32
+CVisibilityComponents::GetElementGroupAlpha(RslElementGroup *group)
 {
 	return RslElementGroupGetAlpha(group);
 }
 
-void CVisibilityComponents::InitAlphaElementList()
+void
+CVisibilityComponents::InitAlphaElementList()
 {
 	m_alphaList.Clear();
 }
 
-void CVisibilityComponents::InitAlphaRotorList()
+void
+CVisibilityComponents::InitAlphaRotorList()
 {
 	m_alphaRotorList.Clear();
 }
 
-void CVisibilityComponents::InitAlphaEntityList()
+void
+CVisibilityComponents::InitAlphaEntityList()
 {
 	m_alphaEntityList.Clear();
 	m_alphaUnderwaterEntityList.Clear();
 }
 
-static RslMaterial *GetMaterialAlphaCB(RslMaterial *material, void *data)
+static RslMaterial *
+GetMaterialAlphaCB(RslMaterial *material, void *data)
 {
-	*(uint8*)data = RslMaterialGetAlpha(material);
+	*(uint8 *)data = RslMaterialGetAlpha(material);
 	return nil;
 }
 
-bool CVisibilityComponents::InsertElementIntoSortedList(RslElement *element, float dist, bool rotor)
+bool
+CVisibilityComponents::InsertElementIntoSortedList(RslElement *element, float dist, bool rotor)
 {
 	AlphaRotorInfo item;
 	bool inserted;
-	if(!rotor){
+	if (!rotor) {
 		item.element = element;
 		item.sort = dist;
 		inserted = !!m_alphaList.InsertSorted(item);
-	}else{
+	} else {
 		item.element = element;
 		item.sort = dist;
 		uint8 alpha = 255;
@@ -480,57 +533,64 @@ bool CVisibilityComponents::InsertElementIntoSortedList(RslElement *element, flo
 	return inserted;
 }
 
-bool CVisibilityComponents::InsertEntityIntoSortedList(CEntity *entity, float dist)
+bool
+CVisibilityComponents::InsertEntityIntoSortedList(CEntity *entity, float dist)
 {
 	AlphaObjectInfo item;
 	item.entity = entity;
 	item.sort = dist;
-	if(entity->bUnderwater == true && m_alphaUnderwaterEntityList.InsertSorted(item))
+	if (entity->bUnderwater == true && m_alphaUnderwaterEntityList.InsertSorted(item))
 		return true;
 	return !!m_alphaEntityList.InsertSorted(item);
 }
 
-void CVisibilityComponents::RenderAlphaElements()
+void
+CVisibilityComponents::RenderAlphaElements()
 {
-	for(CLink<AlphaObjectInfo> *node = m_alphaList.tail.prev; node != &m_alphaList.head; node = node->prev)
+	for (CLink<AlphaObjectInfo> *node = m_alphaList.tail.prev; node != &m_alphaList.head; node = node->prev)
 		RENDERCALLBACK(node->item.element);
 }
 
-static RslMaterial *SetRotorAlphaCB(RslMaterial *material, void *data)
+static RslMaterial *
+SetRotorAlphaCB(RslMaterial *material, void *data)
 {
 	RslMaterialSetAlpha(material, (uint32)data);
 	return material;
 }
 
-void CVisibilityComponents::RenderAlphaRotors()
+void
+CVisibilityComponents::RenderAlphaRotors()
 {
-	for(CLink<AlphaRotorInfo> *node = m_alphaRotorList.tail.prev; node != &m_alphaRotorList.head; node = node->prev){
-		RslGeometryForAllMaterials(node->item.element->geometry, SetRotorAlphaCB, (void*)node->item.alpha);
+	for (CLink<AlphaRotorInfo> *node = m_alphaRotorList.tail.prev; node != &m_alphaRotorList.head; node = node->prev) {
+		RslGeometryForAllMaterials(node->item.element->geometry, SetRotorAlphaCB, (void *)node->item.alpha);
 		RENDERCALLBACK(node->item.element);
 	}
 }
 
-void CVisibilityComponents::RenderFadingEntities(CLinkList<AlphaObjectInfo> &list)
+void
+CVisibilityComponents::RenderFadingEntities(CLinkList<AlphaObjectInfo> &list)
 {
-	for(CLink<AlphaObjectInfo> *node = list.tail.prev; node != &list.head; node = node->prev){
+	for (CLink<AlphaObjectInfo> *node = list.tail.prev; node != &list.head; node = node->prev) {
 		CEntity *entity = node->item.entity;
-		if(entity->m_rslObject == nil)
+		if (entity->m_rslObject == nil)
 			continue;
-		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(entity->GetModelIndex());
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_flags & CSimpleModelInfo::FLAG_NO_ZWRITE)
-			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)false);
+		CSimpleModelInfo *mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(entity->GetModelIndex());
+		if (mi->GetModelType() == MITYPE_SIMPLE && mi->m_flags & CSimpleModelInfo::FLAG_NO_ZWRITE)
+			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)false);
 		CRenderer::RenderOneNonRoad(entity, true);
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_flags & CSimpleModelInfo::FLAG_NO_ZWRITE)
-			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void*)true);
+		if (mi->GetModelType() == MITYPE_SIMPLE && mi->m_flags & CSimpleModelInfo::FLAG_NO_ZWRITE)
+			RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)true);
 	}
 }
 
-void CVisibilityComponents::RenderFadingEntities()
+void
+CVisibilityComponents::RenderFadingEntities()
 {
 	RenderFadingEntities(m_alphaEntityList);
 }
 
-float CVisibilityComponents::GetDistanceSquaredFromCamera(RslNode *node)
+float
+CVisibilityComponents::GetDistanceSquaredFromCamera(RslNode *node)
 {
 	RslMatrix *matrix = RslNodeGetLTM(node);
 	RslV3 dist;
@@ -538,7 +598,8 @@ float CVisibilityComponents::GetDistanceSquaredFromCamera(RslNode *node)
 	return RslV3DotProduct(&dist, &dist);
 }
 
-float CVisibilityComponents::GetDistanceSquaredFromCamera(RslV3 *pos)
+float
+CVisibilityComponents::GetDistanceSquaredFromCamera(RslV3 *pos)
 {
 	RslV3 dist;
 	RslV3Sub(&dist, pos, ms_pCameraPosn);

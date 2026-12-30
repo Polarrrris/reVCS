@@ -1,53 +1,55 @@
-// CFont (static): text output. In VCS a new module on top of cFontFace (fontface.h); names ours except where Vice City has them
+// CFont (static): text output. In VCS a new module on top of cFontFace (fontface.h); names ours except where Vice City
+// has them
 #pragma once
 #include "types.h"
 #include "volatilestate.h"
 #include "rgba.h"
 #include "sprite2d.h"
 #include "fontface.h"
-enum { FONT_BANK = 0, FONT_STANDARD = 1, FONT_HEADING = 2 };	// numbers seen in the calls
+enum { FONT_BANK = 0, FONT_STANDARD = 1, FONT_HEADING = 2 }; // numbers seen in the calls
 
 // what the text that follows is to look like, 0x64. Only the tokens still use it
 struct CFontDetails {
-	CRGBA color;	// 0x0
-	float scaleX;	// 0x4
-	float scaleY;	// 0x8
-	float slant;	// 0xC
-	float slantRefX;	// 0x10
-	float slantRefY;	// 0x14
-	uint8 justify;	// 0x18
-	uint8 centre;	// 0x19
-	uint8 rightJustify;	// 0x1A
-	uint8 background;	// 0x1B
-	uint8 backgroundOnlyText;	// 0x1C
-	uint8 proportional;	// 0x1D
-	uint8 bIsShadow;	// 0x1E
-	uint8 bFlash;	// 0x1F
-	uint8 bBold;	// 0x20
-	float alphaFade;	// 0x24
-	CRGBA backgroundColor;	// 0x28
-	float wrapX;	// 0x2C
-	float centreSize;	// 0x30
-	float rightJustifyWrap;	// 0x34
-	int16 style;	// 0x38
-	uint8 bFontHalfTexture;	// 0x3A
+	CRGBA color; // 0x0
+	float scaleX; // 0x4
+	float scaleY; // 0x8
+	float slant; // 0xC
+	float slantRefX; // 0x10
+	float slantRefY; // 0x14
+	uint8 justify; // 0x18
+	uint8 centre; // 0x19
+	uint8 rightJustify; // 0x1A
+	uint8 background; // 0x1B
+	uint8 backgroundOnlyText; // 0x1C
+	uint8 proportional; // 0x1D
+	uint8 bIsShadow; // 0x1E
+	uint8 bFlash; // 0x1F
+	uint8 bBold; // 0x20
+	float alphaFade; // 0x24
+	CRGBA backgroundColor; // 0x28
+	float wrapX; // 0x2C
+	float centreSize; // 0x30
+	float rightJustifyWrap; // 0x34
+	int16 style; // 0x38
+	uint8 bFontHalfTexture; // 0x3A
 	int32 unk_3C;
-	int16 dropShadowPosition;	// 0x40
-	CRGBA dropColor;	// 0x44
-	uint8 bFlashState;	// 0x48
-	uint32 nFlashTimer;	// 0x4C
-	uint8 bTokenColor;	// 0x50, a token of the text has changed the colour
-	uint32 anonymous_25;	// 0x54, number of printed texts
-	CRGBA outlineColor;	// 0x58
-	int32 outlineOn;	// 0x5C
-	int32 lineSpacing;	// 0x60
+	int16 dropShadowPosition; // 0x40
+	CRGBA dropColor; // 0x44
+	uint8 bFlashState; // 0x48
+	uint32 nFlashTimer; // 0x4C
+	uint8 bTokenColor; // 0x50, a token of the text has changed the colour
+	uint32 anonymous_25; // 0x54, number of printed texts
+	CRGBA outlineColor; // 0x58
+	int32 outlineOn; // 0x5C
+	int32 lineSpacing; // 0x60
 };
 
-class CFont { public:
+class CFont {
+public:
 	// Font.cpp
-	static CFontDetails Details;	// 0x4E5C20
-	static uint16 *ParseToken(uint16 *str, CRGBA &color, bool &flash, bool &bold);	// 0x1A7798
-	static uint16 *ParseToken(uint16 *str);	// 0x1A7930
+	static CFontDetails Details; // 0x4E5C20
+	static uint16 *ParseToken(uint16 *str, CRGBA &color, bool &flash, bool &bold); // 0x1A7798
+	static uint16 *ParseToken(uint16 *str); // 0x1A7930
 
 	// FontText.cpp, 0x3F3A80. A text is placed in a rectangle; the state stays set until the next change
 	static void Initialise(sFontList *fonts);
@@ -70,7 +72,7 @@ class CFont { public:
 	static float GetLineHeight();
 	static void SetProportional(bool on);
 	static bool GetProportional();
-	static void SetJustify(uint32 justify);	// TEXT_LEFT and so on
+	static void SetJustify(uint32 justify); // TEXT_LEFT and so on
 	static uint32 GetJustify();
 	static void SetTexListSize(int32 size);
 	static int32 GetTexListSize();

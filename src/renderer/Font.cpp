@@ -1,20 +1,23 @@
-// What is left of the CFont of Vice City: the texts in 16-bit characters and the tokens. The output of text is new: FontText.cpp
+// What is left of the CFont of Vice City: the texts in 16-bit characters and the tokens. The output of text is new:
+// FontText.cpp
 #include "font.h"
 
-void AsciiToUnicode(const char *src, uint16 *dst)
+void
+AsciiToUnicode(const char *src, uint16 *dst)
 {
-	while(*src != '\0'){
+	while (*src != '\0') {
 		*dst = (uint8)*src++;
 		dst++;
 	}
 	*dst = '\0';
 }
 
-inline uint16 *StrcpyInline(uint16 *dst, const uint16 *src)
+inline uint16 *
+StrcpyInline(uint16 *dst, const uint16 *src)
 {
 	const uint16 *q = src;
 	uint16 *p = dst;
-	while(*q != '\0'){
+	while (*q != '\0') {
 		*p = *q;
 		q++;
 		p++;
@@ -23,11 +26,12 @@ inline uint16 *StrcpyInline(uint16 *dst, const uint16 *src)
 	return dst;
 }
 
-inline void AppendString(const uint16 *src, uint16 *p)
+inline void
+AppendString(const uint16 *src, uint16 *p)
 {
-	while(*p != '\0')
+	while (*p != '\0')
 		p++;
-	while(*src != '\0'){
+	while (*src != '\0') {
 		*p = *src;
 		src++;
 		p++;
@@ -35,19 +39,25 @@ inline void AppendString(const uint16 *src, uint16 *p)
 	*p = '\0';
 }
 
-uint16 *UnicodeStrcat(uint16 *dst, const uint16 *append)
+uint16 *
+UnicodeStrcat(uint16 *dst, const uint16 *append)
 {
 	AppendString(append, dst);
 	return dst;
 }
 
-uint16 *UnicodeStrcpy(uint16 *dst, const uint16 *src) { return StrcpyInline(dst, src); }
+uint16 *
+UnicodeStrcpy(uint16 *dst, const uint16 *src)
+{
+	return StrcpyInline(dst, src);
+}
 
-uint16 *UnicodeMakeUpperCase(uint16 *dst, const uint16 *src)
+uint16 *
+UnicodeMakeUpperCase(uint16 *dst, const uint16 *src)
 {
 	uint16 *p = dst;
-	while(*src != '\0'){
-		if(*src >= 'a' && *src <= 'z')
+	while (*src != '\0') {
+		if (*src >= 'a' && *src <= 'z')
 			*p = *src++ + ('A' - 'a');
 		else
 			*p = *src++;
@@ -57,15 +67,16 @@ uint16 *UnicodeMakeUpperCase(uint16 *dst, const uint16 *src)
 	return dst;
 }
 
-CFontDetails CFont::Details;	// 0x4E5C20, set by nothing but the tokens
+CFontDetails CFont::Details; // 0x4E5C20, set by nothing but the tokens
 
-uint16 *CFont::ParseToken(uint16 *str, CRGBA &color, bool &flash, bool &bold)
+uint16 *
+CFont::ParseToken(uint16 *str, CRGBA &color, bool &flash, bool &bold)
 {
 	Details.bTokenColor = false;
 	uint16 *s = str;
 	s++;
-	if(Details.color.r || Details.color.g || Details.color.b){
-		switch(*s){
+	if (Details.color.r || Details.color.g || Details.color.b) {
+		switch (*s) {
 		case 'r':
 			color.r = 174;
 			color.g = 0;
@@ -131,29 +142,26 @@ uint16 *CFont::ParseToken(uint16 *str, CRGBA &color, bool &flash, bool &bold)
 			color.g = 146;
 			color.b = 197;
 			break;
-		case 'f':
-			flash = !flash;
-			break;
-		case 'B':
-			bold = !bold;
-			break;
+		case 'f': flash = !flash; break;
+		case 'B': bold = !bold; break;
 		}
 	}
-	while(*s != '~')
+	while (*s != '~')
 		s++;
-	if(*s == '\0')
+	if (*s == '\0')
 		s++;
 	return s + 1;
 }
 
 // the same with the colour of the text itself
-uint16 *CFont::ParseToken(uint16 *str)
+uint16 *
+CFont::ParseToken(uint16 *str)
 {
 	uint16 *s = str;
 	s++;
 	Details.bTokenColor = false;
-	if(Details.color.r || Details.color.g || Details.color.b){
-		switch(*s){
+	if (Details.color.r || Details.color.g || Details.color.b) {
+		switch (*s) {
 		case 'r':
 			Details.color.r = 255;
 			Details.color.g = 72;
@@ -228,18 +236,15 @@ uint16 *CFont::ParseToken(uint16 *str)
 			break;
 		case 'f':
 			Details.bFlash = !Details.bFlash;
-			if(!Details.bFlash)
+			if (!Details.bFlash)
 				Details.color.a = 255;
 			break;
-		case 'B':
-			Details.bBold = !Details.bBold;
-			break;
+		case 'B': Details.bBold = !Details.bBold; break;
 		}
 	}
-	while(*s != '~')
+	while (*s != '~')
 		s++;
-	if(*s == '\0')
+	if (*s == '\0')
 		s++;
 	return s + 1;
 }
-

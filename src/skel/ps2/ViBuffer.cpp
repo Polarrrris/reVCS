@@ -1,7 +1,8 @@
-// Film player: the video stream on its way to the IPU. The data are a ring of pieces of 2 KB, a ring of DMA tags points to them (0x273770-0x274740). Names ours
+// Film player: the video stream on its way to the IPU. The data are a ring of pieces of 2 KB, a ring of DMA tags points
+// to them (0x273770-0x274740). Names ours
 #include "movie.h"
 
-#define REG32(address) (*(volatile uint32*)(address))
+#define REG32(address) (*(volatile uint32 *)(address))
 #define IPU_CMD REG32(0x10002000)
 #define IPU_CTRL REG32(0x10002010)
 #define IPU_BP REG32(0x10002020)
@@ -19,16 +20,16 @@ enum { DMA_REFE = 0, DMA_NEXT = 2, DMA_REF = 3 };
 #define DMA_START 0x100
 
 static int32
-GetPiece(sViBuffer *f, uint32 address)	// 0x273770
+GetPiece(sViBuffer *f, uint32 address) // 0x273770
 {
-	if(address == PHYSICAL(f->m_num * sizeof(sDmaTag) + (uint32)f->m_tags + sizeof(sDmaTag)))
+	if (address == PHYSICAL(f->m_num * sizeof(sDmaTag) + (uint32)f->m_tags + sizeof(sDmaTag)))
 		return 0;
 	return (address - (uint32)f->m_data) / VI_PIECE_SIZE;
 }
 
 // The control register of a channel may be written only while all DMA is held
 static void
-SetD3Chcr(uint32 value)	// 0x2737b8
+SetD3Chcr(uint32 value) // 0x2737b8
 {
 	DIntr();
 	D_ENABLEW = D_ENABLER | 0x10000;
@@ -38,7 +39,7 @@ SetD3Chcr(uint32 value)	// 0x2737b8
 }
 
 static void
-SetD4Chcr(uint32 value)	// 0x273828
+SetD4Chcr(uint32 value) // 0x273828
 {
 	DIntr();
 	D_ENABLEW = D_ENABLER | 0x10000;
@@ -48,17 +49,18 @@ SetD4Chcr(uint32 value)	// 0x273828
 }
 
 static void
-SetTag(sDmaTag *tag, uint32 address, uint32 id, uint32 qwc)	// 0x273898
+SetTag(sDmaTag *tag, uint32 address, uint32 id, uint32 qwc) // 0x273898
 {
 	tag->value = (uint64)address << 32 | (uint64)id << 28 | qwc;
 }
 
+// 0x2738c0
 int32
-ViBufferCreate(sViBuffer *f, uint8 *data, sDmaTag *tags, int32 num, sTimeStamp *timeStamps, int32 numTimeStamps)	// 0x2738c0
+ViBufferCreate(sViBuffer *f, uint8 *data, sDmaTag *tags, int32 num, sTimeStamp *timeStamps, int32 numTimeStamps)
 {
 	sSemaParam param;
 	f->m_data = data;
-	f->m_tags = (sDmaTag*)UNCACHED(tags);
+	f->m_tags = (sDmaTag *)UNCACHED(tags);
 	f->m_num = num;
 	f->m_size = num * VI_PIECE_SIZE;
 	f->m_timeStamps = timeStamps;
@@ -72,7 +74,7 @@ ViBufferCreate(sViBuffer *f, uint8 *data, sDmaTag *tags, int32 num, sTimeStamp *
 }
 
 int32
-ViBufferReset(sViBuffer *f)	// 0x273938
+ViBufferReset(sViBuffer *f) // 0x273938
 {
 	int32 i;
 	f->m_dmaStart = 0;
@@ -81,13 +83,13 @@ ViBufferReset(sViBuffer *f)	// 0x273938
 	f->m_bActive = true;
 	f->m_countTimeStamps = 0;
 	f->m_putTimeStamp = 0;
-	for(i = 0; i < f->m_numTimeStamps; i++){
+	for (i = 0; i < f->m_numTimeStamps; i++) {
 		f->m_timeStamps[i].pts = TS_NONE;
 		f->m_timeStamps[i].dts = TS_NONE;
 		f->m_timeStamps[i].pos = 0;
 		f->m_timeStamps[i].len = 0;
 	}
-	for(i = 0; i < f->m_num; i++)
+	for (i = 0; i < f->m_num; i++)
 		SetTag(f->m_tags + i, PHYSICAL(i * VI_PIECE_SIZE + (uint32)f->m_data), DMA_REF, VI_PIECE_SIZE / 16);
 	SetTag(f->m_tags + i, PHYSICAL(f->m_tags), DMA_NEXT, 0);
 	D4_QWC = 0;
@@ -98,18 +100,18 @@ ViBufferReset(sViBuffer *f)	// 0x273938
 }
 
 void
-ViBufferBeginPut(sViBuffer *f, uint8 **data1, int32 *size1, uint8 **data2, int32 *size2)	// 0x273a98
+ViBufferBeginPut(sViBuffer *f, uint8 **data1, int32 *size1, uint8 **data2, int32 *size2) // 0x273a98
 {
 	WaitSema(f->m_semaphore);
-	int32 used = f->m_dmaNum + 2;	// two pieces stay free
+	int32 used = f->m_dmaNum + 2; // two pieces stay free
 	int32 space = (f->m_num - used) * VI_PIECE_SIZE - f->m_readBytes;
 	int32 put = ((f->m_dmaStart + f->m_dmaNum) * VI_PIECE_SIZE + f->m_readBytes) % f->m_size;
-	if(f->m_size - put >= space){
+	if (f->m_size - put >= space) {
 		*data1 = f->m_data + put;
 		*size1 = space;
 		*data2 = nil;
 		*size2 = 0;
-	}else{
+	} else {
 		*data1 = f->m_data + put;
 		*size1 = f->m_size - put;
 		*data2 = f->m_data;
@@ -119,7 +121,7 @@ ViBufferBeginPut(sViBuffer *f, uint8 **data1, int32 *size1, uint8 **data2, int32
 }
 
 void
-ViBufferEndPut(sViBuffer *f, int32 size)	// 0x273b90
+ViBufferEndPut(sViBuffer *f, int32 size) // 0x273b90
 {
 	WaitSema(f->m_semaphore);
 	f->m_readBytes += size;
@@ -129,11 +131,11 @@ ViBufferEndPut(sViBuffer *f, int32 size)	// 0x273b90
 
 // The pieces that are complete now go to the end of the chain
 int32
-ViBufferAddDma(sViBuffer *f)	// 0x273be8
+ViBufferAddDma(sViBuffer *f) // 0x273be8
 {
 	bool bNewData = false;
 	WaitSema(f->m_semaphore);
-	if(!f->m_bActive){
+	if (!f->m_bActive) {
 		MovieError("DMA ADD not active\n");
 		return false;
 	}
@@ -146,20 +148,20 @@ ViBufferAddDma(sViBuffer *f)	// 0x273be8
 	int32 start = (f->m_dmaStart + f->m_dmaNum) % f->m_num;
 	int32 num = f->m_readBytes / VI_PIECE_SIZE;
 	f->m_readBytes -= num * VI_PIECE_SIZE;
-	if(num > 0){
+	if (num > 0) {
 		int32 last = f->m_num - 1;
 		last = (f->m_dmaStart + f->m_dmaNum + last) % f->m_num;
 		SetTag(f->m_tags + last, (uint32)(f->m_data + last * VI_PIECE_SIZE), DMA_REF, VI_PIECE_SIZE / 16);
 		bNewData = true;
 	}
-	for(int32 first = start, i = 0; i < num; i++){
+	for (int32 first = start, i = 0; i < num; i++) {
 		uint32 id = i == num - 1 ? DMA_REFE : DMA_REF;
 		SetTag(f->m_tags + first, (uint32)(f->m_data + first * VI_PIECE_SIZE), id, VI_PIECE_SIZE / 16);
 		first = (first + 1) % f->m_num;
 	}
 	f->m_dmaNum += num;
-	if(f->m_dmaNum){
-		if(bNewData)
+	if (f->m_dmaNum) {
+		if (bNewData)
 			chcr = (chcr & 0x0FFFFFFF) | DMA_REF << 28;
 		SetD4Chcr(chcr | DMA_START);
 	}
@@ -168,7 +170,7 @@ ViBufferAddDma(sViBuffer *f)	// 0x273be8
 }
 
 int32
-ViBufferStopDma(sViBuffer *f)	// 0x273de8
+ViBufferStopDma(sViBuffer *f) // 0x273de8
 {
 	WaitSema(f->m_semaphore);
 	f->m_bActive = false;
@@ -177,7 +179,8 @@ ViBufferStopDma(sViBuffer *f)	// 0x273de8
 	f->m_state.d4tadr = D4_TADR;
 	f->m_state.d4qwc = D4_QWC;
 	f->m_state.d4chcr = D4_CHCR;
-	while(IPU_CTRL & 0xF0);
+	while (IPU_CTRL & 0xF0)
+		;
 	SetD3Chcr(0);
 	f->m_state.d3madr = D3_MADR;
 	f->m_state.d3qwc = D3_QWC;
@@ -188,11 +191,13 @@ ViBufferStopDma(sViBuffer *f)	// 0x273de8
 	return true;
 }
 
-#define IS_PIECE_IN_DMA(f, piece) (((piece) + f->m_num - f->m_dmaStart) % f->m_num >= 0 && ((piece) + f->m_num - f->m_dmaStart) % f->m_num < f->m_dmaNum)
+#define IS_PIECE_IN_DMA(f, piece) \
+	(((piece) + f->m_num - f->m_dmaStart) % f->m_num >= 0 && \
+		((piece) + f->m_num - f->m_dmaStart) % f->m_num < f->m_dmaNum)
 
 // What the IPU had read already but not used has to be sent again
 int32
-ViBufferRestartDma(sViBuffer *f)	// 0x273ef8
+ViBufferRestartDma(sViBuffer *f) // 0x273ef8
 {
 	uint32 bp = f->m_state.ipubp;
 	uint32 bit = bp & 0x7F;
@@ -202,45 +207,52 @@ ViBufferRestartDma(sViBuffer *f)	// 0x273ef8
 	uint32 chcr = f->m_state.d4chcr | DMA_START;
 	uint32 tadr = f->m_state.d4tadr;
 	WaitSema(f->m_semaphore);
-	if(madr < (uint32)f->m_data){
+	if (madr < (uint32)f->m_data) {
 		qwc = ((uint32)f->m_data - madr) >> 4;
 		tadr = PHYSICAL(f->m_tags);
 		madr += f->m_num * VI_PIECE_SIZE;
-		uint32 id = f->m_state.d4madr == (uint32)f->m_data || f->m_state.d4madr == (uint32)(f->m_data + f->m_num * VI_PIECE_SIZE) ? DMA_REFE : DMA_REF;
+		uint32 id = f->m_state.d4madr == (uint32)f->m_data ||
+				f->m_state.d4madr == (uint32)(f->m_data + f->m_num * VI_PIECE_SIZE)
+			? DMA_REFE
+			: DMA_REF;
 		chcr = (f->m_state.d4chcr & 0x0FFFFFFF) | id << 28 | DMA_START;
-		if(!IS_PIECE_IN_DMA(f, 0)){
+		if (!IS_PIECE_IN_DMA(f, 0)) {
 			f->m_dmaStart = f->m_num - 1;
 			f->m_dmaNum++;
 		}
-	}else{
+	} else {
 		int32 oldPiece = GetPiece(f, f->m_state.d4madr);
 		int32 piece = GetPiece(f, madr);
-		if(oldPiece != piece){
+		if (oldPiece != piece) {
 			qwc = ((uint32)f->m_data + oldPiece * VI_PIECE_SIZE - madr) >> 4;
 			tadr = PHYSICAL(oldPiece * 16 + (uint32)f->m_tags);
 			uint32 id = f->m_data + (f->m_state.d4madr - (uint32)f->m_data) % (f->m_num * VI_PIECE_SIZE) ==
-				f->m_data + (f->m_dmaStart + f->m_dmaNum) % f->m_num * VI_PIECE_SIZE ? DMA_REFE : DMA_REF;
+					f->m_data + (f->m_dmaStart + f->m_dmaNum) % f->m_num * VI_PIECE_SIZE
+				? DMA_REFE
+				: DMA_REF;
 			chcr = (f->m_state.d4chcr & 0x0FFFFFFF) | id << 28 | DMA_START;
-			if(!IS_PIECE_IN_DMA(f, piece)){
+			if (!IS_PIECE_IN_DMA(f, piece)) {
 				f->m_dmaStart = piece;
 				f->m_dmaNum++;
 			}
 		}
 	}
-	if(f->m_state.d3madr && f->m_state.d3qwc){
+	if (f->m_state.d3madr && f->m_state.d3qwc) {
 		D3_MADR = f->m_state.d3madr;
 		D3_QWC = f->m_state.d3qwc;
 		SetD3Chcr(f->m_state.d3chcr | DMA_START);
 	}
-	if(f->m_dmaNum){
-		while((int32)IPU_CTRL < 0);
+	if (f->m_dmaNum) {
+		while ((int32)IPU_CTRL < 0)
+			;
 		IPU_CMD = bit;
-		while((int32)IPU_CTRL < 0);
+		while ((int32)IPU_CTRL < 0)
+			;
 	}
 	D4_MADR = madr;
 	D4_TADR = tadr;
 	D4_QWC = qwc;
-	if(f->m_dmaNum)
+	if (f->m_dmaNum)
 		SetD4Chcr(chcr);
 	IPU_CTRL = f->m_state.ipuctrl;
 	f->m_bActive = true;
@@ -249,7 +261,7 @@ ViBufferRestartDma(sViBuffer *f)	// 0x273ef8
 }
 
 int32
-ViBufferDelete(sViBuffer *f)	// 0x274228
+ViBufferDelete(sViBuffer *f) // 0x274228
 {
 	SetD4Chcr(5);
 	D4_QWC = 0;
@@ -260,7 +272,7 @@ ViBufferDelete(sViBuffer *f)	// 0x274228
 }
 
 int32
-ViBufferCount(sViBuffer *f)	// 0x274280
+ViBufferCount(sViBuffer *f) // 0x274280
 {
 	WaitSema(f->m_semaphore);
 	int32 count = f->m_dmaNum * VI_PIECE_SIZE + f->m_readBytes;
@@ -269,7 +281,7 @@ ViBufferCount(sViBuffer *f)	// 0x274280
 }
 
 void
-ViBufferFlush(sViBuffer *f)	// 0x2742d0
+ViBufferFlush(sViBuffer *f) // 0x2742d0
 {
 	WaitSema(f->m_semaphore);
 	f->m_readBytes = (f->m_readBytes + VI_PIECE_SIZE - 1) / VI_PIECE_SIZE * VI_PIECE_SIZE;
@@ -284,21 +296,21 @@ IsInRegion(int32 pos, int32 start, int32 len, int32 size)
 
 // New data overwrite the data that the oldest time stamps belong to
 int32
-ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts)	// 0x274328
+ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts) // 0x274328
 {
 	bool bGoOn = true;
 	int16 noTime = TS_NONE;
 	int32 i = (f->m_putTimeStamp - f->m_countTimeStamps + f->m_numTimeStamps) % f->m_numTimeStamps;
 	int32 size = f->m_num * VI_PIECE_SIZE;
-	if(f->m_countTimeStamps > 0){
+	if (f->m_countTimeStamps > 0) {
 		sTimeStamp *t;
-		while(bGoOn && (t = f->m_timeStamps + i)->len && ts->len){
-			if(IsInRegion(t->pos, ts->pos, ts->len, size)){
+		while (bGoOn && (t = f->m_timeStamps + i)->len && ts->len) {
+			if (IsInRegion(t->pos, ts->pos, ts->len, size)) {
 				int32 len = MIN(ts->pos + ts->len - t->pos, t->len);
 				t->pos = (t->pos + len) % size;
 				t->len -= len;
-				if(t->len == 0){
-					if(t->pts >= 0){
+				if (t->len == 0) {
+					if (t->pts >= 0) {
 						t->pts = noTime;
 						t->dts = noTime;
 						t->pos = 0;
@@ -307,7 +319,7 @@ ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts)	// 0x274328
 					int32 count = f->m_countTimeStamps - 1;
 					f->m_countTimeStamps = count < 0 ? 0 : count;
 				}
-			}else
+			} else
 				bGoOn = false;
 			i = (i + 1) % f->m_numTimeStamps;
 		}
@@ -316,13 +328,13 @@ ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts)	// 0x274328
 }
 
 int32
-ViBufferPutTimeStamp(sViBuffer *f, sTimeStamp *ts)	// 0x274488
+ViBufferPutTimeStamp(sViBuffer *f, sTimeStamp *ts) // 0x274488
 {
 	int32 result = false;
 	WaitSema(f->m_semaphore);
-	if(f->m_countTimeStamps < f->m_numTimeStamps){
+	if (f->m_countTimeStamps < f->m_numTimeStamps) {
 		ViBufferModifyTimeStamps(f, ts);
-		if(ts->pts >= 0 || ts->dts >= 0){
+		if (ts->pts >= 0 || ts->dts >= 0) {
 			f->m_timeStamps[f->m_putTimeStamp].pts = ts->pts;
 			f->m_timeStamps[f->m_putTimeStamp].dts = ts->dts;
 			f->m_timeStamps[f->m_putTimeStamp].pos = ts->pos;
@@ -338,7 +350,7 @@ ViBufferPutTimeStamp(sViBuffer *f, sTimeStamp *ts)	// 0x274488
 
 // The time stamp for the place where the IPU is reading
 int32
-ViBufferGetTimeStamp(sViBuffer *f, sTimeStamp *ts)	// 0x274598
+ViBufferGetTimeStamp(sViBuffer *f, sTimeStamp *ts) // 0x274598
 {
 	uint32 madr = D4_MADR;
 	uint32 bp = IPU_BP;
@@ -353,9 +365,9 @@ ViBufferGetTimeStamp(sViBuffer *f, sTimeStamp *ts)	// 0x274598
 	int32 pos = (madr + size - (uint32)f->m_data) % size;
 	int32 count = f->m_countTimeStamps;
 	int32 put = f->m_putTimeStamp;
-	for(int32 i = 0; i < count && !bFound; i++){
+	for (int32 i = 0; i < count && !bFound; i++) {
 		int32 n = (put - count + f->m_numTimeStamps + i) % f->m_numTimeStamps;
-		if(IsInRegion(pos, f->m_timeStamps[n].pos, f->m_timeStamps[n].len, size)){
+		if (IsInRegion(pos, f->m_timeStamps[n].pos, f->m_timeStamps[n].len, size)) {
 			bFound = true;
 			ts->pts = f->m_timeStamps[n].pts;
 			ts->dts = f->m_timeStamps[n].dts;

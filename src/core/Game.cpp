@@ -74,34 +74,36 @@
 extern CTempColModels *gpTempColModels;
 
 void ResetLoadingScreenBar();
-void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 unused);	// 1f5270, the tables call it CMenuManager::MessageScreen
+// 1f5270, the tables call it CMenuManager::MessageScreen
+void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 unused);
 RslTexture *LoadSplash(const char *name);
-bool DoRslStuffBeginFrame(int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
+bool DoRslStuffBeginFrame(
+	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
 void DoRslStuffEndFrame(bool);
 void InitRadioStationPositionList();
-bool RestoreForStartLoad();		// 2f7840
-void DmaStartChain(void *chain, uint32 mode);	// 18a140, name ours
-void DmaWait();				// 18a120, name ours
-void DebugInitTextBuffer();		// 1f2ea8
-uint32 GetTimeInMicroseconds();	// 2b50d0, in Timer.cpp
-void unk_18B718(int32);			// empty
-void unk_2E2A58();			// empty
+bool RestoreForStartLoad();  // 2f7840
+void DmaStartChain(void *chain, uint32 mode); // 18a140, name ours
+void DmaWait();    // 18a120, name ours
+void DebugInitTextBuffer();  // 1f2ea8
+uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
+void unk_18B718(int32);   // empty
+void unk_2E2A58();   // empty
 
 extern bool b_FoundRecentSavedGameWantToLoad;
-extern bool gbLoadCancelled;		// 3da198, name ours
-extern bool4 gMemoryStickLoadOK;	// 0x486DF0
+extern bool gbLoadCancelled;  // 3da198, name ours
+extern bool4 gMemoryStickLoadOK; // 0x486DF0
 #include "empirehud.h"
-void unk_3B99C0();	// empty
+void unk_3B99C0(); // empty
 void unk_1AAA90();
-void unk_3A6858();	// empty
-void unk_3A6860();	// empty
-void LoadCollisionAtCamera();	// 0x3E5CF8, name ours
+void unk_3A6858(); // empty
+void unk_3A6860(); // empty
+void LoadCollisionAtCamera(); // 0x3E5CF8, name ours
 const char *GetRandomSplashScreen();
 extern int32 unk_489F08, gbHideHud, unk_48A640, unk_48A648;
 extern bool gbGameRestarted, gbWantToRestart, gbClockStopped;
 void ClearLoadBuffer();
-extern char gaDatFile[];		// 670a78, name ours
-extern uint8 gaGifStart[];		// 3865f0
+extern char gaDatFile[];  // 670a78, name ours
+extern uint8 gaGifStart[];  // 3865f0
 
 eLevelName CGame::currLevel;
 int32 CGame::currArea = AREA_MAIN_MAP;
@@ -111,8 +113,8 @@ void LightsCreate();
 void LoadResourceImage();
 RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
 void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
-extern int32 gbInitialisingLanguage;	// 3d5084, in Main.cpp
-GlobalScene Scene;	// 3d9920
+extern int32 gbInitialisingLanguage; // 3d5084, in Main.cpp
+GlobalScene Scene; // 3d9920
 
 // 0x2FAC78
 bool
@@ -129,7 +131,7 @@ CGame::InitialiseRsl3DEngine()
 {
 	unk_3B99C0();
 	Scene.camera = CameraCreate(640, 448, true);
-	if(Scene.camera == nil)
+	if (Scene.camera == nil)
 		return false;
 	RslCameraSetFarClipPlane(Scene.camera, 2000.0f);
 	RslCameraSetNearClipPlane(Scene.camera, 0.9f);
@@ -192,7 +194,7 @@ CGame::Initialise(const char *datFile)
 	CTheCarGenerators::Init();
 	unk_1AAA90();
 
-	for(int32 i = 0; i < 1; i++)
+	for (int32 i = 0; i < 1; i++)
 		CWorld::Players[i].Clear();
 	CDraw::SetFOV(120.0f);
 	CDraw::ms_fLODDistance = 500.0f;
@@ -224,14 +226,14 @@ CGame::Initialise(const char *datFile)
 	CGlass::Init();
 	gPhoneInfo.Initialise();
 	LoadingScreen("Loading the Game", "Load scripts", nil, 0);
-	if(gbClockStopped){
+	if (gbClockStopped) {
 		gbClockStopped = false;
 		CClock::ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
 	}
 	CClock::Initialise(1000);
-	if(CTheScripts::IsPlayerOnAMission()){
-		for(CRunningScript *script = CTheScripts::pActiveScripts; script; script = script->next){
-			if(script->m_bIsMissionScript)
+	if (CTheScripts::IsPlayerOnAMission()) {
+		for (CRunningScript *script = CTheScripts::pActiveScripts; script; script = script->next) {
+			if (script->m_bIsMissionScript)
 				CTheScripts::MissionCleanUp.Process(script, true);
 		}
 	}
@@ -301,7 +303,7 @@ CGame::ReInitGameObjectVariables(bool restart)
 	CEventList::Initialise();
 	CWeapon::InitialiseWeapons();
 	CPopulation::Initialise();
-	for(int16 i = 0; i < 1; i++)
+	for (int16 i = 0; i < 1; i++)
 		CWorld::Players[i].Clear();
 	CWorld::PlayerInFocus = 0;
 	CAntennas::Init();
@@ -316,7 +318,7 @@ CGame::ReInitGameObjectVariables(bool restart)
 	CMovingThings::Init();
 	CDarkel::Init();
 	CPickups::Init();
-	if(!restart)
+	if (!restart)
 		CGarages::Init();
 	CSpecialFX::Init();
 	CRopes::Init();
@@ -337,7 +339,7 @@ CGame::ShutDownForRestart()
 {
 	DMAudio.DestroyAllGameCreatedEntities();
 	CMovingThings::Shutdown();
-	for(int16 i = 0; i < 1; i++)
+	for (int16 i = 0; i < 1; i++)
 		CWorld::Players[i].Clear();
 	CGarages::SetAllDoorsBackToOriginalHeight();
 	CGarages::Shutdown();
@@ -369,30 +371,30 @@ CGame::InitialiseWhenRestarting()
 	CDraw::FadeBlue = 0;
 	CTimer::Initialise();
 
-	if(b_FoundRecentSavedGameWantToLoad == true || !gbGameRestarted){
+	if (b_FoundRecentSavedGameWantToLoad == true || !gbGameRestarted) {
 		LoadSplash("splash1");
 		DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 		DoRslStuffEndFrame(true);
 		DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 		DoRslStuffEndFrame(true);
-		if(gbGameRestarted || b_FoundRecentSavedGameWantToLoad){
+		if (gbGameRestarted || b_FoundRecentSavedGameWantToLoad) {
 			RestoreForStartLoad();
-			for(int32 i = 0; i < 40; i++)
+			for (int32 i = 0; i < 40; i++)
 				cMenu::Instance()->DrawLoadingText("FELD_WR", true);
-		}else{
-			for(int32 i = 0; i < 40; i++)
+		} else {
+			for (int32 i = 0; i < 40; i++)
 				cMenu::Instance()->DrawLoadingText("RESTART", true);
 		}
 	}
 	b_FoundRecentSavedGameWantToLoad = false;
 	TheCamera.Init();
-	if(gbGameRestarted)
+	if (gbGameRestarted)
 		RestoreForStartLoad();
 
 	int32 loaded = ReInitGameObjectVariables(gbGameRestarted);
-	if(gbGameRestarted){
+	if (gbGameRestarted) {
 		InitRadioStationPositionList();
-		if(loaded == true){
+		if (loaded == true) {
 			int32 i = 0;
 			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 			CPlane::InitPlanes();
@@ -400,18 +402,18 @@ CGame::InitialiseWhenRestarting()
 			DoRslStuffEndFrame(true);
 			DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 			DoRslStuffEndFrame(true);
-			while(i < 70){
+			while (i < 70) {
 				cMenu::Instance()->DrawLoadingText("FESZ_LS", true);
 				i++;
 			}
-		}else{
-			if(gbLoadCancelled){
+		} else {
+			if (gbLoadCancelled) {
 				gbLoadCancelled = false;
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 				DoRslStuffEndFrame(true);
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 				DoRslStuffEndFrame(true);
-				for(int32 i = 0; i < 70; i++)
+				for (int32 i = 0; i < 70; i++)
 					cMenu::Instance()->DrawLoadingText("FES_LOQ", true);
 				TheCamera.SetFadeColour(0, 0, 0);
 				ShutDownForRestart();
@@ -420,12 +422,12 @@ CGame::InitialiseWhenRestarting()
 				ReInitGameObjectVariables(false);
 				currLevel = LEVEL_GENERIC;
 				LoadCollisionAtCamera();
-			}else{
+			} else {
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 				DoRslStuffEndFrame(true);
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 				DoRslStuffEndFrame(true);
-				for(int32 i = 0; i < 70; i++)
+				for (int32 i = 0; i < 70; i++)
 					cMenu::Instance()->DrawLoadingText("FES_LOE", true);
 				TheCamera.SetFadeColour(0, 0, 0);
 				ShutDownForRestart();
@@ -449,50 +451,49 @@ CGame::InitialiseWhenRestarting()
 void
 CGame::Process()
 {
-	if(gbGameRestarted){
+	if (gbGameRestarted) {
 		CTheScripts::StartTestScript();
 		CTheScripts::Process();
 		TheCamera.Process();
 		CStreaming::LoadScene(TheCamera.GetPosition());
-		AudioManager.m_bIsPaused = FALSE;	// 433d19
+		AudioManager.m_bIsPaused = FALSE; // 433d19
 		TheCamera.Process();
 		CStreaming::LoadScene(TheCamera.GetPosition());
 		gbGameRestarted = false;
 	}
 
 	CPad::UpdatePads();
-	if(cVolatileRam::msInstance.m_lockWanted == true && !cVolatileRam::msInstance.m_locked)
+	if (cVolatileRam::msInstance.m_lockWanted == true && !cVolatileRam::msInstance.m_locked)
 		cVolatileRam::msInstance.Lock(false);
 	CCutsceneMgr::Instance()->Update();
-	if(!CCutsceneMgr::Instance()->IsCutsceneProcessing() && !CTimer::m_CodePause)
-	{
-		if(unk_489F08){
+	if (!CCutsceneMgr::Instance()->IsCutsceneProcessing() && !CTimer::m_CodePause) {
+		if (unk_489F08) {
 			ClearLoadBuffer();
 			unk_489F08 = false;
 		}
 		cMenu::Instance()->Process();
 	}
-	if(!gbGameRestarted && !gMemoryStickLoadOK){
+	if (!gbGameRestarted && !gMemoryStickLoadOK) {
 		gpTheZones->Update();
-		GetTimeInMicroseconds();	// not used
+		GetTimeInMicroseconds(); // not used
 		CStreaming::Update();
-		GetTimeInMicroseconds();	// not used
+		GetTimeInMicroseconds(); // not used
 	}
 	CWindModifiers::Number = 0;
 	cEmpireManager::Instance()->UpdateSites();
-	if(CTimer::m_UserPause || CTimer::m_CodePause)
+	if (CTimer::m_UserPause || CTimer::m_CodePause)
 		return;
 
 	CSprite2d::InitPerFrame();
 	CRecordDataForGame::SaveOrRetrieveDataForThisFrame();
 	CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
 	CPad::DoCheats();
-	if(!gbClockStopped)
+	if (!gbClockStopped)
 		CClock::Update();
-	if(!gbGameRestarted)
+	if (!gbGameRestarted)
 		CWeather::Update();
 	CTheScripts::Process();
-	if(!gbGameRestarted){
+	if (!gbGameRestarted) {
 		CScriptPaths::Update();
 		unk_3A6860();
 		CPlane::UpdatePlanes();
@@ -505,19 +506,19 @@ CGame::Process()
 	CEventList::Update();
 	CParticle::Update();
 	gFireManager.Update();
-	if(!gbGameRestarted){
-		GetTimeInMicroseconds();	// not used
+	if (!gbGameRestarted) {
+		GetTimeInMicroseconds(); // not used
 		CPopulation::Update(true);
-		uint32 time = CTimer::GetCyclesPerFrame() / CTimer::GetCyclesPerMillisecond();	// not used
+		uint32 time = CTimer::GetCyclesPerFrame() / CTimer::GetCyclesPerMillisecond(); // not used
 	}
 	CWeapon::UpdateWeapons();
-	if(!CCutsceneMgr::Instance()->IsRunning())
+	if (!CCutsceneMgr::Instance()->IsRunning())
 		CTheCarGenerators::Process();
 	CCranes::UpdateCranes();
 	CClouds::Update();
 	CMovingThings::Update();
 	CWaterCannons::Update();
-	if(!gbGameRestarted && !gMemoryStickLoadOK)
+	if (!gbGameRestarted && !gMemoryStickLoadOK)
 		CUserDisplay::Process();
 	CWorld::Process();
 	gAccidentManager.Update();
@@ -528,11 +529,11 @@ CGame::Process()
 	CRopes::Update();
 	pTimeCycle->Update();
 	CCullZones::Update();
-	if(!gbGameRestarted && !gbWantToRestart)
+	if (!gbGameRestarted && !gbWantToRestart)
 		TheCamera.Process();
 	CGameLogic::Update();
 	CFerrisWheel::Update();
-	if(!gbGameRestarted){
+	if (!gbGameRestarted) {
 		CCoronas::DoSunAndMoon();
 		CCoronas::Update();
 		CShadows::UpdateStaticShadows();
@@ -559,7 +560,8 @@ CGame::CanSeeWaterFromCurrArea()
 	return currArea == AREA_MAIN_MAP || currArea == 2 || currArea == 1;
 }
 
-static inline void ResetBlur(CMBlur *blur)	// name ours
+static inline void
+ResetBlur(CMBlur *blur) // name ours
 {
 	blur->m_DrunkBlurBlue = -1;
 	CSpecialFX::bVideoCam = false;
@@ -576,21 +578,21 @@ DoSettingsBeforeStartingAGame()
 	CCamera::m_bUseMouse3rdPerson = false;
 	DMAudio.Service();
 	gbWantToRestart = true;
-	if(FindPlayerPed() == nil)
+	if (FindPlayerPed() == nil)
 		CPlayerPed::SetupPlayerPed(0, MI_PLAYER);
 	cMenu::Instance()->unk_3B6B20(0);
 	cMenu::Instance()->SwitchOff();
 	DMAudio.SetEffectsFadeVol(0);
 	DMAudio.SetMusicFadeVol(0);
-	for(int32 i = 0; i < 9; i++)
+	for (int32 i = 0; i < 9; i++)
 		CStats::FavoriteRadioStationList[i] = 0.0f;
-	if(gbClockStopped){
+	if (gbClockStopped) {
 		gbClockStopped = false;
 		CClock::ms_nLastClockTick = CTimer::m_snTimeInMilliseconds;
 	}
-	if(CTheScripts::IsPlayerOnAMission()){
-		for(CRunningScript *script = CTheScripts::pActiveScripts; script; script = script->next)
-			if(script->m_bIsMissionScript)
+	if (CTheScripts::IsPlayerOnAMission()) {
+		for (CRunningScript *script = CTheScripts::pActiveScripts; script; script = script->next)
+			if (script->m_bIsMissionScript)
 				CTheScripts::MissionCleanUp.Process(script, true);
 	}
 	DMAudio.ResetTimers(CTimer::m_snTimeInMilliseconds);
@@ -606,20 +608,20 @@ DoSettingsBeforeStartingAGame()
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-bool CGame::bDemoMode = true;	// 0x3D842C
-bool CGame::nastyGame = true;	// 0x3D8434
-bool CGame::germanGame;	// 0x3D8438
-bool CGame::frenchGame;	// 0x3D843C
-bool CGame::noProstitutes;	// 0x3D8440
-bool CGame::playingIntro;	// 0x3D8444
-int32 unk_489F08;	// a load buffer is left, name of the variable unknown
-int32 gbHideHud;	// name ours: nothing of the HUD is drawn while it is set
+bool CGame::bDemoMode = true; // 0x3D842C
+bool CGame::nastyGame = true; // 0x3D8434
+bool CGame::germanGame; // 0x3D8438
+bool CGame::frenchGame; // 0x3D843C
+bool CGame::noProstitutes; // 0x3D8440
+bool CGame::playingIntro; // 0x3D8444
+int32 unk_489F08; // a load buffer is left, name of the variable unknown
+int32 gbHideHud; // name ours: nothing of the HUD is drawn while it is set
 int32 unk_48A640, unk_48A648;
-bool gbGameRestarted;	// name ours: was CMenuManager::m_bGameRestarted
-bool gbWantToRestart;	// name ours: was CMenuManager::m_bWantToRestart, one byte for the audio
-bool gbClockStopped;	// name ours: CGame::Process does not update the clock
-bool gbLoadCancelled;	// 0x3DA198
-char gaDatFile[544];	// 0x670A78
+bool gbGameRestarted; // name ours: was CMenuManager::m_bGameRestarted
+bool gbWantToRestart; // name ours: was CMenuManager::m_bWantToRestart, one byte for the audio
+bool gbClockStopped; // name ours: CGame::Process does not update the clock
+bool gbLoadCancelled; // 0x3DA198
+char gaDatFile[544]; // 0x670A78
 
 void
 LoadCollisionAtCamera()
@@ -629,4 +631,4 @@ LoadCollisionAtCamera()
 }
 
 // Data that other files use (values and addresses from the original program)
-int32 unk_489F0C = 0;	// 0x489F0C, set to 0 at the end of a pause
+int32 unk_489F0C = 0; // 0x489F0C, set to 0 at the end of a pause

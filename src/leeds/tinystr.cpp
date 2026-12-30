@@ -5,7 +5,7 @@
 // 0x2E09D8
 TiXmlString::TiXmlString(const char *instring)
 {
-	if(!instring){
+	if (!instring) {
 		allocated = 0;
 		cstring = nil;
 		current_length = 0;
@@ -23,7 +23,7 @@ TiXmlString::TiXmlString(const char *instring)
 void
 TiXmlString::operator=(const char *content)
 {
-	if(!content){
+	if (!content) {
 		empty_it();
 		return;
 	}
@@ -40,7 +40,7 @@ TiXmlString::operator=(const char *content)
 void
 TiXmlString::operator=(const TiXmlString &copy)
 {
-	if(!copy.length()){
+	if (!copy.length()) {
 		empty_it();
 		return;
 	}
@@ -57,27 +57,27 @@ TiXmlString::operator=(const TiXmlString &copy)
 void
 TiXmlString::append(const char *str, int len)
 {
-	const char *p = str;	// strlen could read behind the length
+	const char *p = str; // strlen could read behind the length
 	uint32 size_suffix = 0;
-	while(*p && size_suffix < (uint32)len){
+	while (*p && size_suffix < (uint32)len) {
 		++p;
 		++size_suffix;
 	}
-	if(!size_suffix)
+	if (!size_suffix)
 		return;
 	uint32 new_size = length() + size_suffix + 1;
-	if(new_size > allocated){
+	if (new_size > allocated) {
 		uint32 new_alloc = assign_new_size(new_size);
 		char *new_string = new char[new_alloc];
 		new_string[0] = 0;
-		if(allocated && cstring)
+		if (allocated && cstring)
 			memcpy(new_string, cstring, length());
 		memcpy(new_string + length(), str, size_suffix);
-		if(allocated && cstring)
+		if (allocated && cstring)
 			delete[] cstring;
 		cstring = new_string;
 		allocated = new_alloc;
-	}else
+	} else
 		memcpy(cstring + length(), str, size_suffix);
 	current_length = new_size - 1;
 	cstring[current_length] = 0;
@@ -88,18 +88,18 @@ void
 TiXmlString::append(const char *suffix)
 {
 	uint32 new_size = length() + strlen(suffix) + 1;
-	if(new_size > allocated){
+	if (new_size > allocated) {
 		uint32 new_alloc = assign_new_size(new_size);
 		char *new_string = new char[new_alloc];
 		new_string[0] = 0;
-		if(allocated && cstring)
+		if (allocated && cstring)
 			memcpy(new_string, cstring, 1 + length());
 		memcpy(new_string + length(), suffix, strlen(suffix) + 1);
-		if(allocated && cstring)
+		if (allocated && cstring)
 			delete[] cstring;
 		cstring = new_string;
 		allocated = new_alloc;
-	}else
+	} else
 		memcpy(cstring + length(), suffix, strlen(suffix) + 1);
 	current_length = new_size - 1;
 }
@@ -108,10 +108,10 @@ TiXmlString::append(const char *suffix)
 uint32
 TiXmlString::find(char tofind, uint32 offset) const
 {
-	if(offset >= length())
+	if (offset >= length())
 		return npos;
-	for(char *lookup = cstring + offset; *lookup; lookup++)
-		if(*lookup == tofind)
+	for (char *lookup = cstring + offset; *lookup; lookup++)
+		if (*lookup == tofind)
 			return lookup - cstring;
 	return npos;
 }
@@ -120,7 +120,7 @@ TiXmlString::find(char tofind, uint32 offset) const
 bool
 TiXmlString::operator==(const TiXmlString &compare) const
 {
-	if(allocated && compare.allocated){
+	if (allocated && compare.allocated) {
 		TIXML_ASSERT("tinyxml/tinystr.cpp", 267, cstring);
 		TIXML_ASSERT("tinyxml/tinystr.cpp", 268, compare.cstring);
 		return strcmp(cstring, compare.cstring) == 0;

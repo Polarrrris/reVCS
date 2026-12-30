@@ -1,11 +1,11 @@
-// Work on a memory card in small steps, one call of UpdateMemoryCardQueue per frame (0x277E00-0x279148). Nothing in the released game calls it and nothing
-// sets a command, CMemoryCard does all the work; all names are ours
+// Work on a memory card in small steps, one call of UpdateMemoryCardQueue per frame (0x277E00-0x279148). Nothing in the
+// released game calls it and nothing sets a command, CMemoryCard does all the work; all names are ours
 #include "types.h"
 #include "libmc.h"
 
 enum eCardCommand {
-	CARD_IDLE,	// asks for the state of the card
-	CARD_WAIT_INFO,	// before a command: is there a card of the PS2?
+	CARD_IDLE, // asks for the state of the card
+	CARD_WAIT_INFO, // before a command: is there a card of the PS2?
 	CARD_FORMAT,
 	CARD_FIND_DIRECTORY,
 	CARD_MAKE_DIRECTORY,
@@ -19,48 +19,52 @@ enum eCardCommand {
 	NUM_CARD_COMMANDS
 };
 
-struct sCardInfo { int32 m_type, m_free, m_format; };
-struct sCardResult { int32 m_succeeded, m_step, m_result; };
+struct sCardInfo {
+	int32 m_type, m_free, m_format;
+};
+struct sCardResult {
+	int32 m_succeeded, m_step, m_result;
+};
 
 struct sCardRequest {
-	int32 m_port, m_slot;	// 0x00
-	sceMcTblGetDir *m_directories;	// 0x08: CARD_LIST_DIRECTORIES
-	sceMcTblGetDir *m_entry;	// 0x0C: CARD_FIND_FILE
+	int32 m_port, m_slot; // 0x00
+	sceMcTblGetDir *m_directories; // 0x08: CARD_LIST_DIRECTORIES
+	sceMcTblGetDir *m_entry; // 0x0C: CARD_FIND_FILE
 	int32 unk_10;
-	int32 *m_exists;	// 0x14
-	int32 *m_directorySize;	// 0x18: in KB
+	int32 *m_exists; // 0x14
+	int32 *m_directorySize; // 0x18: in KB
 	int32 unk_1C;
-	int32 *m_numFiles;	// 0x20
-	void *m_buffer;	// 0x24
-	int32 *m_fileSize;	// 0x28
-	int32 m_firstDirectory;	// 0x2C
-	int32 m_maxDirectories;	// 0x30
-	int32 *m_numDirectories;	// 0x34
-	int32 m_size;	// 0x38: of the buffer
-	char m_directory[32];	// 0x3C
-	char m_file[32];	// 0x5C
-	char m_listName[32];	// 0x7C: beginning of the names to list
+	int32 *m_numFiles; // 0x20
+	void *m_buffer; // 0x24
+	int32 *m_fileSize; // 0x28
+	int32 m_firstDirectory; // 0x2C
+	int32 m_maxDirectories; // 0x30
+	int32 *m_numDirectories; // 0x34
+	int32 m_size; // 0x38: of the buffer
+	char m_directory[32]; // 0x3C
+	char m_file[32]; // 0x5C
+	char m_listName[32]; // 0x7C: beginning of the names to list
 };
 
 enum { NUM_DIRECTORIES = 16, NUM_FILES = 20 };
 
-int32 gCardCommand = CARD_IDLE;	// 0x487724
-int32 gLastCardCommand = CARD_IDLE;	// 0x487728
-int32 gNextCardCommand = -1;	// 0x48772C
-int32 gCardStep = 0;	// 0x487730
-sCardInfo gCardInfo = { -1, -1, -1 };	// 0x487738
-int32 gCardError = 0;	// 0x487744
-int32 gCardFile = -1;	// 0x487748
-int32 gNumDirectoriesToRead = 0;	// 0x48774C
-int32 gNumDirectoriesRead = 0;	// 0x487750
-int32 gContinueDirectory = 0;	// 0x487754
-const sCardRequest gNoCardRequest = { -1, -1 };	// 0x4B0328
-sCardResult gCardResults[NUM_CARD_COMMANDS];	// 0x510EC0
-char gCardRegion[8];	// 0x510F50
-char gCardProduct[16];	// 0x510F58
-sCardRequest gCardRequest;	// 0x510F68
-sceMcTblGetDir gCardDirectories[NUM_DIRECTORIES];	// 0x511040
-sceMcTblGetDir gCardFiles[NUM_FILES];	// 0x511440
+int32 gCardCommand = CARD_IDLE; // 0x487724
+int32 gLastCardCommand = CARD_IDLE; // 0x487728
+int32 gNextCardCommand = -1; // 0x48772C
+int32 gCardStep = 0; // 0x487730
+sCardInfo gCardInfo = { -1, -1, -1 }; // 0x487738
+int32 gCardError = 0; // 0x487744
+int32 gCardFile = -1; // 0x487748
+int32 gNumDirectoriesToRead = 0; // 0x48774C
+int32 gNumDirectoriesRead = 0; // 0x487750
+int32 gContinueDirectory = 0; // 0x487754
+const sCardRequest gNoCardRequest = { -1, -1 }; // 0x4B0328
+sCardResult gCardResults[NUM_CARD_COMMANDS]; // 0x510EC0
+char gCardRegion[8]; // 0x510F50
+char gCardProduct[16]; // 0x510F58
+sCardRequest gCardRequest; // 0x510F68
+sceMcTblGetDir gCardDirectories[NUM_DIRECTORIES]; // 0x511040
+sceMcTblGetDir gCardFiles[NUM_FILES]; // 0x511440
 
 void
 ResetMemoryCardQueue()
@@ -86,22 +90,22 @@ FinishCommand(int32 succeeded, int32 result)
 static void
 FormatCard(int32 function, int32 result, int32 status)
 {
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0: {
 		int32 error = sceMcFormat(gCardRequest.m_port, gCardRequest.m_slot);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep++;
 		break;
 	}
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else
+			} else
 				FinishCommand(true, 0);
 		}
 		break;
@@ -113,7 +117,7 @@ CountFiles(int32 function, int32 result, int32 status)
 {
 	char path[64];
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0:
 		*gCardRequest.m_numFiles = 0;
 		sprintf(path, "/%s%s%s/*", gCardRegion, gCardProduct, gCardRequest.m_directory);
@@ -121,14 +125,14 @@ CountFiles(int32 function, int32 result, int32 status)
 		gCardStep++;
 		break;
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
 				return false;
 			}
 			*gCardRequest.m_numFiles += result;
-			*gCardRequest.m_numFiles -= 2;	// . and ..
+			*gCardRequest.m_numFiles -= 2; // . and ..
 			FinishCommand(true, 0);
 		}
 		break;
@@ -141,9 +145,9 @@ MakeDirectory(int32 function, int32 result, int32 status)
 {
 	char path[64];
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0:
-		if(gCardInfo.m_free < 2){
+		if (gCardInfo.m_free < 2) {
 			FinishCommand(false, sceMcResFullDevice);
 			break;
 		}
@@ -152,11 +156,11 @@ MakeDirectory(int32 function, int32 result, int32 status)
 		gCardStep++;
 		break;
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else
+			} else
 				FinishCommand(true, 0);
 		}
 		break;
@@ -168,20 +172,20 @@ FindDirectory(int32 function, int32 result, int32 status)
 {
 	char path[64];
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0: {
 		sprintf(path, "/%s%s%s", gCardRegion, gCardProduct, gCardRequest.m_directory);
 		int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, 1, gCardDirectories);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep++;
 		break;
 	}
 	case 1:
-		if(status == 1){
-			if(result > 0)
+		if (status == 1) {
+			if (result > 0)
 				*gCardRequest.m_exists = true;
 			else
 				*gCardRequest.m_exists = false;
@@ -197,30 +201,30 @@ GetDirectorySize(int32 function, int32 result, int32 status)
 	char path[64];
 	int32 size = 0;
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0: {
 		sprintf(path, "/%s%s%s/*", gCardRegion, gCardProduct, gCardRequest.m_directory);
 		int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, NUM_FILES, gCardFiles);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep++;
 		break;
 	}
 	case 1:
-		if(status == 1){
-			if(result >= 0){
-				if(result - 2 > NUM_FILES - 2){
+		if (status == 1) {
+			if (result >= 0) {
+				if (result - 2 > NUM_FILES - 2) {
 					FinishCommand(false, gCardError);
 					break;
 				}
-				for(int32 i = 0; i < result; i++)
+				for (int32 i = 0; i < result; i++)
 					size += (gCardFiles[i].FileSizeByte + 1023) / 1024;
-				size += (result - 1) / 2;	// 1 KB has two entries of a directory
+				size += (result - 1) / 2; // 1 KB has two entries of a directory
 				size += 2;
 				*gCardRequest.m_directorySize = size;
-			}else{
+			} else {
 				*gCardRequest.m_directorySize = -1;
 				gCardError = result;
 			}
@@ -236,62 +240,65 @@ ListDirectories(int32 function, int32 result, int32 status)
 	char path[64];
 
 	sprintf(path, "/%s%s%s*", gCardRegion, gCardProduct, gCardRequest.m_listName);
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0:
 		gNumDirectoriesToRead = gCardRequest.m_firstDirectory;
 		gNumDirectoriesRead = 0;
-		if(gNumDirectoriesToRead == 0){
+		if (gNumDirectoriesToRead == 0) {
 			gCardStep = 2;
 			gContinueDirectory = 0;
-		}else{
+		} else {
 			// read as many as have to be left out
 			gContinueDirectory = 1;
-			if(gNumDirectoriesToRead > NUM_DIRECTORIES)
+			if (gNumDirectoriesToRead > NUM_DIRECTORIES)
 				gNumDirectoriesToRead = NUM_DIRECTORIES;
-			int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, gNumDirectoriesToRead, gCardDirectories);
-			if(error < 0){
+			int32 error =
+				sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, gNumDirectoriesToRead, gCardDirectories);
+			if (error < 0) {
 				gCardError = error;
 				FinishCommand(false, error);
-			}else
+			} else
 				gCardStep = 1;
 		}
 		break;
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else if(result < gNumDirectoriesToRead){
+			} else if (result < gNumDirectoriesToRead) {
 				*gCardRequest.m_numDirectories = 0;
 				FinishCommand(true, 0);
-			}else{
+			} else {
 				gNumDirectoriesRead += result;
 				gNumDirectoriesToRead = gCardRequest.m_firstDirectory - gNumDirectoriesRead;
-				if(gNumDirectoriesToRead == 0)
+				if (gNumDirectoriesToRead == 0)
 					gCardStep = 2;
-				else{
-					if(gNumDirectoriesToRead > NUM_DIRECTORIES)
+				else {
+					if (gNumDirectoriesToRead > NUM_DIRECTORIES)
 						gNumDirectoriesToRead = NUM_DIRECTORIES;
-					sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 1, gNumDirectoriesToRead, gCardDirectories);
+					sceMcGetDir(
+						gCardRequest.m_port, gCardRequest.m_slot, path, 1, gNumDirectoriesToRead, gCardDirectories);
 				}
 			}
 		}
 		break;
 	case 2: {
-		int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, gContinueDirectory, gCardRequest.m_maxDirectories, gCardRequest.m_directories);
-		if(error < 0){
+		int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, gContinueDirectory,
+			gCardRequest.m_maxDirectories, gCardRequest.m_directories);
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep = 3;
 		break;
 	}
 	case 3:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else{
+			} else {
 				*gCardRequest.m_numDirectories = result;
 				FinishCommand(true, 0);
 			}
@@ -306,40 +313,40 @@ FindFile(int32 function, int32 result, int32 status)
 	char path[64];
 	bool found = false;
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0: {
-		if(gCardRequest.m_fileSize)
+		if (gCardRequest.m_fileSize)
 			*gCardRequest.m_fileSize = 0;
 		sprintf(path, "/%s%s%s/*", gCardRegion, gCardProduct, gCardRequest.m_directory);
 		int32 error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, NUM_FILES, gCardFiles);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep++;
 		break;
 	}
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
 				break;
 			}
-			if(result - 2 > NUM_FILES - 2){
+			if (result - 2 > NUM_FILES - 2) {
 				FinishCommand(false, gCardError);
 				break;
 			}
-			for(int32 i = 0; i < result && !found; i++){
-				found = strcmp(gCardRequest.m_file, (char*)gCardFiles[i].EntryName) == 0;
-				if(found){
-					if(gCardRequest.m_fileSize)
+			for (int32 i = 0; i < result && !found; i++) {
+				found = strcmp(gCardRequest.m_file, (char *)gCardFiles[i].EntryName) == 0;
+				if (found) {
+					if (gCardRequest.m_fileSize)
 						*gCardRequest.m_fileSize = gCardFiles[i].FileSizeByte;
-					if(gCardRequest.m_entry)
+					if (gCardRequest.m_entry)
 						*gCardRequest.m_entry = gCardFiles[i];
 				}
 			}
-			if(!found && gCardRequest.m_fileSize)
+			if (!found && gCardRequest.m_fileSize)
 				*gCardRequest.m_fileSize = -1;
 			FinishCommand(true, 0);
 		}
@@ -359,104 +366,104 @@ WriteFile(int32 function, int32 result, int32 status)
 	char path[64];
 	int32 error;
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0:
-		if(strlen(gCardRequest.m_directory) >= 10 || strlen(gCardRequest.m_file) > 32){
+		if (strlen(gCardRequest.m_directory) >= 10 || strlen(gCardRequest.m_file) > 32) {
 			FinishCommand(false, gCardError);
 			break;
 		}
 		GetDirectoryPath(path, gCardRequest);
 		error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, 1, gCardDirectories);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep = 1;
 		break;
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else if(result > 0){
+			} else if (result > 0) {
 				sprintf(path, "/%s%s%s/*", gCardRegion, gCardProduct, gCardRequest.m_directory);
 				error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, NUM_FILES, gCardFiles);
-				if(error < 0){
+				if (error < 0) {
 					gCardError = error;
 					FinishCommand(false, error);
-				}else
+				} else
 					gCardStep = 2;
-			}else{
+			} else {
 				gCardError = sceMcResNoEntry;
 				FinishCommand(false, sceMcResNoEntry);
 			}
 		}
 		break;
 	case 2:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
 				break;
 			}
-			if(result - 2 > NUM_FILES - 2){
+			if (result - 2 > NUM_FILES - 2) {
 				sprintf(path, "/%s%s%s/*", gCardRegion, gCardProduct, gCardRequest.m_directory);
 				FinishCommand(false, gCardError);
 				break;
 			}
 			sprintf(path, "/%s%s%s", gCardRegion, gCardProduct, gCardRequest.m_directory);
 			error = sceMcChdir(gCardRequest.m_port, gCardRequest.m_slot, path, nil);
-			if(error < 0){
+			if (error < 0) {
 				gCardError = error;
 				FinishCommand(false, error);
 				break;
 			}
 			sceMcSync(0, nil, &gCardError);
-			if(gCardError < 0){
+			if (gCardError < 0) {
 				FinishCommand(false, gCardError);
 				break;
 			}
-			error = sceMcOpen(gCardRequest.m_port, gCardRequest.m_slot, gCardRequest.m_file, 0x202);	// create and write
-			if(error < 0){
+			error = sceMcOpen(gCardRequest.m_port, gCardRequest.m_slot, gCardRequest.m_file, 0x202); // create and write
+			if (error < 0) {
 				gCardError = error;
 				FinishCommand(false, error);
-			}else
+			} else
 				gCardStep = 3;
 		}
 		break;
 	case 3:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
 				break;
 			}
 			gCardFile = result;
 			error = sceMcWrite(result, gCardRequest.m_buffer, gCardRequest.m_size);
-			if(error < 0){
+			if (error < 0) {
 				gCardError = error;
 				FinishCommand(false, error);
-			}else
+			} else
 				gCardStep = 4;
 		}
 		break;
 	case 4:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else{
+			} else {
 				sceMcClose(gCardFile);
 				gCardStep = 5;
 			}
 		}
 		break;
 	case 5:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else{
+			} else {
 				gCardFile = -1;
 				FinishCommand(true, 0);
 			}
@@ -471,24 +478,24 @@ ReadFile(int32 function, int32 result, int32 status)
 	char path[64];
 	int32 error;
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0:
 		sprintf(path, "/%s%s%s", gCardRegion, gCardProduct, gCardRequest.m_directory);
 		error = sceMcChdir(gCardRequest.m_port, gCardRequest.m_slot, path, nil);
 		sceMcSync(0, nil, &gCardError);
-		if(error < 0 || gCardError != 0){
+		if (error < 0 || gCardError != 0) {
 			FinishCommand(false, gCardError);
 			break;
 		}
-		error = sceMcOpen(gCardRequest.m_port, gCardRequest.m_slot, gCardRequest.m_file, 1);	// read
+		error = sceMcOpen(gCardRequest.m_port, gCardRequest.m_slot, gCardRequest.m_file, 1); // read
 		sceMcSync(0, nil, &gCardFile);
-		if(error < 0 || gCardFile < 0){
+		if (error < 0 || gCardFile < 0) {
 			gCardError = gCardFile;
 			FinishCommand(false, gCardError);
 			break;
 		}
 		error = sceMcRead(gCardFile, gCardRequest.m_buffer, gCardRequest.m_size);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = gCardFile;
 			FinishCommand(false, gCardError);
 			break;
@@ -497,7 +504,7 @@ ReadFile(int32 function, int32 result, int32 status)
 		break;
 	case 1:
 		sceMcSync(0, nil, &gCardError);
-		if(gCardError < 0){
+		if (gCardError < 0) {
 			FinishCommand(false, gCardError);
 			break;
 		}
@@ -514,23 +521,23 @@ DeleteFile(int32 function, int32 result, int32 status)
 {
 	char path[64];
 
-	switch(gCardStep){
+	switch (gCardStep) {
 	case 0: {
 		sprintf(path, "/%s%s%s/%s", gCardRegion, gCardProduct, gCardRequest.m_directory, gCardRequest.m_file);
 		int32 error = sceMcDelete(gCardRequest.m_port, gCardRequest.m_slot, path);
-		if(error < 0){
+		if (error < 0) {
 			gCardError = error;
 			FinishCommand(false, error);
-		}else
+		} else
 			gCardStep++;
 		break;
 	}
 	case 1:
-		if(status == 1){
-			if(result < 0){
+		if (status == 1) {
+			if (result < 0) {
 				gCardError = result;
 				FinishCommand(false, result);
-			}else
+			} else
 				FinishCommand(true, 0);
 		}
 		break;
@@ -544,12 +551,12 @@ UpdateMemoryCardQueue(int32 port, int32 slot, sCardInfo *info)
 	int32 function = -1;
 	int32 result = -1;
 	int32 status = sceMcSync(1, &function, &result);
-	if(status == 1)
+	if (status == 1)
 		gCardError = result;
-	switch(gCardCommand){
+	switch (gCardCommand) {
 	case CARD_WAIT_INFO:
-		if(status == -1){
-			if(gCardInfo.m_type != sceMcTypePS2){
+		if (status == -1) {
+			if (gCardInfo.m_type != sceMcTypePS2) {
 				ResetMemoryCardQueue();
 				return -1;
 			}
@@ -558,7 +565,7 @@ UpdateMemoryCardQueue(int32 port, int32 slot, sCardInfo *info)
 		}
 		break;
 	case CARD_IDLE:
-		if(gNextCardCommand == -1)
+		if (gNextCardCommand == -1)
 			sceMcGetInfo(port, slot, &gCardInfo.m_type, &gCardInfo.m_free, &gCardInfo.m_format);
 		break;
 	case CARD_FORMAT: FormatCard(function, result, status); break;
@@ -572,7 +579,7 @@ UpdateMemoryCardQueue(int32 port, int32 slot, sCardInfo *info)
 	case CARD_READ_FILE: ReadFile(function, result, status); break;
 	case CARD_WRITE_FILE: WriteFile(function, result, status); break;
 	}
-	if(info)
+	if (info)
 		*info = gCardInfo;
 	return gCardCommand;
 }

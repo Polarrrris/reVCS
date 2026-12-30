@@ -1,4 +1,5 @@
-// CAnimBlendAssociation (0x172D80-0x173330; UpdateTime and UpdateBlend at 0x1413D0). Shape after animation/AnimBlendAssociation.cpp of reVC, code from LCS
+// CAnimBlendAssociation (0x172D80-0x173330; UpdateTime and UpdateBlend at 0x1413D0). Shape after
+// animation/AnimBlendAssociation.cpp of reVC, code from LCS
 #include "animblend.h"
 
 CAnimBlendAssociation::CAnimBlendAssociation()
@@ -36,9 +37,9 @@ CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation &other)
 CAnimBlendAssociation::~CAnimBlendAssociation()
 {
 	FreeAnimBlendNodeArray();
-	if(prev)
+	if (prev)
 		prev->next = next;
-	if(next)
+	if (next)
 		next->prev = prev;
 	next = nil;
 	prev = nil;
@@ -54,45 +55,45 @@ CAnimBlendAssociation::Init(RslElementGroup *group, CAnimBlendTree *hier, bool m
 
 	numNodes = data->numNodes;
 	AllocateAnimBlendNodeArray(numNodes);
-	for(j = 0; j < numNodes; j++)
+	for (j = 0; j < numNodes; j++)
 		nodes[j].association = this;
 
 	hierarchy = hier;
-	for(i = 0; i < hier->numSequences; i++){
+	for (i = 0; i < hier->numSequences; i++) {
 		CAnimBlendSequence *seq = &hier->sequences[i];
-		if(seq->type & CAnimBlendSequence::KF_BONETAG){
+		if (seq->type & CAnimBlendSequence::KF_BONETAG) {
 			int32 tag = (uint8)seq->boneTag;
 			node = RslAnimBlendElementGroupFindBone(group, tag);
 			// the bone on the other side
-			if((tag >= 21 && tag <= 25) || (tag >= 41 && tag <= 43))
+			if ((tag >= 21 && tag <= 25) || (tag >= 41 && tag <= 43))
 				tag += 10;
-			else if((tag >= 31 && tag <= 35) || (tag >= 51 && tag <= 53))
+			else if ((tag >= 31 && tag <= 35) || (tag >= 51 && tag <= 53))
 				tag -= 10;
-			if(tag == 6 && node && CAnimManager::Instance()->data->rootSequence == nil)
+			if (tag == 6 && node && CAnimManager::Instance()->data->rootSequence == nil)
 				CAnimManager::Instance()->data->rootSequence = seq;
 			mirrorNode = RslAnimBlendElementGroupFindBone(group, tag);
-		}else{
-			mirrorNode = RslAnimBlendElementGroupFindNode(group, (const char*)(uintptr)seq->nameKey);
+		} else {
+			mirrorNode = RslAnimBlendElementGroupFindNode(group, (const char *)(uintptr)seq->nameKey);
 			node = mirrorNode;
 		}
-		if(node && (mirrorNode || mirrored)){
+		if (node && (mirrorNode || mirrored)) {
 			int32 n = node - data->nodes;
-			if(seq->numFrames > 0)
+			if (seq->numFrames > 0)
 				nodes[n].SetSequence(seq);
-			if(mirrorNode){
+			if (mirrorNode) {
 				int32 m = mirrorNode - data->nodes;
-				if(seq->numFrames > 0)
+				if (seq->numFrames > 0)
 					nodes[m].SetMirroredSequence(seq);
 			}
 		}
 	}
 
-	if(!mirrored && CAnimManager::Instance()->data->rootSequence){
+	if (!mirrored && CAnimManager::Instance()->data->rootSequence) {
 		AnimBlendNodeData *rootNode = RslAnimBlendElementGroupFindBone(group, 6);
-		if(rootNode){
+		if (rootNode) {
 			CAnimBlendNode *root = &nodes[rootNode - data->nodes];
-			if(root && root->sequence == nil){
-				if(!useIdleRoot)
+			if (root && root->sequence == nil) {
+				if (!useIdleRoot)
 					root->SetSequence(CAnimManager::Instance()->data->rootSequence);
 				else
 					root->sequence = CAnimManager::Instance()->data->rootSequence;
@@ -112,7 +113,7 @@ CAnimBlendAssociation::Init(CAnimBlendAssociation &other)
 	animId = other.animId;
 	groupId = other.groupId;
 	AllocateAnimBlendNodeArray(numNodes);
-	for(i = 0; i < numNodes; i++){
+	for (i = 0; i < numNodes; i++) {
 		nodes[i] = other.nodes[i];
 		nodes[i].association = this;
 	}
@@ -123,8 +124,8 @@ CAnimBlendAssociation::AllocateAnimBlendNodeArray(int32 n)
 {
 	int32 i;
 
-	nodes = (CAnimBlendNode*)cMainMemoryManager::Instance()->AllocateAligned(n * sizeof(CAnimBlendNode), 64);
-	for(i = 0; i < n; i++)
+	nodes = (CAnimBlendNode *)cMainMemoryManager::Instance()->AllocateAligned(n * sizeof(CAnimBlendNode), 64);
+	for (i = 0; i < n; i++)
 		nodes[i].Init();
 }
 
@@ -133,8 +134,8 @@ CAnimBlendAssociation::FreeAnimBlendNodeArray()
 {
 	int32 i;
 
-	if(nodes){
-		for(i = 0; i < numNodes; i++)
+	if (nodes) {
+		for (i = 0; i < numNodes; i++)
 			nodes[i].Shutdown();
 		MainMemoryFree(nodes);
 	}
@@ -145,15 +146,15 @@ CAnimBlendAssociation::SetCurrentTime(float time)
 {
 	int32 i;
 
-	if(time < 0.0f)
+	if (time < 0.0f)
 		return;
-	for(currentTime = time; currentTime >= hierarchy->totalLength; currentTime -= hierarchy->totalLength)
-		if((flags & ASSOC_REPEAT) == 0){
+	for (currentTime = time; currentTime >= hierarchy->totalLength; currentTime -= hierarchy->totalLength)
+		if ((flags & ASSOC_REPEAT) == 0) {
 			currentTime = hierarchy->totalLength;
 			break;
 		}
-	for(i = 0; i < numNodes; i++)
-		if(nodes[i].GetSequence())
+	for (i = 0; i < numNodes; i++)
+		if (nodes[i].GetSequence())
 			nodes[i].FindKeyFrame(currentTime);
 }
 
@@ -163,7 +164,7 @@ CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation *other)
 	SetCurrentTime(other->currentTime / other->hierarchy->totalLength * hierarchy->totalLength);
 }
 
-CAnimBlendNode*
+CAnimBlendNode *
 CAnimBlendAssociation::GetNode(int32 i)
 {
 	return &nodes[i];

@@ -1,4 +1,5 @@
-// Numbers of the script commands: index in the table of handlers (0x4BEAF0). Names from the LCS source where the command is the same, otherwise ours.
+// Numbers of the script commands: index in the table of handlers (0x4BEAF0). Names from the LCS source where the
+// command is the same, otherwise ours.
 enum {
 	COMMAND_NOP = 0,
 	COMMAND_WAIT = 1,

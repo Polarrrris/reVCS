@@ -11,31 +11,31 @@ ClampToArea(const CVector &from, const CVector &to, const CVector2D &min, const 
 	float part, distance;
 	bool outside = false;
 	float dirComponent = dir.y * recipLength;
-	if(pos.y > max.y){
+	if (pos.y > max.y) {
 		outside = true;
 		distance = (pos.y - max.y) / dirComponent;
 		part = 1.0f - distance * recipLength;
-	}else if(pos.y < min.y){
+	} else if (pos.y < min.y) {
 		outside = true;
 		distance = (pos.y - min.y) / dirComponent;
 		part = 1.0f - distance * recipLength;
 	}
-	if(outside){
+	if (outside) {
 		dir *= part;
 		pos = from + dir;
 	}
 	outside = false;
 	dirComponent = dir.x * recipLength;
-	if(pos.x > max.x){
+	if (pos.x > max.x) {
 		outside = true;
 		distance = (pos.x - max.x) / dirComponent;
 		part = 1.0f - distance * recipLength;
-	}else if(pos.x < min.x){
+	} else if (pos.x < min.x) {
 		outside = true;
 		distance = (pos.x - min.x) / dirComponent;
 		part = 1.0f - distance * recipLength;
 	}
-	if(outside){
+	if (outside) {
 		dir *= part;
 		pos = from + dir;
 	}

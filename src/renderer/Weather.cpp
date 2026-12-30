@@ -48,19 +48,20 @@ int16 *CWeather::TypesList;
 CVector CWeather::WindVector;
 
 const float Windyness[] = {
-	0.25f,	// WEATHER_SUNNY
-	0.7f,	// WEATHER_CLOUDY
-	1.0f,	// WEATHER_RAINY
-	0.0f,	// WEATHER_FOGGY
-	0.0f,	// WEATHER_EXTRA_SUNNY
-	2.0f,	// WEATHER_HURRICANE
-	0.0f,	// WEATHER_EXTRACOLOURS
-	0.0f,	// WEATHER_SNOW
+	0.25f, // WEATHER_SUNNY
+	0.7f, // WEATHER_CLOUDY
+	1.0f, // WEATHER_RAINY
+	0.0f, // WEATHER_FOGGY
+	0.0f, // WEATHER_EXTRA_SUNNY
+	2.0f, // WEATHER_HURRICANE
+	0.0f, // WEATHER_EXTRACOLOURS
+	0.0f, // WEATHER_SNOW
 };
 
 tRainStreak Streaks[NUM_RAIN_STREAKS];
 
-void CWeather::Init()
+void
+CWeather::Init()
 {
 	NewWeatherType = WEATHER_EXTRA_SUNNY;
 	OldWeatherType = WEATHER_EXTRA_SUNNY;
@@ -70,73 +71,75 @@ void CWeather::Init()
 	WhenToPlayLightningSound = 0;
 	bScriptsForceRain = false;
 	SoundHandle = DMAudio.CreateEntity(AUDIOTYPE_WEATHER, (void *)1);
-	if(SoundHandle >= 0)
+	if (SoundHandle >= 0)
 		DMAudio.SetEntityStatus(SoundHandle, 1);
 	ExtraColourLightDir = CVector(0.7f, 0.7f, 1.0f);
 	ExtraColourLightDir.Normalise();
 }
 
-void CWeather::Update()
+void
+CWeather::Update()
 {
 	float newInterpolation = (CClock::GetMinutes() + CClock::GetSeconds() * (1.0f / 60.0f)) * (1.0f / 60.0f);
-	if(newInterpolation < InterpolationValue){
+	if (newInterpolation < InterpolationValue) {
 		// new hour
 		OldWeatherType = NewWeatherType;
-		if(ForcedWeatherType < 0){
+		if (ForcedWeatherType < 0) {
 			WeatherTypeInList = (WeatherTypeInList + 1) % 256;
 			NewWeatherType = TypesList[WeatherTypeInList];
-			if(CStats::NoMoreHurricanes && NewWeatherType == WEATHER_HURRICANE)
+			if (CStats::NoMoreHurricanes && NewWeatherType == WEATHER_HURRICANE)
 				NewWeatherType = WEATHER_RAINY;
-		}else
+		} else
 			NewWeatherType = ForcedWeatherType;
 	}
 	InterpolationValue = newInterpolation;
 
-	if(CPad::GetPad(1)->GetLeftShockJustDown() && CPad::GetPad(1)->GetDPadRightJustDown()){
+	if (CPad::GetPad(1)->GetLeftShockJustDown() && CPad::GetPad(1)->GetDPadRightJustDown()) {
 		NewWeatherType = (NewWeatherType + 1) % 5;
 		OldWeatherType = NewWeatherType;
 	}
 
 	// Lightning
-	if(NewWeatherType == WEATHER_RAINY && OldWeatherType == WEATHER_RAINY && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && pTimeCycle->m_ExtraColourInter <= 0.0f){
-		if(LightningBurst){
-			if((CGeneral::GetRandomNumber() & 255) < 32){
+	if (NewWeatherType == WEATHER_RAINY && OldWeatherType == WEATHER_RAINY && !CCullZones::CamNoRain() &&
+		!CCullZones::PlayerNoRain() && pTimeCycle->m_ExtraColourInter <= 0.0f) {
+		if (LightningBurst) {
+			if ((CGeneral::GetRandomNumber() & 255) < 32) {
 				LightningBurst = false;
 				LightningDuration = Min(20u, CTimer::m_FrameCounter - LightningStart);
 				LightningFlash = false;
 				WhenToPlayLightningSound = CTimer::m_snTimeInMilliseconds + 150 * (20 - LightningDuration);
-			}else if(CTimer::m_snTimeInMilliseconds - LightningFlashLastChange > 50){
+			} else if (CTimer::m_snTimeInMilliseconds - LightningFlashLastChange > 50) {
 				bool oldLightningFlash = LightningFlash;
 				LightningFlash = CGeneral::GetRandomTrueFalse();
-				if(oldLightningFlash != LightningFlash)
+				if (oldLightningFlash != LightningFlash)
 					LightningFlashLastChange = CTimer::m_snTimeInMilliseconds;
 			}
-		}else{
-			if(CGeneral::GetRandomNumber() < 200){
+		} else {
+			if (CGeneral::GetRandomNumber() < 200) {
 				LightningBurst = true;
 				LightningStart = CTimer::m_FrameCounter;
 				LightningFlash = true;
 				LightningFlashLastChange = CTimer::m_snTimeInMilliseconds;
-			}else
+			} else
 				LightningFlash = false;
 		}
-	}else{
+	} else {
 		LightningBurst = LightningFlash = false;
 	}
-	if(WhenToPlayLightningSound && CTimer::m_snTimeInMilliseconds > WhenToPlayLightningSound){
+	if (WhenToPlayLightningSound && CTimer::m_snTimeInMilliseconds > WhenToPlayLightningSound) {
 		DMAudio.PlayOneShot(SoundHandle, SOUND_LIGHTNING, LightningDuration);
 		CPad::GetPad(0)->StartShake(40 * LightningDuration + 100, 2 * LightningDuration + 80);
 		WhenToPlayLightningSound = 0;
 	}
 
 	// Wet roads
-	if(OldWeatherType == WEATHER_RAINY || OldWeatherType == WEATHER_HURRICANE){
-		if(NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE)
+	if (OldWeatherType == WEATHER_RAINY || OldWeatherType == WEATHER_HURRICANE) {
+		if (NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE)
 			WetRoads = 1.0f;
 		else
 			WetRoads = 1.0f - InterpolationValue;
-	}else{
-		if(NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE)
+	} else {
+		if (NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE)
 			WetRoads = InterpolationValue;
 		else
 			WetRoads = 0.0f;
@@ -144,63 +147,67 @@ void CWeather::Update()
 
 	// Rain
 	float newRain;
-	if(NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE){
+	if (NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE) {
 		newRain = ((CTimer::m_snTimeInMilliseconds >> 14) & 1) * 0.33f;
-		if(OldWeatherType != WEATHER_RAINY && OldWeatherType != WEATHER_HURRICANE){
-			if(InterpolationValue < 0.4f)
+		if (OldWeatherType != WEATHER_RAINY && OldWeatherType != WEATHER_HURRICANE) {
+			if (InterpolationValue < 0.4f)
 				newRain = 0.5f;
 			else
 				newRain = 0.25f + ((CTimer::m_snTimeInMilliseconds >> 14) & 1) * 0.25f;
 		}
-		if(newRain < 0.5f)
+		if (newRain < 0.5f)
 			newRain = 0.5f;
-	}else
+	} else
 		newRain = 0.0f;
 	Rain = newRain;
 
 	// Clouds
-	if(OldWeatherType == WEATHER_SUNNY || OldWeatherType == WEATHER_EXTRA_SUNNY || OldWeatherType == WEATHER_EXTRA_SUNNY_2)
+	if (OldWeatherType == WEATHER_SUNNY || OldWeatherType == WEATHER_EXTRA_SUNNY ||
+		OldWeatherType == WEATHER_EXTRA_SUNNY_2)
 		CloudCoverage = 0.0f;
 	else
 		CloudCoverage = 1.0f - InterpolationValue;
-	if(NewWeatherType != WEATHER_SUNNY && NewWeatherType != WEATHER_EXTRA_SUNNY && NewWeatherType != WEATHER_EXTRA_SUNNY_2)
+	if (NewWeatherType != WEATHER_SUNNY && NewWeatherType != WEATHER_EXTRA_SUNNY &&
+		NewWeatherType != WEATHER_EXTRA_SUNNY_2)
 		CloudCoverage += InterpolationValue;
 
 	// Fog
-	if(OldWeatherType != WEATHER_FOGGY)
+	if (OldWeatherType != WEATHER_FOGGY)
 		Foggyness = 0.0f;
 	else
 		Foggyness = 1.0f - InterpolationValue;
-	if(OldWeatherType == WEATHER_FOGGY)	// not NewWeatherType: an error of the original
+	if (OldWeatherType == WEATHER_FOGGY) // not NewWeatherType: an error of the original
 		Foggyness += InterpolationValue;
 
 	// Extra sunnyness
-	if(OldWeatherType != WEATHER_EXTRA_SUNNY && OldWeatherType != WEATHER_EXTRA_SUNNY_2)
+	if (OldWeatherType != WEATHER_EXTRA_SUNNY && OldWeatherType != WEATHER_EXTRA_SUNNY_2)
 		ExtraSunnyness = 0.0f;
 	else
 		ExtraSunnyness = 1.0f - InterpolationValue;
-	if(NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2)
+	if (NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2)
 		ExtraSunnyness += InterpolationValue;
 
 	// Rainbow
-	if(OldWeatherType == WEATHER_CLOUDY && (NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2)){
-		if(InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21)
+	if (OldWeatherType == WEATHER_CLOUDY &&
+		(NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY ||
+			NewWeatherType == WEATHER_EXTRA_SUNNY_2)) {
+		if (InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21)
 			Rainbow = 1.0f - 4.0f * Abs(InterpolationValue - 0.25f);
 		else
 			Rainbow = 0.0f;
-	}else
+	} else
 		Rainbow = 0.0f;
 
 	// Sun glare
-	if(OldWeatherType != WEATHER_EXTRA_SUNNY && OldWeatherType != WEATHER_EXTRA_SUNNY_2)
+	if (OldWeatherType != WEATHER_EXTRA_SUNNY && OldWeatherType != WEATHER_EXTRA_SUNNY_2)
 		SunGlare = 0.0f;
 	else
 		SunGlare = 1.0f - InterpolationValue;
-	if(NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2)
+	if (NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2)
 		SunGlare += InterpolationValue;
-	if(SunGlare > 0.0f){
+	if (SunGlare > 0.0f) {
 		SunGlare = FMin(FMax(SunGlare * FMin(pTimeCycle->GetSunDirection().z * 7.0f, 1.0f), 0.0f), 1.0f);
-		if(!CSpecialFX::bSnapShotActive)
+		if (!CSpecialFX::bSnapShotActive)
 			SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 0x1F) * 0.007f;
 	}
 
@@ -210,13 +217,13 @@ void CWeather::Update()
 	WindVector.y = WindClipped * 0.7f;
 	WindVector.z = 0.0f;
 
-	if(CClock::GetHours() > 20)
+	if (CClock::GetHours() > 20)
 		TrafficLightsBrightness = 1.0f;
-	else if(CClock::GetHours() > 19)
+	else if (CClock::GetHours() > 19)
 		TrafficLightsBrightness = CClock::GetMinutes() * (1.0f / 60.0f);
-	else if(CClock::GetHours() > 6)
+	else if (CClock::GetHours() > 6)
 		TrafficLightsBrightness = 0.0f;
-	else if(CClock::GetHours() > 5)
+	else if (CClock::GetHours() > 5)
 		TrafficLightsBrightness = 1.0f - CClock::GetMinutes() * (1.0f / 60.0f);
 	else
 		TrafficLightsBrightness = 1.0f;
@@ -224,134 +231,147 @@ void CWeather::Update()
 
 	AddRain();
 
-	if((NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2) &&
-	   !CGame::currArea && !CCutsceneMgr::GetRunning() && (CTimer::m_FrameCounter & 7) == 0){
-		if((!FindPlayerPed()->CheckIfInTheAir() || (FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) &&
-		   CClock::GetHours() > 6 && CClock::GetHours() < 18)
+	if ((NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY ||
+			NewWeatherType == WEATHER_EXTRA_SUNNY_2) &&
+		!CGame::currArea && !CCutsceneMgr::GetRunning() && (CTimer::m_FrameCounter & 7) == 0) {
+		if ((!FindPlayerPed()->CheckIfInTheAir() ||
+				(FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) &&
+			CClock::GetHours() > 6 && CClock::GetHours() < 18)
 			AddHeatHaze();
 	}
 
-	if((NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY_2) && !CGame::currArea && !CCutsceneMgr::GetRunning())
+	if ((NewWeatherType == WEATHER_SUNNY || NewWeatherType == WEATHER_EXTRA_SUNNY ||
+			NewWeatherType == WEATHER_EXTRA_SUNNY_2) &&
+		!CGame::currArea && !CCutsceneMgr::GetRunning())
 		AddBeastie();
 }
 
-void CWeather::ForceWeather(int16 weather)
+void
+CWeather::ForceWeather(int16 weather)
 {
 	ForcedWeatherType = weather;
 }
 
-void CWeather::ForceWeatherNow(int16 weather)
+void
+CWeather::ForceWeatherNow(int16 weather)
 {
 	ForcedWeatherType = weather;
 	NewWeatherType = OldWeatherType = weather;
 }
 
-void CWeather::ReleaseWeather()
+void
+CWeather::ReleaseWeather()
 {
 	ForcedWeatherType = WEATHER_RANDOM;
 }
 
-void CWeather::AddStreamAfterRain()
+void
+CWeather::AddStreamAfterRain()
 {
-	if(CClock::GetHours() > 6 && CClock::GetHours() < 18){
+	if (CClock::GetHours() > 6 && CClock::GetHours() < 18) {
 		RslRGBA colour = { 255, 255, 255, 24 };
 		CVector pos;
-		if(TheCamera.pTargetEntity)
+		if (TheCamera.pTargetEntity)
 			pos = TheCamera.pTargetEntity->GetPosition();
 		else
 			pos = TheCamera.GetPosition();
 		bool foundGround;
 		float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &foundGround) + 0.2f;
-		if(!foundGround)
+		if (!foundGround)
 			groundZ = pos.z + 0.75f;
 		float maxDist = 30.0f, minDist = -10.0f;
-		for(int32 i = 0; i < 20; i++){
-			float dist = CGeneral::GetRandomNumberInRange(minDist, maxDist) + (CGeneral::GetRandomNumber() & 0xFF) * (1.0f / 255.0f);
+		for (int32 i = 0; i < 20; i++) {
+			float dist = CGeneral::GetRandomNumberInRange(minDist, maxDist) +
+				(CGeneral::GetRandomNumber() & 0xFF) * (1.0f / 255.0f);
 			float angle;
 			int16 rnd = CGeneral::GetRandomNumber();
-			if(rnd & 1)
+			if (rnd & 1)
 				angle = (CGeneral::GetRandomNumber() & 0xFF) * (6.28f / 256.0f);
 			else
 				angle = TheCamera.Orientation + ((uint8)rnd - 128) * (1.0f / 160.0f);
 			pos.x = TheCamera.GetPosition().x + dist * sinf(angle);
 			pos.y = TheCamera.GetPosition().y + dist * cosf(angle);
 			pos.z = groundZ;
-			CVector steamPos(pos.x, pos.y, pos.z);	// not used
+			CVector steamPos(pos.x, pos.y, pos.z); // not used
 			CParticle::AddParticle(PARTICLE_GROUND_STEAM, pos, CVector(0.0f, 0.0f, 0.015f), 0, 0.0f, colour);
 		}
-	}else{
+	} else {
 		StreamAfterRainTimer = 800;
 		startStreamAfterRain = false;
 	}
 }
 
-void CWeather::AddSplashesDuringHurricane()
+void
+CWeather::AddSplashesDuringHurricane()
 {
 	RslRGBA colour = { 255, 255, 255, 32 };
 	CVector pos;
-	if(TheCamera.pTargetEntity)
+	if (TheCamera.pTargetEntity)
 		pos = TheCamera.pTargetEntity->GetPosition();
 	else
 		pos = TheCamera.GetPosition();
 	bool foundGround;
 	float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &foundGround) + 0.1f;
-	if(!foundGround)
+	if (!foundGround)
 		groundZ = pos.z + 0.5f;
 	float maxDist = 30.0f, minDist = -10.0f;
-	for(int32 i = 0; i < 20; i++){
-		float dist = CGeneral::GetRandomNumberInRange(minDist, maxDist) + (CGeneral::GetRandomNumber() & 0xFF) * (1.0f / 255.0f);
+	for (int32 i = 0; i < 20; i++) {
+		float dist =
+			CGeneral::GetRandomNumberInRange(minDist, maxDist) + (CGeneral::GetRandomNumber() & 0xFF) * (1.0f / 255.0f);
 		float angle;
 		int16 rnd = CGeneral::GetRandomNumber();
-		if(rnd & 1)
+		if (rnd & 1)
 			angle = (CGeneral::GetRandomNumber() & 0xFF) * (6.28f / 256.0f);
 		else
 			angle = TheCamera.Orientation + ((uint8)rnd - 128) * (1.0f / 160.0f);
 		pos.x = TheCamera.GetPosition().x + dist * sinf(angle);
 		pos.y = TheCamera.GetPosition().y + dist * cosf(angle);
 		pos.z = groundZ;
-		if(foundGround){
-			CVector steamPos(pos.x, pos.y, pos.z);	// not used
+		if (foundGround) {
+			CVector steamPos(pos.x, pos.y, pos.z); // not used
 			CParticle::AddParticle(PARTICLE_GROUND_STEAM, pos, CVector(-0.002f, -0.002f, 0.015f), 0, 0.0f, colour);
 		}
 	}
 }
 
-void CWeather::AddRain()
+void
+CWeather::AddRain()
 {
-	if(CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
 		return;
-	if(pTimeCycle->m_ExtraColourInter > 0.0f)
+	if (pTimeCycle->m_ExtraColourInter > 0.0f)
 		return;
-	if(TheCamera.GetLookingLRBFirstPerson()){
+	if (TheCamera.GetLookingLRBFirstPerson()) {
 		CVehicle *vehicle = FindPlayerVehicle();
-		if(vehicle && vehicle->CarHasRoof()){
+		if (vehicle && vehicle->CarHasRoof()) {
 			CParticle::RemovePSystem(PARTICLE_RAINDROP_2D);
 			return;
 		}
 	}
 
-	if(Rain > 0.0f){
+	if (Rain > 0.0f) {
 		StreamAfterRainTimer = 800;
 		startStreamAfterRain = true;
-	}else if(startStreamAfterRain){
-		if(StreamAfterRainTimer > 0){
+	} else if (startStreamAfterRain) {
+		if (StreamAfterRainTimer > 0) {
 			AddStreamAfterRain();
 			StreamAfterRainTimer--;
-		}else{
+		} else {
 			startStreamAfterRain = false;
 			StreamAfterRainTimer = 800;
 		}
 	}
 
-	if(Wind > 1.1f)
+	if (Wind > 1.1f)
 		AddSplashesDuringHurricane();
 
-	if(Rain > 0.1f){
+	if (Rain > 0.1f) {
 		int32 numDrops = 5.0f * Rain;
-		CVector pos, dir, unused1, unused2, unused3, unused4, unused5;	// the original also reserves 80 bytes that nothing uses
+		// the original also reserves 80 bytes that nothing uses
+		CVector pos, dir, unused1, unused2, unused3, unused4, unused5;
 		RslRGBA colour = { 0, 0, 0, 0 };
 		int32 frame;
-		for(int32 i = 0; i < numDrops; i++){
+		for (int32 i = 0; i < numDrops; i++) {
 			pos.x = CGeneral::GetRandomNumberInRange(0, (int32)SCREEN_WIDTH);
 			pos.y = CGeneral::GetRandomNumberInRange(0, (int32)SCREEN_HEIGHT / 5);
 			pos.z = 0.0f;
@@ -359,7 +379,8 @@ void CWeather::AddRain()
 			dir.y = CGeneral::GetRandomNumberInRange(30.0f, 40.0f);
 			dir.z = 0.0f;
 			frame = (int32)Rain & 3;
-			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f), colour, 0, 0, frame, 0);
+			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f),
+				colour, 0, 0, frame, 0);
 
 			pos.x = CGeneral::GetRandomNumberInRange(0, (int32)SCREEN_WIDTH);
 			pos.y = CGeneral::GetRandomNumberInRange((int32)SCREEN_HEIGHT / 5, (int32)SCREEN_HEIGHT / 2);
@@ -368,7 +389,8 @@ void CWeather::AddRain()
 			dir.y = CGeneral::GetRandomNumberInRange(30.0f, 40.0f);
 			dir.z = 0.0f;
 			frame = (int32)Rain & 3;
-			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f), colour, 0, 0, frame, 0);
+			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f),
+				colour, 0, 0, frame, 0);
 
 			pos.x = CGeneral::GetRandomNumberInRange(0, (int32)SCREEN_WIDTH);
 			pos.y = 0.0f;
@@ -377,17 +399,19 @@ void CWeather::AddRain()
 			dir.y = CGeneral::GetRandomNumberInRange(30.0f, 40.0f);
 			dir.z = 0.0f;
 			frame = (int32)Rain & 3;
-			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f), colour, 0, 0, frame, 0);
+			CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.75f),
+				colour, 0, 0, frame, 0);
 		}
 	}
 }
 
-void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scale, float distance)
+void
+RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scale, float distance)
 {
 	static float RandomTex, RandomTexX, RandomTexY;
 
 	int32 brightness = intensity * 3.5f;
-	if(brightness > 255)
+	if (brightness > 255)
 		brightness = 255;
 	// a quad that faces the camera and leans slightly towards it
 	CVector right, up;
@@ -396,7 +420,7 @@ void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scal
 	right.x = -toCamera.y;
 	right.y = toCamera.x;
 	right.z = 0.0f;
-	if(right.x == 0.0f && right.y == 0.0f)
+	if (right.x == 0.0f && right.y == 0.0f)
 		right.x = 1.0f;
 	up = CVector(0.0f, 0.0f, 1.0f);
 	up -= toCamera * 0.1f;
@@ -421,7 +445,8 @@ void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scal
 	TempVertexBuffer[TempBufferVerticesStored + 0].SetPos(pos.x + up.x, pos.y + up.y, pos.z + up.z);
 	TempVertexBuffer[TempBufferVerticesStored + 1].SetRGBA(0, 0, 0, 0);
 	TempVertexBuffer[TempBufferVerticesStored + 1].SetPos(pos.x - right.x, pos.y - right.y, pos.z - right.z);
-	TempVertexBuffer[TempBufferVerticesStored + 2].SetRGBA(170 * brightness / 256, 170 * brightness / 256, 256 * brightness / 256, 255);
+	TempVertexBuffer[TempBufferVerticesStored + 2].SetRGBA(
+		170 * brightness / 256, 170 * brightness / 256, 256 * brightness / 256, 255);
 	TempVertexBuffer[TempBufferVerticesStored + 2].SetPos(pos.x, pos.y, pos.z);
 	TempVertexBuffer[TempBufferVerticesStored + 3].SetRGBA(0, 0, 0, 0);
 	TempVertexBuffer[TempBufferVerticesStored + 3].SetPos(pos.x + right.x, pos.y + right.y, pos.z + right.z);
@@ -430,20 +455,20 @@ void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scal
 
 	float u = 10.0f;
 	float v = 18.0f;
-	if(scale){
+	if (scale) {
 		u *= 1.23f;
 		v *= 1.23f;
 	}
 	float distanceScale;
-	if(distance < 8.0f)
+	if (distance < 8.0f)
 		distanceScale = 1.0f;
-	else if(distance > 16.0f)
+	else if (distance > 16.0f)
 		distanceScale = 0.5f;
 	else
 		distanceScale = 1.0f - (distance - 8.0f) * (0.5f / 8.0f);
 	u *= distanceScale;
 	v *= distanceScale;
-	if(!CTimer::m_UserPause && !CTimer::m_CodePause){
+	if (!CTimer::m_UserPause && !CTimer::m_CodePause) {
 		RandomTex = 0.0f;
 		RandomTexX = 0.0f;
 		RandomTexY = 0.0f;
@@ -462,35 +487,36 @@ void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scal
 	TempBufferVerticesStored += 5;
 }
 
-void CWeather::RenderRainStreaks()
+void
+CWeather::RenderRainStreaks()
 {
-	if(CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
 		return;
-	if(pTimeCycle->m_ExtraColourInter > 0.0f)
+	if (pTimeCycle->m_ExtraColourInter > 0.0f)
 		return;
 	int32 baseIntensity = Rain * 255.0f;
-	if(CTimer::m_CodePause)
+	if (CTimer::m_CodePause)
 		return;
 	float intensityScale = baseIntensity * (1.0f / 64.0f);
 	baseIntensity = intensityScale * (64.0f - pTimeCycle->m_FogReduction);
-	if(baseIntensity == 0)
+	if (baseIntensity == 0)
 		return;
-	if(TheCamera.m_CameraAverageSpeed > 1.75f)
+	if (TheCamera.m_CameraAverageSpeed > 1.75f)
 		return;
 	TempBufferIndicesStored = 0;
 	TempBufferVerticesStored = 0;
-	for(int32 i = 0; i < NUM_RAIN_STREAKS; i++){
-		if(Streaks[i].timer){
+	for (int32 i = 0; i < NUM_RAIN_STREAKS; i++) {
+		if (Streaks[i].timer) {
 			float secondsElapsed = (CTimer::m_snTimeInMilliseconds - Streaks[i].timer) * (1.0f / 1024.0f);
-			if(secondsElapsed > 4.0f)
+			if (secondsElapsed > 4.0f)
 				Streaks[i].timer = 0;
-			else{
+			else {
 				int32 intensity;
-				if(secondsElapsed < 0.3f){
+				if (secondsElapsed < 0.3f) {
 					intensity = baseIntensity * 0.25f * secondsElapsed / 0.3f;
-				}else if(secondsElapsed > 4.0f - 0.3f){
+				} else if (secondsElapsed > 4.0f - 0.3f) {
 					intensity = baseIntensity * 0.25f * (4.0f - secondsElapsed) / 0.3f;
-				}else
+				} else
 					intensity = baseIntensity * 0.25f;
 				CVector pos, dir;
 				dir = CVector(Streaks[i].direction.x, Streaks[i].direction.y, Streaks[i].direction.z);
@@ -502,11 +528,11 @@ void CWeather::RenderRainStreaks()
 				float dy = pos.y - TheCamera.GetPosition().y;
 				float dz = pos.z - TheCamera.GetPosition().z;
 				RenderOneRainStreak(pos, dir, intensity, false, SqrtF(dx * dx + dy * dy + dz * dz));
-				if(secondsElapsed > 1.0f && secondsElapsed < 3.0f){
+				if (secondsElapsed > 1.0f && secondsElapsed < 3.0f) {
 					// Splash intensity is no longer used.
-					if(secondsElapsed < 1.5f)
+					if (secondsElapsed < 1.5f)
 						intensity *= (secondsElapsed - 1.0f) * 2.0f;
-					else if(secondsElapsed > 2.5f)
+					else if (secondsElapsed > 2.5f)
 						intensity *= (3.0f - secondsElapsed) * 2.0f;
 					CVector splash = pos;
 					splash.z += 5.0f;
@@ -514,7 +540,7 @@ void CWeather::RenderRainStreaks()
 					splash.y += (CGeneral::GetRandomNumber() & 0x1F) * 0.02f;
 				}
 			}
-		}else if((CGeneral::GetRandomNumber() & 0xF00) == 0){
+		} else if ((CGeneral::GetRandomNumber() & 0xF00) == 0) {
 			// 1/16 probability
 			Streaks[i].direction.x = 0.0f;
 			Streaks[i].direction.y = 0.0f;
@@ -522,10 +548,10 @@ void CWeather::RenderRainStreaks()
 			Streaks[i].position.x = TheCamera.GetPosition().x + 6.0f * TheCamera.GetForward().x;
 			Streaks[i].position.y = TheCamera.GetPosition().y + 6.0f * TheCamera.GetForward().y;
 			Streaks[i].position.z = TheCamera.GetPosition().z + 6.0f * TheCamera.GetForward().z + 8.0f;
-			if(!CCutsceneMgr::GetRunning()){
+			if (!CCutsceneMgr::GetRunning()) {
 				Streaks[i].position.x += FindPlayerSpeed().x * 54.0f;
 				Streaks[i].position.y += FindPlayerSpeed().y * 54.0f;
-			}else{
+			} else {
 				Streaks[i].position.x += (TheCamera.GetPosition().x - TheCamera.m_RealPreviousCameraPosition.x) * 20.0f;
 				Streaks[i].position.y += (TheCamera.GetPosition().y - TheCamera.m_RealPreviousCameraPosition.y) * 20.0f;
 				Streaks[i].position.z += (TheCamera.GetPosition().z - TheCamera.m_RealPreviousCameraPosition.z) * 20.0f;
@@ -535,7 +561,7 @@ void CWeather::RenderRainStreaks()
 			Streaks[i].timer = CTimer::m_snTimeInMilliseconds;
 		}
 	}
-	if(TempBufferIndicesStored){
+	if (TempBufferIndicesStored) {
 		RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)false);
 		RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)true);
 		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
@@ -544,7 +570,7 @@ void CWeather::RenderRainStreaks()
 		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDONE);
 		RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)true);
 		RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpRainDropTex));
-		if(Draw3DBegin(TempVertexBuffer, TempBufferVerticesStored, 0, 1)){
+		if (Draw3DBegin(TempVertexBuffer, TempBufferVerticesStored, 0, 1)) {
 			Draw3DIndexedPrimitive(rslPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
 			Draw3DEnd();
 		}
@@ -559,7 +585,8 @@ void CWeather::RenderRainStreaks()
 	TempBufferVerticesStored = 0;
 }
 
-void CWeather::StoreWeatherState()
+void
+CWeather::StoreWeatherState()
 {
 	Stored_OldWeatherType = OldWeatherType;
 	Stored_NewWeatherType = NewWeatherType;
@@ -568,7 +595,8 @@ void CWeather::StoreWeatherState()
 	Stored_StateStored = true;
 }
 
-void CWeather::RestoreWeatherState()
+void
+CWeather::RestoreWeatherState()
 {
 	OldWeatherType = Stored_OldWeatherType;
 	NewWeatherType = Stored_NewWeatherType;
@@ -576,13 +604,15 @@ void CWeather::RestoreWeatherState()
 	Rain = Stored_Rain;
 }
 
-void CWeather::AddHeatHaze()
+void
+CWeather::AddHeatHaze()
 {
 }
 
-void CWeather::AddBeastie()
+void
+CWeather::AddBeastie()
 {
-	if(FindPlayerVehicle() || CTimer::m_FrameCounter % 10 || (CGeneral::GetRandomNumber() & 5) == 0)
+	if (FindPlayerVehicle() || CTimer::m_FrameCounter % 10 || (CGeneral::GetRandomNumber() & 5) == 0)
 		return;
 	CVector pos = TheCamera.GetPosition();
 	float dist = CGeneral::GetRandomNumberInRange(90.0f, 150.0f);
@@ -596,4 +626,4 @@ void CWeather::AddBeastie()
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-CVector CWeather::ExtraColourLightDir;	// 0x633CC0
+CVector CWeather::ExtraColourLightDir; // 0x633CC0

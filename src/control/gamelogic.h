@@ -1,9 +1,11 @@
 // CGameLogic, names as in Vice City
 #pragma once
 #include "vector.h"
-class CAutomobile; class CPlayerPed;
-enum { NUM_SHORTCUT_START_POINTS = 16 };	// ok
-class CGameLogic { public:
+class CAutomobile;
+class CPlayerPed;
+enum { NUM_SHORTCUT_START_POINTS = 16 }; // ok
+class CGameLogic {
+public:
 	enum {
 		SHORTCUT_NONE = 0,
 		SHORTCUT_INIT,
@@ -19,7 +21,8 @@ class CGameLogic { public:
 	static void SortOutStreamingAndMemory(const CVector &pos);
 	static void Update();
 	static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector pos, float angle);
-	static void RestoreNetworkPlayerDuringResurrection(CPlayerPed *pPlayerPed, CVector pos, float angle);	// 24d350, new, name ours
+	// 24d350, new, name ours
+	static void RestoreNetworkPlayerDuringResurrection(CPlayerPed *pPlayerPed, CVector pos, float angle);
 
 	static void ClearShortCut();
 	static void SetUpShortCut(CVector, float, CVector, float);
@@ -31,11 +34,10 @@ class CGameLogic { public:
 	static void RemoveShortCutDropOffPointForMission();
 	static void AfterDeathArrestSetUpShortCutTaxi();
 
-
 	static char mStoredPlayerOutfit[8];
 	static uint8 ActivePlayers;
 	static uint8 ShortCutState;
-	static CAutomobile* pShortCutTaxi;
+	static CAutomobile *pShortCutTaxi;
 	static int32 NumAfterDeathStartPoints;
 	static CVector ShortCutStart;
 	static float ShortCutStartOrientation;

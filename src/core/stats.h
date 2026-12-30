@@ -1,13 +1,25 @@
-// Statistics. Order of the declarations = order in CStats::Init. Every variable is proven by Init, SaveStats and LoadStats; the names that LCS does not
-// have come from the text key of the statistics page (CMenuManager::ConstructStatLine) and what that page calls it
-// The compiler sorts addresses by the letters of their names, which decides the registers of LoadStats. So of the names that describe a statistic
-// those were taken that give the original's order; that they are the real ones is not proven. Renaming one can change LoadStats
+// Statistics. Order of the declarations = order in CStats::Init. Every variable is proven by Init, SaveStats and
+// LoadStats; the names that LCS does not have come from the text key of the statistics page
+// (CMenuManager::ConstructStatLine) and what that page calls it The compiler sorts addresses by the letters of their
+// names, which decides the registers of LoadStats. So of the names that describe a statistic those were taken that give
+// the original's order; that they are the real ones is not proven. Renaming one can change LoadStats
 #pragma once
 #include "types.h"
 #include "stlstring.h"
-class CStats { public:
-	enum { NUM_PEDTYPES = 23, TOTAL_HIGHEST_SCORES = 1, TOTAL_RACES = 9, TOTAL_SANCHEZ_TRACKS = 12, TOTAL_BMX_TRACKS = 8, TOTAL_QUAD_TRACKS = 4, TOTAL_JETSKI_TRACKS = 8,
-		TOTAL_BUSINESS_TYPES = 6, NUM_RADIOS = 9, NUM_COSTUMES = 16 };
+class CStats {
+public:
+	enum {
+		NUM_PEDTYPES = 23,
+		TOTAL_HIGHEST_SCORES = 1,
+		TOTAL_RACES = 9,
+		TOTAL_SANCHEZ_TRACKS = 12,
+		TOTAL_BMX_TRACKS = 8,
+		TOTAL_QUAD_TRACKS = 4,
+		TOTAL_JETSKI_TRACKS = 8,
+		TOTAL_BUSINESS_TYPES = 6,
+		NUM_RADIOS = 9,
+		NUM_COSTUMES = 16
+	};
 	static int32 PeopleKilledByOthers;
 	static int32 PeopleKilledByPlayer;
 	static int32 CarsExploded;
@@ -39,11 +51,11 @@ class CStats { public:
 	static int32 PassengersDroppedOffWithTaxi;
 	static int32 MoneyMadeWithTaxi;
 	static float DistanceTravelledOnFoot;
-	static float DistanceTravelledSwimming;	// DISTSWI
+	static float DistanceTravelledSwimming; // DISTSWI
 	static float DistanceTravelledByCar;
 	static float DistanceTravelledByBike;
 	static float DistanceTravelledByBoat;
-	static float DistanceTravelledByPlane;	// with helicopters
+	static float DistanceTravelledByPlane; // with helicopters
 	static int32 LivesSavedWithAmbulance;
 	static int32 HighestLevelVigilanteMission;
 	static int32 CriminalsCaught;
@@ -53,7 +65,7 @@ class CStats { public:
 	static int32 PhotosTaken;
 	static int32 NumberKillFrenziesPassed;
 	static int32 TotalNumberKillFrenzies;
-	static int32 NecksSnapped;	// NUM_NS, counted by the melee event of 0x1212A0
+	static int32 NecksSnapped; // NUM_NS, counted by the melee event of 0x1212A0
 	static int32 TimesDrowned;
 	static int32 SeagullsKilled;
 	static float WeaponBudget;
@@ -68,31 +80,31 @@ class CStats { public:
 	static int32 PropertyDestroyed;
 	static float HighestChaseValue;
 	static int32 CheatedCount;
-	static int32 HighestScores[TOTAL_HIGHEST_SCORES];	// STHC_04
-	static int32 BestStreetRacePositions[TOTAL_RACES];	// ST_BPOS, ST_R_01 and so on
-	static int32 FastestStreetRaceLapTimes[TOTAL_RACES];	// ST_FLAP
-	static int32 FastestStreetRaceTimes[TOTAL_RACES];	// ST_FTIM
-	static int32 FastestSanchezLapTimes[TOTAL_SANCHEZ_TRACKS];	// ST_SATT
+	static int32 HighestScores[TOTAL_HIGHEST_SCORES]; // STHC_04
+	static int32 BestStreetRacePositions[TOTAL_RACES]; // ST_BPOS, ST_R_01 and so on
+	static int32 FastestStreetRaceLapTimes[TOTAL_RACES]; // ST_FLAP
+	static int32 FastestStreetRaceTimes[TOTAL_RACES]; // ST_FTIM
+	static int32 FastestSanchezLapTimes[TOTAL_SANCHEZ_TRACKS]; // ST_SATT
 	static int32 FastestSanchezTimes[TOTAL_SANCHEZ_TRACKS];
-	static int32 FastestBmxLapTimes[TOTAL_BMX_TRACKS];	// ST_BMXT
+	static int32 FastestBmxLapTimes[TOTAL_BMX_TRACKS]; // ST_BMXT
 	static int32 FastestBmxTimes[TOTAL_BMX_TRACKS];
-	static int32 FastestQuadLapTimes[TOTAL_QUAD_TRACKS];	// ST_QBTT
+	static int32 FastestQuadLapTimes[TOTAL_QUAD_TRACKS]; // ST_QBTT
 	static int32 FastestQuadTimes[TOTAL_QUAD_TRACKS];
-	static int32 FastestWaterSportsLapTimes[TOTAL_JETSKI_TRACKS];	// TT_JSKI
+	static int32 FastestWaterSportsLapTimes[TOTAL_JETSKI_TRACKS]; // TT_JSKI
 	static int32 FastestWaterSportsTimes[TOTAL_JETSKI_TRACKS];
-	static uint8 PropertiesOwned[TOTAL_BUSINESS_TYPES];	// PROP_T0 and so on: number of sites for each kind of business
-	static int32 BusinessJobsCompleted[TOTAL_BUSINESS_TYPES];	// JOBS_CP
-	static int32 FastestGolfLapTime;	// TT_GOLF
+	static uint8 PropertiesOwned[TOTAL_BUSINESS_TYPES]; // PROP_T0 and so on: number of sites for each kind of business
+	static int32 BusinessJobsCompleted[TOTAL_BUSINESS_TYPES]; // JOBS_CP
+	static int32 FastestGolfLapTime; // TT_GOLF
 	static int32 FastestGolfTime;
-	static uint32 AttacksWon;	// ATT_SUC: won / (won + lost)
+	static uint32 AttacksWon; // ATT_SUC: won / (won + lost)
 	static uint32 AttacksLost;
-	static uint32 TotalSuccessfulDefences;	// DEF_SUC
+	static uint32 TotalSuccessfulDefences; // DEF_SUC
 	static uint32 DefencesLost;
-	static uint32 EmpireDevelopmentCosts;	// money of the empire
+	static uint32 EmpireDevelopmentCosts; // money of the empire
 	static uint32 EmpireRepairCosts;
 	static uint32 BiggestPayday;
 	static uint32 TotalEmpireEarnings;
-	static uint8 EmpireSitesOwnedByVance;	// four percentages of the empire
+	static uint8 EmpireSitesOwnedByVance; // four percentages of the empire
 	static uint8 EmpireSitesOwnedByCholos;
 	static uint8 EmpireSitesOwnedBySharks;
 	static uint8 EmpireSitesOwnedByBikers;
@@ -105,24 +117,24 @@ class CStats { public:
 	static int32 NoMoreHurricanes;
 	static int32 ShowChaseStatOnScreen;
 	static uint16 UnlockedCostumes;
-	static uint16 BalloonsBurst;	// BAL_BUR
+	static uint16 BalloonsBurst; // BAL_BUR
 	static uint16 TotalNumberOfBalloons;
 	static int32 NumberOfExportedCars;
 	static int32 TotalNumberOfCarsForExport;
-	static float SanchezMaximumAir;	// ST_MAIR
+	static float SanchezMaximumAir; // ST_MAIR
 	static float BmxMaximumAir;
 	static float QuadMaximumAir;
 	static float GolfMaximumAir;
 	static int32 NumberOfClothingChanges;
 	static int32 TotalShopliftersApprehended;
-	static int32 HighestValueSavedCrimewave;	// money
+	static int32 HighestValueSavedCrimewave; // money
 	static int32 HighestLevelCrimewave;
-	static int32 MostDamageCausedOnCrash;	// money
-	static int32 MostDamageCausedOnRush;	// money
-	static int32 FastestTimeForMashinUpTheMall;	// the ones with INT_MAX are times
+	static int32 MostDamageCausedOnCrash; // money
+	static int32 MostDamageCausedOnRush; // money
+	static int32 FastestTimeForMashinUpTheMall; // the ones with INT_MAX are times
 	static int32 FastestTimesHarborHovercraftRace;
 	static int32 FastestTimesHaitiHovercraftRace;
-	static int32 HighestLevelAirRescue;	// highest levels
+	static int32 HighestLevelAirRescue; // highest levels
 	static int32 HighestLevelHeliSightSeeing;
 	static int32 NumberOfSightsViewedInViceSights;
 	static int32 HighestLevelFireCopter;
@@ -140,7 +152,7 @@ class CStats { public:
 	static float FurthestDriveOnRange;
 	static int32 BestTimeShootingRange;
 	static int32 BestScoreShootingRange;
-	static int32 BestAccuracyShootingRange;	// percentage
+	static int32 BestAccuracyShootingRange; // percentage
 	static float FavoriteRadioStationList[NUM_RADIOS];
 	static float TotalProgressInGame;
 

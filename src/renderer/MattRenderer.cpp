@@ -14,15 +14,26 @@
 #include "display.h"
 
 extern bool4 gbLighting;
-inline void SetLighting(bool on) { gbLighting = on; }
+inline void
+SetLighting(bool on)
+{
+	gbLighting = on;
+}
 
-void ClearDepthBuffer(int32 contexts, uint32 mask, bool zwrite);	// 263fd8, name ours: sets the frame buffer (inverted mask) and depth buffer registers of the contexts
-void DrawFullScreenAlpha(uint32 colour);	// 2640e8, name ours: draws a rectangle over the screen
-void unk_26FF38();	// empty in the game
+// 263fd8, name ours: sets the frame buffer (inverted mask) and depth buffer registers of the contexts
+void ClearDepthBuffer(int32 contexts, uint32 mask, bool zwrite);
+void DrawFullScreenAlpha(uint32 colour); // 2640e8, name ours: draws a rectangle over the screen
+void unk_26FF38(); // empty in the game
 
-namespace base { template<> void cSingleton<CMattRenderer>::CreateInstance(); }
+namespace base {
+template<> void cSingleton<CMattRenderer>::CreateInstance();
+}
 
-void MattRenderScene() { CMattRenderer::Instance()->Render(); }
+void
+MattRenderScene()
+{
+	CMattRenderer::Instance()->Render();
+}
 
 CMattRenderer::CMattRenderer() : m_numFrames(0) {}
 
@@ -31,12 +42,15 @@ CMattRenderer::Reset()
 {
 	m_numFrames = 0;
 	m_others.clear();
-	for(_STL::list<CEntity*>::iterator it = m_entities.begin(); it != m_entities.end(); ++it)
+	for (_STL::list<CEntity *>::iterator it = m_entities.begin(); it != m_entities.end(); ++it)
 		(*it)->bImBeingRendered = false;
 	m_entities.clear();
 }
 
-void CMattRenderer::ResetRenderStates() {}
+void
+CMattRenderer::ResetRenderStates()
+{
+}
 
 // the inside of the boats is written to the alpha of the picture, there is no water where it is set
 void
@@ -73,10 +87,10 @@ CMattRenderer::RenderBoatMasks()
 	CClock::CalcEnvMapTimeMultiplicator();
 	StartWaterMask();
 	CVehiclePool *pool = CPools::ms_pVehiclePool;
-	for(int32 i = 0; i < pool->GetSize(); i++){
+	for (int32 i = 0; i < pool->GetSize(); i++) {
 		CVehicle *veh = pool->GetSlot(i);
-		if(veh && veh->m_vehType == VEHICLE_TYPE_BOAT)
-			((CBoat*)veh)->RenderWaterOutPolys();
+		if (veh && veh->m_vehType == VEHICLE_TYPE_BOAT)
+			((CBoat *)veh)->RenderWaterOutPolys();
 	}
 }
 
@@ -84,9 +98,9 @@ CMattRenderer::RenderBoatMasks()
 void
 CMattRenderer::RenderWater()
 {
-	if(TheCamera.GetScreenFadeStatus() == FADE_NONE)
+	if (TheCamera.GetScreenFadeStatus() == FADE_NONE)
 		return;
-	if(TheCamera.GetScreenFadeStatus() == FADE_IN && TheCamera.m_fFLOATingFade > 240.0f)
+	if (TheCamera.GetScreenFadeStatus() == FADE_IN && TheCamera.m_fFLOATingFade > 240.0f)
 		return;
 	gbLighting = false;
 	RenderBoatMasks();
@@ -96,9 +110,11 @@ CMattRenderer::RenderWater()
 	CClock::ms_EnvMapTimeMultiplicator = 1.0f;
 	CWaterLevel::RenderWater();
 	CVehiclePool *pool = CPools::ms_pVehiclePool;
-	for(int32 i = 0; i < pool->GetSize(); i++){
+	for (int32 i = 0; i < pool->GetSize(); i++) {
 		CVehicle *veh = pool->GetSlot(i);
-		if(veh && (veh->GetVehicleType() == VEHICLE_TYPE_BOAT || veh->GetVehicleType() == VEHICLE_TYPE_JETSKI || veh->pHandling->Flags & 0x800000))
+		if (veh &&
+			(veh->GetVehicleType() == VEHICLE_TYPE_BOAT || veh->GetVehicleType() == VEHICLE_TYPE_JETSKI ||
+				veh->pHandling->Flags & 0x800000))
 			veh->RenderWakes();
 	}
 	gbLighting = true;
@@ -126,9 +142,11 @@ CMattRenderer::Render()
 }
 
 namespace base {
-template<> CMattRenderer *cSingleton<CMattRenderer>::mspInstance = nil;	// behind its first use; perhaps a template of the header in the original
+// behind its first use; perhaps a template of the header in the original
+template<> CMattRenderer *cSingleton<CMattRenderer>::mspInstance = nil;
 
-template<> void cSingleton<CMattRenderer>::CreateInstance()
+template<> void
+cSingleton<CMattRenderer>::CreateInstance()
 {
 	mspInstance = new CMattRenderer;
 	cResidentList::Instance()->Add(mspInstance);

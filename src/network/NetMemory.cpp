@@ -3,7 +3,4 @@
 
 cNetMemory gNetMemory;
 
-cNetMemory::cNetMemory()
-{
-	unk_12C = 0;
-}
+cNetMemory::cNetMemory() { unk_12C = 0; }

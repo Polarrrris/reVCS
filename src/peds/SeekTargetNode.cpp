@@ -1,32 +1,36 @@
-// CSeekTargetNode: a node of the pedestrian paths as target of a ped's way, new in VCS (0x126FC0 to 0x12780C); the game never makes one. Names ours
+// CSeekTargetNode: a node of the pedestrian paths as target of a ped's way, new in VCS (0x126FC0 to 0x12780C); the game
+// never makes one. Names ours
 #include "seeknodes.h"
 
-extern float gSeekReplaceDistance;	// 0x4C79E4
+extern float gSeekReplaceDistance; // 0x4C79E4
 
-void CPathFind::GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
+void
+CPathFind::GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
 {
 	nodes->nodeId2 = ConnectedNode(node->firstLink + num);
 	nodes->node2 = &m_pathNodes[nodes->nodeId2];
 	nodes->node1 = node;
 	nodes->nodeId1 = node - m_pathNodes;
 }
-inline void CPathFind::GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
+inline void
+CPathFind::GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
 {
 	GetNodesOfLink(node, num, nodes);
 	nodes->linkId = m_carPathConnections[node->firstLink + num];
 	nodes->link = &m_carPathLinks[nodes->linkId];
 }
 
-void GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
+void
+GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
 {
 	link->m_found = true;
-	if(target->GetNext() == NULL || target->GetNext()->GetType() != SEEK_TARGET_NODE){
+	if (target->GetNext() == NULL || target->GetNext()->GetType() != SEEK_TARGET_NODE) {
 		link->m_found = false;
 		return;
 	}
-	uint16 next = ((CSeekTargetNode*)target->GetNext())->m_node;
+	uint16 next = ((CSeekTargetNode *)target->GetNext())->m_node;
 	link->m_num = FindLinkOfNode(target->m_node, next);
-	if(link->m_num == -1){
+	if (link->m_num == -1) {
 		link->m_found = false;
 		return;
 	}
@@ -39,14 +43,16 @@ CSeekTargetNode::CSeekTargetNode() : CSeekTarget(SEEK_TARGET_NODE)
 	bUnk10_16 = false;
 }
 
-void CSeekTargetNode::SetNode(uint16 node)
+void
+CSeekTargetNode::SetNode(uint16 node)
 {
 	m_node = node;
 	bUnk10_16 = false;
 	UpdateHeight();
 }
 
-void CSeekTargetNode::UpdateHeight()
+void
+CSeekTargetNode::UpdateHeight()
 {
 	int32 unused;
 	CVector pos = gpThePaths->m_pathNodes[m_node].GetPosition();
@@ -55,18 +61,20 @@ void CSeekTargetNode::UpdateHeight()
 }
 
 // in the middle of the link to the next node, on the lane
-CVector CSeekTargetNode::GetPositionOnLink()
+CVector
+CSeekTargetNode::GetPositionOnLink()
 {
 	CVector pos;
 	sSeekNodeLink link;
 	GetNextNodeLink(this, &link);
 	float offset;
-	if(link.m_nodes.link->numLeftLanes == 0)
+	if (link.m_nodes.link->numLeftLanes == 0)
 		offset = (m_nLane * 2.0f + (1.0f - link.m_nodes.link->numRightLanes)) * 2.5f;
-	else if(link.m_nodes.link->numRightLanes == 0)
+	else if (link.m_nodes.link->numRightLanes == 0)
 		offset = (m_nLane * 2.0f + (1.0f - link.m_nodes.link->numLeftLanes)) * 2.5f;
 	else
-		offset = (m_nLane * 2.0f + 1.0f) * 2.5f + Max(link.m_nodes.node1->width, link.m_nodes.node2->width) / (2 * 8.0f);
+		offset =
+			(m_nLane * 2.0f + 1.0f) * 2.5f + Max(link.m_nodes.node1->width, link.m_nodes.node2->width) / (2 * 8.0f);
 	CVector pos1 = link.m_nodes.node1->GetPosition();
 	CVector pos2 = link.m_nodes.node2->GetPosition();
 	pos = (pos1 + pos2) * 0.5f;
@@ -79,10 +87,11 @@ CVector CSeekTargetNode::GetPositionOnLink()
 	return pos;
 }
 
-CVector CSeekTargetNode::GetPosition()
+CVector
+CSeekTargetNode::GetPosition()
 {
 	CVector pos;
-	if(bUnk10_16)
+	if (bUnk10_16)
 		pos = GetPositionOnLink();
 	else
 		pos = gpThePaths->m_pathNodes[m_node].GetPosition();
@@ -90,55 +99,62 @@ CVector CSeekTargetNode::GetPosition()
 	return pos;
 }
 
-CVector CSeekTargetNode::GetSpeed()
+CVector
+CSeekTargetNode::GetSpeed()
 {
 	return CVector(0.0f, 0.0f, 0.0f);
 }
 
-float CSeekTargetNode::GetRadius()
+float
+CSeekTargetNode::GetRadius()
 {
 	return 0.0f;
 }
 
-int32 CSeekTargetNode::GetUnk18()
+int32
+CSeekTargetNode::GetUnk18()
 {
 	return 0;
 }
 
-void CSeekTargetNode::SetMoved()
+void
+CSeekTargetNode::SetMoved()
 {
 }
 
-bool CSeekTargetNode::Replace(CSeekTarget *other, int32 *same)
+bool
+CSeekTargetNode::Replace(CSeekTarget *other, int32 *same)
 {
 	*same = false;
-	if(other->GetType() != GetType())
+	if (other->GetType() != GetType())
 		return false;
-	if(((CSeekTargetNode*)other)->m_node == m_node){
+	if (((CSeekTargetNode *)other)->m_node == m_node) {
 		*same = true;
 		return true;
 	}
 	CSeekWay way;
 	way.SetEnds(this, other);
-	if(way.GetDistance() < gSeekReplaceDistance){
+	if (way.GetDistance() < gSeekReplaceDistance) {
 		GetPrev()->bDone = false;
-		SetNode(((CSeekTargetNode*)other)->m_node);
+		SetNode(((CSeekTargetNode *)other)->m_node);
 		return true;
 	}
 	return false;
 }
 
-void CSeekTargetNode::Process(CSeekWay *way, sSeekState *state)
+void
+CSeekTargetNode::Process(CSeekWay *way, sSeekState *state)
 {
-	if(state->m_seek->IsNear(way))
+	if (state->m_seek->IsNear(way))
 		state->m_result = 2;
 	else
 		state->m_result = 3;
 }
 
-int32 CSeekTargetNode::Compare(CSeekTarget *other)
+int32
+CSeekTargetNode::Compare(CSeekTarget *other)
 {
-	if(other->GetType() == SEEK_TARGET_NODE)
-		return ((CSeekTargetNode*)other)->m_node == m_node;
+	if (other->GetType() == SEEK_TARGET_NODE)
+		return ((CSeekTargetNode *)other)->m_node == m_node;
 	return 2;
 }

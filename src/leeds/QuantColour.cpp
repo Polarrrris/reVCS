@@ -16,7 +16,7 @@ Clamp(double x, const double &low, float high)
 static inline double
 ToCurve(double x, float gamma)
 {
-	if(x >= 2.0f / 17.0f)
+	if (x >= 2.0f / 17.0f)
 		return powf(x, 3.0 / gamma);
 	return powf(x, 1.0 / gamma) * 0.14291365f;
 }
@@ -24,12 +24,16 @@ ToCurve(double x, float gamma)
 static inline double
 FromCurve(double x, float gamma)
 {
-	if(x >= 0.05402696132659912)
+	if (x >= 0.05402696132659912)
 		return powf(x, gamma * (1.0 / 3.0));
 	return powf(x * 6.9972320270743555, gamma);
 }
 
-static inline float ToUnit(const float &x) { return ::Clamp(x, 0.0f, 1.0f); }
+static inline float
+ToUnit(const float &x)
+{
+	return ::Clamp(x, 0.0f, 1.0f);
+}
 
 void
 sQuantColour::FromRGB(float alpha, float red, float green, float blue, float gamma)

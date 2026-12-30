@@ -2,7 +2,8 @@
 #include "commands.h"
 
 // CB ADD_HOSPITAL_RESTART
-int32 CRunningScript::CommandAddHospitalRestart(int32 command)
+int32
+CRunningScript::CommandAddHospitalRestart(int32 command)
 {
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
@@ -15,7 +16,8 @@ int32 CRunningScript::CommandAddHospitalRestart(int32 command)
 }
 
 // CC ADD_POLICE_RESTART
-int32 CRunningScript::CommandAddPoliceRestart(int32 command)
+int32
+CRunningScript::CommandAddPoliceRestart(int32 command)
 {
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
@@ -28,7 +30,8 @@ int32 CRunningScript::CommandAddPoliceRestart(int32 command)
 }
 
 // CD OVERRIDE_NEXT_RESTART
-int32 CRunningScript::CommandOverrideNextRestart(int32 command)
+int32
+CRunningScript::CommandOverrideNextRestart(int32 command)
 {
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);

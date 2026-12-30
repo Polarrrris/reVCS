@@ -27,31 +27,31 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 	rot.z = 0.0f;
 	rot.w = 0.0f;
 
-	if(association->flags & ASSOC_RUNNING){
+	if (association->flags & ASSOC_RUNNING) {
 		remainingTime -= association->timeStep;
-		if(remainingTime <= 0.0f)
+		if (remainingTime <= 0.0f)
 			looped = NextKeyFrame();
 	}
 
 	float blend = association->GetBlendAmount(weight);
-	if(blend > 0.0f){
-		KeyFrameTrans *kfB = (KeyFrameTrans*)((uint8*)sequence->keyFrames + frameB);
-		KeyFrameTrans *kfA = (KeyFrameTrans*)((uint8*)sequence->keyFrames + frameA);
+	if (blend > 0.0f) {
+		KeyFrameTrans *kfB = (KeyFrameTrans *)((uint8 *)sequence->keyFrames + frameB);
+		KeyFrameTrans *kfA = (KeyFrameTrans *)((uint8 *)sequence->keyFrames + frameA);
 		float dt = kfA->deltaTime;
 		float t = dt == 0.0f ? 0.0f : (dt - remainingTime) / dt;
-		if(sequence->type & CAnimBlendSequence::KF_TRANS){
+		if (sequence->type & CAnimBlendSequence::KF_TRANS) {
 			CVector diff = kfA->translation - kfB->translation;
 			trans = kfB->translation + t * diff;
 			trans *= blend;
-			if(association->IsMirrored())
+			if (association->IsMirrored())
 				trans.x = -trans.x;
 		}
-		if(sequence->type & CAnimBlendSequence::KF_ROT){
+		if (sequence->type & CAnimBlendSequence::KF_ROT) {
 			CQuaternion rotB, rotA;
-			if(association->IsMirrored() && sequence->boneTag != 6){
+			if (association->IsMirrored() && sequence->boneTag != 6) {
 				rotB = GetMirroredRotation(sequence, kfB);
 				rotA = GetMirroredRotation(sequence, kfA);
-			}else{
+			} else {
 				rotB = kfB->rotation;
 				rotA = kfA->rotation;
 			}
@@ -71,18 +71,18 @@ CAnimBlendNode::NextKeyFrame()
 	CAnimBlendSequence *sequence = GetSequence();
 	int32 numFrames = sequence->numFrames;
 
-	if(numFrames < 2)
+	if (numFrames < 2)
 		return false;
 
 	looped = false;
 	size = sequence->HasFlag(CAnimBlendSequence::KF_TRANS) ? sizeof(KeyFrameTrans) : sizeof(KeyFrame);
-	end = (KeyFrame*)((uint8*)sequence->GetKeyFrame(0) + size * numFrames);
-	kf = (KeyFrame*)((uint8*)sequence->keyFrames + frameA);
-	while(remainingTime <= 0.0f){
-		kf = (KeyFrame*)((uint8*)kf + size);
-		if(kf >= end){
+	end = (KeyFrame *)((uint8 *)sequence->GetKeyFrame(0) + size * numFrames);
+	kf = (KeyFrame *)((uint8 *)sequence->keyFrames + frameA);
+	while (remainingTime <= 0.0f) {
+		kf = (KeyFrame *)((uint8 *)kf + size);
+		if (kf >= end) {
 			looped = true;
-			if((association->flags & ASSOC_REPEAT) == 0){
+			if ((association->flags & ASSOC_REPEAT) == 0) {
 				remainingTime = 0.0f;
 				return false;
 			}
@@ -90,12 +90,12 @@ CAnimBlendNode::NextKeyFrame()
 		}
 		remainingTime += kf->deltaTime;
 	}
-	if(kf == sequence->GetKeyFrame(0))
-		prev = (KeyFrame*)((uint8*)kf + size * (numFrames - 1));
+	if (kf == sequence->GetKeyFrame(0))
+		prev = (KeyFrame *)((uint8 *)kf + size * (numFrames - 1));
 	else
-		prev = (KeyFrame*)((uint8*)kf - size);
-	frameA = (uint8*)kf - (uint8*)sequence->keyFrames;
-	frameB = (uint8*)prev - (uint8*)sequence->keyFrames;
+		prev = (KeyFrame *)((uint8 *)kf - size);
+	frameA = (uint8 *)kf - (uint8 *)sequence->keyFrames;
+	frameB = (uint8 *)prev - (uint8 *)sequence->keyFrames;
 	CalcDeltas();
 	return looped;
 }
@@ -103,19 +103,19 @@ CAnimBlendNode::NextKeyFrame()
 void
 CAnimBlendNode::CalcDeltas()
 {
-	if(association->IsMirrored()){
-		if((mirroredSequence->type & CAnimBlendSequence::KF_ROT) == 0)
+	if (association->IsMirrored()) {
+		if ((mirroredSequence->type & CAnimBlendSequence::KF_ROT) == 0)
 			return;
-		KeyFrame *kfB = (KeyFrame*)((uint8*)mirroredSequence->keyFrames + frameB);
-		KeyFrame *kfA = (KeyFrame*)((uint8*)mirroredSequence->keyFrames + frameA);
+		KeyFrame *kfB = (KeyFrame *)((uint8 *)mirroredSequence->keyFrames + frameB);
+		KeyFrame *kfA = (KeyFrame *)((uint8 *)mirroredSequence->keyFrames + frameA);
 		CQuaternion rotB = GetMirroredRotation(mirroredSequence, kfB);
 		CQuaternion rotA = GetMirroredRotation(mirroredSequence, kfA);
 		InitSlerp(rotB, rotA, &theta0, &theta1);
-	}else{
-		if((sequence->type & CAnimBlendSequence::KF_ROT) == 0)
+	} else {
+		if ((sequence->type & CAnimBlendSequence::KF_ROT) == 0)
 			return;
-		KeyFrame *kfB = (KeyFrame*)((uint8*)sequence->keyFrames + frameB);
-		KeyFrame *kfA = (KeyFrame*)((uint8*)sequence->keyFrames + frameA);
+		KeyFrame *kfB = (KeyFrame *)((uint8 *)sequence->keyFrames + frameB);
+		KeyFrame *kfA = (KeyFrame *)((uint8 *)sequence->keyFrames + frameA);
 		InitSlerp(kfB->rotation, kfA->rotation, &theta0, &theta1);
 	}
 }
@@ -130,16 +130,16 @@ CAnimBlendNode::GetCurrentTranslation(CVector &trans, float weight)
 	trans.z = 0.0f;
 
 	float blend = association->GetBlendAmount(weight);
-	if(blend > 0.0f){
-		KeyFrameTrans *kfB = (KeyFrameTrans*)((uint8*)sequence->keyFrames + frameB);
-		KeyFrameTrans *kfA = (KeyFrameTrans*)((uint8*)sequence->keyFrames + frameA);
+	if (blend > 0.0f) {
+		KeyFrameTrans *kfB = (KeyFrameTrans *)((uint8 *)sequence->keyFrames + frameB);
+		KeyFrameTrans *kfA = (KeyFrameTrans *)((uint8 *)sequence->keyFrames + frameA);
 		float dt = kfA->deltaTime;
 		float t = dt == 0.0f ? 0.0f : (dt - remainingTime) / dt;
-		if(sequence->type & CAnimBlendSequence::KF_TRANS){
+		if (sequence->type & CAnimBlendSequence::KF_TRANS) {
 			CVector diff = kfA->translation - kfB->translation;
 			trans = kfB->translation + t * diff;
 			trans *= blend;
-			if(association->IsMirrored())
+			if (association->IsMirrored())
 				trans.x = -trans.x;
 		}
 	}
@@ -153,11 +153,11 @@ CAnimBlendNode::GetEndTranslation(CVector &trans, float weight)
 	trans = CVector(0.0f, 0.0f, 0.0f);
 
 	float blend = association->GetBlendAmount(weight);
-	if(blend > 0.0f){
-		KeyFrameTrans *kf = (KeyFrameTrans*)sequence->GetKeyFrame(sequence->numFrames - 1);
-		if(sequence->type & CAnimBlendSequence::KF_TRANS){
+	if (blend > 0.0f) {
+		KeyFrameTrans *kf = (KeyFrameTrans *)sequence->GetKeyFrame(sequence->numFrames - 1);
+		if (sequence->type & CAnimBlendSequence::KF_TRANS) {
 			trans = CVector(kf->translation) * blend;
-			if(association->IsMirrored())
+			if (association->IsMirrored())
 				trans.x = -trans.x;
 		}
 	}
@@ -170,35 +170,35 @@ CAnimBlendNode::FindKeyFrame(float t)
 	uint8 *kf, *prev, *end;
 	CAnimBlendSequence *sequence = GetSequence();
 
-	if(sequence->numFrames < 1)
+	if (sequence->numFrames < 1)
 		return false;
 
-	kf = (uint8*)sequence->GetKeyFrame(0);
+	kf = (uint8 *)sequence->GetKeyFrame(0);
 	prev = kf;
-	if(sequence->numFrames == 1){
+	if (sequence->numFrames == 1) {
 		frameA = 0;
 		frameB = 0;
 		remainingTime = 0.0f;
 		CalcDeltas();
 		return true;
-	}else{
+	} else {
 		size = sequence->type & CAnimBlendSequence::KF_TRANS ? sizeof(KeyFrameTrans) : sizeof(KeyFrame);
 		end = kf + size * sequence->numFrames;
-		for(kf += size; t > ((KeyFrame*)kf)->deltaTime; kf += size){
-			t -= ((KeyFrame*)kf)->deltaTime;
-			if(kf + size >= end){
-				if((association->flags & ASSOC_REPEAT) == 0){
+		for (kf += size; t > ((KeyFrame *)kf)->deltaTime; kf += size) {
+			t -= ((KeyFrame *)kf)->deltaTime;
+			if (kf + size >= end) {
+				if ((association->flags & ASSOC_REPEAT) == 0) {
 					CalcDeltas();
 					remainingTime = 0.0f;
 					return false;
 				}
-				kf = (uint8*)sequence->GetKeyFrame(0) - size;
+				kf = (uint8 *)sequence->GetKeyFrame(0) - size;
 			}
 			prev = kf;
 		}
-		frameA = kf - (uint8*)sequence->keyFrames;
-		frameB = prev - (uint8*)sequence->keyFrames;
-		remainingTime = (float)((KeyFrame*)kf)->deltaTime - t;
+		frameA = kf - (uint8 *)sequence->keyFrames;
+		frameB = prev - (uint8 *)sequence->keyFrames;
+		remainingTime = (float)((KeyFrame *)kf)->deltaTime - t;
 		CalcDeltas();
 		return true;
 	}
@@ -207,7 +207,7 @@ CAnimBlendNode::FindKeyFrame(float t)
 void
 CAnimBlendNode::SetSequence(CAnimBlendSequence *seq)
 {
-	if(cSmallHeap::msInstance.IsInside(sequence))
+	if (cSmallHeap::msInstance.IsInside(sequence))
 		CStreaming::UnregisterPointer(&sequence, 0);
 	sequence = seq;
 	CStreaming::RegisterPointer(&sequence, 0, true);
@@ -217,7 +217,7 @@ CAnimBlendNode::SetSequence(CAnimBlendSequence *seq)
 void
 CAnimBlendNode::SetMirroredSequence(CAnimBlendSequence *seq)
 {
-	if(cSmallHeap::msInstance.IsInside(mirroredSequence))
+	if (cSmallHeap::msInstance.IsInside(mirroredSequence))
 		CStreaming::UnregisterPointer(&mirroredSequence, 0);
 	mirroredSequence = seq;
 	CStreaming::RegisterPointer(&mirroredSequence, 0, true);
@@ -227,13 +227,13 @@ CAnimBlendNode::SetMirroredSequence(CAnimBlendSequence *seq)
 void
 CAnimBlendNode::Shutdown()
 {
-	if(cSmallHeap::msInstance.IsInside(sequence))
+	if (cSmallHeap::msInstance.IsInside(sequence))
 		CStreaming::UnregisterPointer(&sequence, 0);
-	if(cSmallHeap::msInstance.IsInside(mirroredSequence))
+	if (cSmallHeap::msInstance.IsInside(mirroredSequence))
 		CStreaming::UnregisterPointer(&mirroredSequence, 0);
 }
 
-CAnimBlendNode&
+CAnimBlendNode &
 CAnimBlendNode::operator=(const CAnimBlendNode &other)
 {
 	theta0 = other.theta0;
@@ -247,24 +247,25 @@ CAnimBlendNode::operator=(const CAnimBlendNode &other)
 	return *this;
 }
 
-CAnimBlendSequence*
+CAnimBlendSequence *
 CAnimBlendNode::GetSequence()
 {
-	if(association->IsMirrored()){
+	if (association->IsMirrored()) {
 		CStreaming::CheckPointer(&mirroredSequence);
 		return mirroredSequence;
-	}else{
+	} else {
 		CStreaming::CheckPointer(&sequence);
 		return sequence;
 	}
 }
 
-// the rotation turned over to the other side of the body; the root and the pelvis have other axes than the rest. 0x2F1D38, far behind this file
+// the rotation turned over to the other side of the body; the root and the pelvis have other axes than the rest.
+// 0x2F1D38, far behind this file
 CQuaternion
 GetMirroredRotation(CAnimBlendSequence *sequence, KeyFrame *frame)
 {
 	CQuaternion q = frame->rotation;
-	if(sequence->boneTag == 0){
+	if (sequence->boneTag == 0) {
 		CQuaternion r;
 		q.y = -q.y;
 		q.w = -q.w;
@@ -274,7 +275,7 @@ GetMirroredRotation(CAnimBlendSequence *sequence, KeyFrame *frame)
 		r.w = -q.z;
 		return r;
 	}
-	if(sequence->boneTag == 1){
+	if (sequence->boneTag == 1) {
 		CQuaternion r;
 		q.w = -q.w;
 		q.z = -q.z;
@@ -290,7 +291,8 @@ GetMirroredRotation(CAnimBlendSequence *sequence, KeyFrame *frame)
 }
 
 // returns nothing in the original ($2 is not set) and stores each part before the next call
-void UncompressVector(CVector &v, const CompressedAnimVector &c)
+void
+UncompressVector(CVector &v, const CompressedAnimVector &c)
 {
 	v.x = CompressedFloatToFloat(c.x);
 	v.y = CompressedFloatToFloat(c.y);

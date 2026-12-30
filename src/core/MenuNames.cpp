@@ -1,4 +1,5 @@
-// The names in the menu files (RUNDATA/FrontEnd/*.psp) and their numbers, 0x3E15E0 to 0x3E2CB8. The name of the file is ours
+// The names in the menu files (RUNDATA/FrontEnd/*.psp) and their numbers, 0x3E15E0 to 0x3E2CB8. The name of the file is
+// ours
 #include "types.h"
 #include "stlstring.h"
 #include "menuitem.h"
@@ -7,19 +8,19 @@
 int32
 GetTrigger(const _STL::string &name)
 {
-	if(name == "TRIGGER_LEFT_PRESSED")
+	if (name == "TRIGGER_LEFT_PRESSED")
 		return TRIGGER_LEFT_PRESSED;
-	if(name == "TRIGGER_RIGHT_PRESSED")
+	if (name == "TRIGGER_RIGHT_PRESSED")
 		return TRIGGER_RIGHT_PRESSED;
-	if(name == "TRIGGER_UP_PRESSED")
+	if (name == "TRIGGER_UP_PRESSED")
 		return TRIGGER_UP_PRESSED;
-	if(name == "TRIGGER_DOWN_PRESSED")
+	if (name == "TRIGGER_DOWN_PRESSED")
 		return TRIGGER_DOWN_PRESSED;
-	if(name == "TRIGGER_OK_PRESSED")
+	if (name == "TRIGGER_OK_PRESSED")
 		return TRIGGER_OK_PRESSED;
-	if(name == "TRIGGER_CANCEL_PRESSED")
+	if (name == "TRIGGER_CANCEL_PRESSED")
 		return TRIGGER_CANCEL_PRESSED;
-	if(name == "TRIGGER_ON_HIGHLIGHT")
+	if (name == "TRIGGER_ON_HIGHLIGHT")
 		return TRIGGER_ON_HIGHLIGHT;
 	return TRIGGER_NONE;
 }
@@ -27,7 +28,7 @@ GetTrigger(const _STL::string &name)
 _STL::string
 GetTriggerName(int32 trigger)
 {
-	switch(trigger){
+	switch (trigger) {
 	case TRIGGER_LEFT_PRESSED: return "TRIGGER_LEFT_PRESSED";
 	case TRIGGER_RIGHT_PRESSED: return "TRIGGER_RIGHT_PRESSED";
 	case TRIGGER_UP_PRESSED: return "TRIGGER_UP_PRESSED";
@@ -42,59 +43,59 @@ GetTriggerName(int32 trigger)
 int32
 GetAction(const _STL::string &name)
 {
-	if(name == "ACTION_HIGHLIGHT_ELEMENT_BY_NAME")
+	if (name == "ACTION_HIGHLIGHT_ELEMENT_BY_NAME")
 		return ACTION_HIGHLIGHT_ELEMENT_BY_NAME;
-	if(name == "ACTION_NEXT_MENU_STATE")
+	if (name == "ACTION_NEXT_MENU_STATE")
 		return ACTION_NEXT_MENU_STATE;
-	if(name == "ACTION_PREV_MENU_STATE")
+	if (name == "ACTION_PREV_MENU_STATE")
 		return ACTION_PREV_MENU_STATE;
-	if(name == "ACTION_SET_ACTIVE_PAGE")
+	if (name == "ACTION_SET_ACTIVE_PAGE")
 		return ACTION_SET_ACTIVE_PAGE;
-	if(name == "ACTION_CLEAR_ACTIVE_PAGE")
+	if (name == "ACTION_CLEAR_ACTIVE_PAGE")
 		return ACTION_CLEAR_ACTIVE_PAGE;
-	if(name == "ACTION_FOCUS_TO_ACTIVE_PAGE")
+	if (name == "ACTION_FOCUS_TO_ACTIVE_PAGE")
 		return ACTION_FOCUS_TO_ACTIVE_PAGE;
-	if(name == "ACTION_FOCUS_TO_MASTER_PAGE")
+	if (name == "ACTION_FOCUS_TO_MASTER_PAGE")
 		return ACTION_FOCUS_TO_MASTER_PAGE;
-	if(name == "ACTION_RESET_SCROLLING_TEXT")
+	if (name == "ACTION_RESET_SCROLLING_TEXT")
 		return ACTION_RESET_SCROLLING_TEXT;
-	if(name == "ACTION_LOAD_GAME")
+	if (name == "ACTION_LOAD_GAME")
 		return ACTION_LOAD_GAME;
-	if(name == "ACTION_NEW_GAME")
+	if (name == "ACTION_NEW_GAME")
 		return ACTION_NEW_GAME;
-	if(name == "ACTION_DELETE_GAME")
+	if (name == "ACTION_DELETE_GAME")
 		return ACTION_DELETE_GAME;
-	if(name == "ACTION_REFRESH_PAGE")
+	if (name == "ACTION_REFRESH_PAGE")
 		return ACTION_REFRESH_PAGE;
-	if(name == "ACTION_UNLOAD_MULTIPLAYER_MODULES")
+	if (name == "ACTION_UNLOAD_MULTIPLAYER_MODULES")
 		return ACTION_UNLOAD_MULTIPLAYER_MODULES;
-	if(name == "ACTION_SET_NAMED_ELEMENT_VISIBLE")
+	if (name == "ACTION_SET_NAMED_ELEMENT_VISIBLE")
 		return ACTION_SET_NAMED_ELEMENT_VISIBLE;
-	if(name == "ACTION_RETURN_TO_GAME")
+	if (name == "ACTION_RETURN_TO_GAME")
 		return ACTION_RETURN_TO_GAME;
-	if(name == "ACTION_SAVE_GAME")
+	if (name == "ACTION_SAVE_GAME")
 		return ACTION_SAVE_GAME;
-	if(name == "ACTION_LOAD_GAME_CONFIRM_YES")
+	if (name == "ACTION_LOAD_GAME_CONFIRM_YES")
 		return ACTION_LOAD_GAME_CONFIRM_YES;
-	if(name == "ACTION_LOAD_GAME_CONFIRM_NO")
+	if (name == "ACTION_LOAD_GAME_CONFIRM_NO")
 		return ACTION_LOAD_GAME_CONFIRM_NO;
-	if(name == "ACTION_MEM_CARD_RECHECK")
+	if (name == "ACTION_MEM_CARD_RECHECK")
 		return ACTION_MEM_CARD_RECHECK;
-	if(name == "ACTION_MEM_CARD_PROCEED")
+	if (name == "ACTION_MEM_CARD_PROCEED")
 		return ACTION_MEM_CARD_PROCEED;
-	if(name == "ACTION_SET_ACTIVE_PAGE_IF_SLOT_VALID")
+	if (name == "ACTION_SET_ACTIVE_PAGE_IF_SLOT_VALID")
 		return ACTION_SET_ACTIVE_PAGE_IF_SLOT_VALID;
-	if(name == "ACTION_PRE_LOAD_SLOT_CHECK")
+	if (name == "ACTION_PRE_LOAD_SLOT_CHECK")
 		return ACTION_PRE_LOAD_SLOT_CHECK;
-	if(name == "ACTION_PRE_DELETE_SLOT_CHECK")
+	if (name == "ACTION_PRE_DELETE_SLOT_CHECK")
 		return ACTION_PRE_DELETE_SLOT_CHECK;
-	if(name == "ACTION_PRE_SAVE_SLOT_CHECK")
+	if (name == "ACTION_PRE_SAVE_SLOT_CHECK")
 		return ACTION_PRE_SAVE_SLOT_CHECK;
-	if(name == "ACTION_SET_BUTTON_CONFIG")
+	if (name == "ACTION_SET_BUTTON_CONFIG")
 		return ACTION_SET_BUTTON_CONFIG;
-	if(name == "ACTION_RESET_GAME_OPTIONS")
+	if (name == "ACTION_RESET_GAME_OPTIONS")
 		return ACTION_RESET_GAME_OPTIONS;
-	if(name == "ACTION_VIBRATE_PAD")
+	if (name == "ACTION_VIBRATE_PAD")
 		return ACTION_VIBRATE_PAD;
 	return NUM_ACTIONS;
 }
@@ -102,7 +103,7 @@ GetAction(const _STL::string &name)
 _STL::string
 GetActionName(int32 action)
 {
-	switch(action){
+	switch (action) {
 	case ACTION_HIGHLIGHT_ELEMENT_BY_NAME: return "ACTION_HIGHLIGHT_ELEMENT_BY_NAME";
 	case ACTION_NEXT_MENU_STATE: return "ACTION_NEXT_MENU_STATE";
 	case ACTION_PREV_MENU_STATE: return "ACTION_PREV_MENU_STATE";
@@ -137,45 +138,45 @@ GetActionName(int32 action)
 int32
 GetHook(const _STL::string &name)
 {
-	if(name == "HOOK_NONE")
+	if (name == "HOOK_NONE")
 		return HOOK_NONE;
-	if(name == "HOOK_MUSIC_VOLUME")
+	if (name == "HOOK_MUSIC_VOLUME")
 		return HOOK_MUSIC_VOLUME;
-	if(name == "HOOK_SFX_VOLUME")
+	if (name == "HOOK_SFX_VOLUME")
 		return HOOK_SFX_VOLUME;
-	if(name == "HOOK_SHOW_SUBTITLES")
+	if (name == "HOOK_SHOW_SUBTITLES")
 		return HOOK_SHOW_SUBTITLES;
-	if(name == "HOOK_BRIGHTNESS")
+	if (name == "HOOK_BRIGHTNESS")
 		return HOOK_BRIGHTNESS;
-	if(name == "HOOK_RADAR_MODE")
+	if (name == "HOOK_RADAR_MODE")
 		return HOOK_RADAR_MODE;
-	if(name == "HOOK_HUD_MODE")
+	if (name == "HOOK_HUD_MODE")
 		return HOOK_HUD_MODE;
-	if(name == "HOOK_CRIMINAL_RATING")
+	if (name == "HOOK_CRIMINAL_RATING")
 		return HOOK_CRIMINAL_RATING;
-	if(name == "HOOK_PAD_SETUP")
+	if (name == "HOOK_PAD_SETUP")
 		return HOOK_PAD_SETUP;
-	if(name == "HOOK_PAD_INVERT_LOOK")
+	if (name == "HOOK_PAD_INVERT_LOOK")
 		return HOOK_PAD_INVERT_LOOK;
-	if(name == "HOOK_PAD_SWAP_ANALOGUE_AND_DPAD")
+	if (name == "HOOK_PAD_SWAP_ANALOGUE_AND_DPAD")
 		return HOOK_PAD_SWAP_ANALOGUE_AND_DPAD;
-	if(name == "HOOK_PAD_VIEW_ONFOOT")
+	if (name == "HOOK_PAD_VIEW_ONFOOT")
 		return HOOK_PAD_VIEW_ONFOOT;
-	if(name == "HOOK_USE_CUSTOM_TRACKS")
+	if (name == "HOOK_USE_CUSTOM_TRACKS")
 		return HOOK_USE_CUSTOM_TRACKS;
-	if(name == "HOOK_RADIO_STATION")
+	if (name == "HOOK_RADIO_STATION")
 		return HOOK_RADIO_STATION;
-	if(name == "HOOK_WIDESCREEN_MODE")
+	if (name == "HOOK_WIDESCREEN_MODE")
 		return HOOK_WIDESCREEN_MODE;
-	if(name == "HOOK_LANGUAGE_MODE")
+	if (name == "HOOK_LANGUAGE_MODE")
 		return HOOK_LANGUAGE_MODE;
-	if(name == "HOOK_SCREENPOS_MODE")
+	if (name == "HOOK_SCREENPOS_MODE")
 		return HOOK_SCREENPOS_MODE;
-	if(name == "HOOK_MONO_MODE")
+	if (name == "HOOK_MONO_MODE")
 		return HOOK_MONO_MODE;
-	if(name == "HOOK_VIBRATION_MODE")
+	if (name == "HOOK_VIBRATION_MODE")
 		return HOOK_VIBRATION_MODE;
-	if(name == "HOOK_TRAILS")
+	if (name == "HOOK_TRAILS")
 		return HOOK_TRAILS;
 	return NUM_HOOKS;
 }
@@ -183,7 +184,7 @@ GetHook(const _STL::string &name)
 _STL::string
 GetHookName(int32 hook)
 {
-	switch(hook){
+	switch (hook) {
 	case HOOK_NONE: return "HOOK_NONE";
 	case HOOK_MUSIC_VOLUME: return "HOOK_MUSIC_VOLUME";
 	case HOOK_SFX_VOLUME: return "HOOK_SFX_VOLUME";
@@ -211,9 +212,9 @@ GetHookName(int32 hook)
 int32
 GetHookType(const _STL::string &name)
 {
-	if(name == "HOOK_TYPE_INT")
+	if (name == "HOOK_TYPE_INT")
 		return HOOK_TYPE_INT;
-	if(name == "HOOK_TYPE_STRING")
+	if (name == "HOOK_TYPE_STRING")
 		return HOOK_TYPE_STRING;
 	return NUM_HOOK_TYPES;
 }
@@ -221,13 +222,13 @@ GetHookType(const _STL::string &name)
 int32
 GetTextSource(const _STL::string &name)
 {
-	if(name == "TEXT_SOURCE_NONE")
+	if (name == "TEXT_SOURCE_NONE")
 		return TEXT_SOURCE_NONE;
-	if(name == "TEXT_SOURCE_STATS_TITLES")
+	if (name == "TEXT_SOURCE_STATS_TITLES")
 		return TEXT_SOURCE_STATS_TITLES;
-	if(name == "TEXT_SOURCE_STATS_VALUES")
+	if (name == "TEXT_SOURCE_STATS_VALUES")
 		return TEXT_SOURCE_STATS_VALUES;
-	if(name == "TEXT_SOURCE_BRIEF")
+	if (name == "TEXT_SOURCE_BRIEF")
 		return TEXT_SOURCE_BRIEF;
 	return NUM_TEXT_SOURCES;
 }
@@ -235,7 +236,7 @@ GetTextSource(const _STL::string &name)
 _STL::string
 GetCustomItemName(int32 item)
 {
-	switch(item){
+	switch (item) {
 	case CUSTOM_ITEM_MAP: return "CUSTOM_ITEM_MAP";
 	case CUSTOM_ITEM_TRACKS: return "CUSTOM_ITEM_TRACKS";
 	case CUSTOM_ITEM_MULTIPLAYER: return "CUSTOM_ITEM_MULTIPLAYER";

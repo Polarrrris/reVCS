@@ -8,13 +8,16 @@ ReadBufferCreate(sReadBuffer *b)
 	b->m_size = READ_BUFFER_SIZE;
 }
 
-void ReadBufferDelete(sReadBuffer *b) {}
+void
+ReadBufferDelete(sReadBuffer *b)
+{
+}
 
 int32
 ReadBufferBeginPut(sReadBuffer *b, uint8 **data)
 {
 	int32 size = b->m_size - b->m_count;
-	if(size)
+	if (size)
 		*data = b->m_data + b->m_put;
 	return size;
 }
@@ -31,7 +34,7 @@ ReadBufferEndPut(sReadBuffer *b, int32 size)
 int32
 ReadBufferBeginGet(sReadBuffer *b, uint8 **data)
 {
-	if(b->m_count)
+	if (b->m_count)
 		*data = b->m_data + (b->m_put - b->m_count + b->m_size) % b->m_size;
 	return b->m_count;
 }

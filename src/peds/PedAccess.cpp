@@ -1,5 +1,6 @@
-// CPed, second part: access to the members and the state (0x218400 to 0x219F08), new in VCS. Functions in the order of the original.
-// Names ours except where the caller in Vice City has the member itself. With gbPathSeekForAll the way of the ped is kept in m_seek
+// CPed, second part: access to the members and the state (0x218400 to 0x219F08), new in VCS. Functions in the order of
+// the original. Names ours except where the caller in Vice City has the member itself. With gbPathSeekForAll the way of
+// the ped is kept in m_seek
 #include "ped.h"
 #include "seektarget.h"
 #include "pedfight.h"
@@ -15,15 +16,15 @@
 void
 CPed::SetSeekTarget(CEntity *target)
 {
-	if(m_pSeekTarget)
+	if (m_pSeekTarget)
 		m_pSeekTarget->CleanUpOldReference(&m_pSeekTarget);
 	m_pSeekTarget = target;
-	if(target){
+	if (target) {
 		SetPathDirTo(target->GetPosition());
-		if(m_pSeekTarget)
+		if (m_pSeekTarget)
 			m_pSeekTarget->RegisterReference(&m_pSeekTarget);
 	}
-	if(gbPathSeekForAll && target == NULL)
+	if (gbPathSeekForAll && target == NULL)
 		m_seek.Clear();
 }
 
@@ -31,7 +32,7 @@ void
 CPed::SetDistanceToCountSeekDone(float distance)
 {
 	m_distanceToCountSeekDone = distance;
-	if(gbPathSeekForAll){
+	if (gbPathSeekForAll) {
 		CSeekTargetEntity target(this);
 		m_seek.m_nDoneDistance = distance / target.GetRadius() * 4.0f;
 	}
@@ -42,14 +43,14 @@ CPed::SetSeekPos(const CVector &pos)
 {
 	m_vecSeekPos = pos;
 	SetPathDirTo(pos);
-	if(gbPathSeekForAll){
-		if(pos.x != 0.0f || pos.y != 0.0f){
+	if (gbPathSeekForAll) {
+		if (pos.x != 0.0f || pos.y != 0.0f) {
 			CPedSeek *seek = &m_seek;
-			if(seek->m_nKind){
+			if (seek->m_nKind) {
 				CVector nextPos = seek->GetPos();
 				CVector targetPos = seek->GetTargetPos();
 			}
-		}else
+		} else
 			m_seek.Clear();
 	}
 }
@@ -57,12 +58,12 @@ CPed::SetSeekPos(const CVector &pos)
 void
 CPed::SetFleeFrom(CEntity *entity)
 {
-	if(m_fleeFrom)
+	if (m_fleeFrom)
 		m_fleeFrom->CleanUpOldReference(&m_fleeFrom);
 	m_fleeFrom = entity;
-	if(entity)
+	if (entity)
 		entity->RegisterReference(&m_fleeFrom);
-	if(gbPathSeekForAll && entity == NULL)
+	if (gbPathSeekForAll && entity == NULL)
 		m_seek.Clear();
 }
 
@@ -71,7 +72,7 @@ CPed::SetFleeFromPos(const CVector2D &pos)
 {
 	m_fleeFromPos.x = pos.x;
 	m_fleeFromPos.y = pos.y;
-	if(gbPathSeekForAll && pos.x == 0.0f && pos.y == 0.0f)
+	if (gbPathSeekForAll && pos.x == 0.0f && pos.y == 0.0f)
 		m_seek.Clear();
 }
 
@@ -79,17 +80,17 @@ void
 CPed::SetNextPathNode(CPathNode *node)
 {
 	m_pNextPathNode = node;
-	if(gbPathSeekForAll && node == NULL)
+	if (gbPathSeekForAll && node == NULL)
 		m_seek.Clear();
 }
 
 void
 CPed::SetThreatEntity(CEntity *entity)
 {
-	if(m_threatEntity)
+	if (m_threatEntity)
 		m_threatEntity->CleanUpOldReference(&m_threatEntity);
 	m_threatEntity = entity;
-	if(entity)
+	if (entity)
 		entity->RegisterReference(&m_threatEntity);
 }
 
@@ -109,7 +110,7 @@ CPed::ClearNextPathNode()
 bool
 CPed::HasNextPathNode()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return !m_seek.IsFinished();
 	return m_pNextPathNode != NULL;
 }
@@ -117,7 +118,7 @@ CPed::HasNextPathNode()
 void
 CPed::GetNextPathNodePos(CVector2D &pos)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		pos = CVector2D(m_seek.GetPos());
 	else
 		m_pNextPathNode->GetPosition2D(pos);
@@ -126,7 +127,7 @@ CPed::GetNextPathNodePos(CVector2D &pos)
 void
 CPed::GetNextPathNodePos(CVector &pos)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		pos = m_seek.GetPos();
 	else
 		m_pNextPathNode->GetPosition(pos);
@@ -147,7 +148,7 @@ CPed::GetPathNodeTimer()
 CVector
 CPed::GetFollowPathDestPos()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.GetPos();
 	return m_followPathDestPos;
 }
@@ -155,14 +156,14 @@ CPed::GetFollowPathDestPos()
 void
 CPed::SetFollowPathDestPos(const CVector &pos)
 {
-	if(!gbPathSeekForAll)
+	if (!gbPathSeekForAll)
 		m_followPathDestPos = pos;
 }
 
 CEntity *
 CPed::GetSeekTarget()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.GetTarget();
 	return m_pSeekTarget;
 }
@@ -170,7 +171,7 @@ CPed::GetSeekTarget()
 CVector
 CPed::GetSeekPos()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.GetTargetPos();
 	return m_vecSeekPos;
 }
@@ -178,7 +179,7 @@ CPed::GetSeekPos()
 CEntity *
 CPed::GetFleeFrom()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.GetTarget();
 	return m_fleeFrom;
 }
@@ -186,7 +187,7 @@ CPed::GetFleeFrom()
 CVector2D
 CPed::GetFleeFromPos()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return CVector2D(m_seek.GetTargetPos());
 	return m_fleeFromPos;
 }
@@ -194,7 +195,7 @@ CPed::GetFleeFromPos()
 void
 CPed::SetSeekPosFromTarget()
 {
-	if(!gbPathSeekForAll)
+	if (!gbPathSeekForAll)
 		m_vecSeekPos = m_pSeekTarget->GetPosition();
 }
 
@@ -213,17 +214,17 @@ CPed::GetEventOrThreat()
 void
 CPed::SetFollowPathWalkAroundEnt(CEntity *entity)
 {
-	if(m_followPathWalkAroundEnt)
+	if (m_followPathWalkAroundEnt)
 		m_followPathWalkAroundEnt->CleanUpOldReference(&m_followPathWalkAroundEnt);
 	m_followPathWalkAroundEnt = entity;
-	if(entity)
+	if (entity)
 		entity->RegisterReference(&m_followPathWalkAroundEnt);
 }
 
 CEntity *
 CPed::GetFollowPathWalkAroundEnt()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return NULL;
 	return m_followPathWalkAroundEnt;
 }
@@ -231,7 +232,7 @@ CPed::GetFollowPathWalkAroundEnt()
 CVector
 CPed::GetNextPathNodeOffsetPos()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.GetPos();
 	return CPathFind::TakeWidthIntoAccountForWandering(m_pNextPathNode, m_randomSeed);
 }
@@ -239,7 +240,7 @@ CPed::GetNextPathNodeOffsetPos()
 CVector2D
 CPed::GetFollowPathNodePos()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return CVector2D(m_seek.GetPos());
 	return CVector2D(m_pathNodesToGo[m_nCurPathNodeId]->GetPosition());
 }
@@ -247,7 +248,7 @@ CPed::GetFollowPathNodePos()
 void
 CPed::SetSeekPosFromFollowPathNode()
 {
-	if(!gbPathSeekForAll){
+	if (!gbPathSeekForAll) {
 		CVector2D pos = GetFollowPathNodePos();
 		SetSeekPos(CVector(pos.x, pos.y, GetPosition().z));
 	}
@@ -256,9 +257,9 @@ CPed::SetSeekPosFromFollowPathNode()
 bool
 CPed::NextPathNodeCrossesRoad()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.CrossesRoad();
-	if(m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
+	if (m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
 		gpThePaths->TestCrossesRoad(m_pLastPathNode, m_pNextPathNode))
 		return true;
 	return false;
@@ -267,9 +268,9 @@ CPed::NextPathNodeCrossesRoad()
 bool
 CPed::NextPathNodeHasTrafficLight()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.HasTrafficLight();
-	if(m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
+	if (m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
 		gpThePaths->TestForPedTrafficLight(m_pLastPathNode, m_pNextPathNode))
 		return true;
 	return false;
@@ -278,7 +279,7 @@ CPed::NextPathNodeHasTrafficLight()
 void
 CPed::SetLastPathNodeFromNext()
 {
-	if(!gbPathSeekForAll)
+	if (!gbPathSeekForAll)
 		m_pLastPathNode = m_pNextPathNode;
 }
 
@@ -295,9 +296,9 @@ CPed::unk_218e40(CPathNode *node)
 bool
 CPed::IsNextPathNodeOther(CPathNode *node)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return false;
-	if(m_pNextPathNode == NULL || m_pNextPathNode == node || m_pNextPathNode == m_pLastPathNode)
+	if (m_pNextPathNode == NULL || m_pNextPathNode == node || m_pNextPathNode == m_pLastPathNode)
 		return true;
 	return false;
 }
@@ -305,11 +306,12 @@ CPed::IsNextPathNodeOther(CPathNode *node)
 bool
 CPed::FindNextWanderNode(uint8 oldDir, uint8 *newDir, bool skateable)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		*newDir = 0;
-	else{
-		gpThePaths->FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, oldDir, newDir, skateable);
-		if(!m_pNextPathNode)
+	else {
+		gpThePaths->FindNextNodeWandering(
+			PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, oldDir, newDir, skateable);
+		if (!m_pNextPathNode)
 			return false;
 	}
 	return true;
@@ -318,7 +320,7 @@ CPed::FindNextWanderNode(uint8 oldDir, uint8 *newDir, bool skateable)
 void
 CPed::SetFollowPathAbortDist(float dist)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		m_seek.SetDistances(dist, dist + 2.0f);
 	else
 		m_followPathAbortDist = dist;
@@ -327,7 +329,7 @@ CPed::SetFollowPathAbortDist(float dist)
 float
 CPed::GetFollowPathAbortDist()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.m_nDistance;
 	return m_followPathAbortDist;
 }
@@ -335,7 +337,7 @@ CPed::GetFollowPathAbortDist()
 bool
 CPed::IsFollowPathFinished()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		return m_seek.IsFinished();
 	return m_nNumPathNodes == 0 || m_nCurPathNodeId >= m_nNumPathNodes || m_pathNodesToGo[m_nCurPathNodeId] == NULL;
 }
@@ -343,14 +345,14 @@ CPed::IsFollowPathFinished()
 void
 CPed::SetFollowPathReached()
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		m_seek.SetReached();
 }
 
 void
 CPed::SetSeekPosFromNextPathNode(float z)
 {
-	if(!gbPathSeekForAll){
+	if (!gbPathSeekForAll) {
 		CVector pos = GetNextPathNodeOffsetPos();
 		pos.z += z;
 		SetSeekPos(pos);
@@ -360,7 +362,7 @@ CPed::SetSeekPosFromNextPathNode(float z)
 void
 CPed::SetPedInObjective(CPed *ped)
 {
-	if(gbPathSeekForAll)
+	if (gbPathSeekForAll)
 		SetSeekTarget(ped);
 	m_pedInObjective = ped;
 }
@@ -375,7 +377,7 @@ bool
 CPed::CanBeInterrupted()
 {
 	bool result = false;
-	if(GetPedState() != PED_FIGHT || !GetFight(this)->GetFightMove().CannotBeInterrupted())
+	if (GetPedState() != PED_FIGHT || !GetFight(this)->GetFightMove().CannotBeInterrupted())
 		result = true;
 	return result;
 }
@@ -389,9 +391,9 @@ CPed::ChooseWalkAroundSide()
 int32
 CPed::WrapPathDir(int32 dir)
 {
-	if(dir >= 8)
+	if (dir >= 8)
 		return 0;
-	if(dir < 0)
+	if (dir < 0)
 		return 7;
 	return dir;
 }
@@ -400,7 +402,7 @@ void
 CPed::TurnPathDir()
 {
 	int32 dir;
-	if(bWalkAroundLeft)
+	if (bWalkAroundLeft)
 		dir = WrapPathDir(m_nWalkAroundDir + 1);
 	else
 		dir = WrapPathDir(m_nWalkAroundDir - 1);
@@ -411,7 +413,7 @@ void
 CPed::TurnPathDirBack()
 {
 	int32 dir;
-	if(bWalkAroundLeft)
+	if (bWalkAroundLeft)
 		dir = WrapPathDir(m_nWalkAroundDir - 1);
 	else
 		dir = WrapPathDir(m_nWalkAroundDir + 1);
@@ -421,11 +423,11 @@ CPed::TurnPathDirBack()
 bool
 CPed::IsLyingOnGround()
 {
-	if(IsDead())
+	if (IsDead())
 		return false;
-	if(GetPedState() == PED_ARRESTED)
+	if (GetPedState() == PED_ARRESTED)
 		return true;
-	if(GetPedState() != PED_FALL)
+	if (GetPedState() != PED_FALL)
 		return false;
 	return bFallenDown && !bGetUpAnimStarted;
 }
@@ -433,23 +435,21 @@ CPed::IsLyingOnGround()
 void
 CPed::SetPedState(PedState state)
 {
-	if(state == m_nPedState)
+	if (state == m_nPedState)
 		return;
-	switch(m_nPedState){
-	case PED_UNK_44:
-		LeaveGrip();
-		break;
+	switch (m_nPedState) {
+	case PED_UNK_44: LeaveGrip(); break;
 	case PED_FOLLOW_PATH:
-		if(m_followPathTargetEnt){
+		if (m_followPathTargetEnt) {
 			m_followPathTargetEnt->CleanUpOldReference(&m_followPathTargetEnt);
 			m_followPathTargetEnt = NULL;
 		}
 		ClearFollowPath();
 		break;
 	}
-	if(state == PED_UNK_50)
+	if (state == PED_UNK_50)
 		SetLastPedState(PED_UNK_50);
-	if(state == PED_FIGHT)
+	if (state == PED_FIGHT)
 		GetFight(this)->Start(this);
 	m_nPedState = state;
 	SetMoveAnim();
@@ -459,7 +459,7 @@ void
 CPed::SetVehicleAnim(CAnimBlendAssociation *anim)
 {
 	m_pVehicleAnim = anim;
-	if(anim){
+	if (anim) {
 		m_nVehicleAnimGroup = anim->groupId;
 		m_nVehicleAnimId = anim->animId;
 	}
@@ -474,21 +474,21 @@ CPed::GetVehicleAnim()
 void
 CPed::SetObstacle(const tPlayerTarget &target)
 {
-	if(m_obstacle.m_pEntity)
+	if (m_obstacle.m_pEntity)
 		m_obstacle.m_pEntity->CleanUpOldReference(&m_obstacle.m_pEntity);
 	m_obstacle = target;
-	if(m_obstacle.m_pEntity)
+	if (m_obstacle.m_pEntity)
 		m_obstacle.m_pEntity->RegisterReference(&m_obstacle.m_pEntity);
 }
 
 void
 CPed::SetCharCreatedBy(uint32 createdBy)
 {
-	if(createdBy == CharCreatedBy)
+	if (createdBy == CharCreatedBy)
 		return;
-	if(createdBy == MISSION_CHAR)
+	if (createdBy == MISSION_CHAR)
 		CPopulation::ms_nTotalMissionPeds++;
-	else if(CharCreatedBy == MISSION_CHAR)
+	else if (CharCreatedBy == MISSION_CHAR)
 		CPopulation::ms_nTotalMissionPeds--;
 	CharCreatedBy = createdBy;
 }
@@ -496,39 +496,39 @@ CPed::SetCharCreatedBy(uint32 createdBy)
 void
 CPed::SetMyVehicle(CVehicle *vehicle)
 {
-	if(vehicle == m_pMyVehicle)
+	if (vehicle == m_pMyVehicle)
 		return;
 	CVehicle *oldVehicle = m_pMyVehicle;
-	if(oldVehicle && vehicle){
-		if(oldVehicle->pDriver == this)
+	if (oldVehicle && vehicle) {
+		if (oldVehicle->pDriver == this)
 			oldVehicle->RemoveDriver();
 		else
 			oldVehicle->RemovePassenger(this);
-		if(m_pMyVehicle)
-			m_pMyVehicle->CleanUpOldReference((CEntity**)&m_pMyVehicle);
+		if (m_pMyVehicle)
+			m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
 		m_pMyVehicle = NULL;
 	}
-	if(m_pMyVehicle)
-		m_pMyVehicle->CleanUpOldReference((CEntity**)&m_pMyVehicle);
+	if (m_pMyVehicle)
+		m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
 	m_pMyVehicle = vehicle;
-	if(vehicle)
-		vehicle->RegisterReference((CEntity**)&m_pMyVehicle);
+	if (vehicle)
+		vehicle->RegisterReference((CEntity **)&m_pMyVehicle);
 }
 
 void
 CPed::SetCarInObjective(CVehicle *vehicle)
 {
-	if(m_carInObjective)
-		m_carInObjective->CleanUpOldReference((CEntity**)&m_carInObjective);
+	if (m_carInObjective)
+		m_carInObjective->CleanUpOldReference((CEntity **)&m_carInObjective);
 	m_carInObjective = vehicle;
-	if(vehicle)
-		vehicle->RegisterReference((CEntity**)&m_carInObjective);
+	if (vehicle)
+		vehicle->RegisterReference((CEntity **)&m_carInObjective);
 }
 
 void
 CPed::StopFight(CEntity *)
 {
-	if(!Fleeing() && !GetFight(this)->GetFightMove().bCannotBeInterrupted && GetPedState() == PED_FIGHT){
+	if (!Fleeing() && !GetFight(this)->GetFightMove().bCannotBeInterrupted && GetPedState() == PED_FIGHT) {
 		GetFight(this)->SetOpponent(this, nil, true);
 		SetIdle();
 	}
@@ -537,29 +537,30 @@ CPed::StopFight(CEntity *)
 void
 CPed::TalkInFight()
 {
-	if(GetFight(this)->m_opponent && GetFight(this)->m_opponent->IsPed()){
-		CPed *opponent = (CPed*)GetFight(this)->m_opponent;
+	if (GetFight(this)->m_opponent && GetFight(this)->m_opponent->IsPed()) {
+		CPed *opponent = (CPed *)GetFight(this)->m_opponent;
 		bool dead = opponent->DyingOrDead();
-		if((FindPlayerPed() == this || FindPlayerPed() == opponent) && !dead)
+		if ((FindPlayerPed() == this || FindPlayerPed() == opponent) && !dead)
 			Say(SOUND_PED_ATTACK);
 	}
 }
 
-// A ped in a fight is put back when one of its spheres is in a wall: to the last place where the feet were free, or where all of it was
+// A ped in a fight is put back when one of its spheres is in a wall: to the last place where the feet were free, or
+// where all of it was
 void
 CPed::KeepFightOutOfWalls()
 {
-	if(m_nPedState == PED_FIGHT || GetFight(this)->m_opponent){
+	if (m_nPedState == PED_FIGHT || GetFight(this)->m_opponent) {
 		CEntity *hit = NULL;
 		int32 sphere = FindCollidingSphere(&hit);
-		if(hit && hit != m_pMyVehicle && m_nPedState != PED_DRIVING && !InVehicle()){
-			if(sphere >= 3){
-				if(GetFight(this)->bIsHolding)
+		if (hit && hit != m_pMyVehicle && m_nPedState != PED_DRIVING && !InVehicle()) {
+			if (sphere >= 3) {
+				if (GetFight(this)->bIsHolding)
 					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
 				else
 					m_vecLastPosOutOfWalls = GetPosition();
-			}else{
-				if(GetFight(this)->bIsHolding)
+			} else {
+				if (GetFight(this)->bIsHolding)
 					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
 				else
 					SetTranslateOnly(m_vecLastPosOutOfWalls);
@@ -574,7 +575,7 @@ CPed::KeepFightOutOfWalls()
 CSector *
 CPed::WaitForCollision()
 {
-	if(m_attachedTo)
+	if (m_attachedTo)
 		return NULL;
 	return CPhysical::WaitForCollision();
 }
@@ -582,14 +583,14 @@ CPed::WaitForCollision()
 void
 CPed::RemoveUnloadedAnims()
 {
-	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend((RslElementGroup*)m_rslObject);
-	CAnimBlendAssociation *assoc = (CAnimBlendAssociation*)data->link.next;
-	while(assoc){
+	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend((RslElementGroup *)m_rslObject);
+	CAnimBlendAssociation *assoc = (CAnimBlendAssociation *)data->link.next;
+	while (assoc) {
 		CAnimBlock *block = CAnimManager::Instance()->GetGroup(assoc->groupId)->animBlock;
-		if(block == NULL || !block->isLoaded){
+		if (block == NULL || !block->isLoaded) {
 			assoc->Remove();
-			assoc = (CAnimBlendAssociation*)data->link.next;
-		}else
+			assoc = (CAnimBlendAssociation *)data->link.next;
+		} else
 			assoc = assoc->next;
 	}
 }
@@ -602,14 +603,18 @@ CPed::SetInVehicle(bool)
 bool
 CPed::IsInVehicleState()
 {
-	switch(GetPedState()){
+	switch (GetPedState()) {
 	case PED_ATTACK:
-	case 22:
-		return m_pMyVehicle && m_pMyVehicle->IsPassenger(this);
-	case 65:
-		return m_objective != OBJECTIVE_LEAVE_CAR && m_objective != 38;
-	case 50: case 51: case 55: case 57: case 58: case 60: case 63: case 69:
-		return true;
+	case 22: return m_pMyVehicle && m_pMyVehicle->IsPassenger(this);
+	case 65: return m_objective != OBJECTIVE_LEAVE_CAR && m_objective != 38;
+	case 50:
+	case 51:
+	case 55:
+	case 57:
+	case 58:
+	case 60:
+	case 63:
+	case 69: return true;
 	}
 	return false;
 }
@@ -618,7 +623,7 @@ bool
 CPed::InVehicle()
 {
 	bool result;
-	if(m_pMyVehicle)
+	if (m_pMyVehicle)
 		result = IsInVehicleState();
 	else
 		result = false;
@@ -628,10 +633,10 @@ CPed::InVehicle()
 bool
 CPed::unk_219d80()
 {
-	if(CGame::nastyGame)
+	if (CGame::nastyGame)
 		return true;
-	if(GetPedType() == PEDTYPE_GANG1 || GetPedType() == PEDTYPE_GANG2 || GetPedType() == PEDTYPE_GANG3 || GetPedType() == PEDTYPE_GANG6 ||
-		GetPedType() == PEDTYPE_GANG7 || GetPedType() == PEDTYPE_GANG9)
+	if (GetPedType() == PEDTYPE_GANG1 || GetPedType() == PEDTYPE_GANG2 || GetPedType() == PEDTYPE_GANG3 ||
+		GetPedType() == PEDTYPE_GANG6 || GetPedType() == PEDTYPE_GANG7 || GetPedType() == PEDTYPE_GANG9)
 		return true;
 	else
 		return false;
@@ -646,7 +651,7 @@ IsBikerGang(ePedType type)
 void
 CPed::MoveToRootBone()
 {
-	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup*)m_rslObject);
+	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup *)m_rslObject);
 	int32 index = RslTAnimIDGetIndex(tree, m_pFrames[PED_MID]->nodeID);
 	RslMatrix *mat = &RslTAnimTreeGetMatrixArray(tree)[index];
 	CMatrix matrix(mat, false);
@@ -658,17 +663,17 @@ CPed::MoveToRootBone()
 void
 CPed::RemoveFromVehicle(PedState state)
 {
-	if(m_pMyVehicle){
-		if(m_pMyVehicle->pDriver == this){
+	if (m_pMyVehicle) {
+		if (m_pMyVehicle->pDriver == this) {
 			m_pMyVehicle->RemoveDriver();
 			CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_LF);
-		}else{
+		} else {
 			m_pMyVehicle->RemovePassenger(this);
-			if(m_pMyVehicle->GetPassenger(0) == this)
+			if (m_pMyVehicle->GetPassenger(0) == this)
 				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_RF);
-			if(m_pMyVehicle->GetPassenger(1) == this)
+			if (m_pMyVehicle->GetPassenger(1) == this)
 				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_LR);
-			if(m_pMyVehicle->GetPassenger(2) == this)
+			if (m_pMyVehicle->GetPassenger(2) == this)
 				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_RR);
 		}
 		SetPedState(state);
@@ -684,20 +689,21 @@ CPed::unk_219ff8()
 bool
 CPed::IsFreeToAttack(CPed *victim)
 {
-	if(m_nPedType == PEDTYPE_COP)
+	if (m_nPedType == PEDTYPE_COP)
 		return true;
-	if(CharCreatedBy == MISSION_CHAR && bIsFreeToAttack)
+	if (CharCreatedBy == MISSION_CHAR && bIsFreeToAttack)
 		return true;
 	bool notMelee = !GetWeapon()->IsTypeMelee();
-	if(notMelee)
+	if (notMelee)
 		return true;
-	if(!victim->IsPlayer())
+	if (!victim->IsPlayer())
 		return true;
-	for(int i = 0; i < victim->m_numNearPeds; i++){
+	for (int i = 0; i < victim->m_numNearPeds; i++) {
 		CPed *ped = victim->m_nearPeds[i];
-		if(ped){
+		if (ped) {
 			CVector dist = ped->GetPosition() - victim->GetPosition();
-			if(dist.MagnitudeSqr() < 900.0f && ped->GetWeapon() && ped->GetWeapon()->IsTypeGun() && ped->m_pPointGunAt == victim)
+			if (dist.MagnitudeSqr() < 900.0f && ped->GetWeapon() && ped->GetWeapon()->IsTypeGun() &&
+				ped->m_pPointGunAt == victim)
 				return false;
 		}
 	}
@@ -708,23 +714,25 @@ AssocGroupId
 CPed::GetGroupForWeapon()
 {
 	CWeapon *weapon = GetWeapon();
-	if(weapon->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
+	if (weapon->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
 		return ASSOCGRP_PLAYERROCKET;
-	if(weapon->GetWeaponType() == WEAPONTYPE_COLT45 || weapon->GetWeaponType() == WEAPONTYPE_PYTHON || weapon->GetWeaponType() == WEAPONTYPE_TEC9
-	  || weapon->GetWeaponType() == WEAPONTYPE_UZI || weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5
-	  || weapon->GetWeaponType() == WEAPONTYPE_GOLFCLUB || weapon->GetWeaponType() == WEAPONTYPE_KATANA || weapon->GetWeaponType() == WEAPONTYPE_BASEBALLBAT
-	  || weapon->GetWeaponType() == WEAPONTYPE_MACHETE)
+	if (weapon->GetWeaponType() == WEAPONTYPE_COLT45 || weapon->GetWeaponType() == WEAPONTYPE_PYTHON ||
+		weapon->GetWeaponType() == WEAPONTYPE_TEC9 || weapon->GetWeaponType() == WEAPONTYPE_UZI ||
+		weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5 ||
+		weapon->GetWeaponType() == WEAPONTYPE_GOLFCLUB || weapon->GetWeaponType() == WEAPONTYPE_KATANA ||
+		weapon->GetWeaponType() == WEAPONTYPE_BASEBALLBAT || weapon->GetWeaponType() == WEAPONTYPE_MACHETE)
 		return ASSOCGRP_PLAYER1ARMED;
-	if(weapon->GetWeaponType() == WEAPONTYPE_CHAINSAW || weapon->GetWeaponType() == WEAPONTYPE_FLAMETHROWER || weapon->GetWeaponType() == WEAPONTYPE_MINIGUN)
+	if (weapon->GetWeaponType() == WEAPONTYPE_CHAINSAW || weapon->GetWeaponType() == WEAPONTYPE_FLAMETHROWER ||
+		weapon->GetWeaponType() == WEAPONTYPE_MINIGUN)
 		return ASSOCGRP_PLAYERCHAINSAW;
-	if(weapon->IsType2Handed())
+	if (weapon->IsType2Handed())
 		return ASSOCGRP_PLAYER2ARMED;
 	return ASSOCGRP_PLAYER;
 }
 
 // False when the other ped is in the air high above this one
 bool
-CPed::CanReach(CPed *other)	// 0x21A158
+CPed::CanReach(CPed *other) // 0x21A158
 {
 	return other->IsNotFlyingAbove(GetMatrix().pz);
 }

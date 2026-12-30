@@ -1,19 +1,36 @@
-// Film player: the pictures on the screen. The graphics chip gets them from two lists of DMA tags, one for each field (0x3e2ce8-0x3e35f8). Names ours
+// Film player: the pictures on the screen. The graphics chip gets them from two lists of DMA tags, one for each field
+// (0x3e2ce8-0x3e35f8). Names ours
 #include "movie.h"
 
-enum { GS_PRIM = 0x00, GS_RGBAQ = 0x01, GS_UV = 0x03, GS_XYZ2 = 0x05, GS_TEX0_1 = 0x06, GS_TEX1_1 = 0x14, GS_TEXFLUSH = 0x3F, GS_BITBLTBUF = 0x50, GS_TRXPOS = 0x51, GS_TRXREG = 0x52, GS_TRXDIR = 0x53 };
-#define GS_CSR (*(volatile uint64*)0x12001000)
+enum {
+	GS_PRIM = 0x00,
+	GS_RGBAQ = 0x01,
+	GS_UV = 0x03,
+	GS_XYZ2 = 0x05,
+	GS_TEX0_1 = 0x06,
+	GS_TEX1_1 = 0x14,
+	GS_TEXFLUSH = 0x3F,
+	GS_BITBLTBUF = 0x50,
+	GS_TRXPOS = 0x51,
+	GS_TRXREG = 0x52,
+	GS_TRXDIR = 0x53
+};
+#define GS_CSR (*(volatile uint64 *)0x12001000)
 #define DMA_GIF 2
 #define VRAM_MOVIE 0x1B00
 #define VRAM_MOVIE_WIDTH 12
 
 void *MainMemoryAllocateAligned2(uint32 alignment, uint32 size);
 void MainMemoryFree2(void *p);
-struct sGifTagWords { uint64 value, registers; };
-struct sScreenRect { int32 x, y, w, h; };
+struct sGifTagWords {
+	uint64 value, registers;
+};
+struct sScreenRect {
+	int32 x, y, w, h;
+};
 
 void
-ClearScreen(int32 r, int32 g, int32 b, int32 width, int32 height)	// 0x3e2ce8
+ClearScreen(int32 r, int32 g, int32 b, int32 width, int32 height) // 0x3e2ce8
 {
 	sGifTagWords tag = { (uint64)1 << 60 | 1 << 15, 14 };
 	sGifPacket packet;
@@ -33,7 +50,7 @@ ClearScreen(int32 r, int32 g, int32 b, int32 width, int32 height)	// 0x3e2ce8
 	sceGifPkInit(&packet, buffer);
 	sceGifPkReset(&packet);
 	sceGifPkEnd(&packet, 0, 0, 0);
-	sceGifPkOpenGifTag(&packet, *(uint128*)&tag);
+	sceGifPkOpenGifTag(&packet, *(uint128 *)&tag);
 	sceGifPkAddGsAD(&packet, GS_PRIM, 6);
 	sceGifPkAddGsAD(&packet, GS_RGBAQ, (uint64)r | (uint64)g << 8 | (uint64)b << 16);
 	sceGifPkAddGsAD(&packet, GS_XYZ2, 0);
@@ -49,7 +66,7 @@ ClearScreen(int32 r, int32 g, int32 b, int32 width, int32 height)	// 0x3e2ce8
 
 // The list for the first field also carries the picture, in blocks of 16x16
 void
-MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 height)	// 0x3e2f98
+MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 height) // 0x3e2f98
 {
 	sScreenRect uv, xy;
 	sGifPacket packet;
@@ -57,29 +74,29 @@ MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 heig
 	sGifTagWords lastTag = { (uint64)1 << 60 | 1 << 15, 14 };
 	int32 numX = width >> 4;
 	int32 numY = height >> 4;
-	sceGifPkInit(&packet, (void*)UNCACHED(tags));
+	sceGifPkInit(&packet, (void *)UNCACHED(tags));
 	sceGifPkReset(&packet);
-	if(field == 0){
+	if (field == 0) {
 		int32 blockHeight = 16;
-		uint32 direction = 0;	// from the memory to the graphics chip
+		uint32 direction = 0; // from the memory to the graphics chip
 		sceGifPkCnt(&packet, 0, 0, 0);
-		sceGifPkOpenGifTag(&packet, *(uint128*)&tag);
+		sceGifPkOpenGifTag(&packet, *(uint128 *)&tag);
 		sceGifPkAddGsAD(&packet, GS_BITBLTBUF, (uint64)VRAM_MOVIE << 32 | (uint64)VRAM_MOVIE_WIDTH << 48);
 		sceGifPkAddGsAD(&packet, GS_TRXREG, 16 | (uint64)blockHeight << 32);
 		sceGifPkCloseGifTag(&packet);
-		for(int32 x = 0; x < numX; x++){
-			for(int32 y = 0; y < numY; y++){
+		for (int32 x = 0; x < numX; x++) {
+			for (int32 y = 0; y < numY; y++) {
 				uint32 dx = x * 16;
 				uint32 dy = y * blockHeight;
 				sceGifPkCnt(&packet, 0, 0, 0);
-				sceGifPkOpenGifTag(&packet, *(uint128*)&tag);
+				sceGifPkOpenGifTag(&packet, *(uint128 *)&tag);
 				sceGifPkAddGsAD(&packet, GS_TRXPOS, (uint64)dx << 32 | (uint64)dy << 48);
 				sceGifPkAddGsAD(&packet, GS_TRXDIR, direction);
 				sceGifPkCloseGifTag(&packet);
-				uint64 *p = (uint64*)sceGifPkReserve(&packet, 4);
+				uint64 *p = (uint64 *)sceGifPkReserve(&packet, 4);
 				p[0] = 64 | (uint64)2 << 58;
 				p[1] = 0;
-				sceGifPkRef(&packet, (void*)PHYSICAL(pixels), 64, 0, 0, 0);
+				sceGifPkRef(&packet, (void *)PHYSICAL(pixels), 64, 0, 0, 0);
 				pixels += 16 * 16 * 4;
 			}
 		}
@@ -93,10 +110,11 @@ MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 heig
 	xy.w = 640 << 4;
 	xy.h = 240 << 4;
 	sceGifPkEnd(&packet, 0, 0, 0);
-	sceGifPkOpenGifTag(&packet, *(uint128*)&lastTag);
+	sceGifPkOpenGifTag(&packet, *(uint128 *)&lastTag);
 	sceGifPkAddGsAD(&packet, GS_TEXFLUSH, 0);
 	sceGifPkAddGsAD(&packet, GS_TEX1_1, 0x60);
-	sceGifPkAddGsAD(&packet, GS_TEX0_1, (uint64)VRAM_MOVIE | (uint64)VRAM_MOVIE_WIDTH << 14 | (uint64)10 << 26 | (uint64)10 << 30 | (uint64)1 << 35);
+	sceGifPkAddGsAD(&packet, GS_TEX0_1,
+		(uint64)VRAM_MOVIE | (uint64)VRAM_MOVIE_WIDTH << 14 | (uint64)10 << 26 | (uint64)10 << 30 | (uint64)1 << 35);
 	sceGifPkAddGsAD(&packet, GS_PRIM, 0x116);
 	sceGifPkAddGsAD(&packet, GS_UV, (uint64)uv.x | (uint64)uv.y << 16);
 	sceGifPkAddGsAD(&packet, GS_XYZ2, (uint64)xy.x | (uint64)xy.y << 16);
@@ -107,27 +125,29 @@ MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 heig
 }
 
 int32
-MovieVBlankHandler(int32 cause)	// 0x3e3318
+MovieVBlankHandler(int32 cause) // 0x3e3318
 {
 	sDmaChannel *channel = sceDmaGetChan(DMA_GIF);
 	gMovie->m_field = GS_CSR >> 13 & 1;
-	if(gMovie->m_bDisplay){
+	if (gMovie->m_bDisplay) {
 		gMovie->m_numFrames++;
 		gMovie->m_gsState = sceGsSyncPath(1, 0);
-		if(!gMovie->m_gsState){
+		if (!gMovie->m_gsState) {
 			sPictureTags *tags = VoBufferGetTags(&gMovie->m_voBuffer);
-			if(!tags){
+			if (!tags) {
 				gMovie->m_numLateFrames++;
 				ExitHandler();
 				return 0;
 			}
-			sceGsSetHalfOffset((sGsDrawEnv*)UNCACHED(gMovie->m_field & 1 ? &gMovie->m_buffers.draw1 : &gMovie->m_buffers.draw0), 2048, 2048, gMovie->m_field ^ 1);
-			if(gMovie->m_field == 0 && tags->m_status == PICTURE_FULL){
+			sceGsSetHalfOffset(
+				(sGsDrawEnv *)UNCACHED(gMovie->m_field & 1 ? &gMovie->m_buffers.draw1 : &gMovie->m_buffers.draw0), 2048,
+				2048, gMovie->m_field ^ 1);
+			if (gMovie->m_field == 0 && tags->m_status == PICTURE_FULL) {
 				sceGsSwapDBuff(&gMovie->m_buffers, 0);
 				sceGsSyncPath(0, 0);
 				sceDmaSend(channel, tags->m_tags[0]);
 				tags->m_status = PICTURE_HALF;
-			}else if(gMovie->m_field == 1 && tags->m_status == PICTURE_HALF){
+			} else if (gMovie->m_field == 1 && tags->m_status == PICTURE_HALF) {
 				sceGsSwapDBuff(&gMovie->m_buffers, 1);
 				sceGsSyncPath(0, 0);
 				sceDmaSend(channel, tags->m_tags[1]);
@@ -141,9 +161,9 @@ MovieVBlankHandler(int32 cause)	// 0x3e3318
 }
 
 int32
-PictureSentHandler(int32 channel)	// 0x3e3518
+PictureSentHandler(int32 channel) // 0x3e3518
 {
-	if(gMovie->m_bPictureSent){
+	if (gMovie->m_bPictureSent) {
 		VoBufferDecCount(&gMovie->m_voBuffer);
 		gMovie->m_bPictureSent = false;
 	}
@@ -152,16 +172,17 @@ PictureSentHandler(int32 channel)	// 0x3e3518
 }
 
 void
-StartDisplay(int32 field)	// 0x3e3570
+StartDisplay(int32 field) // 0x3e3570
 {
-	while(sceGsSyncV(0) == field);
+	while (sceGsSyncV(0) == field)
+		;
 	gMovie->m_numLateFrames = 0;
 	gMovie->m_bDisplay = true;
 	gMovie->m_numFrames = 0;
 }
 
 void
-EndDisplay()	// 0x3e35d8
+EndDisplay() // 0x3e35d8
 {
 	gMovie->m_bDisplay = false;
 	gMovie->m_numLateFrames = 0;

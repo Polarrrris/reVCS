@@ -14,8 +14,8 @@
 #include "3dmarkers.h"
 #include "entityext.h"
 
-extern bool4 gbLighting;	// MattRenderer.cpp
-#define MI_RCBANDIT_VCS (-943)	// there is no RC Bandit in VCS
+extern bool4 gbLighting; // MattRenderer.cpp
+#define MI_RCBANDIT_VCS (-943) // there is no RC Bandit in VCS
 
 RslTexture *gpShadowCarTex = nil;
 RslTexture *gpShadowPedTex = nil;
@@ -32,15 +32,17 @@ RslTexture *gpFootPrintTex = nil;
 RslTexture *gpReflectionTex = nil;
 RslTexture *gpWalkDontTex = nil;
 RslTexture *gpPostShadowTex = nil;
-RslTexture *gpFightRingTex = nil;	// name ours
+RslTexture *gpFightRingTex = nil; // name ours
 
 CStoredShadow CShadows::asShadowsStored[MAX_STOREDSHADOWS];
 CStaticShadow CShadows::aStaticShadows[MAX_STATICSHADOWS];
 CPermanentShadow CShadows::aPermanentShadows[MAX_PERMAMENTSHADOWS];
-CVector gCurrentViewOffs(0.0f, 0.0f, 0.0f);	// subtracted from all positions when shadows are drawn; stands here: the static constructor of this file clears it
+// subtracted from all positions when shadows are drawn; stands here: the static constructor of this file clears it
+CVector gCurrentViewOffs(0.0f, 0.0f, 0.0f);
 uint16 CShadows::ShadowsStoredToBeRendered;
 
-void CShadows::Init()
+void
+CShadows::Init()
 {
 	CTexListStore::PushCurrentTexList();
 	CTexListStore::SetCurrentTexList(CTexListStore::FindTexListSlot("particle"));
@@ -61,21 +63,22 @@ void CShadows::Init()
 	gpFightRingTex = RslTextureRead("fight_ring", nil);
 	CTexListStore::PopCurrentTexList();
 
-	for(int32 i = 0; i < MAX_STATICSHADOWS; i++){
+	for (int32 i = 0; i < MAX_STATICSHADOWS; i++) {
 		aStaticShadows[i].m_nId = 0;
 		aStaticShadows[i].m_pVertices = nil;
 	}
-	for(int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++)
+	for (int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++)
 		aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 }
 
-void CShadows::AddPermanentShadow(uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY,
-	int16 intensity, uint8 r, uint8 g, uint8 b, float z, uint32 time, float scale)
+void
+CShadows::AddPermanentShadow(uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX,
+	float sideY, int16 intensity, uint8 r, uint8 g, uint8 b, float z, uint32 time, float scale)
 {
 	int32 slot = 0;
-	while(slot < MAX_PERMAMENTSHADOWS && aPermanentShadows[slot].m_nType != SHADOWTYPE_NONE)
+	while (slot < MAX_PERMAMENTSHADOWS && aPermanentShadows[slot].m_nType != SHADOWTYPE_NONE)
 		slot++;
-	if(slot < MAX_PERMAMENTSHADOWS){
+	if (slot < MAX_PERMAMENTSHADOWS) {
 		aPermanentShadows[slot].m_nType = type;
 		aPermanentShadows[slot].m_pTexture = tex;
 		aPermanentShadows[slot].m_vecPos = *pos;
@@ -93,16 +96,18 @@ void CShadows::AddPermanentShadow(uint8 type, RslTexture *tex, CVector *pos, flo
 	}
 }
 
-bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY,
-	int16 intensity, uint8 r, uint8 g, uint8 b, float z, float scale, float drawDist, bool temporary, float upDist, bool unk1, float unk2)
+bool
+CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY,
+	float sideX, float sideY, int16 intensity, uint8 r, uint8 g, uint8 b, float z, float scale, float drawDist,
+	bool temporary, float upDist, bool unk1, float unk2)
 {
 	float distSqr = SQR(pos->x - TheCamera.GetPosition().x) + SQR(pos->y - TheCamera.GetPosition().y);
-	if(distSqr < SQR(drawDist) || drawDist == 0.0f){
-		if(drawDist != 0.0f){
+	if (distSqr < SQR(drawDist) || drawDist == 0.0f) {
+		if (drawDist != 0.0f) {
 			float dist = Sqrt(distSqr);
-			if(dist < drawDist * 0.75f)
+			if (dist < drawDist * 0.75f)
 				;
-			else{
+			else {
 				float mult = 1.0f - (dist - drawDist * 0.75f) * (4.0f / drawDist);
 				intensity = intensity * mult;
 				r = r * mult;
@@ -112,18 +117,17 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 		}
 
 		int16 slot = 0;
-		while(slot < MAX_STATICSHADOWS && !(id == aStaticShadows[slot].m_nId && aStaticShadows[slot].m_pVertices != nil))
+		while (
+			slot < MAX_STATICSHADOWS && !(id == aStaticShadows[slot].m_nId && aStaticShadows[slot].m_pVertices != nil))
 			slot++;
-		if(slot < MAX_STATICSHADOWS){
-			if(Abs(pos->x - aStaticShadows[slot].m_vecPosn.x) < upDist &&
-			   Abs(pos->y - aStaticShadows[slot].m_vecPosn.y) < upDist ||
-			   Abs(pos->x - aStaticShadows[slot].m_vecPosn.x) < 0.05f &&
-			   Abs(pos->y - aStaticShadows[slot].m_vecPosn.y) < 0.05f &&
-			   Abs(pos->z - aStaticShadows[slot].m_vecPosn.z) < 2.0f &&
-			   frontX == aStaticShadows[slot].m_vecFront.x &&
-			   frontY == aStaticShadows[slot].m_vecFront.y &&
-			   sideX == aStaticShadows[slot].m_vecSide.x &&
-			   sideY == aStaticShadows[slot].m_vecSide.y){
+		if (slot < MAX_STATICSHADOWS) {
+			if (Abs(pos->x - aStaticShadows[slot].m_vecPosn.x) < upDist &&
+					Abs(pos->y - aStaticShadows[slot].m_vecPosn.y) < upDist ||
+				Abs(pos->x - aStaticShadows[slot].m_vecPosn.x) < 0.05f &&
+					Abs(pos->y - aStaticShadows[slot].m_vecPosn.y) < 0.05f &&
+					Abs(pos->z - aStaticShadows[slot].m_vecPosn.z) < 2.0f &&
+					frontX == aStaticShadows[slot].m_vecFront.x && frontY == aStaticShadows[slot].m_vecFront.y &&
+					sideX == aStaticShadows[slot].m_vecSide.x && sideY == aStaticShadows[slot].m_vecSide.y) {
 				aStaticShadows[slot].m_bJustCreated = true;
 				aStaticShadows[slot].m_nType = type;
 				aStaticShadows[slot].m_pTexture = tex;
@@ -140,11 +144,11 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 				return true;
 			}
 			aStaticShadows[slot].Free();
-		}else{
+		} else {
 			slot = 0;
-			while(slot < MAX_STATICSHADOWS && aStaticShadows[slot].m_pVertices != nil)
+			while (slot < MAX_STATICSHADOWS && aStaticShadows[slot].m_pVertices != nil)
 				slot++;
-			if(slot == MAX_STATICSHADOWS)
+			if (slot == MAX_STATICSHADOWS)
 				return true;
 		}
 		aStaticShadows[slot].m_nId = id;
@@ -167,42 +171,51 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 		aStaticShadows[slot].m_bSecondLayer = unk1;
 		aStaticShadows[slot].m_fTextureOffset = unk2;
 		GeneratePolysForStaticShadow(slot);
-		if(aStaticShadows[slot].m_pVertices == nil)
+		if (aStaticShadows[slot].m_pVertices == nil)
 			return false;
 	}
 	return true;
 }
 
-void CShadows::StoreShadowToBeRendered(uint8 texture, CVector *pos, float frontX, float frontY, float sideX, float sideY, int16 intensity, uint8 r, uint8 g, uint8 b)
+void
+CShadows::StoreShadowToBeRendered(uint8 texture, CVector *pos, float frontX, float frontY, float sideX, float sideY,
+	int16 intensity, uint8 r, uint8 g, uint8 b)
 {
-	switch(texture){
-	case SHADOWTEX_NONE:
-		break;
+	switch (texture) {
+	case SHADOWTEX_NONE: break;
 	case SHADOWTEX_CAR:
-		StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(
+			SHADOWTYPE_DARK, gpShadowCarTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
 		break;
 	case SHADOWTEX_PED:
-		StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(
+			SHADOWTYPE_DARK, gpShadowPedTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
 		break;
 	case SHADOWTEX_EXPLOSION:
-		StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, pos, frontX, frontY, sideX, sideY, intensity,
+			r, g, b, 15.0f, false, 1.0f);
 		break;
 	case SHADOWTEX_HELI:
-		StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowHeliTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowHeliTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b,
+			15.0f, false, 1.0f);
 		break;
 	case SHADOWTEX_HEADLIGHTS:
-		StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowHeadLightsTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowHeadLightsTex, pos, frontX, frontY, sideX, sideY,
+			intensity, r, g, b, 15.0f, false, 1.0f);
 		break;
 	case SHADOWTEX_BLOOD:
-		StoreShadowToBeRendered(SHADOWTYPE_DARK, gpBloodPoolTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
+		StoreShadowToBeRendered(
+			SHADOWTYPE_DARK, gpBloodPoolTex, pos, frontX, frontY, sideX, sideY, intensity, r, g, b, 15.0f, false, 1.0f);
 		break;
 	}
 }
 
-void CShadows::StoreShadowToBeRendered(uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY,
-	int16 intensity, uint8 r, uint8 g, uint8 b, float z, bool drawOnWater, float scale, bool drawOnBuildings, bool unk2, float unk3)
+void
+CShadows::StoreShadowToBeRendered(uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX,
+	float sideY, int16 intensity, uint8 r, uint8 g, uint8 b, float z, bool drawOnWater, float scale,
+	bool drawOnBuildings, bool unk2, float unk3)
 {
-	if(ShadowsStoredToBeRendered < MAX_STOREDSHADOWS){
+	if (ShadowsStoredToBeRendered < MAX_STOREDSHADOWS) {
 		CStoredShadow &shadow = asShadowsStored[ShadowsStoredToBeRendered];
 		shadow.m_ShadowType = type;
 		shadow.m_pTexture = tex;
@@ -225,46 +238,51 @@ void CShadows::StoreShadowToBeRendered(uint8 type, RslTexture *tex, CVector *pos
 	}
 }
 
-static inline float GetHeading(CPlaceable *placeable) { return Atan2(-placeable->fx, placeable->fy); }
+static inline float
+GetHeading(CPlaceable *placeable)
+{
+	return Atan2(-placeable->fx, placeable->fy);
+}
 
-void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
+void
+CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 {
 	RslTexture *tex = gpShadowCarTex;
-	if(pTimeCycle->GetShadowStrength() != 0){
+	if (pTimeCycle->GetShadowStrength() != 0) {
 		CVector carPos = vehicle->GetPosition();
 		CVector camPos = TheCamera.GetPosition();
 		float distSqr = SQR(carPos.x - camPos.x) + SQR(carPos.y - camPos.y);
-		if(CCutsceneMgr::GetRunning())
+		if (CCutsceneMgr::GetRunning())
 			distSqr /= SQR(TheCamera.LODDistMultiplier) * 4.0f;
 
 		float drawDist;
-		float zDistance = 4.5f;	// a constant in LCS
+		float zDistance = 4.5f; // a constant in LCS
 		bool inRange = false;
-		switch(type){
+		switch (type) {
 		case VEH_SHD_TYPE_HELI:
-			if(distSqr < SQR(144.0f))
+			if (distSqr < SQR(144.0f))
 				inRange = true;
 			drawDist = 144.0f;
 			zDistance = 9.0f;
 			break;
 		case VEH_SHD_TYPE_SEAPLANE:
 		case VEH_SHD_TYPE_RCPLANE:
-			if(distSqr < SQR(144.0f))
+			if (distSqr < SQR(144.0f))
 				inRange = true;
 			drawDist = 144.0f;
 			zDistance = 9.0f;
 			break;
 		default:
-			if(distSqr < SQR(18.0f))
+			if (distSqr < SQR(18.0f))
 				inRange = true;
 			drawDist = 18.0f;
 			break;
 		}
 
-		if(inRange){
+		if (inRange) {
 			float dist = Sqrt(distSqr);
 			int16 strength;
-			if(dist < drawDist * 0.75f)
+			if (dist < drawDist * 0.75f)
 				strength = pTimeCycle->GetShadowStrength();
 			else
 				strength = pTimeCycle->GetShadowStrength() * (1.0f - (dist - drawDist * 0.75f) / (drawDist * 0.25f));
@@ -277,27 +295,39 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			float width = max.x - min.x;
 			float height = max.z - min.z;
 			float size = 1.0f;
-			switch(model){
+			switch (model) {
 			// numbers of the models; names of only a few are known
-			case (uint32)-950:	// MI_DODO of LCS
+			case (uint32)-950: // MI_DODO of LCS
 				length *= 0.9f;
 				width *= 0.4f;
 				break;
-			case (uint32)-972: case (uint32)-971:	// MI_RCGOBLIN, MI_RCRAIDER of LCS
+			case (uint32)-972:
+			case (uint32)-971: // MI_RCGOBLIN, MI_RCRAIDER of LCS
 				length *= 1.5f;
 				width *= 2.0f;
 				size = 0.2f;
 				break;
-			case VCS_MI_CHOPPER: case 275: case (uint32)-996: case (uint32)-995: case (uint32)-973: case (uint32)-964:	// helicopters
+			// helicopters
+			case VCS_MI_CHOPPER:
+			case 275:
+			case (uint32)-996:
+			case (uint32)-995:
+			case (uint32)-973:
+			case (uint32)-964:
 				width *= 3.0f;
 				length *= 1.4f;
 				size *= 0.5f;
 				break;
-			case 212: case 229: case (uint32)-969: case (uint32)-968:
+			case 212:
+			case 229:
+			case (uint32)-969:
+			case (uint32)-968:
 				length *= 1.2f;
 				size = 0.05f;
 				break;
-			case 205: case 231: case 232:
+			case 205:
+			case 231:
+			case 232:
 				length *= 1.5f;
 				size = 0.03f;
 				break;
@@ -307,23 +337,21 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			carPos.x -= vehicle->GetForward().x * offset;
 			carPos.y -= vehicle->GetForward().y * offset;
 
-			switch(type){
+			switch (type) {
 			case VEH_SHD_TYPE_BIKE: {
 				float mul = 1.0f;
-				float lean = Abs(((CBike*)vehicle)->GetRideAnimData()->m_fLeanLRAngle);
+				float lean = Abs(((CBike *)vehicle)->GetRideAnimData()->m_fLeanLRAngle);
 				mul += 5.092958f * lean;
-				if(vehicle->GetStatus() == STATUS_ABANDONED){
+				if (vehicle->GetStatus() == STATUS_ABANDONED) {
 					float z = Abs(vehicle->GetRight().z);
-					if(z > 0.6f)
+					if (z > 0.6f)
 						mul += 4.0f * z;
 				}
 				width *= mul;
 				tex = gpShadowBikeTex;
 				break;
 			}
-			case VEH_SHD_TYPE_HELI:
-				tex = gpShadowHeliTex;
-				break;
+			case VEH_SHD_TYPE_HELI: tex = gpShadowHeliTex; break;
 			case VEH_SHD_TYPE_SEAPLANE:
 				strength = pTimeCycle->GetShadowStrength();
 				tex = gpShadowBaronTex;
@@ -333,9 +361,7 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 				length *= 1.5f;
 				width *= 2.2f;
 				break;
-			case VEH_SHD_TYPE_CAR:
-				tex = gpShadowCarTex;
-				break;
+			case VEH_SHD_TYPE_CAR: tex = gpShadowCarTex; break;
 			}
 
 			CVector front, side;
@@ -343,19 +369,19 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			front.y = vehicle->GetForward().y;
 			side.x = vehicle->GetRight().x;
 			side.y = vehicle->GetRight().y;
-			switch(type){
+			switch (type) {
 			case VEH_SHD_TYPE_BIKE:
-				if(Abs(vehicle->GetRight().z) > 0.6f){
+				if (Abs(vehicle->GetRight().z) > 0.6f) {
 					side.x = vehicle->GetUp().x;
 					side.y = vehicle->GetUp().y;
 				}
 				break;
 			case VEH_SHD_TYPE_HELI:
-				if(Abs(vehicle->GetRight().z) > 0.57f){
+				if (Abs(vehicle->GetRight().z) > 0.57f) {
 					side.x = vehicle->GetUp().x;
 					side.y = vehicle->GetUp().y;
 				}
-				if(Abs(vehicle->GetForward().z) > 0.57f){
+				if (Abs(vehicle->GetForward().z) > 0.57f) {
 					front.x = vehicle->GetUp().x;
 					front.y = vehicle->GetUp().y;
 				}
@@ -364,12 +390,12 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 				CVector forward(-Sin(GetHeading(vehicle)), Cos(GetHeading(vehicle)), 0.0f);
 				CVector right = CrossProduct(forward, CVector(0.0f, 0.0f, 1.0f));
 				float minFront = height / length;
-				if(front.Magnitude2D() < minFront){
+				if (front.Magnitude2D() < minFront) {
 					front.x = forward.x * minFront;
 					front.y = forward.y * minFront;
 				}
 				float minSide = height / width;
-				if(side.Magnitude2D() < 0.5f){
+				if (side.Magnitude2D() < 0.5f) {
 					side.x = right.x * minSide;
 					side.y = right.y * minSide;
 				}
@@ -378,130 +404,145 @@ void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			}
 
 			bool isPlayer;
-			switch(model){
-			case (uint32)-972: case (uint32)-971: case (uint32)-984: case (uint32)VCS_MI_RCBANDIT:
-				isPlayer = true;
-				break;
-			default:
-				isPlayer = vehicle == FindPlayerVehicle();
-				break;
+			switch (model) {
+			case (uint32)-972:
+			case (uint32)-971:
+			case (uint32)-984:
+			case (uint32)VCS_MI_RCBANDIT: isPlayer = true; break;
+			default: isPlayer = vehicle == FindPlayerVehicle(); break;
 			}
 
-			if(vehicle->GetUp().z > 0.0f)
-				StoreShadowToBeRendered(SHADOWTYPE_DARK, tex, &carPos, front.x * (length / 2), front.y * (length / 2), side.x * (width / 2), side.y * (width / 2),
-					strength, strength, strength, strength, zDistance, false, 1.0f, false, isPlayer);
+			if (vehicle->GetUp().z > 0.0f)
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, tex, &carPos, front.x * (length / 2), front.y * (length / 2),
+					side.x * (width / 2), side.y * (width / 2), strength, strength, strength, strength, zDistance,
+					false, 1.0f, false, isPlayer);
 			else
-				StoreShadowToBeRendered(SHADOWTYPE_DARK, tex, &carPos, front.x * (length / 2), front.y * (length / 2), -side.x * (width / 2), -side.y * (width / 2),
-					strength, strength, strength, strength, zDistance, false, 1.0f, false, isPlayer);
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, tex, &carPos, front.x * (length / 2), front.y * (length / 2),
+					-side.x * (width / 2), -side.y * (width / 2), strength, strength, strength, strength, zDistance,
+					false, 1.0f, false, isPlayer);
 		}
 	}
 }
 
-void CShadows::StoreCarLightShadow(CVehicle *vehicle, uint32 id, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY,
-	uint8 r, uint8 g, uint8 b, float maxViewAngle, bool unk1, float unk2, float scale)
+void
+CShadows::StoreCarLightShadow(CVehicle *vehicle, uint32 id, RslTexture *tex, CVector *pos, float frontX, float frontY,
+	float sideX, float sideY, uint8 r, uint8 g, uint8 b, float maxViewAngle, bool unk1, float unk2, float scale)
 {
 	CVector camPos = TheCamera.GetPosition();
 	float distSqr = SQR(pos->x - camPos.x) + SQR(pos->y - camPos.y);
 	bool specialCam;
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
-		CCutsceneMgr::GetRunning() || vehicle == FindPlayerVehicle())
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || CCutsceneMgr::GetRunning() ||
+		vehicle == FindPlayerVehicle())
 		specialCam = true;
 	else
 		specialCam = false;
-	if(distSqr < SQR(27.0f) || specialCam){
-		if(specialCam || (pos->x - TheCamera.GetPosition().x) * TheCamera.CamFrontXNorm + (pos->y - TheCamera.GetPosition().y) * TheCamera.CamFrontYNorm > -maxViewAngle){
+	if (distSqr < SQR(27.0f) || specialCam) {
+		if (specialCam ||
+			(pos->x - TheCamera.GetPosition().x) * TheCamera.CamFrontXNorm +
+					(pos->y - TheCamera.GetPosition().y) * TheCamera.CamFrontYNorm >
+				-maxViewAngle) {
 			float dist = Sqrt(distSqr);
-			if(dist < 20.25f || specialCam)
+			if (dist < 20.25f || specialCam)
 				;
-			else{
+			else {
 				float mult = 1.0f - (dist - 18.0f) * (3.0f / 27.0f);
 				r = r * mult;
 				g = g * mult;
 				b = b * mult;
 			}
-			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, tex, pos, frontX, frontY, sideX, sideY, 128, r, g, b, 6.0f, false, scale, vehicle == FindPlayerVehicle(), unk1, unk2);
+			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, tex, pos, frontX, frontY, sideX, sideY, 128, r, g, b, 6.0f,
+				false, scale, vehicle == FindPlayerVehicle(), unk1, unk2);
 		}
 	}
 }
 
-void CShadows::StoreShadowForPed(CPed *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY)
+void
+CShadows::StoreShadowForPed(
+	CPed *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY)
 {
-	if(ped->bIsVisible == true){
-		if(!(ped->InVehicle() && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_CAR)){
-			if(pTimeCycle->GetShadowStrength() != 0)
+	if (ped->bIsVisible == true) {
+		if (!(ped->InVehicle() && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_CAR)) {
+			if (pTimeCycle->GetShadowStrength() != 0)
 				StoreShadowForPedObject(ped, displacementX, displacementY, frontX, frontY, sideX, sideY);
 		}
 	}
 }
 
-void CShadows::StoreShadowForPedObject(CEntity *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY)
+void
+CShadows::StoreShadowForPedObject(
+	CEntity *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY)
 {
 	CVector pedPos = ped->GetPosition();
 	float distSqr = SQR(pedPos.x - TheCamera.GetPosition().x) + SQR(pedPos.y - TheCamera.GetPosition().y);
-	if(distSqr < SQR(13.0f)){
+	if (distSqr < SQR(13.0f)) {
 		CPlayerPed *player = FindPlayerPed();
 		bool isPlayer = player == ped;
-		if(ped == player || TheCamera.IsSphereVisible(ped->GetPosition(), 2.0f)){
+		if (ped == player || TheCamera.IsSphereVisible(ped->GetPosition(), 2.0f)) {
 			float dist = Sqrt(distSqr);
 			int16 strength;
-			if(dist < 6.5f)
+			if (dist < 6.5f)
 				strength = pTimeCycle->GetShadowStrength();
 			else
 				strength = pTimeCycle->GetShadowStrength() * (1.0f - (dist - 6.5f) * (4.0f / 26.0f));
 			pedPos.x += displacementX;
 			pedPos.y += displacementY;
-			int32 state = ((CPed*)ped)->m_nPedState;
-			if(state == PED_ENTER_CAR || state == PED_EXIT_CAR || state == PED_ENTER_TRAIN || state == PED_EXIT_TRAIN || state == PED_FALL){
-				RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup*)ped->m_rslObject);
-				int32 idx = RslTAnimIDGetIndex(tree, ((CPed*)ped)->m_pFrames[1]->nodeID);
+			int32 state = ((CPed *)ped)->m_nPedState;
+			if (state == PED_ENTER_CAR || state == PED_EXIT_CAR || state == PED_ENTER_TRAIN ||
+				state == PED_EXIT_TRAIN || state == PED_FALL) {
+				RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup *)ped->m_rslObject);
+				int32 idx = RslTAnimIDGetIndex(tree, ((CPed *)ped)->m_pFrames[1]->nodeID);
 				RslMatrix *matrix = RslTAnimTreeGetMatrixArray(tree) + idx;
 				CMatrix mat(matrix, false);
 				CVector offset = mat.GetPosition() - ped->GetPosition();
 				pedPos.x += offset.x;
 				pedPos.y += offset.y;
 			}
-			StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &pedPos, frontX, frontY, sideX, sideY, strength, strength, strength, strength, 4.0f, false, 1.0f, false, isPlayer);
+			StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &pedPos, frontX, frontY, sideX, sideY, strength,
+				strength, strength, strength, 4.0f, false, 1.0f, false, isPlayer);
 		}
 	}
 }
 
 // StoreShadowForPole of LCS is gone in VCS (no code between StoreShadowForPedObject and SetRenderModeForShadowType)
 
-void CShadows::SetRenderModeForShadowType(uint8 type)
+void
+CShadows::SetRenderModeForShadowType(uint8 type)
 {
 	gbLighting = false;
-	switch(type){
+	switch (type) {
 	case SHADOWTYPE_DARK:
-		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)true);
-		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDSRCALPHA);
-		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
+		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)true);
+		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
+		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 		break;
 	case SHADOWTYPE_ADDITIVE:
-		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
-		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDONE);
-		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDONE);
+		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
+		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDONE);
+		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDONE);
 		break;
 	case SHADOWTYPE_INVCOLOR:
-		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)false);
-		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void*)rslBLENDZERO);
-		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCCOLOR);
+		RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
+		RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDZERO);
+		RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCCOLOR);
 		break;
 	}
 }
 
-void CShadows::RenderStoredShadows()
+void
+CShadows::RenderStoredShadows()
 {
 	SetShadowRenderStates();
 	SetShadowViewOffset(gCurrentViewOffs);
-	for(int32 i = 0; i < ShadowsStoredToBeRendered; i++)
+	for (int32 i = 0; i < ShadowsStoredToBeRendered; i++)
 		asShadowsStored[i].bRendered = false;
-	for(int32 i = 0; i < ShadowsStoredToBeRendered; i++){
-		if(!asShadowsStored[i].bRendered){
+	for (int32 i = 0; i < ShadowsStoredToBeRendered; i++) {
+		if (!asShadowsStored[i].bRendered) {
 			SetRenderModeForShadowType(asShadowsStored[i].m_ShadowType);
 			RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(asShadowsStored[i].m_pTexture));
-			for(int32 j = i; j < ShadowsStoredToBeRendered; j++){
-				if(asShadowsStored[i].m_ShadowType == asShadowsStored[j].m_ShadowType && asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture){
+			for (int32 j = i; j < ShadowsStoredToBeRendered; j++) {
+				if (asShadowsStored[i].m_ShadowType == asShadowsStored[j].m_ShadowType &&
+					asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture) {
 					float width = Abs(asShadowsStored[j].m_vecFront.x) + Abs(asShadowsStored[j].m_vecSide.x);
 					float height = Abs(asShadowsStored[j].m_vecFront.y) + Abs(asShadowsStored[j].m_vecSide.y);
 					CVector &shadowPos = asShadowsStored[j].m_vecPos;
@@ -515,41 +556,55 @@ void CShadows::RenderStoredShadows()
 					int32 nEndY = Min(CWorld::SectorIndexY(fEndY), NUMSECTORS_X - 1);
 					CWorld::AdvanceCurrentScanCode();
 					StartStoringShadow(shadowPos);
-					float nearest = 9999.0f;	// distance to the nearest ground, new in VCS
-					for(int32 y = nStartY; y <= nEndY; y++){
-						for(int32 x = nStartX; x <= nEndX; x++){
+					float nearest = 9999.0f; // distance to the nearest ground, new in VCS
+					for (int32 y = nStartY; y <= nEndY; y++) {
+						for (int32 x = nStartX; x <= nEndX; x++) {
 							CSector *sector = CWorld::GetSector(x, y);
 							float dist;
-							if((&asShadowsStored[j])->bDrawOnBuildings){
-								dist = CastPlayerShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-									asShadowsStored[j].m_vecFront.x, asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x, asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
-								if(dist != 0.0f)
+							if ((&asShadowsStored[j])->bDrawOnBuildings) {
+								dist = CastPlayerShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], fStartX,
+									fStartY, fEndX, fEndY, &shadowPos, asShadowsStored[j].m_vecFront.x,
+									asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x,
+									asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
+								if (dist != 0.0f)
 									nearest = FMin(nearest, dist);
-								dist = CastPlayerShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-									asShadowsStored[j].m_vecFront.x, asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x, asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
-								if(dist != 0.0f)
+								dist = CastPlayerShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
+									fStartX, fStartY, fEndX, fEndY, &shadowPos, asShadowsStored[j].m_vecFront.x,
+									asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x,
+									asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
+								if (dist != 0.0f)
 									nearest = FMin(nearest, dist);
-							}else{
-								dist = CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-									asShadowsStored[j].m_vecFront.x, asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x, asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
-								if(dist != 0.0f)
+							} else {
+								dist = CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], fStartX, fStartY,
+									fEndX, fEndY, &shadowPos, asShadowsStored[j].m_vecFront.x,
+									asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x,
+									asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
+								if (dist != 0.0f)
 									nearest = FMin(nearest, dist);
-								dist = CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-									asShadowsStored[j].m_vecFront.x, asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x, asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
-								if(dist != 0.0f)
+								dist = CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], fStartX,
+									fStartY, fEndX, fEndY, &shadowPos, asShadowsStored[j].m_vecFront.x,
+									asShadowsStored[j].m_vecFront.y, asShadowsStored[j].m_vecSide.x,
+									asShadowsStored[j].m_vecSide.y, asShadowsStored[j].m_fZDistance);
+								if (dist != 0.0f)
 									nearest = FMin(nearest, dist);
 							}
 						}
 					}
 					asShadowsStored[j].bRendered = true;
 					// new in VCS: fades out in the last quarter of the distance
-					if(nearest > asShadowsStored[j].m_fZDistance * 0.75f && nearest < asShadowsStored[j].m_fZDistance){
-						float fade = 1.0f - (nearest - asShadowsStored[j].m_fZDistance * 0.75f) / (asShadowsStored[j].m_fZDistance * 0.23f);
+					if (nearest > asShadowsStored[j].m_fZDistance * 0.75f &&
+						nearest < asShadowsStored[j].m_fZDistance) {
+						float fade = 1.0f -
+							(nearest - asShadowsStored[j].m_fZDistance * 0.75f) /
+								(asShadowsStored[j].m_fZDistance * 0.23f);
 						asShadowsStored[j].m_nIntensity *= FMin(FMax(fade, 0.0f), 1.0f);
 					}
 					REPLAY(ReplayMoves((uintptr)asShadowsStored[j].m_pTexture, &shadowPos.x);)
-					FinishStoringShadowAndRender(asShadowsStored[j].m_nIntensity << 24 | asShadowsStored[j].m_nBlue << 16 | asShadowsStored[j].m_nGreen << 8 | asShadowsStored[j].m_nRed,
-						asShadowsStored[j].m_fScale, asShadowsStored[j].m_bSecondLayer != 0, asShadowsStored[j].m_fTextureOffset);
+					FinishStoringShadowAndRender(asShadowsStored[j].m_nIntensity << 24 |
+							asShadowsStored[j].m_nBlue << 16 | asShadowsStored[j].m_nGreen << 8 |
+							asShadowsStored[j].m_nRed,
+						asShadowsStored[j].m_fScale, asShadowsStored[j].m_bSecondLayer != 0,
+						asShadowsStored[j].m_fTextureOffset);
 				}
 			}
 		}
@@ -559,25 +614,28 @@ void CShadows::RenderStoredShadows()
 	ShadowsStoredToBeRendered = 0;
 }
 
-void CShadows::RenderStaticShadows()
+void
+CShadows::RenderStaticShadows()
 {
 	SetShadowRenderStates();
-	for(int32 i = 0; i < MAX_STATICSHADOWS; i++)
+	for (int32 i = 0; i < MAX_STATICSHADOWS; i++)
 		aStaticShadows[i].m_bRendered = false;
 	CStaticShadow *shadow = aStaticShadows;
 	CStaticShadow *end = shadow + MAX_STATICSHADOWS;
-	for(; shadow != end; shadow++){
-		if(shadow->m_pVertices && !shadow->m_bRendered){
+	for (; shadow != end; shadow++) {
+		if (shadow->m_pVertices && !shadow->m_bRendered) {
 			SetRenderModeForShadowType(shadow->m_nType);
 			RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(shadow->m_pTexture));
 			// all shadows with the same state and texture together
-			for(CStaticShadow *other = shadow; other != end; other++){
-				if(other->m_pVertices && other->m_nType == shadow->m_nType && other->m_pTexture == shadow->m_pTexture){
+			for (CStaticShadow *other = shadow; other != end; other++) {
+				if (other->m_pVertices && other->m_nType == shadow->m_nType &&
+					other->m_pTexture == shadow->m_pTexture) {
 					PrepareStaticShadow(&other->m_vecBase, &other->m_pVertices, other->m_nNumVertices);
 					REPLAY(ReplayMoves(other->m_nId, &other->m_vecPosn.x);)
 					RenderShadow(&other->m_vecBase, other->m_pVertices, other->m_nNumVertices,
 						other->m_nIntensity << 24 | other->m_nBlue << 16 | other->m_nGreen << 8 | other->m_nRed,
-						(const CSphere&)other->m_BoundingSphere, other->m_fScale, true, other->m_bSecondLayer, other->m_fTextureOffset);
+						(const CSphere &)other->m_BoundingSphere, other->m_fScale, true, other->m_bSecondLayer,
+						other->m_fTextureOffset);
 					other->m_bRendered = true;
 				}
 			}
@@ -587,7 +645,8 @@ void CShadows::RenderStaticShadows()
 	RestoreShadowRenderStates();
 }
 
-void CShadows::GeneratePolysForStaticShadow(int16 id)
+void
+CShadows::GeneratePolysForStaticShadow(int16 id)
 {
 	float width = Abs(aStaticShadows[id].m_vecFront.x) + Abs(aStaticShadows[id].m_vecSide.x);
 	float height = Abs(aStaticShadows[id].m_vecFront.y) + Abs(aStaticShadows[id].m_vecSide.y);
@@ -602,13 +661,15 @@ void CShadows::GeneratePolysForStaticShadow(int16 id)
 	int32 nEndY = Min(CWorld::SectorIndexY(fEndY), NUMSECTORS_X - 1);
 	CWorld::AdvanceCurrentScanCode();
 	StartStoringShadow(shadowPos);
-	for(int32 y = nStartY; y <= nEndY; y++){
-		for(int32 x = nStartX; x <= nEndX; x++){
+	for (int32 y = nStartY; y <= nEndY; y++) {
+		for (int32 x = nStartX; x <= nEndX; x++) {
 			CSector *sector = CWorld::GetSector(x, y);
 			CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-				aStaticShadows[id].m_vecFront.x, aStaticShadows[id].m_vecFront.y, aStaticShadows[id].m_vecSide.x, aStaticShadows[id].m_vecSide.y, aStaticShadows[id].m_fZDistance);
-			CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], fStartX, fStartY, fEndX, fEndY, &shadowPos,
-				aStaticShadows[id].m_vecFront.x, aStaticShadows[id].m_vecFront.y, aStaticShadows[id].m_vecSide.x, aStaticShadows[id].m_vecSide.y, aStaticShadows[id].m_fZDistance);
+				aStaticShadows[id].m_vecFront.x, aStaticShadows[id].m_vecFront.y, aStaticShadows[id].m_vecSide.x,
+				aStaticShadows[id].m_vecSide.y, aStaticShadows[id].m_fZDistance);
+			CastShadowSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], fStartX, fStartY, fEndX, fEndY,
+				&shadowPos, aStaticShadows[id].m_vecFront.x, aStaticShadows[id].m_vecFront.y,
+				aStaticShadows[id].m_vecSide.x, aStaticShadows[id].m_vecSide.y, aStaticShadows[id].m_fZDistance);
 		}
 	}
 	FinishStoringShadow(&aStaticShadows[id]);
@@ -618,21 +679,21 @@ void CShadows::GeneratePolysForStaticShadow(int16 id)
 #define CAST_SHADOW_SECTOR_LIST(CONDITION, NOTHING) \
 	float nearest = 9999.0f; \
 	CPtrNode *node = list.first; \
-	while(node){ \
-		CEntity *entity = (CEntity*)node->item; \
+	while (node) { \
+		CEntity *entity = (CEntity *)node->item; \
 		uint16 scanCode = entity->m_scanCode; \
 		node = node->next; \
-		if(scanCode != CWorld::GetCurrentScanCode()){ \
+		if (scanCode != CWorld::GetCurrentScanCode()) { \
 			entity->m_scanCode = CWorld::GetCurrentScanCode(); \
-			if(CONDITION && entity->GetUp().z > 0.97f){ \
+			if (CONDITION && entity->GetUp().z > 0.97f) { \
 				CRect bound = entity->GetBoundRect(); \
-				if(startX < bound.right && endX > bound.left && startY < bound.bottom && endY > bound.top){ \
-					if(pos->z - z < entity->GetPosition().z + entity->GetColModel()->boundingBox.max.z && \
-					   entity->GetPosition().z + entity->GetColModel()->boundingBox.min.z < pos->z) \
-					{ \
+				if (startX < bound.right && endX > bound.left && startY < bound.bottom && endY > bound.top) { \
+					if (pos->z - z < entity->GetPosition().z + entity->GetColModel()->boundingBox.max.z && \
+						entity->GetPosition().z + entity->GetColModel()->boundingBox.min.z < pos->z) { \
 						float none = -9999.99f; \
-						float dist = CastShadowEntityXY(entity, startX, startY, endX, endY, pos, frontX, frontY, sideX, sideY, z); \
-						if(NOTHING) \
+						float dist = CastShadowEntityXY( \
+							entity, startX, startY, endX, endY, pos, frontX, frontY, sideX, sideY, z); \
+						if (NOTHING) \
 							nearest = FMin(Abs(dist), nearest); \
 					} \
 				} \
@@ -641,15 +702,17 @@ void CShadows::GeneratePolysForStaticShadow(int16 id)
 	} \
 	return nearest;
 
-float CShadows::CastShadowSectorList(CPtrList &list, float startX, float startY, float endX, float endY, CVector *pos, float frontX, float frontY, float sideX, float sideY, float z)
+float
+CShadows::CastShadowSectorList(CPtrList &list, float startX, float startY, float endX, float endY, CVector *pos,
+	float frontX, float frontY, float sideX, float sideY, float z)
 {
 	CAST_SHADOW_SECTOR_LIST(entity->GetUsesCollision() && entity->bDontCastShadowsOn == false, dist != none)
 }
 
-float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float startY, float endX, float endY, CVector *pos, float frontX, float frontY, float sideX, float sideY, float z)
-{
-	CAST_SHADOW_SECTOR_LIST(entity->GetUsesCollision(), true)
-}
+float
+CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float startY, float endX, float endY, CVector *pos,
+	float frontX, float frontY, float sideX, float sideY,
+	float z){ CAST_SHADOW_SECTOR_LIST(entity -> GetUsesCollision(), true) }
 
 // Cuts the polygon List[in] along the line from START to END and leaves the part on one side in List[out]
 // distance of point p from the edge that starts at a, times the length of the edge
@@ -665,68 +728,70 @@ float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float s
 	outList[n].x = inList[cur].x * scale + inList[prev].x * rest; \
 	outList[n++].y = inList[cur].y * scale + inList[prev].y * rest;
 // clip the polygon at the edge from START to END: in and out swap their places every time
-#define CLIP_POLYGON(START, END) { \
-	outList = List[out]; \
-	inList = List[in]; \
-	outTex = Texture[out]; \
-	inTex = Texture[in]; \
-	numIn = numVerts; \
-	numVerts = 0; \
-	state = 0; \
-	for(int32 j = 0; j < numIn; j++){ \
-		distX = END.x - START.x; \
-		distY = END.y - START.y; \
-		cp = CROSS(inList[j], START); \
-		if(cp > 0.0f){ \
-			switch(state){ \
-			case 0: \
-				COPY_VERTEX(numVerts, j) \
-				break; \
-			case 1: \
-				COPY_VERTEX(numVerts, j) \
-				break; \
-			case 2: { \
-				prevcp = CROSS(inList[j - 1], START); \
-				scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
-				float rest = 1.0f - scale; \
-				SPLIT_EDGE(numVerts, j - 1, j) \
-				COPY_VERTEX(numVerts, j) \
-				break; } \
+#define CLIP_POLYGON(START, END) \
+	{ \
+		outList = List[out]; \
+		inList = List[in]; \
+		outTex = Texture[out]; \
+		inTex = Texture[in]; \
+		numIn = numVerts; \
+		numVerts = 0; \
+		state = 0; \
+		for (int32 j = 0; j < numIn; j++) { \
+			distX = END.x - START.x; \
+			distY = END.y - START.y; \
+			cp = CROSS(inList[j], START); \
+			if (cp > 0.0f) { \
+				switch (state) { \
+				case 0: COPY_VERTEX(numVerts, j) break; \
+				case 1: COPY_VERTEX(numVerts, j) break; \
+				case 2: { \
+					prevcp = CROSS(inList[j - 1], START); \
+					scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
+					float rest = 1.0f - scale; \
+					SPLIT_EDGE(numVerts, j - 1, j) \
+					COPY_VERTEX(numVerts, j) \
+					break; \
+				} \
+				} \
+				state = 1; \
+			} else { \
+				switch (state) { \
+				case 1: { \
+					prevcp = CROSS(inList[j - 1], START); \
+					scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
+					float rest = 1.0f - scale; \
+					SPLIT_EDGE(numVerts, j - 1, j) \
+					break; \
+				} \
+				} \
+				state = 2; \
 			} \
-			state = 1; \
-		}else{ \
-			switch(state){ \
-			case 1: { \
-				prevcp = CROSS(inList[j - 1], START); \
-				scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
-				float rest = 1.0f - scale; \
-				SPLIT_EDGE(numVerts, j - 1, j) \
-				break; } \
-			} \
-			state = 2; \
 		} \
-	} \
-	cp = CROSS(inList[0], START); \
-	if(cp > 0.0f && state == 2 || cp <= 0.0f && state == 1){ \
-		prevcp = CROSS(inList[numIn - 1], START); \
-		scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
-		float rest = 1.0f - scale; \
-		SPLIT_EDGE(numVerts, numIn - 1, 0) \
-	} \
-}
+		cp = CROSS(inList[0], START); \
+		if (cp > 0.0f && state == 2 || cp <= 0.0f && state == 1) { \
+			prevcp = CROSS(inList[numIn - 1], START); \
+			scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
+			float rest = 1.0f - scale; \
+			SPLIT_EDGE(numVerts, numIn - 1, 0) \
+		} \
+	}
 
-// The address is worked out as a number, in two steps on one variable: the original multiplies t * 10 twice, so the first product is overwritten.
+// The address is worked out as a number, in two steps on one variable: the original multiplies t * 10 twice, so the
+// first product is overwritten.
 static inline CColTrianglePlane *GetTrianglePlane(CColModel *colModel, int32 i)
 {
 	uintptr address = i * sizeof(CColTrianglePlane);
 	address += (uintptr)colModel->trianglePlanes;
-	return (CColTrianglePlane*)address;
+	return (CColTrianglePlane *)address;
 }
 
-float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, float endX, float endY, CVector *pos, float frontX, float frontY, float sideX, float sideY, float z)
+float
+CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, float endX, float endY, CVector *pos,
+	float frontX, float frontY, float sideX, float sideY, float z)
 {
-	static CVector List[2][10];	// 0x6FB690
-	static CVector Texture[2][10];	// 0x6FB7E0
+	static CVector List[2][10]; // 0x6FB690
+	static CVector Texture[2][10]; // 0x6FB7E0
 	static CVector Points[4];
 
 	CVector pointA, pointB, pointC;
@@ -740,8 +805,10 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 	float frontForward = frontX * entity->GetForward().x + frontY * entity->GetForward().y;
 	float sideRight = sideX * entity->GetRight().x + sideY * entity->GetRight().y;
 	float sideForward = sideX * entity->GetForward().x + sideY * entity->GetForward().y;
-	float lengthRight = (pos->x - entity->GetPosition().x) * entity->GetRight().x + (pos->y - entity->GetPosition().y) * entity->GetRight().y;
-	float lengthForward = (pos->x - entity->GetPosition().x) * entity->GetForward().x + (pos->y - entity->GetPosition().y) * entity->GetForward().y;
+	float lengthRight = (pos->x - entity->GetPosition().x) * entity->GetRight().x +
+		(pos->y - entity->GetPosition().y) * entity->GetRight().y;
+	float lengthForward = (pos->x - entity->GetPosition().x) * entity->GetForward().x +
+		(pos->y - entity->GetPosition().y) * entity->GetForward().y;
 
 	Points[0].x = (lengthRight + frontRight) - sideRight;
 	Points[0].y = (lengthForward + frontForward) - sideForward;
@@ -758,15 +825,15 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 	float maxY = Max(Max(Points[0].y, Points[1].y), Max(Points[2].y, Points[3].y));
 	float maxZ = pos->z - entity->GetPosition().z;
 
-	if(colModel->numTriangles){
+	if (colModel->numTriangles) {
 		int32 numDisks = colModel->numDisks;
-		for(int32 i = 0; i < numDisks; i++){
+		for (int32 i = 0; i < numDisks; i++) {
 			CColDisk &disk = colModel->disks[i];
 			CVector diskMin = disk.min;
 			CVector diskMax = disk.max;
-			if(minX <= diskMax.x && minY <= diskMax.y && diskMin.x <= maxX && diskMin.y <= maxY){
-				for(int32 t = disk.firstTriangle; t <= disk.lastTriangle; t++){
-					if(Abs(GetTrianglePlane(colModel, t)->normal.z * (1.0f / 4096)) > 0.1f){
+			if (minX <= diskMax.x && minY <= diskMax.y && diskMin.x <= maxX && diskMin.y <= maxY) {
+				for (int32 t = disk.firstTriangle; t <= disk.lastTriangle; t++) {
+					if (Abs(GetTrianglePlane(colModel, t)->normal.z * (1.0f / 4096)) > 0.1f) {
 						CVector normal;
 						CompressedVector *vertices = colModel->vertices;
 						CColTriangle &tri = colModel->triangles[t];
@@ -774,12 +841,12 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 						GetVertex(vertices, tri.b).Get(pointB);
 						GetVertex(vertices, tri.c).Get(pointC);
 						GetTrianglePlane(colModel, t)->GetNormal(normal);
-						if((pointA.x > minX || pointB.x > minX || pointC.x > minX) &&
-						   (pointA.x < maxX || pointB.x < maxX || pointC.x < maxX) &&
-						   (pointA.y > minY || pointB.y > minY || pointC.y > minY) &&
-						   (pointA.y < maxY || pointB.y < maxY || pointC.y < maxY) &&
-						   (pointA.z < maxZ || pointB.z < maxZ || pointC.z < maxZ) &&
-						   (pointA.z > maxZ - z || pointB.z > maxZ - z || pointC.z > maxZ - z)){
+						if ((pointA.x > minX || pointB.x > minX || pointC.x > minX) &&
+							(pointA.x < maxX || pointB.x < maxX || pointC.x < maxX) &&
+							(pointA.y > minY || pointB.y > minY || pointC.y > minY) &&
+							(pointA.y < maxY || pointB.y < maxY || pointC.y < maxY) &&
+							(pointA.z < maxZ || pointB.z < maxZ || pointC.z < maxZ) &&
+							(pointA.z > maxZ - z || pointB.z > maxZ - z || pointC.z > maxZ - z)) {
 							distance += pos->z - ((pointA.z + pointB.z + pointC.z) / 3.0f + entity->GetPosition().z);
 							numGroundTriangles++;
 							List[0][0].x = Points[0].x;
@@ -813,26 +880,28 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 							out = (out + 1) % 2;
 							CLIP_POLYGON(pointC, pointA)
 
-							if(numVerts >= 3){
+							if (numVerts >= 3) {
 								float d = normal.x * pointA.x + normal.y * pointA.y + normal.z * pointA.z;
-								for(int32 j = 0; j < numVerts; j++)
+								for (int32 j = 0; j < numVerts; j++)
 									outList[j].z = (d - (outList[j].x * normal.x + outList[j].y * normal.y)) / normal.z;
-								for(int32 j = 0; j < numVerts; j++){
+								for (int32 j = 0; j < numVerts; j++) {
 									float x = outList[j].x;
 									float zz = outList[j].z;
-									outList[j].x = x * entity->GetRight().x + outList[j].y * entity->GetForward().x + entity->GetPosition().x;
-									outList[j].y = x * entity->GetRight().y + outList[j].y * entity->GetForward().y + entity->GetPosition().y;
+									outList[j].x = x * entity->GetRight().x + outList[j].y * entity->GetForward().x +
+										entity->GetPosition().x;
+									outList[j].y = x * entity->GetRight().y + outList[j].y * entity->GetForward().y +
+										entity->GetPosition().y;
 									outList[j].z = zz + entity->GetPosition().z;
 								}
 
 								// one strip: joined to the one before with two extra vertices
 								bool join = gpNextStoredVert != gpFirstStoredVert;
-								if(join){
+								if (join) {
 									*gpNextStoredVert = gpNextStoredVert[-1];
 									gpNextStoredVert++;
 								}
 								StoreShadowVert(outTex[1], outList[1]);
-								if(join){
+								if (join) {
 									*gpNextStoredVert = gpNextStoredVert[-1];
 									gpNextStoredVert++;
 								}
@@ -840,7 +909,7 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 								sVertexLong *first = gpNextStoredVert;
 								StoreShadowVert(outTex[0], outList[0]);
 								int32 j;
-								for(j = 2; j < last; j++){
+								for (j = 2; j < last; j++) {
 									StoreShadowVert(outTex[j], outList[j]);
 									*gpNextStoredVert++ = *first;
 								}
@@ -852,41 +921,51 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 			}
 		}
 	}
-	if(numGroundTriangles > 1)
+	if (numGroundTriangles > 1)
 		distance /= numGroundTriangles;
 	return numGroundTriangles ? distance : -9999.99f;
 }
 
-void CShadows::UpdateStaticShadows()
+void
+CShadows::UpdateStaticShadows()
 {
-	for(int32 i = 0; i < MAX_STATICSHADOWS; i++){
-		if(aStaticShadows[i].m_pVertices != nil && !aStaticShadows[i].m_bJustCreated &&
-		   (!aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > aStaticShadows[i].m_nTimeCreated + 5000))
+	for (int32 i = 0; i < MAX_STATICSHADOWS; i++) {
+		if (aStaticShadows[i].m_pVertices != nil && !aStaticShadows[i].m_bJustCreated &&
+			(!aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > aStaticShadows[i].m_nTimeCreated + 5000))
 			aStaticShadows[i].Free();
 		aStaticShadows[i].m_bJustCreated = false;
 	}
 }
 
-void CShadows::UpdatePermanentShadows()
+void
+CShadows::UpdatePermanentShadows()
 {
-	for(int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++){
-		if(aPermanentShadows[i].m_nType != SHADOWTYPE_NONE){
+	for (int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++) {
+		if (aPermanentShadows[i].m_nType != SHADOWTYPE_NONE) {
 			uint32 timePassed = CTimer::GetTimeInMilliseconds() - aPermanentShadows[i].m_nTimeCreated;
-			if(timePassed >= aPermanentShadows[i].m_nLifeTime)
+			if (timePassed >= aPermanentShadows[i].m_nLifeTime)
 				aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
-			else{
-				if(timePassed < aPermanentShadows[i].m_nLifeTime * 3 / 4){
-					if(!StoreStaticShadow((uint32)&aPermanentShadows[i], aPermanentShadows[i].m_nType, aPermanentShadows[i].m_pTexture, &aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x, aPermanentShadows[i].m_vecFront.y, aPermanentShadows[i].m_vecSide.x, aPermanentShadows[i].m_vecSide.y,
-						aPermanentShadows[i].m_nIntensity, aPermanentShadows[i].m_nRed, aPermanentShadows[i].m_nGreen, aPermanentShadows[i].m_nBlue,
-						aPermanentShadows[i].m_fZDistance, 1.0f, 40.0f, false, 0.0f))
+			else {
+				if (timePassed < aPermanentShadows[i].m_nLifeTime * 3 / 4) {
+					if (!StoreStaticShadow((uint32)&aPermanentShadows[i], aPermanentShadows[i].m_nType,
+							aPermanentShadows[i].m_pTexture, &aPermanentShadows[i].m_vecPos,
+							aPermanentShadows[i].m_vecFront.x, aPermanentShadows[i].m_vecFront.y,
+							aPermanentShadows[i].m_vecSide.x, aPermanentShadows[i].m_vecSide.y,
+							aPermanentShadows[i].m_nIntensity, aPermanentShadows[i].m_nRed,
+							aPermanentShadows[i].m_nGreen, aPermanentShadows[i].m_nBlue,
+							aPermanentShadows[i].m_fZDistance, 1.0f, 40.0f, false, 0.0f))
 						aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
-				}else{
-					float mult = 1.0f - (timePassed - aPermanentShadows[i].m_nLifeTime * 0.75f) / (aPermanentShadows[i].m_nLifeTime * 0.25f);
-					if(!StoreStaticShadow((uint32)&aPermanentShadows[i], aPermanentShadows[i].m_nType, aPermanentShadows[i].m_pTexture, &aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x, aPermanentShadows[i].m_vecFront.y, aPermanentShadows[i].m_vecSide.x, aPermanentShadows[i].m_vecSide.y,
-						aPermanentShadows[i].m_nIntensity * mult, aPermanentShadows[i].m_nRed * mult, aPermanentShadows[i].m_nGreen * mult, aPermanentShadows[i].m_nBlue * mult,
-						aPermanentShadows[i].m_fZDistance, 1.0f, 40.0f, false, 0.0f))
+				} else {
+					float mult = 1.0f -
+						(timePassed - aPermanentShadows[i].m_nLifeTime * 0.75f) /
+							(aPermanentShadows[i].m_nLifeTime * 0.25f);
+					if (!StoreStaticShadow((uint32)&aPermanentShadows[i], aPermanentShadows[i].m_nType,
+							aPermanentShadows[i].m_pTexture, &aPermanentShadows[i].m_vecPos,
+							aPermanentShadows[i].m_vecFront.x, aPermanentShadows[i].m_vecFront.y,
+							aPermanentShadows[i].m_vecSide.x, aPermanentShadows[i].m_vecSide.y,
+							aPermanentShadows[i].m_nIntensity * mult, aPermanentShadows[i].m_nRed * mult,
+							aPermanentShadows[i].m_nGreen * mult, aPermanentShadows[i].m_nBlue * mult,
+							aPermanentShadows[i].m_fZDistance, 1.0f, 40.0f, false, 0.0f))
 						aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 				}
 			}
@@ -894,15 +973,18 @@ void CShadows::UpdatePermanentShadows()
 	}
 }
 
-void CStaticShadow::Free()
+void
+CStaticShadow::Free()
 {
-	if(m_pVertices)
+	if (m_pVertices)
 		delete[] m_pVertices;
 	m_pVertices = nil;
 	m_nId = 0;
 }
 
-void CShadows::CalcPedShadowValues(CVector sunPos, float *frontX, float *frontY, float *sideX, float *sideY, float *displacementX, float *displacementY)
+void
+CShadows::CalcPedShadowValues(CVector sunPos, float *frontX, float *frontY, float *sideX, float *sideY,
+	float *displacementX, float *displacementY)
 {
 	*frontX = -sunPos.x;
 	*frontY = -sunPos.y;
@@ -922,26 +1004,32 @@ void CShadows::CalcPedShadowValues(CVector sunPos, float *frontX, float *frontY,
 	*displacementY /= 2;
 }
 
-void CShadows::RenderExtraPlayerShadows()
+void
+CShadows::RenderExtraPlayerShadows()
 {
-	if(pTimeCycle->m_nCurrentLightShadowStrength != 0){
+	if (pTimeCycle->m_nCurrentLightShadowStrength != 0) {
 		CVehicle *vehicle = FindPlayerVehicle();
-		if(vehicle && vehicle->m_modelIndex != MI_RCBANDIT_VCS && vehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE &&
-		   vehicle->m_vehType != VEHICLE_TYPE_BIKE && vehicle->m_vehType != VEHICLE_TYPE_PLANE && vehicle->m_vehType != VEHICLE_TYPE_BOAT &&
-		   vehicle->m_vehType != VEHICLE_TYPE_JETSKI &&
-		   !(vehicle->m_vehType == VEHICLE_TYPE_HELI && FindPlayerPed()->m_nPedState == 58)){	// 58: name not known, new in VCS
-			for(int32 i = 0; i < CPointLights::NumLights; i++){
-				if(CPointLights::aLights[i].type == CPointLights::LIGHT_POINT && CPointLights::aLights[i].castExtraShadows &&
-				   (CPointLights::aLights[i].red != 0.0f || CPointLights::aLights[i].green != 0.0f || CPointLights::aLights[i].blue != 0.0f)){
+		if (vehicle && vehicle->m_modelIndex != MI_RCBANDIT_VCS &&
+			vehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE && vehicle->m_vehType != VEHICLE_TYPE_BIKE &&
+			vehicle->m_vehType != VEHICLE_TYPE_PLANE && vehicle->m_vehType != VEHICLE_TYPE_BOAT &&
+			vehicle->m_vehType != VEHICLE_TYPE_JETSKI &&
+			// 58: name not known, new in VCS
+			!(vehicle->m_vehType == VEHICLE_TYPE_HELI && FindPlayerPed()->m_nPedState == 58)) {
+			for (int32 i = 0; i < CPointLights::NumLights; i++) {
+				if (CPointLights::aLights[i].type == CPointLights::LIGHT_POINT &&
+					CPointLights::aLights[i].castExtraShadows &&
+					(CPointLights::aLights[i].red != 0.0f || CPointLights::aLights[i].green != 0.0f ||
+						CPointLights::aLights[i].blue != 0.0f)) {
 					CVector light = CPointLights::aLights[i].coors - FindPlayerCoors();
 					float dist = light.Magnitude();
 					float radius = CPointLights::aLights[i].radius;
-					if(dist < radius){
+					if (dist < radius) {
 						int16 strength;
-						if(dist < radius * 0.5f)
+						if (dist < radius * 0.5f)
 							strength = 5 * pTimeCycle->m_nCurrentLightShadowStrength / 8;
 						else
-							strength = (int32)((1.0f - (2.0f * dist - radius) / radius) * (5 * pTimeCycle->m_nCurrentLightShadowStrength / 8));
+							strength = (int32)((1.0f - (2.0f * dist - radius) / radius) *
+								(5 * pTimeCycle->m_nCurrentLightShadowStrength / 8));
 						light *= 1.0f / dist;
 						CVector shadowPos = FindPlayerVehicle()->GetPosition();
 						shadowPos.x -= light.x * 1.2f;
@@ -952,12 +1040,16 @@ void CShadows::RenderExtraPlayerShadows()
 						float offset = length / 2 - colModel->boundingBox.max.y;
 						shadowPos.x -= vehicle->GetForward().x * offset;
 						shadowPos.y -= vehicle->GetForward().y * offset;
-						if(vehicle->GetUp().z > 0.0f)
-							StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos, vehicle->GetForward().x * (length / 2), vehicle->GetForward().y * (length / 2),
-								vehicle->GetRight().x * (width / 2), vehicle->GetRight().y * (width / 2), strength, 0, 0, 0, 4.5f, false, 1.0f);
+						if (vehicle->GetUp().z > 0.0f)
+							StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+								vehicle->GetForward().x * (length / 2), vehicle->GetForward().y * (length / 2),
+								vehicle->GetRight().x * (width / 2), vehicle->GetRight().y * (width / 2), strength, 0,
+								0, 0, 4.5f, false, 1.0f);
 						else
-							StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos, vehicle->GetForward().x * (length / 2), vehicle->GetForward().y * (length / 2),
-								-vehicle->GetRight().x * (width / 2), -vehicle->GetRight().y * (width / 2), strength, 0, 0, 0, 4.5f, false, 1.0f);
+							StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+								vehicle->GetForward().x * (length / 2), vehicle->GetForward().y * (length / 2),
+								-vehicle->GetRight().x * (width / 2), -vehicle->GetRight().y * (width / 2), strength, 0,
+								0, 0, 4.5f, false, 1.0f);
 					}
 				}
 			}
@@ -965,19 +1057,22 @@ void CShadows::RenderExtraPlayerShadows()
 	}
 }
 
-void CShadows::TidyUpShadows()
+void
+CShadows::TidyUpShadows()
 {
-	for(int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++)
+	for (int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++)
 		aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 }
 
-static const RslRGBA gIndicatorColour = { 237, 130, 180, 255 };	// 0x4B96D0, name ours
+static const RslRGBA gIndicatorColour = { 237, 130, 180, 255 }; // 0x4B96D0, name ours
 
-void CShadows::RenderIndicatorShadow(uint32 id, uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY, int16 intensity)
+void
+CShadows::RenderIndicatorShadow(uint32 id, uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY,
+	float sideX, float sideY, int16 intensity)
 {
 	CVector unused1, unused2, position;
 	CVector &center = position;
 	center = *pos;
-	C3dMarkers::PlaceMarkerSet(id, MARKERTYPE_CYLINDER, position, Max(frontX, -sideY), gIndicatorColour.r, gIndicatorColour.g, gIndicatorColour.b, 255, SPHERE_MARKER_PULSE_PERIOD, 0.2f, 0);
+	C3dMarkers::PlaceMarkerSet(id, MARKERTYPE_CYLINDER, position, Max(frontX, -sideY), gIndicatorColour.r,
+		gIndicatorColour.g, gIndicatorColour.b, 255, SPHERE_MARKER_PULSE_PERIOD, 0.2f, 0);
 }
-

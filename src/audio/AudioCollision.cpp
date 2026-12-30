@@ -1,4 +1,5 @@
-// Collision sounds: queue, one shot and looping sounds. cAudioCollision::Reset and cAudioCollisionManager::Reset are in the headers' users
+// Collision sounds: queue, one shot and looping sounds. cAudioCollision::Reset and cAudioCollisionManager::Reset are in
+// the headers' users
 #include "audiomanager.h"
 #include "sampman.h"
 #include "entity.h"
@@ -8,25 +9,26 @@
 
 extern "C" void *memmove(void *, const void *, size_t);
 
-void cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2)
+void
+cAudioManager::ReportCollision(
+	CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2)
 {
 	CVector v1, v2, pos;
-	if(!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused || (intensity2 < 0.0016f && collisionPower < 0.01f)) return;
-	if(entity1->IsBuilding()){
+	if (!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused || (intensity2 < 0.0016f && collisionPower < 0.01f))
+		return;
+	if (entity1->IsBuilding()) {
 		v1 = entity2->GetPosition();
 		v2 = entity2->GetPosition();
-	}
-	else if(entity2->IsBuilding()){
+	} else if (entity2->IsBuilding()) {
 		v2 = entity1->GetPosition();
 		v1 = entity1->GetPosition();
-	}
-	else {
+	} else {
 		v1 = entity1->GetPosition();
 		v2 = entity2->GetPosition();
 	}
 	pos = (v1 + v2) * 0.5f;
 	float distSquared = GetDistanceSquared(pos);
-	if(distSquared < 50.0f * 50.0f){
+	if (distSquared < 50.0f * 50.0f) {
 		m_sCollisionManager.m_sQueue.m_pEntity1 = entity1;
 		m_sCollisionManager.m_sQueue.m_pEntity2 = entity2;
 		m_sCollisionManager.m_sQueue.m_bSurface1 = surface1;
@@ -39,22 +41,29 @@ void cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 su
 	}
 }
 
-// places where a wooden fence has the surface of a metal one (name ours); no longer used in VCS, FixWrongCollisionSound is gone
-static CVector aWoodFencePos[5] = { CVector(1311.0f, -839.0f, 15.2f), CVector(961.0f, -265.0f, 26.7f), CVector(927.0f, -266.0f, 5.1f), CVector(1041.0f, 148.0f, 9.6f), CVector(1279.0f, -808.0f, 15.1f) };
+// places where a wooden fence has the surface of a metal one (name ours); no longer used in VCS, FixWrongCollisionSound
+// is gone
+static CVector aWoodFencePos[5] = { CVector(1311.0f, -839.0f, 15.2f), CVector(961.0f, -265.0f, 26.7f),
+	CVector(927.0f, -266.0f, 5.1f), CVector(1041.0f, 148.0f, 9.6f), CVector(1279.0f, -808.0f, 15.1f) };
 
-struct tCollisionQuads { uint128 q[4]; };	// the original copies the class as a block, not member by member
-void cAudioCollisionManager::AddCollisionToRequestedQueue()
+struct tCollisionQuads {
+	uint128 q[4];
+}; // the original copies the class as a block, not member by member
+void
+cAudioCollisionManager::AddCollisionToRequestedQueue()
 {
 	uint8 collisionsIndex;
 	uint8 i;
-	if(m_bCollisionsInQueue < NUMAUDIOCOLLISIONS) collisionsIndex = m_bCollisionsInQueue++;
+	if (m_bCollisionsInQueue < NUMAUDIOCOLLISIONS)
+		collisionsIndex = m_bCollisionsInQueue++;
 	else {
 		collisionsIndex = m_bIndicesTable[NUMAUDIOCOLLISIONS - 1];
-		if(m_sQueue.m_fDistance >= m_asCollisions1[collisionsIndex].m_fDistance) return;
+		if (m_sQueue.m_fDistance >= m_asCollisions1[collisionsIndex].m_fDistance)
+			return;
 	}
-	*(tCollisionQuads*)&m_asCollisions1[collisionsIndex] = *(tCollisionQuads*)&m_sQueue;
-	for(i = 0; i < collisionsIndex; i++){
-		if(m_asCollisions1[collisionsIndex].m_fDistance < m_asCollisions1[m_bIndicesTable[i]].m_fDistance){
+	*(tCollisionQuads *)&m_asCollisions1[collisionsIndex] = *(tCollisionQuads *)&m_sQueue;
+	for (i = 0; i < collisionsIndex; i++) {
+		if (m_asCollisions1[collisionsIndex].m_fDistance < m_asCollisions1[m_bIndicesTable[i]].m_fDistance) {
 			memmove(&m_bIndicesTable[i + 1], &m_bIndicesTable[i], NUMAUDIOCOLLISIONS - 1 - i);
 			break;
 		}
@@ -62,38 +71,54 @@ void cAudioCollisionManager::AddCollisionToRequestedQueue()
 	m_bIndicesTable[i] = collisionsIndex;
 }
 
-void cAudioManager::ServiceCollisions()
+void
+cAudioManager::ServiceCollisions()
 {
 	uint8 index, j;
 	bool8 abRepeatedCollision1[NUMAUDIOCOLLISIONS];
 	bool8 abRepeatedCollision2[NUMAUDIOCOLLISIONS];
 	m_sQueueSample.m_nEntityIndex = m_nCollisionEntity;
-	for(index = 0; index < NUMAUDIOCOLLISIONS; index++){ abRepeatedCollision1[index] = FALSE; abRepeatedCollision2[index] = FALSE; }
-	for(uint8 i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++){
+	for (index = 0; index < NUMAUDIOCOLLISIONS; index++) {
+		abRepeatedCollision1[index] = FALSE;
+		abRepeatedCollision2[index] = FALSE;
+	}
+	for (uint8 i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		index = m_sCollisionManager.m_bIndicesTable[i];
-		for(j = 0; j < NUMAUDIOCOLLISIONS; j++){
-			if(m_sCollisionManager.m_asCollisions1[index].m_pEntity1 == m_sCollisionManager.m_asCollisions2[j].m_pEntity1 && m_sCollisionManager.m_asCollisions1[index].m_pEntity2 == m_sCollisionManager.m_asCollisions2[j].m_pEntity2
-			   && m_sCollisionManager.m_asCollisions1[index].m_bSurface1 == m_sCollisionManager.m_asCollisions2[j].m_bSurface1 && m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == m_sCollisionManager.m_asCollisions2[j].m_bSurface2){
+		for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
+			if (m_sCollisionManager.m_asCollisions1[index].m_pEntity1 ==
+					m_sCollisionManager.m_asCollisions2[j].m_pEntity1 &&
+				m_sCollisionManager.m_asCollisions1[index].m_pEntity2 ==
+					m_sCollisionManager.m_asCollisions2[j].m_pEntity2 &&
+				m_sCollisionManager.m_asCollisions1[index].m_bSurface1 ==
+					m_sCollisionManager.m_asCollisions2[j].m_bSurface1 &&
+				m_sCollisionManager.m_asCollisions1[index].m_bSurface2 ==
+					m_sCollisionManager.m_asCollisions2[j].m_bSurface2) {
 				abRepeatedCollision1[index] = TRUE;
 				abRepeatedCollision2[j] = TRUE;
-				m_sCollisionManager.m_asCollisions1[index].m_nBaseVolume = ++m_sCollisionManager.m_asCollisions2[j].m_nBaseVolume;
+				m_sCollisionManager.m_asCollisions1[index].m_nBaseVolume =
+					++m_sCollisionManager.m_asCollisions2[j].m_nBaseVolume;
 				SetUpLoopingCollisionSound(m_sCollisionManager.m_asCollisions1[index], j);
 				break;
 			}
 		}
 	}
-	for(j = 0; j < NUMAUDIOCOLLISIONS; j++)
-		if(!abRepeatedCollision2[j]) m_sCollisionManager.m_asCollisions2[j].Reset();
-	for(uint8 i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++){
+	for (j = 0; j < NUMAUDIOCOLLISIONS; j++)
+		if (!abRepeatedCollision2[j])
+			m_sCollisionManager.m_asCollisions2[j].Reset();
+	for (uint8 i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		index = m_sCollisionManager.m_bIndicesTable[i];
-		if(!abRepeatedCollision1[index]){
-				for(j = 0; j < NUMAUDIOCOLLISIONS; j++){
-				if(!abRepeatedCollision2[j]){
+		if (!abRepeatedCollision1[index]) {
+			for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
+				if (!abRepeatedCollision2[j]) {
 					m_sCollisionManager.m_asCollisions2[j].m_nBaseVolume = 1;
-					m_sCollisionManager.m_asCollisions2[j].m_pEntity1 = m_sCollisionManager.m_asCollisions1[index].m_pEntity1;
-					m_sCollisionManager.m_asCollisions2[j].m_pEntity2 = m_sCollisionManager.m_asCollisions1[index].m_pEntity2;
-					m_sCollisionManager.m_asCollisions2[j].m_bSurface1 = m_sCollisionManager.m_asCollisions1[index].m_bSurface1;
-					m_sCollisionManager.m_asCollisions2[j].m_bSurface2 = m_sCollisionManager.m_asCollisions1[index].m_bSurface2;
+					m_sCollisionManager.m_asCollisions2[j].m_pEntity1 =
+						m_sCollisionManager.m_asCollisions1[index].m_pEntity1;
+					m_sCollisionManager.m_asCollisions2[j].m_pEntity2 =
+						m_sCollisionManager.m_asCollisions1[index].m_pEntity2;
+					m_sCollisionManager.m_asCollisions2[j].m_bSurface1 =
+						m_sCollisionManager.m_asCollisions1[index].m_bSurface1;
+					m_sCollisionManager.m_asCollisions2[j].m_bSurface2 =
+						m_sCollisionManager.m_asCollisions1[index].m_bSurface2;
 					break;
 				}
 			}
@@ -104,16 +129,18 @@ void cAudioManager::ServiceCollisions()
 	m_sCollisionManager.Reset();
 }
 
-static const uint32 gOneShotCol[35] = { 117, 117, 106, 107, 112, 117, 95, 106, 116, 104, 99, 120, 116, 109, 108, 108, 110, 113, 115, 267, 127, 124, 129, 106, 106, 121, 117, 103, 65, 280, 93, 117, 105, 115, 117 };
+static const uint32 gOneShotCol[35] = { 117, 117, 106, 107, 112, 117, 95, 106, 116, 104, 99, 120, 116, 109, 108, 108,
+	110, 113, 115, 267, 127, 124, 129, 106, 106, 121, 117, 103, 65, 280, 93, 117, 105, 115, 117 };
 
-void cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
+void
+cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
 	uint8 s1, s2;
 	uint8 emittingVol;
 	float ratio;
 	static uint16 counter = 44;
-	for(uint8 i = 0; i < 2; i++){
-		if(i == 0){
+	for (uint8 i = 0; i < 2; i++) {
+		if (i == 0) {
 			s1 = col.m_bSurface1;
 			s2 = col.m_bSurface2;
 		} else {
@@ -121,21 +148,27 @@ void cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 			s2 = col.m_bSurface1;
 		}
 		ratio = GetCollisionOneShotRatio(s1, col.m_fIntensity1);
-		if(s1 == SURFACE_CAR && s2 == SURFACE_PED) ratio /= 4.0f;
-		if(s1 == SURFACE_CAR && ratio < 0.6f){
+		if (s1 == SURFACE_CAR && s2 == SURFACE_PED)
+			ratio /= 4.0f;
+		if (s1 == SURFACE_CAR && ratio < 0.6f) {
 			s1 = SURFACE_CAR_PANEL;
 			ratio = Min(1.0f, 2.0f * ratio);
 		}
-		if(s1 == SURFACE_LAMP_POST && ratio < 0.8f) ratio = 0.8f;
-		if((s1 == SURFACE_FIRE_HYDRANT || s1 == SURFACE_METAL_CHAIN_FENCE || s1 == SURFACE_LAMP_POST) && s2 == SURFACE_PED) ratio = 0.2f;
-		if(s1 == SURFACE_PED) emittingVol = 127;
-		else emittingVol = 40.0f * ratio;
-		if(emittingVol){
+		if (s1 == SURFACE_LAMP_POST && ratio < 0.8f)
+			ratio = 0.8f;
+		if ((s1 == SURFACE_FIRE_HYDRANT || s1 == SURFACE_METAL_CHAIN_FENCE || s1 == SURFACE_LAMP_POST) &&
+			s2 == SURFACE_PED)
+			ratio = 0.2f;
+		if (s1 == SURFACE_PED)
+			emittingVol = 127;
+		else
+			emittingVol = 40.0f * ratio;
+		if (emittingVol) {
 			m_sQueueSample.m_fDistance = Sqrt(col.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 50.0f, m_sQueueSample.m_fDistance);
-			if(m_sQueueSample.m_nVolume > 0){
+			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nSampleIndex = gOneShotCol[s1];
-				switch(m_sQueueSample.m_nSampleIndex){
+				switch (m_sQueueSample.m_nSampleIndex) {
 				case 99: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[0] + i) % 4; break;
 				case 95: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[1] + i) % 4; break;
 				case 65: break;
@@ -147,18 +180,24 @@ void cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 				case 93: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 2; break;
 				case 127: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[4] + i) % 2; break;
 				}
-				switch(s1){
-				case SURFACE_WATER: m_sQueueSample.m_nFrequency = 2 * SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex); break;
+				switch (s1) {
+				case SURFACE_WATER:
+					m_sQueueSample.m_nFrequency =
+						2 * SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+					break;
 				case SURFACE_GIRDER: m_sQueueSample.m_nFrequency = 8819; break;
 				case SURFACE_GLASS: m_sQueueSample.m_nFrequency = 13500; break;
 				case SURFACE_PLASTIC: m_sQueueSample.m_nFrequency = 8000; break;
 				case SURFACE_RUBBER: m_sQueueSample.m_nFrequency = 6000; break;
-				default: m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex); break;
+				default:
+					m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+					break;
 				}
 				SetUpBicycleCollisionSound(i, col);
 				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
 				m_sQueueSample.m_nCounter = counter++;
-				if(counter >= 255) counter = 44;
+				if (counter >= 255)
+					counter = 44;
 				m_sQueueSample.m_vecPos = col.m_vecPosition;
 				m_sQueueSample.m_nBankIndex = 0;
 				m_sQueueSample.m_bIs2D = FALSE;
@@ -168,21 +207,24 @@ void cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 				m_sQueueSample.m_MaxDistance = 50.0f;
 				m_sQueueSample.m_bStatic = TRUE;
 				m_sQueueSample.m_bReflections = FALSE;
-				if(col.m_pEntity1 == (CEntity*)FindPlayerPed() || col.m_pEntity2 == (CEntity*)FindPlayerPed()) AddSampleToRequestedQueue();
-				else if(s1 != SURFACE_PED && s2 != SURFACE_PED) AddSampleToRequestedQueue();
+				if (col.m_pEntity1 == (CEntity *)FindPlayerPed() || col.m_pEntity2 == (CEntity *)FindPlayerPed())
+					AddSampleToRequestedQueue();
+				else if (s1 != SURFACE_PED && s2 != SURFACE_PED)
+					AddSampleToRequestedQueue();
 			}
 		}
 	}
 }
 
-void cAudioManager::SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 counter)
+void
+cAudioManager::SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 counter)
 {
-	if(col.m_fIntensity2 > 0.0016f){
+	if (col.m_fIntensity2 > 0.0016f) {
 		uint8 emittingVol = SetLoopingCollisionRequestedSfxFreqAndGetVol(col);
-		if(emittingVol){
+		if (emittingVol) {
 			m_sQueueSample.m_fDistance = Sqrt(col.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(emittingVol, 50.0f, m_sQueueSample.m_fDistance);
-			if(m_sQueueSample.m_nVolume > 0){
+			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = counter;
 				m_sQueueSample.m_vecPos = col.m_vecPosition;
 				m_sQueueSample.m_nBankIndex = 0;
@@ -200,29 +242,34 @@ void cAudioManager::SetUpLoopingCollisionSound(const cAudioCollision &col, uint8
 	}
 }
 
-uint8 cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollision &audioCollision)
+uint8
+cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollision &audioCollision)
 {
 	uint8 vol;
 	float ratio;
-	if(audioCollision.m_bSurface1 == SURFACE_GRASS || audioCollision.m_bSurface2 == SURFACE_GRASS || audioCollision.m_bSurface1 == SURFACE_HEDGE || audioCollision.m_bSurface2 == SURFACE_HEDGE){
+	if (audioCollision.m_bSurface1 == SURFACE_GRASS || audioCollision.m_bSurface2 == SURFACE_GRASS ||
+		audioCollision.m_bSurface1 == SURFACE_HEDGE || audioCollision.m_bSurface2 == SURFACE_HEDGE) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = 239;
 		m_sQueueSample.m_nFrequency = 13000.0f * ratio;
 		m_sQueueSample.m_nFrequency += 35000;
 		vol = 55.0f * ratio;
-	} else if(audioCollision.m_bSurface1 == SURFACE_WATER || audioCollision.m_bSurface2 == SURFACE_WATER){
+	} else if (audioCollision.m_bSurface1 == SURFACE_WATER || audioCollision.m_bSurface2 == SURFACE_WATER) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = 20;
 		m_sQueueSample.m_nFrequency = 6050.0f * ratio;
 		m_sQueueSample.m_nFrequency += 16000;
 		vol = 30.0f * ratio;
-	} else if(audioCollision.m_bSurface1 == SURFACE_GRAVEL || audioCollision.m_bSurface2 == SURFACE_GRAVEL || audioCollision.m_bSurface1 == SURFACE_MUD_DRY || audioCollision.m_bSurface2 == SURFACE_MUD_DRY || audioCollision.m_bSurface1 == SURFACE_SAND || audioCollision.m_bSurface2 == SURFACE_SAND || audioCollision.m_bSurface1 == SURFACE_SAND_BEACH || audioCollision.m_bSurface2 == SURFACE_SAND_BEACH){
+	} else if (audioCollision.m_bSurface1 == SURFACE_GRAVEL || audioCollision.m_bSurface2 == SURFACE_GRAVEL ||
+		audioCollision.m_bSurface1 == SURFACE_MUD_DRY || audioCollision.m_bSurface2 == SURFACE_MUD_DRY ||
+		audioCollision.m_bSurface1 == SURFACE_SAND || audioCollision.m_bSurface2 == SURFACE_SAND ||
+		audioCollision.m_bSurface1 == SURFACE_SAND_BEACH || audioCollision.m_bSurface2 == SURFACE_SAND_BEACH) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = 175;
 		m_sQueueSample.m_nFrequency = 3000.0f * ratio;
 		m_sQueueSample.m_nFrequency += 5000;
 		vol = 55.0f * ratio;
-	} else if(audioCollision.m_bSurface1 == SURFACE_PED || audioCollision.m_bSurface2 == SURFACE_PED){
+	} else if (audioCollision.m_bSurface1 == SURFACE_PED || audioCollision.m_bSurface2 == SURFACE_PED) {
 		return 0;
 	} else {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
@@ -231,26 +278,40 @@ uint8 cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCo
 		m_sQueueSample.m_nFrequency += 10000;
 		vol = 40.0f * ratio;
 	}
-	if(audioCollision.m_nBaseVolume < 2) vol = vol * audioCollision.m_nBaseVolume / 2;
+	if (audioCollision.m_nBaseVolume < 2)
+		vol = vol * audioCollision.m_nBaseVolume / 2;
 	return vol;
 }
 
-float cAudioManager::GetCollisionOneShotRatio(uint32 a, float b)
+float
+cAudioManager::GetCollisionOneShotRatio(uint32 a, float b)
 {
-	switch(a){
-	case SURFACE_DEFAULT: case SURFACE_TARMAC: case SURFACE_PAVEMENT: case SURFACE_STEEP_CLIFF: case SURFACE_31: case SURFACE_CONCRETE_BEACH: return GetCollisionRatio(b, 10.0f, 60.0f, 50.0f);
-	case SURFACE_GRASS: case SURFACE_CARDBOARDBOX: return GetCollisionRatio(b, 0.0f, 2.0f, 2.0f);
+	switch (a) {
+	case SURFACE_DEFAULT:
+	case SURFACE_TARMAC:
+	case SURFACE_PAVEMENT:
+	case SURFACE_STEEP_CLIFF:
+	case SURFACE_31:
+	case SURFACE_CONCRETE_BEACH: return GetCollisionRatio(b, 10.0f, 60.0f, 50.0f);
+	case SURFACE_GRASS:
+	case SURFACE_CARDBOARDBOX: return GetCollisionRatio(b, 0.0f, 2.0f, 2.0f);
 	case SURFACE_GRAVEL: return GetCollisionRatio(b, 0.0f, 2.0f, 2.0f);
 	case SURFACE_MUD_DRY: return GetCollisionRatio(b, 0.0f, 2.0f, 2.0f);
-	case SURFACE_RUBBER: case SURFACE_WHEELBASE: return GetCollisionRatio(b, 0.0f, 10.0f, 10.0f);
+	case SURFACE_RUBBER:
+	case SURFACE_WHEELBASE: return GetCollisionRatio(b, 0.0f, 10.0f, 10.0f);
 	case SURFACE_GARAGE_DOOR: return GetCollisionRatio(b, 20.0f, 100.0f, 80.0f);
 	case SURFACE_CAR_PANEL: return GetCollisionRatio(b, 0.0f, 4.0f, 4.0f);
-	case SURFACE_TRANSPARENT_CLOTH: case SURFACE_THICK_METAL_PLATE: return GetCollisionRatio(b, 30.0f, 130.0f, 100.0f);
-	case SURFACE_SCAFFOLD_POLE: case SURFACE_LAMP_POST: case SURFACE_METAL_GATE: return GetCollisionRatio(b, 1.0f, 10.0f, 9.0f);
+	case SURFACE_TRANSPARENT_CLOTH:
+	case SURFACE_THICK_METAL_PLATE: return GetCollisionRatio(b, 30.0f, 130.0f, 100.0f);
+	case SURFACE_SCAFFOLD_POLE:
+	case SURFACE_LAMP_POST:
+	case SURFACE_METAL_GATE: return GetCollisionRatio(b, 1.0f, 10.0f, 9.0f);
 	case SURFACE_FIRE_HYDRANT: return GetCollisionRatio(b, 1.0f, 15.0f, 14.0f);
-	case SURFACE_GLASS: case SURFACE_METAL_CHAIN_FENCE: return GetCollisionRatio(b, 0.1f, 10.0f, 9.9f);
+	case SURFACE_GLASS:
+	case SURFACE_METAL_CHAIN_FENCE: return GetCollisionRatio(b, 0.1f, 10.0f, 9.9f);
 	case SURFACE_PED: return GetCollisionRatio(b, 0.0f, 20.0f, 20.0f);
-	case SURFACE_SAND: case SURFACE_SAND_BEACH: return GetCollisionRatio(b, 0.0f, 10.0f, 10.0f);
+	case SURFACE_SAND:
+	case SURFACE_SAND_BEACH: return GetCollisionRatio(b, 0.0f, 10.0f, 10.0f);
 	case SURFACE_WATER: return GetCollisionRatio(b, 0.0f, 10.0f, 10.0f);
 	case SURFACE_WOOD_CRATES: return GetCollisionRatio(b, 1.0f, 4.0f, 3.0f);
 	case SURFACE_WOOD_BENCH: return GetCollisionRatio(b, 0.1f, 5.0f, 4.9f);
@@ -265,20 +326,23 @@ float cAudioManager::GetCollisionOneShotRatio(uint32 a, float b)
 	return 0.0f;
 }
 
-float cAudioManager::GetCollisionRatio(float a, float b, float c, float d)
+float
+cAudioManager::GetCollisionRatio(float a, float b, float c, float d)
 {
-	if(a > b){
-		if(a > c) a = c;
+	if (a > b) {
+		if (a > c)
+			a = c;
 		return (a - b) / d;
 	}
 	return 0.0f;
 }
 
 // the bicycle has its own sound (name ours)
-void cAudioManager::SetUpBicycleCollisionSound(uint32 index, const cAudioCollision &col)
+void
+cAudioManager::SetUpBicycleCollisionSound(uint32 index, const cAudioCollision &col)
 {
 	CEntity *entity = index == 0 ? col.m_pEntity1 : col.m_pEntity2;
-	if(entity && entity->IsVehicle() && ((CVehicle*)entity)->m_vehType == VEHICLE_TYPE_BICYCLE){
+	if (entity && entity->IsVehicle() && ((CVehicle *)entity)->m_vehType == VEHICLE_TYPE_BICYCLE) {
 		m_sQueueSample.m_nSampleIndex = 15;
 		m_sQueueSample.m_nFrequency = 12000;
 	}

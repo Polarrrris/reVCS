@@ -9,20 +9,21 @@ bool CGangs::GangAttackWithCops[NUM_GANGS] = { false };
 void
 CGangs::SetWillAttackPlayerWithCops(ePedType type, bool will)
 {
-	if(type >= PEDTYPE_GANG1 && type <= PEDTYPE_GANG9)
+	if (type >= PEDTYPE_GANG1 && type <= PEDTYPE_GANG9)
 		GangAttackWithCops[type - PEDTYPE_GANG1] = will;
 }
 
 bool
 CGangs::GetWillAttackPlayerWithCops(ePedType type)
 {
-	if(type < PEDTYPE_GANG1 || type > PEDTYPE_GANG9)
+	if (type < PEDTYPE_GANG1 || type > PEDTYPE_GANG9)
 		return false;
 	return GangAttackWithCops[type - PEDTYPE_GANG1];
 }
 
-CGangInfo::CGangInfo() :
-	m_nVehicleMI(-1), m_nPedModel1MI(-1), m_nPedModel2MI(-1), m_nPedModelOverride(-1), m_nAccuracy(60), m_nDropWeaponChance(100), m_Weapon1(WEAPONTYPE_UNARMED), m_Weapon2(WEAPONTYPE_UNARMED)
+CGangInfo::CGangInfo()
+	: m_nVehicleMI(-1), m_nPedModel1MI(-1), m_nPedModel2MI(-1), m_nPedModelOverride(-1), m_nAccuracy(60),
+	  m_nDropWeaponChance(100), m_Weapon1(WEAPONTYPE_UNARMED), m_Weapon2(WEAPONTYPE_UNARMED)
 {
 }
 
@@ -86,7 +87,7 @@ int32
 CGangs::ChooseGangPedModel(int16 gang)
 {
 	CGangInfo *info = GetGangInfo(gang);
-	if(info->m_nPedModelOverride == -1 && CGeneral::GetRandomNumberInRange(0, 2) != 0)
+	if (info->m_nPedModelOverride == -1 && CGeneral::GetRandomNumberInRange(0, 2) != 0)
 		return info->m_nPedModel2MI;
 	else
 		return info->m_nPedModel1MI;

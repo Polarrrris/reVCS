@@ -17,14 +17,18 @@ extern "C" int islower(int c);
 RslTexList *RslTexListGetCurrent();
 void RslTexListSetCurrent(RslTexList *list);
 RslTexList *RslTexListForAllTextures(const RslTexList *list, RslTexture *(*callback)(RslTexture *, void *), void *data);
-RslTexture *RslTextureDestroyDispList(RslTexture *texture, void *data);	// 0x3506A8, empty
+RslTexture *RslTextureDestroyDispList(RslTexture *texture, void *data); // 0x3506A8, empty
 extern "C" int strncasecmp(const char *a, const char *b, size_t n);
 
 CPool<TexListDef, TexListDef> *CTexListStore::ms_pTexListPool = nil;
 RslTexList *CTexListStore::ms_pStoredTexList = nil;
-static inline TexListDef *GetTexListDef(int slot) { return CTexListStore::ms_pTexListPool->GetSlot(slot); }	// name ours
+static inline TexListDef *
+GetTexListDef(int slot)
+{
+	return CTexListStore::ms_pTexListPool->GetSlot(slot);
+} // name ours
 #ifndef LCS_LIBRW
-#define TEXLISTCHUNK(list) ((uint8*)(list) - sizeof(base::sChunkHeader))
+#define TEXLISTCHUNK(list) ((uint8 *)(list) - sizeof(base::sChunkHeader))
 #else
 #define TEXLISTCHUNK(list) (GetTexListPlugin(list)->chunk)
 #endif
@@ -32,7 +36,7 @@ static inline TexListDef *GetTexListDef(int slot) { return CTexListStore::ms_pTe
 void
 CTexListStore::Initialise()
 {
-	if(ms_pTexListPool == nil)
+	if (ms_pTexListPool == nil)
 		ms_pTexListPool = new CPool<TexListDef, TexListDef>(TEXLISTSTORESIZE, "TexList");
 }
 
@@ -56,9 +60,9 @@ CTexListStore::GetTexListName(int slot)
 int
 CTexListStore::FindTexListSlot(const char *name)
 {
-	for(int32 i = 0; i < ms_pTexListPool->GetSize(); i++){
+	for (int32 i = 0; i < ms_pTexListPool->GetSize(); i++) {
 		TexListDef *def = GetTexListDef(i);
-		if(def && !CGeneral::faststricmp(name, def->name))
+		if (def && !CGeneral::faststricmp(name, def->name))
 			return i;
 	}
 	return -1;
@@ -69,17 +73,17 @@ CTexListStore::LoadTexList(int slot, void *data, void *)
 {
 	TexListDef *def = GetTexListDef(slot);
 #ifndef LCS_LIBRW
-	def->texList = (RslTexList*)data;
-#else	// `pc`: data is only the source; the block of the chunk is still the one that is counted, held and freed
-	if(def->texList){
+	def->texList = (RslTexList *)data;
+#else // `pc`: data is only the source; the block of the chunk is still the one that is counted, held and freed
+	if (def->texList) {
 		CStreaming::UnregisterPointer(&GetTexListPlugin(def->texList)->chunk, 3);
 		RslTexListDestroy(def->texList);
 	}
-	def->texList = data ? NativeTexList(data, (base::sChunkHeader*)data - 1) : nil;
-	if(def->texList)
+	def->texList = data ? NativeTexList(data, (base::sChunkHeader *)data - 1) : nil;
+	if (def->texList)
 		CStreaming::RegisterPointer(&GetTexListPlugin(def->texList)->chunk, 3, true);
 #endif
-	if(strncasecmp(def->name, "radar", 5)){
+	if (strncasecmp(def->name, "radar", 5)) {
 		def->refCount = 0;
 		def->refCountGu = 0;
 	}
@@ -91,7 +95,7 @@ void
 CTexListStore::RemoveTexList(int slot)
 {
 	TexListDef *def = GetTexListDef(slot);
-	if(def->texList){
+	if (def->texList) {
 		RslTexListForAllTextures(def->texList, RslTextureDestroyDispList, nil);
 		CStreaming::UnregisterPointer(def, 3);
 #ifdef LCS_LIBRW
@@ -143,8 +147,8 @@ CTexListStore::AddRefGu(int slot)
 {
 	TexListDef *def = GetTexListDef(slot);
 	def->refCount++;
-	if(def->refCountGu == 0){
-		if(def->texList)
+	if (def->refCountGu == 0) {
+		if (def->texList)
 			cSmallHeap::msInstance.SetMovable(TEXLISTCHUNK(def->texList), false);
 	}
 	def->refCountGu++;
@@ -153,7 +157,7 @@ CTexListStore::AddRefGu(int slot)
 void
 CTexListStore::RemoveRef(int slot)
 {
-	if(--GetTexListDef(slot)->refCount <= 0)
+	if (--GetTexListDef(slot)->refCount <= 0)
 		CStreaming::RemoveTexList(slot);
 }
 
@@ -163,8 +167,8 @@ CTexListStore::RemoveRefGu(int slot)
 	TexListDef *def = GetTexListDef(slot);
 	def->refCount--;
 	def->refCountGu--;
-	if(def->refCountGu == 0){
-		if(def->texList)
+	if (def->refCountGu == 0) {
+		if (def->texList)
 			cSmallHeap::msInstance.SetMovable(TEXLISTCHUNK(def->texList), true);
 	}
 }
@@ -186,12 +190,13 @@ CTexListStore::Load(RslTexList *stored, CPool<TexListDef, TexListDef> *pool)
 {
 	ms_pTexListPool = pool;
 	ms_pStoredTexList = stored;
-	for(int32 i = 0; i < TEXLISTSTORESIZE; i++)
-		if(GetTexListDef(i))
+	for (int32 i = 0; i < TEXLISTSTORESIZE; i++)
+		if (GetTexListDef(i))
 			GetTexListDef(i)->refCount = GetTexListDef(i)->texList != nil;
 }
 
-// In LCS this was CStreaming::ConvertTextureBufferChunk; the tests of the header are gone. Names of the two functions ours
+// In LCS this was CStreaming::ConvertTextureBufferChunk; the tests of the header are gone. Names of the two functions
+// ours
 void
 CTexListStore::LoadChunk(void *buf, int slot)
 {
@@ -205,7 +210,7 @@ void
 CTexListStore::LoadFile(const char *name, int slot)
 {
 	cUmdFile *file = UmdOpen(name);
-	if(file){
+	if (file) {
 		uint32 size = UmdGetSize(file);
 		CStreaming::MakeSpaceFor(size);
 		void *buf = cSmallHeap::msInstance.Allocate(size);

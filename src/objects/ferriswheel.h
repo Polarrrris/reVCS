@@ -1,11 +1,13 @@
-// CFerrisWheel: the wheel of the amusement park, new in VCS. All names ours; only the string "Ferris Wheel" is in the executable
+// CFerrisWheel: the wheel of the amusement park, new in VCS. All names ours; only the string "Ferris Wheel" is in the
+// executable
 #pragma once
 #include "types.h"
 class CEntity;
 class CObject;
 enum { FERRISWHEEL_STARTING, FERRISWHEEL_TURNING, FERRISWHEEL_STOPPING, FERRISWHEEL_STOPPED };
 enum { NUM_FERRISWHEEL_CABINS = 12 };
-class CFerrisWheel { public:
+class CFerrisWheel {
+public:
 	static CEntity *pWheel;
 	static float Speed, Angle, AngleToGo;
 	static uint8 State;

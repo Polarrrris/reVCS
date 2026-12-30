@@ -2,31 +2,49 @@
 #pragma once
 #include "rsl.h"
 #include "linklist.h"
-class CEntity; class CBaseModelInfo;
-enum {	// flags of an element, as in Vice City; the ones used in VisibilityPlugins.cpp are ok
-	ELEMENT_FLAG_NONE = 0, ELEMENT_FLAG_OK = 1, ELEMENT_FLAG_DAM = 2, ELEMENT_FLAG_LEFT = 4, ELEMENT_FLAG_RIGHT = 8, ELEMENT_FLAG_FRONT = 0x10, ELEMENT_FLAG_REAR = 0x20, ELEMENT_FLAG_DRAWLAST = 0x40,
-	ELEMENT_FLAG_WINDSCREEN = 0x80, ELEMENT_FLAG_ANGLECULL = 0x100, ELEMENT_FLAG_REARDOOR = 0x200, ELEMENT_FLAG_FRONTDOOR = 0x400, ELEMENT_FLAG_NOCULL = 0x800
+class CEntity;
+class CBaseModelInfo;
+enum { // flags of an element, as in Vice City; the ones used in VisibilityPlugins.cpp are ok
+	ELEMENT_FLAG_NONE = 0,
+	ELEMENT_FLAG_OK = 1,
+	ELEMENT_FLAG_DAM = 2,
+	ELEMENT_FLAG_LEFT = 4,
+	ELEMENT_FLAG_RIGHT = 8,
+	ELEMENT_FLAG_FRONT = 0x10,
+	ELEMENT_FLAG_REAR = 0x20,
+	ELEMENT_FLAG_DRAWLAST = 0x40,
+	ELEMENT_FLAG_WINDSCREEN = 0x80,
+	ELEMENT_FLAG_ANGLECULL = 0x100,
+	ELEMENT_FLAG_REARDOOR = 0x200,
+	ELEMENT_FLAG_FRONTDOOR = 0x400,
+	ELEMENT_FLAG_NOCULL = 0x800
 };
-class CVisibilityComponents { public:
-	struct AlphaObjectInfo {	// size 0x8 ok
-		union { CEntity *entity; RslElement *element; };
+class CVisibilityComponents {
+public:
+	struct AlphaObjectInfo { // size 0x8 ok
+		union {
+			CEntity *entity;
+			RslElement *element;
+		};
 		float sort;
 		bool operator>=(const AlphaObjectInfo &other) const { return sort >= other.sort; }
 	};
-	struct AlphaRotorInfo : public AlphaObjectInfo {	// size 0xC, name ours
-		uint8 alpha;	// of the material, put back before the element is drawn
+	struct AlphaRotorInfo : public AlphaObjectInfo { // size 0xC, name ours
+		uint8 alpha; // of the material, put back before the element is drawn
 		bool operator>=(const AlphaRotorInfo &other) const { return sort >= other.sort; }
 	};
-	static CLinkList<AlphaObjectInfo> m_alphaList;	// 0x6F4030
-	static CLinkList<AlphaRotorInfo> m_alphaRotorList;	// 0x6F4078, new, name ours: rotors of helicopters, drawn after everything else
-	static CLinkList<AlphaObjectInfo> m_alphaEntityList;	// 0x6F40D0
-	static CLinkList<AlphaObjectInfo> m_alphaUnderwaterEntityList;	// 0x6F4118, new; name as in Vice City
+	static CLinkList<AlphaObjectInfo> m_alphaList; // 0x6F4030
+	// 0x6F4078, new, name ours: rotors of helicopters, drawn after everything else
+	static CLinkList<AlphaRotorInfo> m_alphaRotorList;
+	static CLinkList<AlphaObjectInfo> m_alphaEntityList; // 0x6F40D0
+	static CLinkList<AlphaObjectInfo> m_alphaUnderwaterEntityList; // 0x6F4118, new; name as in Vice City
 	static RslCamera *ms_pCamera;
 	static RslV3 *ms_pCameraPosn;
-	static float ms_cullCompsDist, ms_vehicleLod0Dist, ms_vehicleLod1Dist, ms_vehicleFadeDist, ms_bigVehicleLod0Dist, ms_bigVehicleLod1Dist, ms_pedLodDist, ms_pedFadeDist;
+	static float ms_cullCompsDist, ms_vehicleLod0Dist, ms_vehicleLod1Dist, ms_vehicleFadeDist, ms_bigVehicleLod0Dist,
+		ms_bigVehicleLod1Dist, ms_pedLodDist, ms_pedFadeDist;
 
 	static void Initialise();
-	static void InitWaterEntityList();	// 0x36ED90, name ours: a third list (0x6F4078), new
+	static void InitWaterEntityList(); // 0x36ED90, name ours: a third list (0x6F4078), new
 	static void SetElementModelInfo(RslElement *element, CBaseModelInfo *modelInfo);
 	static CBaseModelInfo *GetElementModelInfo(RslElement *element);
 	static void SetElementFlag(RslElement *element, int32 flag);
@@ -58,13 +76,13 @@ class CVisibilityComponents { public:
 	static int32 GetNodeTreeId(RslNode *node);
 	static void SetElementGroupAlpha(RslElementGroup *group, int32 alpha);
 	static int32 GetElementGroupAlpha(RslElementGroup *group);
-	static void InitAlphaElementList();	// 0x2D7A40
+	static void InitAlphaElementList(); // 0x2D7A40
 	static void InitAlphaEntityList();
-	static void InitAlphaRotorList();	// 0x36ED90, new, name ours
-	static bool InsertElementIntoSortedList(RslElement *element, float dist, bool rotor);	// 0x36EDF0
+	static void InitAlphaRotorList(); // 0x36ED90, new, name ours
+	static bool InsertElementIntoSortedList(RslElement *element, float dist, bool rotor); // 0x36EDF0
 	static bool InsertEntityIntoSortedList(CEntity *entity, float dist);
 	static void RenderAlphaElements();
-	static void RenderAlphaRotors();	// 0x36EF38, new, name ours
+	static void RenderAlphaRotors(); // 0x36EF38, new, name ours
 	static void RenderFadingEntities(CLinkList<AlphaObjectInfo> &list);
 	static void RenderFadingEntities();
 	static float GetDistanceSquaredFromCamera(RslNode *node);

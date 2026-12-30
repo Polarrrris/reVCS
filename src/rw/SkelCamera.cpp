@@ -5,16 +5,18 @@
 RslCamera *RslCameraCreate();
 RslCamera *RslCameraSetNode(RslCamera *camera, RslNode *node);
 RslCamera *RslCameraSetViewWindow(RslCamera *camera, const RslV2 *window);
-struct RslRect { int32 x, y, w, h; };
+struct RslRect {
+	int32 x, y, w, h;
+};
 
 void
 CameraSize(RslCamera *camera, void *r, float viewWindow, float aspectRatio)
 {
-	RslRect *rect = (RslRect*)r;
-	if(camera){
+	RslRect *rect = (RslRect *)r;
+	if (camera) {
 		RslV2 window;
 		RslRect r;
-		if(rect == nil){
+		if (rect == nil) {
 			r.w = 640;
 			r.h = 448;
 			r.y = 0;

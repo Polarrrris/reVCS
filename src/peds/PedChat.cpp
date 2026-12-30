@@ -52,10 +52,10 @@
 bool
 CPed::RunToReportCrime(eCrimeType crimeToReport)
 {
-	if(m_nPedState != PED_SEEK_POS){
+	if (m_nPedState != PED_SEEK_POS) {
 		CVector pos = GetPosition();
 		int32 phoneId = gPhoneInfo.FindNearestFreePhone(&pos);
-		if(phoneId != -1 && gPhoneInfo.m_aPhones[phoneId].m_nState == PHONE_STATE_FREE){
+		if (phoneId != -1 && gPhoneInfo.m_aPhones[phoneId].m_nState == PHONE_STATE_FREE) {
 			bRunningToPhone = true;
 			SetMoveState(PEDMOVE_RUN);
 			SetSeek(CVector(gPhoneInfo.m_aPhones[phoneId].m_vecPos), 0.3f);
@@ -82,7 +82,8 @@ CPed::StopNextCommentPhrase()
 void
 CPed::ServiceTalking()
 {
-	if (GetAnimAssociation(GetClump(), 309) || GetAnimAssociation(GetClump(), 313) || GetAnimAssociation(GetClump(), 311))
+	if (GetAnimAssociation(GetClump(), 309) || GetAnimAssociation(GetClump(), 313) ||
+		GetAnimAssociation(GetClump(), 311))
 		return;
 	if (bBodyPartJustCameOff && m_bodyPartBleeding == PED_HEAD)
 		return;
@@ -94,15 +95,20 @@ CPed::ServiceTalking()
 			m_speech.m_soundStart = time - 1;
 		if (m_speech.m_soundStart < time) {
 			uint32 index = m_speech.m_queuedSound - SOUND_PED_DEATH;
-			if (index < ARRAY_SIZE(CommentWaitTime) && CommentWaitTime[index].m_nNextTime < CTimer::GetTimeInMilliseconds()) {
+			if (index < ARRAY_SIZE(CommentWaitTime) &&
+				CommentWaitTime[index].m_nNextTime < CTimer::GetTimeInMilliseconds()) {
 				DMAudio.PlayOneShot(m_audioEntityId, m_speech.m_queuedSound, 1.0f);
 				m_speech.m_lastSoundStart = time;
-				m_speech.m_soundStart = time + CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nFixedDelayTime
-					+ CGeneral::GetRandomNumberInRange(0, CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nOverrideFixedDelayTime);
+				m_speech.m_soundStart = time +
+					CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nFixedDelayTime +
+					CGeneral::GetRandomNumberInRange(
+						0, CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nOverrideFixedDelayTime);
 				if (m_speech.m_queuedSound == 127 && IsPlayer())
 					m_speech.m_soundStart += 2000;
 				if (index < ARRAY_SIZE(CommentWaitTime))
-					CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nNextTime = CTimer::GetTimeInMilliseconds() + CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nRepeatDelay;
+					CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nNextTime =
+						CTimer::GetTimeInMilliseconds() +
+						CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nRepeatDelay;
 				m_speech.m_lastQueuedSound = m_speech.m_queuedSound;
 				m_speech.m_queuedSound = SOUND_NO_SOUND;
 			} else {
@@ -121,30 +127,46 @@ CPed::Say(uint16 audio)
 		return;
 	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
 		switch (audio) {
-			case 103: case 104: case 105: case 158:
-				break;
-			default:
-				return;
+		case 103:
+		case 104:
+		case 105:
+		case 158: break;
+		default: return;
 		}
 	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
 		switch (audio) {
-			case 102: case 103: case 104: case 105: case 136: case 141: case 158:
-				break;
-			default:
-				return;
+		case 102:
+		case 103:
+		case 104:
+		case 105:
+		case 136:
+		case 141:
+		case 158: break;
+		default: return;
 		}
 	} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {
 		switch (audio) {
-			case 102: case 103: case 104: case 105: case 107: case 119: case 136: case 141: case 143: case 144: case 145: case 158:
-				break;
-			default:
-				return;
+		case 102:
+		case 103:
+		case 104:
+		case 105:
+		case 107:
+		case 119:
+		case 136:
+		case 141:
+		case 143:
+		case 144:
+		case 145:
+		case 158: break;
+		default: return;
 		}
 	}
 	if (audio < m_speech.m_queuedSound) {
-		if (audio != m_speech.m_lastQueuedSound || audio == SOUND_PED_DEATH
-			|| m_speech.m_lastSoundStart + CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
-				+ CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
+		if (audio != m_speech.m_lastQueuedSound || audio == SOUND_PED_DEATH ||
+			m_speech.m_lastSoundStart + CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime +
+					CGeneral::GetRandomNumberInRange(
+						0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <=
+				CTimer::GetTimeInMilliseconds()) {
 			if ((uint16)(audio - SOUND_PED_DEATH) < ARRAY_SIZE(CommentWaitTime))
 				m_speech.m_queuedSound = audio;
 		}
@@ -153,19 +175,62 @@ CPed::Say(uint16 audio)
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 PedAudioData CommentWaitTime[58] = {
-	{ 500, 800, 500, 2, 3000, 0 }, { 500, 800, 500, 2, 1000, 0 }, { 500, 800, 500, 2, 1000, 0 }, { 500, 800, 500, 2, 1000, 0 },
-	{ 100, 2, 100, 2, 1000, 0 }, { 1500, 500, 1500, 1000, 3000, 0 }, { 2000, 50, 2050, 1000, 3000, 0 }, { 5000, 2000, 7000, 3000, 2500, 0 },
-	{ 5000, 2000, 7000, 3000, 3300, 0 }, { 300, 200, 500, 200, 3600, 0 }, { 3000, 1000, 4000, 1000, 2600, 0 }, { 6000, 6000, 6000, 6000, 2800, 0 },
-	{ 6000, 6000, 6000, 6000, 2800, 0 }, { 4000, 1000, 5000, 1000, 3200, 0 }, { 3000, 1000, 4000, 1000, 2000, 0 }, { 1000, 1000, 2000, 2000, 3400, 0 },
-	{ 1000, 500, 2000, 1500, 3100, 0 }, { 1700, 1000, 3000, 1000, 3000, 0 }, { 800, 200, 1000, 500, 2000, 0 }, { 800, 200, 1000, 500, 2200, 0 },
-	{ 800, 400, 2000, 1000, 2600, 0 }, { 800, 400, 2000, 1000, 3200, 0 }, { 2000, 2000, 4000, 4000, 3400, 0 }, { 2000, 2000, 4000, 1000, 3200, 0 },
-	{ 4000, 1000, 5000, 1000, 2000, 0 }, { 800, 400, 1200, 500, 3000, 0 }, { 5000, 1000, 6000, 2000, 3500, 0 }, { 5000, 1000, 6000, 2000, 3300, 0 },
-	{ 5000, 1000, 6000, 2000, 3100, 0 }, { 5000, 1000, 6000, 2000, 2900, 0 }, { 5000, 1000, 6000, 2000, 2700, 0 }, { 5000, 1000, 6000, 2000, 2500, 0 },
-	{ 5000, 1000, 6000, 2000, 2300, 0 }, { 4000, 2000, 7000, 2000, 3500, 0 }, { 1000, 300, 2000, 1000, 3000, 0 }, { 1500, 1000, 2500, 1000, 3000, 0 },
-	{ 200, 200, 200, 200, 1000, 0 }, { 2000, 1000, 4000, 1000, 3200, 0 }, { 2000, 1000, 4000, 1000, 4000, 0 }, { 1000, 500, 3000, 1000, 3000, 0 },
-	{ 1000, 500, 1000, 1000, 3000, 0 }, { 3000, 2000, 5000, 1000, 3000, 0 }, { 3000, 2000, 5000, 1000, 2500, 0 }, { 3000, 2000, 3000, 2000, 3500, 0 },
-	{ 2000, 1000, 3000, 1000, 3000, 0 }, { 2500, 1000, 5000, 5000, 3000, 0 }, { 2000, 1000, 3000, 2000, 3000, 0 }, { 4000, 1000, 5000, 1000, 3000, 0 },
-	{ 1000, 500, 2000, 4000, 3000, 0 }, { 1000, 500, 2000, 5000, 3000, 0 }, { 2000, 500, 2500, 500, 2800, 0 }, { 1000, 500, 3000, 2000, 3200, 0 },
-	{ 1600, 1000, 2000, 2000, 3000, 0 }, { 2000, 1000, 4000, 2000, 2500, 0 }, { 1500, 1000, 2500, 1000, 2500, 0 }, { 1000, 1000, 5000, 5000, 3000, 0 },
-	{ 2, 2, 2, 2, 2, 2 }, { 200, 200, 5000, 5000, 1000, 0 },
-};	// 0x393028
+	{ 500, 800, 500, 2, 3000, 0 },
+	{ 500, 800, 500, 2, 1000, 0 },
+	{ 500, 800, 500, 2, 1000, 0 },
+	{ 500, 800, 500, 2, 1000, 0 },
+	{ 100, 2, 100, 2, 1000, 0 },
+	{ 1500, 500, 1500, 1000, 3000, 0 },
+	{ 2000, 50, 2050, 1000, 3000, 0 },
+	{ 5000, 2000, 7000, 3000, 2500, 0 },
+	{ 5000, 2000, 7000, 3000, 3300, 0 },
+	{ 300, 200, 500, 200, 3600, 0 },
+	{ 3000, 1000, 4000, 1000, 2600, 0 },
+	{ 6000, 6000, 6000, 6000, 2800, 0 },
+	{ 6000, 6000, 6000, 6000, 2800, 0 },
+	{ 4000, 1000, 5000, 1000, 3200, 0 },
+	{ 3000, 1000, 4000, 1000, 2000, 0 },
+	{ 1000, 1000, 2000, 2000, 3400, 0 },
+	{ 1000, 500, 2000, 1500, 3100, 0 },
+	{ 1700, 1000, 3000, 1000, 3000, 0 },
+	{ 800, 200, 1000, 500, 2000, 0 },
+	{ 800, 200, 1000, 500, 2200, 0 },
+	{ 800, 400, 2000, 1000, 2600, 0 },
+	{ 800, 400, 2000, 1000, 3200, 0 },
+	{ 2000, 2000, 4000, 4000, 3400, 0 },
+	{ 2000, 2000, 4000, 1000, 3200, 0 },
+	{ 4000, 1000, 5000, 1000, 2000, 0 },
+	{ 800, 400, 1200, 500, 3000, 0 },
+	{ 5000, 1000, 6000, 2000, 3500, 0 },
+	{ 5000, 1000, 6000, 2000, 3300, 0 },
+	{ 5000, 1000, 6000, 2000, 3100, 0 },
+	{ 5000, 1000, 6000, 2000, 2900, 0 },
+	{ 5000, 1000, 6000, 2000, 2700, 0 },
+	{ 5000, 1000, 6000, 2000, 2500, 0 },
+	{ 5000, 1000, 6000, 2000, 2300, 0 },
+	{ 4000, 2000, 7000, 2000, 3500, 0 },
+	{ 1000, 300, 2000, 1000, 3000, 0 },
+	{ 1500, 1000, 2500, 1000, 3000, 0 },
+	{ 200, 200, 200, 200, 1000, 0 },
+	{ 2000, 1000, 4000, 1000, 3200, 0 },
+	{ 2000, 1000, 4000, 1000, 4000, 0 },
+	{ 1000, 500, 3000, 1000, 3000, 0 },
+	{ 1000, 500, 1000, 1000, 3000, 0 },
+	{ 3000, 2000, 5000, 1000, 3000, 0 },
+	{ 3000, 2000, 5000, 1000, 2500, 0 },
+	{ 3000, 2000, 3000, 2000, 3500, 0 },
+	{ 2000, 1000, 3000, 1000, 3000, 0 },
+	{ 2500, 1000, 5000, 5000, 3000, 0 },
+	{ 2000, 1000, 3000, 2000, 3000, 0 },
+	{ 4000, 1000, 5000, 1000, 3000, 0 },
+	{ 1000, 500, 2000, 4000, 3000, 0 },
+	{ 1000, 500, 2000, 5000, 3000, 0 },
+	{ 2000, 500, 2500, 500, 2800, 0 },
+	{ 1000, 500, 3000, 2000, 3200, 0 },
+	{ 1600, 1000, 2000, 2000, 3000, 0 },
+	{ 2000, 1000, 4000, 2000, 2500, 0 },
+	{ 1500, 1000, 2500, 1000, 2500, 0 },
+	{ 1000, 1000, 5000, 5000, 3000, 0 },
+	{ 2, 2, 2, 2, 2, 2 },
+	{ 200, 200, 5000, 5000, 1000, 0 },
+}; // 0x393028

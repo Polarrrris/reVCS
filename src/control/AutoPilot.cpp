@@ -11,8 +11,8 @@
 #define LANE_WIDTH 5.0f
 
 CAutoPilot::CAutoPilot()
- : m_pTargetCar(nil), m_nPathFindNodesCount(0), m_nSwitchDistance(0),
-   m_vecDestinationCoors(0.0f, 0.0f, 0.0f), m_vecCurveStartDir(0.0f, 0.0f, 0.0f), m_vecCurveEndDir(0.0f, 0.0f, 0.0f)
+	: m_pTargetCar(nil), m_nPathFindNodesCount(0), m_nSwitchDistance(0), m_vecDestinationCoors(0.0f, 0.0f, 0.0f),
+	  m_vecCurveStartDir(0.0f, 0.0f, 0.0f), m_vecCurveEndDir(0.0f, 0.0f, 0.0f)
 {
 	m_nTimeEnteredCurve = 0;
 	m_nTimeToSpendOnCurrentCurve = 1000;
@@ -41,14 +41,14 @@ CAutoPilot::ModifySpeed(float speed)
 	float positionBetweenNodes = GetCurveProgress();
 	m_fMaxTrafficSpeed = speed;
 	CalculateCurveTime();
-	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - positionBetweenNodes*m_nTimeToSpendOnCurrentCurve;
+	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - positionBetweenNodes * m_nTimeToSpendOnCurrentCurve;
 }
 
 void
 CAutoPilot::RemoveOnePathNode()
 {
 	--m_nPathFindNodesCount;
-	for(int16 i = 0; i < m_nPathFindNodesCount; i++)
+	for (int16 i = 0; i < m_nPathFindNodesCount; i++)
 		m_aPathFindNodesInfo[i] = m_aPathFindNodesInfo[i + 1];
 }
 
@@ -73,21 +73,22 @@ CAutoPilot::GetRoutePoint(int32 n, CVector *point)
 	gpThePaths->FindNodesOfLink(link, &nodeId, &nodes);
 
 	float laneOffset;
-	if(link->numLeftLanes == 0)
-		laneOffset = (2.0f*node->m_nLane + (1.0f - link->numRightLanes))*(LANE_WIDTH/2.0f);
-	else if(link->numRightLanes == 0)
-		laneOffset = (2.0f*node->m_nLane + (1.0f - link->numLeftLanes))*(LANE_WIDTH/2.0f);
+	if (link->numLeftLanes == 0)
+		laneOffset = (2.0f * node->m_nLane + (1.0f - link->numRightLanes)) * (LANE_WIDTH / 2.0f);
+	else if (link->numRightLanes == 0)
+		laneOffset = (2.0f * node->m_nLane + (1.0f - link->numLeftLanes)) * (LANE_WIDTH / 2.0f);
 	else
-		laneOffset = (2.0f*node->m_nLane + 1.0f)*(LANE_WIDTH/2.0f) + Max(nodes.node1->width, nodes.node2->width)/16.0f;
+		laneOffset =
+			(2.0f * node->m_nLane + 1.0f) * (LANE_WIDTH / 2.0f) + Max(nodes.node1->width, nodes.node2->width) / 16.0f;
 
 	CVector pos1 = nodes.node1->GetPosition();
 	CVector pos2 = nodes.node2->GetPosition();
-	*point = (pos1 + pos2)*0.5f;
+	*point = (pos1 + pos2) * 0.5f;
 	CVector side;
 	side.y = pos2.x - pos1.x;
 	side.x = pos1.y - pos2.y;
 	side.z = 0.0f;
-	side *= laneOffset*node->m_nDirection/Sqrt(side.x*side.x + side.y*side.y);
+	side *= laneOffset * node->m_nDirection / Sqrt(side.x * side.x + side.y * side.y);
 	point->x += side.x;
 	point->y += side.y;
 	point->z = side.z;
@@ -96,21 +97,22 @@ CAutoPilot::GetRoutePoint(int32 n, CVector *point)
 void
 CAutoPilot::GetCurvePoint(float t, CVector *position, CVector *speed)
 {
-	if(t > 1.2f)
+	if (t > 1.2f)
 		t = 1.2f;
-	else if(t < 0.0f)
+	else if (t < 0.0f)
 		t = 0.0f;
 	CVector points[NUM_ROUTE_NODES];
-	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
+	for (int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
-	CCurves::CalcSplinePoint(points[0], points[1], points[2], points[3], m_vecCurveStartDir, m_vecCurveEndDir, t, m_fCurveLength, m_nTimeToSpendOnCurrentCurve, position, speed);
+	CCurves::CalcSplinePoint(points[0], points[1], points[2], points[3], m_vecCurveStartDir, m_vecCurveEndDir, t,
+		m_fCurveLength, m_nTimeToSpendOnCurrentCurve, position, speed);
 }
 
 void
 CAutoPilot::CalculateCurve()
 {
 	CVector points[NUM_ROUTE_NODES];
-	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
+	for (int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
 	m_fCurveLength = CCurves::CalcSplineLength(points[0], points[1], points[2], points[3]);
 	m_vecCurveStartDir = points[2] - points[0];
@@ -131,10 +133,10 @@ CAutoPilot::SetNextNode(CAutoPilotNode &next, CVehicle *vehicle, bool followPath
 
 	CVector pos = vehicle->GetPosition();
 	CVector points[NUM_ROUTE_NODES];
-	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
+	for (int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
 	float progress = CCurves::FindSplineProgress(points[0], points[1], points[2], points[3], pos);
-	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve*progress;
+	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve * progress;
 }
 
 void
@@ -149,26 +151,26 @@ CAutoPilot::SetRoute(CAutoPilotNode &current, CAutoPilotNode &next, CVehicle *ve
 
 	CVector pos = vehicle->GetPosition();
 	CVector points[NUM_ROUTE_NODES];
-	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
+	for (int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
 	float progress = CCurves::FindSplineProgress(points[0], points[1], points[2], points[3], pos);
-	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve*progress;
+	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve * progress;
 }
 
 void
 CAutoPilot::UpdateTimeEnteredCurve()
 {
-	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve*m_fCurveProgress;
+	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - m_nTimeToSpendOnCurrentCurve * m_fCurveProgress;
 }
 
 void
 CAutoPilot::SetTargetCar(CVehicle *vehicle, CVehicle *target)
 {
-	if(m_pTargetCar)
-		m_pTargetCar->CleanUpOldReference((CEntity**)&m_pTargetCar);
+	if (m_pTargetCar)
+		m_pTargetCar->CleanUpOldReference((CEntity **)&m_pTargetCar);
 	m_pTargetCar = target;
-	if(m_pTargetCar)
-		m_pTargetCar->RegisterReference((CEntity**)&m_pTargetCar);
+	if (m_pTargetCar)
+		m_pTargetCar->RegisterReference((CEntity **)&m_pTargetCar);
 }
 
 void

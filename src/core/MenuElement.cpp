@@ -8,7 +8,8 @@ extern "C" double atof(const char *s);
 cMenuElement::cMenuElement() : m_name(""), m_x(0), m_y(0), m_width(0), m_height(0), m_scale(1.0f), m_bVisible(true) {}
 cMenuElement::~cMenuElement() {}
 
-// <name>text</name> <position X= Y=/> <visible value=/> <size width= height=/> <scale>1.0</scale>; the names of the tags come from a table
+// <name>text</name> <position X= Y=/> <visible value=/> <size width= height=/> <scale>1.0</scale>; the names of the
+// tags come from a table
 bool
 cMenuElement::Load(TiXmlElement *element)
 {
@@ -21,7 +22,7 @@ cMenuElement::Load(TiXmlElement *element)
 	m_x = x;
 	m_y = y;
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_VISIBLE, 0).c_str());
-	if(child){
+	if (child) {
 		x = atoi(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()));
 		m_bVisible = x != 0;
 	}
@@ -31,7 +32,7 @@ cMenuElement::Load(TiXmlElement *element)
 	m_width = x;
 	m_height = y;
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_SCALE, 0).c_str());
-	if(child && child->FirstChild())
+	if (child && child->FirstChild())
 		m_scale = FMax(0.0f, FMin(1.0f, atof(child->FirstChild()->Value())));
 	return true;
 }

@@ -2,10 +2,11 @@
 #pragma once
 #include "vector.h"
 enum { NUM_RESTART_POINTS = 8 };
-class CRestart { public:
+class CRestart {
+public:
 	static uint8 OverrideHospitalLevel;
 	static uint8 OverridePoliceStationLevel;
-	static uint8 bFadeInAfterNextDeath;	// read in the wasted state of CGameLogic::Update
+	static uint8 bFadeInAfterNextDeath; // read in the wasted state of CGameLogic::Update
 	static uint8 bFadeInAfterNextArrest;
 	static uint8 bOverrideRestart;
 	static CVector OverridePosition;

@@ -5,7 +5,7 @@
 
 extern "C" int sprintf(char *, const char *, ...);
 
-bool TiXmlBase::condenseWhiteSpace = true;	// 0x489160
+bool TiXmlBase::condenseWhiteSpace = true; // 0x489160
 
 // 0x3874A0
 void
@@ -21,37 +21,38 @@ void
 TiXmlBase::PutString(const TiXmlString &str, TiXmlString *outString)
 {
 	int i = 0;
-	while(i < (int)str.length()){
+	while (i < (int)str.length()) {
 		unsigned char c = (unsigned char)str[i];
-		if(c == '&' && i < (int)str.length() - 2 && str[i+1] == '#' && str[i+2] == 'x'){
-			// a character given as a hexadecimal number: copied as it is, up to the semicolon (which the next round takes)
-			while(i < (int)str.length() - 1){
+		if (c == '&' && i < (int)str.length() - 2 && str[i + 1] == '#' && str[i + 2] == 'x') {
+			// a character given as a hexadecimal number: copied as it is, up to the semicolon (which the next round
+			// takes)
+			while (i < (int)str.length() - 1) {
 				outString->append(str.c_str() + i, 1);
 				++i;
-				if(str[i] == ';')
+				if (str[i] == ';')
 					break;
 			}
-		}else if(c == '&'){
+		} else if (c == '&') {
 			outString->append(entity[0].str, entity[0].strLength);
 			++i;
-		}else if(c == '<'){
+		} else if (c == '<') {
 			outString->append(entity[1].str, entity[1].strLength);
 			++i;
-		}else if(c == '>'){
+		} else if (c == '>') {
 			outString->append(entity[2].str, entity[2].strLength);
 			++i;
-		}else if(c == '\"'){
+		} else if (c == '\"') {
 			outString->append(entity[3].str, entity[3].strLength);
 			++i;
-		}else if(c == '\''){
+		} else if (c == '\'') {
 			outString->append(entity[4].str, entity[4].strLength);
 			++i;
-		}else if(c < 32){
+		} else if (c < 32) {
 			char buf[32];
 			sprintf(buf, "&#x%02X;", (unsigned)(c & 0xff));
 			outString->append(buf, strlen(buf));
 			++i;
-		}else{
+		} else {
 			*outString += (char)c;
 			++i;
 		}
@@ -62,15 +63,12 @@ TiXmlBase::PutString(const TiXmlString &str, TiXmlString *outString)
 TiXmlBase::StringToBuffer::StringToBuffer(const TiXmlString &str)
 {
 	buffer = new char[str.length() + 1];
-	if(buffer)
+	if (buffer)
 		strcpy(buffer, str.c_str());
 }
 
 // 0x387868
-TiXmlBase::StringToBuffer::~StringToBuffer()
-{
-	delete[] buffer;
-}
+TiXmlBase::StringToBuffer::~StringToBuffer() { delete[] buffer; }
 
 // 0x3878B8
 TiXmlNode::TiXmlNode(NodeType _type)
@@ -88,7 +86,7 @@ TiXmlNode::~TiXmlNode()
 {
 	TiXmlNode *node = firstChild;
 	TiXmlNode *temp = nil;
-	while(node){
+	while (node) {
 		temp = node;
 		node = node->next;
 		delete temp;
@@ -109,7 +107,7 @@ TiXmlNode::Clear()
 {
 	TiXmlNode *node = firstChild;
 	TiXmlNode *temp = nil;
-	while(node){
+	while (node) {
 		temp = node;
 		node = node->next;
 		delete temp;
@@ -119,13 +117,13 @@ TiXmlNode::Clear()
 }
 
 // 0x387A88
-TiXmlNode*
+TiXmlNode *
 TiXmlNode::LinkEndChild(TiXmlNode *node)
 {
 	node->parent = this;
 	node->prev = lastChild;
 	node->next = nil;
-	if(lastChild)
+	if (lastChild)
 		lastChild->next = node;
 	else
 		firstChild = node;
@@ -134,75 +132,71 @@ TiXmlNode::LinkEndChild(TiXmlNode *node)
 }
 
 // 0x387AD0
-TiXmlNode*
+TiXmlNode *
 TiXmlNode::FirstChild(const char *_value) const
 {
-	for(TiXmlNode *node = firstChild; node; node = node->next)
-		if(node->SValue() == TiXmlString(_value))
+	for (TiXmlNode *node = firstChild; node; node = node->next)
+		if (node->SValue() == TiXmlString(_value))
 			return node;
 	return nil;
 }
 
 // 0x387B50
-TiXmlNode*
+TiXmlNode *
 TiXmlNode::NextSibling(const char *_value) const
 {
-	for(TiXmlNode *node = next; node; node = node->next)
-		if(node->SValue() == TiXmlString(_value))
+	for (TiXmlNode *node = next; node; node = node->next)
+		if (node->SValue() == TiXmlString(_value))
 			return node;
 	return nil;
 }
 
 // 0x387BC8
-TiXmlElement*
+TiXmlElement *
 TiXmlNode::FirstChildElement() const
 {
-	for(TiXmlNode *node = FirstChild(); node; node = node->NextSibling())
-		if(node->ToElement())
+	for (TiXmlNode *node = FirstChild(); node; node = node->NextSibling())
+		if (node->ToElement())
 			return node->ToElement();
 	return nil;
 }
 
 // 0x387C38
-TiXmlElement*
+TiXmlElement *
 TiXmlNode::NextSiblingElement(const char *_value) const
 {
-	for(TiXmlNode *node = NextSibling(_value); node; node = node->NextSibling(_value))
-		if(node->ToElement())
+	for (TiXmlNode *node = NextSibling(_value); node; node = node->NextSibling(_value))
+		if (node->ToElement())
 			return node->ToElement();
 	return nil;
 }
 
 // 0x387CB0
-TiXmlDocument*
+TiXmlDocument *
 TiXmlNode::GetDocument() const
 {
-	for(const TiXmlNode *node = this; node; node = node->parent)
-		if(node->ToDocument())
+	for (const TiXmlNode *node = this; node; node = node->parent)
+		if (node->ToDocument())
 			return node->ToDocument();
 	return nil;
 }
 
 // 0x387D08
-TiXmlElement::TiXmlElement(const char *_value)
-	: TiXmlNode(ELEMENT)
+TiXmlElement::TiXmlElement(const char *_value) : TiXmlNode(ELEMENT)
 {
 	firstChild = lastChild = nil;
 	value = _value;
 }
 
 // 0x387D70
-TiXmlElement::~TiXmlElement()
-{
-	ClearThis();
-}
+TiXmlElement::~TiXmlElement() { ClearThis(); }
 
 // 0x387DC8
 void
 TiXmlElement::ClearThis()
 {
 	Clear();
-	while(attributeSet.First()){
+	while (attributeSet.First()) {
 		TiXmlAttribute *node = attributeSet.First();
 		attributeSet.Remove(node);
 		delete node;
@@ -210,11 +204,11 @@ TiXmlElement::ClearThis()
 }
 
 // 0x387E40
-const char*
+const char *
 TiXmlElement::Attribute(const char *name) const
 {
 	const TiXmlAttribute *node = attributeSet.Find(name);
-	if(node)
+	if (node)
 		return node->Value();
 	return nil;
 }
@@ -224,16 +218,16 @@ void
 TiXmlElement::SetAttribute(const char *name, const char *_value)
 {
 	TiXmlAttribute *node = attributeSet.Find(name);
-	if(node){
+	if (node) {
 		node->SetValue(_value);
 		return;
 	}
 	TiXmlAttribute *attrib = new TiXmlAttribute(name, _value);
-	if(attrib)
+	if (attrib)
 		attributeSet.Add(attrib);
-	else{
+	else {
 		TiXmlDocument *document = GetDocument();
-		if(document)
+		if (document)
 			document->SetError(TIXML_ERROR_OUT_OF_MEMORY, nil, nil, TIXML_ENCODING_UNKNOWN);
 	}
 }
@@ -243,16 +237,16 @@ void
 TiXmlElement::StreamOut(TiXmlOutStream *stream) const
 {
 	*stream << "<" << value;
-	for(const TiXmlAttribute *attrib = attributeSet.First(); attrib; attrib = attrib->Next()){
+	for (const TiXmlAttribute *attrib = attributeSet.First(); attrib; attrib = attrib->Next()) {
 		*stream << " ";
 		attrib->StreamOut(stream);
 	}
-	if(firstChild){
+	if (firstChild) {
 		*stream << ">";
-		for(TiXmlNode *node = firstChild; node; node = node->NextSibling())
+		for (TiXmlNode *node = firstChild; node; node = node->NextSibling())
 			node->StreamOut(stream);
 		*stream << "</" << value << ">";
-	}else
+	} else
 		*stream << " />";
 }
 
@@ -261,34 +255,32 @@ void
 TiXmlElement::CopyTo(TiXmlElement *target) const
 {
 	TiXmlNode::CopyTo(target);
-	for(const TiXmlAttribute *attribute = attributeSet.First(); attribute; attribute = attribute->Next())
+	for (const TiXmlAttribute *attribute = attributeSet.First(); attribute; attribute = attribute->Next())
 		target->SetAttribute(attribute->Name(), attribute->Value());
-	for(TiXmlNode *node = firstChild; node; node = node->NextSibling())
+	for (TiXmlNode *node = firstChild; node; node = node->NextSibling())
 		target->LinkEndChild(node->Clone());
 }
 
 // 0x388210
-TiXmlNode*
+TiXmlNode *
 TiXmlElement::Clone() const
 {
 	TiXmlElement *clone = new TiXmlElement(Value());
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
 }
 
 // 0x388288
-TiXmlDocument::TiXmlDocument()
-	: TiXmlNode(DOCUMENT)
+TiXmlDocument::TiXmlDocument() : TiXmlNode(DOCUMENT)
 {
 	tabsize = 4;
 	ClearError();
 }
 
 // 0x388308
-TiXmlDocument::TiXmlDocument(const char *documentName)
-	: TiXmlNode(DOCUMENT)
+TiXmlDocument::TiXmlDocument(const char *documentName) : TiXmlNode(DOCUMENT)
 {
 	tabsize = 4;
 	value = documentName;
@@ -300,7 +292,7 @@ bool
 TiXmlDocument::LoadFile(TiXmlEncoding encoding)
 {
 	StringToBuffer buf(value);
-	if(buf.buffer && LoadFile(buf.buffer, encoding))
+	if (buf.buffer && LoadFile(buf.buffer, encoding))
 		return true;
 	return false;
 }
@@ -313,9 +305,9 @@ TiXmlDocument::LoadFile(const char *filename, TiXmlEncoding encoding)
 	location.Clear();
 	value = filename;
 	cUmdFile *file = UmdOpen(value.c_str());
-	if(file){
+	if (file) {
 		long length = UmdGetSize(file);
-		if(length == 0){
+		if (length == 0) {
 			UmdClose(file);
 			return false;
 		}
@@ -323,12 +315,12 @@ TiXmlDocument::LoadFile(const char *filename, TiXmlEncoding encoding)
 		data.reserve(length + 2);
 		char *buf = new char[length + 2];
 		UmdRead(file, buf, length);
-		buf[length + 1] = 0;	// one too far: the byte behind the text stays as it was
+		buf[length + 1] = 0; // one too far: the byte behind the text stays as it was
 		data += buf;
 		delete[] buf;
 		UmdClose(file);
 		Parse(data.c_str(), nil, encoding);
-		if(Error())
+		if (Error())
 			return false;
 		return true;
 	}
@@ -344,16 +336,16 @@ TiXmlDocument::CopyTo(TiXmlDocument *target) const
 	TiXmlNode::CopyTo(target);
 	target->error = error;
 	target->errorDesc = errorDesc.c_str();
-	for(TiXmlNode *node = firstChild; node; node = node->NextSibling())
+	for (TiXmlNode *node = firstChild; node; node = node->NextSibling())
 		target->LinkEndChild(node->Clone());
 }
 
 // 0x388680
-TiXmlNode*
+TiXmlNode *
 TiXmlDocument::Clone() const
 {
 	TiXmlDocument *clone = new TiXmlDocument();
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
@@ -363,20 +355,20 @@ TiXmlDocument::Clone() const
 void
 TiXmlDocument::StreamOut(TiXmlOutStream *out) const
 {
-	for(const TiXmlNode *node = FirstChild(); node; node = node->NextSibling()){
+	for (const TiXmlNode *node = FirstChild(); node; node = node->NextSibling()) {
 		node->StreamOut(out);
 		// one element at the top is enough
-		if(node->ToElement())
+		if (node->ToElement())
 			break;
 	}
 }
 
 // 0x388738
-const TiXmlAttribute*
+const TiXmlAttribute *
 TiXmlAttribute::Next() const
 {
 	// the start of the ring has no name and no value
-	if(next->value.empty() && next->name.empty())
+	if (next->value.empty() && next->name.empty())
 		return nil;
 	return next;
 }
@@ -385,12 +377,12 @@ TiXmlAttribute::Next() const
 void
 TiXmlAttribute::StreamOut(TiXmlOutStream *stream) const
 {
-	if(value.find('\"') != TiXmlString::npos){
+	if (value.find('\"') != TiXmlString::npos) {
 		PutString(name, stream);
 		*stream << "=" << "'";
 		PutString(value, stream);
 		*stream << "'";
-	}else{
+	} else {
 		PutString(name, stream);
 		*stream << "=" << "\"";
 		PutString(value, stream);
@@ -415,11 +407,11 @@ TiXmlComment::CopyTo(TiXmlComment *target) const
 }
 
 // 0x388910
-TiXmlNode*
+TiXmlNode *
 TiXmlComment::Clone() const
 {
 	TiXmlComment *clone = new TiXmlComment();
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
@@ -440,11 +432,11 @@ TiXmlText::CopyTo(TiXmlText *target) const
 }
 
 // 0x3889B8
-TiXmlNode*
+TiXmlNode *
 TiXmlText::Clone() const
 {
 	TiXmlText *clone = new TiXmlText("");
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
@@ -455,17 +447,17 @@ void
 TiXmlDeclaration::StreamOut(TiXmlOutStream *stream) const
 {
 	*stream << "<?xml ";
-	if(!version.empty()){
+	if (!version.empty()) {
 		*stream << "version=\"";
 		PutString(version, stream);
 		*stream << "\" ";
 	}
-	if(!encoding.empty()){
+	if (!encoding.empty()) {
 		*stream << "encoding=\"";
 		PutString(encoding, stream);
 		*stream << "\" ";
 	}
-	if(!standalone.empty()){
+	if (!standalone.empty()) {
 		*stream << "standalone=\"";
 		PutString(standalone, stream);
 		*stream << "\" ";
@@ -484,11 +476,11 @@ TiXmlDeclaration::CopyTo(TiXmlDeclaration *target) const
 }
 
 // 0x388BC0
-TiXmlNode*
+TiXmlNode *
 TiXmlDeclaration::Clone() const
 {
 	TiXmlDeclaration *clone = new TiXmlDeclaration();
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
@@ -509,11 +501,11 @@ TiXmlUnknown::CopyTo(TiXmlUnknown *target) const
 }
 
 // 0x388CE8
-TiXmlNode*
+TiXmlNode *
 TiXmlUnknown::Clone() const
 {
 	TiXmlUnknown *clone = new TiXmlUnknown();
-	if(!clone)
+	if (!clone)
 		return nil;
 	CopyTo(clone);
 	return clone;
@@ -537,7 +529,7 @@ TiXmlAttributeSet::~TiXmlAttributeSet()
 void
 TiXmlAttributeSet::Add(TiXmlAttribute *addMe)
 {
-	TIXML_ASSERT("tinyxml/tinyxml.cpp", 1271, !Find( addMe->Name() ));	// no name twice
+	TIXML_ASSERT("tinyxml/tinyxml.cpp", 1271, !Find( addMe->Name() )); // no name twice
 	addMe->next = &sentinel;
 	addMe->prev = sentinel.prev;
 	sentinel.prev->next = addMe;
@@ -548,8 +540,8 @@ TiXmlAttributeSet::Add(TiXmlAttribute *addMe)
 void
 TiXmlAttributeSet::Remove(TiXmlAttribute *removeMe)
 {
-	for(TiXmlAttribute *node = sentinel.next; node != &sentinel; node = node->next){
-		if(node == removeMe){
+	for (TiXmlAttribute *node = sentinel.next; node != &sentinel; node = node->next) {
+		if (node == removeMe) {
 			node->prev->next = node->next;
 			node->next->prev = node->prev;
 			node->next = nil;
@@ -557,15 +549,15 @@ TiXmlAttributeSet::Remove(TiXmlAttribute *removeMe)
 			return;
 		}
 	}
-	TIXML_ASSERT("tinyxml/tinyxml.cpp", 1295, 0);	// not there
+	TIXML_ASSERT("tinyxml/tinyxml.cpp", 1295, 0); // not there
 }
 
 // 0x388F48
-TiXmlAttribute*
+TiXmlAttribute *
 TiXmlAttributeSet::Find(const char *name) const
 {
-	for(TiXmlAttribute *node = sentinel.next; node != &sentinel; node = node->next)
-		if(node->name == TiXmlString(name))
+	for (TiXmlAttribute *node = sentinel.next; node != &sentinel; node = node->next)
+		if (node->name == TiXmlString(name))
 			return node;
 	return nil;
 }

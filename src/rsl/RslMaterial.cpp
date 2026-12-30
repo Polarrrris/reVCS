@@ -1,5 +1,6 @@
-// Materials of the renderer library (0x337ef8-0x338080), as RpMaterial of RenderWare. The tables call RslMaterialDestroy
-// RslMaterialListDeinitialize, RslMaterialSetTexture RslMaterialDestroy and RslMaterialListDeinitialize GeometryAnnihilate
+// Materials of the renderer library (0x337ef8-0x338080), as RpMaterial of RenderWare. The tables call
+// RslMaterialDestroy RslMaterialListDeinitialize, RslMaterialSetTexture RslMaterialDestroy and
+// RslMaterialListDeinitialize GeometryAnnihilate
 #include "rsllib.h"
 #include "heap.h"
 
@@ -18,8 +19,8 @@ RslMaterialCreate()
 bool
 RslMaterialDestroy(RslMaterial *material)
 {
-	if(--material->refCount == 0){
-		if(material->matfx)
+	if (--material->refCount == 0) {
+		if (material->matfx)
 			delete material->matfx;
 		RslMaterialSetTexture(material, nil);
 		delete material;
@@ -30,28 +31,37 @@ RslMaterialDestroy(RslMaterial *material)
 RslMaterial *
 RslMaterialSetColor(RslMaterial *material, const RslRGBA *color)
 {
-	*(RslRGBA*)&material->color = *color;
+	*(RslRGBA *)&material->color = *color;
 	return material;
 }
 
 RslMaterial *
 RslMaterialSetTexture(RslMaterial *material, RslTexture *texture)
 {
-	if(texture)
+	if (texture)
 		texture->refCount++;
-	material->texture = texture;	// the reference of the old one is not given back, unlike RenderWare
+	material->texture = texture; // the reference of the old one is not given back, unlike RenderWare
 	return material;
 }
 
-const RslRGBA *RslMaterialGetColor(const RslMaterial *material) { return (const RslRGBA*)&material->color; }
+const RslRGBA *
+RslMaterialGetColor(const RslMaterial *material)
+{
+	return (const RslRGBA *)&material->color;
+}
 
-int32 RslMaterialGetEffects(const RslMaterial *material) { return material->matfx ? material->matfx->type : 0; }	// 337f90, name ours
+// 337f90, name ours
+int32
+RslMaterialGetEffects(const RslMaterial *material)
+{
+	return material->matfx ? material->matfx->type : 0;
+}
 
 RslMaterialList *
 RslMaterialListDeinitialize(RslMaterialList *list)
 {
-	if(list->materials){
-		for(int32 i = 0; i < list->num; i++){
+	if (list->materials) {
+		for (int32 i = 0; i < list->num; i++) {
 			RslMaterialDestroy(list->materials[i]);
 			list->materials[i] = nil;
 		}
@@ -77,18 +87,19 @@ RslMaterialListInitialize(RslMaterialList *list)
 int32
 RslMaterialListAppendMaterial(RslMaterialList *list, RslMaterial *material)
 {
-	if(list->space > list->num){
+	if (list->space > list->num) {
 		list->materials[list->num++] = material;
 		RslMaterialAddRef(material);
 		return list->num - 1;
-	}else{
+	} else {
 		RslMaterial **materials;
 		int32 space = list->space + 16;
-		if(list->materials)
-			materials = (RslMaterial**)cMainMemoryManager::Instance()->Reallocate(list->materials, space * sizeof(RslMaterial*), true);
+		if (list->materials)
+			materials = (RslMaterial **)cMainMemoryManager::Instance()->Reallocate(
+				list->materials, space * sizeof(RslMaterial *), true);
 		else
-			materials = (RslMaterial**)new uint8[space * sizeof(RslMaterial*)];
-		if(!materials)
+			materials = (RslMaterial **)new uint8[space * sizeof(RslMaterial *)];
+		if (!materials)
 			return -1;
 		list->materials = materials;
 		list->space += 16;
@@ -106,4 +117,9 @@ RslMaterialAddRef(RslMaterial *material)
 	return material;
 }
 
-float RslMaterialGetEnvMapCoefficient(const RslMaterial *material) { return material->matfx->coefficient; }	// 338070, name ours
+// 338070, name ours
+float
+RslMaterialGetEnvMapCoefficient(const RslMaterial *material)
+{
+	return material->matfx->coefficient;
+}
