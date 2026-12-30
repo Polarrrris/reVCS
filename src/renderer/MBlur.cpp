@@ -478,10 +478,10 @@ CMBlur::GetFinalColour()
 	if(CDraw::FadeValue != 0){
 		if(CDraw::FadeRed >= 10 || CDraw::FadeGreen >= 10 || CDraw::FadeBlue >= 10){
 			float fade = CDraw::FadeValue;
+			a = fade * (a * (-1.0f / 255.0f)) + a;
 			r = r + (255 - r) * (fade / 255.0f);
 			g = g + (255 - g) * (fade / 255.0f);
 			b = b + (255 - b) * (fade / 255.0f);
-			a = a + fade * (a * (-1.0f / 255.0f));
 		}
 	}
 

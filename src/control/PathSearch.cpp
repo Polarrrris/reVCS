@@ -44,7 +44,7 @@ bool CPathSearch::Start(tPathRequest *request)
 	return true;
 }
 
-float CPathSearch::GoToBest()
+float CPathSearch::GoToBest(tPathRequest *)	// the parameter is not used; the only caller passes it
 {
 	m_current = m_open.RemoveBest(m_pool);
 	m_open.Insert(m_current, m_pool);
@@ -70,7 +70,7 @@ void CPathSearch::EndWalk()
 
 void CPathSearch::GetPath(tPathRequest *request)
 {
-	request->dist = GoToBest();
+	request->dist = GoToBest(request);
 	int32 n = 0;
 	for(uint16 id = GetCurrentId(); id != 0xFFFF; id = GetCurrentId()){
 		request->path[n++] = id;
@@ -106,7 +106,7 @@ bool CPathSearch::Step(tPathRequest *request)
 
 	for(int32 i = 0; i < num; i++){
 		tSearchNode *node = Alloc();
-		if(node == m_pool){
+		if(m_pool == node){
 			request->status = tPathRequest::POOL_FULL;
 			m_open.Insert(best, m_pool);
 			return true;
@@ -122,23 +122,28 @@ bool CPathSearch::Step(tPathRequest *request)
 				continue;
 			}
 			m_open.Remove(list, found, prev, m_pool);
+			uint16 parent = best - m_pool;
+			node->parent = parent;
+			node->estimate = found->estimate;
+			Free(found);
+			m_open.Insert(node, m_pool);
 		}else if(m_closed.Find(node->id, m_pool, &found, &prev, &list)){
 			if(found->dist <= node->dist){
 				Free(node);
 				continue;
 			}
 			m_closed.Remove(list, found, prev, m_pool);
+			uint16 parent = best - m_pool;
+			node->parent = parent;
+			node->estimate = found->estimate;
+			Free(found);
+			m_open.Insert(node, m_pool);
 		}else{
-			node->parent = best - m_pool;
+			uint16 parent = best - m_pool;
+			node->parent = parent;
 			node->estimate = m_graph->GetEstimate(node->id, request->end);
 			m_open.Insert(node, m_pool);
-			continue;
 		}
-		// a shorter way to a node that is known
-		node->parent = best - m_pool;
-		node->estimate = found->estimate;
-		Free(found);
-		m_open.Insert(node, m_pool);
 	}
 	m_closed.Insert(best, m_pool);
 	return false;
@@ -236,8 +241,10 @@ CSearchNodeList::CSearchNodeList()
 void CSearchNodeList::Insert(tSearchNode *node, tSearchNode *pool)
 {
 	int32 list = node->id % 10u;
-	if(first[list] != 0)
-		node->next = first[list];
+	if(first[list] != 0){
+		uint16 head = first[list];
+		node->next = head;
+	}
 	first[list] = node - pool;
 }
 

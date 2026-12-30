@@ -602,7 +602,9 @@ CCivilianPed::CivilianAI()
 					SetMoveState(PEDMOVE_RUN);
 				}
 			} else if (distSqr < sq(5.0f)) {
-				SetFindPathAndFlee(m_pEventEntity, 2000);
+				SetFlee(m_pEventEntity, 2000);
+				bUsePedNodeSeek = true;
+				ClearNextPathNode();
 				SetMoveState(PEDMOVE_RUN);
 			}
 			break;

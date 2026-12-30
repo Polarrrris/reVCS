@@ -113,7 +113,7 @@ CPed::IsVehicleShootTime()
 {
 	if (m_shootTimer == 0) {
 		if (m_attackTimer == 0) {
-			if (CGeneral::GetRandomNumberInRange(0, 2))
+			if (!CGeneral::GetRandomOneInTwo())
 				m_attackTimer = 1;
 			else
 				m_shootTimer = 1;
@@ -441,10 +441,9 @@ CPed::MoveNodeToGrip(int32 node)
 		pos = m_gripPos;
 	CVector bone;
 	GetPedBoneWorldPosition(bone, node);
-	CVector dist = bone - pos;
-	pos = GetPosition();
-	pos -= dist;
-	SetTranslateOnly(pos);
+	CVector newPos = GetPosition();
+	newPos -= bone - pos;
+	SetTranslateOnly(newPos);
 }
 
 void

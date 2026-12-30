@@ -3,7 +3,13 @@
 #include "vector.h"
 extern uint8 aSpawnRates[];	// 0x487498: 0, 4, 7, 15; name ours
 struct CPathNode {	// size 0xA ok
-	void SetPosition(CVector pos) { x = (int16)(pos.x * 8.0f); y = (int16)(pos.y * 8.0f); if(pos.z < 0.0f) z = (int8)(pos.z + 100.0f); else z = (int8)pos.z; }	// added by peds (CPed::SetFollowPathDynamic)
+	void SetPosition(CVector pos) {
+		float px = pos.x, py = pos.y, pz = pos.z;
+		x = (int16)(px * 8.0f);
+		y = (int16)(py * 8.0f);
+		if(pz < 0.0f) z = (int8)(pz + 100.0f);
+		else z = (int8)pz;
+	}
 	CPathNode() { bDeadEnd = false; bDisabled = false; bBetweenLevels = false; bUseInRoadBlock = false; bWaterPath = false; bSelected = false; speedLimit = 0; spawnRate = 0; bUnk08_14 = false; }	// constructor of CPed 0x1ED8D0
 	int16 x, y;		// 0x0, eighths of a metre
 	int8 z;			// 0x4, whole metres; a negative value means 100 less (underground interiors)

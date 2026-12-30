@@ -468,6 +468,8 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CCo
 		return false;
 }
 
+static inline void *(*GetPedTypeId())() { return PedType; }
+
 bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist, CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects, bool ignoreShootThrough)
 {
 	bool deadPeds = false;
@@ -509,7 +511,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
 					colmodel = nil;
 			}else if(e->Is7()){
 				cNetPedStates *ped = ((CNetPed*)e)->m_pStates;
-				if(ped == nil || !ped->IsA(PedType)) ped = nil;
+				if(ped == nil || !ped->IsA(GetPedTypeId())) ped = nil;
 				if(ped){
 					if(!e->bUsesCollision && (!deadPeds || ((cNetPedState*)ped->Get())->m_nPedState != PED_DEAD))
 						colmodel = nil;

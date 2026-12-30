@@ -526,14 +526,11 @@ SwapPictures()	// 0x2D9640
 	if(gScreen->m_halfLine){
 		int32 x = 2048 - (gScreen->m_width >> 1);
 		int32 y = 2048 - (gScreen->m_height >> 1);
-		y <<= 4;
-		gPictureLists[gScreen->m_picture].drawEnvironment->offset.value = (int64)x << 4 | (int64)(field == 0 ? y + 8 : y) << 32;
+		gPictureLists[gScreen->m_picture].drawEnvironment->offset.value = (int64)x << 4 | (int64)((y << 4) + (field == 0 ? 8 : 0)) << 32;
 		sDrawEnvironment *e = gPictureLists[gScreen->m_picture].drawEnvironment;
 		e->offset2.value = e->offset.value;
 	}else{
-		int32 y = 2048 - (gScreen->m_height >> 1);
-		int32 x = 2048 - (gScreen->m_width >> 1);
-		gPictureLists[gScreen->m_picture].drawEnvironment->offset.value = (int64)x << 4 | (int64)y << 36;
+		gPictureLists[gScreen->m_picture].drawEnvironment->offset.value = (int64)(2048 - (gScreen->m_width >> 1)) << 4 | (int64)(2048 - (gScreen->m_height >> 1)) << 36;
 		sDrawEnvironment *e = gPictureLists[gScreen->m_picture].drawEnvironment;
 		e->offset2.value = e->offset.value;
 	}

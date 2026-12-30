@@ -3192,20 +3192,21 @@ CPed::LineUpPedWithCar(uint32 phase)
 
 	if(autoZPos.z > neededPos.z || veh->IsBikeType()){
 		if(veh->IsBikeType() && GetVehicleAnim()){
+			float bikeBlend;
 			if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_LHS || GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_RHS)
-				zBlend = 1.0f - seatPosMult;
+				bikeBlend = 1.0f - seatPosMult;
 			else if(GetVehicleAnim()->GetAnimId() == ANIM_208 || GetVehicleAnim()->GetAnimId() == ANIM_209 || GetVehicleAnim()->GetAnimId() == ANIM_212 || GetVehicleAnim()->GetAnimId() == ANIM_213)
-				zBlend = 0.0f;
+				bikeBlend = 0.0f;
 			else if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_LHS || GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_RHS)
-				zBlend = Min(1.0f, 2.0f * GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength);
+				bikeBlend = Min(1.0f, 2.0f * GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength);
 			else if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_KICK)
-				zBlend = GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength;
+				bikeBlend = GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength;
 			else{
-				zBlend = 0.0f;
+				bikeBlend = 0.0f;
 				if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_RIDE && veh->m_vehType != VEHICLE_TYPE_JETSKI)
-					zBlend = 1.0f;
+					bikeBlend = 1.0f;
 			}
-			neededPos.z = autoZPos.z + zBlend * (veh->GetPosition().z - veh->GetHeightAboveRoad() + FEET_OFFSET - autoZPos.z);
+			neededPos.z = autoZPos.z + bikeBlend * (veh->GetPosition().z - veh->GetHeightAboveRoad() + FEET_OFFSET - autoZPos.z);
 		}else if(multExtractedFromAnim)
 			neededPos.z += zBlend * (autoZPos.z - neededPos.z);
 		else if(GetVehicleAnim() && GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_GET_IN_REAR_LHS && GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS && GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_GET_IN_REAR_RHS){
@@ -3761,13 +3762,12 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 {
 	CVector exitPos;
 	uint32 optedDoorNode = wantedDoorNode;
-	bool noDriver;
 	bool canJumpOut = false;
+	bool isPlayer = IsPlayer();
 	bool teleportNeeded = false;
-	if(!IsPlayer() && CharCreatedBy == MISSION_CHAR)
+	bool noDriver = false;
+	if(!isPlayer && CharCreatedBy == MISSION_CHAR)
 		noDriver = veh->pDriver == NULL;
-	else
-		noDriver = false;
 	if(!veh->CanPedExitCar(noDriver)){
 		if(IsPlayer())
 			canJumpOut = veh->CanPedJumpOutCar();
@@ -4154,7 +4154,7 @@ CPed::GetNearestDoor(CNetVehicle *veh, CVector *doorPos)
 		*doorPos = veh->GetPosition();
 		return CAR_DOOR_LF;
 	}
-	cNetVehicleStates *states = (cNetVehicleStates*)veh->m_pStates;
+	cNetVehicleStates *states = (cNetVehicleStates*)veh->GetStates();
 	CVector vehPos = ((cNetVehicleState*)states->Get())->m_matrix.GetPosition();
 	CVector seat, pos;
 	CVector offset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
@@ -4237,7 +4237,10 @@ CPed::IsRoomToEnterNetVehicle(CNetVehicle *veh, CVector *doorPos)
 		}
 		matrix = ((cNetVehicleState*)states->Get())->m_matrix;
 	}
-	CVector pos = matrix * offset;
+	CVector pos = Multiply3x3(matrix, offset);
+	pos.x += matrix.px;
+	pos.y += matrix.py;
+	pos.z += matrix.pz;
 	CVector dir = pos - seatPos;
 	pos.z += 0.5f;
 	if(((CVehicle*)veh)->bLowVehicle)
@@ -4587,7 +4590,8 @@ CPed::GetNearestTrainDoor(CVehicle *train, CVector &doorPos)
 
 	GetNearestTrainPedPosition(train, doorPos);
 	enterStepOffset = CVector(1.5f, 0.0f, 0.0f);
-	doorPosition = trainModel->m_positions[m_vehDoor] - enterStepOffset;
+	const CVector &pos = trainModel->m_positions[m_vehDoor];
+	doorPosition = pos - enterStepOffset;
 	doorPosition = Multiply3x3(trainMat, doorPosition);
 	doorPosition += train->GetPosition();	// not used
 	return true;
@@ -5735,11 +5739,10 @@ CPed::KillCharOnFootArmed(CVector &ourPos, CVector &targetPos, CVector &distWith
 			}
 		}
 		if(!bKindaStayInSamePlace && !bStopAndShoot && GetPedState() != PED_ATTACK && !bDuckAndCover && !killPlayerInNoPoliceZone){
-			CPed *victim = GetPedInObjective();
-			if(distWithTargetSc > wepRange || victim->m_getUpTimer > CTimer::GetTimeInMilliseconds() ||
-			   victim->GetPedState() == PED_ARRESTED ||
-			   ((victim->GetPedState() == PED_ENTER_CAR || victim->GetPedState() == PED_CARJACK) && distWithTargetSc < 3.0f) || CGeneral::GetRandomNumber() < 0u){	// the last one is never true
-				if(victim->GetPedState() == PED_ENTER_CAR || victim->GetPedState() == PED_CARJACK)
+			if(distWithTargetSc > wepRange || GetPedInObjective()->m_getUpTimer > CTimer::GetTimeInMilliseconds() ||
+			   GetPedInObjective()->GetPedState() == PED_ARRESTED ||
+			   ((GetPedInObjective()->GetPedState() == PED_ENTER_CAR || GetPedInObjective()->GetPedState() == PED_CARJACK) && distWithTargetSc < 3.0f) || CGeneral::GetRandomNumber() < 0u){	// the last one is never true
+				if(GetPedInObjective()->GetPedState() == PED_ENTER_CAR || GetPedInObjective()->GetPedState() == PED_CARJACK)
 					wepRangeAdjusted = 2.0f;
 				if(bUsePedNodeSeek){
 					CVector bestCoords(0.0f, 0.0f, 0.0f);
@@ -5946,7 +5949,6 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 				SetSeek(victimPlayer, 7.0f);
 				killPlayerInNoPoliceZone = false;
 			}else{
-				killPlayerInNoPoliceZone = true;
 				ClearSeek();
 				ClearFlee();
 				SetPedState(PED_IDLE);
@@ -5955,6 +5957,7 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 				SetLookFlag(victimPlayer, true, true);
 				SetAimFlag(victimPlayer);
 				SetLookTimer(0x7FFFFFFF);
+				killPlayerInNoPoliceZone = true;
 			}
 		}else if(distSqr < 0.5f * SQR(7.0f) && GetPedState() != PED_FLEE_POS){
 			m_nPedStateTimer = CTimer::GetTimeInMilliseconds();

@@ -2,7 +2,7 @@
 
 GTA: Vice City Stories, decompiled from the PlayStation 2 version to C++, running natively on Windows and Linux (x86-64, and ARM64 handhelds) with a Vulkan renderer.
 
-This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **7,654 of 8,124 functions compile to the same instructions as the original** (578,865 of 793,834 instructions). The others were written from the same machine code, but still differ in their instructions. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
+This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **7,882 of 8,124 functions compile to the same instructions as the original** (641,438 of 795,211 instructions). The others were written from the same machine code, but still differ in their instructions. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
 
 - **Vulkan** through [librw](https://github.com/aap/librw), with the Vulkan backend of [librw-vulkan](https://github.com/Polarrrris/librw-vulkan)
 - **The game at its original 30 Hz, the picture at the rate of the screen**: camera, people, vehicles and moving parts are interpolated

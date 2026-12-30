@@ -153,7 +153,7 @@ CPlayerTargets::Update(int32 kind)
 	case PEDS: {
 		for(int32 i = 0; i < m_lists[PEDS].m_count; i++){
 			tPlayerTarget *target = &m_lists[PEDS].m_targets[i];
-			if(target->m_pPed->InVehicle())
+			if(static_cast<CPed*>(target->m_pEntity)->InVehicle())
 				target->bInVehicle = true;
 			target->UpdateSpeed();
 			target->m_radius = 0.4f;
@@ -166,11 +166,11 @@ CPlayerTargets::Update(int32 kind)
 		for(int32 i = 0; i < m_lists[kind].m_count && num < 2048; i++){
 			groups[num] = i;
 			bool found = false;
-			if(m_lists[kind].m_targets[i].m_pPed->m_nMoveState < PEDMOVE_WALK){
+			if(static_cast<CPed*>(m_lists[kind].m_targets[i].m_pEntity)->m_nMoveState < PEDMOVE_WALK){
 				for(int32 j = 0; j < m_lists[kind].m_count && num < 2048; j++)
-					if(i != j && m_lists[kind].m_targets[j].m_pPed->m_nMoveState < PEDMOVE_WALK){
+					if(i != j && static_cast<CPed*>(m_lists[kind].m_targets[j].m_pEntity)->m_nMoveState < PEDMOVE_WALK){
 						CVector dist;
-						dist = m_lists[kind].m_targets[i].m_pPed->GetPosition() - m_lists[kind].m_targets[j].m_pPed->GetPosition();
+						dist = m_lists[kind].m_targets[i].m_pEntity->GetPosition() - m_lists[kind].m_targets[j].m_pEntity->GetPosition();
 						if(dist.MagnitudeSqr() < SQR(1.6f)){
 							if(!found)
 								num++;
@@ -190,8 +190,8 @@ CPlayerTargets::Update(int32 kind)
 				int32 first = groups[i];
 				while(groups[i] != -1){
 					if(groups[i] != first){
-						CVector dist = m_lists[kind].m_targets[groups[i]].m_pPed->GetPosition() - m_lists[kind].m_targets[first].m_pPed->GetPosition();
-						CVector local = Multiply3x3(dist, m_lists[kind].m_targets[first].m_pPed->GetMatrix());
+						CVector dist = m_lists[kind].m_targets[groups[i]].m_pEntity->GetPosition() - m_lists[kind].m_targets[first].m_pEntity->GetPosition();
+						CVector local = Multiply3x3(dist, m_lists[kind].m_targets[first].m_pEntity->GetMatrix());
 						if(local.x < min.x) min.x = local.x;
 						if(local.x > max.x) max.x = local.x;
 						if(local.y < min.y) min.y = local.y;
@@ -286,10 +286,11 @@ tPlayerTarget::GetCentre(CVector &centre, float *radius)
 void
 CPlayerTargets::Process()
 {
-	int32 frame = CTimer::GetFrameCounter() % (6 * NUM_LISTS);
-	int32 kind = frame / 6;
-	if(frame % 6 == 0)
-		Update(kind);
+	int32 interval = 6;
+	int32 cycle = interval * NUM_LISTS;
+	int32 frame = CTimer::GetFrameCounter() % cycle;
+	if(frame % interval == 0)
+		Update(frame / interval);
 }
 
 void

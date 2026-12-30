@@ -100,6 +100,7 @@ CCopPed::CCopPed(eCopType copType, int32 modifier) : CPed(PEDTYPE_COP)
 	case COP_MIAMIVICE:
 		switch (modifier) {
 		case 0: case 1: case 2: case 3: SetModelIndex(VCS_MI_VICE1); break;
+		case 4: case 5: case 6: case 7:
 		default: SetModelIndex(VCS_MI_VICE2); break;
 		}
 		GiveDelayedWeapon(WEAPONTYPE_UZI, 1000);
@@ -608,7 +609,7 @@ CCopPed::CopAI()
 									if (nearPed->GetObjective() == OBJECTIVE_NONE && nearPed->GetPedState() == PED_WANDER_PATH
 										&& !nearPed->m_pLookTarget && nearPed->m_lookTimer < CTimer::GetTimeInMilliseconds()) {
 										CVector distToPed = GetPosition() - nearPed->GetPosition();
-										if (distToPed.MagnitudeSqr() < sq(5.0f)) {
+										if (distToPed.MagnitudeSqr() < 25.0f) {
 											if (CWorld::GetIsLineOfSightClear(GetPosition(), nearPed->GetPosition(),
 												true, false, false, false, false, false, false)) {
 												Say(SOUND_PED_COP_ASK_FOR_ID);
@@ -894,21 +895,17 @@ CCopPed::ProcessStingerCop()
 						toNode.x -= nodePos.x;
 						toNode.y -= nodePos.y;
 						if (toNode.Magnitude2D() > 1.0f) {
-							CVector dir;
-							{
-								CVector coors = gpThePaths->FindNodeCoorsForScript(node);
-								dir.y = GetPosition().y - coors.y;
-								dir.x = GetPosition().x - coors.x;
-								dir.z = 0.0f;
-							}
+							CVector dir = GetPosition() - gpThePaths->FindNodeCoorsForScript(node);
+							dir.z = 0.0f;
 							CVector cross = CrossProduct(toNode, dir);
+							float angle = 0.0f;
 							if (cross.z < 0.0f) {
-								float angle = toNode.Heading() + HALFPI;
+								angle = toNode.Heading() + HALFPI;
 								SetHeading(angle);
 								m_fRotationDest = m_fRotationCur = angle;
 								m_pStinger->Deploy(this);
 							} else if (cross.z > 0.0f) {
-								float angle = toNode.Heading() - HALFPI;
+								angle = toNode.Heading() - HALFPI;
 								SetHeading(angle);
 								m_fRotationDest = m_fRotationCur = angle;
 								m_pStinger->Deploy(this);

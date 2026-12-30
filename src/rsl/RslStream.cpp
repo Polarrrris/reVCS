@@ -87,7 +87,10 @@ RslfSeek(void *f, long offset, int32 origin)
 		file->position = UmdGetSize(file->file) - (int32)offset;
 	int32 size = UmdGetSize(file->file);
 	int32 position = file->position;
-	return file->position = position < 0 ? 0 : size < position ? size : position;
+	int32 result = 0;
+	if(position >= 0)
+		result = size < position ? size : position;
+	return file->position = result;
 }
 
 extern "C" void
@@ -138,15 +141,11 @@ bool
 RslStreamClose(RslStream *stream, void *data)
 {
 	if(stream){
-		switch(stream->type){
-		case rslSTREAMFILE:
+		int32 type = stream->type;
+		if(type == rslSTREAMFILE)
 			RslfClose(stream->file);
-			break;
-		case rslSTREAMMEMORY:
-			break;
-		default:
+		if(type != rslSTREAMFILE && type != rslSTREAMMEMORY)
 			return false;
-		}
 		delete stream;
 	}
 	return true;

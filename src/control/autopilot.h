@@ -79,7 +79,9 @@ class CAutoPilot { public:	// 0x180 in CVehicle, size 0xA0
 	void SetSlowedDownBecauseOfCars(bool on) { m_bSlowedDownBecauseOfCars = on; }
 	void SetSlowedDownBecauseOfPeds(bool on) { m_bSlowedDownBecauseOfPeds = on; }
 	void ModifySpeed(float speed);
+	int16 GetPathFindNodesCount() { return m_nPathFindNodesCount; }
 	void RemoveOnePathNode();
+	CAutoPilotNode &GetRouteNode(int32 n) { return m_aRoute[n]; }
 	void GetRoutePoint(int32 n, CVector *point);	// 0x2D13D0, this and the next ones: names ours. Point in the lane at the middle of link n (0 to 3) of the route
 	void GetCurvePoint(float t, CVector *position, CVector *speed);	// 0x2D16A8, t from 0 to 1
 	void CalculateCurve();		// 0x2D17E8, sets the length and the two directions

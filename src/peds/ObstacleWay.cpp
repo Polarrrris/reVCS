@@ -216,12 +216,12 @@ bool CObstacleAvoider::Process(bool force)
 	if(!m_ped->IsPedInControl())
 		return false;
 	FindOwn();
-	sObstacleBody *own = &m_own;
-	if(own->m_target == NULL)
+	if(m_own.GetTarget() == NULL)
 		return false;
 	bool hadObstacle = m_ped->m_obstacle.m_pEntity != NULL;
 	bool search = false;
-	if((CPools::GetPedPool()->GetIndex(m_ped) + 1) % 4 == (int32)(CTimer::GetFrameCounter() & 3) || force)
+	int32 index = (CPools::GetPedPool()->GetIndex(m_ped) + 1) % 4;
+	if(CTimer::GetFrameCounter() % 4 == index || force)
 		search = true;
 	float time = CSeekTarget::GetMaxHeight();
 	bool found = false;
@@ -241,10 +241,10 @@ bool CObstacleAvoider::Process(bool force)
 				if(target->IsInVehicle())
 					continue;
 				sObstacleWay *way = &m_way;
-				if(!TestMeetingWithObstacle(own->m_target, target, m_way.m_dir, m_own.m_centre, obstacle.m_centre, &time, &place, 0, own->m_radius, obstacle.m_radius, way->m_length2D))
+				if(!TestMeetingWithObstacle(m_own.GetTarget(), target, m_way.m_dir, m_own.m_centre, obstacle.m_centre, &time, &place, 0, m_own.GetRadius(), obstacle.m_radius, way->m_length2D))
 					continue;
 				sObstacleMeeting meeting;
-				meeting.Set(time, &obstacle, own, way);
+				meeting.Set(time, &obstacle, &m_own, way);
 				if(meeting.m_distance < way->m_length && meeting.m_cosAngle >= 0.0f){
 					found = true;
 					m_ped->SetObstacle(*target);
@@ -259,10 +259,11 @@ bool CObstacleAvoider::Process(bool force)
 		sObstacleBody obstacle;
 		obstacle.Set(&m_ped->m_obstacle);
 		CVector place;
-		if(TestMeetingWithObstacle(own->m_target, &m_ped->m_obstacle, m_way.m_dir, m_own.m_centre, obstacle.m_centre, &time, &place, 1, own->m_radius, obstacle.m_radius, way->m_length)){
+		if(TestMeetingWithObstacle(m_own.GetTarget(), &m_ped->m_obstacle, m_way.m_dir, m_own.m_centre, obstacle.m_centre, &time, &place, 1, m_own.GetRadius(), obstacle.m_radius, way->m_length)){
 			m_obstacle.Set(&m_ped->m_obstacle);
-			m_meeting.Set(time, &m_obstacle, own, way);
-			if(m_meeting.m_distance < way->m_length && m_meeting.m_cosAngle >= 0.0f)
+			sObstacleMeeting *meeting = &m_meeting;
+			meeting->Set(time, &m_obstacle, &m_own, way);
+			if(meeting->m_distance < way->m_length && meeting->m_cosAngle >= 0.0f)
 				found = true;
 		}
 	}

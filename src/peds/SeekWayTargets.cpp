@@ -104,9 +104,7 @@ bool CSeekWay::IsSamePlace(CPedSeek *seek, CSeekTarget *target)
 		return false;
 	if(result == 1)
 		return true;
-	if(seek->IsFirst(target))
-		return false;
-	if(seek->IsLast(target))
+	if(seek->IsFirst(target) || seek->IsLast(target))
 		return false;
 	CVector diff = target->GetPosition() - m_from->GetPosition();
 	if(diff.MagnitudeSqr() > 0.0625f)
@@ -176,20 +174,21 @@ bool CSeekWay::AddTargetAtHit(CPedSeek *seek)
 }
 
 // The nearest node that a free way leads to within maxDistance; the angle to dir is limited, with the distance from nearDot to farDot. If there is none and evenBlocked is set, the node with the nearest obstacle
-CPathNode *FindNodeInDirection(CSeekTarget *target, const CVector &dir, uint8 type, bool evenBlocked, float radius, float maxDistance, float nearDot, float farDot)
+CPathNode *FindNodeInDirection(CSeekTarget *target, float radius, const CVector &dir, uint8 type, bool evenBlocked, float maxDistance, float nearDot, float farDot)
 {
 	CRect rect;
 	float maxDistSqr = maxDistance * maxDistance;
 	float bestDistance = 1.0e9f;
-	float bestHitDistSqr = bestDistance;
-	gpThePaths->GetNodesToCheck(target->GetPosition(), type, maxDistance, &rect);
 	CPathNode *best = NULL;
+	float bestHitDistSqr = 1.0e9f;
 	CPathNode *bestHit = NULL;
+	gpThePaths->GetNodesToCheck(target->GetPosition(), type, maxDistance, &rect);
 	CSeekTargetNode node;
 	CSeekWay way(0.0f);
 	way.SetEnds(&node, target);
-	for(int32 y = rect.top; y <= rect.bottom; y++)
-		for(int32 x = rect.left; x <= rect.right; x++){
+	int32 x, y;
+	for(y = rect.top; y <= rect.bottom; y++)
+		for(x = rect.left; x <= rect.right; x++){
 			if(gpThePaths->m_sectorNodes[x][y].nodes[type] == NULL)
 				continue;
 			for(int32 i = 0; i < gpThePaths->m_sectorNodes[x][y].numNodes[type]; i++){
@@ -200,7 +199,7 @@ CPathNode *FindNodeInDirection(CSeekTarget *target, const CVector &dir, uint8 ty
 				diff = node.GetPosition() - way.m_to->GetPosition();
 				if(diff.MagnitudeSqr() > maxDistSqr)
 					continue;
-				if(way.GetHit(way.m_radius)->bFree){
+				if(way.GetHit()->bFree){
 					float part = way.GetDistance() / maxDistance;
 					float minDot = nearDot * (1.0f - part) + farDot * part;
 					if(DotProduct(way.GetDir(), dir) > minDot){
@@ -211,7 +210,7 @@ CPathNode *FindNodeInDirection(CSeekTarget *target, const CVector &dir, uint8 ty
 						}
 					}
 				}else if(evenBlocked){
-					CVector toHit = way.GetHit(way.m_radius)->m_point.GetPoint() - way.m_to->GetPosition();
+					CVector toHit = way.GetHit()->m_point.GetPoint() - way.m_to->GetPosition();
 					float distSqr = toHit.MagnitudeSqr();
 					if(distSqr < bestHitDistSqr){
 						bestHitDistSqr = distSqr;
@@ -220,9 +219,9 @@ CPathNode *FindNodeInDirection(CSeekTarget *target, const CVector &dir, uint8 ty
 				}
 			}
 		}
-	if(best == NULL && evenBlocked)
-		return bestHit;
-	return best;
+	if(best || !evenBlocked)
+		return best;
+	return bestHit;
 }
 
 // Puts the nodes nearest to both ends between them
@@ -238,7 +237,7 @@ bool CSeekWay::AddNodes(CPedSeek *seek, bool evenBlocked, int32 *goOn, float nea
 		to = (CSeekTargetNode*)target;
 	else{
 		float radius = m_from->GetRadius();
-		CPathNode *node = FindNodeInDirection(target, GetDir(), seek->GetPathType(), evenBlocked, radius, 30.0f, nearDot, farDot);
+		CPathNode *node = FindNodeInDirection(target, radius, GetDir(), seek->GetPathType(), evenBlocked, 30.0f, nearDot, farDot);
 		if(node == NULL)
 			return false;
 		newTo.SetNode(node - gpThePaths->m_pathNodes);
@@ -250,14 +249,14 @@ bool CSeekWay::AddNodes(CPedSeek *seek, bool evenBlocked, int32 *goOn, float nea
 		from = (CSeekTargetNode*)target;
 	else{
 		float radius = target->GetRadius();
-		CPathNode *node = FindNodeInDirection(target, -GetDir(), seek->GetPathType(), evenBlocked, radius, 30.0f, nearDot, farDot);
+		CPathNode *node = FindNodeInDirection(target, radius, -GetDir(), seek->GetPathType(), evenBlocked, 30.0f, nearDot, farDot);
 		if(node == NULL)
 			return false;
 		newFrom.SetNode(node - gpThePaths->m_pathNodes);
 		from = &newFrom;
 		num++;
 	}
-	if(from->m_node == to->m_node){
+	if(from->GetNodeIndex() == to->GetNodeIndex()){
 		if(num < 2)
 			return false;
 		if(GetHit(m_radius)->bFree)
@@ -286,7 +285,7 @@ bool CSeekWay::AddNodes(CPedSeek *seek, bool evenBlocked, int32 *goOn, float nea
 	}
 	if(from == &newFrom && num != 0)
 		from = (CSeekTargetNode*)InsertNode(newFrom.m_node);
-	from->bDone = true;
+	from->SetDone(true);
 	from->bUnk4_3 = false;
 	if(fromAgain)
 		m_from->bDone = false;

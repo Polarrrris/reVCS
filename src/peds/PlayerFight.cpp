@@ -206,7 +206,7 @@ void cPedFightPlayer::TurnToNearest(CPed *ped)
 	CPed *nearest = nil;
 	CVector nearestDir;
 	const CVector &pos = ped->GetPosition();
-	float dist;
+	float dist, cosine;
 	float minCos = Cos(15.0f);	// meant as degrees
 	float minDist = 1000000000000.0f;
 	for(int32 i = 0; i < ped->unk_778; i++){
@@ -216,7 +216,8 @@ void cPedFightPlayer::TurnToNearest(CPed *ped)
 		dist = dir.MagnitudeSqr();
 		if(dist < SQR(2.0f) && ((cNetPedState*)net->Get())->m_nPedState != PED_DEAD){
 			dir *= RecipSqrt(dist);
-			if(DotProduct(dir, ped->GetForward()) > minCos && dist < minDist){
+			cosine = DotProduct(dir, ped->GetForward());
+			if(cosine > minCos && dist < minDist){
 				minDist = dist;
 				nearestDir = dir;
 				nearestNet = net;
@@ -231,7 +232,8 @@ void cPedFightPlayer::TurnToNearest(CPed *ped)
 			dist = dir.MagnitudeSqr();
 			if(dist < SQR(2.0f) && other->GetPedState() != PED_DEAD){
 				dir *= RecipSqrt(dist);
-				if(DotProduct(dir, ped->GetForward()) > minCos && dist < minDist && !other->bNeverEverTargetThisPed){
+				cosine = DotProduct(dir, ped->GetForward());
+				if(cosine > minCos && dist < minDist && !other->bNeverEverTargetThisPed){
 					minDist = dist;
 					nearestDir = dir;
 					nearest = other;

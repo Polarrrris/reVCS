@@ -810,13 +810,12 @@ CPlayerPed::SetRealMoveAnim()
 					curRunStopAssoc = AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RUNSTOP1);
 					curRunStopAssoc->blendAmount = 1.0f;
 					curRunStopAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
-					m_headingRate = 0.0f;
 				} else {
 					curRunStopRAssoc = AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RUNSTOP2);
 					curRunStopRAssoc->blendAmount = 1.0f;
 					curRunStopRAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
-					m_headingRate = 0.0f;
 				}
+				m_headingRate = 0.0f;
 				curSprintAssoc->blendDelta = -1000.0f;
 				curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
 				curWalkAssoc->ClearFlags(ASSOC_RUNNING);
@@ -1489,23 +1488,19 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 			if(fight->m_opponent && gpFightMoves->IsMelee(GetWeapon()))
 				SetPedState(PED_FIGHT);
 		}
-	}else if(!fight->bUnk08_9){
-		if(fight->GetFightMove().GetUnk28_34())
-			setOpponent = false;
-		else{
-			if(fight->m_opponent == nil || fight->GetMove() == gpFightMoves->GetSpecial(SPECIALMOVE_IDLE)){
-				if(m_nPedState == PED_FIGHT){
-					fight->SetOpponent(this, nil, true);
-					SetIdle();
-				}else if(fight->m_opponent && fight->m_opponent->IsPed()){
-					if(((CPed*)fight->m_opponent)->m_nPedState == PED_DEAD)
-						setOpponent = false;
-				}
-			}else if(fight->GetMove() == gpFightMoves->GetSpecial(SPECIALMOVE_IDLE2))
+	}else if(!fight->bUnk08_9 && !fight->GetFightMove().GetUnk28_34()){
+		if(fight->m_opponent == nil || fight->GetMove() == gpFightMoves->GetSpecial(SPECIALMOVE_IDLE)){
+			if(m_nPedState == PED_FIGHT){
 				fight->SetOpponent(this, nil, true);
-			else
-				fight->SetOpponent(this, nil, false);
-		}
+				SetIdle();
+			}else if(fight->m_opponent && fight->m_opponent->IsPed()){
+				if(((CPed*)fight->m_opponent)->m_nPedState == PED_DEAD)
+					setOpponent = false;
+			}
+		}else if(fight->GetMove() == gpFightMoves->GetSpecial(SPECIALMOVE_IDLE2))
+			fight->SetOpponent(this, nil, true);
+		else
+			fight->SetOpponent(this, nil, false);
 	}else
 		setOpponent = false;
 
@@ -1999,14 +1994,15 @@ CPlayerPed::RotatePlayerToTrackTarget()
 		return;
 	float maxAngle = DEGTORAD(25.0f);
 	float angleDiff = CGeneral::LimitRadianAngle(m_fRotationCur - atan2f(GetPosition().x - m_pPointGunAt->GetPosition().x, m_pPointGunAt->GetPosition().y - GetPosition().y));
-	if (-maxAngle > angleDiff)
-		angleDiff += maxAngle;
-	else if (angleDiff > maxAngle)
-		angleDiff -= maxAngle;
-	else
-		return;
-	m_fRotationCur -= angleDiff;
-	m_fRotationDest -= angleDiff;
+	if (angleDiff < -maxAngle) {
+		float correction = angleDiff + maxAngle;
+		m_fRotationCur -= correction;
+		m_fRotationDest -= correction;
+	} else if (angleDiff > maxAngle) {
+		float correction = angleDiff - maxAngle;
+		m_fRotationCur -= correction;
+		m_fRotationDest -= correction;
+	}
 }
 
 bool

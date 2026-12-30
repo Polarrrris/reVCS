@@ -36,9 +36,9 @@ void CPedSeek::GetLinkFlags(CSeekTargetNode *node1, CSeekTargetNode *node2, bool
 	CPathNode *node = &gpThePaths->m_pathNodes[node1->m_node];
 	for(int32 i = 0; i < node->numLinks; i++){
 		if(gpThePaths->ConnectedNode(node->firstLink + i) == node2->m_node){
-			if(gpThePaths->m_connections[node->firstLink + i] >> 15 & 1)
+			if(gpThePaths->ConnectionCrossesRoad(node->firstLink + i))
 				*crossesRoad = true;
-			if(gpThePaths->m_connections[node->firstLink + i] >> 14 & 1)
+			if(gpThePaths->ConnectionHasTrafficLight(node->firstLink + i))
 				*trafficLight = true;
 		}
 	}
@@ -207,6 +207,12 @@ void CPedSeek::StartAgain()
 	way.m_to->SetDone(true);
 }
 
+static inline void SetPosition2D(CVector2D &dst, const CVector &pos)
+{
+	dst.x = pos.x;
+	dst.y = pos.y;
+}
+
 #define SET_KIND(k) if(loop.Add(k) || m_nUnk24_13 == 2) finished = true; m_nKind = k
 // Works on the way in steps, each of them with the piece of the way that m_current begins
 void CPedSeek::Process()
@@ -216,7 +222,7 @@ void CPedSeek::Process()
 	CPathGridPool::GetInstance();
 	CSeekTarget *first = pool->Get(m_first);
 	float distSqr = (CVector2D(first->GetPosition()) - m_lastPos).MagnitudeSqr();
-	m_lastPos = first->GetPosition();
+	SetPosition2D(m_lastPos, first->GetPosition());
 	if(distSqr > 400.0f)
 		StartAgain();
 
@@ -227,7 +233,7 @@ void CPedSeek::Process()
 	way.SetFromAndNext(pool->Get(m_current));
 	int32 numSteps = GetNumSteps();
 	numSteps = CGeneral::GetRandomNumberInRange(0, 99) + 1;	// left from a test
-	for(int32 i = 0; i < numSteps && !finished; ){
+	for(int32 i = 0; !finished && i < numSteps; ){
 		i++;
 		switch(GetKind()){
 		case 2: {
@@ -407,18 +413,17 @@ bool CPedSeek::AddTargetInDirection(CSeekTarget *target, CVector2D *dir)
 	if(target->GetType() == SEEK_TARGET_NODE)
 		node = &gpThePaths->m_pathNodes[((CSeekTargetNode*)target)->m_node];
 	else{
-		float radius = target->GetRadius();
-		node = FindNodeInDirection(target, dir3, GetPathType(), true, radius, 100.0f, -1.0f, 1.0f);
-	}
-	if(node == NULL){
-		CVector step(dir->x, dir->y, 0.0f);
-		CVector pos = target->GetPosition() + step * 5.0f;
-		CSeekTargetPoint point(pos);
-		way.SetEnds(target, &point);
-		if(!way.GetHit(way.m_radius)->bFree)
-			pos = way.GetHit(way.m_radius)->m_point.GetPoint() - way.GetDir() * target->GetRadius();
-		way.SetFromAndNext(target);
-		return way.InsertPoint(pos) != NULL;
+		node = FindNodeInDirection(target, target->GetRadius(), dir3, GetPathType(), true, 100.0f, -1.0f, 1.0f);
+		if(node == NULL){
+			CVector step(dir->x, dir->y, 0.0f);
+			CVector pos = target->GetPosition() + step * 5.0f;
+			CSeekTargetPoint point(pos);
+			way.SetEnds(target, &point);
+			if(!way.GetHit(way.m_radius)->bFree)
+				pos = way.GetHit(way.m_radius)->m_point.GetPoint() - way.GetDir() * target->GetRadius();
+			way.SetFromAndNext(target);
+			return way.InsertPoint(pos) != NULL;
+		}
 	}
 	CPathNode *best = NULL;
 	float bestDot = -2.0f;

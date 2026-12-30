@@ -45,7 +45,10 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName)
 	for(i = 0; i < animBlock->numAnims; i++){
 		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
 		CBaseModelInfo *model = GetModelFromName(anim->name);
-		if(model){
+		if(!model){
+			numAssociations++;
+			continue;
+		}else{
 			RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
 			RslAnimBlendElementGroupInit(clump);
 			assocList[i].Init(clump, anim, false, true);
@@ -79,11 +82,12 @@ CAnimBlendAssocGroup::CreateAssociations(const char *blockName, const char *anim
 	for(i = 0; i < animBlock->numAnims; i++){
 		CAnimBlendTree *anim = CAnimManager::Instance()->GetAnimation(i + animBlock->firstIndex);
 		int32 index = -1;
-		for(j = 0; j < animBlock->numAnims; j++)
-			if(strcasecmp(anim->name, animNames + j * stride) == 0)
+		const char *name = animNames;
+		for(j = 0; j < animBlock->numAnims; j++, name += stride)
+			if(strcasecmp(anim->name, name) == 0)
 				index = j;
 		if(index != -1){
-			CBaseModelInfo *model = GetModelFromName(&modelNames[index * stride]);
+			CBaseModelInfo *model = GetModelFromName(&modelNames[stride * index]);
 			if(model){
 				RslElementGroup *clump = (RslElementGroup*)model->CreateInstance();
 				RslAnimBlendElementGroupInit(clump);

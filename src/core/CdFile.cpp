@@ -239,8 +239,8 @@ int32 CdFileOpen(const char *name)
 	gDiscFiles[file].name = gDiscEntries[i].name;
 	gDiscFiles[file].sector = gDiscEntries[i].sector;
 	gDiscFiles[file].size = gDiscEntries[i].size;
-	gDiscFiles[file].position = 0;
 	gDiscFiles[file].id = ++gLastFileId;
+	gDiscFiles[file].position = 0;
 	gNumOpenFiles++;
 	return file;
 }
@@ -302,13 +302,15 @@ cUmdReadQueue::Update()	// 0x220FA8
 	}
 	m_current = GetFirst();
 	if(m_current == nil){
-		return !m_pending.IsEmpty();
+		if(m_pending.IsEmpty())
+			return false;
+	} else {
+		cSmallHeap::msInstance.SetMovable(m_current->buffer, false);
+		int32 position = CdFileTell(m_current->file);
+		CdFileSeek(m_current->file, m_current->position, 0);
+		CdFileRead(m_current->file, m_current->buffer, m_current->size, m_current->callback, 0);
+		CdFileSeek(m_current->file, position, 0);
 	}
-	cSmallHeap::msInstance.SetMovable(m_current->buffer, false);
-	int32 position = CdFileTell(m_current->file);
-	CdFileSeek(m_current->file, m_current->position, 0);
-	CdFileRead(m_current->file, m_current->buffer, m_current->size, m_current->callback, 0);
-	CdFileSeek(m_current->file, position, 0);
 	return true;
 }
 
@@ -391,18 +393,18 @@ cUmdReadQueue::Wait(cUmdRequest *request)	// 0x221368
 
 cUmdRequest *CdFileReadAsync(int32 file, void *buffer, int32 size, uint32 time, void (*callback)(cUmdRequest*), void *data)	// 0x2213D0
 {
-	cUmdRequest *request;
 	if(callback == nil){
-		request = cUmdReadQueue::Instance()->Add(file, buffer, size, time, nil, data);
+		cUmdRequest *request = cUmdReadQueue::Instance()->Add(file, buffer, size, time, nil, data);
 		UmdUpdate();
+		return request;
 	}else{
-		request = new cUmdRequest;
+		cUmdRequest *request = new cUmdRequest;
 		request->result = 0;
 		request->callback = callback;
 		CdFileRead(file, buffer, size, callback, 4);
 		request->result = size;
+		return request;
 	}
-	return request;
 }
 
 void gpuFlush();

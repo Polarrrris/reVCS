@@ -198,9 +198,8 @@ void cFlyingDollars::Render()
 		TempVertexBuffer[TempBufferVerticesStored + 2].SetV(1.0f);
 		TempVertexBuffer[TempBufferVerticesStored + 3].SetU(1.0f);
 		TempVertexBuffer[TempBufferVerticesStored + 3].SetV(1.0f);
-		uint16 first = TempBufferVerticesStored;
 		for(uint8 j = 0; j < 6; j++)
-			TempBufferRenderIndexList[TempBufferIndicesStored + j] = m_indices[j] + first;
+			TempBufferRenderIndexList[TempBufferIndicesStored + j] = m_indices[j] + TempBufferVerticesStored;
 		TempBufferIndicesStored += 6;
 		TempBufferVerticesStored += 4;
 	}

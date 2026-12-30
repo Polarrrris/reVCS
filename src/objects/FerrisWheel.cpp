@@ -125,7 +125,9 @@ void CFerrisWheel::Update()
 		CVector arm(0.0f, 0.0f, CabinDistance);
 		for(int32 i = 0; i < NUM_FERRISWHEEL_CABINS; i++){
 			if(aCabins[i]){
-				aSwingSpeed[i] = (aSwingSpeed[i] + swing - aSwingAngle[i] * SwingSpring) * SwingDamping;
+				aSwingSpeed[i] += swing;
+				aSwingSpeed[i] -= aSwingAngle[i] * SwingSpring;
+				aSwingSpeed[i] *= SwingDamping;
 				aSwingAngle[i] += aSwingSpeed[i] * CTimer::GetTimeStep();
 				rotation.SetRotateX(Angle + i * ANGLE_BETWEEN_CABINS);
 				CVector offset = Multiply3x3(arm, rotation);

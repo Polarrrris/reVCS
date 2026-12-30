@@ -27,7 +27,7 @@ void
 cEmpireHud::Clear()
 {
 	for(uint32 i = 0; i < m_panels.size(); i++){
-		m_panels.at(i)->m_texts.erase_all();
+		m_panels.at(i)->m_texts.erase_elements();
 		m_panels.at(i)->m_bVisible = false;
 	}
 }
@@ -203,7 +203,7 @@ cEmpireHud::AddTextWithNumbers(int32 panel, const base::cStringT<char> &key, int
 void
 cEmpireHud::ClearPanel(int32 panel)
 {
-	m_panels.at(panel)->m_texts.erase_all();
+	m_panels.at(panel)->m_texts.erase_elements();
 }
 
 cEmpireHud::sTextRef

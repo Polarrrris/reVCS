@@ -24,6 +24,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 	}
 	uint32 sfx = PedTalk.GetTalkSfx(ped, sound);
 	if(sfx != NO_SAMPLE) return sfx;
+	int32 variant;
 	switch((uint32)ped->GetModelIndex()){
 	case 0: return GetPlayerTalkSfx(ped, sound);
 	case 76: return GetGenericFemaleTalkSfx(ped, sound);
@@ -34,7 +35,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 	case 139: case 140: case 141: return PedTalk.GetModel138TalkSfx(ped, sound);
 	case 125: case 126: return PedTalk.GetModel124TalkSfx(ped, sound);
 	case 8: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 5;
+		variant = m_sQueueSample.m_nEntityIndex % 5;
 		switch(variant){
 		case 0: return PedTalk.GetModel8ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel8BTalkSfx(ped, sound);
@@ -45,7 +46,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		}
 	}
 	case 9: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 2;
+		variant = m_sQueueSample.m_nEntityIndex % 2;
 		switch(variant){
 		case 0: return PedTalk.GetModel9ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel9BTalkSfx(ped, sound);
@@ -53,7 +54,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		}
 	}
 	case 12: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 2;
+		variant = m_sQueueSample.m_nEntityIndex % 2;
 		switch(variant){
 		case 0: return PedTalk.GetModel12ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel12BTalkSfx(ped, sound);
@@ -61,7 +62,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		}
 	}
 	case 133: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 2;
+		variant = m_sQueueSample.m_nEntityIndex % 2;
 		switch(variant){
 		case 0: return PedTalk.GetModel133ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel133BTalkSfx(ped, sound);
@@ -69,7 +70,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		}
 	}
 	case 150: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 2;
+		variant = m_sQueueSample.m_nEntityIndex % 2;
 		switch(variant){
 		case 0: return PedTalk.GetModel150ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel150BTalkSfx(ped, sound);
@@ -77,7 +78,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		}
 	}
 	case 152: {
-		int32 variant = m_sQueueSample.m_nEntityIndex % 4;
+		variant = m_sQueueSample.m_nEntityIndex % 4;
 		switch(variant){
 		case 0: return PedTalk.GetModel152ATalkSfx(ped, sound);
 		case 1: return PedTalk.GetModel152BTalkSfx(ped, sound);

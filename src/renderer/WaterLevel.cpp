@@ -862,7 +862,12 @@ CWaterLevel::RenderOneFlatSmallWaterPolyBlended(float fX, float fY, float fZ, fl
 	alphas[1] = colorTrans.a + (int32)(MinF(fBlendFactor * MaxF(fDistB - fDrawDist, fBlendMinDist), 1.0f) * delta);
 	alphas[2] = colorTrans.a + (int32)(MinF(fBlendFactor * MaxF(fDistC - fDrawDist, fBlendMinDist), 1.0f) * delta);
 	alphas[3] = colorTrans.a + (int32)(MinF(fBlendFactor * MaxF(fDistD - fDrawDist, fBlendMinDist), 1.0f) * delta);
-	RegisterWaterBlock(0, fX, fY, fZ);
+	cVuMatrix mat;
+	mat.SetIdentity();
+	CVector pos(fX + gCurrentViewOffs.x, fY + gCurrentViewOffs.y, fZ - 0.5f + gCurrentViewOffs.z);
+	pos.w = 1.0f;
+	mat.SetTranslate(pos);
+	CWaterLevel::msWaterModel[0]->RegisterInstance((CMatrix&)mat);
 }
 
 float

@@ -64,12 +64,11 @@ void CTimer::Initialise()
 	m_CodePause = false;
 	m_snTimeInMilliseconds = 1;
 	m_snPreviousTimeInMilliseconds = 0;
-	ms_fTimeScale = 1.0f;
-	ms_fTimeStep = 1.0f;
-	suspendDepth = 0;
-	m_snFrameTimeInScanLines = 0;
 	m_snTimeInMillisecondsNonClipped = 0;
+	ms_fTimeStep = ms_fTimeScale = 1.0f;
+	suspendDepth = 0;
 	m_snFrameTimeInCycles = 0;
+	m_snFrameTimeInScanLines = 0;
 	SetupPerformanceCounters();
 	if(timerHandle >= 0)
 		StopTimer(timerHandle);

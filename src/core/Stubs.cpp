@@ -94,7 +94,7 @@ int32 unk_179268() { PC_ONLY(return 0;) }	// 0x179268
 void unk_3A6858() {}	// 0x3A6858
 void unk_3A6860() {}	// 0x3A6860
 void unk_3B99C0() { char text[288]; }	// 0x3B99C0, not used
-void DebugBreak() { BREAKPOINT(); }	// 0x408F20, name ours
+void DebugBreak(int32) { BREAKPOINT(); }	// 0x408F20, name ours; the only caller passes a value
 void unk_146F48() { DebugPrintf("****PS2 PLACEHOLDER : %s****\n", "CFileMgr::InitCd()"); }
 
 int32 FindCdFile(const char *name, const char **entryName, uint32 *sector, uint32 *size);	// 0x2E60F8

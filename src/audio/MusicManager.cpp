@@ -35,7 +35,7 @@ bool8 g_bAnnouncementReadPosAlready = FALSE;
 int32 gWaterAmbienceCounter = 0;	// 0 to 20
 int32 gLastMusicFadeVolume = 0;	// 486148, name ours
 extern int32 gRetuneCounter;	// 4E4810
-extern int32 aRadioStartPos[];	// ends with 0. Name ours
+extern const int32 aRadioStartPos[];	// ends with 0. Name ours
 
 inline float GetRandomFloat() { return CGeneral::GetRandomNumberInRange(0.0f, 1.0f); }
 
@@ -89,8 +89,8 @@ void cMusicManager::ResetMusicAfterReload()
 	m_bSetNextStation = FALSE;
 	m_nSavedAnnouncement = NO_TRACK;
 	m_bSavedAnnouncementInProgress = FALSE;
-	gRetuneCounter = 0;
 	gNumRetunePresses = 0;
+	gRetuneCounter = 0;
 	m_nFrontendTrack = NO_TRACK;
 	m_nPlayingTrack = NO_TRACK;
 	m_FrontendLoopFlag = FALSE;
@@ -108,9 +108,7 @@ void cMusicManager::ResetMusicAfterReload()
 	m_nVolumeLatency = 0;
 	m_nCurrentVolume = 0;
 	m_nMaxVolume = 0;
-	int32 set = m_nRadioStartSet + 1;
-	uint32 startPos = aRadioStartPos[set];
-	m_nRadioStartSet = set;
+	uint32 startPos = aRadioStartPos[++m_nRadioStartSet];
 	if(startPos == 0)
 		m_nRadioStartSet = 0;
 	for(int32 i = 0; i < NUM_RADIOS; i++){
@@ -1270,8 +1268,11 @@ void cMusicManager::DisplayRadioStationName()
 	static uint16 *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 	static uint8 nNumDisplays = 5;
-	if(!(!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && PlayerInCar()
-	 && (!FindPlayerVehicle() || (!FindPlayerVehicle()->bIsLawEnforcer && FindPlayerVehicle()->m_modelIndex != 261 && FindPlayerVehicle()->m_modelIndex != 219
+	if(!(!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn)){
+		nNumDisplays = 5;
+		return;
+	}
+	if(!(PlayerInCar() && (!FindPlayerVehicle() || (!FindPlayerVehicle()->bIsLawEnforcer && FindPlayerVehicle()->m_modelIndex != 261 && FindPlayerVehicle()->m_modelIndex != 219
 	  && FindPlayerVehicle()->m_modelIndex != 207 && FindPlayerVehicle()->m_modelIndex != 234 && FindPlayerVehicle()->m_modelIndex != 191 && FindPlayerVehicle()->m_modelIndex != 279
 	  && FindPlayerVehicle()->m_modelIndex != 194 && FindPlayerVehicle()->m_modelIndex != 261 && FindPlayerVehicle()->m_modelIndex != 275)))){
 		nNumDisplays = 5;
@@ -1493,7 +1494,7 @@ void cMusicStreamer::PlayFile(uint8 &unk1, int32 file, uint32 pos, bool preload,
 void cMusicStreamer::PlayPreLoadedFile() { SampleManager.StartPreloadedStreamedFile(); }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 aRadioStartPos[30] = {
+const int32 aRadioStartPos[30] = {
 	1000000, 15000000, 22000000, 6000000, 19000000, 33000000, 18000000, 26000000, 2000000, 14000000, 29000000, 10000000,
 	20000000, 34000000, 4000000, 17000000, 25000000, 31000000, 8000000, 16000000, 5000000, 24000000, 30000000, 7000000,
 	11000000, 21000000, 12000000, 3000000, 23000000, 0

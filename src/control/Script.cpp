@@ -985,11 +985,12 @@ int32 CTheScripts::GetNewUniqueScriptSphereIndex(int32 index)
 
 int32 CTheScripts::GetActualScriptSphereIndex(int32 index, CRunningScript *script)
 {
-	if(index == -1)
-		return -1;
 	uint16 i = index;
-	if((uint32)index >> 16 == ScriptSphereArray[i].m_Index)
-		return i;
+	if(index != -1){
+		if((uint32)index >> 16 == ScriptSphereArray[i].m_Index)
+			return i;
+		return -1;
+	}
 	return -1;
 }
 

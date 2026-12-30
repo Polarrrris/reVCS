@@ -175,8 +175,10 @@ CAnimManager::CreateAnimAssocGroups()
 		RslAnimBlendElementGroupInit(group);
 		data->assocGroups[i].firstAnimDesc = data->assocDefinitions[i].firstDesc;
 		data->assocGroups[i].CreateAssociations(data->assocDefinitions[i].blockName, group, data->assocDefinitions[i].numAnims);
-		for(j = 0; j < (uint32)data->assocGroups[i].numAssociations; j++)
-			data->assocGroups[i].GetAnimation(data->assocDescs[data->assocDefinitions[i].firstDesc + j].animId)->flags |= data->assocDescs[data->assocDefinitions[i].firstDesc + j].flags;
+		for(j = 0; j < (uint32)data->assocGroups[i].GetNumAssociations(); j++){
+			int32 id = data->assocDescs[data->assocDefinitions[i].firstDesc + j].animId;
+			data->assocGroups[i].GetAnimation(id)->flags |= data->assocDescs[data->assocDefinitions[i].firstDesc + j].flags;
+		}
 		if(IsElementGroupSkinned(group))
 			RslElementGroupForAllElements(group, ElementRemoveAnimFromSkinCB, nil);
 		RslElementGroupDestroy(group);

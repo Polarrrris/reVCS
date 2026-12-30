@@ -262,7 +262,7 @@ SetViewMatrix(const CVuVector *axes, const CVuVector *position)
 	gCameraMatrix[3] = *position;
 	rotation.SetIdentity();
 	translation.SetIdentity();
-	translation.SetTranslate((const CVector&)(const RslV3&)(*position * -1.0f));
+	translation.SetTranslate((const CVector&)(const RslV3&)(-1.0f * *position));
 	rotation.SetRow(1, axes[0].x, axes[0].y, axes[0].z, 0.0f);
 	rotation.SetRow(2, axes[1].x, axes[1].y, axes[1].z, 0.0f);
 	rotation.SetRow(3, axes[2].x, axes[2].y, axes[2].z, 0.0f);
@@ -627,10 +627,13 @@ SetTextureInMemory(int32 context, uint32 format, uint32 bufferWidth, uint32 logW
 {
 	uint64 tex0;
 	gTextureKeys[context] = 0;
-	if(alpha)
-		tex0 = (uint64)logHeight << 30 | 1ULL << 34 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)bufferWidth << 14 | address >> 6;
-	else
-		tex0 = (uint64)logHeight << 30 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)bufferWidth << 14 | address >> 6;
+	if(alpha){
+		uint32 base = address >> 6;
+		tex0 = (uint64)logHeight << 30 | 1ULL << 34 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)bufferWidth << 14 | base;
+	}else{
+		uint32 base = address >> 6;
+		tex0 = (uint64)logHeight << 30 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)bufferWidth << 14 | base;
+	}
 	uint32 flags[2] = { DIRTY_TEX0, DIRTY_TEX0_2 };
 	gTex0[context] = gTex0[context] & ~0x7FFFFFFFFULL | tex0;
 	SetTextureMipmaps(context, 1);
@@ -722,10 +725,11 @@ SetMagFilter(int32 context, uint32 filter)
 void
 SetMipmapBias(int32 context, uint32 l, uint32 k, uint32 fixed)
 {
+	uint64 mask = 0xFFFULL << 32 | 3 << 19 | 1;
 	uint32 flags[2] = { DIRTY_TEX1, DIRTY_TEX1_2 };
 	uint64 bits = (uint64)k << 32 | (uint64)l << 19 | fixed;
-	if((gTex1[context] & (0xFFFULL << 32 | 3 << 19 | 1)) != bits){
-		gTex1[context] = gTex1[context] & ~(0xFFFULL << 32 | 3 << 19 | 1) | bits;
+	if((gTex1[context] & mask) != bits){
+		gTex1[context] = gTex1[context] & ~mask | bits;
 		gDirty |= flags[context];
 	}
 }
@@ -1294,17 +1298,17 @@ ClipLine(sLineVertex *a, sLineVertex *b, const cVuPlane *plane, uint32 flag)	// 
 	if(a->clip & flag){
 		float t = -distB / (distA - distB);
 		float s = 1.0f - t;
-		result.pos = b->pos * s + a->pos * t;
-		(CVuVector&)result.colour = (CVuVector&)b->colour * s + (CVuVector&)a->colour * t;
-		result.uv = b->uv * s + a->uv * t;
+		result.pos = s * b->pos + t * a->pos;
+		(CVuVector&)result.colour = s * (CVuVector&)b->colour + t * (CVuVector&)a->colour;
+		result.uv = s * b->uv + t * a->uv;
 		*a = result;
 		a->clip = GetClipFlags(a->pos);
 	}else{
 		float t = -distA / (distB - distA);
 		float s = 1.0f - t;
-		result.pos = a->pos * s + b->pos * t;
-		(CVuVector&)result.colour = (CVuVector&)a->colour * s + (CVuVector&)b->colour * t;
-		result.uv = a->uv * s + b->uv * t;
+		result.pos = s * a->pos + t * b->pos;
+		(CVuVector&)result.colour = s * (CVuVector&)a->colour + t * (CVuVector&)b->colour;
+		result.uv = s * a->uv + t * b->uv;
 		*b = result;
 		b->clip = GetClipFlags(b->pos);
 	}
@@ -1340,8 +1344,8 @@ SendLine(int32 context, uint32 primitive, const sLineVertex *a, const sLineVerte
 		cIntVector colour = vertices[i]->colour;
 		CVuVector pos = gViewportMatrix * vertices[i]->pos;
 		float q = 1.0f / pos.w;
-		pos = pos * q;
-		uv = vertices[i]->uv * q;
+		pos = q * pos;
+		uv = q * vertices[i]->uv;
 		VectorToFixed4(&pos);
 		VectorToInt(&colour);
 		uint64 fog = 0xFFULL << 56;	// 255: no fog

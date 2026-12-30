@@ -73,12 +73,14 @@ bool cPedFightAI::CheckKeys(sFightMove *move, uint8 n, sFightKeys *keys)
 		if(next->m_keys[i].m_key < 21)	// only the facts count, not the buttons
 			continue;
 		sFightKey *key = &next->m_keys[i];
-		uint32 state = 1;
+		uint32 state;
 		if(keys->m_released & 1 << key->m_key)
 			state = 2;
 		else if(keys->m_pressed & 1 << key->m_key)
 			state = 5;
-		else if(!(keys->m_held & 1 << key->m_key))
+		else if(keys->m_held & 1 << key->m_key)
+			state = 1;
+		else
 			state = 0;
 		switch(key->m_state){
 		case 4: return state == 1 || state == 5;
@@ -88,7 +90,7 @@ bool cPedFightAI::CheckKeys(sFightMove *move, uint8 n, sFightKeys *keys)
 		case 2: return state == 5;
 		case 3: return state == 7;
 		case 5: return state == 0;
-		case 6: return !(state >> 2);
+		case 6: return !(state & 4);
 		}
 	}
 	return true;
@@ -113,8 +115,8 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 		if(situation == m_situation && CheckNextMove(move, m_nextMove, ped) == 0)
 			return false;
 	}
-	int32 num = 0;
 	int32 i;
+	int32 num = 0;
 	float progress = GetProgress(ped);
 	uint8 now = (int32)(progress * 254.0f);
 	int32 numNext = move->GetNumNext();
@@ -127,9 +129,9 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 			ok = GetKeyTimes(move, i, &list[num].m_from, &list[num].m_length, &list[num].m_rest, progress);
 		}else{
 			ok = true;
-			list[num].m_rest = 254 - now;
 			list[num].m_from = 0;
 			list[num].m_length = 0;
+			list[num].m_rest = 254 - now;
 		}
 		if(ok && gpFightMoves->GetSpecial(SPECIALMOVE_2) == next->m_move)
 			ok = false;
@@ -140,16 +142,17 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 				sFightNextMove *other = move->GetNext(list[j].m_index);
 				if(other->m_numKeys == next->m_numKeys){
 					int32 k;
-					for(k = 0; k < other->m_numKeys; k++)
+					for(k = 0; k < next->m_numKeys; k++)
 						if(next->m_keys[k].m_key != other->m_keys[k].m_key || next->m_keys[k].m_state != other->m_keys[k].m_state)
 							break;
-					if(k == other->m_numKeys)
+					if(k == next->m_numKeys)
 						ok = false;
 				}
 			}
 			if(ok){
-				list[num].m_styleMove = style->FindMove(next);
+				int32 styleMove = style->FindMove(next);
 				list[num].m_index = i;
+				list[num].m_styleMove = styleMove;
 				for(int32 j = 0; j < num; j++){
 					uint8 real = GetRealMove(ped, list[num].m_index);
 					if(real == GetRealMove(ped, list[j].m_index)){
@@ -162,11 +165,10 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 							else
 								compare = true;
 						}else{
-							compare = true;
-							if(real == move->GetNext(list[j].m_index)->m_move)
-								compare = false;
+							if(real != move->GetNext(list[j].m_index)->m_move)
+								compare = true;
 						}
-						if(compare && list[num].m_from + list[num].m_length < list[j].m_from + list[j].m_length)
+						if(compare && list[j].m_from + list[j].m_length > list[num].m_from + list[num].m_length)
 							replace = true;
 						if(replace){
 							list[j].m_from = list[num].m_from;
@@ -196,17 +198,18 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 				list[0].m_weight = 0.0f;
 			else
 				list[i].m_weight = 0.001f;
-		}else
-			list[i].m_weight = style->m_moves[list[i].m_styleMove].m_weights[situation];
+		}else{
+			sFightStyleMove *entry = &style->m_moves[list[i].m_styleMove];
+			list[i].m_weight = entry->m_weights[situation];
+		}
 		if(move->GetNext(list[i].m_index)->m_move == m_move)
 			list[i].m_weight /= 6.0f;
 		sum += list[i].m_weight;
 	}
 	i = 0;
 	if(sum != 0.0f){
-		float factor = 100.0f / sum;
 		for(i = 0; i < num; i++){
-			list[i].m_weight *= factor;
+			list[i].m_weight *= 100.0f / sum;
 			if(i != 0)
 				list[i].m_weight += list[i - 1].m_weight;
 		}
@@ -235,8 +238,8 @@ bool cPedFightAI::GetKeyTimes(sFightMove *move, uint8 n, uint8 *from, uint8 *len
 	sFightNextMove *next = move->GetNext(n);
 	bool possible = true;
 	uint8 first = next->m_keys[0].m_from;
-	uint8 last = next->m_keys[next->m_numKeys - 1].m_from;
 	uint8 end = next->m_keys[next->m_numKeys - 1].m_to;
+	uint8 last = next->m_keys[next->m_numKeys - 1].m_from;
 	if(next->bUnk0F_4){
 		*from = first;
 		if(next->bUnk0F_5)
@@ -257,9 +260,7 @@ bool cPedFightAI::GetKeyTimes(sFightMove *move, uint8 n, uint8 *from, uint8 *len
 		if(254 - (*from + *length) < now)
 			possible = false;
 	}
-	if(next->bUnk0F_3)
-		*rest = 0;
-	else if(!possible)
+	if(next->bUnk0F_3 || !possible)
 		*rest = 0;
 	else
 		*rest = 254 - *from - *length - now;
@@ -327,8 +328,9 @@ void cPedFightAI::Process(sFightKeys *keys, CPed *ped)
 	DoCameraEffect(ped, move->m_startEffect);
 	ChooseNextMove(keys, ped);
 	if(m_nextTime != 0xFF && progress >= m_nextTime / 254.0f && m_nextMove != 0xFF){
+		int32 result = CheckNextMove(move, m_nextMove, ped);
 		start = true;
-		if(CheckNextMove(move, m_nextMove, ped) != 0){
+		if(result != 0){
 			m_wait = 0;
 			start = false;
 			ChooseNextMove(keys, ped);

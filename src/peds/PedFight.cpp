@@ -116,7 +116,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround)
 						if(!deadPed)
 							deadPed = ped;
 					}else{
-						bool headAbove = ped->IsPed() && ped->IsPedHeadAbovePos(-0.6f);
+						bool headAbove = ped->IsPed() ? ped->IsPedHeadAbovePos(-0.6f) != false : false;
 						if(!headAbove){
 							foundOnTheFloor = true;
 							if(!pedOnTheFloor)
@@ -524,7 +524,7 @@ CPed::FightHitPed(CPhysical *entity, const CVector &strikePos, const CVector &hi
 			CVector dir = GetPosition() - ped->GetPosition();
 			CVector pos = strikePos;
 			dir *= 1.0f / (dir.Magnitude() * 20.0f);
-			for(int32 i = 1; i >= 0; i--){
+			for(int32 i = 0; i < 2; i++){
 				CVector bloodDir = 1.0f / (dir.Magnitude() * 10.0f) * dir;
 				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
 				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
@@ -1227,12 +1227,12 @@ CPed::Attack()
 	CAnimBlendAssociation *weaponAnimAssoc;
 	int32 weaponAnim;
 	float weaponAnimTime;
+	float animLoopEnd;
 	CWeaponInfo *ourWeapon;
 	bool attackShouldContinue;
 	CAnimBlendAssociation *reloadAnimAssoc;
 	CAnimBlendAssociation *throwAssoc;
 	float delayBetweenAnimAndFire;
-	float animLoopEnd;
 	float animLoopStart;
 	CVector firePos;
 	if (GetPedState() == PED_FIGHT)
@@ -1306,6 +1306,9 @@ CPed::Attack()
 					meleeAttackStarted = true;
 				switch (ourWeapon->m_AnimToPlay) {
 				case ASSOCGRP_UNARMED:
+					delayBetweenAnimAndFire = 6.0f * (1.0f / 30.0f);
+					animLoopStart = 3.0f * (1.0f / 30.0f);
+					break;
 				case ASSOCGRP_SCREWDRIVER:
 					delayBetweenAnimAndFire = 6.0f * (1.0f / 30.0f);
 					animLoopStart = 3.0f * (1.0f / 30.0f);
@@ -2370,16 +2373,16 @@ bool
 CPed::GetPedBoneWorldPosition(CVector &pos, int32 node) const
 {
 	CVector result(0.0f, 0.0f, 0.0f);
-	if (node >= 1 && node <= 17) {
+	if (node < 1 || node > 17) {
+		pos = result;
+		return false;
+	} else {
 		RslTAnimTree *hier = GetAnimTreeFromSkinElementGroup((RslElementGroup*)m_rslObject);
 		int32 index = RslTAnimIDGetIndex(hier, ConvertPedNode2BoneTag(node));
 		RslMatrix *matrices = RslTAnimTreeGetMatrixArray(hier);
 		RslV3TransformPoints(&result, &result, 1, &matrices[index]);
 		pos = result;
 		return true;
-	} else {
-		pos = result;
-		return false;
 	}
 }
 
@@ -2406,17 +2409,17 @@ CPed::PlacePedOnDryLand()
 	CColPoint foundCol;
 	CEntity *foundEnt = NULL;
 	if(CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, foundCol, foundEnt, true, true, false, true, false, false, NULL) && foundCol.GetPoint().z >= waterLevel && foundEnt != m_pCurSurface){
+		SetPosition(posToCheck.x, posToCheck.y, foundCol.GetPoint().z + 0.8f);
 		SetIsStanding(true);
 		SetWasStanding(true);
-		SetPosition(posToCheck.x, posToCheck.y, foundCol.GetPoint().z + 0.8f);
 		return true;
 	}
 	posToCheck = GetPosition() + potentialGroundDist * 5.0f;
 		posToCheck.z = waterLevel + 3.0f;
 	if(CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, foundCol, foundEnt, true, true, false, true, false, false, NULL) && foundCol.GetPoint().z >= waterLevel && foundEnt != m_pCurSurface){
+		SetPosition(posToCheck.x, posToCheck.y, foundCol.GetPoint().z + 0.8f);
 		SetIsStanding(true);
 		SetWasStanding(true);
-		SetPosition(posToCheck.x, posToCheck.y, foundCol.GetPoint().z + 0.8f);
 		return true;
 	}
 	return false;
@@ -2600,7 +2603,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				CVector2D ourDist, hisDist;
 				ourDist = CVector2D(GetPosition() - GetSeekPos());
 				hisDist = CVector2D(collideWith->GetPosition() - GetSeekPos());
-				if (hisDist.MagnitudeSqr() < ourDist.MagnitudeSqr() || ourDist.MagnitudeSqr() < 1.5f) {
+				if (ourDist.MagnitudeSqr() > hisDist.MagnitudeSqr() || ourDist.MagnitudeSqr() < 1.5f) {
 					waitTime = 500;
 					SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &waitTime);
 					m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + waitTime;
@@ -2714,8 +2717,7 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 		if(car->GetModelIndex() == MI_TRAIN){
 			nodeToDamage = PED_HEAD;
 			killMethod = WEAPONTYPE_RUNOVERBYCAR;
-			CVector speed;
-			speed = car->GetMoveSpeed() * 0.9f;
+			CVector speed = car->GetMoveSpeed() * 0.9f;
 			speed.z = 0.0f;
 			SetMoveSpeed(speed);
 			if(damageDir == 1 || damageDir == 3)
@@ -2858,10 +2860,11 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 		CVector carSpeedDir = car->GetMoveSpeed();
 		carSpeedDir.z = 0.0f;
 		float carSpeed = NormaliseSafe(carSpeedDir);
-		CVector force = distVec * 0.05f;
-		force += carSpeedDir * 0.95f;
-		force = Max(0.0f, Min(1.5f, carSpeed * 10.0f)) * 2.0f * Min(1.0f, m_fMass / 90.0f) * force;
-		ApplyMoveForce(force.x, force.y, force.z);
+		CVector pushDir = distVec * 0.05f + carSpeedDir * 0.95f;
+		{
+			CVector force = Max(0.0f, Min(1.5f, carSpeed * 10.0f)) * 2.0f * Min(1.0f, m_fMass / 90.0f) * pushDir;
+			ApplyMoveForce(force.x, force.y, force.z);
+		}
 		CVector carForce = distVec * (Min(1.0f, car->m_fMass / 1000.0f) * -60.0f);
 		car->ApplyMoveForce(carForce.x, carForce.y, carForce.z);
 		Say(SOUND_PED_DEFEND);

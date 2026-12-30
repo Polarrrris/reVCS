@@ -110,17 +110,17 @@ bool RslInitialize(void *param)
 bool RsInitialize()
 {
 	RslGlobal.appName = "GTA3";
+	RslGlobal.width = 480;
+	RslGlobal.height = 272;
 	RslGlobal.maximumWidth = 480;
 	RslGlobal.maximumHeight = 272;
 	RslGlobal.maxFPS = 30;
-	RslGlobal.mouse.type = 1;
-	RslGlobal.mouse.used = false;
-	RslGlobal.width = 480;
-	RslGlobal.height = 272;
 	RslGlobal.quit = false;
 	RslGlobal.keyboard.type = 0;
 	RslGlobal.keyboard.inputEventHandler = nil;
 	RslGlobal.keyboard.used = false;
+	RslGlobal.mouse.type = 1;
 	RslGlobal.mouse.inputEventHandler = nil;
+	RslGlobal.mouse.used = false;
 	return true;
 }

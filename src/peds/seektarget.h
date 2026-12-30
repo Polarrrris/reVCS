@@ -73,6 +73,7 @@ class CSeekTargetPoint : public CSeekTarget { public:	// size 0x20 ok, vtable 0x
 
 class CSeekTargetNode : public CSeekTarget { public:	// size 0x14 ok, vtable 0x48F710
 	float m_height;		// 0xC, z of the node moved by AdjustHeight
+	uint16 GetNodeIndex() const { return m_node; }
 	uint16 m_node;		// 0x10, path node, 0xFFFF: none (0x1270C8)
 	uint8 bUnk10_16 : 1;	// 0x12: on one side of the road, see GetPosition
 	uint8 m_nLane : 3;
@@ -200,6 +201,7 @@ class CSeekWay : public sSeekWayHit { public:	// size 0x80 ok, the straight way 
 	void GoToNext() { SetFrom(m_to); SetTo(m_to->GetNext()); }
 	void SetFrom(CSeekTarget *from) { if(m_from != from){ SetMoved(); m_from = from; } bUnk74_2 = false; }	// 0x472790
 	void SetMoved() { bUpdateDir = true; bUpdateHit = true; }	// 0x4727F0
+	sSeekWayHit *GetHit() { return GetHit(m_radius); }
 	sSeekWayHit *GetHit(float width);	// 0x396BC0
 	float GetDistance();	// 0x396E00
 	const CVector &GetDir();	// 0x396E60

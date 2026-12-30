@@ -30,7 +30,7 @@ CPed::FadeOutWrongAnims(RslElementGroup *clump)
 		case 259:
 		case 260:
 			if(!GetIsInWater() && !IsPlayer()){
-				assoc->blendDelta = -8.0f;
+				assoc->SetBlendDelta(-8.0f);
 				assoc->flags |= ASSOC_DELETEFADEDOUT;
 			}
 			break;
@@ -43,13 +43,13 @@ CPed::FadeOutWrongAnims(RslElementGroup *clump)
 		case ANIM_STD_RUNSTOP2:
 		case ANIM_STD_FIGHT_IDLE:
 			if(GetIsInWater() && !IsPlayer()){
-				assoc->blendDelta = -8.0f;
+				assoc->SetBlendDelta(-8.0f);
 				assoc->flags |= ASSOC_DELETEFADEDOUT;
 			}
 			break;
 		default:
-			if(GetIsInWater() && !(assoc->flags & ASSOC_SWIM)){
-				assoc->blendDelta = -1000.0f;
+			if(GetIsInWater() && !assoc->HasFlag(ASSOC_SWIM)){
+				assoc->SetBlendDelta(-1000.0f);
 				assoc->flags |= ASSOC_DELETEFADEDOUT;
 			}
 			break;

@@ -69,11 +69,14 @@ float
 HalfToFloat(uint16 half)
 {
 	uint32 f;
-	if(half & 0x7FFF){
-		f = half >> 15 << 31 | ((half >> 10 & 0x1F) + 0x70) << 23 | (half & 0x3FF) << 13;
+	if((half & 0x7FFF) == 0){
+		f = half << 16;
 		return *(float*)&f;
 	}
-	f = half << 16;
+	uint32 sign = half >> 15;
+	int32 exp = half >> 10 & 0x1F;
+	int32 mant = half & 0x3FF;
+	f = sign << 31 | (exp + 0x70) << 23 | mant << 13;
 	return *(float*)&f;
 }
 

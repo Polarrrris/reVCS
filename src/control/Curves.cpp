@@ -5,13 +5,13 @@
 float
 CCurves::FindSplineProgress(const CVector &p0, const CVector &p1, const CVector &p2, const CVector &p3, const CVector &pos)
 {
+	float progress = 0.0f;
 	CVector a = 2.0f*p1;
 	CVector b = p2 + -p0;
 	CVector c = 2.0f*p0 + -5.0f*p1 + 4.0f*p2 - p3;
 	CVector d = -p0 + 3.0f*p1 + -3.0f*p2 + p3;
 	CVector point;
 	CVector start = p1;	// not used
-	float progress = 0.0f;
 	float nearest = 9999999.0f;
 	float t = 0.05f;
 
@@ -25,7 +25,7 @@ CCurves::FindSplineProgress(const CVector &p0, const CVector &p1, const CVector 
 		}
 		t += 0.05f;
 	}
-	progress = Min(progress, 1.0f);
+	progress = Min(1.0f, progress);
 	return progress;
 }
 

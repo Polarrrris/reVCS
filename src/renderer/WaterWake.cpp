@@ -116,17 +116,18 @@ CWaterWake::Update()
 				edgePoint->active = false;
 			}
 
-			int32 alpha = point->alpha - (gWaterWakeAlpha >> 4);
+			int32 alpha = point->alpha;
+			alpha -= (gWaterWakeAlpha >> 4);
 			alpha = alpha >= 0 ? alpha : 0;
 			point->alpha = alpha;
 			SetVertexAlpha(vertex, point->alpha);
-			alpha = edgePoint->alpha - (gWaterWakeEdgeAlpha >> 4);
+			alpha = edgePoint->alpha;
+			alpha -= (gWaterWakeEdgeAlpha >> 4);
 			alpha = alpha >= 0 ? alpha : 0;
 			edgePoint->alpha = alpha;
 			SetVertexAlpha(edge, edgePoint->alpha);
 
-			float gravityStep = MaxF(CTimer::GetTimeStep(), 0.5f) * 0.008f;
-			point->speed.z -= gWaterWakeGravity * gravityStep;
+			point->speed.z -= 0.008f * gWaterWakeGravity * MaxF(CTimer::GetTimeStep(), 0.5f);
 			point->speed.x *= gWaterWakeSpeedDampingXY;
 			point->speed.y *= gWaterWakeSpeedDampingXY;
 			edgePoint->speed *= gWaterWakeEdgeSpeedDamping;

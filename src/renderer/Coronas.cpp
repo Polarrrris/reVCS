@@ -229,11 +229,11 @@ void CCoronas::Render()
 						f *= f;
 						f *= f;
 						f = 6.0f * f + 0.5f;
-						float wscale = f;
+						float width = aCoronas[i].size * spritew * f;
 						float hscale = FMax(0.35f - (f - 0.5f) * 0.06f, 0.15f);
 
 						CSprite::RenderOneXLUSprite(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-							aCoronas[i].size * spritew * wscale,
+							width,
 							aCoronas[i].size * spriteh * fogscale * hscale,
 							(int32)(aCoronas[i].red / fogscale),
 							(int32)(aCoronas[i].green / fogscale),
@@ -356,13 +356,14 @@ void CCoronas::RenderReflections()
 			   aCoronas[i].reflection == 0)
 				continue;
 
+			const CVector &pos = aCoronas[i].coors;
 			// check if we want a reflection on this corona
 			if(aCoronas[i].renderReflection){
 				if(((CTimer::m_FrameCounter + i) & 0xF) == 0 &&
-				   CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, 0))
+				   CWorld::ProcessVerticalLine(pos, -1000.0f, point, entity, true, false, false, false, true, false, 0))
 					aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.GetPoint().z;
 			}else{
-				if(CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, 0)){
+				if(CWorld::ProcessVerticalLine(pos, -1000.0f, point, entity, true, false, false, false, true, false, 0)){
 					aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.GetPoint().z;
 					aCoronas[i].renderReflection = true;
 				}

@@ -75,7 +75,7 @@ CCredits::Start(int32 group)
 	TheText.LoadMissionText(str);
 	m_CreditPosition = 48;
 	bCreditsGoing = true;
-	gCreditLines.erase_all();
+	gCreditLines.erase_elements();
 
 	int32 line = 0;
 	int32 y = 0;
@@ -104,7 +104,7 @@ void
 CCredits::Stop()
 {
 	bCreditsGoing = false;
-	gCreditLines.erase_all();
+	gCreditLines.erase_elements();
 }
 
 // 0x273658

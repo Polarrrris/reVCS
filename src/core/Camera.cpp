@@ -1965,7 +1965,7 @@ void CCamera::UpdateSoundDistances()
 	CEntity *entity;
 	CColPoint colPoint;
 	float f;
-	int32 n;
+	int8 n;
 
 	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
 	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
@@ -3907,7 +3907,7 @@ void CCam::CacheLastSettingsDWCineyCam()
 	gDWCineyCamLastPos = Source;
 }
 
-inline float RandomInRange(float low, float high) { return low + (high - low) * base::RandomReal(); }	// name ours, by value
+inline float RandomInRange(const float &low, float high) { return low + (high - low) * base::RandomReal(); }	// name ours
 
 // 381f08
 void CHandShaker::Init()
@@ -3941,8 +3941,7 @@ void CHandShaker::Process(float scale)
 		reaction.y *= m_returnFactor.y;
 	if(m_angle.z > 0.0f && m_speed.z > 0.0f ? true : m_angle.z < 0.0f && m_speed.z < 0.0f)
 		reaction.z *= m_returnFactor.z;
-	float zero = 0.0f;
-	CVector force(RandomInRange(zero, m_randomForce.x) * reaction.x, RandomInRange(zero, m_randomForce.y) * reaction.y, RandomInRange(zero, m_randomForce.z) * reaction.z);
+	CVector force(RandomInRange(0.0f, m_randomForce.x) * reaction.x, RandomInRange(0.0f, m_randomForce.y) * reaction.y, RandomInRange(0.0f, m_randomForce.z) * reaction.z);
 	if(m_angle.x > 0.0f)
 		force.x = -force.x;
 	if(m_angle.y > 0.0f)
@@ -4609,8 +4608,8 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckOnly)
 	static float MoveDir;
 	if(gDWLastModeForCineyCam != MODE_DW_PLANECAM1 || gLastFrameProcessedDWCineyCam < CTimer::GetFrameCounter() - 1){
 		gDWLastModeForCineyCam = MODE_DW_PLANECAM1;
-		gDWCineyCamEndTime = time + gDWCineyCamDuration[type];
 		gDWCineyCamStartTime = time;
+		gDWCineyCamEndTime = time + gDWCineyCamDuration[type];
 		gDWCineyCamFailed[type] = false;
 		if(IsSightBlockedForDWCineyCam(targetPos, camPos, target)){
 			gDWCineyCamFailed[type] = true;
@@ -4639,7 +4638,11 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckOnly)
 	float wave = GetSinusWave(time, gDWCineyCamStartTime, gDWCineyCamEndTime, gDWPlaneCam1NumWaves);
 	camPos += wave * (gDWPlaneCam1WaveHeight * up);
 
-	bool clear = !IsSightBlockedForDWCineyCam(targetPos, camPos, target);
+	CColPoint point;
+	CEntity *entity;
+	CWorld::pIgnoreEntity = target;
+	bool clear = !CWorld::ProcessLineOfSight(targetPos, camPos, point, entity, true, true, false, false, false, false);
+	CWorld::pIgnoreEntity = nil;
 	static int32 FramesHidden = gDWPlaneCam1MaxFramesHidden;
 	if(!clear){
 		if(FramesHidden-- == 0){
@@ -4691,10 +4694,15 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckOnly)
 	static float MoveDir;
 	if(gDWLastModeForCineyCam != MODE_DW_PLANECAM2 || gLastFrameProcessedDWCineyCam < CTimer::GetFrameCounter() - 1){
 		gDWLastModeForCineyCam = MODE_DW_PLANECAM2;
-		gDWCineyCamEndTime = time + gDWCineyCamDuration[type];
-		gDWCineyCamStartTime = time;
 		gDWCineyCamFailed[type] = false;
-		if(IsSightBlockedForDWCineyCam(targetPos, camPos, target)){
+		gDWCineyCamStartTime = time;
+		gDWCineyCamEndTime = time + gDWCineyCamDuration[type];
+		CColPoint point;
+		CEntity *entity;
+		CWorld::pIgnoreEntity = target;
+		bool hit = CWorld::ProcessLineOfSight(targetPos, camPos, point, entity, true, true, false, false, false, false);
+		CWorld::pIgnoreEntity = nil;
+		if(hit){
 			gDWCineyCamFailed[type] = true;
 			return false;
 		}
@@ -4723,7 +4731,11 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckOnly)
 	float wave = GetSinusWave(time, gDWCineyCamStartTime, gDWCineyCamEndTime, gDWPlaneCam2NumWaves);
 	camPos += wave * (gDWPlaneCam2WaveHeight * up);
 
-	bool clear = !IsSightBlockedForDWCineyCam(targetPos, camPos, target);
+	CColPoint point;
+	CEntity *entity;
+	CWorld::pIgnoreEntity = target;
+	bool clear = !CWorld::ProcessLineOfSight(targetPos, camPos, point, entity, true, true, false, false, false, false);
+	CWorld::pIgnoreEntity = nil;
 	static int32 FramesHidden = gDWPlaneCam2MaxFramesHidden;
 	if(!clear){
 		if(FramesHidden-- == 0){

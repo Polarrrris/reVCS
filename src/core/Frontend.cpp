@@ -978,7 +978,7 @@ cMenu::unk_3B85A0()
 		ShowHelpBarOf(page);
 }
 
-void cMenu::unk_3B85D8() { ShowHelpBarOf(m_pMaster.Get()); }
+bool cMenu::unk_3B85D8() { return ShowHelpBarOf(m_pMaster.Get()); }
 
 bool
 cMenu::ShowHelpBarOf(cMenuPage *page)

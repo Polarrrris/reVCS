@@ -75,7 +75,7 @@ CPedPlacement::FindZCoorForPed(CVector *pos, bool checkObjects)
 		foundColZ2 = foundCol.GetPoint().z;
 	if (Max(foundColZ, foundColZ2) > -99.0f || Max(foundColZ, foundColZ2) < -200.0f) {
 		pos->z = Max(foundColZ, foundColZ2) + FEET_OFFSET;
-		return true;
-	}
-	return false;
+	} else
+		return false;
+	return true;
 }

@@ -41,8 +41,7 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 		float t = dt == 0.0f ? 0.0f : (dt - remainingTime) / dt;
 		if(sequence->type & CAnimBlendSequence::KF_TRANS){
 			CVector diff = kfA->translation - kfB->translation;
-			CVector cur(kfB->translation);
-			trans = cur + t * diff;
+			trans = kfB->translation + t * diff;
 			trans *= blend;
 			if(association->IsMirrored())
 				trans.x = -trans.x;
@@ -76,7 +75,7 @@ CAnimBlendNode::NextKeyFrame()
 		return false;
 
 	looped = false;
-	size = sequence->HasTranslation() ? sizeof(KeyFrameTrans) : sizeof(KeyFrame);
+	size = sequence->HasFlag(CAnimBlendSequence::KF_TRANS) ? sizeof(KeyFrameTrans) : sizeof(KeyFrame);
 	end = (KeyFrame*)((uint8*)sequence->GetKeyFrame(0) + size * numFrames);
 	kf = (KeyFrame*)((uint8*)sequence->keyFrames + frameA);
 	while(remainingTime <= 0.0f){
@@ -138,8 +137,7 @@ CAnimBlendNode::GetCurrentTranslation(CVector &trans, float weight)
 		float t = dt == 0.0f ? 0.0f : (dt - remainingTime) / dt;
 		if(sequence->type & CAnimBlendSequence::KF_TRANS){
 			CVector diff = kfA->translation - kfB->translation;
-			CVector cur(kfB->translation);
-			trans = cur + t * diff;
+			trans = kfB->translation + t * diff;
 			trans *= blend;
 			if(association->IsMirrored())
 				trans.x = -trans.x;

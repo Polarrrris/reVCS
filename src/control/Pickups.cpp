@@ -1226,7 +1226,9 @@ CPickup::GiveUsAPickUpObject(CObject **ppObject, CObject **ppExtraObject, int32 
 		extraObject->SetOutOfStock(false);
 	}
 
-	if(m_eModelIndex == gpModelIndices->MI_PICKUP_BONUS || m_eModelIndex == gpModelIndices->MI_PICKUP_CLOTHES)
+	if(m_eModelIndex == gpModelIndices->MI_PICKUP_BONUS)
+		object->SetBonusValue(m_nQuantity);
+	else if(m_eModelIndex == gpModelIndices->MI_PICKUP_CLOTHES)
 		object->SetBonusValue(m_nQuantity);
 	else
 		object->m_nBonusValue = 0;
@@ -1285,11 +1287,13 @@ CPickups::GetNewUniquePickupIndex(int32 slot)
 int32
 CPickups::GetActualPickupIndex(int32 index)
 {
-	if(index == -1)
+	uint16 slot = index & 0xFFFF;
+	if(index != -1){
+		if((uint32)index >> 16 == aPickUps[slot].m_nIndex)
+			return slot;
 		return -1;
-	if((uint32)index >> 16 != aPickUps[(uint16)index].m_nIndex)
-		return -1;
-	return (uint16)index;
+	}
+	return -1;
 }
 
 void

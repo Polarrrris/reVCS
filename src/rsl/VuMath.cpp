@@ -196,7 +196,7 @@ VU_FUNCTION(GetClipFlags__FRC9CVuVector,
 	"jr $31\n"
 	"nop\n")
 
-VU_FUNCTION(__ml__FRC9CVuVectorf,
+VU_FUNCTION(__ml__FfRC9CVuVector,
 	"mfc1 $2,$f12\n"
 	"lqc2 vf01,0($5)\n"
 	"qmtc2 $2,vf02\n"
@@ -379,7 +379,7 @@ GetClipFlags(const CVuVector &v)	// against the absolute value of w; the origina
 }
 
 CVuVector
-operator*(const CVuVector &v, float f)
+operator*(float f, const CVuVector &v)
 {
 	CVuVector r;
 	r.x = v.x * f;
@@ -447,19 +447,19 @@ cVuMatrix::SetTranslate(const CVector &v)
 void
 cVuMatrix::SetViewport(float nearZ, float farZ, const sDisplayRect *rect, float offsetX, float offsetY)
 {
-	float z = (nearZ + farZ) * 0.5f;
-	float depth = (farZ - nearZ) * 0.5f;
 	float w = rect->w * 0.5f;
-	float h = rect->h * -0.5f;
 	float x = w + offsetX + rect->x;
+	float h = rect->h * -0.5f;
 	float y = rect->h * 0.5f + offsetY + rect->y;
+	float depth = (farZ - nearZ) * 0.5f;
+	float z = (nearZ + farZ) * 0.5f;
 	SetIdentity();
-	pos.z = z;
 	right.x = w;
 	pos.x = x;
 	up.y = h;
 	pos.y = y;
 	at.z = depth;
+	pos.z = z;
 }
 
 void

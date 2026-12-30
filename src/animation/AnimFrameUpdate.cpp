@@ -28,11 +28,9 @@ RslAnimBlendElementGroupUpdateAnimations(RslElementGroup *group, float timeDelta
 	if(next == nil)
 		return;
 
-	i = 0;
 	updateData.hasPartial = 0;
-	while(next){
-		if(i >= 11)
-			break;
+	i = 0;
+	do{
 		assoc = next;
 		next = assoc->next;
 		if(timeDelta != 0.0f && !assoc->UpdateBlend(timeDelta))
@@ -47,7 +45,7 @@ RslAnimBlendElementGroupUpdateAnimations(RslElementGroup *group, float timeDelta
 			totalLength += assoc->hierarchy->totalLength / assoc->speed * assoc->blendAmount;
 		}else
 			updateData.hasPartial = 1;
-	}
+	}while(next && i < 11);
 	updateData.nodes[i] = nil;
 
 	AnimBlendNodeData *nodes = data->nodes;
@@ -67,11 +65,11 @@ RslAnimBlendElementGroupUpdateAnimations(RslElementGroup *group, float timeDelta
 	}
 
 	if(timeDelta > 0.0f)
-		for(assoc = (CAnimBlendAssociation*)data->link.next; assoc; assoc = assoc->next){
+		for(next = (CAnimBlendAssociation*)data->link.next; next; next = next->next){
 			if(totalLength == 0.0f)
-				assoc->UpdateTime(timeDelta, 1.0f);
+				next->UpdateTime(timeDelta, 1.0f);
 			else
-				assoc->UpdateTime(timeDelta, totalBlend / totalLength);
+				next->UpdateTime(timeDelta, totalBlend / totalLength);
 		}
 	RslNodeUpdateObjects(RslObjectGetParent(group));
 }
@@ -123,17 +121,17 @@ NodeUpdateCallBackSkinned(AnimBlendNodeData *node, void *arg)
 		return;
 	}
 
+	RslTAnimInterpFrame *xform = node->hanimFrame;
+	CAnimBlendNode **anim = updateData->nodes;
 	CVector vec, pos(0.0f, 0.0f, 0.0f);
 	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlend = 0.0f;
-	RslTAnimInterpFrame *xform = node->hanimFrame;
-	CAnimBlendNode **anim;
-	bool hasTranslation = false;
 
 	SUM_PARTIAL_UNCHECKED
 
+	bool hasTranslation = false;
 	if(updateData->nodes[0]){
-		for(anim = updateData->nodes; *anim; anim++){
+		do{
 			if((*anim)->GetSequence()){
 				(*anim)->Update(vec, q, 1.0f - totalBlend);
 				if(DotProduct(rot, q) < 0.0f)
@@ -146,7 +144,8 @@ NodeUpdateCallBackSkinned(AnimBlendNodeData *node, void *arg)
 				}
 			}
 			++*anim;
-		}
+			anim++;
+		}while(*anim);
 	}
 
 	if((node->flag & AnimBlendNodeData::IGNORE_ROTATION) == 0){
@@ -188,15 +187,19 @@ NodeUpdateCallBackWithVelocityExtractionSkinned(AnimBlendNodeData *node, void *a
 
 	SUM_PARTIAL_UNCHECKED
 
-	for(anim = updateData->nodes; *anim; anim++)
-		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->HasTranslation()){
+	anim = updateData->nodes;
+	do{
+		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 			(*anim)->GetCurrentTranslation(vec, 1.0f - totalBlend);
 			cur.y += vec.y;
-			if((*anim)->association->HasXTranslation())
+			if((*anim)->association->bHasXTranslation)
 				cur.x += vec.x;
 		}
+		anim++;
+	}while(*anim);
 
-	for(anim = updateData->nodes; *anim; anim++){
+	anim = updateData->nodes;
+	do{
 		if((*anim)->GetSequence()){
 			bool nodelooped = (*anim)->Update(vec, q, 1.0f - totalBlend);
 			if(DotProduct(rot, q) < 0.0f)
@@ -205,22 +208,23 @@ NodeUpdateCallBackWithVelocityExtractionSkinned(AnimBlendNodeData *node, void *a
 				rot += q;
 			if((*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS){
 				pos += vec;
-				if((*anim)->association->HasTranslation()){
+				if((*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 					trans.y += vec.y;
-					if((*anim)->association->HasXTranslation())
+					if((*anim)->association->bHasXTranslation)
 						trans.x += vec.x;
 					looped |= nodelooped;
 					if(nodelooped){
 						(*anim)->GetEndTranslation(vec, 1.0f - totalBlend);
 						end.y += vec.y;
-						if((*anim)->association->HasXTranslation())
+						if((*anim)->association->bHasXTranslation)
 							end.x += vec.x;
 					}
 				}
 			}
 		}
 		++*anim;
-	}
+		anim++;
+	}while(*anim);
 
 	if((node->flag & AnimBlendNodeData::IGNORE_ROTATION) == 0){
 		rot.Normalise();
@@ -239,9 +243,10 @@ NodeUpdateCallBackWithVelocityExtractionSkinned(AnimBlendNodeData *node, void *a
 		pos.x -= trans.x;
 		pos.y -= trans.y;
 		xform->t = pos;
-		if(xform->t.z >= -0.8f){
+		if(xform->t.z < -0.8f){
+		}else{
 			if(xform->t.z < -0.4f)
-				xform->t.z += (2.5f * xform->t.z + 2.0f) * node->resetPos.z;
+				xform->t.z += node->resetPos.z * (2.5f * xform->t.z + 2.0f);
 			else
 				xform->t.z += node->resetPos.z;
 		}
@@ -266,7 +271,7 @@ NodeUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendNodeData *node, void 
 
 	anim = updateData->nodes;	// at least one, not checked
 	do{
-		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->HasTranslation()){
+		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 			(*anim)->GetCurrentTranslation(vec, 1.0f - totalBlend);
 			cur += vec;
 		}
@@ -302,14 +307,16 @@ NodeUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendNodeData *node, void 
 		xform->q.real = rot.w;
 	}
 	if((node->flag & AnimBlendNodeData::IGNORE_TRANSLATION) == 0){
-		*gpAnimBlendElementGroup->velocity3d = trans - cur;
+		RslV3 *t = &xform->t;
+		CVector *velocity = gpAnimBlendElementGroup->velocity3d;
+		*velocity = trans - cur;
 		if(looped)
 			*gpAnimBlendElementGroup->velocity3d += end;
 		pos -= trans;
 		xform->t = pos;
-		xform->t.x += node->resetPos.x;
-		xform->t.y += node->resetPos.y;
-		xform->t.z += node->resetPos.z;
+		t->x += node->resetPos.x;
+		t->y += node->resetPos.y;
+		t->z += node->resetPos.z;
 	}
 }
 
@@ -385,10 +392,10 @@ NodeUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendNodeData *node, void
 	SUM_PARTIAL
 
 	for(anim = updateData->nodes; *anim; anim++)
-		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->HasTranslation()){
+		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 			(*anim)->GetCurrentTranslation(vec, 1.0f - totalBlend);
 			cur.y += vec.y;
-			if((*anim)->association->HasXTranslation())
+			if((*anim)->association->bHasXTranslation)
 				cur.x += vec.x;
 		}
 
@@ -398,15 +405,15 @@ NodeUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendNodeData *node, void
 			rot += q;
 			if((*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS){
 				pos += vec;
-				if((*anim)->association->HasTranslation()){
+				if((*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 					trans.y += vec.y;
-					if((*anim)->association->HasXTranslation())
+					if((*anim)->association->bHasXTranslation)
 						trans.x += vec.x;
 					looped |= nodelooped;
 					if(nodelooped){
 						(*anim)->GetEndTranslation(vec, 1.0f - totalBlend);
 						end.y += vec.y;
-						if((*anim)->association->HasXTranslation())
+						if((*anim)->association->bHasXTranslation)
 							end.x += vec.x;
 					}
 				}
@@ -451,7 +458,7 @@ NodeUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendNodeData *node, vo
 
 	anim = updateData->nodes;	// at least one, not checked
 	do{
-		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->HasTranslation()){
+		if((*anim)->GetSequence() && (*anim)->GetSequence()->type & CAnimBlendSequence::KF_TRANS && (*anim)->association->flags & ASSOC_HAS_TRANSLATION){
 			(*anim)->GetCurrentTranslation(vec, 1.0f - totalBlend);
 			cur += vec;
 		}
@@ -485,7 +492,8 @@ NodeUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendNodeData *node, vo
 		rot.Get(mat);
 	}
 	if((node->flag & AnimBlendNodeData::IGNORE_TRANSLATION) == 0){
-		*gpAnimBlendElementGroup->velocity3d = trans - cur;
+		CVector *velocity = gpAnimBlendElementGroup->velocity3d;
+		*velocity = trans - cur;
 		if(looped)
 			*gpAnimBlendElementGroup->velocity3d += end;
 		pos -= trans;
@@ -526,16 +534,16 @@ CAnimBlendAssociation::UpdateTime(float timeDelta, float relSpeed)
 	if(currentTime >= hierarchy->totalLength){
 		if(flags & ASSOC_REPEAT){
 			currentTime -= hierarchy->totalLength;
-			return true;
-		}
-		currentTime = hierarchy->totalLength;
-		if(flags & ASSOC_FADEOUTWHENDONE){
-			flags |= ASSOC_DELETEFADEDOUT;
-			blendDelta = -4.0f;
-		}
-		if(callbackType == 1){
-			callbackType = 0;
-			callback(this, callbackArg);
+		}else{
+			currentTime = hierarchy->totalLength;
+			if(flags & ASSOC_FADEOUTWHENDONE){
+				flags |= ASSOC_DELETEFADEDOUT;
+				blendDelta = -4.0f;
+			}
+			if(callbackType == 1){
+				callbackType = 0;
+				callback(this, callbackArg);
+			}
 		}
 	}
 	return true;

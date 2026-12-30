@@ -198,10 +198,10 @@ CEmergencyPed::MedicAI()
 					if (m_pMyVehicle) {
 						if (!InVehicle()) {
 							CVehicle *myVehicle = m_pMyVehicle;
-							if (GetObjective() != OBJECTIVE_ENTER_CAR_AS_DRIVER && !myVehicle->pDriver && !myVehicle->m_nGettingInFlags) {
+							if (GetObjective() != OBJECTIVE_ENTER_CAR_AS_DRIVER && !myVehicle->GetDriver() && !myVehicle->m_nGettingInFlags) {
 								SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, myVehicle);
-							} else if (m_pMyVehicle->pDriver && m_pMyVehicle->pDriver->m_nPedType != PEDTYPE_EMERGENCY && GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-								SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_pMyVehicle->pDriver);
+							} else if (myVehicle->pDriver && myVehicle->pDriver->m_nPedType != PEDTYPE_EMERGENCY && GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+								SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, myVehicle->pDriver);
 							} else if (GetObjective() != OBJECTIVE_ENTER_CAR_AS_DRIVER
 								&& GetObjective() != OBJECTIVE_ENTER_CAR_AS_PASSENGER
 								&& GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT) {

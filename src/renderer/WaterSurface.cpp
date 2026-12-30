@@ -21,14 +21,13 @@ CWaterSurface::CWaterSurface(float sizeX, float sizeY)
 	unk_8 = 0;
 	unk_C = 0;
 	uint16 n = 0;
+	int32 stride = 2 * SURFACE_POINTS;
 	for(uint16 strip = 0; strip < SURFACE_STRIPS; strip++){
-		int32 first = strip * (2 * SURFACE_POINTS), last = first + SURFACE_POINTS;
-		for(uint16 i = first; i < last; i++){
+		for(uint16 i = strip * stride; i < strip * stride + SURFACE_POINTS; i++){
 			m_indices[n++] = i;
 			m_indices[n++] = i + SURFACE_POINTS;
 		}
-		int32 first2 = strip * (2 * SURFACE_POINTS) + SURFACE_POINTS - 1, last2 = strip * (2 * SURFACE_POINTS) + 2 * SURFACE_POINTS - 1;
-		for(uint16 i = last2; i > first2; i--){
+		for(uint16 i = strip * stride + (stride - 1); i > strip * stride + SURFACE_POINTS - 1; i--){
 			m_indices[n++] = i;
 			m_indices[n++] = i + SURFACE_POINTS;
 		}
@@ -194,12 +193,11 @@ float
 CWaterSurface::GetHeight(float fX, float fY)
 {
 	SURFACE_CELL
-	fX -= x0;
-	fY -= y0;
+	float fracX = fX - x0, fracY = fY - y0;
 	int32 row0 = x0 * SURFACE_POINTS, row1 = x1 * SURFACE_POINTS;
 	float h00 = m_heights[y0 + row0];
 	float h10 = m_heights[y0 + row1];
 	float h01 = m_heights[y1 + row0];
 	float h11 = m_heights[y1 + row1];
-	return h00 * ((1.0f - fX) * (1.0f - fY)) + h10 * (fX * (1.0f - fY)) + h01 * ((1.0f - fX) * fY) + h11 * (fX * fY);
+	return h00 * ((1.0f - fracX) * (1.0f - fracY)) + h10 * (fracX * (1.0f - fracY)) + h01 * ((1.0f - fracX) * fracY) + h11 * (fracX * fracY);
 }

@@ -694,6 +694,14 @@ void DrawLoadingBar(float progress)
 
 void setLoadingScreenMsg(int32 msg) { gLoadingScreenMsg = msg; }
 
+static inline void SetBounds(CRect &rect, float left, float top, float right, float bottom)
+{
+	rect.left = left;
+	rect.top = top;
+	rect.right = right;
+	rect.bottom = bottom;
+}
+
 // the tables call it CMenuManager::MessageScreen. text1: not nil = with the bar; text2 is not read; final: 11 steps instead of 18
 void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 final)
 {
@@ -710,10 +718,7 @@ void LoadingScreen(const char *text1, const char *text2, const char *splash, int
 	DefinedState();
 	CRect rect(0.0f, 0.0f, 480.0f, 272.0f);
 	if(multiplayer){
-		rect.left = 0.0f;
-		rect.top = 0.0f;
-		rect.bottom = 1.0f;
-		rect.right = 1.0f;
+		SetBounds(rect, 0.0f, 0.0f, 1.0f, 1.0f);
 	}
 	CRGBA white(255, 255, 255, 255);
 	RslRenderStateSet(RslRenderState(2), (void*)true);

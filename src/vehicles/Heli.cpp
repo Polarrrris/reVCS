@@ -983,24 +983,6 @@ CHeli::OpenAllDoors()
 	}
 }
 
-// Does one of the two points, both in the space of the model, lie in a sphere of the collision model?
-static inline bool
-IsEitherPointInSphere(const CColSphere &sphere, const CVector &pos, const CVector &nextPos)
-{
-	float radiusSqr = SQR(sphere.radius);
-	return (CVector(sphere.center) - pos).MagnitudeSqr() < radiusSqr ||
-	       (CVector(sphere.center) - nextPos).MagnitudeSqr() < radiusSqr;
-}
-
-static inline bool
-IsRocketInCollision(CColModel *colModel, CVector pos, CVector nextPos)
-{
-	for(int32 i = 0; i < colModel->numSpheres; i++)
-		if(IsEitherPointInSphere(colModel->spheres[i], pos, nextPos))
-			return true;
-	return false;
-}
-
 bool
 CHeli::TestRocketCollision(CVector *rocketPos, CVector *rocketSpeed)
 {
@@ -1014,7 +996,19 @@ CHeli::TestRocketCollision(CVector *rocketPos, CVector *rocketSpeed)
 				CColModel *colModel = pHelis[i]->GetColModel();
 				CMatrix inverse;
 				Invert(pHelis[i]->GetMatrix(), inverse);
-				if(IsRocketInCollision(colModel, inverse * *rocketPos, inverse * (*rocketSpeed + *rocketPos))){
+				CVector pos = inverse * *rocketPos;
+				CVector nextPos = inverse * (*rocketSpeed + *rocketPos);
+				bool collision = false;
+				for(int32 j = 0; j < colModel->numSpheres; j++){
+					float radiusSqr = colModel->GetSphere(j).radius;
+					radiusSqr *= radiusSqr;
+					if((CVector(colModel->GetSphere(j).center) - pos).MagnitudeSqr() < radiusSqr ||
+					   (CVector(colModel->GetSphere(j).center) - nextPos).MagnitudeSqr() < radiusSqr){
+						collision = true;
+						break;
+					}
+				}
+				if(collision){
 					pHelis[i]->m_numSwat = 0;
 					bool left = CGeneral::GetRandomNumberInRange(0, 2) == 0;
 					pHelis[i]->m_fPlaneSteer = -0.05f + left*0.1f;
@@ -1040,8 +1034,8 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 			if(CCollision::DistToLine(line0, line1, &heliPos) < 5.0f){
 				// Find bullet position
 				float distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
-				CVector line = (*line1 - *line0);
-				*bulletPos = *line0 + MaxF(distToHeli - 5.0f, 1.0f)/line.Magnitude()*line;
+				float length = (*line1 - *line0).Magnitude();
+				*bulletPos = *line0 + MaxR(distToHeli - 5.0f, 1.0f)/length*(*line1 - *line0);
 
 				pHelis[i]->m_nBulletDamage += damage;
 

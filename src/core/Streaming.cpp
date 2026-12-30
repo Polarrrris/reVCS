@@ -30,7 +30,7 @@
 #include "worldstream.h"
 #include "entityext.h"
 
-void DebugBreak();	// Stubs.cpp
+void DebugBreak(int32 data);	// Stubs.cpp
 
 class CColStore { public:
 	static void LoadColCHK(int32 slot, void *data, void *chunk);
@@ -56,7 +56,8 @@ extern bool gbLoadingSplash;	// 0x486de4, Main.cpp: cleared by CCamera::Fade
 #else
 #define CHUNK_ADDRESS(p) (uint32)(p)
 #endif
-struct sPointerKey { uintptr address; sPointerKey(uintptr a) : address(a) {} operator uintptr() const { return address; } };	// name ours: a class of its own, the lookups make a temporary
+struct sPointerKey { uintptr address; sPointerKey(void *p) : address((uintptr)p) {} sPointerKey(uintptr a) : address(a) {} operator uintptr() const { return address; } };	// name ours: a class of its own, the lookups make a temporary
+namespace _STL { template<> struct hash<sPointerKey> { uint32 operator()(uintptr x) const { return x; } uint32 operator()(void *p) const { return (uintptr)p; } }; }
 extern _STL::hash_set<sPointerKey> gRegisteredPointers;	// names ours: pointers into the heap that have to follow when a block is moved
 extern int32 gNumRegisteredPointers[];
 RslTexList *RslTexListForAllTextures(const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
@@ -131,7 +132,7 @@ void CStreaming::_MoveMemory(int32 size, bool all)
 static RslTexture *FixupTexture(RslTexture *texture, void *data)
 {
 	if(((C_Texture*)texture->raster)->unk_0){
-		DebugBreak();
+		DebugBreak(((C_Texture*)texture->raster)->unk_0);
 		((C_Texture*)texture->raster)->unk_0 = 0;
 	}
 	return texture;
@@ -207,7 +208,7 @@ void CStreaming::RegisterPointer(void *pointer, int32 type, bool onlyInSmallHeap
 
 void CStreaming::UnregisterPointer(void *pointer, int32 type)
 {
-	_STL::hash_set<sPointerKey>::iterator it = gRegisteredPointers.find((intptr)pointer);
+	_STL::hash_set<sPointerKey>::iterator it = gRegisteredPointers.find(pointer);
 	if(it != gRegisteredPointers.end()){
 		gRegisteredPointers.erase(it);
 		gNumRegisteredPointers[type]--;
@@ -646,6 +647,7 @@ bool CStreamingData::ConvertModelBufferChunk(uint8 *buf, int32 id)
 
 	mi->GetRslObject();
 	mi->GetNumTexListRefs();
+	GetTexList(mi->GetTexListSlot());
 	mi->GetNumTexListRefs();
 	mi->AddTexListRef();
 	if(mi->GetAnimFileIndex() != -1)

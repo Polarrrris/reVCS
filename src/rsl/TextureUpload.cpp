@@ -37,7 +37,10 @@ struct sUploadPacket {
 	}
 };
 
-struct sDmaTag { uint64 tag; uint32 vif0, vif1; };
+struct sDmaTag { uint64 tag; uint32 vif0, vif1;
+	void SetCount(uint32 count, uint32 v0, uint32 v1) { tag = count | DMA_CNT; vif0 = v0; vif1 = v1; }
+	void Set(uint32 count, const void *addr, uint32 v0, uint32 v1) { tag = (uint64)(count | DMA_REF) | (uint64)(uint32)addr << 32; vif0 = v0; vif1 = v1; }
+};
 
 // Writes the registers and the reference to the data into a list of 128 bytes
 void
@@ -51,18 +54,19 @@ UploadTexture(uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uin
 	uint32 height = 1 << logHeight;
 	uint32 numQuads = size >> 4;
 	uint64 *p = (uint64*)list;
-	p[14] = (uint64)(numQuads | DMA_REF) | (uint64)(uint32)data << 32;
-	p[0] = DMA_CNT | 6;
-	((uint32*)p)[2] = FLUSHE;
-	((uint32*)p)[3] = DIRECT6;
+	uint32 refTag = numQuads | DMA_REF;
+	uint64 buffer = PackTransferBuffer(format, bufferWidth, address >> 6);
+	uint64 transferSize = PackTransferSize(width, height);
+	p[14] = (uint64)refTag | (uint64)(uint32)data << 32;
+	((sDmaTag*)p)->SetCount(6, FLUSHE, DIRECT6);
 	p[2] = PackGifTag(4, 0);
 	p[3] = 0xE;
 	p[5] = 0x50;
-	p[4] = PackTransferBuffer(format, bufferWidth, address >> 6);
+	p[4] = buffer;
 	p[7] = 0x51;
 	p[6] = 0;
 	p[9] = 0x52;
-	p[8] = PackTransferSize(width, height);
+	p[8] = transferSize;
 	p[11] = 0x53;
 	p[10] = 0;
 	p[12] = PackImageTag(numQuads);
@@ -163,12 +167,8 @@ UploadTextureQueued(uint8 *list, uint32 format, uint32 logWidth, uint32 logHeigh
 		packet = node;
 	sDmaTag *second = tag + 1;
 	if(packet){
-		tag->vif0 = FLUSHE;
-		tag->vif1 = DIRECT6;
-		tag->tag = (uint64)(uint32)packet << 32 | (DMA_REF | 6);
-		second->tag = (uint64)(size >> 4 | DMA_REF) | (uint64)(uint32)data << 32;
-		second->vif1 = size >> 4 | DIRECT;
-		second->vif0 = 0;
+		tag->Set(6, packet, FLUSHE, DIRECT6);
+		second->Set(size >> 4, data, 0, size >> 4 | DIRECT);
 	}else{
 		tag->tag = DMA_REF;
 		second->tag = DMA_REF;

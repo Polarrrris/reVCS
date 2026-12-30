@@ -1030,7 +1030,7 @@ CPed::ScanForThreats()
 				flagsOfNearPed = CPedType::GetFlag(occupant->m_nPedType);
 				bool isTarget = occupant == unk_824;
 				if((fearFlags & flagsOfNearPed && occupant->m_fHealth > 0.0f || isTarget) && OurPedCanSeeThisOne(occupant, true)){
-					dist = CVector2D(veh->GetPosition()) - CVector2D(GetPosition());
+					dist = veh->GetPosition().To2D() - CVector2D(GetPosition());
 					if(isTarget){
 						SetThreatEntity(occupant);
 						return 1 << 26;	// the one a script has set
@@ -1581,7 +1581,8 @@ CPed::UpdatePosition()
 			SetMoveSpeed(speed);
 		}else{
 			const CVector &offset = m_vecOffsetFromPhysSurface;
-			velocityOfSurface = m_pCurrentPhysSurface->GetSpeed(offset);
+			float y = offset.y, x = offset.x, z = offset.z;
+			velocityOfSurface = m_pCurrentPhysSurface->GetSpeed(x, y, z);
 			if(m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->m_vehType == VEHICLE_TYPE_JETSKI){
 				velocityOfSurface.x *= 0.3f;
 				velocityOfSurface.y *= 0.3f;
@@ -4121,7 +4122,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->SetIdle();
 		else if(ped->bFleeAfterExitingCar && veh && (!ped->IsGangMember() || ped->CharCreatedBy == MISSION_CHAR)){
 			ped->bFleeAfterExitingCar = false;
-			ped->SetFlee(CVector2D(veh->GetPosition().x, veh->GetPosition().y), 12000);
+			ped->SetFlee(veh->GetPosition().To2D(), 12000);
 			ped->bUsePedNodeSeek = true;
 			ped->ClearNextPathNode();
 			if(CGeneral::GetRandomNumber() & 1 || ped->m_pedStats->m_fear > 70){
@@ -4174,7 +4175,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 					ped->ClearObjective();
 					ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 				}else
-					ped->SetFlee(CVector2D(veh->GetPosition().x, veh->GetPosition().y), 14000);
+					ped->SetFlee(veh->GetPosition().To2D(), 14000);
 				ped->bUsePedNodeSeek = true;
 				ped->ClearNextPathNode();
 				ped->Say(142);
@@ -4773,20 +4774,17 @@ void
 CPed::RemoveWeaponWhenEnteringVehicle()
 {
 	bool canDriveBy = false;
-	CWeapon *weapon;
 	if(IsPlayer()){
-		weapon = &GetWeaponInSlot(5);
-		if(weapon->m_eWeaponType != WEAPONTYPE_UNARMED && weapon->m_nAmmoTotal > 0)
+		if(GetWeaponInSlot(WEAPONSLOT_SUBMACHINEGUN).m_eWeaponType != WEAPONTYPE_UNARMED && GetWeaponInSlot(WEAPONSLOT_SUBMACHINEGUN).m_nAmmoTotal > 0)
 			canDriveBy = ((CPlayerPed*)this)->GetPlayerInfoForThisPlayerPed()->m_bDriveByAllowed != 0;
 	}else{
-		weapon = &GetWeaponInSlot(5);
-		if(weapon->m_eWeaponType != WEAPONTYPE_UNARMED)
-			canDriveBy = weapon->m_nAmmoTotal > 0;
+		if(GetWeaponInSlot(WEAPONSLOT_SUBMACHINEGUN).m_eWeaponType != WEAPONTYPE_UNARMED)
+			canDriveBy = GetWeaponInSlot(WEAPONSLOT_SUBMACHINEGUN).m_nAmmoTotal > 0;
 	}
 	if(m_storedWeapon == WEAPONTYPE_UNIDENTIFIED)
 		m_storedWeapon = GetWeapon()->m_eWeaponType;
 	if(canDriveBy && (!CDarkel::FrenzyOnGoing() || CDarkel::WeaponType == 45))
-		SetCurrentWeapon(weapon->m_eWeaponType);
+		SetCurrentWeapon(GetWeaponInSlot(WEAPONSLOT_SUBMACHINEGUN).m_eWeaponType);
 	else{
 		RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_nModelId);
 		SetCurrentWeapon(WEAPONTYPE_UNARMED);
@@ -6362,6 +6360,13 @@ CPed::UsesFollowPathSeek()
 	return result;
 }
 
+static inline const CVector &FollowPathPosition(CEntity *targetEnt, const CVector &dest)
+{
+	if(targetEnt && targetEnt->GetType() == ENTITY_TYPE_PED)
+		return targetEnt->GetPosition();
+	return dest;
+}
+
 bool
 CPed::SetFollowPath(const CVector &dest, float abortDist, eMoveState moveState, CEntity *walkAroundEnt, CEntity *targetEnt, int32 time)
 {
@@ -6395,7 +6400,7 @@ CPed::SetFollowPath(const CVector &dest, float abortDist, eMoveState moveState, 
 	m_followPathTargetEnt = targetEnt;
 	if(m_followPathTargetEnt)
 		m_followPathTargetEnt->RegisterReference(&m_followPathTargetEnt);
-	SetFollowPathDestPos(targetEnt && targetEnt->GetType() == ENTITY_TYPE_PED ? targetEnt->GetPosition() : dest);
+	SetFollowPathDestPos(FollowPathPosition(targetEnt, dest));
 	if(targetEnt && GetPedState() == PED_SEEK_POS)
 		SetFollowPathDestPos(GetSeekPos());
 	SetFollowPathAbortDist(abortDist > 0.0f ? abortDist : 20.0f);
@@ -7956,28 +7961,28 @@ CPed::LookForInterestingNodes()
 			}
 		}
 	}
-	if(!found)
-		return false;
-	CVector dir = entity->GetMatrix() * CVector(effect->attractor.dir) - entity->GetPosition();
-	float angleToFace = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
-	if((uint8)CGeneral::GetRandomNumber() > m_randomSeed){
-		CVector2D effectPos = CVector2D(entity->GetMatrix() * effect->pos);
-		switch(effect->attractor.type){
-		case ATTRACTORTYPE_ICECREAM:
-			SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
-			break;
-		case ATTRACTORTYPE_STARE:
-			SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f, CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500), angleToFace);
-			break;
-		case 2:	// or another value above 1
-		default:
-			break;
+	if(found){
+		CVector dir = entity->GetMatrix() * CVector(effect->attractor.dir) - entity->GetPosition();
+		float angleToFace = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+		if((uint8)CGeneral::GetRandomNumber() > m_randomSeed){
+			CVector2D effectPos = CVector2D(entity->GetMatrix() * effect->pos);
+			switch(effect->attractor.type){
+			case ATTRACTORTYPE_ICECREAM:
+				SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
+				break;
+			case ATTRACTORTYPE_STARE:
+				SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f, CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500), angleToFace);
+				break;
+			case 2:	// or another value above 1
+			default:
+				break;
+			}
+			return true;
 		}
-		return true;
+		m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
+		SetLookFlag(angleToFace, true);
+		SetLookTimer(1000);
 	}
-	m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
-	SetLookFlag(angleToFace, true);
-	SetLookTimer(1000);
 	return false;
 }
 
@@ -9084,8 +9089,9 @@ CPed::ProcessClimb()
 	case CLIMB_START: {
 		sLedge ledge;
 		FindLedge(&ledge);
+		float offset = 0.05f;
 		if(ledge.found){
-			ledge.pos.z += 0.05f;
+			ledge.pos.z += offset;
 			SetGripPosition(ledge.entity, ledge.pos);
 		}
 		CVector handPos;
@@ -9525,13 +9531,11 @@ CPed::AttachPedToEntity(CEntity *ent, CVector offset, uint16 type, float rot, eW
 			pos += info->m_fRange * m_attachedTo->GetForward();
 			break;
 		case 1: {
-			CVector left = -m_attachedTo->GetRight();
-			pos += info->m_fRange * left;
+			pos += -m_attachedTo->GetRight() * info->m_fRange;
 			break;
 		}
 		case 2: {
-			CVector back = -m_attachedTo->GetForward();
-			pos += info->m_fRange * back;
+			pos += -m_attachedTo->GetForward() * info->m_fRange;
 			break;
 		}
 		case 3:
@@ -9546,8 +9550,8 @@ CPed::AttachPedToEntity(CEntity *ent, CVector offset, uint16 type, float rot, eW
 		float diff = CGeneral::LimitAngle(aimAngle - pedAngle);
 		if(diff <= -110.0f || diff >= 110.0f){
 			dir.Normalise();
-			m_fRotationDest = atan2f(-dir.x, dir.y);
-			m_fRotationCur = m_fRotationDest;
+			m_fRotationCur = atan2f(-dir.x, dir.y);
+			m_fRotationDest = m_fRotationCur;
 		}
 		CPlayerPed *player = FindPlayerPed();
 		player->unk_D00 = player->m_attachedTo ? player->m_attachedTo->GetPosition() : CVector(0.0f, 0.0f, 0.0f);
@@ -9699,7 +9703,7 @@ CPed::Say(uint16 audio, int32 time)
 	}
 }
 
-static struct { int32 model; float y, z; } aBikeSeatOffsets[6] = {	// 0x4ABEB0, name ours; two model numbers were never filled in
+static const struct { int32 model; float y, z; } aBikeSeatOffsets[6] = {	// 0x4ABEB0, name ours; two model numbers were never filled in
 	{ 212, 0.16f, 0.025f }, { 205, 0.11f, 0.099f }, { 229, 0.11f, 0.095f }, { -968, 0.11f, 0.095f }, { -969, 0.11f, 0.095f }, { 0, 0.0f, 0.0f }
 };
 uint16
@@ -9721,12 +9725,8 @@ CPed::AdjustFrontSeatPosition(CVector &pos)
 	if(IsFemale()){
 		for(int32 i = 0; i < 6; i++)
 			if(aBikeSeatOffsets[i].model == m_pMyVehicle->GetModelIndex()){
-				float y = pos.y;
-				float z = pos.z;
-				y += aBikeSeatOffsets[i].y;
-				z += aBikeSeatOffsets[i].z;
-				pos.y = y;
-				pos.z = z;
+				pos.y += aBikeSeatOffsets[i].y;
+				pos.z += aBikeSeatOffsets[i].z;
 				return;
 			}
 	}

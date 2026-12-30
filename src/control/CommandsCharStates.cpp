@@ -20,11 +20,12 @@ int32 CRunningScript::CommandSetCharOpponent(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if(GET_FLOAT_PARAM(1) != -1.0f){
-		CPed *pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		GetFight(pPed)->SetOpponent(pPed, pTarget, false);
-	}else
+	if(GET_FLOAT_PARAM(1) == -1.0f){
 		GetFight(pPed)->SetOpponent(pPed, nil, false);
+		return 0;
+	}
+	CPed *pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	GetFight(pPed)->SetOpponent(pPed, pTarget, false);
 	return 0;
 }
 

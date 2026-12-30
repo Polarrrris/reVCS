@@ -80,9 +80,7 @@ void TestGroundOfWay(const CVector &from, const CVector &to, sSeekWayHit *hit, b
 		}else{
 			CColPoint point;
 			CEntity *entity;
-			CVector start(pos.x, pos.y, pos.z + CSeekTarget::GetStepHeight());
-			bool isDrop = !CWorld::ProcessVerticalLine(start, pos.z - gMaxDrop + CSeekTarget::GetStepHeight(), point, entity, true, false, false, false, false, false, NULL);
-			if(isDrop){
+			if(!CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, pos.z + CSeekTarget::GetStepHeight()), pos.z - gMaxDrop + CSeekTarget::GetStepHeight(), point, entity, true, false, false, false, false, false, NULL)){
 				hit->bFree = false;
 				hit->m_entity = entity;
 				hit->m_point.SetPoint(pos - (float)numSteps * step);
@@ -178,7 +176,7 @@ void CSeekWay::SetFromAndNext(CSeekTarget *from)
 	SetTo(m_from->GetNext());
 }
 
-const float gMeetingRadiusFactors[2] = { 1.2f, 1.3f };	// 0x4BB118, name ours
+float gMeetingRadiusFactors[2] = { 1.2f, 1.3f };	// 0x4BB118, name ours
 
 // Does a ped that goes on in the direction dir run into the obstacle? The smaller radius is enlarged
 bool TestMeetingWithObstacle(tPlayerTarget *own, tPlayerTarget *obstacle, const CVector &dir, const CVector &pos, const CVector &obstaclePos, float *time, CVector *point, int32 kind, float radius, float obstacleRadius, float distance)

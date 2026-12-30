@@ -32,19 +32,16 @@ int32 cFontFace::RenderGlyph(const sFontGlyph *glyph, int32 x, int32 y, const cC
 	if(glyph){
 		float offset = 0.0f;
 		if(!GetProportional())
-			offset = (ScaleX(GetMetrics()->GetFixedWidth()) - ScaleX(glyph->width))*0.5f;
+			offset = (GetMetrics()->GetFixedWidth()*GetScale()*GetAspectScale() - glyph->GetWidth()*GetScale()*GetAspectScale())*0.5f;
 
-		cTextRect rect(x - ScaleX(glyph->left) + offset, y, x + ScaleX(glyph->width + glyph->right) + offset, y + ScaleY(glyph->GetHeight()));
+		cTextRect rect(x - glyph->GetLeft()*GetScale()*GetAspectScale() + offset, y, x + (glyph->GetWidth() + glyph->GetRight())*GetScale()*GetAspectScale() + offset, y + glyph->GetHeight()*GetScale());
 		cTextRect clipRect = clip;
-		bool visible = false;
 		if(clipRect.IsPointInside(cTextPoint(rect.left, rect.bottom)) ||
 		   clipRect.IsPointInside(cTextPoint(rect.left, rect.top)) ||
 		   clipRect.IsPointInside(cTextPoint(rect.right, rect.bottom)) ||
 		   clipRect.IsPointInside(cTextPoint(rect.right, rect.top)))
-			visible = true;
-		if(visible)
 			DrawGlyph(glyph, rect, colour, scale);
-		return x + Ceil(ScaleX(GetGlyphWidth(glyph)));
+		return x + Ceil(GetGlyphWidth(glyph)*GetScale()*GetAspectScale());
 	}
 	return x;
 }
@@ -240,8 +237,12 @@ int32 cFontFace::GetLineWidth(uint16 *str, int32 *length, int32 x, const cTextRe
 				break;
 		}else if(*str == ' '){
 			sFontGlyph *glyph = GetMetrics()->FindGlyph(*str);
-			if(glyph)
-				width += Ceil(GetGlyphWidth(glyph)*GetScale()*GetAspectScale());
+			if(glyph){
+				if(GetProportional())
+					width += Ceil(ScaleX(glyph->width));
+				else
+					width += Ceil(ScaleX(GetMetrics()->GetFixedWidth()));
+			}
 			str++;
 			if(length)
 				*length += 1;
@@ -251,8 +252,12 @@ int32 cFontFace::GetLineWidth(uint16 *str, int32 *length, int32 x, const cTextRe
 	str--;
 	while(PC_ONLY(str >= start &&) *str == ' '){
 		sFontGlyph *glyph = GetMetrics()->FindGlyph(*str);
-		if(glyph)
-			width -= Ceil(GetGlyphWidth(glyph)*GetScale()*GetAspectScale());
+		if(glyph){
+			if(GetProportional())
+				width -= Ceil(ScaleX(glyph->width));
+			else
+				width -= Ceil(ScaleX(GetMetrics()->GetFixedWidth()));
+		}
 		str--;
 	}
 	return width;

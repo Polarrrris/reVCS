@@ -54,15 +54,17 @@ CSprite2d::SetTexture(const char *name, const char *mask)
 		m_pTexture = RslTextureRead(name, mask);
 }
 
+static inline uint32 RslGetNearScreenZ() { return NEAR_SCREEN_Z; }
+
 void
 CSprite2d::InitPerFrame()
 {
 	nextBufferVertex = 0;
 	nextBufferIndex = 0;
 	RecipNearClip = 1.0f / RslCameraGetNearClipPlane(Scene.camera);
+	NearScreenZ = RslGetNearScreenZ();
 	ScaleX = SCREEN_WIDTH / 480.0f;
 	ScaleY = SCREEN_HEIGHT / 272.0f;
-	NearScreenZ = NEAR_SCREEN_Z;
 }
 
 void

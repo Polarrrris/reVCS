@@ -40,6 +40,7 @@ class CColModel { public:
 	CColTrianglePlane *trianglePlanes;	// 0x50 ok
 	float GetWidth() const { return boundingBox.max.x - boundingBox.min.x; } float GetLength() const { return boundingBox.max.y - boundingBox.min.y; } float GetHeight() const { return boundingBox.max.z - boundingBox.min.z; }
 	CColTrianglePlane *GetTrianglePlanes() { return trianglePlanes; }	// name ours; without it the compiler strength-reduces the index of the plane in the loops of CollisionVu.cpp
+	CColSphere &GetSphere(int32 i) { return spheres[i]; }
 	CColModel(); ~CColModel();
 	CColModel &operator=(const CColModel &other);
 	void CalculateTrianglePlanes(); void RemoveTrianglePlanes(); void SetLinkPtr(CLink<CColModel*> *lptr); CLink<CColModel*> *GetLinkPtr(); CLink<CColModel*> **GetLinkPos() { uintptr p = (uintptr)&trianglePlanes[numTriangles]; p = (p + sizeof(void*) - 1) & ~(uintptr)(sizeof(void*) - 1); return (CLink<CColModel*>**)p; } void RemoveCollisionVolumes(); };

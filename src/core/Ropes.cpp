@@ -333,14 +333,17 @@ void CRope::Render()
 
 bool CRopes::CreateRopeWithSwatComingDown(CVector pos)
 {
-	if(!CStreaming::HasModelLoaded(MI_SWAT) || RegisterRope(gRopeId + 100, ROPE_SWAT, pos, nil, true) == false)
+	if(!CStreaming::HasModelLoaded(MI_SWAT))
 		return false;
-	CCopPed *swat = (CCopPed*)CPopulation::AddPed(PEDTYPE_COP, COP_HELI_SWAT, pos, 0, true);
-	swat->bUsesCollision = false;
-	swat->m_pRopeEntity = (CEntity*)1;
-	swat->m_nRopeID = 100 + gRopeId;
-	CAnimManager::Instance()->BlendAnimation((RslElementGroup*)swat->m_rslObject, ASSOCGRP_STD, ANIM_STD_ABSEIL, 4.0f);
-	gRopeId = (gRopeId + 1) & 0xFF;
+	if(RegisterRope(gRopeId + 100, ROPE_SWAT, pos, nil, true)){
+		CCopPed *swat = (CCopPed*)CPopulation::AddPed(PEDTYPE_COP, COP_HELI_SWAT, pos, 0, true);
+		swat->bUsesCollision = false;
+		swat->m_pRopeEntity = (CEntity*)1;
+		swat->m_nRopeID = 100 + gRopeId;
+		CAnimManager::Instance()->BlendAnimation((RslElementGroup*)swat->m_rslObject, ASSOCGRP_STD, ANIM_STD_ABSEIL, 4.0f);
+		gRopeId = (gRopeId + 1) & 0xFF;
+	}else
+		return false;
 	return true;
 }
 
@@ -422,9 +425,9 @@ bool CRope::SetEnd(CVector pos, CVector *end, float unused)
 	float length = dist.Magnitude();
 	m_pos[31] = pos;
 	if(length < maxLength){
-		for(int32 i = 0, last = 1; i < 6; i++){
+		for(int32 i = 0, last = 0; i < 6; i++){
 			int32 j;
-			for(j = 31; j > last; j--){
+			for(j = 31; j > last + 1; j--){
 				CVector prev = m_pos[j - 1];
 				float distance = (m_pos[j] - m_pos[j - 1]).Magnitude();
 				if(distance > segment){

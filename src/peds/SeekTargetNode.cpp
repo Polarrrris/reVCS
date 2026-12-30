@@ -10,9 +10,8 @@ void CPathFind::GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *n
 	nodes->node1 = node;
 	nodes->nodeId1 = node - m_pathNodes;
 }
-inline void CPathFind::GetLinkNodes(uint16 nodeId, uint16 num, CCarPathLinkNodes *nodes)
+inline void CPathFind::GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
 {
-	CPathNode *node = &m_pathNodes[nodeId];
 	GetNodesOfLink(node, num, nodes);
 	nodes->linkId = m_carPathConnections[node->firstLink + num];
 	nodes->link = &m_carPathLinks[nodes->linkId];
@@ -31,7 +30,7 @@ void GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
 		link->m_found = false;
 		return;
 	}
-	gpThePaths->GetLinkNodes(target->m_node, link->m_num, &link->m_nodes);
+	gpThePaths->GetLinkNodes(&gpThePaths->m_pathNodes[target->m_node], link->m_num, &link->m_nodes);
 }
 
 CSeekTargetNode::CSeekTargetNode() : CSeekTarget(SEEK_TARGET_NODE)
@@ -70,11 +69,13 @@ CVector CSeekTargetNode::GetPositionOnLink()
 		offset = (m_nLane * 2.0f + 1.0f) * 2.5f + Max(link.m_nodes.node1->width, link.m_nodes.node2->width) / (2 * 8.0f);
 	CVector pos1 = link.m_nodes.node1->GetPosition();
 	CVector pos2 = link.m_nodes.node2->GetPosition();
-	CVector side(pos1.y - pos2.y, pos2.x - pos1.x, 0.0f);
-	side *= offset * bUnk10_20 / Sqrt(side.x * side.x + side.y * side.y);
 	pos = (pos1 + pos2) * 0.5f;
-	pos.x += side.x;
-	pos.y += side.y;
+	CVector side;
+	side.y = pos2.x - pos1.x;
+	side.x = pos1.y - pos2.y;
+	side.z = 0.0f;
+	side *= offset * bUnk10_20 / side.Magnitude();
+	pos += side;
 	return pos;
 }
 

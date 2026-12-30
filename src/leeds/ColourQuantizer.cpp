@@ -367,6 +367,8 @@ SplitBox(sColourBox *boxes, sUsedColour **colours, int32 index, int32 newIndex)
 	return false;
 }
 
+static inline float MaxComponent(int32 bits) { return bits ? (1 << bits) - 1 : 0.0f; }
+
 // Finds the colours for the colours that were added
 void
 cColourQuantizer::Build(int32 numColours)
@@ -377,10 +379,10 @@ cColourQuantizer::Build(int32 numColours)
 		return;
 	sUsedColour *used = new sUsedColour[numUsed];
 	sUsedColour **colours = new sUsedColour*[m_numUsedColours];
-	float maxAlpha = m_alphaBits ? (1 << m_alphaBits) - 1 : 0.0f;
-	float maxRed = m_redBits ? (1 << m_redBits) - 1 : 0.0f;
-	float maxGreen = m_greenBits ? (1 << m_greenBits) - 1 : 0.0f;
-	float maxBlue = m_blueBits ? (1 << m_blueBits) - 1 : 0.0f;
+	float maxAlpha = MaxComponent(m_alphaBits);
+	float maxRed = MaxComponent(m_redBits);
+	float maxGreen = MaxComponent(m_greenBits);
+	float maxBlue = MaxComponent(m_blueBits);
 	float alphaScale = maxAlpha > 0.0f ? 1.0f / maxAlpha : 0.0f;
 	float redScale = maxRed > 0.0f ? 1.0f / maxRed : 0.0f;
 	float greenScale = maxGreen > 0.0f ? 1.0f / maxGreen : 0.0f;
@@ -397,13 +399,13 @@ cColourQuantizer::Build(int32 numColours)
 		for(;;){
 			while(child < 16){
 				if(node->GetChild(child)){
-					top->node = node;
-					top->child = child + 1;
-					top++;
 					alpha = alpha << 1 | (child & 1);
 					red = red << 1 | (child & 2) >> 1;
 					green = green << 1 | (child & 4) >> 2;
 					blue = blue << 1 | (child & 8) >> 3;
+					top->node = node;
+					top->child = child + 1;
+					top++;
 					node = node->GetChild(child);
 					child = 0;
 				}else
@@ -412,8 +414,12 @@ cColourQuantizer::Build(int32 numColours)
 			if(top == stack)
 				break;
 			if(node->m_data.m_count){
+				float a = alpha * alphaScale;
+				float r = red * redScale;
+				float g = green * greenScale;
+				float b = blue * blueScale;
 				sUsedColour *colour = &used[n++];
-				colour->m_colour.FromRGB(alpha * alphaScale, red * redScale, green * greenScale, blue * blueScale, m_gammaIn);
+				colour->m_colour.FromRGB(a, r, g, b, m_gammaIn);
 				colour->m_count = node->m_data.m_count;
 				*next++ = colour;
 			}

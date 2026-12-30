@@ -197,6 +197,9 @@ bool cMenuAction::LoadGameConfirmNo() { gbGameRestarted = false; return true; }
 bool cMenuAction::MemCardProceed() { gMemoryCardAnswer = 1; return true; }
 bool cMenuAction::MemCardRecheck() { gMemoryCardAnswer = 2; return true; }
 
+static inline uint8 SelectedSlot() { return gSelectedSlot; }
+static inline int32 SlotStatus(int32 slot) { return Slots[slot]; }
+
 // a slot with a game asks before it is overwritten; other pages need a slot with a game
 bool
 cMenuAction::SetActivePageIfSlotValid()
@@ -205,17 +208,15 @@ cMenuAction::SetActivePageIfSlotValid()
 		_STL::string name("AreSureSaveOverWrite");
 		cMenuElement *item = cMenu::Instance()->FindPage("YESNO_SAVE_GAME_PAGE")->FindItem(name);
 		bool overwrite;
-		if(Slots[gSelectedSlot] == 1)
+		if(SlotStatus(SelectedSlot()) == 1)
 			overwrite = false;
 		else
-			overwrite = Slots[gSelectedSlot] != 2;
+			overwrite = SlotStatus(SelectedSlot()) != 2;
 		MenuCast<cMultiStateMenuItem>(item)->m_choice = overwrite;
 		cMenu::Instance()->OpenPage(m_target.c_str());
 		return true;
 	}
-	if(Slots[gSelectedSlot] == 1)
-		return false;
-	if(Slots[gSelectedSlot] == 2)
+	if(SlotStatus(SelectedSlot()) == 1 || SlotStatus(SelectedSlot()) == 2)
 		return false;
 	cMenu::Instance()->OpenPage(m_target.c_str());
 	return true;

@@ -10,6 +10,12 @@
 #include "mblur.h"
 #include "animblend.h"
 
+#ifdef LCS_LIBRW
+#define NEW_LIGHT(type) RslLightCreate(type)
+#else
+#define NEW_LIGHT(type) new RslLight(type)	// not through RslLightCreate: LightsCreate matches only this way
+#endif
+
 extern bool4 gbLightAlphaEntities;	// Renderer.cpp
 
 RslLight *pAmbient = nil;	// 3d0b3c
@@ -115,14 +121,14 @@ LightsCreate()
 {
 	RslRGBAReal color;
 
-	pAmbient = RslLightCreate(rslLIGHTAMBIENT);
+	pAmbient = NEW_LIGHT(rslLIGHTAMBIENT);
 	RslLightSetFlags(pAmbient, rslLIGHTLIGHTELEMENTS);
 	color.red = 0.25f;
 	color.green = 0.25f;
 	color.blue = 0.2f;
 	RslLightSetColour(pAmbient, &color);
 
-	pDirect = RslLightCreate(rslLIGHTDIRECTIONAL);
+	pDirect = NEW_LIGHT(rslLIGHTDIRECTIONAL);
 	RslLightSetFlags(pDirect, rslLIGHTLIGHTELEMENTS);
 	color.red = 1.0f;
 	color.green = 0.85f;
@@ -138,7 +144,7 @@ LightsCreate()
 	RslNodeRotate(node, &axis, 160.0f, rslCOMBINEPRECONCAT);
 
 	for(int16 i = 0; i < NUMEXTRADIRECTIONALS; i++){
-		pExtraDirectionals[i] = RslLightCreate(rslLIGHTDIRECTIONAL);
+		pExtraDirectionals[i] = NEW_LIGHT(rslLIGHTDIRECTIONAL);
 		RslLightSetFlags(pExtraDirectionals[i], 0);
 		color.red = 1.0f;
 		color.green = 0.5f;

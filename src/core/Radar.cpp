@@ -914,10 +914,11 @@ uint8 CRadar::CalculateBlipAlpha(float dist)
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &out, const CVector2D &in)
 {
 	if(m_bMenuMap){
-		float cx = m_mapCentre.x - 240.0f + 240.0f;
 		float size = m_mapSize * 0.56f;
+		float cx = m_mapCentre.x - 240.0f + 240.0f;
 		float px = in.x - -0.42561f;
-		out.x = cx + ASPECT(px) * size;
+		float aspect = 4.0f / 3.0f;
+		out.x = cx + (WIDESCREEN ? px : px * aspect) * size;
 		float py = in.y - -0.11660001f;
 		py *= 0.56f;
 		out.y = (m_mapCentre.y - 114.0f + 114.0f) - py * m_mapSize;
@@ -1193,8 +1194,8 @@ void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, 
 void CRadar::ShowRadarMarker(CVector pos, uint32 color, float radius)
 {
 	radius *= 0.85f;
-	float f1 = radius * 0.5f;
-	float f2 = radius * 1.4f;
+	float f1 = radius * 1.4f;
+	float f2 = radius * 0.5f;
 	CVector p1, p2;
 	p1 = pos - TheCamera.GetRight() * f1;
 	p2 = pos - TheCamera.GetRight() * f2;

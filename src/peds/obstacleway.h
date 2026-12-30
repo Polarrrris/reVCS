@@ -23,6 +23,8 @@ struct sObstacleBody {	// size 0x50 ok
 	CVector m_centre;	// 0x20
 	CVector m_offset;	// 0x30, centre of the box in the space of the entity
 	float m_radius;		// 0x40
+	tPlayerTarget *GetTarget() const { return m_target; }
+	float GetRadius() const { return m_radius; }
 	sObstacleBody();	// 0x17DEB0
 	void Set(tPlayerTarget *target);	// 0x17C840
 };

@@ -611,19 +611,19 @@ void CMessages::AddBigMessageWithNumberQ(uint16 *key, uint32 time, uint16 style,
 	int16 i = 0;
 	while(i < 4 && BIGMessages[style].m_Stack[i].m_pText != nil)
 		i++;
-	if(i >= 4)
-		return;
-	BIGMessages[style].m_Stack[i].m_pText = key;
-	BIGMessages[style].m_Stack[i].m_nFlag = 0;
-	BIGMessages[style].m_Stack[i].m_nTime = time;
-	BIGMessages[style].m_Stack[i].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BIGMessages[style].m_Stack[i].m_nNumber[0] = n1;
-	BIGMessages[style].m_Stack[i].m_nNumber[1] = n2;
-	BIGMessages[style].m_Stack[i].m_nNumber[2] = n3;
-	BIGMessages[style].m_Stack[i].m_nNumber[3] = n4;
-	BIGMessages[style].m_Stack[i].m_nNumber[4] = n5;
-	BIGMessages[style].m_Stack[i].m_nNumber[5] = n6;
-	BIGMessages[style].m_Stack[i].m_pString = nil;
+	if(i < 4){
+		BIGMessages[style].m_Stack[i].m_pText = key;
+		BIGMessages[style].m_Stack[i].m_nFlag = 0;
+		BIGMessages[style].m_Stack[i].m_nTime = time;
+		BIGMessages[style].m_Stack[i].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		BIGMessages[style].m_Stack[i].m_nNumber[0] = n1;
+		BIGMessages[style].m_Stack[i].m_nNumber[1] = n2;
+		BIGMessages[style].m_Stack[i].m_nNumber[2] = n3;
+		BIGMessages[style].m_Stack[i].m_nNumber[3] = n4;
+		BIGMessages[style].m_Stack[i].m_nNumber[4] = n5;
+		BIGMessages[style].m_Stack[i].m_nNumber[5] = n6;
+		BIGMessages[style].m_Stack[i].m_pString = nil;
+	}
 	if(i == 0)
 		AddToPreviousBriefArray(key, n1, n2, n3, n4, n5, n6, nil);
 }

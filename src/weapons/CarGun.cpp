@@ -312,12 +312,10 @@ CVehicle::FireFixedMachineGuns()
 	float d = MaxF(sqrtf(dx * dx + dy * dy), 0.1f);
 	dx /= d;
 	dy /= d;
-	dx *= 60.0f;
-	dy *= 60.0f;
 
 	offset = CVector(0.95f, 9.3f, 0.85f);
 	source = GetMatrix() * offset;
-	target = source + CVector(dx, dy, 0.0f);
+	target = source + CVector(dx * 60.0f, dy * 60.0f, 0.0f);
 	target += CVector(((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
 		((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
 	CWeapon::DoTankDoomAiming(this, (CEntity*)pDriver, &source, &target);
@@ -325,7 +323,7 @@ CVehicle::FireFixedMachineGuns()
 
 	offset = CVector(-0.95f, 9.3f, 0.85f);
 	source = GetMatrix() * offset;
-	target = source + CVector(dx, dy, 0.0f);
+	target = source + CVector(dx * 60.0f, dy * 60.0f, 0.0f);
 	target += CVector(((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
 		((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
 	CWeapon::DoTankDoomAiming(this, (CEntity*)pDriver, &source, &target);

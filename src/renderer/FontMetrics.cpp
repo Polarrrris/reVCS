@@ -13,7 +13,7 @@ sFontGlyph *cFontMetrics::FindGlyph(uint16 character)
 		ToUpperCase(&character);
 	sFontGlyph *first = m_glyphs;
 	sFontGlyph *end = m_glyphs + GetNumGlyphs();
-	sFontGlyph *glyph = &m_glyphs[character - ' '];
+	sFontGlyph *glyph = m_glyphs + character - ' ';
 	if(glyph < end && glyph->character == character)
 		return glyph;
 	for(glyph = first; glyph != end; glyph++)

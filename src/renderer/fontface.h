@@ -40,6 +40,9 @@ struct sFontGlyph {	// 0xE
 	uint16 u, v;	// in texels
 
 	void SetWidth(int16 w);	// 0x17c328
+	int32 GetLeft() const { return left; }
+	int32 GetWidth() const { return width; }
+	int32 GetRight() const { return right; }
 	uint32 GetHeight() const { return height; }
 	uint32 GetU() const { return u; }
 	uint32 GetV() const { return v; }

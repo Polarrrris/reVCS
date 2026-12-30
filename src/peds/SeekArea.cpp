@@ -8,28 +8,32 @@ ClampToArea(const CVector &from, const CVector &to, const CVector2D &min, const 
 	CVector pos = to;
 	CVector dir = to - from;
 	float recipLength = 1.0f / dir.Magnitude();
-	float part;
+	float part, distance;
 	bool outside = false;
-	float dirY = dir.y * recipLength;
+	float dirComponent = dir.y * recipLength;
 	if(pos.y > max.y){
 		outside = true;
-		part = 1.0f - (pos.y - max.y) / dirY * recipLength;
+		distance = (pos.y - max.y) / dirComponent;
+		part = 1.0f - distance * recipLength;
 	}else if(pos.y < min.y){
 		outside = true;
-		part = 1.0f - (pos.y - min.y) / dirY * recipLength;
+		distance = (pos.y - min.y) / dirComponent;
+		part = 1.0f - distance * recipLength;
 	}
 	if(outside){
 		dir *= part;
 		pos = from + dir;
 	}
 	outside = false;
-	float dirX = dir.x * recipLength;
+	dirComponent = dir.x * recipLength;
 	if(pos.x > max.x){
 		outside = true;
-		part = 1.0f - (pos.x - max.x) / dirX * recipLength;
+		distance = (pos.x - max.x) / dirComponent;
+		part = 1.0f - distance * recipLength;
 	}else if(pos.x < min.x){
 		outside = true;
-		part = 1.0f - (pos.x - min.x) / dirX * recipLength;
+		distance = (pos.x - min.x) / dirComponent;
+		part = 1.0f - distance * recipLength;
 	}
 	if(outside){
 		dir *= part;

@@ -101,7 +101,6 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	for(i = 0; i < m_nNumMaxPassengers; i++)
 		pPassengers[i] = nil;
 	unk_26C = -1;
-	unk_2C2 = 0;
 	m_nBombTimer = 0;
 	m_pBlowUpEntity = nil;
 	bComedyControls = false;
@@ -117,6 +116,7 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	bCreateRoadBlockPeds = false;
 	bCanBeDamaged = true;
 	bUsingSpecialColModel = false;
+	unk_2C2 = 0;
 	bOccupantsHaveBeenGenerated = false;
 	bGunSwitchedOff = false;
 	m_nGunFiringTime = 0;
@@ -1253,24 +1253,21 @@ CVehicle::IsSphereTouchingVehicle(float sx, float sy, float sz, float radius)
 	float x, y, z;
 	// quick and dirty check
 	CVector dist(sx - GetPosition().x, sy - GetPosition().y, sz - GetPosition().z);
-	CColModel *col = GetColModel();
-	CVector &min = col->boundingBox.min;
-	CVector &max = col->boundingBox.max;
 
 	x = DotProduct(dist, GetRight());
-	if(x < min.x - radius)
+	if(x < GetColModel()->boundingBox.GetMin().x - radius)
 		return false;
-	if(x > max.x + radius)
+	if(x > GetColModel()->boundingBox.GetMax().x + radius)
 		return false;
 	x = DotProduct(dist, GetForward());
-	if(x < min.y - radius)
+	if(x < GetColModel()->boundingBox.GetMin().y - radius)
 		return false;
-	if(x > max.y + radius)
+	if(x > GetColModel()->boundingBox.GetMax().y + radius)
 		return false;
 	x = DotProduct(dist, GetUp());
-	if(x < min.z - radius)
+	if(x < GetColModel()->boundingBox.GetMin().z - radius)
 		return false;
-	if(x > max.z + radius)
+	if(x > GetColModel()->boundingBox.GetMax().z + radius)
 		return false;
 	return true;
 }
@@ -1440,6 +1437,8 @@ CVehicle::GetHeightAboveCeiling(float height, eFlightModel flightModel)
 			return -1.0f;
 		if(height < 80.0f)
 			return height - 70.0f;
+		if(height < 70.0f)
+			return -1.0f;
 		return height + 70.0f;
 	}
 	if(height < 80.0f)
@@ -2221,12 +2220,13 @@ CVehicle::HeliDustGenerate(CEntity *heli, float radius, float ground, int32 rnd)
 	if(heli == nil)
 		return;
 
-	uint8 surface = SURFACE_TARMAC;
 	uint8 frm = CTimer::GetFrameCounter() & 7;
 	float testLowZ = ground - 10.0f;
 	float dustSize = 0.0f;
+	float angleStep = TWOPI / 32.0f;
 	float baseSize = 1.0f;
 	float offset = 1.0f;	// when the heli is tilted
+	uint8 surface = SURFACE_TARMAC;
 	float particleZ = -101.0f;
 	uint8 n = 0;
 
@@ -2245,7 +2245,7 @@ CVehicle::HeliDustGenerate(CEntity *heli, float radius, float ground, int32 rnd)
 	}
 
 	for(uint8 i = 0; i < 32 + rnd; i++){
-		float angle = i * (TWOPI / 32.0f);
+		float angle = i * angleStep;
 		pos.x = radius * Cos(angle);
 		pos.y = radius * Sin(angle);
 		pos.z = 0.0f;
@@ -2835,8 +2835,9 @@ CVehicle::SetAxleRotation(RslNode *node, CVector wheelPos, bool turned, float le
 	CVector pos = mat.GetPosition();
 	float length = pos.y - wheelPos.y;
 	float height = (leftHeight + rightHeight) * 0.5f - wheelPos.z;
+	float diff = leftHeight - rightHeight;
 	float pitch = -Atan2(height, length);
-	float roll = Atan2(leftHeight - rightHeight, 2.0f * Abs(wheelPos.x));
+	float roll = Atan2(diff, 2.0f * Abs(wheelPos.x));
 	if(turned)
 		pitch += PI;
 	mat.SetRotateX(pitch);

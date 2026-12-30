@@ -80,6 +80,11 @@ class cMenuElement { public:	// size 0x2C ok, vtable 0x490630
 	// 0x28 vtable
 
 	cMenuElement();
+	int32 GetX() { return m_x; }
+	int32 GetY() { return m_y; }
+	int32 GetWidth() { return m_width; }
+	int32 GetHeight() { return m_height; }
+
 	MENU_CLASS(cMenuElement)
 	virtual bool IsA(const void *id) { return id == (const void*)&cMenuElement::ClassId; }
 	virtual ~cMenuElement();

@@ -50,7 +50,8 @@ void CPedIK::GetComponentPosition(RslV3 &pos, uint32 node)
 }
 void CPedIK::ExtractYawAndPitchWorld(RslMatrix *mat, float &yaw, float &pitch)
 {
-	float f = DotProduct(mat->up, CVector(0.0f, 1.0f, 0.0f));
+	const RslV3 &up = mat->up;
+	float f = DotProduct(up, CVector(0.0f, 1.0f, 0.0f));
 	if(f < -1.0f)
 		f = -1.0f;
 	else if(f > 1.0f)

@@ -189,12 +189,12 @@ CWaterCannon::PushPeds()
 
 	for(i = 0; i < NUM_SEGMENTPOINTS; i++)
 		if(m_abUsed[i]){
-			minx = MinF(m_avecPos[i].x, minx);
-			maxx = MaxF(m_avecPos[i].x, maxx);
-			miny = MinF(m_avecPos[i].y, miny);
-			maxy = MaxF(m_avecPos[i].y, maxy);
-			minz = MinF(m_avecPos[i].z, minz);
-			maxz = MaxF(m_avecPos[i].z, maxz);
+			minx = Min(minx, m_avecPos[i].x);
+			maxx = Max(maxx, m_avecPos[i].x);
+			miny = Min(miny, m_avecPos[i].y);
+			maxy = Max(maxy, m_avecPos[i].y);
+			minz = Min(minz, m_avecPos[i].z);
+			maxz = Max(maxz, m_avecPos[i].z);
 		}
 
 	CPedPool *pool = CPools::GetPedPool();

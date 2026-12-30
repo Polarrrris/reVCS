@@ -262,7 +262,10 @@ void *cMemoryBlock::Allocate(uint32 size, cMemoryBlock *&tree)
 
 void cMemoryBlock::Resize(uint32 newSize, cMemoryBlock *&tree)
 {
-	uint32 needed = RoundSize(newSize);
+	uint32 needed = MaxSize(newSize, 12);
+	uint32 remainder = (needed + 8) & 63;
+	if(remainder)
+		needed += 64 - remainder;
 	if(needed == GetDataSize())
 		return;
 	if(flags >> 30 & 1)

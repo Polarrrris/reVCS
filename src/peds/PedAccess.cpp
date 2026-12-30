@@ -498,11 +498,12 @@ CPed::SetMyVehicle(CVehicle *vehicle)
 {
 	if(vehicle == m_pMyVehicle)
 		return;
-	if(m_pMyVehicle && vehicle){
-		if(m_pMyVehicle->pDriver == this)
-			m_pMyVehicle->RemoveDriver();
+	CVehicle *oldVehicle = m_pMyVehicle;
+	if(oldVehicle && vehicle){
+		if(oldVehicle->pDriver == this)
+			oldVehicle->RemoveDriver();
 		else
-			m_pMyVehicle->RemovePassenger(this);
+			oldVehicle->RemovePassenger(this);
 		if(m_pMyVehicle)
 			m_pMyVehicle->CleanUpOldReference((CEntity**)&m_pMyVehicle);
 		m_pMyVehicle = NULL;
@@ -584,7 +585,7 @@ CPed::RemoveUnloadedAnims()
 	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend((RslElementGroup*)m_rslObject);
 	CAnimBlendAssociation *assoc = (CAnimBlendAssociation*)data->link.next;
 	while(assoc){
-		CAnimBlock *block = CAnimManager::Instance()->data->assocGroups[assoc->groupId].animBlock;
+		CAnimBlock *block = CAnimManager::Instance()->GetGroup(assoc->groupId)->animBlock;
 		if(block == NULL || !block->isLoaded){
 			assoc->Remove();
 			assoc = (CAnimBlendAssociation*)data->link.next;
@@ -647,7 +648,8 @@ CPed::unk_219dd8()
 {
 	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup*)m_rslObject);
 	int32 index = RslTAnimIDGetIndex(tree, m_pFrames[PED_MID]->nodeID);
-	CMatrix matrix(&RslTAnimTreeGetMatrixArray(tree)[index], false);
+	RslMatrix *mat = &RslTAnimTreeGetMatrixArray(tree)[index];
+	CMatrix matrix(mat, false);
 	CVector pos = matrix.GetPosition();
 	pos.z = GetPosition().z;
 	SetTranslateOnly(pos.x, pos.y, pos.z);

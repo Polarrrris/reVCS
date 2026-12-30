@@ -21,8 +21,7 @@ class CGame { public: static int32 currArea; };	// see MusicManager.cpp
 extern "C" float sinf(float x);
 #define Clamp2(v, center, radius) ((v) > (center) ? Min(v, (center) + (radius)) : Max(v, (center) - (radius)))
 template<class T> static inline T MaxV(T a, T b) { return a > b ? a : b; }
-static inline bool DoorFree(CAutomobile *car, uint8 i) { return car->Doors[i].m_nDoorState == DOORST_OPEN || car->Doors[i].m_nDoorState == DOORST_CLOSED; }
-static inline float DoorVel2(CAutomobile *car, uint8 i) { return car->Doors[i].m_fAngVel; }
+static inline bool DoorFree(const CDoor &door) { return door.m_nDoorState == DOORST_OPEN || door.m_nDoorState == DOORST_CLOSED; }
 static inline uint32 MinC(const uint32 limit, uint32 b) { uint32 l = limit; return l < b ? l : b; }
 static inline float UpTilt(const CVector &a, const CVector &b) { float d = a.x * b.x + a.y * b.y; if(d < b.z) d = -d; return d; }
 static inline CPed *GetDriver(CVehicle *veh) { return veh->pDriver; }	// to become a member of CVehicle
@@ -1617,8 +1616,8 @@ bool cAudioManager::ProcessVehicleDoors(cVehicleParams &params)
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		for(uint8 i = 0; i < 6; i++){
 			if((uint8)automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING){
-				if(DoorFree(automobile, i)){
-					float velocity = Abs(DoorVel2(automobile, i));
+				if(DoorFree(automobile->Doors[i])){
+					float velocity = Abs(automobile->Doors[i].m_fAngVel);
 					if(velocity > 0.0035f){
 						if(velocity > 0.3f) velocity = 0.3f;
 						uint8 vol = velocity * (100.0f / 0.3f);

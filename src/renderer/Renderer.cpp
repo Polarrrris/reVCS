@@ -425,18 +425,21 @@ void CRenderer::RenderOneNonRoad(CEntity *ent, bool sort)
 // The trees fade out between 90 and 299 m
 bool CEntity::SetupLighting()
 {
-	if(!IsTree())
-		return false;
-	SetLightsWithTimeOfDayColour();
-	int32 alpha = 255;
-	float dist = (GetPosition() - TheCamera.GetPosition()).Magnitude();
-	if(dist > 90.0f){
-		alpha = (1.0f - (dist - 90.0f) / 209.0f) * 255.0f;
-		if(alpha < 0)
-			alpha = 0;
+	if(IsTree()){
+		SetLightsWithTimeOfDayColour();
+		int32 alpha = 255;
+		float dist = (GetPosition() - TheCamera.GetPosition()).Magnitude();
+		if(dist <= 90.0f)
+			alpha = 255;
+		else{
+			alpha = (1.0f - (dist - 90.0f) / 209.0f) * 255.0f;
+			if(alpha < 0)
+				alpha = 0;
+		}
+		GetDisplayState()->material->SetAlpha(alpha);
+		return true;
 	}
-	GetDisplayState()->material->SetAlpha(alpha);
-	return true;
+	return false;
 }
 
 void CEntity::RemoveLighting(bool reset)
@@ -978,35 +981,35 @@ int32 CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(mi->m_flags & CSimpleModelInfo::FLAG_NO_FADE){
 		mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
 		// request model
-		if(!(mi->GetLargestLodDistance() > dist - STREAM_DISTANCE) || !request)
-			return VIS_INVISIBLE;
-		return VIS_STREAMME;
-	}
+		if(mi->GetLargestLodDistance() > dist - STREAM_DISTANCE)
+			if(request)
+				return VIS_STREAMME;
+	}else{
+		// We might be fading
+		element = mi->GetLastElement(dist - FADE_DISTANCE);
+		mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
+		if(element){
+			if(ent->m_rslObject == nil)
+				ent->CreateRslObject();
+			RslElement *obj = (RslElement*)ent->m_rslObject;
+			if(RslElementGetGeometry(element) != RslElementGetGeometry(obj))
+				RslElementSetGeometry(obj, RslElementGetGeometry(element), 4);
+			IncreaseAlpha(mi);
+			if(ent->m_rslObject == nil || ent->bIsVisible == false)
+				return VIS_INVISIBLE;
+			if(ent->GetIsOnScreen() && !ent->IsEntityOccluded()){
+				CVisibilityComponents::InsertEntityIntoSortedList(ent, dist);
+				ent->bDistanceFade = true;
+			}else
+				mi->m_alpha = 255;
+			return VIS_OFFSCREEN;
+		}
 
-	// We might be fading
-	element = mi->GetLastElement(dist - FADE_DISTANCE);
-	mi->m_flags &= ~CSimpleModelInfo::FLAG_IS_DAMAGED;
-	if(element){
-		if(ent->m_rslObject == nil)
-			ent->CreateRslObject();
-		RslElement *obj = (RslElement*)ent->m_rslObject;
-		if(RslElementGetGeometry(element) != RslElementGetGeometry(obj))
-			RslElementSetGeometry(obj, RslElementGetGeometry(element), 4);
-		IncreaseAlpha(mi);
-		if(ent->m_rslObject == nil || ent->bIsVisible == false)
-			return VIS_INVISIBLE;
-		if(ent->GetIsOnScreen() && !ent->IsEntityOccluded()){
-			CVisibilityComponents::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = true;
-		}else
-			mi->m_alpha = 255;
-		return VIS_OFFSCREEN;
+		// request model
+		if(mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
+			if(request)
+				return VIS_STREAMME;
 	}
-
-	// request model
-	if(mi->GetLargestLodDistance() > dist - (FADE_DISTANCE + STREAM_DISTANCE))
-		if(request)
-			return VIS_STREAMME;
 	return VIS_INVISIBLE;
 }
 

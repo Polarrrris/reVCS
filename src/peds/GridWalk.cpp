@@ -5,12 +5,14 @@ static const int32 aGridDirs[8 * 2] = { 0, 1, -1, 1, -1, 0, -1, -1, 0, -1, 1, -1
 
 bool CGridWalk::GetNeighbour(uint16 cell, int32 dir, uint16 *next)
 {
-	int32 row = cell / m_size + aGridDirs[dir * 2];
-	int32 column = cell % m_size + aGridDirs[dir * 2 + 1];
+	int32 row = cell / m_size;
+	int32 column = cell % m_size;
+	row += aGridDirs[dir * 2];
+	column += aGridDirs[dir * 2 + 1];
 	*next = row * m_size + column;
-	if(row < 0 || row >= m_size || column < 0 || column >= m_size)
-		return false;
-	return true;
+	if(row >= 0 && row < m_size && column >= 0 && column < m_size)
+		return true;
+	return false;
 }
 
 CVector CGridWalk::GetPosition(uint16 cell, float z)
@@ -63,12 +65,13 @@ bool CGridWalk::CanGo(uint16 cell, int32 dir, uint16 *next, CSeekTarget *target)
 		*next = cell;
 		return true;
 	}
-	if(!(flags & 1 << dir))
-		return false;
-	if(GetFlags(*next) & VISITED)
-		return false;
-	else
-		return true;
+	if(flags & 1 << dir){
+		if(GetFlags(*next) & VISITED)
+			return false;
+		else
+			return true;
+	}
+	return false;
 }
 
 bool CGridWalk::StepTurning(CPed *ped, uint16 cell, uint16 *next, CSeekTarget *target)
@@ -99,16 +102,19 @@ bool CGridWalk::Step(CPed *ped, CSeekTarget *target)
 		else
 			numTurns++;
 	}
-	if(numTurns == 0){
-		if(GetNeighbour(m_cell, ped->m_nWalkAroundDir, &next) && CanGo(m_cell, ped->m_nWalkAroundDir, &next, target)){
-			m_cell = next;
-			return true;
-		}
-		ped->TurnPathDir();
-		if(GetNeighbour(m_cell, ped->m_nWalkAroundDir, &next) || !CanGo(m_cell, ped->m_nWalkAroundDir, &next, target))
-			return true;
+	if(numTurns != 0){
+		m_cell = next;
+		return true;
 	}
-	m_cell = next;
+	if(GetNeighbour(m_cell, ped->m_nWalkAroundDir, &next) && CanGo(m_cell, ped->m_nWalkAroundDir, &next, target)){
+		m_cell = next;
+		return true;
+	}
+	ped->TurnPathDir();
+	if(!GetNeighbour(m_cell, ped->m_nWalkAroundDir, &next) && CanGo(m_cell, ped->m_nWalkAroundDir, &next, target)){
+		m_cell = next;
+		return true;
+	}
 	return true;
 }
 
@@ -200,12 +206,12 @@ bool CGridWalk::FindWay(CPed *ped, CSeekTarget *target, int32 step)
 		}
 		last = m_cell;
 	}
-	if(ped->m_nNumPathNodes == MAX_NODES){
-		RemoveDetours(ped);
-		return true;
+	if(ped->m_nNumPathNodes != MAX_NODES){
+		ped->m_nWalkAroundDir = m_startDir;
+		return false;
 	}
-	ped->m_nWalkAroundDir = m_startDir;
-	return false;
+	RemoveDetours(ped);
+	return true;
 }
 
 // Tries four grids, each with half the width of the one before
@@ -214,17 +220,14 @@ bool FindWayOnGrid(CSeekWay *way, CPed *ped)
 	int32 step = 0;
 	if(way->GetHit(way->m_radius)->bFree)
 		return false;
-	bool search = true;
 	CGridWalk walk;
-	if(search){
-		bool found = false;
-		while(!found && step < 4){
-			ped->m_nNumPathNodes = 0;
-			if(walk.FindWay(ped, way->m_to, step))
-				found = true;
-			else
-				step++;
-		}
+	bool found = false;
+	while(step < 4 && !found){
+		ped->m_nNumPathNodes = 0;
+		if(!walk.FindWay(ped, way->m_to, step))
+			step++;
+		else
+			found = true;
 	}
 	return true;
 }

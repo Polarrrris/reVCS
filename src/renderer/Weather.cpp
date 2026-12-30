@@ -487,11 +487,9 @@ void CWeather::RenderRainStreaks()
 			else{
 				int32 intensity;
 				if(secondsElapsed < 0.3f){
-					float fade = secondsElapsed * 0.25f;
-					intensity = (int32)(baseIntensity * fade * (1.0f / 0.3f));
+					intensity = (int32)(baseIntensity * 0.25f * secondsElapsed / 0.3f);
 				}else if(secondsElapsed > 4.0f - 0.3f){
-					float fade = (4.0f - secondsElapsed) * 0.25f;
-					intensity = (int32)(baseIntensity * fade * (1.0f / 0.3f));
+					intensity = (int32)(baseIntensity * 0.25f * (4.0f - secondsElapsed) / 0.3f);
 				}else
 					intensity = (int32)(baseIntensity * 0.25f);
 				CVector pos, dir;
@@ -505,8 +503,11 @@ void CWeather::RenderRainStreaks()
 				float dz = pos.z - TheCamera.GetPosition().z;
 				RenderOneRainStreak(pos, dir, intensity, false, SqrtF(dx * dx + dy * dy + dz * dz));
 				if(secondsElapsed > 1.0f && secondsElapsed < 3.0f){
-					if(secondsElapsed < 1.5f){}
-					// the original also compares secondsElapsed with 1.5 here and ignores the result
+					// Splash intensity is no longer used.
+					if(secondsElapsed < 1.5f)
+						intensity *= (secondsElapsed - 1.0f) * 2.0f;
+					else if(secondsElapsed > 2.5f)
+						intensity *= (3.0f - secondsElapsed) * 2.0f;
 					CVector splash = pos;
 					splash.z += 5.0f;
 					splash.x += (CGeneral::GetRandomNumber() & 0x1F) * 0.02f;

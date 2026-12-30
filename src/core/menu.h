@@ -107,7 +107,7 @@ class cMenu { public:	// size 0x8C, the only object is at 0x729480
 	bool LoadGame(uint8 slot);	// 0x3B84F0
 	bool DeleteSlot(int32 slot);	// 0x3B8568
 	void unk_3B85A0();	// sets the help bar again after a change of the page or of the widescreen setting
-	void unk_3B85D8();
+	bool unk_3B85D8();
 	bool ShowHelpBarOf(cMenuPage *page);	// 0x3B85F8
 	bool SetPageChoice(const char *page, const char *item, uint8 choice);	// 0x3B8698
 	uint8 GetPageChoice(const char *page, const char *item);	// 0x3B89C8

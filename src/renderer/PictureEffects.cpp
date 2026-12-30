@@ -236,22 +236,21 @@ DrawLastPicture(CRGBA colour)	// 0x272348
 	int32 top = 0x800 - (height >> 1);
 	sGsRegister *p = list->data;
 	uint32 v1 = 8;
-	uint32 v2 = (height << 4) + 8;
 	uint32 y1 = top << 4;
 	uint32 y2 = (top + height) << 4;
+	uint32 v2 = (height << 4) + 8;
 	uint32 x = left << 4;
 	uint64 rgba = PackColour(r, g, b);
 	uint32 u = 8;
 	for(uint32 i = 0; i <= numStrips; i++){
-		p[0].reg = GS_UV;	p[0].value = PackXY(u, v1);
-		p[1].reg = GS_RGBAQ;	p[1].value = rgba;
-		p[2].reg = GS_XYZ2;	p[2].value = PackXY(x, y1);
-		p[3].reg = GS_UV;	p[3].value = PackXY(u, v2);
-		p[4].reg = GS_RGBAQ;	p[4].value = rgba;
-		p[5].reg = GS_XYZ2;	p[5].value = PackXY(x, y2);
+		p[i * 6 + 0].reg = GS_UV;	p[i * 6 + 0].value = PackXY(u, v1);
+		p[i * 6 + 1].reg = GS_RGBAQ;	p[i * 6 + 1].value = rgba;
+		p[i * 6 + 2].reg = GS_XYZ2;	p[i * 6 + 2].value = PackXY(x, y1);
+		p[i * 6 + 3].reg = GS_UV;	p[i * 6 + 3].value = PackXY(u, v2);
+		p[i * 6 + 4].reg = GS_RGBAQ;	p[i * 6 + 4].value = rgba;
+		p[i * 6 + 5].reg = GS_XYZ2;	p[i * 6 + 5].value = PackXY(x, y2);
 		x += 32 << 4;
 		u += 32 << 4;
-		p += 6;
 	}
 	SetZBuffer(0, depth << 11, depthFormat, 0);
 	SetGSRegister(GS_TEST_1, 0x50003);
@@ -315,9 +314,10 @@ SoftenPicture(CRGBA colour)	// 0x2BA280
 	uint32 numStrips = width >> 5;
 	uint32 num = (numStrips + 1) * 6;
 	sGsList *list = (sGsList*)gDisplayList.Alloc(num * 16 + 0x20);
+	uint32 direct = (num + 1) | 0x51000000;
 	list->dma = (uint32)((num + 1) | 0x10000000);
 	list->vif0 = 0;
-	list->vif1 = (num + 1) | 0x51000000;
+	list->vif1 = direct;
 	list->gif = PackGifTag(num, 1);
 	list->regs = 0xE;
 	int32 left = 0x800 - (width >> 1);
@@ -617,10 +617,14 @@ static void
 DrawTexturedRectangle(int32 left, int32 top, int32 u1, int32 v1, int32 right, int32 bottom, int32 u2, int32 v2)	// 0x2C9288: does not use the texture coordinates, always the whole texture
 {
 	cVertex2D vertices[4];
-	int16 x1 = left + 0x800;
-	int16 x2 = right + 0x800;
-	int16 y1 = top + 0x800;
-	int16 y2 = bottom + 0x800;
+	left += 0x800;
+	top += 0x800;
+	right += 0x800;
+	bottom += 0x800;
+	int16 x1 = left;
+	int16 x2 = right;
+	int16 y1 = top;
+	int16 y2 = bottom;
 	vertices[2].x = vertices[0].x = x1;
 	vertices[3].x = vertices[1].x = x2;
 	vertices[1].y = vertices[0].y = y1;
@@ -722,13 +726,13 @@ NextStrip(uint32 end, int32 *atEnd, float x)	// 0x2E7E78
 		step = 32;
 	else
 		step = ((n + 31) & ~31) - n;
-	n += step;
-	if(n >= end){
+	uint32 next = n + step;
+	if(next >= end){
 		*atEnd = 1;
 		return end;
 	}
 	*atEnd = 0;
-	return n;
+	return next;
 }
 
 inline uint64 HalfColour(const CRGBA &c) { uint64 b = c.b >> 1; return (uint64)(c.a >> 1) << 24 | b << 16 | (uint64)(c.g >> 1) << 8 | (uint64)(c.r >> 1); }

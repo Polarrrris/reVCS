@@ -96,7 +96,6 @@ CBoat::CBoat(int32 id, uint8 CreatedBy)
 	m_fGasPedal = 0.0f;
 	m_fBrakePedal = 0.0f;
 
-	bIsInWater = true;
 	bBoatInWater = true;
 	m_fVolumeUnderWater = 7.0f;
 	m_boat_unused3 = 0;
@@ -110,6 +109,7 @@ CBoat::CBoat(int32 id, uint8 CreatedBy)
 
 	m_bIsAnchored = true;
 	m_fOrientation = INVALID_ORIENTATION;
+	bIsInWater = true;
 	bTouchingWater = true;
 	m_pWakeTrail = new CWakeTrail;
 

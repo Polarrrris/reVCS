@@ -405,9 +405,11 @@ void cAudioManager::ProcessNetPedOneShots(cNetPedParams &params)
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_GRASS){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 4 + 5942;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_GRASS;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
+				break;
 			case 25:
 				m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 3 + 121;
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -416,38 +418,48 @@ void cAudioManager::ProcessNetPedOneShots(cNetPedParams &params)
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_SAND){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[4] % 4 + 5965;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_SAND;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
+				break;
 			case 3: case 4:
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_GRAVEL){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[4] % 5 + 5946;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_GRAVEL;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
+				break;
 			case 20: case 21: case 22:
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_WOOD){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 5951;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_WOOD;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
+				break;
 			case 6: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 27: case 28:
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_METAL){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[0] % 5 + 5956;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_METAL;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
+				break;
 			case SURFACE_WATER:
 				if(m_nPlayerFootstepBank == SFX_BANK_FOOTSTEPS_WATER){
 					m_sQueueSample.m_nSampleIndex = m_anRandomTable[3] % 4 + 5961;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_FOOTSTEPS_WATER;
-					break;
+				} else {
+					m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				}
-				goto concrete;
-			default: concrete:
+				break;
+			default:
 				m_sQueueSample.m_nSampleIndex = m_anRandomTable[2] % 5 + 157;
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				break;

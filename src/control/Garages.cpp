@@ -211,8 +211,8 @@ CGarages::CreateGarageAt(const CVector &pos, float fAngle)
 	corner2 = mat * corner2;
 	corner3 = mat * corner3;
 	corner1 += pos;
-	corner2 += pos;
 	corner3 += pos;
+	corner2 += pos;
 	int32 garage = AddOne(corner1.x, corner1.y, corner1.z, corner2.x, corner2.y, corner3.x, corner3.y, pos.z + 4.0f, GARAGE_60SECONDS, 0);
 	SetLeaveCameraForThisGarage(garage);
 	CGarage *pGarage = &aGarages[garage];
@@ -2323,13 +2323,14 @@ CStoredCar::RestoreCar()
 void
 CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aCars, int32 nMax)
 {
-	int index;
-	for(index = NUM_GARAGE_STORED_CARS - 1; index >= 0; index--)
-		aCars[index].Init();
+	int index = NUM_GARAGE_STORED_CARS - 1;
+	CStoredCar *car = &aCars[index];
+	for(; index >= 0; index--, car--)
+		car->Init();
 	index = 0;
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	int i = pool->GetSize();
-	while(--i != -1){
+	while(i--){
 		CVehicle *pVehicle = pool->GetSlot(i);
 		if(pVehicle && IsPointInsideGarage(pVehicle->GetPosition())){
 		if(pVehicle->VehicleCreatedBy == MISSION_VEHICLE && !pVehicle->bUnk268_16)
@@ -2783,9 +2784,10 @@ LoadGarage(CGarage &garage, const uint8 *buf)
 #endif
 
 void
-CGarages::Save(uint8 *buf, uint32 *size)
+CGarages::Save(uint8 *buffer, uint32 *size)
 {
 	CloseHideOutGaragesBeforeSave();
+	uint8 *buf = buffer;
 	*size = 9156;	// more than is written: 44 + sizeof(aCarsInSafeHouse) + sizeof(aGarages)
 	WRITE_GARAGE_DATA(NumGarages);
 	if(BombsAreFree)
@@ -2815,9 +2817,7 @@ CGarages::Save(uint8 *buf, uint32 *size)
 		SaveGarage(buf, aGarages[i]);
 		buf += sizeof(sSavedGarage);
 #else
-		CGarage *pGarage = (CGarage*)buf;
-		buf += sizeof(CGarage);
-		*pGarage = aGarages[i];
+		WRITE_GARAGE_DATA(aGarages[i]);
 #endif
 	}
 }

@@ -23,10 +23,8 @@ CSeekTargetEntity::CSeekTargetEntity() : CSeekTarget(SEEK_TARGET_ENTITY)
 	bLocalPos = false;
 }
 
-CSeekTargetEntity::CSeekTargetEntity(CEntity *entity) : CSeekTarget(SEEK_TARGET_ENTITY)
+CSeekTargetEntity::CSeekTargetEntity(CEntity *entity) : CSeekTarget(SEEK_TARGET_ENTITY), m_offset(0.0f, 0.0f)
 {
-	m_offset.x = 0.0f;
-	m_offset.y = 0.0f;
 	m_entity = NULL;
 	unk_1C = NULL;
 	bReadPos = true;

@@ -90,7 +90,6 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	if(timeDelta == 0)
 		timeDelta = -floorf(-duration);	// round up
 	uint32 endTime = MS(spline[4 * (numFrames - 1) + 1]);
-	uint32 i = marker;
 	if(time < endTime){
 		while(timeDelta <= 75 && canAdvance == true){
 			marker += 4;
@@ -98,11 +97,10 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 				canAdvance = false;
 				marker = 4 * (numFrames - 1) + 1;
 			}
-			i = marker;
-			timeDelta = MS(spline[i] - spline[i - 4]);
+			timeDelta = MS(spline[marker] - spline[marker - 4]);
 		}
 	}
-	uint32 startTime = MS(spline[i - 4]);
+	uint32 startTime = MS(spline[marker - 4]);
 	float a = ((float)time - (float)startTime) / (float)timeDelta;
 	if(a > 1.0f)
 		a = 1.0f;
@@ -111,17 +109,17 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	if(time > endTime)
 		a = 1.0f;
 	float b = 1.0f - a;
+	float b3 = b * b * b;
 	float b2 = b * b;
-	float b3 = b2 * b;
 	bool linear = false;
-	float p1 = spline[i - 1];
-	float p2 = spline[i + 2];
-	if(p1 == spline[i - 3])	// new in LCS
+	float p1 = spline[marker - 1];
+	float p2 = spline[marker + 2];
+	if(p1 == spline[marker - 3])	// new in LCS
 		linear = true;
 	if(!linear)
 	{
 		b2 *= 3.0f;
-		*out = b3 * spline[i - 3] + a * b2 * p1 + a * (a * 3.0f) * p2 * b + a * a * a * spline[i + 1];
+		*out = b3 * spline[marker - 3] + a * b2 * p1 + 3.0f * a * a * p2 * b + a * a * a * spline[marker + 1];
 	}	else
-		*out = spline[i - 3] + a * (spline[i + 1] - spline[i - 3]);
+		*out = spline[marker - 3] + a * (spline[marker + 1] - spline[marker - 3]);
 }

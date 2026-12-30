@@ -27,7 +27,7 @@ struct sFightMoveWeapon {	// size 0x20: what a move does with a set of weapons
 	uint16 m_effects;	// 0x1A, six indices of two bits: tables in cPedFight::DoHitEffects
 	int32 GetBloodChance() { return m_effects & 3; }
 	int32 GetBlood() { return (m_effects >> 2) & 3; }
-	int32 GetBloodPool() { return (m_effects >> 4) & 3; }
+	int32 GetBloodPool() { int32 effects = m_effects; return (effects >> 4) & 3; }
 	int32 GetChunks() { return (m_effects >> 6) & 3; }
 	int32 GetSmallChunks() { return (m_effects >> 8) & 3; }
 	int32 GetGlassChance() { return (m_effects >> 10) & 3; }

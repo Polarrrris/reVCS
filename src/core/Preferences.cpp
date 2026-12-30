@@ -346,8 +346,9 @@ cHudBar::Update(float speed)
 
 // value: 0.0 to 1.0. The width of the bar in the texture is 48 of 64
 void
-cHudBar::Draw(const CRect &rect, CSprite2d *front, CSprite2d *back, CSprite2d *outline, cBarColour colour, float value)
+cHudBar::Draw(const CRect &rect, CSprite2d *front, CSprite2d *back, CSprite2d *outline, cBarColour input, float value)
 {
+	CRGBA colour = (CRGBA&)input;
 	if(m_alpha == 0 || !cPreferences::Instance()->GetShowHud())
 		return;
 	float fullWidth = rect.right - rect.left;
@@ -361,11 +362,12 @@ cHudBar::Draw(const CRect &rect, CSprite2d *front, CSprite2d *back, CSprite2d *o
 		width = 64.0f;
 	}
 	width *= WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f;
-	((CRGBA&)colour).a = (CHud::Instance()->GetHudAlpha() / 255.0f) * m_alpha;
+	float hudAlpha = CHud::Instance()->GetHudAlpha() / 255.0f;
+	colour.a = m_alpha * hudAlpha;
 	CRect bar(rect.left, rect.top, rect.left + width, rect.bottom);
-	front->Draw(bar, (CRGBA&)colour, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
+	front->Draw(bar, colour, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
 	bar = CRect(rect.left + width, rect.top, rect.left + fullWidth * (WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f), rect.bottom);
-	back->Draw(bar, (CRGBA&)colour, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
+	back->Draw(bar, colour, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
 	bar = CRect(rect.left, rect.top, rect.left + fullWidth * (WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 0.68f : 0.85f), rect.bottom);
-	outline->Draw(bar, (CRGBA&)colour, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+	outline->Draw(bar, colour, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 }

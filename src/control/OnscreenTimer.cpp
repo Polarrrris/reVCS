@@ -19,7 +19,8 @@ void COnscreenTimerEntry::ProcessForDisplayClock()
 	int32 time = *SCRIPTVAR(m_nClockOffset);
 	int32 seconds = time / 1000;
 	int32 minutes = seconds / 60;
-	sprintf(m_aClockBuffer, "%d:%02d", minutes % 100, seconds % 60);
+	seconds %= 60;
+	sprintf(m_aClockBuffer, "%d:%02d", minutes % 100, seconds);
 }
 
 void COnscreenCounterEntry::ProcessForDisplayCounter()

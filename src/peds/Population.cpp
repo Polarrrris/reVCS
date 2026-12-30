@@ -188,7 +188,7 @@ void CPopulation::ManagePopulation()
 {
 	uint16 frameMod32 = CTimer::m_FrameCounter & 31;
 	int32 i;
-	float dist;
+	float dist, tempDist;
 	CPool<CPed, CPlayerPed> *pedPool = CPools::GetPedPool();
 	CPool<CDummy> *dummyPool = CPools::GetDummyPool();
 	CPool<CObject, CCutsceneObject> *objectPool = CPools::GetObjectPool();
@@ -202,10 +202,10 @@ void CPopulation::ManagePopulation()
 		if(obj && obj->CanBeDeleted()){
 			vecDist = obj->GetPosition() - playerPos;
 			dist = vecDist.Magnitude();
+			tempDist = dist;
 			vecDist2 = obj->m_objectMatrix.GetPosition() - playerPos;
 			float dist2 = vecDist2.Magnitude();
 			if(obj->ObjectCreatedBy == TEMP_OBJECT){
-				float tempDist = dist;
 				if(obj->GetModelIndex() == gpModelIndices->MI_ROADWORKBARRIER1 || obj->GetModelIndex() == gpModelIndices->MI_BEACHBALL && !obj->unk_vt14()){
 					if(dist > 120.0f){
 						CWorld::Remove(obj);
@@ -228,8 +228,8 @@ void CPopulation::ManagePopulation()
 		CDummy *dummy = dummyPool->GetSlot(i);
 		if(dummy){
 			vecDist = dummy->GetPosition() - playerPos;
-			dist = vecDist.Magnitude();
-			if(dist < 80.0f)
+			tempDist = vecDist.Magnitude();
+			if(tempDist < 80.0f)
 				ConvertToRealObject((CDummyObject*)dummy);
 		}
 	}
@@ -584,7 +584,7 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 				playerTargets->Compact(&playerTargets->m_lists[0]);
 				tPlayerTargetList targets = playerTargets->m_lists[0];
 				for(int32 i = 0; i < targets.m_count; i++){
-					CPed *ped = targets.m_targets[i].m_pPed;
+					CPed *ped = static_cast<CPed*>(targets.m_targets[i].m_pEntity);
 					if(ped->m_nPedType >= PEDTYPE_GANG1)
 						if(ped->m_nPedType <= PEDTYPE_GANG9)
 							numNear += (ped->GetPosition() - generatedCoors).MagnitudeSqr() <= radiusSq;
@@ -847,7 +847,8 @@ void CPopulation::RemovePed(CPed *ped)
 {
 	// Those who fight with the ped stop
 	if(ped->m_nPedState == PED_FIGHT){
-		for(int32 i = CPools::GetPedPool()->GetSize() - 1; i != -1; i--){
+		int32 i = CPools::GetPedPool()->GetSize();
+		while(i--){
 			CPed *other = CPools::GetPedPool()->GetSlot(i);
 			if(other && other->m_nPedState == PED_FIGHT && other != ped && GetFight(other)->m_opponent == ped)
 				StopFighting(other);
@@ -888,12 +889,14 @@ int32 CPopulation::ChooseNextCivilianOccupation(int32 group)
 	if(CWeather::Rain > 0.1f){
 		int32 model;
 		int32 i = 0;
-		do{
+		while(i < NUMMODELSPERPEDGROUP){
 			if(++gLastSelectedCivilianIndex >= NUMMODELSPERPEDGROUP)
 				gLastSelectedCivilianIndex = 0;
 			i++;
 			model = GetModelOfPedGroup(group, gLastSelectedCivilianIndex);
-		}while(IsSunbather(model) && i < NUMMODELSPERPEDGROUP);
+			if(!IsSunbather(model))
+				break;
+		}
 		return model;
 	}
 	if(++gLastSelectedCivilianIndex >= NUMMODELSPERPEDGROUP)
@@ -918,12 +921,16 @@ void CPopulation::ChooseCivilianCoupleOccupations(int32 group, int32 &man, int32
 			CPedModelInfo *manInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(man);
 			CPedModelInfo *womanInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(model);
 			// Both skate or none of them
-			if(manInfo && womanInfo)
-				if(manInfo->m_pedStatType != PEDSTAT_SKATER && womanInfo->m_pedStatType != PEDSTAT_SKATER ||
-				   manInfo->m_pedStatType == PEDSTAT_SKATER && womanInfo->m_pedStatType == PEDSTAT_SKATER){
+			if(manInfo && womanInfo){
+				if(manInfo->m_pedStatType != PEDSTAT_SKATER && womanInfo->m_pedStatType != PEDSTAT_SKATER){
 					woman = model;
 					break;
 				}
+				if(manInfo->m_pedStatType == PEDSTAT_SKATER && womanInfo->m_pedStatType == PEDSTAT_SKATER){
+					woman = model;
+					break;
+				}
+			}
 		}
 	}
 }
@@ -954,9 +961,9 @@ bool CPopulation::IsSkateable(const CVector &pos)
 	CColPoint foundCol;
 	CEntity *foundEnt = nil;
 	CWorld::ProcessVerticalLine(pos + CVector(0.0f, 0.0f, 2.0f), pos.z - 2.0f, foundCol, foundEnt, true, false, false, false, false, false, nil);
-	if(foundEnt && IsSkateable(foundCol.surfaceB.type))
-		return true;
-	return false;
+	if(!foundEnt || !IsSkateable(foundCol.GetSurfaceB()))
+		return false;
+	return true;
 }
 
 bool CPopulation::IsSkateable(uint8 surface)
@@ -1188,7 +1195,7 @@ bool IsBikerGang(ePedType pedType);	// 0x219A68, the fourth gang
 
 void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount, const CVector &coors)
 {
-	if(TheCamera.IsSphereVisible(coors, 3.0f) && IsTooCloseToPlayer(coors))
+	if(TheCamera.IsSphereVisible(coors, 3.0f) && (coors - FindPlayerPed()->GetPosition()).Magnitude2D() < GetMinCreationDist())
 		return;
 	if(!CPedPlacement::IsPositionClearForPed(coors, 3.0f, -1, nil))
 		return;
@@ -1206,8 +1213,7 @@ void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount,
 	leader->SetObjective(OBJECTIVE_NONE);
 	leader->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 	leader->bIsLeader = true;
-	CGangInfo *gang = &CGangs::Gang[pedType - PEDTYPE_GANG1];
-	SetGangAccuracy(leader, gang);
+	leader->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->unk_D * 1.25f);
 	if(CGangs::GetWillAttackPlayerWithCops(pedType))
 		leader->bCanAttackPlayerWithCops = true;
 
@@ -1222,7 +1228,7 @@ void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount,
 			if(ped){
 				ped->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, leader);
 				ped->SetFormation((eFormation)i);
-				SetGangAccuracy(ped, gang);
+				ped->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->unk_D * 1.25f);
 				CVector pos = ped->GetFormationPosition();
 				bool foundGround;
 				float pedZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, &foundGround) + 1.0f;

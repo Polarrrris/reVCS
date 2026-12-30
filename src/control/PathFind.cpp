@@ -335,7 +335,8 @@ bool FindLinePartInSphere(const CVector &start, const CVector &end, const CVecto
 		return false;
 	float recip = 1.0f / length;
 	dir *= recip;
-	float along = DotProduct(dir, centre - start);
+	CVector toCentre = centre - start;
+	float along = DotProduct(dir, toCentre);
 	if(along < 0.0f)
 		return false;
 	CVector nearest = start + along * dir;
@@ -806,16 +807,22 @@ void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 bool CPathFind::TestForPedTrafficLight(CPathNode *n1, CPathNode *n2)
 {
 	for(int16 i = 0; i < n1->numLinks; i++)
-		if(&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2)
-			return ConnectionHasTrafficLight(n1->firstLink + i);
+		if(&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2){
+			if(ConnectionHasTrafficLight(n1->firstLink + i))
+				return true;
+			return false;
+		}
 	return false;
 }
 
 bool CPathFind::TestCrossesRoad(CPathNode *n1, CPathNode *n2)
 {
 	for(int16 i = 0; i < n1->numLinks; i++)
-		if(&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2)
-			return ConnectionCrossesRoad(n1->firstLink + i);
+		if(&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2){
+			if(ConnectionCrossesRoad(n1->firstLink + i))
+				return true;
+			return false;
+		}
 	return false;
 }
 
@@ -858,7 +865,8 @@ CVector CPathFind::FindNodeCoorsForScript(int32 id)
 	CVector pos;
 	m_pathNodes[id].GetPosition(pos);
 	// Where the road has a divider, take the middle of the lane beside it
-	if(m_pathNodes[id].HasDivider() && m_pathNodes[id].numLinks != 0){
+	if(!m_pathNodes[id].HasDivider()) return pos;
+	if(m_pathNodes[id].numLinks != 0){
 		CVector2D dir;
 		m_pathNodes[ConnectedNode(m_pathNodes[id].firstLink)].GetPosition2D(dir);
 		dir.x -= pos.x;

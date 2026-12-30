@@ -45,15 +45,15 @@ class CPathFind { public:
 	uint32 m_pedNodeCounter;	// 0x7DA8 ok
 	uint16 m_pedNodesInRange[240];	// 0x7DAC ok; the end of the class is not proven
 	int32 ConnectedNode(int32 id) { return m_connections[id] & 0x3FFF; }
-	bool ConnectionCrossesRoad(int32 id) { if(m_connections[id] >> 15 & 1) return true; return false; }
-	bool ConnectionHasTrafficLight(int32 id) { if(m_connections[id] >> 14 & 1) return true; return false; }
+	bool ConnectionCrossesRoad(int32 id) { return m_connections[id] >> 15 & 1; }
+	bool ConnectionHasTrafficLight(int32 id) { return m_connections[id] >> 14 & 1; }
 	void DoPathSearch(uint8, CVector, int32, CVector, CPathNode **, int16 *, int16, CVehicle *, float *, float, int32, bool includeDisabled = false);	// 0x266E80; the last parameter is new, name ours
 	void RemoveBadStartNode(CVector, CPathNode **, int16 *);
 	void FindNextNodeWandering(uint8, CVector, CPathNode **, CPathNode **, uint8, uint8 *, bool skateable = false);	// the last parameter is new
 	bool GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector *, int32 *, int32 *, float *, bool ignoreDisabled, bool waterPath = false);
 	bool GeneratePedCreationCoors(const CVector &, bool, float, float, float, float, CVector *, int32 *, int32 *, float *, CMatrix *);
 	void FindNodesOfLink(CCarPathLink *, uint16 *, CCarPathLinkNodes *);	// 0x26A2B0, name ours
-	void GetLinkNodes(uint16 node, uint16 num, CCarPathLinkNodes *nodes);	// inline in SeekTargetNode.cpp, name ours
+	void GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes);	// inline in SeekTargetNode.cpp, name ours
 	void GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes);	// 0x472730, name ours
 	void GetNodesToCheck(CVector, uint8, float, CRect *);
 	int32 FindNodeClosestToCoors(CVector, uint8, float, bool includeDisabled = false, bool ignoreBetweenLevels = false, bool includeSelected = false, int32 waterPath = 0, bool skateable = false);	// waterPath: 0 roads, 1 water, 2 both

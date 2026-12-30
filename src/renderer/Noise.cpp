@@ -32,15 +32,17 @@ tNoise CNoise::Get(float x, float y)
 	tNoise values[2];
 	tNoise current[4];
 	tNoise next[4];
-	for(uint32 i = 0; i < 3; i++)
-		GetOctave(&current[i], &next[i], i, x, y);
+	uint32 octave = 0;
+	tNoise *p = current, *q = next;
+	for(uint32 i = 0; i < 3; i++, p++, q++)
+		GetOctave(p, q, octave++, x, y);
 	weights.x = 1.0f;
 	weights.y = 0.5f;
 	weights.z = 0.25f;
 	weights.w = 0.0f;	// the fourth value is not set
 	values[0] = *(const cVuMatrix*)current * weights;
 	values[1] = *(const cVuMatrix*)next * weights;
-	return values[m_current] * (1.0f - m_blend) + values[m_next] * m_blend;
+	return (1.0f - m_blend) * values[m_current] + m_blend * values[m_next];
 }
 
 void CNoise::Update(float timeStep)

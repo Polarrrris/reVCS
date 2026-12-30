@@ -6,10 +6,10 @@
 int32
 WillPointsMeet(const CVector &pos1, const CVector &speed1, const CVector &pos2, const CVector &speed2, bool b2D, float *time, CVector *place, float radius, float maxTime)
 {
-	float speedX = speed2.x - speed1.x;
-	float speedY = speed2.y - speed1.y;
 	float distX = pos1.x - pos2.x;
 	float distY = pos1.y - pos2.y;
+	float speedX = speed2.x - speed1.x;
+	float speedY = speed2.y - speed1.y;
 	if(speedX != 0.0f){
 		float t = distX / speedX;
 		if(t < 0.0f || t > maxTime)

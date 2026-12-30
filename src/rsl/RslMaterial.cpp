@@ -80,6 +80,7 @@ RslMaterialListAppendMaterial(RslMaterialList *list, RslMaterial *material)
 	if(list->space > list->num){
 		list->materials[list->num++] = material;
 		RslMaterialAddRef(material);
+		return list->num - 1;
 	}else{
 		RslMaterial **materials;
 		int32 space = list->space + 16;
@@ -87,15 +88,14 @@ RslMaterialListAppendMaterial(RslMaterialList *list, RslMaterial *material)
 			materials = (RslMaterial**)cMainMemoryManager::Instance()->Reallocate(list->materials, space * sizeof(RslMaterial*), true);
 		else
 			materials = (RslMaterial**)new uint8[space * sizeof(RslMaterial*)];
-		if(materials){
-			list->materials = materials;
-			list->space += 16;
-			list->materials[list->num++] = material;
-			RslMaterialAddRef(material);
-		}else
+		if(!materials)
 			return -1;
+		list->materials = materials;
+		list->space += 16;
+		list->materials[list->num++] = material;
+		RslMaterialAddRef(material);
+		return list->num - 1;
 	}
-	return list->num - 1;
 }
 
 // 0x42C2B8

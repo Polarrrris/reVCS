@@ -208,6 +208,8 @@ void WaterBlock::RegisterInstance(CMatrix &matrix)
 	}
 }
 
+inline uint64 GsAlpha(uint32 a, uint32 b, uint32 c, uint32 d, int8 fixed) { return (uint64)fixed << 32 | (uint64)d << 6 | (uint64)c << 4 | (uint64)b << 2 | (uint64)a; }	// ((a - b) * c >> 7) + d
+
 void WaterBlock::End()
 {
 	EndBatch();
@@ -217,12 +219,7 @@ void WaterBlock::End()
 		SetVertexFormat(7);
 	else
 		SetVertexFormat(5);
-	uint32 fix = m_nAlphaRef >> 1;
-	uint64 blend = (uint64)fix << 32;	// (source - destination) * fixed value + destination
-	blend |= 1 << 6;
-	blend |= 2 << 4;
-	blend |= 1 << 2;
-	SetGSRegister(0x42, blend);	// ALPHA_1
+	SetGSRegister(GS_ALPHA_1, GsAlpha(0, 1, 2, 1, m_nAlphaRef >> 1));
 	SetMaterialColour(m_nColour);
 	BeginParts();
 	for(uint32 i = 0; i < m_apVertexLists[m_nCurrent]->GetNumParts(); i++){

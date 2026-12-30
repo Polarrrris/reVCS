@@ -108,13 +108,14 @@ CQuad::unk_vtBC(int32 *, bool)
 
 		float turnSpeed = DotProduct(m_vecTurnSpeed, GetRight());
 		float force = 0.0f;
-		if(m_rideAnim.m_fLeanInput < 0.0f && turnSpeed < pBikeHandling->fLeanBakCOM){
+		tBikeHandlingData *bike = pBikeHandling;
+		if(m_rideAnim.m_fLeanInput < 0.0f && turnSpeed < bike->fLeanBakCOM){
 			if(m_nWheelsOnGround == 0)
 				force = m_rideAnim.m_fLeanInput*m_fTurnMass*gQuadAirLeanForce;
 			else if(m_fBrakePedal == 0.0f && !bIsHandbrakeOn)
 				force = m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanBackForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 			ApplyTurnForce(-force*CTimer::GetTimeStep()*GetUp(), m_vecCentreOfMass+GetForward());
-		}else if(m_rideAnim.m_fLeanInput > 0.0f && turnSpeed > -pBikeHandling->fLeanFwdCOM){
+		}else if(m_rideAnim.m_fLeanInput > 0.0f && turnSpeed > -bike->fLeanFwdCOM){
 			if(m_nWheelsOnGround == 0)
 				force = m_rideAnim.m_fLeanInput*m_fTurnMass*gQuadAirLeanForce;
 			else if(m_fBrakePedal > 0.0f)
@@ -158,6 +159,7 @@ CQuad::PreRender()
 	CMatrix mat;
 	CVector pos;
 	CVector wheelPos;
+	float angle;
 
 	mi->GetWheelPosn(CARWHEEL_REAR_LEFT, wheelPos, false);
 	SetAxleRotation(m_aCarNodes[QUAD_REAR_AXLE], wheelPos, false, m_aWheelPosition[CARWHEEL_REAR_LEFT], m_aWheelPosition[CARWHEEL_REAR_RIGHT]);
@@ -166,7 +168,7 @@ CQuad::PreRender()
 	if(m_aCarNodes[QUAD_SUSPENSION_LF]){
 		mat.Attach(RslNodeGetMatrix(m_aCarNodes[QUAD_SUSPENSION_LF]));
 		pos = mat.GetPosition();
-		float angle = Atan2(m_aWheelPosition[CARWHEEL_FRONT_LEFT] - wheelPos.z, Abs(wheelPos.x));
+		angle = Atan2(m_aWheelPosition[CARWHEEL_FRONT_LEFT] - wheelPos.z, Abs(wheelPos.x));
 		mat.SetRotateY(angle);
 		mat.Translate(pos);
 		mat.UpdateRW();
@@ -174,8 +176,8 @@ CQuad::PreRender()
 	if(m_aCarNodes[QUAD_SUSPENSION_RF]){
 		mat.Attach(RslNodeGetMatrix(m_aCarNodes[QUAD_SUSPENSION_RF]));
 		pos = mat.GetPosition();
-		float angle = -Atan2(m_aWheelPosition[CARWHEEL_FRONT_RIGHT] - wheelPos.z, Abs(wheelPos.x));
-		mat.SetRotateY(angle);
+		angle = Atan2(m_aWheelPosition[CARWHEEL_FRONT_RIGHT] - wheelPos.z, Abs(wheelPos.x));
+		mat.SetRotateY(-angle);
 		mat.Translate(pos);
 		mat.UpdateRW();
 	}

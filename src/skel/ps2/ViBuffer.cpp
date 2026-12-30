@@ -143,19 +143,19 @@ ViBufferAddDma(sViBuffer *f)	// 0x273be8
 	int32 done = (piece + f->m_num - f->m_dmaStart) % f->m_num;
 	f->m_dmaStart = (f->m_dmaStart + done) % f->m_num;
 	f->m_dmaNum -= done;
-	int32 first = (f->m_dmaStart + f->m_dmaNum) % f->m_num;
+	int32 start = (f->m_dmaStart + f->m_dmaNum) % f->m_num;
 	int32 num = f->m_readBytes / VI_PIECE_SIZE;
 	f->m_readBytes -= num * VI_PIECE_SIZE;
 	if(num > 0){
-		int32 last = (f->m_dmaStart + f->m_dmaNum + (f->m_num - 1)) % f->m_num;
-		bNewData = true;
+		int32 last = f->m_num - 1;
+		last = (f->m_dmaStart + f->m_dmaNum + last) % f->m_num;
 		SetTag(f->m_tags + last, (uint32)(f->m_data + last * VI_PIECE_SIZE), DMA_REF, VI_PIECE_SIZE / 16);
+		bNewData = true;
 	}
-	for(int32 i = 0; i < num; i++){
+	for(int32 first = start, i = 0; i < num; i++){
 		uint32 id = i == num - 1 ? DMA_REFE : DMA_REF;
 		SetTag(f->m_tags + first, (uint32)(f->m_data + first * VI_PIECE_SIZE), id, VI_PIECE_SIZE / 16);
-		first++;
-		first %= f->m_num;
+		first = (first + 1) % f->m_num;
 	}
 	f->m_dmaNum += num;
 	if(f->m_dmaNum){

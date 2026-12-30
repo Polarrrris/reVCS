@@ -57,7 +57,7 @@ class CPathSearch { public:	// size 0x34 ok
 	CPathSearch(const tSearchNodePool &pool, CSearchGraph *graph);	// 0x11C9E0
 	CPathSearch();	// 0x11CA40
 	bool Start(tPathRequest *request);	// 0x11CA80
-	float GoToBest();	// 0x11CB20
+	float GoToBest(tPathRequest *request);	// 0x11CB20
 	uint16 GetCurrentId();	// 0x11CB88
 	void GoToParent();	// 0x11CBB0
 	void EndWalk();	// 0x11CBD0

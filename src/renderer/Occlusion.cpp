@@ -33,7 +33,7 @@ SetOccluders(void *num, void *occluders)	// 0x275690; the first is a number, not
 	COcclusion::PreviousListWalkThroughFA = -1;
 }
 
-bool IsPointInsideLine(float lineX, float lineY, float lineDX, float lineDY, float pX, float pY, float area) {
+int IsPointInsideLine(float lineX, float lineY, float lineDX, float lineDY, float pX, float pY, float area) {
 	if((pX - lineX) * lineDY - (pY - lineY) * lineDX < area)
 		return false;
 	return true;
@@ -215,11 +215,11 @@ bool COccluder::ProcessLineSegment(int corner1, int corner2, CActiveOccluder *oc
 		return false;
 
 	CVector clipped1, clipped2, p1, p2;
-	float x, y;
+	float x, y, clipDist1, clipDist2, ratio;
 	if (!gOccluderCoorsValid[corner1]) {
-		float clipDist1 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner1]).z - 1.1f);
-		float clipDist2 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner2]).z - 1.1f);
-		float ratio = clipDist2 / (clipDist1 + clipDist2);
+		clipDist1 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner1]).z - 1.1f);
+		clipDist2 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner2]).z - 1.1f);
+		ratio = clipDist2 / (clipDist1 + clipDist2);
 		clipped1 = ratio * gOccluderCoors[corner1] + (1.0f - ratio) * gOccluderCoors[corner2];
 
 		if (!CalcScreenCoors(clipped1, &p1, &x, &y))
@@ -230,9 +230,9 @@ bool COccluder::ProcessLineSegment(int corner1, int corner2, CActiveOccluder *oc
 	}
 
 	if (!gOccluderCoorsValid[corner2]) {
-		float clipDist1 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner1]).z - 1.1f);
-		float clipDist2 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner2]).z - 1.1f);
-		float ratio = clipDist1 / (clipDist1 + clipDist2);
+		clipDist1 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner1]).z - 1.1f);
+		clipDist2 = Abs((TheCamera.GetViewMatrix() * gOccluderCoors[corner2]).z - 1.1f);
+		ratio = clipDist1 / (clipDist1 + clipDist2);
 		clipped2 = ratio * gOccluderCoors[corner1] + (1.0f - ratio) * gOccluderCoors[corner2];
 
 		if (!CalcScreenCoors(clipped2, &p2, &x, &y))
@@ -324,17 +324,10 @@ bool COcclusion::IsAABoxOccluded(const CVector &pos, float width, float length, 
 				if (aActiveOccluders[i].IsPointWithinOcclusionArea(coors.x, coors.y, area))
 					return true;
 				if (aActiveOccluders[i].IsPointWithinOcclusionArea(coors.x, coors.y, 0.0f)) {
-					CVector min, max;
-					{
-						CVector size(width / 2.0f, length / 2.0f, height / 2.0f);
-						min.x = pos.x - size.x;
-						min.y = pos.y - size.y;
-						min.z = pos.z - size.z;
-						max.x = pos.x + size.x;
-						max.y = pos.y + size.y;
-						max.z = pos.z + size.z;
-					}
 					bool visible = false;
+					CVector min = pos - CVector(width / 2.0f, length / 2.0f, height / 2.0f);
+					CVector max = pos + CVector(width / 2.0f, length / 2.0f, height / 2.0f);
+
 					// one corner outside the occluder is enough to see the box
 					if (CalcScreenCoors(min, &coors)) {
 						visible = false;

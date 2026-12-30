@@ -5,7 +5,7 @@
 class CPed;
 struct tPlayerTarget {	// size 0x40 ok (copy 0x479418, compaction 0x2EC698)
 	CVector m_moveSpeed;	// 0x0
-	union { CEntity *m_pEntity; CPed *m_pPed; };	// 0x10
+	CEntity *m_pEntity;	// 0x10
 	float m_distance;	// 0x14, to the player, in the plane
 	float m_groundOffset;	// 0x18, of the feet or the lowest point
 	float m_speedSq;	// 0x1C

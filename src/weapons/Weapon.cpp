@@ -2512,7 +2512,8 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 	CWorld::bIncludeBikers = true;
 	CWorld::pIgnoreEntity = shooter;
 	bool hit = false;
-	if (ProcessLineOfSight(source, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false, true)) {
+	eWeaponType type = m_eWeaponType;
+	if (ProcessLineOfSight(source, target, point, victim, type, shooter, true, true, true, true, true, true, false, true)) {
 		hit = true;
 		CheckForShootingVehicleOccupant(&victim, &point, m_eWeaponType, source, target);
 	}
@@ -3237,7 +3238,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 			&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
 			&& ped->GetPosition().z > minz && ped->GetPosition().z < maxz )
 		{
-			if ( ped != FindPlayerPed() && !((CGeneral::GetRandomNumber() ^ ped->m_randomSeed) & 31) )
+			if ( ped != FindPlayerPed() && !((ped->m_randomSeed ^ base::Random()) & 31) )
 				ped->SetEvasiveDive(shooter, 1);
 		}
 	}

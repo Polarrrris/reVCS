@@ -989,6 +989,11 @@ static inline CVector GetRandomOffsetForVehicle(int32 seed, int32 node)
 	return CVector((((seed + node) & 7) - 3) * 0.009f, (((seed + node) >> 3 & 7) - 3) * 0.009f, 0.0f);
 }
 
+static inline void GetPointOnCurrentCurve(CVehicle *pVehicle, CVector *pos, CVector *dir)
+{
+	pVehicle->GetAutoPilot()->GetCurvePoint(GetPositionAlongCurrentCurve(pVehicle), pos, dir);
+}
+
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle, bool updateTime)
 {
 	CVector positionIncludingCurve, directionIncludingCurve;
@@ -1010,7 +1015,7 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle, bool updateTime)
 	SlowCarOnRailsDownForTrafficAndLights(pVehicle);
 	if(pVehicle->GetStatus() == STATUS_PHYSICS)
 		return;
-	pVehicle->GetAutoPilot()->GetCurvePoint(GetPositionAlongCurrentCurve(pVehicle), &positionIncludingCurve, &directionIncludingCurve);
+	GetPointOnCurrentCurve(pVehicle, &positionIncludingCurve, &directionIncludingCurve);
 	positionIncludingCurve.z = 15.0f;
 	DragCarToPoint(pVehicle, &positionIncludingCurve);
 	directionIncludingCurve *= 1.0f / 60.0f;
@@ -1084,7 +1089,8 @@ void CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle *pVehicle)
 		CCarAI::CarHasReasonToStop(pVehicle);
 		maxSpeed = 0.0f;
 	}else{
-		if(CPools::GetVehicleRef(pVehicle) % 3 != CTimer::GetFrameCounter() % 3)	// every car only in one of three frames
+		int32 ref = CPools::GetVehicleRef(pVehicle);
+		if(CTimer::GetFrameCounter() % 3 != ref % 3)	// every car only in one of three frames
 			return;
 		maxSpeed = FindMaximumSpeedForThisCarInTraffic(pVehicle);
 	}
@@ -1302,69 +1308,69 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pVehicleA, CVehicle *
 		// testing width collision
 		float baseWidthProximity = 0.0f;
 		float fullWidthProximity = 1.0f;
-		float widthDistance = testedOffset.x * pForwardA->y - testedOffset.y * pForwardA->x;
-		float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-		if(widthDistance > widthB){
-			if(widthProjection < 0.0f){
-				float proximityWidth = (widthB - widthDistance) / widthProjection;
+		float distance = testedOffset.x * pForwardA->y - testedOffset.y * pForwardA->x;
+		float projection = projectionX * pForwardA->y - projectionY * pForwardA->x;
+		if(distance > widthB){
+			if(projection < 0.0f){
+				float proximityWidth = (widthB - distance) / projection;
 				if(proximityWidth < 1.0f){
 					baseWidthProximity = proximityWidth;
-					float full = proximityWidth - (widthB + widthB) / widthProjection;
-					if(full < 1.0f)
-						fullWidthProximity = full;
+					proximityWidth = proximityWidth - (widthB + widthB) / projection;
+					if(proximityWidth < 1.0f)
+						fullWidthProximity = proximityWidth;
 				}else
 					baseWidthProximity = 1.0f;
 			}else
 				baseWidthProximity = 1.0f;
-		}else if(widthDistance < -widthB){
-			if(widthProjection > 0.0f){
-				float proximityWidth = -(widthDistance + widthB) / widthProjection;
+		}else if(distance < -widthB){
+			if(projection > 0.0f){
+				float proximityWidth = -(distance + widthB) / projection;
 				if(proximityWidth < 1.0f){
 					baseWidthProximity = proximityWidth;
-					float full = proximityWidth + (widthB + widthB) / widthProjection;
-					if(full < 1.0f)
-						fullWidthProximity = full;
+					proximityWidth = proximityWidth + (widthB + widthB) / projection;
+					if(proximityWidth < 1.0f)
+						fullWidthProximity = proximityWidth;
 				}else
 					baseWidthProximity = 1.0f;
 			}else
 				baseWidthProximity = 1.0f;
-		}else if(widthProjection > 0.0f)
-			fullWidthProximity = (widthB - widthDistance) / widthProjection;
-		else if(widthProjection < 0.0f)
-			fullWidthProximity = -(widthB + widthDistance) / widthProjection;
+		}else if(projection > 0.0f)
+			fullWidthProximity = (widthB - distance) / projection;
+		else if(projection < 0.0f)
+			fullWidthProximity = -(widthB + distance) / projection;
 		// testing length collision
 		float baseLengthProximity = 0.0f;
 		float fullLengthProximity = 1.0f;
-		float lenDistance = testedOffset.x * pForwardA->x + testedOffset.y * pForwardA->y;
-		float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
-		if(lenDistance > lenB){
-			if(lenProjection < 0.0f){
-				float proximityLength = (lenB - lenDistance) / lenProjection;
+		distance = testedOffset.x * pForwardA->x + testedOffset.y * pForwardA->y;
+		projection = projectionX * pForwardA->x + projectionY * pForwardA->y;
+		if(distance > lenB){
+			if(projection < 0.0f){
+				float proximityLength = (lenB - distance) / projection;
 				if(proximityLength < 1.0f){
 					baseLengthProximity = proximityLength;
-					float full = proximityLength - (lenB + backLenB) / lenProjection;
-					if(full < 1.0f)
-						fullLengthProximity = full;
+					proximityLength = proximityLength - (lenB + backLenB) / projection;
+					if(proximityLength < 1.0f)
+						fullLengthProximity = proximityLength;
 				}else
 					baseLengthProximity = 1.0f;
 			}else
 				baseLengthProximity = 1.0f;
-		}else if(lenDistance < -backLenB){
-			if(lenProjection > 0.0f){
-				float proximityLength = -(lenDistance + backLenB) / lenProjection;
+		}else if(distance < -backLenB){
+			if(projection > 0.0f){
+				float proximityLength = -(distance + backLenB) / projection;
 				if(proximityLength < 1.0f){
 					baseLengthProximity = proximityLength;
-					float full = proximityLength + (lenB + backLenB) / lenProjection;
-					if(full < 1.0f)
-						fullLengthProximity = full;
+					proximityLength = proximityLength + (lenB + backLenB) / projection;
+					if(proximityLength < 1.0f)
+						fullLengthProximity = proximityLength;
 				}else
 					baseLengthProximity = 1.0f;
 			}else
 				baseLengthProximity = 1.0f;
-		}else if(lenProjection > 0.0f)
-			fullLengthProximity = (lenB - lenDistance) / lenProjection;
-		else if(lenProjection < 0.0f)
-			fullLengthProximity = -(backLenB + lenDistance) / lenProjection;
+		}else if(projection > 0.0f)
+			fullLengthProximity = (lenB - distance) / projection;
+		else if(projection < 0.0f)
+			fullLengthProximity = -(backLenB + distance) / projection;
 		float baseProximity = Max(baseWidthProximity, baseLengthProximity);
 		if(baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
 			proximity = Min(proximity, baseProximity);
@@ -1662,15 +1668,9 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle, int32 from, CAutoPilotNo
 uint8 CCarCtrl::FindPathDirection(int32 prevNode, int32 curNode, int32 nextNode)
 {
 	CVector2D cur, prev, next;
-	CPathNode *pNode = &gpThePaths->m_pathNodes[curNode];
-	cur.x = pNode->GetX();
-	cur.y = pNode->GetY();
-	pNode = &gpThePaths->m_pathNodes[nextNode];
-	next.x = pNode->GetX();
-	next.y = pNode->GetY();
-	pNode = &gpThePaths->m_pathNodes[prevNode];
-	prev.x = pNode->GetX();
-	prev.y = pNode->GetY();
+	gpThePaths->m_pathNodes[curNode].GetPosition2D(cur);
+	gpThePaths->m_pathNodes[nextNode].GetPosition2D(next);
+	gpThePaths->m_pathNodes[prevNode].GetPosition2D(prev);
 	float prevToCurX = cur.x - prev.x;
 	float prevToCurY = cur.y - prev.y;
 	float curToNextX = next.x - cur.x;
@@ -1810,10 +1810,10 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle, int32 from, CAutoPil
 		CGeneral::SetRandomSeed(pVehicle->m_nRouteSeed);
 		pVehicle->m_nRouteSeed++;
 	}
-	CAutoPilotNode &previous = pVehicle->GetAutoPilot()->m_aRoute[from];
-	CAutoPilotNode &current = pVehicle->GetAutoPilot()->m_aRoute[from + 1];
+	CAutoPilotNode &previous = pVehicle->GetAutoPilot()->GetRouteNode(from);
+	CAutoPilotNode &current = pVehicle->GetAutoPilot()->GetRouteNode(from + 1);
 	int32 curNode = current.m_nRouteNode;
-	if(pVehicle->GetAutoPilot()->m_nPathFindNodesCount == 0){
+	if(pVehicle->GetAutoPilot()->GetPathFindNodesCount() == 0){
 		int16 numNodes = 0;
 		gpThePaths->DoPathSearch(0, pVehicle->GetPosition(), curNode, pVehicle->GetAutoPilot()->GetDestinationCoors(), pVehicle->GetAutoPilot()->m_aPathFindNodesInfo,
 			&numNodes, NUM_PATH_NODES_IN_AUTOPILOT, pVehicle, 0, 100.0f, -1, MayUseDisabledRoads(pVehicle));
@@ -1834,11 +1834,11 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle, int32 from, CAutoPil
 		}
 	}
 	pNode->m_nRouteNode = pVehicle->GetAutoPilot()->m_aPathFindNodesInfo[0] - gpThePaths->m_pathNodes;
-	while(current.m_nRouteNode == pNode->m_nRouteNode && pVehicle->GetAutoPilot()->m_nPathFindNodesCount > 0){
+	while(current.m_nRouteNode == pNode->m_nRouteNode && pVehicle->GetAutoPilot()->GetPathFindNodesCount() > 0){
 		pVehicle->GetAutoPilot()->RemoveOnePathNode();
 		pNode->m_nRouteNode = pVehicle->GetAutoPilot()->m_aPathFindNodesInfo[0] - gpThePaths->m_pathNodes;
 	}
-	if(pVehicle->GetAutoPilot()->m_nPathFindNodesCount == 0 || current.m_nRouteNode == pNode->m_nRouteNode){
+	if(pVehicle->GetAutoPilot()->GetPathFindNodesCount() == 0 || current.m_nRouteNode == pNode->m_nRouteNode){
 		pVehicle->GetAutoPilot()->m_nPathFindNodesCount = 0;
 		return true;
 	}
@@ -1883,10 +1883,8 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle, int32 from, CAutoPil
 
 void CCarCtrl::Init()
 {
-	CountDownToCarsAtStart = 2;
 	CarDensityMultiplier = 1.0f;
-	NumRandomCars = 0;
-	NumLawEnforcerCars = 0;
+	NumLawEnforcerCars = NumRandomCars = 0;
 	NumMissionCars = 0;
 	NumParkedCars = 0;
 	NumPermanentVehicles = 0;
@@ -1895,6 +1893,7 @@ void CCarCtrl::Init()
 	LastTimeAmbulanceCreated = 0;
 	LastTimeFireTruckCreated = 0;
 	bCarsGeneratedAroundCamera = false;
+	CountDownToCarsAtStart = 2;
 	int32 i, j;
 	for(i = 0; i < MAX_CARS_TO_KEEP; i++)
 		apCarsToKeep[i] = 0;
@@ -1907,15 +1906,14 @@ void CCarCtrl::Init()
 
 void CCarCtrl::ReInit()
 {
-	CountDownToCarsAtStart = 2;
 	CarDensityMultiplier = 1.0f;
-	NumRandomCars = 0;
-	NumLawEnforcerCars = 0;
+	NumRandomCars = NumLawEnforcerCars = 0;
 	NumMissionCars = 0;
 	NumParkedCars = 0;
 	NumPermanentVehicles = 0;
 	NumAmbulancesOnDuty = 0;
 	NumFiretrucksOnDuty = 0;
+	CountDownToCarsAtStart = 2;
 	for(int32 i = 0; i < MAX_CARS_TO_KEEP; i++)
 		apCarsToKeep[i] = 0;
 	for(int32 i = 0; i < NUM_CLASSES; i++)
@@ -2626,9 +2624,8 @@ void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pHeli)
 		pHeli->m_aWheelSpeed[1] += 0.001f;
 	if(pHeli->m_aWheelSpeed[1] < 0.15f)
 		return;
-	const CVector &destination = pHeli->GetAutoPilot()->m_vecDestinationCoors;
-	float toTargetX = destination.x - pHeli->px;
-	float toTargetY = destination.y - pHeli->py;
+	float toTargetX = pHeli->GetAutoPilot()->GetDestinationCoors().x - pHeli->px;
+	float toTargetY = pHeli->GetAutoPilot()->GetDestinationCoors().y - pHeli->py;
 	float distanceToTarget = Sqrt(toTargetX * toTargetX + toTargetY * toTargetY);
 	float speed = pHeli->GetAutoPilot()->m_nCruiseSpeed * 0.01f;
 	if(distanceToTarget > 100.0f)
@@ -2671,7 +2668,7 @@ void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pHeli)
 	}
 	pHeli->px += speedNow.x * CTimer::GetTimeStep();
 	pHeli->py += speedNow.y * CTimer::GetTimeStep();
-	float targetZ = destination.z;
+	float targetZ = pHeli->GetAutoPilot()->GetDestinationCoors().z;
 	if(CTimer::GetTimeInMilliseconds() & 0x800)	// switch every 2 seconds
 		targetZ += 2.0f;
 	float speedTargetZ = (targetZ - pHeli->pz) * 0.01f;
@@ -2958,7 +2955,7 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle, CAutoPilotNode *p
 		float minDistance = 999999.9f;
 		curLink = -1;
 		for(int32 i = 0; i < gpThePaths->m_pathNodes[pCurrent->m_nRouteNode].numLinks; i++){
-			int32 node = gpThePaths->ConnectedNode(gpThePaths->m_pathNodes[pCurrent->m_nRouteNode].firstLink + i);
+			int32 node = gpThePaths->m_connections[gpThePaths->m_pathNodes[pCurrent->m_nRouteNode].firstLink + i] & 0x3FFF;
 			if(node != pNext->m_nRouteNode){
 				CVector posCur = gpThePaths->m_pathNodes[pCurrent->m_nRouteNode].GetPosition();
 				CVector posNode = gpThePaths->m_pathNodes[node].GetPosition();

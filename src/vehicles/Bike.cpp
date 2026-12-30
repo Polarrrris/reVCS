@@ -2351,6 +2351,7 @@ CVehicle::ProcessRiderAnims(CPed *rider, CVehicle *vehicle, CRideAnimData *rideA
 	}
 
 	float blendDelta = 1.0f;
+	float targetLRLean = 0.0f;
 	float targetUDLean = 0.0f;
 	float toughness = 0.0f;
 	CAnimBlendAssociation *leftAssoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup*)rider->m_rslObject, ANIM_BIKE_LEFT);
@@ -2416,7 +2417,7 @@ CVehicle::ProcessRiderAnims(CPed *rider, CVehicle *vehicle, CRideAnimData *rideA
 	if(walkbackAssoc)
 		blendDelta -= Min(blendDelta, walkbackAssoc->blendAmount + walkbackAssoc->blendDelta*CTimer::GetTimeStepNonClippedInSeconds());
 
-	float targetLRLean, timeBlend, neededAngForWheelie;
+	float timeBlend, neededAngForWheelie;
 
 	// Smooth the lean amount
 	targetLRLean = rideAnim->m_fLeanLRAngle/handling->fFullAnimLean;

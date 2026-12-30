@@ -244,10 +244,10 @@ int32 StreamCommand(uint32 command, int32 arg)
 	if((command & 0xFFF00) == 0x80200){
 		gStreamBuffer.data[0] = arg;
 		sceSifCallRpc(&gStreamClient, command, 0, &gStreamBuffer, 16, &gStreamBuffer, 64, nil, nil);
-		return gStreamBuffer.data[0];
+	}else{
+		gStreamBuffer.data[0] = arg;
+		sceSifCallRpc(&gStreamClient, command, 0, &gStreamBuffer, 16, &gStreamBuffer, 64, nil, nil);
 	}
-	gStreamBuffer.data[0] = arg;
-	sceSifCallRpc(&gStreamClient, command, 0, &gStreamBuffer, 16, &gStreamBuffer, 64, nil, nil);
 	return gStreamBuffer.data[0];
 }
 
@@ -440,15 +440,15 @@ void cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, uint8 un
 		left = nVolume;
 		right = (int32)((nPan << 1) * left) / 127;
 	}else{
+		left = (int32)((127 - nPan) * nVolume) >> 6;
 		right = nVolume;
-		left = (int32)((127 - nPan) * right) >> 6;
 	}
 	if(bEffect){
-		right = right * m_nEffectsVolume * m_nMusicFadeVolume / (127 * 127);
 		left = left * m_nEffectsVolume * m_nMusicFadeVolume / (127 * 127);
+		right = right * m_nEffectsVolume * m_nMusicFadeVolume / (127 * 127);
 	}else{
-		right = right * m_nMusicVolume * m_nMusicFadeVolume / (127 * 127);
 		left = left * m_nMusicVolume * m_nMusicFadeVolume / (127 * 127);
+		right = right * m_nMusicVolume * m_nMusicFadeVolume / (127 * 127);
 	}
 	left <<= 8;
 	right <<= 8;

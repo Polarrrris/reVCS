@@ -126,7 +126,13 @@ class CAnimBlendNode;
 struct CAnimBlock;
 class CAnimBlendAssociation { public:	// size 0x44
 	CAnimBlendAssociation *next, *prev;	// 0x00
-	int32 flags;		// 0x08 ok (uint16 in LCS)
+	union {
+		int32 flags;	// 0x08
+		struct {
+			uint8 : 7;	// the same size as bool: else compilers for Windows put the next one behind it
+			bool bHasXTranslation : 1;
+		};
+	};
 	float timeStep;		// 0x0C ok
 	float blendAmount;	// 0x10 ok
 	int32 unk_14;		// 0x14, set to 0 by the constructors
@@ -172,6 +178,7 @@ class CAnimBlendAssociation { public:	// size 0x44
 	void SetBlend(float amount, float delta) { blendAmount = amount; blendDelta = delta; }	// inline in the original
 	bool UpdateTime(float timeDelta, float relSpeed);
 	bool UpdateBlend(float timeDelta);
+	void SetBlendDelta(float delta) { blendDelta = delta; }
 	void SetFlags(int32 f) { flags |= f; }
 	uint32 HasFlag(uint32 f) const { return flags & f; }	// name ours
 	void ClearFlags(int32 f) { flags &= ~f; }	// name ours: CPlayerPed::SetRealMoveAnim has the mask as -2 in a register
@@ -190,6 +197,7 @@ class CAnimBlendAssocGroup { public:	// size 0x14
 	void CreateAssociations(const char *blockName, const char *animNames, const char *nodeNames, int32 stride);	// 0x1CF380
 	void CreateAssociations(const char *blockName, RslElementGroup *group, int32 numAssocs);
 	void DestroyAssociations();
+	int32 GetNumAssociations() const { return numAssociations; }
 	CAnimBlendAssociation *GetAnimation(const char *name);
 	CAnimBlendAssociation *GetAnimation(uint32 id);
 	CAnimBlendAssociation *CopyAnimation(const char *name);
@@ -229,6 +237,7 @@ class CAnimManager : public base::cSingleton<CAnimManager> { public:	// size 0x1
 	CAnimBlendAssociation *BlendAnimation(RslElementGroup *clump, AssocGroupId group, AnimationId anim, float delta);
 	void CreateAnimAssocGroups();
 	AnimAssocDesc *GetAnimAssocDesc(int32 i) { return &data->assocDescs[i]; }	// name ours
+	CAnimBlendAssocGroup *GetGroup(int32 id) { return &data->assocGroups[id]; }
 	CAnimBlock *GetAnimationBlock(int32 block) { return &data->animBlocks[block]; }
 	void LoadAnimBlock(int32 block, void *data, void *chunk);
 	void RemoveAnimBlock(int32 block);

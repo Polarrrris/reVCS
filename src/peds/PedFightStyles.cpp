@@ -43,13 +43,14 @@ int32 sFightStyle::FindMove(sFightNextMove *next)
 	return 0xFF;
 }
 
+static inline float Weighted(sFightRange &r, float value) { return r.GetWeight(value) * r.m_weight; }
 int32 sFightStyle::GetSituation(CPed *ped, CEntity *opponent)
 {
 	int32 best = 0;
 	float bestWeight = 0.0f;
 	for(int32 i = 0; i < m_numRanges; i++){
 		float value = sFightRange::GetValue(m_ranges[i].m_kind, ped, opponent);
-		float weight = m_ranges[i].GetWeight(value) * m_ranges[i].m_weight;
+		float weight = Weighted(m_ranges[i], value);
 		if(weight > bestWeight){
 			best = i + 1;
 			bestWeight = weight;

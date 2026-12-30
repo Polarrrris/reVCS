@@ -60,9 +60,9 @@ void cPedFight::CheckPed(CPed *ped)
 	PedState state = ped->GetPedState();
 	bool stop = false;
 	if(ped->GetIsInWater()){
-		stop = true;
 		if(state == PED_FIGHT)
 			ped->SetIdle();
+		stop = true;
 	}else if(!bUnk08_10 && !bUnk08_9){
 		if(ped->bIsDucking)
 			stop = true;
@@ -78,59 +78,60 @@ void cPedFight::CheckPed(CPed *ped)
 	}
 	if(GetMove() == gpFightMoves->m_special[SPECIALMOVE_FALL])
 		stop = true;
-	if(!stop){
-		switch(state){
-		case PED_FLEE_POS:
-		case PED_FLEE_ENTITY:
-			if(m_opponent && ped->GetObjective() != 3 && ped->GetObjective() != 10 && ped->GetObjective() != 11 && ped->GetObjective() != 0x29){
-				ped->SetStoredObjective();
-				ped->SetObjective((eObjective)10, m_opponent);
-				ped->bUsePedNodeSeek = false;
-			}
-			SetOpponent(ped, nil, true);
-			SetSpecialMove(SPECIALMOVE_FLEE, ped, true);
-			return;
-		case PED_DEAD:
-			SetOpponent(ped, nil, true);
-			SetSpecialMove(SPECIALMOVE_DEAD, ped, true);
-			ped->bIsInTheAir = false;
-			return;
-		case PED_DIE:
-			if(bUnk08_10)
-				EndHold(ped, true);
-			SetOpponent(ped, nil, true);
-			SetSpecialMove(SPECIALMOVE_DIE, ped, true);
-			ped->bIsInTheAir = false;
-			return;
-		case PED_IDLE:
-		case (PedState)27:
-			if(!m_opponent){
-				if(GetFightMove().GetNeedsOpponent())
-					SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
-			}else if(m_opponent->IsPed() && !((CPed*)m_opponent)->IsPlayer() && ((CPed*)m_opponent)->GetPedState() == PED_DEAD){
-				if(GetFightMove().GetNeedsOpponent()){
-					SetOpponent(ped, nil, true);
-					SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
-				}
-			}
-			return;
-		case PED_FALL:
-		case PED_GETUP:
-			SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
-			return;
-		case PED_ATTACK:
-		case PED_FIGHT:
-		case (PedState)2:
-		case (PedState)3:
-			return;
-		default:
-			SetOpponent(ped, nil, true);
-			SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
-			return;
-		}
+	if(stop){
+		SetOpponent(ped, nil, true);
+		SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
+		return;
 	}
-	SetOpponent(ped, nil, true);
-	SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
+	switch(state){
+	case PED_FLEE_POS:
+	case PED_FLEE_ENTITY:
+		if(m_opponent && ped->GetObjective() != 3 && ped->GetObjective() != 10 && ped->GetObjective() != 11 && ped->GetObjective() != 0x29){
+			ped->SetStoredObjective();
+			ped->SetObjective((eObjective)10, m_opponent);
+			ped->bUsePedNodeSeek = false;
+		}
+		SetOpponent(ped, nil, true);
+		SetSpecialMove(SPECIALMOVE_FLEE, ped, true);
+		return;
+	case PED_DEAD:
+		SetOpponent(ped, nil, true);
+		SetSpecialMove(SPECIALMOVE_DEAD, ped, true);
+		ped->bIsInTheAir = false;
+		return;
+	case PED_DIE:
+		if(bUnk08_10)
+			EndHold(ped, true);
+		SetOpponent(ped, nil, true);
+		SetSpecialMove(SPECIALMOVE_DIE, ped, true);
+		ped->bIsInTheAir = false;
+		return;
+	case PED_FALL:
+	case PED_GETUP:
+		SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
+		return;
+	case PED_IDLE:
+	case (PedState)27:
+		if(!m_opponent){
+			if(GetFightMove().GetNeedsOpponent())
+				SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
+		}else if(m_opponent->IsPed() && !((CPed*)m_opponent)->IsPlayer() && ((CPed*)m_opponent)->GetPedState() == PED_DEAD){
+			if(GetFightMove().GetNeedsOpponent()){
+				SetOpponent(ped, nil, true);
+				SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
+			}
+		}
+		return;
+	case PED_ATTACK:
+	case PED_FIGHT:
+	case (PedState)2:
+	case (PedState)3:
+		return;
+	default:
+		SetOpponent(ped, nil, true);
+		SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
+		return;
+	}
 }
 
 void cPedFight::PlayPartial(CPed *ped, CAnimBlendAssociation *assoc)
@@ -155,7 +156,8 @@ bool cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 	}
 	if(m_move == gpFightMoves->m_special[SPECIALMOVE_FALL])
 		return true;
-	if(m_move == gpFightMoves->m_special[SPECIALMOVE_DIE]){
+	uint8 move = m_move;
+	if(move == gpFightMoves->m_special[SPECIALMOVE_DIE]){
 		if(ped->DyingOrDead())
 			return true;
 		if(!phase){
@@ -170,7 +172,7 @@ bool cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 			PlayPartial(ped, assoc);
 		return true;
 	}
-	if(m_move == gpFightMoves->m_special[SPECIALMOVE_DEAD]){
+	if(move == gpFightMoves->m_special[SPECIALMOVE_DEAD]){
 		if(!ped->IsDead())
 			ped->SetDead();
 		return true;
@@ -515,7 +517,8 @@ bool cPedFight::TurnTo(CPed *ped, const CVector &target, int32 mode)
 		if(bLooking){
 			ped->ClearLookFlag();
 			bLooking = false;
-		}
+		}else
+			return true;
 	}else{
 		CVector dir;
 		if(mode & 1)
@@ -532,9 +535,11 @@ bool cPedFight::TurnTo(CPed *ped, const CVector &target, int32 mode)
 		if(mode & 2){
 			ped->m_fRotationCur = heading;
 			ped->m_fRotationDest = heading;
+			ped->ClearLookFlag();
+			bLooking = true;
 		}else{
 			float diff = CGeneral::LimitRadianAngle(heading - CGeneral::LimitRadianAngle(ped->m_fRotationCur));
-			float maxDiff = CTimer::GetTimeStep() * DEGTORAD(135.0f / 50.0f);
+			float maxDiff = CTimer::GetTimeStep() * (PI * 0.015f);
 			if(diff < 0.0f){
 				if(diff < -maxDiff)
 					diff = -maxDiff;
@@ -543,9 +548,9 @@ bool cPedFight::TurnTo(CPed *ped, const CVector &target, int32 mode)
 			diff = CGeneral::LimitRadianAngle(ped->m_fRotationCur + diff);
 			ped->m_fRotationDest = heading;
 			ped->m_fRotationCur = diff;
+			ped->ClearLookFlag();
+			bLooking = true;
 		}
-		ped->ClearLookFlag();
-		bLooking = true;
 	}
 	return true;
 }
@@ -1068,9 +1073,9 @@ void cPedFight::ClearHits()
 void cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 {
 	sFightMoveWeapon *weapon = gpFightMoves->GetMove(move)->GetWeapon(type);
-	int32 num = weapon->m_numSounds;
-	if(num == 0)
+	if(weapon->m_numSounds == 0)
 		return;
+	int32 num = weapon->m_numSounds;
 	int32 count = 0;
 	for(int32 i = 0; i < num; i++)
 		if(weapon->m_sounds[i].m_hit == hit)
@@ -1081,26 +1086,25 @@ void cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 		DMAudio.PlayOneShot(ped->m_audioEntityId, 0xE4, 3.0f);
 		return;
 	}
-	int32 n = CGeneral::GetRandomNumberInRange(0, count - 1);
+	count = CGeneral::GetRandomNumberInRange(0, count - 1);
 	for(int32 i = 0; i < num; i++){
-		sFightSound *sound = &weapon->m_sounds[i];
-		if(sound->m_hit == hit){
-			if(n == 0){
+		if(weapon->m_sounds[i].m_hit == hit){
+			if(count == 0){
 				base::RandomReal();
 				if(hit){
-					if(sound->m_sound != 0x35 && sound->m_sound != 0x36)
-						DMAudio.PlayOneShot(ped->m_audioEntityId, sound->m_sound, 3.0f);
+					if(weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
+						DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 				}else if(m_assoc){
 					uint8 time = (int32)(m_assoc->GetProgress() * 255.0f);
-					if(time >= sound->m_time){
-						if(sound->m_sound != 0x35 && sound->m_sound != 0x36)
-							DMAudio.PlayOneShot(ped->m_audioEntityId, sound->m_sound, 3.0f);
+					if(time >= weapon->m_sounds[i].m_time){
+						if(weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
+							DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 						bSoundPlayed = true;
 					}
 				}
 				return;
 			}
-			n--;
+			count--;
 		}
 	}
 }
@@ -1115,9 +1119,9 @@ void cPedFight::DoHitEffects(CEntity *victim, int32 move, eWeaponType type, cons
 		victimMove = ((cPedFight*)((CPed*)victim)->unk_vt74())->GetMove();
 		state = ((CPed*)victim)->GetPedState();
 	}else if(victim->Is7()){
-		victimMove = -1;
 		if(((CNetPed*)victim)->m_pStates)
 			state = ((CNetPed*)victim)->GetState()->m_nPedState;
+		victimMove = -1;
 	}
 	if(state == PED_DEAD){
 		CAnimBlendAssociation *assoc;

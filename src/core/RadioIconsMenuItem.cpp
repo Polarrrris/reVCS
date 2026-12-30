@@ -46,11 +46,11 @@ cRadioIconsMenuItem::Draw()
 			int32 x, y;
 			bool firstRow = i <= gaps;
 			if(firstRow){
-				x = m_x + i * ((m_width - ICON_SIZE) / gaps);
-				y = m_y;
+				x = GetX() + i * ((GetWidth() - ICON_SIZE) / gaps);
+				y = GetY();
 			}else{
-				x = m_x + (i - ICONS_IN_ROW) * ((m_width + ICON_SIZE) / gaps);
-				y = m_y + m_height - ICON_SIZE;
+				x = GetX() + (i - ICONS_IN_ROW) * ((GetWidth() + ICON_SIZE) / gaps);
+				y = GetY() + GetHeight() - ICON_SIZE;
 			}
 			CRect rect(x, y, x + ICON_SIZE, y + ICON_SIZE);
 			if(station == i)

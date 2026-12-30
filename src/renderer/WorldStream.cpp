@@ -277,12 +277,13 @@ void cWorldStream::LoadLevel(eLevelName level, bool reload)
 	UmdRead(file, buffer, UmdGetSize(file));
 	UmdClose(file);
 	Inflate(m_levelBuffer, buffer, m_levelSize, (uint32*)&unk_C);
+	uint8 *data = m_levelBuffer;
 	base::cRelocatableChunk chunk(CHUNK_LEVEL);
 #ifdef LCS_64
-	chunk.Fixup(m_levelBuffer);
-	m_level = MakeLevelObjects(m_levelBuffer);
+	chunk.Fixup(data);
+	m_level = MakeLevelObjects(data);
 #else
-	m_level = (sLevelData*)chunk.Load(m_levelBuffer);
+	m_level = (sLevelData*)chunk.Load(data);
 #endif
 	sResource *resource = m_level->resources;
 	for(int32 i = 0; i < m_level->numResources; i++, resource++)
@@ -789,7 +790,7 @@ void cWorldStream::SwapToStreamedSector()
 		for(; res != resEnd; res++){
 			sResource *resource = &m_level->resources[res->id];
 			resource->data = res->data;
-			resource->origin = m_current->y << 16 | (0x40000000 | m_current->x);
+			resource->origin = 0x40000000 | m_current->y << 16 | m_current->x;
 			if(resource->allocation){
 				DeleteLater(resource->allocation);
 				resource->allocation = nil;
@@ -831,7 +832,7 @@ void cWorldStream::SwapToStreamedSector()
 	for(int32 pass = 0; pass < WORLDSTREAM_NUM_PASSES; pass++){
 		sInstance *inst = m_current->sectors[0]->passes[pass];
 		sInstance *instEnd = m_current->sectors[0]->passes[pass + 1];
-		for(; inst != instEnd && inst->GetId() < WORLDSTREAM_NUM_ANIMATED; inst++){
+		for(; inst != instEnd && (inst->idBits & 0x7FFF) < WORLDSTREAM_NUM_ANIMATED; inst++){
 			sAnimatedMatrix *anim = GetAnimated(inst->GetId());
 			if(!anim->active){
 				RslMatrix *matrix = inst->matrix;
@@ -1515,8 +1516,9 @@ bool cWorldStream::RenderModel(sModelData *model, bool clip)
 #endif
 		}else
 			SetTexture(nil, 1.0f);
+		float offset = m_depthOffset;
 		if(strip->decal){
-			PS2SetDepthOffset(m_depthOffset + 2.0f);
+			PS2SetDepthOffset(offset + 2.0f);
 			SetDecal(true);
 		}
 #ifdef LCS_LIBRW
@@ -1664,7 +1666,7 @@ void cWorldStream::StreamingCallback(cUmdRequest *request)
 			return;
 		base::sChunkHeader *header = mpHeader;
 		sSector *sector = m_stream->sectors[m_stream->numSectors - 1];
-		base::cRelocatableChunk chunk(*header);
+		base::cRelocatableChunk chunk(header->ident, header->shrink);
 		chunk.m_data = sector;
 		chunk.Fixup(*header, sector);
 #ifdef LCS_64
@@ -1871,9 +1873,12 @@ int32 gRenderDynamics = true;	// 0x48702C, name ours
 
 void cWorldStream::RenderDynamic(sDynamicItem *item)
 {
+	if(gDisplayList.GetFree() <= 0x12BFF)
+		return;
 	sInstance instance;
-	if(gDisplayList.GetFree() > 0x12BFF && gRenderDynamics){
-		instance.resource = item->resource;
+	uint16 resource = item->resource;
+	if(gRenderDynamics){
+		instance.resource = resource;
 		instance.matrix = (RslMatrix*)item->matrix;
 		REPLAY(ReplayMover(gDynamicThings[item - m_dynamics].thing, item->matrix, &gDynamicThings[item - m_dynamics].dynamic->centre.x, &gDynamicThings[item - m_dynamics].dynamic->scale.x);)
 		RenderInstance(&instance);

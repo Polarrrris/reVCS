@@ -849,7 +849,16 @@ void cAudioManager::ProcessFrontEnd()
 			m_sQueueSample.m_nSampleIndex = 289;
 			break;
 		case SOUND_GARAGE_OPENING: case SOUND_71: case SOUND_GARAGE_VEHICLE_DECLINED: case SOUND_GARAGE_VEHICLE_ACCEPTED:
-		case SOUND_PICKUP_HEALTH: case SOUND_81: case SOUND_PICKUP_ADRENALINE: case SOUND_PICKUP_ARMOUR: case SOUND_PICKUP_MONEY:
+			m_sQueueSample.m_nSampleIndex = 209;
+			processedPickup = true;
+			stereo = true;
+			break;
+		case SOUND_PICKUP_HEALTH: case SOUND_81: case SOUND_PICKUP_ADRENALINE:
+			m_sQueueSample.m_nSampleIndex = 209;
+			processedPickup = true;
+			stereo = true;
+			break;
+		case SOUND_PICKUP_ARMOUR: case SOUND_PICKUP_MONEY:
 		case SOUND_EVIDENCE_PICKUP: case SOUND_UNLOAD_GOLD:
 			m_sQueueSample.m_nSampleIndex = 209;
 			processedPickup = true;
