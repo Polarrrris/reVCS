@@ -86,7 +86,7 @@ void CTimer::Update()
 {
 	m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
 	uint64 now = ReadTimer(timerHandle);
-	m_snFrameTimeInCycles = (uint32)(now - lastTimerValue);
+	m_snFrameTimeInCycles = now - lastTimerValue;
 	lastTimerValue = now;
 	REPLAY(ReplayFrameTime(&m_snFrameTimeInCycles);)
 	m_snTimeInMillisecondsPauseMode += m_snFrameTimeInCycles / CYCLES_PER_MILLISECOND;

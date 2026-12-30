@@ -5,7 +5,7 @@ class cAudioScriptObject { public:	// size 0x30
 	int16 AudioId;		// 0x00
 	CVector Posn;		// 0x10
 	int32 AudioEntity;	// 0x20
-	uint32 unk_24;		// 0x24, key: a sound with a key is not repeated at the same place within 250 ms
+	uint32 m_nKey;		// 0x24, key: a sound with a key is not repeated at the same place within 250 ms
 	cAudioScriptObject();
 	~cAudioScriptObject();
 	void Reset();

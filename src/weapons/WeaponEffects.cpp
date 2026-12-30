@@ -73,6 +73,7 @@ void CWeaponEffects::MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue,
 		gCrossHair.m_fRotationLimit = 0.0f;
 		gCrossHair.m_fHealth = 1.0f;
 		float health = 1.0f;
+		CVector unused;	// unused, inferred from the size of the frame (12 to 16 bytes); LCS has a cHSV here
 		if(entity->IsPed()){
 			gCrossHair.m_colour.r = 0;
 			gCrossHair.m_colour.g = 255;
@@ -112,7 +113,7 @@ void CWeaponEffects::RenderRedScreen()	// 0x318F80, name ours; in LCS a part of 
 		colour.r = 255;
 		colour.g = 0;
 		colour.b = 0;
-		colour.a = (int32)FMin(gfRedScreen * 2.4f, 160.0f);
+		colour.a = FMin(gfRedScreen * 2.4f, 160.0f);
 		sprite.Draw(0.0f, 0.0f, 480.0f, 272.0f, colour);
 		gfRedScreen -= 0.9f * CTimer::GetTimeStep();
 	}
@@ -143,7 +144,7 @@ void CWeaponEffects::Render()
 				}else if(entity->Is7()){
 					CNetEntity *net = (CNetEntity*)entity;
 					cNetPedStates *states = net->m_pStates;
-					if(states->unk_vt24() == 1)
+					if(states->GetKind() == 1)
 						health = FMax(((cNetPedState*)states->Get())->m_nHealth * 0.01f, 0.0f);
 				}else if(entity->IsObject()){
 					CRect rect = entity->GetBoundRect();

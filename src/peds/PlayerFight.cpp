@@ -79,7 +79,7 @@ void cPedFightPlayer::ResetMove(bool keepTimes)
 		memset(m_times, 0xFF, sizeof(m_times));
 	ClearHits();
 	if(!(m_opponent && m_opponent->IsPed() && GetFight((CPed*)m_opponent)->unk_125F78() == true))
-		bUnk08_12 = false;
+		bWasPushed = false;
 	bPastHalf = false;
 }
 
@@ -209,8 +209,8 @@ void cPedFightPlayer::TurnToNearest(CPed *ped)
 	float dist, cosine;
 	float minCos = Cos(15.0f);	// meant as degrees
 	float minDist = 1000000000000.0f;
-	for(int32 i = 0; i < ped->unk_778; i++){
-		cNetPedStates *net = (cNetPedStates*)ped->unk_720[i];
+	for(int32 i = 0; i < ped->m_numNearNetPeds; i++){
+		cNetPedStates *net = (cNetPedStates*)ped->m_nearNetPeds[i];
 		CVector dir;
 		dir = ((cNetPedState*)net->Get())->m_matrix.GetPosition() - pos;
 		dist = dir.MagnitudeSqr();
@@ -342,6 +342,8 @@ void cPedFightPlayer::ClearStates(int32 next, CPed *ped)
 	m_times[next - 1] = 0xFF;
 }
 
+static inline bool WantsHeld(uint8 state) { return state < 2 || state == 4 || state == 5; }
+
 // The keys of a following move: returns true if it has been started
 bool cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *keys, CPed *ped, bool again, uint8 last)
 {
@@ -406,8 +408,8 @@ bool cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys
 			}else if(wasInTime)
 				m_held |= 1 << n;
 		}
+		uint16 change = 0;
 		if(inTime){
-			int32 change = 0;
 			if(numDone < i && !next->bUnk0F_4 && !next->bUnk0F_5){
 				ClearStates(n, ped);
 				return false;
@@ -416,20 +418,28 @@ bool cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys
 			uint32 bit = 1 << key->m_key;
 			if(keys->m_released & bit){
 				if(state & 1)
-					change = 2;
+					change |= 2;
 			}else if(keys->m_pressed & bit)
 				change = 5;
 			else if(keys->m_held & bit){
-				bool counts = true;
-				if(i == 0 && !key->WantsHeld() && !(state & 4))
+				uint8 keyState = key->m_state;
+				bool counts;
+				if(i != 0 || WantsHeld(keyState))
+					counts = true;
+				else if(state & 4)
+					counts = true;
+				else
 					counts = false;
 				if(counts)
-					change = 1;
+					change |= 1;
 			}
-			if(next->m_keys[i].m_state == 5)
+			if(key->m_state == 5)
 				state &= ~1;
-			if(!again && !next->bUnk0F_4 && i == 0 && state != change && m_times[n - 1] == 0xFF)
-				m_times[n - 1] = now;
+			if(!again && !next->bUnk0F_4 && i == 0 && state != change){
+				uint8 &time = m_times[n - 1];
+				if(time == 0xFF)
+					time = now;
+			}
 			state |= change;
 			SetState(index, state);
 		}
@@ -442,35 +452,33 @@ bool cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys
 			}
 		}
 	}
-	if(again)
-		return false;
-	if(numDone == next->m_numKeys){
-		uint32 bit = 1 << n;
-		m_complete |= bit;
-		if(!next->bUnk0F_3)
-			return false;
-		if(!next->bUnk0F_5 && any)
-			return false;
-		bool first = true;
-		if(m_complete & (bit - 1))
-			first = false;
-		StartNextMove(keys, ped);
-		if(next->bUnk0F_5 && first){	// the last key counts again for the new move
-			sFightKeys rest(keys->m_released, keys->m_pressed, keys->m_held);
-			sFightKey *key = &next->m_keys[next->m_numKeys - 1];
-			if(!(rest.m_released & 1 << key->m_key) && key->WantsPressed())
-				rest.m_pressed &= ~(1 << key->m_key);
-			if(key->WantsReleased())
-				rest.m_released &= ~(1 << key->m_key);
-			Process(&rest, ped, false);
-			return true;
-		}
-		sFightKeys held(0, 0, keys->m_released | (keys->m_held & ~keys->m_pressed));
-		Process(&held, ped, true);
-		Process(keys, ped, false);
-		return true;
+	if(!again){
+		if(numDone == next->m_numKeys){
+			uint32 bit = 1 << n;
+			m_complete |= bit;
+			if(next->bUnk0F_3 && (next->bUnk0F_5 || !any)){
+				bool first = false;
+				if(!(m_complete & (bit - 1)))
+					first = true;
+				StartNextMove(keys, ped);
+				if(next->bUnk0F_5 && first){	// the last key counts again for the new move
+					sFightKeys rest(keys->m_released, keys->m_pressed, keys->m_held);
+					sFightKey *key = &next->m_keys[next->m_numKeys - 1];
+					if(!(rest.m_released & 1 << key->m_key) && key->WantsPressed())
+						rest.m_pressed &= ~(1 << key->m_key);
+					if(key->WantsReleased())
+						rest.m_released &= ~(1 << key->m_key);
+					Process(&rest, ped, false);
+				}else{
+					sFightKeys held(0, 0, keys->m_released | (keys->m_held & ~keys->m_pressed));
+					Process(&held, ped, true);
+					Process(keys, ped, false);
+				}
+				return true;
+			}
+		}else
+			m_complete &= ~(1 << n);
 	}
-	m_complete &= ~(1 << n);
 	return false;
 }
 
@@ -494,7 +502,7 @@ int32 cPedFightPlayer::GetLookMode(CPed *ped)
 void cPedFightPlayer::Process(sFightKeys *keys, CPed *ped, bool again)
 {
 	bool half = again ? false : cPedFight::Process(ped, keys->x, keys->y);
-	uint8 now = (int32)(GetProgress(ped) * 254.0f);
+	uint8 now = GetProgress(ped) * 254.0f;
 	sFightMove *move = gpFightMoves->GetMove(m_move);
 	if(!again && half){
 		bool blocked = CheckNextMove(move, 0, ped) != 0;
@@ -540,7 +548,7 @@ void cPedFightPlayer::Process(sFightKeys *keys, CPed *ped, bool again)
 
 void cPedFightPlayer::UseMoveEnergy(CPed *ped)
 {
-	sFightMoveWeapon weapon = *GetFightMove().unk_120d50(ped);
+	sFightMoveWeapon weapon = *GetFightMove().GetWeapon(ped);
 	UseEnergy(weapon.m_energy);
 }
 

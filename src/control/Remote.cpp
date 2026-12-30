@@ -57,6 +57,6 @@ CRemote::TakeRemoteControlledCarFromPlayer(bool blowUp)
 	CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle->bIsLocked = false;
 	CWorld::Players[CWorld::PlayerInFocus].m_nTimeLostRemoteCar = CTimer::GetTimeInMilliseconds();
 	CWorld::Players[CWorld::PlayerInFocus].m_bInRemoteMode = true;
-	CWorld::Players[CWorld::PlayerInFocus].unk_EC = blowUp;
-	CWorld::Players[CWorld::PlayerInFocus].unk_F0 = true;
+	CWorld::Players[CWorld::PlayerInFocus].m_bBlowUpRemoteCar = blowUp;
+	CWorld::Players[CWorld::PlayerInFocus].m_bFadeAfterRemoteCar = true;
 }

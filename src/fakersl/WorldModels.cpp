@@ -1,6 +1,6 @@
 // WorldModels.cpp : the models and textures of the level, native objects made from the resources of the sectors and areas. cWorldStream::RenderModel and RenderInstance
 // (game/WorldStream.cpp, under LCS_LIBRW) call these instead of recording display lists; the choice of what is drawn, the passes and the order stay there.
-// The original keeps the lists in a memory of their own (gLevelMemory), on which nothing else depends, and gives them up when it is full (unk_23CE30).
+// The original keeps the lists in a memory of their own (gLevelMemory), on which nothing else depends, and gives them up when it is full (FreeLevelModels).
 // So unlike LCS no block of the size of the original's list is taken here: an object lives until its resource leaves or the level changes, and a while longer (sKeptObject).
 #include "rsllib.h"
 #include "camera.h"

@@ -72,7 +72,7 @@ void cRelocatableChunk::Fixup(const sChunkHeader &header, void *data)
 		++*(uint32*)FromDisc(*p);	// the number of the function, see FunctionFromDisc; 0: none
 }
 
-void *GetChunkFunction(uint32 number) { return number - 1 < (uint32)gNumChunkFunctions ? gChunkFunctions[number - 1] : nil; }	// the groups of the 3d markers have a number without meaning there
+void *GetChunkFunction(uint32 number) { return number - 1 < gNumChunkFunctions ? gChunkFunctions[number - 1] : nil; }	// the groups of the 3d markers have a number without meaning there
 
 const void *GetChunkClassTable(uint32 hash)
 {

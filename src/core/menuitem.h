@@ -104,10 +104,10 @@ class cMenuItem : public cMenuElement { public:	// size 0xDC ok, vtable 0x491EB8
 	int32 m_labelX, m_labelY;	// 0x48, from the place of the item
 	CRGBA m_colour;		// 0x50
 	CRGBA m_focusColour;	// 0x54
-	float unk_58;
+	float m_fontScaleX;	// 0x58
 	float m_fontScale;	// 0x5C
 	int32 m_justify;	// 0x60, 0 left, 1 centre, 2 right
-	int32 unk_64;
+	int32 m_justifyVertical;	// 0x64
 	uint16 m_font;		// 0x68
 	_STL::vector<cMenuAction*> m_actions[NUM_TRIGGERS];	// 0x6C
 

@@ -175,13 +175,6 @@ void CPopulation::GeneratePedsAtStartOfGame()
 
 inline float PedRemoveDistSpecial() { return CPopulation::PedCreationDistMultiplier() * PED_REMOVE_DIST_SPECIAL; }
 inline float DistanceTo(const CVector &a, const CVector &b) { return sqrtf((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
-inline bool IsGangMember(CPed *ped)
-{
-	int32 type = ped->m_nPedType;
-	if(type < PEDTYPE_GANG1) return false;
-	if(type > PEDTYPE_GANG9) return false;
-	return true;
-}
 inline float CameraScaledRemoveDist() { return TheCamera.GenerationDistMultiplier * PED_REMOVE_DIST; }
 
 void CPopulation::ManagePopulation()
@@ -206,7 +199,7 @@ void CPopulation::ManagePopulation()
 			vecDist2 = obj->m_objectMatrix.GetPosition() - playerPos;
 			float dist2 = vecDist2.Magnitude();
 			if(obj->ObjectCreatedBy == TEMP_OBJECT){
-				if(obj->GetModelIndex() == gpModelIndices->MI_ROADWORKBARRIER1 || obj->GetModelIndex() == gpModelIndices->MI_BEACHBALL && !obj->unk_vt14()){
+				if(obj->GetModelIndex() == gpModelIndices->MI_ROADWORKBARRIER1 || obj->GetModelIndex() == gpModelIndices->MI_BEACHBALL && !obj->IsProjectile()){
 					if(dist > 120.0f){
 						CWorld::Remove(obj);
 						delete obj;
@@ -416,6 +409,21 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	return true;
 }
 
+inline float RandomInRange(const float &low, float high) { return low + (high - low) * base::RandomReal(); }	// name ours; the same in Camera.cpp
+
+inline void GetNodePosition(const CPathNode *node, CVector &pos)
+{
+	pos.x = node->x / 8.0f;
+	pos.y = node->y / 8.0f;
+	pos.z = node->GetZ();
+}
+
+inline const tPlayerTargetList &GetPedTargets(CPlayerTargets *targets)
+{
+	targets->Compact(&targets->m_lists[CPlayerTargets::PEDS]);
+	return targets->m_lists[CPlayerTargets::PEDS];
+}
+
 // Returns true when a ped was added
 bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -430,7 +438,7 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 	CVector unk_90, unk_A0;	// two vectors of the frame that are not used
 	CPed *gangLeader = nil;
 	bool addCop = false;
-	CVehicle *copsForVehicle = nil;	// name ours: set at random when the player sits in a vehicle; then a policeman is always added
+	bool copsForVehicle = false;	// name ours: set at random when the player sits in a vehicle; then a policeman is always added
 	bool isSecurityGuard = false;
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 	playerCentreOfWorld = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -439,7 +447,7 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 
 	if(FindPlayerPed()->m_Wanted.m_nWantedLevel > 2){
 		if(CGame::currArea == AREA_MAIN_MAP && (CGeneral::GetRandomNumber() & 0x1F) == 0)
-			copsForVehicle = FindPlayerVehicle();
+			copsForVehicle = FindPlayerVehicle() != nil;
 		uint8 maxCops;
 		if(CGame::currArea == AREA_MAIN_MAP)
 			maxCops = playerInfo->m_pPed->m_Wanted.m_MaxCops;
@@ -470,7 +478,8 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 	int32 maxPeds;
 	float numberMult = CIniFile::PedNumberMultiplier;
 	if(atFair){
-		numberMult = MinF(numberMult * 2.0f, 1.0f);
+		numberMult *= 2.0f;
+		numberMult = MinF(numberMult, 1.0f);
 		maxPeds = MaxNumberOfPedsInUseInterior;
 	}else
 		maxPeds = CGame::currArea == AREA_MAIN_MAP ? MaxNumberOfPedsInUse : MaxNumberOfPedsInUseInterior;
@@ -480,13 +489,13 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 	if(ms_nTotalPeds >= maxPeds && !addCop)
 		return false;
 
+	int32 i;
 	uint16 decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
 	if(decisionThreshold < zoneInfo.copPedThreshold || addCop){
 		pedTypeToAdd = PEDTYPE_COP;
 		modelToAdd = ChoosePolicePedOccupation();
 	}else{
 		bool atArmyBase = FindPopulationZone(playerCentreOfWorld, POPZONE_ARMYBASE) != nil;
-		int32 i;
 		for(i = 0; i < NUM_GANGS; i++){
 			if(decisionThreshold < zoneInfo.gangPedThreshold[i]){
 				if(CGeneral::GetRandomNumberInRange(0, 2) != 0 || atArmyBase || zoneInfo.gangPedThreshold[i] == 1000){
@@ -523,19 +532,18 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 	else
 		pedAmount = 1;
 	float minCreationDist = minDist;
+	float maxCreationDist = maxDist;
 	if(pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9 && !isSecurityGuard){
 		minCreationDist += CGeneral::GetRandomNumberInRange(30.0f, 60.0f);
-		maxDist += CGeneral::GetRandomNumberInRange(30.0f, 60.0f);
+		maxCreationDist += CGeneral::GetRandomNumberInRange(30.0f, 60.0f);
 	}
 
 	int32 node1, node2;
 	float randomPos;
-	bool denser = FindPopulationZone(playerCentreOfWorld, POPZONE_BEACH) || atFair;
-	if(!gpThePaths->GeneratePedCreationCoors(playerCentreOfWorld, denser, minCreationDist, maxDist, minDistOffScreen, maxDistOffScreen, &generatedCoors, &node1, &node2, &randomPos, nil))
+	if(!gpThePaths->GeneratePedCreationCoors(playerCentreOfWorld, FindPopulationZone(playerCentreOfWorld, POPZONE_BEACH) || atFair, minCreationDist, maxCreationDist, minDistOffScreen, maxDistOffScreen, &generatedCoors, &node1, &node2, &randomPos, nil))
 		return false;
 	// The ped appears in another zone than the one the player is in: choose again with its thresholds
 	if(m_AllRandomPedsThisType <= 0 && gpTheZones->FindInformationZoneForPosition(&playerCentreOfWorld) != gpTheZones->FindInformationZoneForPosition(&generatedCoors)){
-		int32 i;
 		if(!isSecurityGuard){
 			CZoneInfo pedZoneInfo;
 			gpTheZones->GetZoneInfoForTimeOfDay(&generatedCoors, &pedZoneInfo);
@@ -576,19 +584,16 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 	if(pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9 && !isSecurityGuard){
 		// Not more gang members near the player than the script allows
 		if(FindPlayerPed()){
-			CGangInfo *gang = &CGangs::Gang[pedTypeToAdd - PEDTYPE_GANG1];
-			if(gang->unk_1A != 0 && !CDarkel::FrenzyOnGoing()){
-				float radiusSq = gang->unk_18 * gang->unk_18;
+			if(CGangs::GetGangInfo(pedTypeToAdd - PEDTYPE_GANG1)->m_nMaxNear != 0 && !CDarkel::FrenzyOnGoing()){
+				float radiusSq = CGangs::GetGangInfo(pedTypeToAdd - PEDTYPE_GANG1)->m_nMaxNearRadius * CGangs::GetGangInfo(pedTypeToAdd - PEDTYPE_GANG1)->m_nMaxNearRadius;
 				int32 numNear = 0;
-				CPlayerTargets *playerTargets = FindPlayerPed()->GetTargets();
-				playerTargets->Compact(&playerTargets->m_lists[0]);
-				tPlayerTargetList targets = playerTargets->m_lists[0];
+				tPlayerTargetList targets = GetPedTargets(FindPlayerPed()->GetTargets());
 				for(int32 i = 0; i < targets.m_count; i++){
 					CPed *ped = static_cast<CPed*>(targets.m_targets[i].m_pEntity);
 					if(ped->m_nPedType >= PEDTYPE_GANG1)
 						if(ped->m_nPedType <= PEDTYPE_GANG9)
 							numNear += (ped->GetPosition() - generatedCoors).MagnitudeSqr() <= radiusSq;
-					if(numNear >= gang->unk_1A)
+					if(numNear >= CGangs::GetGangInfo(pedTypeToAdd - PEDTYPE_GANG1)->m_nMaxNear)
 						return false;
 				}
 			}
@@ -627,11 +632,11 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 		if(i < pedAmount){
 			CGeneral::GetRandomNumber();
 			if(gangLeader){	// left over from GTA III, no group gets here any more
-				float offsetMin, offsetMax;
-				offsetMin = offsetMax = i * 0.75f;
+				float offsetMax = i * 0.75f;
 				offsetMax += 0.75f;
-				float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMax);
-				float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMax);
+				float offsetMin = i * 0.75f;
+				float xOffset = RandomInRange(offsetMin, offsetMax);
+				float yOffset = RandomInRange(offsetMin, offsetMax);
 				if(CGeneral::GetRandomNumber() & 1)
 					xOffset = -xOffset;
 				if(CGeneral::GetRandomNumber() & 1)
@@ -679,13 +684,19 @@ bool CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOff
 		}
 		if(gonnaSunbathe){
 			newPed->m_fRotationCur = newPed->m_fRotationDest = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * TWOPI;
-			CGeneral::GetRandomNumberInRange(0, 2);	// result not used, chose the kind of the sunbathing in Vice City
-			newPed->SetWaitState(WAITSTATE_SUN_BATHE_IDLE, nil);
+			if(CGeneral::GetRandomOneInTwo())	// chose the kind of the sunbathing in Vice City, both the same here
+				newPed->SetWaitState(WAITSTATE_SUN_BATHE_IDLE, nil);
+			else
+				newPed->SetWaitState(WAITSTATE_SUN_BATHE_IDLE, nil);
 		}else{
 			newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 			// A skater without a way for skaters is removed again
 			if(((CPedModelInfo*)CModelInfo::GetModelInfo(newPed->CEntity::GetModelIndex()))->m_pedStatType == PEDSTAT_SKATER){
-				if(newPed->m_pNextPathNode == nil || !IsSkateable(newPed->m_pNextPathNode->GetPosition())){
+				CPathNode *node = newPed->m_pNextPathNode;
+				CVector nextPos;
+				if(node)
+					GetNodePosition(node, nextPos);
+				if(!node || !IsSkateable(nextPos)){
 					CWorld::Remove(newPed);
 					delete newPed;
 					return false;
@@ -727,7 +738,7 @@ CPed *CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, const CVector &c
 			}
 			if(value != WEAPONTYPE_UNARMED){
 				ped->GiveDelayedWeapon((eWeaponType)value, 25001);
-				ped->SetCurrentWeapon((int32)CWeaponInfo::GetWeaponInfo((eWeaponType)value)->m_nWeaponSlot);
+				ped->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo((eWeaponType)value)->m_nWeaponSlot);
 			}
 		}
 		return ped;
@@ -766,7 +777,7 @@ CPed *CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, const CVector &c
 		else
 			weapon = (eWeaponType)CGangs::GetGangWeapon2(pedType - PEDTYPE_GANG1);
 		ped->GiveDelayedWeapon(weapon, 25001);
-		ped->SetCurrentWeapon((int32)CWeaponInfo::GetWeaponInfo(weapon)->m_nWeaponSlot);
+		ped->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weapon)->m_nWeaponSlot);
 		return ped;
 	}
 	case PEDTYPE_CRIMINAL:
@@ -777,7 +788,7 @@ CPed *CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, const CVector &c
 		CWorld::Add(ped);
 		if(ms_bGivePedsWeapons && pedType == PEDTYPE_PROSTITUTE){
 			ped->GiveDelayedWeapon(WEAPONTYPE_COLT45, 25001);
-			ped->SetCurrentWeapon((int32)CWeaponInfo::GetWeaponInfo(WEAPONTYPE_COLT45)->m_nWeaponSlot);
+			ped->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_COLT45)->m_nWeaponSlot);
 		}
 		return ped;
 	}
@@ -982,8 +993,10 @@ int32 CPopulation::ChooseGangOccupation(int32 gang)
 
 CPed *CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 {
+	bool modelIsLoaded = true;
+	int32 defaultModel = VCS_MI_MALE01;
 	int32 miamiViceIndex = 0;
-	bool modelIsLoaded = true, isGangMember = false;
+	bool isGangMember = false;
 	int32 pedType;
 	int32 model;	// eCopType, model index or nothing, depends on the ped type
 	CVector pos;
@@ -1071,7 +1084,7 @@ CPed *CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 				model = ChooseNextCivilianOccupation(zoneInfo.pedGroup);
 			}
 			if(i == -1)
-				model = VCS_MI_MALE01;
+				model = defaultModel;
 			pedType = GetPedTypeOfModel(model);
 		}
 		break;
@@ -1190,7 +1203,7 @@ void CPopulation::PlaceGangMembers(ePedType pedType, int32 pedAmount, const CVec
 }
 
 // Names ours
-inline void SetGangAccuracy(CPed *ped, CGangInfo *gang) { ped->m_wepAccuracy = MinF((uint8)gang->unk_D * 1.25f, 100.0f); }
+inline void SetGangAccuracy(CPed *ped, CGangInfo *gang) { ped->m_wepAccuracy = MinF((uint8)gang->m_nAccuracy * 1.25f, 100.0f); }
 bool IsBikerGang(ePedType pedType);	// 0x219A68, the fourth gang
 
 void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount, const CVector &coors)
@@ -1213,7 +1226,7 @@ void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount,
 	leader->SetObjective(OBJECTIVE_NONE);
 	leader->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 	leader->bIsLeader = true;
-	leader->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->unk_D * 1.25f);
+	leader->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->m_nAccuracy * 1.25f);
 	if(CGangs::GetWillAttackPlayerWithCops(pedType))
 		leader->bCanAttackPlayerWithCops = true;
 
@@ -1228,7 +1241,7 @@ void CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount,
 			if(ped){
 				ped->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, leader);
 				ped->SetFormation((eFormation)i);
-				ped->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->unk_D * 1.25f);
+				ped->m_wepAccuracy = Min(100.0f, (uint8)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->m_nAccuracy * 1.25f);
 				CVector pos = ped->GetFormationPosition();
 				bool foundGround;
 				float pedZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, &foundGround) + 1.0f;
@@ -1264,7 +1277,7 @@ void CPopulation::PlaceGangMembersInCircle(ePedType pedType, int32 pedAmount, co
 		return;
 	float angle = TWOPI / pedAmount;
 	float radius = sqrtf(0.5f / (1.0f - cosf(angle)));	// neighbours stand one metre apart
-	if(TheCamera.IsSphereVisible(coors, radius) && IsTooCloseToPlayer(coors))
+	if(TheCamera.IsSphereVisible(coors, radius) && (coors - FindPlayerPed()->GetPosition()).Magnitude2D() < GetMinCreationDist())
 		return;
 	if(!CPedPlacement::IsPositionClearForPed(coors, radius, -1, nil))
 		return;
@@ -1282,8 +1295,9 @@ void CPopulation::PlaceGangMembersInCircle(ePedType pedType, int32 pedAmount, co
 		else
 			radiusOffset = radius * GetRandomNumberInRange(-0.2f, 0.2f);
 		float pedAngle = angle * i + angleOffset;
+		float cosAngle = cosf(pedAngle);
 		float pedRadius = radius + radiusOffset;
-		float dx = pedRadius * cosf(pedAngle);
+		float dx = pedRadius * cosAngle;
 		float dy = pedRadius * sinf(pedAngle);
 		bool found;
 		float z = CWorld::FindGroundZFor3DCoord(coors.x + dx, coors.y + dy, coors.z + 1.0f, &found) + 1.0f;
@@ -1297,15 +1311,16 @@ void CPopulation::PlaceGangMembersInCircle(ePedType pedType, int32 pedAmount, co
 			continue;
 
 		CEntity *obstacles[4];
-		for(int32 j = 0; j < 4; j++)
-			obstacles[j] = nil;
+		int32 k;
+		for(k = 0; k < 4; k++)
+			obstacles[k] = nil;
 		CPedPlacement::IsPositionClearForPed(pos, CModelInfo::GetColModel(model)->boundingSphere.radius, 4, obstacles);
 		bool blocked = false;
 		for(int32 j = 0; j < 4; j++)
 			if(obstacles[j]){
 				CEntity *obstacle = obstacles[j];
 				bool isOneOfUs = false;
-				for(int32 k = 0; k < numPeds; k++)
+				for(k = 0; k < numPeds; k++)
 					if(obstacle == peds[k]){
 						isOneOfUs = true;
 						break;
@@ -1330,7 +1345,7 @@ void CPopulation::PlaceGangMembersInCircle(ePedType pedType, int32 pedAmount, co
 			if(ped){
 				peds[numPeds++] = ped;
 				ped->m_fRotationDest = ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(coors.x, coors.y, pos.x, pos.y);
-				SetGangAccuracy(ped, &CGangs::Gang[pedType - PEDTYPE_GANG1]);
+				SetGangAccuracy(ped, CGangs::GetGangInfo(pedType - PEDTYPE_GANG1));
 				if(CGangs::GetWillAttackPlayerWithCops(pedType))
 					ped->bCanAttackPlayerWithCops = true;
 				CVisibilityComponents::SetElementGroupAlpha((RslElementGroup*)ped->m_rslObject, 0);
@@ -1346,17 +1361,15 @@ void CPopulation::PlaceGangMembersInCircle(ePedType pedType, int32 pedAmount, co
 		return;
 	}else{
 		// They talk in pairs; with an odd number one of them faces the first
-		int32 odd = numPeds & 1;
-		int32 next;
-		for(i = 0; i < numPeds / 2; i = next){
-			next = i + 1;
+		for(i = 0; i < numPeds / 2; i++){
 			if(!isBikerGang){
+				int32 next = i + 1;
 				peds[i]->SetChat(peds[numPeds - next], 100000);
 				peds[numPeds - next]->SetChat(peds[i], 100000);
 			}else if(i == 0)
 				peds[0]->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 		}
-		if(odd){
+		if(numPeds & 1){
 			CPed *ped = peds[(numPeds - 1) / 2];
 			ped->SetHeading(CGeneral::GetRadianAngleBetweenPoints(ped->GetPosition().x, ped->GetPosition().y, peds[0]->GetPosition().x, peds[0]->GetPosition().y));
 			ped->SetPedState(PED_UNKNOWN);
@@ -1377,18 +1390,21 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 gro
 	int32 numPeds = CGeneral::GetRandomNumberInRange(0, 4) + 3;
 	float angleStep = TWOPI / numPeds;
 	float circleRadius = sqrtf(0.5f / (1.0f - cosf(angleStep)));
-	if(TheCamera.IsSphereVisible(coors, circleRadius) && IsTooCloseToPlayer(coors))
+	if(TheCamera.IsSphereVisible(coors, circleRadius) && (coors - FindPlayerPed()->GetPosition()).Magnitude2D() < PedCreationDistMultiplier() * MIN_CREATION_DIST)
 		return;
 	if(!CPedPlacement::IsPositionClearForPed(coors, circleRadius, -1, nil))
 		return;
 	CVector leaderPos;
 	CPed *createdPeds[8];
 	int32 numCreated = 0;
-	for(int32 i = 0; i < numPeds; i++){
-		CEntity *obstacles[8];
+	int32 j, k;
+	int32 i;
+	for(i = 0; i < numPeds; i++){
 		bool foundGround;
-		float angle = angleStep * i + angleStep * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-		float dist = circleRadius + circleRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+		float angleOffset = angleStep * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+		float radiusOffset = circleRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+		float angle = angleStep * i + angleOffset;
+		float dist = circleRadius + radiusOffset;
 		float xOffset = dist * cosf(angle);
 		float yOffset = dist * sinf(angle);
 		float groundZ = CWorld::FindGroundZFor3DCoord(coors.x + xOffset, coors.y + yOffset, coors.z + 1.0f, &foundGround) + 1.0f;
@@ -1401,15 +1417,16 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 gro
 		ePedType pedType = (ePedType)GetPedTypeOfModel(model);
 		if(!IsPedModelLoaded(model))
 			continue;
-		for(int32 j = 0; j < 8; j++)
-			obstacles[j] = nil;
+		CEntity *obstacles[8];
+		for(k = 0; k < 8; k++)
+			obstacles[k] = nil;
 		CPedPlacement::IsPositionClearForPed(finalPos, CModelInfo::GetColModel(model)->boundingSphere.radius, 8, obstacles);
 		bool foundObstacle = false;
-		for(int32 j = 0; j < 8; j++){
+		for(j = 0; j < 8; j++){
 			CEntity *obstacle = obstacles[j];
 			if(obstacle){
 				bool isMember = false;
-				for(int32 k = 0; k < numCreated; k++)
+				for(k = 0; k < numCreated; k++)
 					if(obstacle == createdPeds[k]){
 						isMember = true;
 						break;
@@ -1444,10 +1461,10 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 gro
 		}
 	}
 	if(numCreated < 7){	// always so, there are not more than six
-		for(int32 i = 0; i < numCreated; i++)
+		for(i = 0; i < numCreated; i++)
 			RemovePed(createdPeds[i]);
 	}else{
-		for(int32 i = 0; i < numCreated / 2; i++){
+		for(i = 0; i < numCreated / 2; i++){
 			createdPeds[i]->SetChat(createdPeds[numCreated - 1 - i], 100000);
 			createdPeds[numCreated - 1 - i]->SetChat(createdPeds[i], 100000);
 		}
@@ -1458,7 +1475,7 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &coors, int32 gro
 		}
 		if(numCreated >= 2){
 			createdPeds[0]->bIsLeader = true;
-			for(int32 i = 1; i < numCreated; i++)
+			for(i = 1; i < numCreated; i++)
 				createdPeds[i]->SetLeader(createdPeds[0]);
 		}
 	}

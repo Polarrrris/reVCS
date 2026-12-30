@@ -254,7 +254,7 @@ CPed::SetObjective(eObjective newObj)
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
-	if(entity == NULL || GetPedState() == PED_DIE || GetPedState() == PED_DEAD || GetPedState() == (PedState)32 || GetFight(this)->bUnk08_9)
+	if(entity == NULL || GetPedState() == PED_DIE || GetPedState() == PED_DEAD || GetPedState() == (PedState)32 || GetFight(this)->bIsHeld)
 		return;
 	if(m_prevObjective == newObj && newObj != OBJECTIVE_NONE)
 		return;
@@ -291,7 +291,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 		case OBJECTIVE_SOLICIT_FOOT:
 			if((void*)m_pedInObjective == entity)
 				return;
-			if(bUnk1C8_37)
+			if(bFollowsWayOnGrid)
 				ClearFollowPath();
 			break;
 		case OBJECTIVE_SET_LEADER:
@@ -462,7 +462,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 			case OBJECTIVE_SPRINT_TO_AREA:
 				if (m_nextRoutePointPos == dest && m_distanceToCountSeekDone == safeDist)
 					return;
-				if (bUnk1C8_37)
+				if (bFollowsWayOnGrid)
 					ClearFollowPath();
 				break;
 			case OBJECTIVE_GUARD_SPOT:
@@ -492,7 +492,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 			m_nextRoutePointPos = dest;
 			SetSeekPos(m_nextRoutePointPos);
 			bUsePedNodeSeek = true;
-			if (bUnk1C8_37)
+			if (bFollowsWayOnGrid)
 				ClearFollowPath();
 			break;
 		case OBJECTIVE_GUARD_SPOT:
@@ -507,6 +507,8 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
+	float guardRadius = 5.0f;
+
 	if(GetPedState() == PED_DIE || GetPedState() == PED_DEAD)
 		return;
 	if(m_prevObjective == newObj && newObj != OBJECTIVE_NONE)
@@ -519,7 +521,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		case OBJECTIVE_SPRINT_TO_AREA:
 			if(m_nextRoutePointPos == dest)
 				return;
-			if(bUnk1C8_37)
+			if(bFollowsWayOnGrid)
 				ClearFollowPath();
 			break;
 		case OBJECTIVE_GUARD_SPOT:
@@ -562,7 +564,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		m_nextRoutePointPos = dest;
 		SetSeekPos(m_nextRoutePointPos);
 		SetDistanceToCountSeekDone(0.5f);
-		if(bUnk1C8_37)
+		if(bFollowsWayOnGrid)
 			ClearFollowPath();
 		if(newObj == OBJECTIVE_GOTO_SEAT_ON_FOOT){
 			SetDistanceToCountSeekDone(m_attractor->GetDistanceToCountSeekDone());
@@ -605,7 +607,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 	}
 	case OBJECTIVE_GUARD_SPOT:
 		m_vecSpotToGuard = dest;
-		m_radiusToGuard = 5.0f;
+		m_radiusToGuard = guardRadius;
 		SetMoveState(PEDMOVE_STILL);
 		break;
 	default:
@@ -908,6 +910,15 @@ CPed::RestorePreviousObjective()
 	bObjectiveCompleted = false;
 }
 
+// name ours
+static inline float
+GetShotRange(const CWeaponInfo *info)
+{
+	if (info->m_eWeaponFire == WEAPON_FIRE_MELEE)
+		return 1.5f;
+	return info->m_fRange;
+}
+
 void
 CPed::ProcessObjective()
 {
@@ -965,22 +976,22 @@ CPed::ProcessObjective()
 				} else if (m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
 					CVehicle *carToSteal = NULL;
 					float closestCarDist = nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST;
+					CVector vehDistVec;
 					int16 lastVehicle;
 					CEntity *vehicles[8];
 					CWorld::FindObjectsInRange(CVector(GetPosition()), closestCarDist, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
 					for (int16 i = 0; i < lastVehicle; i++) {
 						CVehicle *nearVeh = (CVehicle*)vehicles[i];
-						if (GetObjective() == OBJECTIVE_STEAL_ANY_MISSION_CAR || nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
-							if (!(nearVeh->m_vecMoveSpeed.Magnitude() > 0.1f)) {
-								if (nearVeh->CanPedOpenLocks(this)) {
-									CVector vehDistVec;
-									vehDistVec = GetPosition() - nearVeh->GetPosition();
-									float vehDist = vehDistVec.Magnitude();
-									if (vehDist < closestCarDist) {
-										carToSteal = nearVeh;
-										closestCarDist = vehDist;
-									}
-								}
+						if (GetObjective() != OBJECTIVE_STEAL_ANY_MISSION_CAR && nearVeh->VehicleCreatedBy == MISSION_VEHICLE)
+							continue;
+						if (nearVeh->m_vecMoveSpeed.Magnitude() > 0.1f)
+							continue;
+						if (nearVeh->CanPedOpenLocks(this)) {
+							vehDistVec = GetPosition() - nearVeh->GetPosition();
+							float vehDist = vehDistVec.Magnitude();
+							if (vehDist < closestCarDist) {
+								closestCarDist = vehDist;
+								carToSteal = nearVeh;
 							}
 						}
 					}
@@ -1057,7 +1068,8 @@ CPed::ProcessObjective()
 					GetPedAttractorManager()->DeRegisterPed(this, m_attractor);
 					break;
 				}
-				if (!pVan->pDriver || !pVan->pDriver->IsPlayer() || pVan->pDriver->GetPedState() == PED_ARRESTED || pVan->pDriver->GetPedState() == PED_DEAD) {
+				if (!pVan->pDriver || !pVan->pDriver->IsPlayer() ||
+					(pVan->pDriver && (pVan->pDriver->GetPedState() == PED_ARRESTED || pVan->pDriver->GetPedState() == PED_DEAD))) {
 					GetPedAttractorManager()->DeRegisterPed(this, m_attractor);
 					break;
 				}
@@ -1078,24 +1090,23 @@ CPed::ProcessObjective()
 					int32 ystart = Max(CWorld::SectorIndexY(GetPosition().y - 10.0f), 0);
 					int32 xend = Min(CWorld::SectorIndexX(GetPosition().x + 10.0f), NUMSECTORS_X - 1);
 					int32 yend = Min(CWorld::SectorIndexY(GetPosition().y + 10.0f), NUMSECTORS_Y - 1);
-					float minDistance = SQR(10.0f);
 					CVehicle* pBus = NULL;
+					float minDistance = SQR(10.0f);
 					for (int y = ystart; y <= yend; y++) {
 						for (int x = xstart; x <= xend; x++) {
 							CSector* s = CWorld::GetSector(x, y);
-							for (CPtrNode* pNode = s->m_lists[ENTITYLIST_VEHICLES].first; pNode != NULL; pNode = pNode->next) {
+							for (CPtrNode* pNode = s->m_lists[ENTITYLIST_VEHICLES].first; pNode != NULL;) {
 								CEntity* pEntity = (CEntity*)pNode->item;
-								if (pEntity->GetType() != ENTITY_TYPE_VEHICLE)
-									continue;
-								CVehicle* pVehicle = (CVehicle*)pEntity;
-								if (!pVehicle->bIsBus)
-									continue;
-								if (pVehicle->GetMoveSpeed().MagnitudeSqr() >= SQR(0.005f))
-									continue;
-								float distanceSq = (GetPosition() - pVehicle->GetPosition()).MagnitudeSqr();
-								if (distanceSq < minDistance) {
-									minDistance = distanceSq;
-									pBus = pVehicle;
+								pNode = pNode->next;
+								if (pEntity->GetType() == ENTITY_TYPE_VEHICLE) {
+									CVehicle* pVehicle = (CVehicle*)pEntity;
+									if (pVehicle->bIsBus && pVehicle->GetMoveSpeed().MagnitudeSqr() < SQR(0.005f)) {
+										float distanceSq = (GetPosition() - pVehicle->GetPosition()).MagnitudeSqr();
+										if (distanceSq < minDistance) {
+											minDistance = distanceSq;
+											pBus = pVehicle;
+										}
+									}
 								}
 							}
 						}
@@ -1194,13 +1205,13 @@ CPed::ProcessObjective()
 						break;
 					}
 					if (m_objectiveTimer && m_objectiveTimer < CTimer::GetTimeInMilliseconds()) {
-						if (GetPedState() != PED_CARJACK && GetPedState() != PED_ENTER_CAR) {
+						if (GetPedState() != PED_ENTER_CAR && GetPedState() != PED_CARJACK) {
 							bool foundSeat = false;
 							// bit 9: must not sit in front, bit 10: must not sit in the back
-							if (!bUnk1D0_48 && !GetCarInObjective()->GetPassenger(0) && !(GetCarInObjective()->m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+							if (!bOnlySitsInRear && !GetCarInObjective()->GetPassenger(0) && !(GetCarInObjective()->m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
 								m_vehDoor = CAR_DOOR_RF;
 								foundSeat = true;
-							} else if (!bUnk1D0_49) {
+							} else if (!bOnlySitsInFront) {
 								if (!GetCarInObjective()->GetPassenger(1) && !(GetCarInObjective()->m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
 									m_vehDoor = CAR_DOOR_LR;
 									foundSeat = true;
@@ -1216,8 +1227,9 @@ CPed::ProcessObjective()
 								}
 							}
 							if (foundSeat) {
-								CVector doorPos = GetPositionToOpenCarDoor(GetCarInObjective(), m_vehDoor, this);
-								SetPosition(CVector(doorPos));
+								CVector doorPos;
+								doorPos = GetPositionToOpenCarDoor(GetCarInObjective(), m_vehDoor, this);
+								SetPosition(doorPos);
 								SetEnterCar(GetCarInObjective(), m_vehDoor);
 							}
 						}
@@ -1262,11 +1274,11 @@ CPed::ProcessObjective()
 							RestorePreviousState();
 							return;
 						}
-						if (GetCarInObjective()->GetVehicleType() != VEHICLE_TYPE_BOAT || GetPedState() == PED_SEEK_IN_BOAT) {
+						if (GetCarInObjective()->GetVehicleType() == VEHICLE_TYPE_BOAT && GetPedState() != PED_SEEK_IN_BOAT) {
+							SetSeekBoatPosition(GetCarInObjective());
+						} else {
 							if (GetPedState() != PED_SEEK_CAR)
 								SetSeekCar(GetCarInObjective(), 0);
-						} else {
-							SetSeekBoatPosition(GetCarInObjective());
 						}
 						if (GetMoveState() == PEDMOVE_STILL && !bVehEnterDoorIsBlocked)
 							SetMoveState(PEDMOVE_RUN);
@@ -1295,7 +1307,7 @@ CPed::ProcessObjective()
 												SetMyVehicle(NULL);
 										}
 									}
-								} else if (InVehicle() && m_pMyVehicle != GetCarInObjective()) {
+								} else if (InVehicle() && m_pMyVehicle != m_carInObjective) {
 									SetExitCar(m_pMyVehicle, 0);
 								} else if (GetPedState() != PED_FIGHT) {
 									bObjectiveCompleted = true;
@@ -1314,32 +1326,30 @@ CPed::ProcessObjective()
 				// fall through
 			case OBJECTIVE_LEAVE_CAR:
 				if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
+					CPed *player = FindPlayerPed();
 					bool leave = false;
 					bool giveUp = false;
-					if (FindPlayerPed() == this) {
+					if (player == this) {
 						if (InVehicle() && m_pMyVehicle) {
 							// a player who accelerates stays in the vehicle
 							if (!CPad::GetPad(0)->GetAccelerate())
 								leave = true;
-							else if (m_pMyVehicle->pDriver != this)
-								leave = !m_pMyVehicle->IsPassenger(this);
+							else if (m_pMyVehicle->pDriver != this && !m_pMyVehicle->IsPassenger(this))
+								leave = true;
 							giveUp = !leave;
 						} else
 							giveUp = true;
 					} else {
-						if (InVehicle()) {
-							if (m_pMyVehicle) {
-								// a cop waits until the vehicle stands
-								if (m_nPedType != PEDTYPE_COP || m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
+						if (InVehicle() && m_pMyVehicle) {
+							// a cop waits until the vehicle stands
+							if (m_nPedType != PEDTYPE_COP || m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
+								leave = true;
+							else {
+								CVector speed = m_pMyVehicle->GetMoveSpeed();
+								speed.z = 0.0f;
+								if (speed.MagnitudeSqr() < SQR(0.005f))
 									leave = true;
-								else {
-									CVector speed = m_pMyVehicle->GetMoveSpeed();
-									speed.z = 0.0f;
-									if (speed.MagnitudeSqr() < SQR(0.005f))
-										leave = true;
-								}
-							} else
-								giveUp = true;
+							}
 						} else
 							giveUp = true;
 					}
@@ -1348,12 +1358,12 @@ CPed::ProcessObjective()
 							if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
 								SetExitBoat(m_pMyVehicle);
 							else
-											SetExitCar(m_pMyVehicle, 0);
-										}
-									} else if (giveUp) {
-										RestorePreviousObjective();
-									}
-								}
+								SetExitCar(m_pMyVehicle, 0);
+						}
+					} else if (giveUp) {
+						RestorePreviousObjective();
+					}
+				}
 				if (CTheScripts::IsPlayerOnAMission() && FindPlayerVehicle() && FindPlayerVehicle()->IsPassenger(this)) {
 					if (m_leaveCarTimer != 0)
 						m_leaveCarTimer = 0;
@@ -1392,7 +1402,7 @@ CPed::ProcessObjective()
 				if (InVehicle() == true && m_pMyVehicle) {
 					if (GetPedState() == PED_DRIVING)
 						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				} else if (GetPedState() != PED_FLEE_ENTITY && !GetFight(this)->GetFightMove().GetUnk28_34()) {
+				} else if (GetPedState() != PED_FLEE_ENTITY && !GetFight(this)->GetFightMove().CannotBeInterrupted()) {
 					if (GetObjective() == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
 						SetFlee(GetPedInObjective(), 0);
 					else
@@ -1477,12 +1487,11 @@ CPed::ProcessObjective()
 					break;
 				}
 				if (distWithTarget.Magnitude() > ENTER_CAR_MAX_DIST) {
-					if (m_pMyVehicle) {
-						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-					} else {
+					if (!m_pMyVehicle) {
 						float closestVehDist = SQR(60.0f);
 						int16 lastVehicle;
 						CEntity* vehicles[8];
+						CVector vehDistVec;
 						// NB: 25.0f in here is prolly a forgotten setting, all other places now use 50.0f (ENTER_CAR_MAX_DIST)
 						CWorld::FindObjectsInRange(CVector(GetPosition()), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
 						CVehicle* foundVeh = NULL;
@@ -1493,7 +1502,6 @@ CPed::ProcessObjective()
 							CVector vehSpeed = nearVeh->GetSpeed();
 							CVector ourSpeed = GetSpeed();
 							*/
-							CVector vehDistVec;
 							vehDistVec = nearVeh->GetPosition() - GetPosition();
 							if (vehDistVec.MagnitudeSqr() < closestVehDist && GetPedInObjective()->m_pMyVehicle != nearVeh) {
 								foundVeh = nearVeh;
@@ -1505,6 +1513,8 @@ CPed::ProcessObjective()
 							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
 						}
+					} else {
+						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 					}
 					break;
 				}
@@ -1521,7 +1531,7 @@ CPed::ProcessObjective()
 					if (m_attractor)
 						GetPedAttractorManager()->DeRegisterPed(this, m_attractor);
 				} else {
-					if (bUnk1C8_37)
+					if (bFollowsWayOnGrid)
 						ClearFollowPath();
 					distWithTarget = m_nextRoutePointPos - GetPosition();
 					distWithTarget.z = 0.0f;
@@ -1548,8 +1558,8 @@ CPed::ProcessObjective()
 							}
 							if (!pIceCreamVan->pDriver ||
 								!pIceCreamVan->pDriver->IsPlayer() ||
-								pIceCreamVan->pDriver->GetPedState() == PED_ARRESTED ||
-								pIceCreamVan->pDriver->GetPedState() == PED_DEAD) {
+								(pIceCreamVan->pDriver && (pIceCreamVan->pDriver->GetPedState() == PED_ARRESTED ||
+								pIceCreamVan->pDriver->GetPedState() == PED_DEAD))) {
 								GetPedAttractorManager()->DeRegisterPed(this, m_attractor);
 								return;
 							}
@@ -1613,7 +1623,8 @@ CPed::ProcessObjective()
 									ClearObjective();
 									m_prevObjective = OBJECTIVE_NONE;
 									SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-									m_objectiveTimer = CTimer::GetTimeInMilliseconds() + m_attractor->GetHeadOfQueueWaitTime();
+									float waitTime = m_attractor->GetHeadOfQueueWaitTime();
+									m_objectiveTimer = CTimer::GetTimeInMilliseconds() + waitTime;
 								} else if (GetObjective() == OBJECTIVE_GOTO_SHELTER_ON_FOOT) {
 									m_prevObjective = OBJECTIVE_NONE;
 									SetObjective(OBJECTIVE_WAIT_ON_FOOT_AT_SHELTER);
@@ -1694,8 +1705,9 @@ CPed::ProcessObjective()
 								&& !m_pMyVehicle->m_nGettingInFlags) {
 								m_pMyVehicle->SetStatus(STATUS_PHYSICS);
 								if (m_nPedType == PEDTYPE_COP) {
-									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.GetWantedLevel() * 0.1f + 0.6f) * (m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * GAME_SPEED_TO_CARAI_SPEED);
-									m_pMyVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel(m_pMyVehicle);
+									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * GAME_SPEED_TO_CARAI_SPEED) * (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.GetWantedLevel() * 0.1f + 0.6f);
+									CVehicle *vehicle = m_pMyVehicle;
+									vehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel(vehicle);
 								} else {
 									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * (0.8f * GAME_SPEED_TO_CARAI_SPEED);
 									m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
@@ -1706,15 +1718,11 @@ CPed::ProcessObjective()
 						break;
 					}
 					if (distWithTarget.Magnitude() > ENTER_CAR_MAX_DIST && !bKindaStayInSamePlace && !m_attachedTo) {
-						if (m_pMyVehicle) {
-							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-							bIsRunning = true;
-							break;
-						} else {
+						if (!m_pMyVehicle) {
 							float closestVehDist = 15.0f;
 							int16 lastVehicle;
 							CEntity* vehicles[8];
+							CVector vehDistVec;
 							CWorld::FindObjectsInRange(CVector(GetPosition()), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
 							CVehicle *foundVeh = NULL;
 							for (int16 i = 0; i < lastVehicle; i++) {
@@ -1724,7 +1732,6 @@ CPed::ProcessObjective()
 								CVector vehSpeed = nearVeh->GetSpeed();
 								CVector ourSpeed = GetSpeed();
 								*/
-								CVector vehDistVec;
 								vehDistVec = nearVeh->GetPosition() - GetPosition();
 								if (vehDistVec.Magnitude() < closestVehDist && GetPedInObjective()->m_pMyVehicle != nearVeh
 									&& nearVeh->CanPedOpenLocks(this) && nearVeh->m_fHealth > 250.0f && nearVeh->GetStatus() != STATUS_WRECKED) {
@@ -1734,56 +1741,62 @@ CPed::ProcessObjective()
 							}
 							SetMyVehicle(foundVeh);
 							if (m_pMyVehicle) {
-									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-									SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-									bIsRunning = true;
-								} else {
-									if (!GetIsOnScreen()) {
-								CVector ourPos = GetPosition();
-								int closestNode = gpThePaths->FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f, false, false, false, false);
-								if (closestNode >= 0) {
-									int16 colliding;
-									CWorld::FindObjectsKindaColliding(
-										gpThePaths->m_pathNodes[closestNode].GetPosition(), 10.0f, true, &colliding, 2, NULL, false, true, true, false, false);
-									if (!colliding) {
-										CZoneInfo zoneInfo;
-										int32 chosenCarClass;
-										gpTheZones->GetZoneInfoForTimeOfDay(&ourPos, &zoneInfo);
-										int chosenModel = CCarCtrl::ChooseModel(&zoneInfo, &chosenCarClass);
-										CVehicle *newVeh = NULL;
-										if (chosenModel != -1) {
-											if (CModelInfo::IsBikeModel(chosenModel)) {
-												newVeh = new CBike(chosenModel, RANDOM_VEHICLE);
-											} else {
-												newVeh = new CAutomobile(chosenModel, RANDOM_VEHICLE);
+								m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+								SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
+								bIsRunning = true;
+							} else {
+								if (!GetIsOnScreen()) {
+									CZoneInfo zoneInfo;
+									CVector ourPos = GetPosition();
+									int closestNode = gpThePaths->FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f, false, false, false, false);
+									if (closestNode >= 0) {
+										int16 colliding;
+										CWorld::FindObjectsKindaColliding(
+											gpThePaths->m_pathNodes[closestNode].GetPosition(), 10.0f, true, &colliding, 2, NULL, false, true, true, false, false);
+										if (!colliding) {
+											int32 chosenCarClass;
+											gpTheZones->GetZoneInfoForTimeOfDay(&ourPos, &zoneInfo);
+											int chosenModel = CCarCtrl::ChooseModel(&zoneInfo, &chosenCarClass);
+											CVehicle *newVeh = NULL;
+											if (chosenModel != -1) {
+												if (CModelInfo::IsBikeModel(chosenModel)) {
+													newVeh = new CBike(chosenModel, RANDOM_VEHICLE);
+												} else {
+													newVeh = new CAutomobile(chosenModel, RANDOM_VEHICLE);
+												}
+											}
+											if (newVeh) {
+												CVector nodePos;
+												gpThePaths->m_pathNodes[closestNode].GetPosition(nodePos);
+												newVeh->SetPosition(nodePos + CVector(0.0f, 0.0f, 4.0f));
+												newVeh->SetOrientation(0.0f, 0.0f, DEGTORAD(200.0f));
+												newVeh->SetStatus(STATUS_ABANDONED);
+												newVeh->m_nDoorLock = CARLOCK_UNLOCKED;
+												CWorld::Add(newVeh);
+												SetMyVehicle(newVeh);
+												if (m_pMyVehicle) {
+													m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+													SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
+													bIsRunning = true;
+												}
 											}
 										}
-										if (newVeh) {
-											CVector nodePos = gpThePaths->m_pathNodes[closestNode].GetPosition();
-											newVeh->SetPosition(nodePos + CVector(0.0f, 0.0f, 4.0f));
-											newVeh->SetOrientation(0.0f, 0.0f, DEGTORAD(200.0f));
-											newVeh->SetStatus(STATUS_ABANDONED);
-											newVeh->m_nDoorLock = CARLOCK_UNLOCKED;
-											CWorld::Add(newVeh);
-											SetMyVehicle(newVeh);
-																			if (m_pMyVehicle) {
-																				m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-																				SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-																				bIsRunning = true;
-																			}
-																		}
-																	}
-																}
-															}
-															if (m_pMyVehicle)
-																break;
-														}
-													}
-												}
-											} else {
-												ClearLookFlag();
-												bObjectiveCompleted = true;
-											}
+									}
+								}
+								if (m_pMyVehicle)
+									break;
+							}
+						} else {
+							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
+							bIsRunning = true;
+							break;
+						}
+					}
+				} else {
+					ClearLookFlag();
+					bObjectiveCompleted = true;
+				}
 			}
 			case OBJECTIVE_KILL_CHAR_ON_FOOT:
 			{
@@ -1806,6 +1819,9 @@ CPed::ProcessObjective()
 					if (status == WATCH_UNTIL_HE_DISAPPEARS) {
 						SetMoveAnim();
 						return;
+					} else if (status == CANT_ATTACK) {
+						SetMoveAnim();
+						break;
 					}
 				}
 				SetMoveAnim();
@@ -1814,7 +1830,8 @@ CPed::ProcessObjective()
 			case OBJECTIVE_KILL_CHAR_ON_BOAT:
 				SetPedStats(PEDSTAT_TOUGH_GUY);
 				if (InVehicle()) {
-					if (GetPedInObjective() && GetPedInObjective()->m_pCurrentPhysSurface != m_pMyVehicle) {
+					CVehicle *vehicle = m_pMyVehicle;
+					if (m_pedInObjective && m_pedInObjective->m_pCurrentPhysSurface != vehicle) {
 						bObjectiveCompleted = true;
 						ClearObjective();
 						CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
@@ -1822,11 +1839,16 @@ CPed::ProcessObjective()
 						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * GAME_SPEED_TO_CARAI_SPEED;
 						m_pMyVehicle->SetStatus(STATUS_PHYSICS);
 					} else {
-						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+						SetObjective(OBJECTIVE_LEAVE_CAR, vehicle);
 					}
-				} else if (GetPedInObjective() && !GetPedInObjective()->DyingOrDead() &&
-					(!m_pCurrentPhysSurface || !GetPedInObjective()->m_pCurrentPhysSurface ||
-						GetPedInObjective()->m_pCurrentPhysSurface == m_pCurrentPhysSurface || InVehicle())) {
+				} else if (!GetPedInObjective() || GetPedInObjective()->GetPedState() == PED_DIE || GetPedInObjective()->GetPedState() == PED_DEAD ||
+				           (m_pCurrentPhysSurface && GetPedInObjective()->m_pCurrentPhysSurface &&
+				            GetPedInObjective()->m_pCurrentPhysSurface != m_pCurrentPhysSurface && !InVehicle())) {
+					ClearLookFlag();
+					SetMoveAnim();
+					if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->IsVehicle())
+						SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pCurrentPhysSurface);
+				} else {
 					CVehicle *boatWeAreOn = NULL;
 					if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->GetType() == ENTITY_TYPE_VEHICLE &&
 					    (((CVehicle*)m_pCurrentPhysSurface)->GetVehicleType() == VEHICLE_TYPE_BOAT || ((CVehicle*)m_pCurrentPhysSurface)->GetVehicleType() == VEHICLE_TYPE_JETSKI))
@@ -1845,16 +1867,12 @@ CPed::ProcessObjective()
 						} else if (GetIsInWater())
 							SetDrowning();
 					} else if (boatWeAreOn) {
-						SetObjective(OBJECTIVE_RUN_TO_AREA, boatWeAreOn->GetPosition() - (boatWeAreOn->GetForward() * 10.f));
+						CVector runTo = boatWeAreOn->GetPosition() - boatWeAreOn->GetForward() * 10.0f;
+						SetObjective(OBJECTIVE_RUN_TO_AREA, runTo);
 					} else if (GetPedInObjective()) {
 						SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, GetPedInObjective());
 					}
 					SetMoveAnim();
-				} else {
-					ClearLookFlag();
-					SetMoveAnim();
-					if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->IsVehicle())
-						SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pCurrentPhysSurface);
 				}
 				break;
 			case OBJECTIVE_GOTO_CHAR_ON_FOOT:
@@ -1930,7 +1948,8 @@ CPed::ProcessObjective()
 			case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 			{
 				if (GetPedInObjective()) {
-					CVector posToGo = GetFormationPosition();
+					CVector posToGo;
+					posToGo = GetFormationPosition();
 					distWithTarget = posToGo - carOrOurPos;
 					SetSeek(posToGo, 1.0f);
 					if (distWithTarget.Magnitude() > 3.0f) {
@@ -1948,85 +1967,85 @@ CPed::ProcessObjective()
 			}
 			case OBJECTIVE_DESTROY_CAR:
 			{
-				if (!GetCarInObjective()) {
-						ClearLookFlag();
-						bObjectiveCompleted = true;
-						break;
-					}
+				if (GetCarInObjective()) {
 					if (GetFight(this)->m_opponent)
 						break;
 					float distWithTargetSc = distWithTarget.Magnitude();
-				CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-				float wepRange = wepInfo->m_fRange;
-				m_pLookTarget = GetCarInObjective();
-				if (m_pLookTarget)
-					m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-				SetSeekTarget(GetCarInObjective());
-				TurnBody();
-				if (distWithTargetSc >= wepRange)
-					SetStayInSamePlace(false);
-				// it burns from 250 on
-				if ((wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE && GetCarInObjective()->m_fHealth <= 0.0f) || GetCarInObjective()->m_fHealth <= 250.0f) {
-					ClearLookFlag();
-					SetScriptObjectiveCompleted(true);
-					SetStayInSamePlace(false);
-				} else if (m_attackTimer < CTimer::GetTimeInMilliseconds() && distWithTargetSc < wepRange) {
-					// I hope so
-					CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
-					CVector maxShotPos = GetCarInObjective()->GetPosition() - ourHead;
-					float shotRange = 1.5f;
-					if (wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE)
-						shotRange = wepInfo->m_fRange;
-					maxShotPos *= shotRange / maxShotPos.Magnitude();
-					maxShotPos += ourHead;
-					CColPoint foundCol;
-					CEntity *foundEnt;
-					CWorld::bIncludeDeadPeds = true;
-					CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
-					CWorld::bIncludeDeadPeds = false;
-					if (foundEnt == GetCarInObjective()) {
-						if (GetPedState() != PED_FIGHT) {
-							SetMoveState(PEDMOVE_STILL);
-							SetMoveAnim();
-							bKindaStayInSamePlace = true;
-							SetAttack(GetCarInObjective());
-							SetWeaponLockOnTarget(GetCarInObjective());
-							SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
+					CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
+					float wepRange = wepInfo->m_fRange;
+					m_pLookTarget = GetCarInObjective();
+					if (m_pLookTarget)
+						m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+					SetSeekTarget(GetCarInObjective());
+					TurnBody();
+					if (distWithTargetSc >= wepRange)
+						SetStayInSamePlace(false);
+					// it burns from 250 on
+					if ((wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE && GetCarInObjective()->m_fHealth <= 0.0f) || GetCarInObjective()->m_fHealth <= 250.0f) {
+						ClearLookFlag();
+						SetScriptObjectiveCompleted(true);
+						SetStayInSamePlace(false);
+					} else if (m_attackTimer < CTimer::GetTimeInMilliseconds() && distWithTargetSc < wepRange) {
+						CVector ourHead(0.5f, 0.0f, 0.6f);
+						CVector maxShotPos;
+						ourHead = GetMatrix() * ourHead;
+						maxShotPos = GetCarInObjective()->GetPosition();
+						float shotRange = GetShotRange(wepInfo);
+						maxShotPos -= ourHead;
+						maxShotPos *= shotRange / maxShotPos.Magnitude();
+						maxShotPos += ourHead;
+						CColPoint foundCol;
+						CEntity *foundEnt;
+						CWorld::bIncludeDeadPeds = true;
+						CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
+						CWorld::bIncludeDeadPeds = false;
+						if (foundEnt == GetCarInObjective()) {
+							if (GetPedState() != PED_FIGHT) {
+								SetMoveState(PEDMOVE_STILL);
+								SetMoveAnim();
+								bKindaStayInSamePlace = true;
+								SetAttack(GetCarInObjective());
+								SetWeaponLockOnTarget(GetCarInObjective());
+								SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
+							}
+							if (distWithTargetSc > 10.0f && !bKindaStayInSamePlace) {
+								SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+							} else {
+								SetAttackTimer(CGeneral::GetRandomNumberInRange(50, 300));
+							}
 						}
-						if (distWithTargetSc > 10.0f && !bKindaStayInSamePlace) {
-							SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+					} else if (GetPedState() != PED_ATTACK && !bKindaStayInSamePlace) {
+						if (wepRange > 5.0f) {
+							SetSeek(GetCarInObjective(), wepRange * 0.25f);
+							SetMoveState(PEDMOVE_RUN);
+						} else if (Abs(distWithTarget.x) > wepRange || Abs(distWithTarget.y) > wepRange ||
+						           (distWithTarget.z > -1.0f && distWithTarget.z < 0.3f)) {
+							SetSeek(GetCarInObjective(), 3.0f);
+							SetMoveState(PEDMOVE_RUN);
 						} else {
-							SetAttackTimer(CGeneral::GetRandomNumberInRange(50, 300));
+							SetIdle();
 						}
 					}
-				} else if (GetPedState() != PED_ATTACK && !bKindaStayInSamePlace) {
-					if (wepRange > 5.0f) {
-						SetSeek(GetCarInObjective(), wepRange * 0.25f);
-						SetMoveState(PEDMOVE_RUN);
-					} else if (Abs(distWithTarget.x) > wepRange || Abs(distWithTarget.y) > wepRange ||
-					           (distWithTarget.z > -1.0f && distWithTarget.z < 0.3f)) {
-						SetSeek(GetCarInObjective(), 3.0f);
-						SetMoveState(PEDMOVE_RUN);
-					} else {
-						SetIdle();
-					}
+					SetLookFlag(GetCarInObjective(), false);
+					TurnBody();
+				} else {
+					ClearLookFlag();
+					bObjectiveCompleted = true;
 				}
-				SetLookFlag(GetCarInObjective(), false);
-				TurnBody();
 				break;
 			}
 			case OBJECTIVE_CATCH_TRAIN:
 			{
 				if (!GetCarInObjective()) {
-					CVehicle* trainToEnter = NULL;
 					float closestCarDist = 15.0f;
 					int16 lastVehicle;
 					CEntity* vehicles[8];
+					CVector vehDistVec;
 					CWorld::FindObjectsInRange(CVector(GetPosition()), 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+					CVehicle* trainToEnter = NULL;
 					for (int16 i = 0; i < lastVehicle; i++) {
 						CVehicle* nearVeh = (CVehicle*)vehicles[i];
 						if (nearVeh->GetVehicleType() == VEHICLE_TYPE_TRAIN) {
-							CVector vehDistVec;
 							vehDistVec = nearVeh->GetPosition() - GetPosition();
 							float vehDist = vehDistVec.Magnitude();
 							if (vehDist < closestCarDist && GetPedInObjective()->m_pMyVehicle != nearVeh)
@@ -2094,12 +2113,19 @@ CPed::ProcessObjective()
 							m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
 								GetPedInObjective()->GetPosition().x, GetPedInObjective()->GetPosition().y,
 								GetPosition().x, GetPosition().y);
-							if (reloadAssoc || !GetPedInObjective()->IsPedShootable()) {
+							if (!reloadAssoc && GetPedInObjective()->IsPedShootable()) {
+								eWeaponType weaponType = GetWeapon()->m_eWeaponType;
+								if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
+									SetCurrentWeapon(WEAPONTYPE_UNARMED);
+								reloadAssoc = BlendAnimation((RslElementGroup *)m_rslObject, ASSOCGRP_STD, ANIM_STD_PARTIAL_FUCKU, 8.0f);
+								reloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
+								reloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+							} else {
 								if (reloadAssoc &&
 									(!reloadAssoc->IsRunning() || reloadAssoc->GetProgress() > 0.8f)) {
-									CAnimBlendAssociation *punchAssoc = BlendAnimation((RslElementGroup *)m_rslObject, ASSOCGRP_UNARMED, ANIM_MELEE_ATTACK, 8.0f);
-									punchAssoc->flags |= ASSOC_DELETEFADEDOUT;
-									punchAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+									reloadAssoc = BlendAnimation((RslElementGroup *)m_rslObject, ASSOCGRP_UNARMED, ANIM_MELEE_ATTACK, 8.0f);
+									reloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
+									reloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 									GetPedInObjective()->ReactToAttack(this);
 									GetPedInObjective()->Say(SOUND_PED_ROBBED);
 									Say(SOUND_PED_MUGGING);
@@ -2109,21 +2135,15 @@ CPed::ProcessObjective()
 									if (GetPedInObjective()->GetObjective() == OBJECTIVE_KILL_CHAR_ON_FOOT && GetPedInObjective()->GetPedInObjective() == this) {
 										SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, GetPedInObjective());
 										SetMoveState(PEDMOVE_SPRINT);
+										SetLastPedState(PED_WANDER_PATH);
 									} else {
 										SetFlee(GetPedInObjective(), 15000);
 										bUsePedNodeSeek = true;
 										ClearNextPathNode();
 										SetMoveState(PEDMOVE_WALK);
+										SetLastPedState(PED_WANDER_PATH);
 									}
-									SetLastPedState(PED_WANDER_PATH);
 								}
-							} else {
-								eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-								if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
-									SetCurrentWeapon(WEAPONTYPE_UNARMED);
-								CAnimBlendAssociation *newReloadAssoc = BlendAnimation((RslElementGroup *)m_rslObject, ASSOCGRP_STD, ANIM_STD_PARTIAL_FUCKU, 8.0f);
-								newReloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
-								newReloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 							}
 						}
 					}
@@ -2423,7 +2443,7 @@ CPed::ReactToAttack(CEntity *attacker)
 						Say(SOUND_PED_FLEE_RUN);
 				} else if (m_pedStats != ((CPed*)attacker)->m_pedStats) {
 					bool flee;	// not set in all cases in the original either
-					if ((attackerPed->unk_79C >> (m_nPedType - PEDTYPE_GANG1)) & 1)
+					if ((attackerPed->m_nGangsThatDoNotAttack >> (m_nPedType - PEDTYPE_GANG1)) & 1)
 						;
 					else
 						if (IsFreeToAttack(attackerPed))
@@ -2505,7 +2525,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->QuitEnteringCar();
 		return;
 	}
-	CVehicleDoorInfo info(veh, ped->m_vehDoor);
+	CVehicleDoorInfo info(veh, ped->GetVehDoor());
 	CPedVehicleAnim anim(ped, veh, info.m_door);
 	if(info.IsDoor(DOOR_FRONT_RIGHT) && info.m_occupant == NULL && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER)
 		info.m_occupant = veh->pDriver;
@@ -2534,7 +2554,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->SetFall(1000, ANIM_STD_HIGHIMPACT_LEFT, false);
 		return;
 	}
-	veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_OPEN_DOOR_LHS, 1.0f);
+	veh->ProcessOpenDoor(ped->GetVehDoor(), ANIM_STD_CAR_OPEN_DOOR_LHS, 1.0f);
 	if(ped->m_nPedState == PED_CARJACK && !veh->bIsBus){
 		if(vehUpsideDown){
 			ped->QuitEnteringCar();
@@ -2592,7 +2612,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation *animAssoc, void *arg)
 			}
 			if(player != info.m_occupant){
 				if(!info.m_occupant->bDontDragMeOutCar)
-					info.m_occupant->SetBeingDraggedFromCar(veh, ped->m_vehDoor, false);
+					info.m_occupant->SetBeingDraggedFromCar(veh, ped->GetVehDoor(), false);
 				if(info.m_occupant->IsGangMember())
 					info.m_occupant->RegisterThreatWithGangPeds(ped);
 			}
@@ -2916,7 +2936,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		CVehicleDoorInfo info(veh, ped->m_vehDoor);
 		((CAutomobile*)veh)->SetDoorSwinging(info.m_door);
-		ped->unk_219dd8();
+		ped->MoveToRootBone();
 		CWorld::pIgnoreEntity = NULL;
 		ped->PositionPedOutOfCollision();
 		PedSetOutCarCB(NULL, ped);
@@ -3068,7 +3088,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 			break;
 		case ANIM_STD_CAR_GET_IN_LHS:
 		case ANIM_STD_CAR_GET_IN_RHS:
-			if(veh && veh->m_vehType == VEHICLE_TYPE_CAR && veh->bIsBig){
+			if(veh && veh->GetVehicleType() == VEHICLE_TYPE_CAR && veh->bIsBig){
 				multExtractedFromAnimBus = true;
 				zBlend = GetVehicleAnim()->currentTime;
 				zBlend /= GetVehicleAnim()->hierarchy->totalLength;
@@ -3168,9 +3188,9 @@ CPed::LineUpPedWithCar(uint32 phase)
 	autoZPos = neededPos;
 	if(!veh->bIsInWater)
 		CPedPlacement::FindZCoorForPed(&autoZPos, true);
-	else if(veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
+	else if(veh->GetVehicleType() == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
 		autoZPos.z += 1.0f;
-	if(veh->m_vehType == VEHICLE_TYPE_JETSKI && veh->IsUpsideDown())
+	if(veh->GetVehicleType() == VEHICLE_TYPE_JETSKI && veh->IsUpsideDown())
 		autoZPos.z += 1.0f;
 
 	if(phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2){
@@ -3203,7 +3223,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 				bikeBlend = GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength;
 			else{
 				bikeBlend = 0.0f;
-				if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_RIDE && veh->m_vehType != VEHICLE_TYPE_JETSKI)
+				if(GetVehicleAnim()->GetAnimId() == ANIM_BIKE_RIDE && veh->GetVehicleType() != VEHICLE_TYPE_JETSKI)
 					bikeBlend = 1.0f;
 			}
 			neededPos.z = autoZPos.z + bikeBlend * (veh->GetPosition().z - veh->GetHeightAboveRoad() + FEET_OFFSET - autoZPos.z);
@@ -3271,7 +3291,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 	}else
 		m_fRotationCur = m_fRotationDest;
 
-	if(seatPosMult <= 0.2f && !vehIsUpsideDown && veh->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE && veh->m_vehType != VEHICLE_TYPE_JETSKI){
+	if(seatPosMult <= 0.2f && !vehIsUpsideDown && veh->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE && veh->GetVehicleType() != VEHICLE_TYPE_JETSKI){
 		CMatrix vehDoorMat(veh->GetMatrix());
 		CVector offset;
 		CVector pos;
@@ -3342,6 +3362,9 @@ CPed::SetCarJack_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 		bUsesCollision = false;
 		PedAnimAlignCB(NULL, this);
 	}else{
+		float zDiff = carEnterPos.z - GetPosition().z;	// LCS alignment height; CPedVehicleAnim::ChooseAction now does the height test
+		if(zDiff < 0.0f)
+			zDiff = 0.0f;
 		bUsesCollision = false;
 		CVehicleDoorInfo info(car, m_vehDoor);
 		CPedVehicleAnim anim(this, car, info.m_door);
@@ -3393,7 +3416,7 @@ CPed::SetBeingDraggedFromCar(CVehicle *veh, uint32 vehEnterType, bool quickJack)
 	veh->m_nGettingOutFlags |= info.m_flag;
 }
 
-struct tNetPedAnim { uint8 unk_0[8]; float m_fTime; uint8 unk_C[6]; int16 m_nAnimId; uint8 unk_14[4]; };	// size 0x18
+struct tNetPedAnim { uint8 unk_0[8]; float m_fTime; uint8 unk_C[6]; int16 m_nAnimId; uint8 unk_14[4]; int16 GetAnimId() const { return m_nAnimId; } };	// size 0x18
 struct tNetPedAnims { uint8 unk_0[0xD6]; uint8 m_num; tNetPedAnim m_anims[5]; tNetPedAnim *GetAnim(int32 i) { return &m_anims[i]; } };	// the animations in a cNetPedState
 struct tJackedAnims { uint16 anim, group, jackedAnim; };	// the animation of the one who pulls, and that of the driver
 
@@ -3401,7 +3424,7 @@ struct tJackedAnims { uint16 anim, group, jackedAnim; };	// the animation of the
 void
 CPed::ProcessBeingJacked()
 {
-	if(bUnk1D0_56)
+	if(bIgnoresBeingJacked)
 		return;
 	tJackedAnims anims[5] = {
 		{ ANIM_STD_QUICKJACK, ASSOCGRP_STD, ANIM_STD_QUICKJACKED },
@@ -3423,6 +3446,7 @@ CPed::ProcessBeingJacked()
 		AdjustFrontSeatPosition(pos);
 		pos.x = -pos.x;
 		offset = Multiply3x3(matrix, pos);
+		CVector unused1, unused2, unused3;	// unused, inferred from the size of the frame; number and place found by trying
 		matrix.Translate(offset);
 		unused.SetUnity();
 		m_fRotationCur = m_fJackedHeading;
@@ -3431,7 +3455,7 @@ CPed::ProcessBeingJacked()
 	}else if(GetVehicleAnim()->animId != ANIM_BIKE_HIT && GetVehicleAnim()->animId != ANIM_STD_BIKE_FALLOFF){
 		bool found = false;
 		for(int32 i = 0; i < ((tNetPedAnims*)states->Get())->m_num; i++){
-			if(((tNetPedAnims*)states->Get())->GetAnim(i)->m_nAnimId == anims[m_nJackedAnimPair].anim){
+			if(((tNetPedAnims*)states->Get())->GetAnim(i)->GetAnimId() == anims[m_nJackedAnimPair].anim){
 				float time = ((tNetPedAnims*)states->Get())->GetAnim(i)->m_fTime;
 				found = true;
 				GetVehicleAnim()->SetCurrentTime(time);
@@ -3460,24 +3484,24 @@ CPed::unk_301280()
 void
 CPed::DoBumpNoiseWhenPassengerPulledOut()
 {
-	if(!GetVehicleAnim() || unk_82C || bBodyPartJustCameOff)
+	if(!GetVehicleAnim() || m_bBumpNoiseDone || bBodyPartJustCameOff)
 		return;
 	int32 animId = GetVehicleAnim()->animId;	// not used
 	float animTime = GetVehicleAnim()->currentTime;	// not used
 	if(GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_RHS && GetVehicleAnim()->currentTime > 0.6f){
-		unk_82C = 1;
+		m_bBumpNoiseDone = 1;
 		DMAudio.PlayOneShot(m_audioEntityId, 187, 3.0f);
 	}else if(GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LO_RHS && GetVehicleAnim()->currentTime > 1.2f){
-		unk_82C = 1;
+		m_bBumpNoiseDone = 1;
 		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
 	}else if(GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LHS && GetVehicleAnim()->currentTime > 0.4f){
-		unk_82C = 1;
+		m_bBumpNoiseDone = 1;
 		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
 	}else if(GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LO_LHS && GetVehicleAnim()->currentTime > 1.2f){
-		unk_82C = 1;
+		m_bBumpNoiseDone = 1;
 		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
 	}else if(GetVehicleAnim()->animId == ANIM_STD_QUICKJACKED && GetVehicleAnim()->currentTime > 1.6f){
-		unk_82C = 1;
+		m_bBumpNoiseDone = 1;
 		DMAudio.PlayOneShot(m_audioEntityId, 207, 3.0f);
 		DMAudio.PlayOneShot(m_audioEntityId, 33, 1.0f);
 		DMAudio.PlayOneShot(m_audioEntityId, 34, 1.0f);
@@ -3510,7 +3534,7 @@ CPed::BeingDraggedFromCar()
 		}
 		return;
 	}
-	unk_82C = 0;
+	m_bBumpNoiseDone = 0;
 	BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 1000.0f);
 	if(m_pMyVehicle){
 		if(m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || m_pMyVehicle->m_vehType == VEHICLE_TYPE_BICYCLE ||
@@ -3630,7 +3654,10 @@ CPed::EnterCar()
 		return;
 	}
 	CVector posForDoor;
-	posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor, this);	// not used
+	posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor, this);
+	float zDiff = posForDoor.z - GetPosition().z;	// inferred from SetEnterCar_AllClear; the clamped height is no longer used
+	if(zDiff < 0.0f)
+		zDiff = 0.0f;
 	if(veh->CanPedOpenLocks(this) && m_vehDoor && GetVehicleAnim()){
 			veh->ProcessOpenDoor(m_vehDoor, GetVehicleAnim()->animId, GetVehicleAnim()->currentTime);
 	}
@@ -3674,7 +3701,7 @@ CPed::QuitEnteringCar()
 		if(veh->m_nNumGettingIn != 0)
 			veh->m_nNumGettingIn--;
 		if(GetObjective() == OBJECTIVE_ENTER_CAR_AS_DRIVER || GetObjective() == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
-			if((int)veh->GetModelIndex() != MI_AMBULAN)
+			if(veh->GetModelIndex() != MI_AMBULAN)
 				RestorePreviousObjective();
 		if(veh->m_vehType == VEHICLE_TYPE_BIKE || veh->m_vehType == VEHICLE_TYPE_BICYCLE || veh->m_vehType == VEHICLE_TYPE_JETSKI){
 			CVehicleDoorInfo info(veh, m_vehDoor);
@@ -3778,7 +3805,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 					veh->GetAutoPilot()->m_nCarMission = MISSION_NONE;
 				}else if(veh->pDriver != this){
 					m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 5000;
-					if(bUnk1D0_54)
+					if(bFrightenedInJackedCar)
 						bHeldHostageInCar = true;
 				}
 			}
@@ -3943,7 +3970,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		}
 	}
 	if(!someoneExitsFromOurExitDoor && (optedDoorNode == CAR_DOOR_LF || optedDoorNode == CAR_DOOR_RF) && !IsPlayer() && m_nPedType != PEDTYPE_COP){
-		int playerState = FindPlayerPed()->m_nPedState;
+		int playerState = FindPlayerPed()->GetPedState();
 		if(playerState == PED_EXIT_CAR)
 			return;
 		if(playerState == PED_IDLE){
@@ -4323,13 +4350,13 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 	CVector2D rfPosDist, lrPosDist, rrPosDist, nextToCompare;
 	bool canEnter = false;
 	CVehicleModelInfo *vehModel = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->GetModelIndex());
-	switch((uint32)veh->GetModelIndex()){
+	switch(veh->GetModelIndex()){
 	case MI_BUS:
 		m_vehDoor = CAR_DOOR_RF;
 		posToOpen = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF, this);
 		return true;
 	case 194:
-		if(bUnk1D0_48)
+		if(bOnlySitsInRear)
 			return false;
 		if(veh->GetPassenger(0))
 			return false;
@@ -4361,13 +4388,13 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 			rrPosDist.y = rrPos.y - GetPosition().y;
 			canEnter = true;
 		}
-	}else if(!bUnk1D0_48 && !veh->GetPassenger(0) && !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, NULL) && !(veh->pHandling->ModelFlags & 0x4000)){
+	}else if(!bOnlySitsInRear && !veh->GetPassenger(0) && !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, NULL) && !(veh->pHandling->ModelFlags & 0x4000)){
 		rfPos = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF, this);
 		rfPosDist.x = rfPos.x - GetPosition().x;
 			rfPosDist.y = rfPos.y - GetPosition().y;
 		canEnter = true;
 	}
-	if(!bUnk1D0_49 && (int8)vehModel->m_numDoors == 4){
+	if(!bOnlySitsInFront && vehModel->m_numDoors == 4){
 		if(!veh->GetPassenger(1) && !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_LR) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LR, NULL)){
 			lrPos = GetPositionToOpenCarDoor(veh, CAR_DOOR_LR, this);
 			lrPosDist.x = lrPos.x - GetPosition().x;
@@ -4431,7 +4458,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 		ped->m_fRotationCur = ped->m_fRotationDest;
 		ped->CalculateNewOrientation();
 	}
-	if(veh && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_QUICKJACKED)))
+	if(veh && !veh->IsRoomForPedToLeaveCar(ped->GetVehDoor(), PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_QUICKJACKED)))
 		ped->PositionPedOutOfCollision();
 	if(ped->CanSetPedState()){
 		ped->SetIdle();
@@ -4518,7 +4545,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 	ped->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
 	ped->SetPosition(finalPos);
 	if(veh && veh->m_vehType != VEHICLE_TYPE_BIKE && veh->m_vehType != VEHICLE_TYPE_BICYCLE &&
-	   !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, &draggedOutOffset))
+	   !veh->IsRoomForPedToLeaveCar(ped->GetVehDoor(), &draggedOutOffset))
 		ped->PositionPedOutOfCollision();
 	if(ped->CanSetPedState()){
 		ped->SetPedState(PED_NONE);
@@ -4710,6 +4737,12 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 	}
 }
 
+static inline CVector
+GetNodeOffset(const CVector &point, const CVector &origin)
+{
+	return point - origin;
+}
+
 bool
 CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 {
@@ -4728,67 +4761,68 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 	ClearNextPathNode();
 	seekPosDist = CVector2D(GetSeekPos() - GetPosition());
 	farDist = seekPosDist;
-	closestDist = CVector2D(closestNode->GetPosition() - GetPosition());
+	closestDist = CVector2D(GetNodeOffset(closestNode->GetPosition(), GetPosition()));
 	closeDist = CVector2D(GetSeekPos() - closestNode->GetPosition());
-	for(int i = 0; i < closestNode->numLinks; i++){
+	int i, j, k, l;
+	for(i = 0; i < closestNode->numLinks; i++){
 		CPathNode *node1 = &gpThePaths->m_pathNodes[gpThePaths->ConnectedNode(closestNode->firstLink + i)];
 		if(node1 == NULL)
 			continue;
 		posDiff = CVector2D(GetSeekPos() - node1->GetPosition());
 		if(posDiff.MagnitudeSqr() < farDist.MagnitudeSqr()){
-			nodeDist = CVector2D(node1->GetPosition() - GetPosition());
+			nodeDist = CVector2D(GetNodeOffset(node1->GetPosition(), GetPosition()));
 			if(posDiff.MagnitudeSqr() < closeDist.MagnitudeSqr()){
 				SetNextPathNode(node1);
 				farDist = posDiff;
-				closestDist = CVector2D(node1->GetPosition() - GetPosition());
+				closestDist = CVector2D(GetNodeOffset(node1->GetPosition(), GetPosition()));
 			}else{
 				SetNextPathNode(closestNode);
 				closeDist = posDiff;
 			}
 		}
-		for(int j = 0; j < node1->numLinks; j++){
+		for(j = 0; j < node1->numLinks; j++){
 			CPathNode *node2 = &gpThePaths->m_pathNodes[gpThePaths->ConnectedNode(node1->firstLink + j)];
 			if(node2 == NULL || node2 == closestNode)
 				continue;
 			posDiff = CVector2D(GetSeekPos() - node2->GetPosition());
 			if(posDiff.MagnitudeSqr() < farDist.MagnitudeSqr()){
-				nodeDist = CVector2D(node2->GetPosition() - GetPosition());
+				nodeDist = CVector2D(GetNodeOffset(node2->GetPosition(), GetPosition()));
 				if(posDiff.MagnitudeSqr() < closeDist.MagnitudeSqr()){
 					SetNextPathNode(node1);
 					farDist = posDiff;
-					closestDist = CVector2D(node2->GetPosition() - GetPosition());
+					closestDist = CVector2D(GetNodeOffset(node2->GetPosition(), GetPosition()));
 				}else{
 					SetNextPathNode(closestNode);
 					closeDist = posDiff;
 				}
 			}
-			for(int k = 0; k < node2->numLinks; k++){
+			for(k = 0; k < node2->numLinks; k++){
 				CPathNode *node3 = &gpThePaths->m_pathNodes[gpThePaths->ConnectedNode(node2->firstLink + k)];
 				if(node3 == NULL || node3 == node1)
 					continue;
 				posDiff = CVector2D(GetSeekPos() - node3->GetPosition());
 				if(posDiff.MagnitudeSqr() < farDist.MagnitudeSqr()){
-					nodeDist = CVector2D(node3->GetPosition() - GetPosition());
+					nodeDist = CVector2D(GetNodeOffset(node3->GetPosition(), GetPosition()));
 					if(posDiff.MagnitudeSqr() < closeDist.MagnitudeSqr()){
 						SetNextPathNode(node1);
 						farDist = posDiff;
-						closestDist = CVector2D(node2->GetPosition() - GetPosition());
+						closestDist = CVector2D(GetNodeOffset(node2->GetPosition(), GetPosition()));
 					}else{
 						SetNextPathNode(closestNode);
 						closeDist = posDiff;
 					}
 				}
-				for(int l = 0; l < node3->numLinks; l++){
+				for(l = 0; l < node3->numLinks; l++){
 					CPathNode *node4 = &gpThePaths->m_pathNodes[gpThePaths->ConnectedNode(node3->firstLink + l)];
 					if(node4 == NULL || node4 == node2)
 						continue;
 					posDiff = CVector2D(GetSeekPos() - node4->GetPosition());
 					if(posDiff.MagnitudeSqr() < farDist.MagnitudeSqr()){
-						nodeDist = CVector2D(node4->GetPosition() - GetPosition());
+						nodeDist = CVector2D(GetNodeOffset(node4->GetPosition(), GetPosition()));
 						if(posDiff.MagnitudeSqr() < closeDist.MagnitudeSqr()){
 							SetNextPathNode(node1);
 							farDist = posDiff;
-							closestDist = CVector2D(node3->GetPosition() - GetPosition());
+							closestDist = CVector2D(GetNodeOffset(node3->GetPosition(), GetPosition()));
 						}else{
 							SetNextPathNode(closestNode);
 							closeDist = posDiff;
@@ -5449,19 +5483,22 @@ CPed::PositionPedOutOfCollision()
 bool
 CPed::PositionPedOutOfCollisionSlow()
 {
-	CVehicle *obstacle;
+	int steps = 15;
+	float step = 0.5f;
+	CVehicle *obstacle = NULL;
 	CVector potentialPos;
 	CVector vehPos;
 	CVector diff;
 	CVector posAway;
 	CVector posClose;
 	CVector posNearVeh;
+	int smallestDistClose;
+	int smallestDistNearVeh;
 	bool putClose = false;
 	bool putNearVeh = false;
-	int smallestDistClose = 999;
-	int smallestDistNearVeh = 999;
+	smallestDistClose = 999;
+	smallestDistNearVeh = 999;
 
-	float step = 0.5f;
 	CVehicle *veh = m_pMyVehicle;
 	if(veh == NULL){
 		veh = m_carInObjective;
@@ -5470,18 +5507,18 @@ CPed::PositionPedOutOfCollisionSlow()
 	}
 
 	vehPos = veh->GetPosition();
-	potentialPos.y = GetPosition().y - step * 14.0f * 0.5f;
+	potentialPos.y = GetPosition().y - step * (steps - 1) * 0.5f;
 	potentialPos.z = GetPosition().z;
-	for(int yTry = 0; yTry < 15; yTry++){
-		potentialPos.x = GetPosition().x - step * 14.0f * 0.5f;
-		for(int xTry = 0; xTry < 15; xTry++){
+	for(int yTry = 0; yTry < steps; yTry++){
+		potentialPos.x = GetPosition().x - step * (steps - 1) * 0.5f;
+		for(int xTry = 0; xTry < steps; xTry++){
 			CPedPlacement::FindZCoorForPed(&potentialPos, false);
 			diff = potentialPos - vehPos;
 			float length = diff.Magnitude();
 			posAway = vehPos + (length + 0.6f) / length * diff;
 			if(CWorld::GetIsLineOfSightClear(vehPos, posAway, true, false, false, true, false, false, false) &&
 			   !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, true, false, false, true, false, false)){
-				float distSqr = DistanceSqr(potentialPos, GetPosition());
+				float distSqr = (potentialPos - GetPosition()).MagnitudeSqr();
 				obstacle = (CVehicle *)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, false, true, false, false, false, false);
 				if(obstacle == NULL){
 					if(distSqr < smallestDistClose){
@@ -5502,14 +5539,14 @@ CPed::PositionPedOutOfCollisionSlow()
 		potentialPos.y += step;
 	}
 
-	if(putClose){
-		SetPosition(posClose);
-		return true;
-	}
-	if(putNearVeh){
-		CVector vehSize = obstacle->GetColModel()->boundingBox.max;
-		posNearVeh.z += vehSize.z;
-		SetPosition(posNearVeh);
+	if(putClose || putNearVeh){
+		if(putClose){
+			SetPosition(posClose);
+		}else{
+			CVector vehSize = obstacle->GetColModel()->boundingBox.max;
+			posNearVeh.z += vehSize.z;
+			SetPosition(posNearVeh);
+		}
 		return true;
 	}
 	int node = gpThePaths->FindNodeClosestToCoors(vehPos, PATH_PED, 999999.9f, true, false, false, false);
@@ -5526,27 +5563,30 @@ CPed::PositionPedOutOfCollisionSlow()
 bool
 CPed::PositionAnyPedOutOfCollision()
 {
-	CVehicle *veh;
+	int steps = 15;
+	float step = 0.5f;
 	CVector potentialPos;
 	CVector origPos;
 	CVector diff;
 	CVector posClose;
 	CVector posNearVeh;
+	int smallestDistClose;
+	int smallestDistNearVeh;
 	bool putClose = false;
 	bool putNearVeh = false;
-	int smallestDistClose = 999;
-	int smallestDistNearVeh = 999;
-	float step = 0.5f;
+	CVehicle *veh = NULL;
+	smallestDistClose = 999;
+	smallestDistNearVeh = 999;
 	origPos = GetPosition();
-	potentialPos.y = GetPosition().y - step * 14.0f * 0.5f;
+	potentialPos.y = GetPosition().y - step * (steps - 1) * 0.5f;
 	potentialPos.z = GetPosition().z;
-	for(int yTry = 0; yTry < 15; yTry++){
-		potentialPos.x = GetPosition().x - step * 14.0f * 0.5f;
-		for(int xTry = 0; xTry < 15; xTry++){
+	for(int yTry = 0; yTry < steps; yTry++){
+		potentialPos.x = GetPosition().x - step * (steps - 1) * 0.5f;
+		for(int xTry = 0; xTry < steps; xTry++){
 			CPedPlacement::FindZCoorForPed(&potentialPos, false);
 			diff = potentialPos - origPos;	// not used
 			if(!CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, true, false, false, true, false, false)){
-				float distSqr = DistanceSqr(potentialPos, GetPosition());
+				float distSqr = (potentialPos - GetPosition()).MagnitudeSqr();
 				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, false, true, false, false, false, false);
 				if(veh == NULL){
 					if(distSqr < smallestDistClose){
@@ -5566,14 +5606,14 @@ CPed::PositionAnyPedOutOfCollision()
 		}
 		potentialPos.y += step;
 	}
-	if(putClose){
-		SetPosition(posClose);
-		return true;
-	}
-	if(putNearVeh){
-		CVector vehSize = CModelInfo::ms_modelInfoPtrs[veh->GetModelIndex()]->GetColModel()->boundingBox.max;
-		posNearVeh.z += vehSize.z;
-		SetPosition(posNearVeh);
+	if(putClose || putNearVeh){
+		if(putClose){
+			SetPosition(posClose);
+		}else{
+			CVector vehSize = veh->GetColModel()->boundingBox.max;
+			posNearVeh.z += vehSize.z;
+			SetPosition(posNearVeh);
+		}
 		return true;
 	}
 	return false;
@@ -5654,7 +5694,7 @@ CPed::KillCharOnFootArmed(CVector &ourPos, CVector &targetPos, CVector &distWith
 {
 	bool killPlayerInNoPoliceZone = false;
 	if(GetPedInObjective()->IsPlayer())
-		killPlayerInNoPoliceZone = (int32)CCullZones::NoPolice() != 0;
+		killPlayerInNoPoliceZone = CCullZones::NoPolice() != 0;
 	if(bNotAllowedToDuck && !killPlayerInNoPoliceZone){
 		if(!GetPedInObjective()->IsPlayer())
 			bNotAllowedToDuck = false;
@@ -5685,7 +5725,7 @@ CPed::KillCharOnFootArmed(CVector &ourPos, CVector &targetPos, CVector &distWith
 		}
 	}
 	if(GetPedInObjective()->IsPlayer() && m_nPedType != PEDTYPE_COP && CharCreatedBy != MISSION_CHAR &&
-	   FindPlayerPed()->m_Wanted.m_CurrentCops != 0 && !bUnk1D0_55){
+	   FindPlayerPed()->m_Wanted.m_CurrentCops != 0 && !bAttacksPlayerNearCops){
 		SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 		return CANT_ATTACK;
 	}
@@ -5968,7 +6008,7 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 			return CANT_ATTACK;
 		}
 	}
-	if(victimPlayer && m_nPedType != PEDTYPE_COP && CharCreatedBy != MISSION_CHAR && victimPlayer->m_Wanted.m_CurrentCops != 0 && !bUnk1D0_55){
+	if(victimPlayer && m_nPedType != PEDTYPE_COP && CharCreatedBy != MISSION_CHAR && victimPlayer->m_Wanted.m_CurrentCops != 0 && !bAttacksPlayerNearCops){
 		SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 		return CANT_ATTACK;
 	}
@@ -6034,7 +6074,7 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 				SetSeek(GetPedInObjective(), maxDistToKeep);
 			return ATTACK_IN_PROGRESS;
 		}
-		bool stands = bUnk1D0_62 && bUnk1D8_4 && bUnk1D8_5;	// may not leave its area
+		bool stands = bHasMovementZone && bClampsSeekPosToZone && bStoppedByMovementZone;	// may not leave its area
 		if((distWithTargetSc < wepRange || stands) && GetPedInObjective()->GetPedState() != PED_GETUP && GetPedInObjective()->GetPedState() != PED_DRAG_FROM_CAR &&
 		   GetPedState() != PED_FLEE_POS){
 			if(bIsDucking){
@@ -6042,7 +6082,7 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 				return CANT_ATTACK;
 			}
 			if(GetPedState() == PED_FIGHT || GetPedState() == PED_AIM_GUN || GetPedState() == PED_IDLE){
-				if(GetFight(this)->bUnk08_9 || GetFight(this)->unk_125F78() || GetFight(this)->GetFightMove().bUnk28_34)
+				if(GetFight(this)->bIsHeld || GetFight(this)->unk_125F78() || GetFight(this)->GetFightMove().bCannotBeInterrupted)
 					return ATTACK_IN_PROGRESS;
 			}
 			SetMoveState(PEDMOVE_STILL);

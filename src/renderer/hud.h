@@ -18,7 +18,7 @@ public:
 	uint16 *m_pZoneName;		// 0x0C
 	uint16 *m_pLastZoneName;	// 0x10
 	uint16 *m_ZoneToPrint;		// 0x14
-	int32 unk_18;			// no zone names while it is set
+	int32 m_scriptZoneName;		// 0x18, no zone names while it is set
 	uint16 m_Message[SUBTITLES_LENGTH];	// 0x1C
 	uint8 m_MessageAfterFade;	// 0x21C, the subtitle is drawn by DrawAfterFade
 	uint16 m_BigMessage[NUMBIGMESSAGES][BIG_MESSAGE_LENGTH];	// 0x21E
@@ -78,9 +78,9 @@ public:
 	uint8 m_numClocks;		// 0x2C1C, lines drawn below the clock in this frame
 	uint8 m_numBigCounters;		// 0x2C1D, large texts of the counters in this frame
 	int32 bScriptDontDisplayRadar;	// 0x2C20, 2: no radar
-	int32 unk_2C24;			// 0x2C24, 2: no radar (camera)
+	int32 m_cameraDontDisplayRadar;	// 0x2C24, 2: no radar (camera)
 	int32 m_bAlwaysDrawSight;	// 0x2C28, also without the HUD
-	float unk_2C2C;			// 0x2C2C, field of view of the sight (CCam::Process)
+	float m_fSightFOV;		// 0x2C2C, field of view of the sight (CCam::Process)
 	int32 m_bAlwaysDrawCash;	// 0x2C30, also without the HUD
 	int32 gFreezeSound;		// 0x2C34
 
@@ -90,8 +90,8 @@ public:
 	void ReInitialise();
 	void GetRidOfAllHudMessages();
 	void SetZoneName(uint16 *name);	// 31c168
-	void Set18(int32 value);	// 31c170
-	int32 Get18();			// 31c178
+	void SetScriptZoneName(int32 value);	// 31c170
+	int32 GetScriptZoneName();	// 31c178
 	void SetHelpMessage(uint16 *message, bool quick, bool displayForever, bool addToBrief);
 	bool IsHelpMessageBeingDisplayed();
 	void SetVehicleName(uint16 *name);

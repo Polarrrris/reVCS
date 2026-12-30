@@ -56,3 +56,7 @@ class CPickups { public:
 #include "trafficlights.h"
 extern RslTexture *gpShadowExplosionTex, *gpShadowPedTex;
 #include "occlusion.h"
+inline C2dEffect *Get2dEffect(CBaseModelInfo *mi, int n)
+{
+	return mi->m_2dEffectsID >= 0 ? &Get2dEffects()[mi->m_2dEffectsID + n] : nil;
+}

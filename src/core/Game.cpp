@@ -97,7 +97,7 @@ void unk_3A6858();	// empty
 void unk_3A6860();	// empty
 void LoadCollisionAtCamera();	// 0x3E5CF8, name ours
 const char *GetRandomSplashScreen();
-extern int32 unk_489F08, unk_48A63C, unk_48A640, unk_48A648;
+extern int32 unk_489F08, gbHideHud, unk_48A640, unk_48A648;
 extern bool gbGameRestarted, gbWantToRestart, gbClockStopped;
 void ClearLoadBuffer();
 extern char gaDatFile[];		// 670a78, name ours
@@ -393,14 +393,17 @@ CGame::InitialiseWhenRestarting()
 	if(gbGameRestarted){
 		InitRadioStationPositionList();
 		if(loaded == true){
+			int32 i = 0;
 			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 			CPlane::InitPlanes();
 			DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 			DoRslStuffEndFrame(true);
 			DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 			DoRslStuffEndFrame(true);
-			for(int32 i = 0; i < 70; i++)
+			while(i < 70){
 				cMenu::Instance()->DrawLoadingText("FESZ_LS", true);
+				i++;
+			}
 		}else{
 			if(gbLoadCancelled){
 				gbLoadCancelled = false;
@@ -437,9 +440,9 @@ CGame::InitialiseWhenRestarting()
 	gbGameRestarted = true;
 	CTimer::Update();
 	DMAudio.ChangeMusicMode(1);
-	unk_48A648 = 0;
-	unk_48A63C = 0;
+	gbHideHud = 0;
 	unk_48A640 = 0;
+	unk_48A648 = 0;
 }
 
 // 0x2FBAF0
@@ -476,7 +479,7 @@ CGame::Process()
 		GetTimeInMicroseconds();	// not used
 	}
 	CWindModifiers::Number = 0;
-	cEmpireManager::Instance()->unk_2E4428();
+	cEmpireManager::Instance()->UpdateSites();
 	if(CTimer::m_UserPause || CTimer::m_CodePause)
 		return;
 
@@ -558,10 +561,10 @@ CGame::CanSeeWaterFromCurrArea()
 
 static inline void ResetBlur(CMBlur *blur)	// name ours
 {
-	blur->unk_8 = -1;
+	blur->m_DrunkBlurBlue = -1;
 	CSpecialFX::bVideoCam = false;
-	blur->unk_4 = -1;
-	blur->unk_28 = -1;
+	blur->m_DrunkBlurGreen = -1;
+	blur->m_BlurAlpha = -1;
 }
 
 // 0x3BAD28, CMenuManager had it in Liberty City Stories; no name of a class is proven for it here
@@ -593,12 +596,12 @@ DoSettingsBeforeStartingAGame()
 	DMAudio.ResetTimers(CTimer::m_snTimeInMilliseconds);
 	CStats::Init();
 	CPad::bHasPlayerCheated = false;
-	TheCamera.m_mblur.unk_0 = -1;
+	TheCamera.m_mblur.m_DrunkBlurRed = -1;
 	ResetBlur(&TheCamera.m_mblur);
 	cPreferences::Instance()->SetMapTargetSet(false);
 	CHud::Instance()->SetFreezeDuration(0);
 	CHud::Instance()->SetFreezeState(0);
-	CHud::Instance()->Set18(0);
+	CHud::Instance()->SetScriptZoneName(0);
 	CTimer::m_snTotalTimePlayedInMilliseconds = 0;
 }
 
@@ -610,7 +613,7 @@ bool CGame::frenchGame;	// 0x3D843C
 bool CGame::noProstitutes;	// 0x3D8440
 bool CGame::playingIntro;	// 0x3D8444
 int32 unk_489F08;	// a load buffer is left, name of the variable unknown
-int32 unk_48A63C;	// nothing of the HUD is drawn while it is set
+int32 gbHideHud;	// name ours: nothing of the HUD is drawn while it is set
 int32 unk_48A640, unk_48A648;
 bool gbGameRestarted;	// name ours: was CMenuManager::m_bGameRestarted
 bool gbWantToRestart;	// name ours: was CMenuManager::m_bWantToRestart, one byte for the audio

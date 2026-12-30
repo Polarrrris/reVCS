@@ -347,6 +347,12 @@ FindFile(int32 function, int32 result, int32 status)
 	}
 }
 
+static inline void
+GetDirectoryPath(char *path, const sCardRequest &request)
+{
+	sprintf(path, "/%s%s%s", gCardRegion, gCardProduct, request.m_directory);
+}
+
 static void
 WriteFile(int32 function, int32 result, int32 status)
 {
@@ -359,7 +365,7 @@ WriteFile(int32 function, int32 result, int32 status)
 			FinishCommand(false, gCardError);
 			break;
 		}
-		sprintf(path, "/%s%s%s", gCardRegion, gCardProduct, gCardRequest.m_directory);
+		GetDirectoryPath(path, gCardRequest);
 		error = sceMcGetDir(gCardRequest.m_port, gCardRequest.m_slot, path, 0, 1, gCardDirectories);
 		if(error < 0){
 			gCardError = error;

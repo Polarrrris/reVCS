@@ -91,7 +91,7 @@ template<class T> class cVector { public:
 	static void DestroyRange(T *first, T *last) { DestroyAux(first, last); }
 	void Clear() { DestroyRange(m_pStart, m_pFinish); deallocate(m_pStart, m_end.data - m_pStart); }
 	void Set(T *start, T *finish, T *end) { m_pStart = start; m_pFinish = finish; m_end.data = end; }
-	void InsertOverflow(T *position, const T &x, uint32 fillLen)
+	void InsertOverflow(T *position, const T &x, const cFalseType &, uint32 fillLen, bool atEnd)
 	{
 		const uint32 oldSize = size();
 		const uint32 len = oldSize + StlMax(oldSize, fillLen);
@@ -103,17 +103,18 @@ template<class T> class cVector { public:
 			++newFinish;
 		}else
 			newFinish = UninitializedFill(newFinish, fillLen, x);
+		if(!atEnd)
+			newFinish = UninitializedCopy(position, m_pFinish, newFinish);
 		Clear();
 		Set(newStart, newFinish, newStart + len);
 	}
 	void push_back(const T &x)
 	{
-		T *&finish = m_pFinish;
 		if(m_pFinish != m_end.data){
 			Construct(m_pFinish, x);
 			++m_pFinish;
 		}else
-			InsertOverflow(finish, x, 1);
+			InsertOverflow(m_pFinish, x, cFalseType(), 1, true);
 	}
 };
 class cVolatileRam { public:
@@ -291,7 +292,7 @@ inline void
 _GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool *bUseCamEndX)
 {
 	if(TheCamera.GetMatrix().GetForward().z > -0.8f){
-		if(Abs(TheCamera.GetMatrix().GetForward().y) < Abs(TheCamera.GetMatrix().GetForward().x)){
+		if(Abs(TheCamera.GetMatrix().fx) > Abs(TheCamera.GetMatrix().fy)){
 			if(TheCamera.GetMatrix().GetForward().x > 0.0f)
 				*bUseCamStartX = true;
 			else
@@ -374,8 +375,8 @@ CWaterLevel::RenderWater()
 	uint8 blue = pTimeCycle->m_fCurrentWaterBlue;
 	uint32 color = red | (green << 8) | (blue << 16) | 0xFF000000;
 
-	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
+	TempBufferVerticesStored = 0;
 	WavesCalculatedThisFrame = 0;
 
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, gpWaterPixelData);
@@ -437,20 +438,21 @@ CWaterLevel::RenderWater()
 		}
 	}
 
+	bool bUseCamStartY = false, bUseCamEndY = false, bUseCamStartX = false, bUseCamEndX = false;
 	int32 i, j;
 	for(i = 0; i < 26; i++){
+		float fX = i * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
+		fCentreX = fX + EXTRAHUGE_SECTOR_SIZE/2;
+		fCentreX -= WATER_OFFSET_X;
 		for(j = 0; j < 5; j++){
-			float fX = i * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
 			float fY = j * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
-			{
-				fCentreX = fX + EXTRAHUGE_SECTOR_SIZE/2 - WATER_OFFSET_X;
+			if(!bUseCamStartY){
 				fCentreY = fY + EXTRAHUGE_SECTOR_SIZE/2;
 				fDist = Sqrt(SQR(fCentreX - fCamX) + SQR(fCentreY - fCamY));
 				if(fDist <= fHugeSectorMaxRenderDistSqr)
 					RenderOneFlatExtraHugeWaterPoly(fCentreX - EXTRAHUGE_SECTOR_SIZE/2, fCentreY - EXTRAHUGE_SECTOR_SIZE/2, 0.0f, (RslRGBA&)color);
 			}
-			{
-				fCentreX = fX + EXTRAHUGE_SECTOR_SIZE/2 - WATER_OFFSET_X;
+			if(!bUseCamEndY){
 				fCentreY = -(fY + EXTRAHUGE_SECTOR_SIZE/2);
 				fDist = Sqrt(SQR(fCentreX - fCamX) + SQR(fCentreY - fCamY));
 				if(fDist <= fHugeSectorMaxRenderDistSqr)
@@ -460,20 +462,21 @@ CWaterLevel::RenderWater()
 	}
 
 	for(i = 5; i < 21; i++){
+		float fY = i * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
+		fCentreY = fY + EXTRAHUGE_SECTOR_SIZE/2;
 		for(j = 0; j < 5; j++){
 			float fX = j * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
-			float fY = i * EXTRAHUGE_SECTOR_SIZE - WATER_OFFSET - 1280.0f;
-			{
-				fCentreX = fX + EXTRAHUGE_SECTOR_SIZE/2 - WATER_OFFSET_X;
-				fCentreY = fY + EXTRAHUGE_SECTOR_SIZE/2;
+			if(!bUseCamStartX){
+				fCentreX = fX + EXTRAHUGE_SECTOR_SIZE/2;
+				fCentreX -= WATER_OFFSET_X;
 				fDist = Sqrt(SQR(fCentreX - fCamX) + SQR(fCentreY - fCamY));
 				if(fDist <= fHugeSectorMaxRenderDistSqr)
 					RenderOneFlatExtraHugeWaterPoly(fCentreX - EXTRAHUGE_SECTOR_SIZE/2, fCentreY - EXTRAHUGE_SECTOR_SIZE/2, 0.0f, (RslRGBA&)color);
 			}
-			{
+			if(!bUseCamEndX){
 				float fX2 = -j * EXTRAHUGE_SECTOR_SIZE + WATER_OFFSET + 1280.0f;
-				fCentreX = fX2 - EXTRAHUGE_SECTOR_SIZE/2 - WATER_OFFSET_X;
-				fCentreY = fY + EXTRAHUGE_SECTOR_SIZE/2;
+				fCentreX = fX2 - EXTRAHUGE_SECTOR_SIZE/2;
+				fCentreX -= WATER_OFFSET_X;
 				fDist = Sqrt(SQR(fCentreX - fCamX) + SQR(fCentreY - fCamY));
 				if(fDist <= fHugeSectorMaxRenderDistSqr)
 					RenderOneFlatExtraHugeWaterPoly(fCentreX - EXTRAHUGE_SECTOR_SIZE/2, fCentreY - EXTRAHUGE_SECTOR_SIZE/2, 0.0f, (RslRGBA&)color);
@@ -625,10 +628,19 @@ CWaterLevel::FadeShips()
 	}
 }
 
+// names ours; colours are 0xAABBGGRR
+inline void SetColourRed(uint32 &c, uint8 v) { c = c & ~0xFF | v; }
+inline void SetColourGreen(uint32 &c, uint8 v) { c = c & ~0xFF00 | v << 8; }
+inline void SetColourBlue(uint32 &c, uint8 v) { c = c & ~0xFF0000 | v << 16; }
+inline void SetColourAlpha(uint32 &c, uint8 v) { c = c & 0xFFFFFF | v << 24; }
+inline uint8 GetColourAlpha(uint32 c) { return c >> 24; }
+
 void
 CWaterLevel::RenderTransparentWater()
 {
-	bool bUseCamStartX = false, bUseCamEndX = false, bUseCamStartY = false, bUseCamEndY = false;
+	bool bUseCamStartX, bUseCamEndX, bUseCamStartY, bUseCamEndY;
+	bUseCamStartX = bUseCamEndX = false;
+	bUseCamStartY = bUseCamEndY = false;
 
 	msFrameToggle ^= 1;
 	if(!CGame::CanSeeWaterFromCurrArea())
@@ -640,38 +652,43 @@ CWaterLevel::RenderTransparentWater()
 
 	_GetCamBounds(&bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX);
 
+	float fHeight;
 	float fHugeSectorMaxRenderDist = _GetWaterDrawDist();
 	float fHugeSectorMaxRenderDistSqr = SQR(fHugeSectorMaxRenderDist);
 
 	float fDist;
 	float fCX, fCY;
 	float fPX, fPY;
-	uint32 color = 0, colorTrans = 0;	// 0xAABBGGRR
-	color |= (uint8)pTimeCycle->m_fCurrentWaterRed;
-	color |= (uint8)pTimeCycle->m_fCurrentWaterGreen << 8;
-	color |= (uint8)pTimeCycle->m_fCurrentWaterBlue << 16;
+	uint32 color = 0;	// 0xAABBGGRR
+	SetColourRed(color, pTimeCycle->m_fCurrentWaterRed);
+	SetColourGreen(color, pTimeCycle->m_fCurrentWaterGreen);
+	SetColourBlue(color, pTimeCycle->m_fCurrentWaterBlue);
 	color |= 0xFF000000;
-	colorTrans |= (uint8)pTimeCycle->m_fCurrentWaterRed;
-	colorTrans |= (uint8)pTimeCycle->m_fCurrentWaterGreen << 8;
-	colorTrans |= (uint8)pTimeCycle->m_fCurrentWaterBlue << 16;
-	colorTrans |= (uint8)pTimeCycle->m_fCurrentWaterAlpha << 24;
-	if(colorTrans >> 24 < 200)
-		colorTrans = colorTrans & 0xFFFFFF | 200 << 24;
+	uint32 colorTrans = 0;
+	SetColourRed(colorTrans, pTimeCycle->m_fCurrentWaterRed);
+	SetColourGreen(colorTrans, pTimeCycle->m_fCurrentWaterGreen);
+	SetColourBlue(colorTrans, pTimeCycle->m_fCurrentWaterBlue);
+	SetColourAlpha(colorTrans, pTimeCycle->m_fCurrentWaterAlpha);
+	if(GetColourAlpha(colorTrans) < 200)
+		SetColourAlpha(colorTrans, 200);
 	if(TheCamera.GetPosition().z > fOpaqueWaterMaxZ){
 		colorTrans |= 0xFF000000;
 		fWaterOpacity = 1.0f;
 	}else if(TheCamera.GetPosition().z > fOpaqueWaterMinZ){
-		float fHeight = (TheCamera.GetPosition().z - fOpaqueWaterMinZ) / (fOpaqueWaterMaxZ - fOpaqueWaterMinZ);
-		uint32 alpha = (uint32)((255 - (colorTrans >> 24)) * fHeight) + (colorTrans >> 24);
+		fHeight = TheCamera.GetPosition().z - fOpaqueWaterMinZ;
+		fHeight /= fOpaqueWaterMaxZ - fOpaqueWaterMinZ;
+		uint32 alpha = 255 - GetColourAlpha(colorTrans);
+		alpha = (uint32)(alpha * fHeight);
+		alpha += GetColourAlpha(colorTrans);
 		if(alpha > 255)
 			alpha = 255;
-		colorTrans = colorTrans & 0xFFFFFF | alpha << 24;
+		SetColourAlpha(colorTrans, alpha);
 		fWaterOpacity = fWaterOpacityBase + fHeight * (1.0f - fWaterOpacityBase);
 	}
 
 	WavesCalculatedThisFrame = 0;
-	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
+	TempBufferVerticesStored = 0;
 
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, gpWaterPixelData);
 	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void*)1);
@@ -722,6 +739,7 @@ CWaterLevel::RenderTransparentWater()
 					if(fDist < SQR(fHugeSectorDist)){
 						for(int32 x2 = 2*x; x2 <= 2*x+1; x2++){
 							for(int32 y2 = 2*y; y2 <= 2*y+1; y2++){
+								CCamera &camera = TheCamera;
 								if(!(mspInst->aWaterBlockList[x2][y2] & NO_WATER)){
 									fPX = (x2 - 32) * LARGE_SECTOR_SIZE - WATER_OFFSET_X;
 									fPY = (y2 - 32) * LARGE_SECTOR_SIZE;
@@ -730,7 +748,7 @@ CWaterLevel::RenderTransparentWater()
 									fDist = SQR(fCamX - fCX) + SQR(fCamY - fCY);
 
 									if(fDist < fHugeSectorMaxRenderDistSqr &&
-									   TheCamera.IsSphereVisible(CVector(fCX, fCY, 0.0f), LARGE_SECTOR_SIZE * 1.42f)){
+									   camera.IsSphereVisible(CVector(fCX, fCY, 0.0f), LARGE_SECTOR_SIZE * 1.42f)){
 										if(fDist < SQR(fWaterDrawDistLarge + 16.0f)){
 											float centreX, centreY;
 											if(!(mspInst->aWaterFineBlockList[2*x2+0][2*y2+0] & NO_WATER)){

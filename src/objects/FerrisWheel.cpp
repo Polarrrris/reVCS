@@ -154,7 +154,7 @@ void CFerrisWheel::FindWheel()
 	int32 i = pool->GetSize();
 	while(--i != -1){
 		CBuilding *building = pool->GetSlot(i);
-		if(building && building->GetModelIndex() == gpModelIndices->unk_132[0])
+		if(building && building->GetModelIndex() == gpModelIndices->MI_FERRISWHEEL[0])
 			pWheel = building;
 	}
 }
@@ -164,15 +164,15 @@ void CFerrisWheel::CreateCabins()
 	if(bCabinsCreated)
 		return;
 	if(!bCabinModelRequested){
-		CStreaming::RequestModel(gpModelIndices->unk_132[1], STREAMFLAGS_DONT_REMOVE, "Ferris Wheel");
+		CStreaming::RequestModel(gpModelIndices->MI_FERRISWHEEL[1], STREAMFLAGS_DONT_REMOVE, "Ferris Wheel");
 		bCabinModelRequested = true;
 	}
-	if(!CStreaming::HasModelLoaded(gpModelIndices->unk_132[1]))
+	if(!CStreaming::HasModelLoaded(gpModelIndices->MI_FERRISWHEEL[1]))
 		return;
 	for(int32 i = 0; i < NUM_FERRISWHEEL_CABINS; i++){
 		aSwingAngle[i] = 0.0f;
 		aSwingSpeed[i] = 0.0f;
-		aCabins[i] = new CObject(gpModelIndices->unk_132[1], true);
+		aCabins[i] = new CObject(gpModelIndices->MI_FERRISWHEEL[1], true);
 		if(aCabins[i]){
 			aCabins[i]->SetPosition(pWheel->GetPosition());
 			aCabins[i]->SetOrientation(0.0f, 0.0f, PI);
@@ -181,7 +181,7 @@ void CFerrisWheel::CreateCabins()
 			aCabins[i]->ObjectCreatedBy = owner;
 		}
 	}
-	CStreaming::SetModelIsDeletable(gpModelIndices->unk_132[1]);
+	CStreaming::SetModelIsDeletable(gpModelIndices->MI_FERRISWHEEL[1]);
 	bCabinModelRequested = false;
 	bCabinsCreated = true;
 }
@@ -190,7 +190,7 @@ void CFerrisWheel::DeleteCabins()
 {
 	if(bCabinsCreated){
 		if(bCabinModelRequested){
-			CStreaming::SetModelIsDeletable(gpModelIndices->unk_132[1]);
+			CStreaming::SetModelIsDeletable(gpModelIndices->MI_FERRISWHEEL[1]);
 			bCabinModelRequested = false;
 		}
 		for(int32 i = 0; i < NUM_FERRISWHEEL_CABINS; i++){

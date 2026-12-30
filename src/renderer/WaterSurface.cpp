@@ -36,8 +36,8 @@ CWaterSurface::CWaterSurface(float sizeX, float sizeY)
 		tSurfaceVertex *vertex = m_vertices[b];
 		for(int32 i = 0; i < SURFACE_POINTS; i++)
 			for(int32 j = 0; j < SURFACE_POINTS; j++){
-				vertex->u = (int32)(i * 8.0f);
-				vertex->v = (int32)(j * 8.0f);
+				vertex->u = i * 8.0f;
+				vertex->v = j * 8.0f;
 				vertex->x = i * 2;
 				vertex->y = j * 2;
 				if(i == SURFACE_POINTS - 1)

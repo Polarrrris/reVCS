@@ -347,7 +347,7 @@ void CWeather::AddRain()
 		AddSplashesDuringHurricane();
 
 	if(Rain > 0.1f){
-		int32 numDrops = (int32)(5.0f * Rain);
+		int32 numDrops = 5.0f * Rain;
 		CVector pos, dir, unused1, unused2, unused3, unused4, unused5;	// the original also reserves 80 bytes that nothing uses
 		RslRGBA colour = { 0, 0, 0, 0 };
 		int32 frame;
@@ -386,7 +386,7 @@ void RenderOneRainStreak(CVector pos, CVector unused, int32 intensity, bool scal
 {
 	static float RandomTex, RandomTexX, RandomTexY;
 
-	int32 brightness = (int32)(intensity * 3.5f);
+	int32 brightness = intensity * 3.5f;
 	if(brightness > 255)
 		brightness = 255;
 	// a quad that faces the camera and leans slightly towards it
@@ -468,11 +468,11 @@ void CWeather::RenderRainStreaks()
 		return;
 	if(pTimeCycle->m_ExtraColourInter > 0.0f)
 		return;
-	int32 baseIntensity = (int32)(Rain * 255.0f);
+	int32 baseIntensity = Rain * 255.0f;
 	if(CTimer::m_CodePause)
 		return;
-	float intensityScale = (float)baseIntensity * (1.0f / 64.0f);
-	baseIntensity = (int32)(intensityScale * (64.0f - pTimeCycle->m_FogReduction));
+	float intensityScale = baseIntensity * (1.0f / 64.0f);
+	baseIntensity = intensityScale * (64.0f - pTimeCycle->m_FogReduction);
 	if(baseIntensity == 0)
 		return;
 	if(TheCamera.m_CameraAverageSpeed > 1.75f)
@@ -487,11 +487,11 @@ void CWeather::RenderRainStreaks()
 			else{
 				int32 intensity;
 				if(secondsElapsed < 0.3f){
-					intensity = (int32)(baseIntensity * 0.25f * secondsElapsed / 0.3f);
+					intensity = baseIntensity * 0.25f * secondsElapsed / 0.3f;
 				}else if(secondsElapsed > 4.0f - 0.3f){
-					intensity = (int32)(baseIntensity * 0.25f * (4.0f - secondsElapsed) / 0.3f);
+					intensity = baseIntensity * 0.25f * (4.0f - secondsElapsed) / 0.3f;
 				}else
-					intensity = (int32)(baseIntensity * 0.25f);
+					intensity = baseIntensity * 0.25f;
 				CVector pos, dir;
 				dir = CVector(Streaks[i].direction.x, Streaks[i].direction.y, Streaks[i].direction.z);
 				dir.Normalise();

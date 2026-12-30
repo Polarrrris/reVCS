@@ -3,7 +3,6 @@
 #include "preferences.h"
 
 float floorf(float x);
-inline float Ceil(float x) { return -floorf(-x); }
 
 int32 gFontRedTokens = 0;	// 0x487480
 
@@ -136,9 +135,8 @@ uint16 cFontFace::GetToken(uint16 *str)
 {
 	if(str[0] == '~'){
 		uint16 token = str[1];
-		if(str[2] != '~')
-			return 0;
-		return token;
+		if(str[2] == '~')
+			return token;
 	}
 	return 0;
 }

@@ -119,7 +119,7 @@ int32 CRunningScript::CommandDrawSpotlight(int32 command)
 	}
 	CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, spot, CVector(0.0f, 0.0f, -1.0f), 2.0f * radius, r, g, b, 1, true);
 	if(!bNoCorona)
-		CCoronas::RegisterCorona(id, r, g, b, intensity, pos, size * 3.0f, 50.0f, (uint8)CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		CCoronas::RegisterCorona(id, r, g, b, intensity, pos, size * 3.0f, 50.0f, CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	return 0;
 }
 
@@ -139,7 +139,7 @@ int32 CRunningScript::CommandToggleBuildingSwapState(int32 command)
 	CollectParameters(&m_nIp, 2);
 	int32 swap = ScriptParams[0];
 	int32 value = ScriptParams[1];
-	WorldStream.unk_23D3A0(swap, value);
+	WorldStream.SetSwapBuildingState(swap, value);
 	return 0;
 }
 
@@ -149,7 +149,7 @@ int32 CRunningScript::CommandGetBuildingTypedPoolHandle(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	int32 swap = ScriptParams[0];
-	int32 handle = WorldStream.unk_23D158(swap);
+	int32 handle = WorldStream.GetSwapBuildingIndex(swap);
 	if(handle >= 0)
 		handle |= SCRIPT_HANDLE_BUILDING;
 	ScriptParams[0] = handle;
@@ -165,7 +165,7 @@ int32 CRunningScript::CommandGetInteriorRadius(int32 command)
 	float heading;
 	CollectParameters(&m_nIp, 1);
 	int32 swap = ScriptParams[0];
-	WorldStream.unk_23D1F0(swap, &pos, &heading);
+	WorldStream.GetSwapBuildingSphere(swap, &pos, &heading);
 	ScriptParams[0] = *(int32*)&heading;
 	StoreParameters(&m_nIp, 1);
 	return 0;
@@ -179,7 +179,7 @@ int32 CRunningScript::CommandGetInteriorPosition(int32 command)
 	float heading;
 	CollectParameters(&m_nIp, 1);
 	int32 swap = ScriptParams[0];
-	WorldStream.unk_23D1F0(swap, &pos, &heading);
+	WorldStream.GetSwapBuildingSphere(swap, &pos, &heading);
 	ScriptParams[0] = *(int32*)&pos.x;
 	ScriptParams[1] = *(int32*)&pos.y;
 	ScriptParams[2] = *(int32*)&pos.z;
@@ -258,6 +258,6 @@ int32 CRunningScript::CommandDrawShadowBelow(int32 command)
 int32 CRunningScript::CommandSetBlockSniperBulletByBuildings(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CWorld::unk_4cd2dc = ScriptParams[0];
+	CWorld::bBuildingsBlockSniperBullets = ScriptParams[0];
 	return 0;
 }

@@ -3,7 +3,7 @@
 #include "vector.h"
 struct RslRGBA;
 
-void DrawFightShape(int32 shape, float x, float y, float w, float h, const RslRGBA *colour)
+void DrawFightShape(float x, int32 shape, float y, float w, float h, const RslRGBA *colour)
 {
 }
 
@@ -31,21 +31,23 @@ void DrawFightMove(uint16 move, float x, float y, float w, float h, const RslRGB
 	case 4: {
 		CVector2D from(x, y), to(x, y + w);
 		DrawFightLine(from, to, 1.0f, colour);
+		DrawFightShape(x, 1, y, w, h, colour);
+		break;
 	}
 	case 0:
-		DrawFightShape(1, x, y, w, h, colour);
+		DrawFightShape(x, 1, y, w, h, colour);
 		break;
 	case 1:
-		DrawFightShape(3, x, y, w, h, colour);
+		DrawFightShape(x, 3, y, w, h, colour);
 		break;
 	case 2:
-		DrawFightShape(5, x, y, w, h, colour);
+		DrawFightShape(x, 5, y, w, h, colour);
 		break;
 	case 3:
-		DrawFightShape(7, x, y, w, h, colour);
+		DrawFightShape(x, 7, y, w, h, colour);
 		break;
 	case 7: {
-		DrawFightShape(5, x, y, w, h, colour);
+		DrawFightShape(x, 5, y, w, h, colour);
 		CVector2D from(x + h, y), to(x + h, y + w);
 		DrawFightLine(from, to, 1.0f, colour);
 		break;

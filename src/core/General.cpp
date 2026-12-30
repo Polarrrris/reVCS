@@ -39,7 +39,7 @@ uint16 CGeneral::GetNodeHeadingFromVector(float x, float y)
 	angle += PI / 8.0f;
 	if(angle >= TWOPI)
 		angle -= TWOPI;
-	return (int)floorf(angle * (4.0f / PI));
+	return floorf(angle * (4.0f / PI));
 }
 
 bool CGeneral::SolveQuadratic(float a, float b, float c, float &root1, float &root2)

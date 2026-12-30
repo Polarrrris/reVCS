@@ -20,8 +20,7 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 		canAdvance = false;
 		marker = 10 * (numFrames - 1) + 1;
 	}
-	uint32 i = marker;
-	uint32 timeDelta = MS(spline[i] - spline[i - 10]);
+	uint32 timeDelta = MS(spline[marker] - spline[marker - 10]);
 	uint32 endTime = MS(spline[10 * (numFrames - 1) + 1]);
 	if(time < endTime){
 		// skips short pieces
@@ -31,8 +30,7 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 				canAdvance = false;
 				marker = 10 * (numFrames - 1) + 1;
 			}
-			i = marker;
-			timeDelta = MS(spline[i] - spline[i - 10]);
+			timeDelta = MS(spline[marker] - spline[marker - 10]);
 		}
 	}
 
@@ -40,9 +38,9 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 		// here was a debug message
 	}
 
-	if((float)timeDelta <= 0.0f)
+	if(timeDelta <= 0.0f)
 		timeDelta = 0;
-	uint32 startTime = MS(spline[i - 10]);
+	uint32 startTime = MS(spline[marker - 10]);
 	float a = ((float)time - (float)startTime) / (float)timeDelta;
 	if(a > 1.0f)
 		a = 1.0f;
@@ -64,10 +62,11 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 	if(p1.x == spline[marker - 9] && p1.y == spline[marker - 8] && p1.z == spline[marker - 7])	// new in LCS
 		linear = true;
 	if(!linear){
-		b2 *= 3.0f;
-		out->x = b3 * spline[marker - 9] + a * b2 * p1.x + a * (a * 3.0f) * p2.x * b + a * a * a * spline[marker + 1];
-		out->y = b3 * spline[marker - 8] + a * b2 * p1.y + a * (a * 3.0f) * p2.y * b + a * a * a * spline[marker + 2];
-		out->z = b3 * spline[marker - 7] + a * b2 * p1.z + a * (a * 3.0f) * p2.z * b + a * a * a * spline[marker + 3];
+		float threeA = 3.0f * a;
+		float threeB2 = 3.0f * b2;
+		out->x = b3 * spline[marker - 9] + a * threeB2 * p1.x + a * threeA * p2.x * b + a * a * a * spline[marker + 1];
+		out->y = b3 * spline[marker - 8] + a * threeB2 * p1.y + a * threeA * p2.y * b + a * a * a * spline[marker + 2];
+		out->z = b3 * spline[marker - 7] + a * threeB2 * p1.z + a * threeA * p2.z * b + a * a * a * spline[marker + 3];
 	}else{
 		out->x = spline[marker - 9] + a * (spline[marker + 1] - spline[marker - 9]);
 		out->y = spline[marker - 8] + a * (spline[marker + 2] - spline[marker - 8]);

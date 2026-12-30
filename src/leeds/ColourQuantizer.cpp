@@ -191,15 +191,15 @@ FindSplit(sUsedColour **colours, int32 first, int32 count)
 static void
 FindAxis(sUsedColour **colours, int32 first, int32 count, sQuantColour &axis, sColourBox &box)
 {
-	int32 i, j;
+	int32 i, j, n;
 	double pixels;
 	double weight = 0.0;
 	box.m_mean.Set(0.0, 0.0, 0.0, 0.0);
 	box.m_weight = 0.0;
 	if(count <= 0)
 		return;
-	for(i = 0; i < count; i++){
-		sUsedColour *colour = colours[first + i];
+	for(n = 0; n < count; n++){
+		sUsedColour *colour = colours[first + n];
 		pixels = colour->m_count;
 		weight += pixels;
 		box.m_mean += colour->m_colour * pixels;
@@ -207,11 +207,12 @@ FindAxis(sUsedColour **colours, int32 first, int32 count, sQuantColour &axis, sC
 	box.m_mean /= weight;
 	box.m_weight = weight;
 
+	double variance = 0.0;	// unused, inferred from the order of the stack: something was summed here that nobody reads; SetBox works it out anew
 	double covariance[4][4], vectors[4][4];
 	for(i = 0; i < 4; i++)
 		for(j = 0; j < 4; j++)
 			vectors[i][j] = covariance[i][j] = 0.0;
-	for(int32 n = 0; n < count; n++){
+	for(n = 0; n < count; n++){
 		sUsedColour *colour = colours[first + n];
 		pixels = colour->m_count;
 		double delta[4];
@@ -219,9 +220,11 @@ FindAxis(sUsedColour **colours, int32 first, int32 count, sQuantColour &axis, sC
 		delta[1] = colour->m_colour.z - box.m_mean.z;
 		delta[2] = colour->m_colour.x - box.m_mean.x;
 		delta[3] = colour->m_colour.a - box.m_mean.a;
-		for(i = 0; i < 4; i++)
+		for(i = 0; i < 4; i++){
+			variance += delta[i] * delta[i];
 			for(j = 0; j < 4; j++)
 				covariance[i][j] += delta[i] * delta[j] * pixels;
+		}
 	}
 	for(i = 0; i < 4; i++)
 		for(j = 0; j < 4; j++)
@@ -231,10 +234,10 @@ FindAxis(sUsedColour **colours, int32 first, int32 count, sQuantColour &axis, sC
 	FindEigenvectors(4, covariance, vectors, powf(10.0f, -16.0f));
 	int32 main = 2;
 	double value = covariance[2][2];
-	for(i = 0; i < 4; i++)
-		if(value < covariance[i][i]){
-			value = covariance[i][i];
-			main = i;
+	for(n = 0; n < 4; n++)
+		if(value < covariance[n][n]){
+			value = covariance[n][n];
+			main = n;
 		}
 	axis.Set(vectors[2][main], vectors[0][main], vectors[1][main], vectors[3][main]);
 }
@@ -259,11 +262,12 @@ template<class T> static void
 Sort(T *base, int32 count)
 {
 	struct sPart { T *first, *last; };
-	T *end = base + count - 1;
+	T *end = base + (count - 1);
+	T *first, *last, *left, *right;
 	if(count > 4){
 		sPart stack[32];
-		T *first = base;
-		T *last = end;
+		first = base;
+		last = end;
 		sPart *top = stack + 1;
 		while(stack < top){
 			T *middle = first + (last - first) / 2;
@@ -274,8 +278,8 @@ Sort(T *base, int32 count)
 				if(Less(*middle, *first))
 					_STL::swap(*middle, *first);
 			}
-			T *left = first + 1;
-			T *right = last - 1;
+			left = first + 1;
+			right = last - 1;
 			do{
 				while(Less(*left, *middle))
 					left++;
@@ -317,27 +321,27 @@ Sort(T *base, int32 count)
 			}
 		}
 	}
-	T *smallest = base;
 	T *limit = base + 4 > end ? end : base + 4;
-	for(T *p = smallest + 1; p <= limit; p++)
-		if(Less(*p, *smallest))
-			smallest = p;
-	if(smallest != base)
-		_STL::swap(*smallest, *base);
-	for(T *p = base + 2; p <= end; p++){
-		T *place = p - 1;
-		while(Less(*p, *place))
-			place--;
-		place++;
-		if(place != p){
-			T value = *p;
-			T *to = p;
-			T *from = p;
-			while(--from >= place){
-				*to = *from;
-				to = from;
+	T *tmp = base, *run;
+	for(run = tmp + 1; run <= limit; run++)
+		if(Less(*run, *tmp))
+			tmp = run;
+	if(tmp != base)
+		_STL::swap(*tmp, *base);
+	for(run = base + 2; run <= end; run++){
+		tmp = run - 1;
+		while(Less(*run, *tmp))
+			tmp--;
+		tmp++;
+		if(tmp != run){
+			T value = *run;
+			last = run;
+			first = run;
+			while(--first >= tmp){
+				*last = *first;
+				last = first;
 			}
-			*to = value;
+			*last = value;
 		}
 	}
 }
@@ -439,10 +443,10 @@ cColourQuantizer::Build(int32 numColours)
 		for(int32 i = 0; i < m_numUsedColours; i++){
 			float a, r, g, b;
 			used[i].m_colour.ToRGB(m_gammaOut, a, r, g, b);
-			int32 alpha = (int32)(a * maxAlpha);
-			int32 red = (int32)(r * maxRed);
-			int32 green = (int32)(g * maxGreen);
-			int32 blue = (int32)(b * maxBlue);
+			int32 alpha = a * maxAlpha;
+			int32 red = r * maxRed;
+			int32 green = g * maxGreen;
+			int32 blue = b * maxBlue;
 			bool isNew = true;
 			for(int32 j = 0; j < numFound; j++){
 				const sQuantizerEntry &other = m_colours[j];
@@ -482,10 +486,10 @@ cColourQuantizer::Build(int32 numColours)
 				for(int32 i = 0; i < numBoxes && numFound < numColours; i++){
 					float a, r, g, b;
 					boxes[i].m_mean.ToRGB(m_gammaOut, a, r, g, b);
-					int32 alpha = (int32)(a * maxAlpha);
-					int32 red = (int32)(r * maxRed);
-					int32 green = (int32)(g * maxGreen);
-					int32 blue = (int32)(b * maxBlue);
+					int32 alpha = a * maxAlpha;
+					int32 red = r * maxRed;
+					int32 green = g * maxGreen;
+					int32 blue = b * maxBlue;
 					bool isNew = true;
 					for(int32 j = 0; j < numFound; j++){
 						const sQuantizerEntry &other = m_colours[j];
@@ -534,37 +538,40 @@ cColourQuantizer::FindNearest(const sQuantColour &colour)
 	int32 i = 0;
 	if(y >= 0){
 		i = y;
-		i = MinR(31, i);
+		i = Min(31, i);
 	}
 	int32 j = 0;
 	if(z >= 0){
 		j = z;
-		j = MinR(31, j);
+		j = Min(31, j);
 	}
 	int32 k = 0;
 	if(x >= 0){
 		k = x;
-		k = MinR(31, k);
+		k = Min(31, k);
 	}
 	int16 *list = m_nearest[i][j][k];
 	if(list == nil){
 		// all colours that are not further from the middle of the cell than the nearest one and the diagonal of the cell
-		double diagonal = __builtin_sqrtf(3.0f / 1024.0f);
+		double diagonal = SqrtAsm(3.0f / 1024.0f);
+		double step = 1.0 / 32.0;
 		sQuantColour middle;
 		int16 found[264];
 		double distances[256];
-		double middleY = i * (1.0 / 32.0) - 0.5;
-		double middleZ = j * (1.0 / 32.0) - 0.5;
-		double middleX = k * (1.0 / 32.0);
-		middleY += 1.0 / 64.0;
-		middleZ += 1.0 / 64.0;
-		middleX += 1.0 / 64.0;
-		middle.Set(middleX, middleY, middleZ, 0.0);
+		// from here on cy, cz, cx are the middle of the cell (the original keeps them in the same registers)
+		cy = i * step - 0.5;
+		cz = j * step - 0.5;
+		cx = k * step;
+		cy += step * 0.5;
+		cz += step * 0.5;
+		cx += step * 0.5;
+		middle.Set(cx, cy, cz, 0.0);
 		double nearest = 1.0;
-		const sQuantizerEntry *entry = m_colours;
-		for(int32 n = 0; n < m_numColours; n++, entry++){
-			middle.a = entry->m_colour.a;
-			double distance = __builtin_sqrtf(middle.DistanceSquared(entry->m_colour));
+		for(int32 n = 0; n < m_numColours; n++){
+			const sQuantColour &c = m_colours[n].m_colour;
+			do{ }while(0);	// probably an empty macro, such as an assert of the debug version
+			middle.a = c.a;
+			double distance = SqrtAsm(middle.DistanceSquared(m_colours[n].m_colour));
 			distances[n] = distance;
 			if(distance < nearest)
 				nearest = distance;

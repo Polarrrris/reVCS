@@ -78,9 +78,9 @@ bool smallMovement;	// 0x3D9A24, name as in Vice City (a static in ScanWorld the
 // 0x35C058, name ours: a swimming ped or the driver of a vehicle in the water is drawn with the water vehicles
 static bool IsPedInWater(CPed *ped)
 {
-	if(ped->bUnk1D8_31)
+	if(ped->bIsSwimming)
 		return true;
-	if(ped->InVehicle() && ped->m_pMyVehicle && ped->m_pMyVehicle->bUnk268_29)
+	if(ped->InVehicle() && ped->m_pMyVehicle && ped->m_pMyVehicle->bTouchesWater)
 		return true;
 	return false;
 }
@@ -107,13 +107,13 @@ inline bool IsAlphaEntity(CEntity *ent)
 {
 	bool alpha = false;
 	if(ent->IsEmpireObject() && ent->GetModelIndex() != cEmpireManager::Instance()->m_modelIndices[0] ||
-	   ent->IsObject() && ((CObject*)ent)->bUnk1E3_4)
+	   ent->IsObject() && ((CObject*)ent)->bRenderWithAlpha)
 		alpha = true;
 	return alpha;
 }
 inline void CRenderer::InsertEntityIntoList(CEntity *ent)
 {
-	if(ent->IsVehicle() || ent->bUnk17 || ent->IsPed() || ent->bUnk18)
+	if(ent->IsVehicle() || ent->bIsNetVehicle || ent->IsPed() || ent->bIsNetPed)
 		ms_aVisibleVehiclePtrs[ms_nNoOfVisibleVehicles++] = ent;
 	else if(IsAlphaEntity(ent))
 		ms_aAlphaEntityPtrs[ms_nNoOfAlphaEntities++] = ent;
@@ -232,7 +232,7 @@ void CRenderer::RenderEverythingBarRoads()
 		CEntity *ent = ms_aVisibleEntityPtrs[i];
 		if(IsRoad(ent))
 			continue;
-		if((ent->IsPed() || ent->bUnk18) && CVisibilityComponents::GetElementGroupAlpha((RslElementGroup*)ent->m_rslObject) != 255){
+		if((ent->IsPed() || ent->bIsNetPed) && CVisibilityComponents::GetElementGroupAlpha((RslElementGroup*)ent->m_rslObject) != 255){
 			if(!CVisibilityComponents::InsertEntityIntoSortedList(ent, (ms_vecCameraPosition - ent->GetPosition()).Magnitude())){
 				RenderOneNonRoad(ent, false);
 			}
@@ -254,12 +254,12 @@ void CRenderer::RenderVehicles()
 		CEntity *ent = ms_aVisibleVehiclePtrs[i];
 		bool sorted = false;	// boats and vehicles in the water are drawn by RenderBoats
 		bool lookingForward = false;
-		if(ent->bUnk18 && ((CPed*)ent)->m_nPedState == PED_DRIVING)
+		if(ent->bIsNetPed && ((CPed*)ent)->m_nPedState == PED_DRIVING)
 			if(TheCamera.GetLookDirection() == LOOKING_FORWARD)
 				lookingForward = true;
-		if((ent->IsPed() || ent->bUnk18) && ((CPed*)ent)->m_nPedState != PED_DRIVING && !lookingForward){
+		if((ent->IsPed() || ent->bIsNetPed) && ((CPed*)ent)->m_nPedState != PED_DRIVING && !lookingForward){
 			bool inWater;
-			if(ent->bUnk18) inWater = ((CPhysical*)ent)->bIsInWater;
+			if(ent->bIsNetPed) inWater = ((CPhysical*)ent)->bIsInWater;
 			else inWater = IsPedInWater((CPed*)ent);
 			if(!inWater)
 				RenderOneNonRoad(ent, false);
@@ -385,7 +385,7 @@ void CRenderer::RenderOneNonRoad(CEntity *ent, bool sort)
 		}
 	}
 
-	if((ent->IsPed() || ent->bUnk18) && ((CPed*)ent)->m_nPedState == PED_DRIVING)
+	if((ent->IsPed() || ent->bIsNetPed) && ((CPed*)ent)->m_nPedState == PED_DRIVING)
 		return;
 
 	bool resetLights = ent->SetupLighting();
@@ -1050,8 +1050,8 @@ void CRenderer::ScanSectorList(CPtrList *lists)
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			ent->bOffscreen = false;
 			int32 visibility = SetupEntityVisibility(ent);
-			if(ent->bUnk19 == true){
-				ent->bUnk19 = false;
+			if(ent->bHiddenByCamera == true){
+				ent->bHiddenByCamera = false;
 				ent->bIsVisible = true;
 			}
 			switch(visibility){
@@ -1097,8 +1097,8 @@ void CRenderer::ScanSectorList_Priority(CPtrList *lists)
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			ent->bOffscreen = false;
 			int32 visibility = SetupEntityVisibility(ent);
-			if(ent->bUnk19 == true){
-				ent->bUnk19 = false;
+			if(ent->bHiddenByCamera == true){
+				ent->bHiddenByCamera = false;
 				ent->bIsVisible = true;
 			}
 			switch(visibility){
@@ -1148,7 +1148,7 @@ void CRenderer::ScanSectorList_Subway(CPtrList *lists)
 			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
 				continue;	// already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			if(ent->bIsSubway == true || ent->IsVehicle() || ent->IsPed() || ent->bUnk18){
+			if(ent->bIsSubway == true || ent->IsVehicle() || ent->IsPed() || ent->bIsNetPed){
 				switch(SetupEntityVisibility(ent)){
 				case VIS_VISIBLE:
 					InsertEntityIntoList(ent);

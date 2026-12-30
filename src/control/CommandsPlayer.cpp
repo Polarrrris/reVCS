@@ -261,7 +261,6 @@ int32 CRunningScript::CommandIsPlayerInRemoteMode(int32 command)
 // 16A RESTART_CRITICAL_MISSION
 int32 CRunningScript::CommandRestartCriticalMission(int32 command)
 {
-	CPlayerInfo *pPlayer;
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
 	x = GET_FLOAT_PARAM(0);
@@ -864,7 +863,7 @@ int32 CRunningScript::CommandTakeRemoteControlFromPlayer(int32 command)
 	if(FindPlayerVehicle())
 		FindPlayerVehicle()->SetCanBeDamaged(true);
 	CRemote::TakeRemoteControlledCarFromPlayer(false);
-	CWorld::Players[CWorld::PlayerInFocus].unk_F0 = false;
+	CWorld::Players[CWorld::PlayerInFocus].m_bFadeAfterRemoteCar = false;
 	CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
 	TheCamera.Restore();
 	return 0;
@@ -876,9 +875,9 @@ int32 CRunningScript::CommandFreezePedZoomSwitch(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	if(ScriptParams[0] != 0)
-		TheCamera.unk_5C = true;
+		TheCamera.m_bPedZoomSwitchFrozen = true;
 	else
-		TheCamera.unk_5C = false;
+		TheCamera.m_bPedZoomSwitchFrozen = false;
 	return 0;
 }
 
@@ -914,8 +913,8 @@ int32 CRunningScript::CommandSetCrushedCarReward(int32 command)
 int32 CRunningScript::CommandSetPadSticksSensitivity(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CPad::GetPad(0)->unk_CC = GET_FLOAT_PARAM(0);
-	CPad::GetPad(0)->unk_D0 = GET_FLOAT_PARAM(1);
+	CPad::GetPad(0)->m_fLeftStickMultiplier = GET_FLOAT_PARAM(0);
+	CPad::GetPad(0)->m_fRightStickMultiplier = GET_FLOAT_PARAM(1);
 	return 0;
 }
 
@@ -964,8 +963,8 @@ int32 CRunningScript::CommandFreezePlayerGroup(int32 command)
 				else{
 					ped->bIsFrozen = false;
 					if(!CColStore::HasCollisionLoaded(ped->GetPosition())){
-						ped->bUnk48_52 = false;
-						ped->unk_vt58();
+						ped->bWaitsForCollision = false;
+						ped->WaitForCollision();
 					}
 				}
 			}
@@ -980,7 +979,7 @@ int32 CRunningScript::CommandSetPlayerDrivebyMode(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPlayerPed *pPed = (CPlayerPed*)CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->GetPlayerInfoForThisPlayerPed()->m_pPed->bUnkCCE_4 = ScriptParams[1] != 0;
+	pPed->GetPlayerInfoForThisPlayerPed()->m_pPed->bDriveByAimsAhead = ScriptParams[1] != 0;
 	return 0;
 }
 
@@ -1028,13 +1027,13 @@ int32 CRunningScript::CommandSetPlayerForceFreeAiming(int32 command)
 	CPlayerPed *pPed = (CPlayerPed*)CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CPlayerInfo *pPlayer = pPed->GetPlayerInfoForThisPlayerPed();
 	if(ScriptParams[1]){
-		pPlayer->m_pPed->bUnkCCE_5 = true;
+		pPlayer->m_pPed->bForcedFreeAim = true;
 		if(!pPlayer->m_pPed->SetFirstPersonWeaponMode()){
 			pPlayer->m_pPed->StartFreeAim();
 			TheCamera.SetNewPlayerWeaponMode(11, 0, 0);
 		}
 	}else{
-		pPlayer->m_pPed->bUnkCCE_5 = false;
+		pPlayer->m_pPed->bForcedFreeAim = false;
 		pPlayer->m_pPed->StopFreeAim();
 	}
 	return 0;
@@ -1121,9 +1120,9 @@ int32 CRunningScript::CommandPlayerInfiniteOxygenFlag(int32 command)
 	CPlayerPed *pPed = (CPlayerPed*)CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CPlayerInfo *pPlayer = pPed->GetPlayerInfoForThisPlayerPed();
 	if(ScriptParams[1])
-		pPlayer->unk_164 = true;
+		pPlayer->m_bInfiniteOxygen = true;
 	else
-		pPlayer->unk_164 = false;
+		pPlayer->m_bInfiniteOxygen = false;
 	return 0;
 }
 

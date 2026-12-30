@@ -50,13 +50,13 @@ void CTimeCycle::Update()
 
 void CTimeCycle::ForceUpdate()
 {
-	int32 h1 = CClock::GetHours();
+	int16 h1 = CClock::GetHours();
 	float timeInterp = (CClock::GetMinutes() + CClock::GetSeconds() * (1.0f / 60.0f)) * (1.0f / 60.0f);
 	// coefficients for a bilinear interpolation between the hours and the two weathers
 	float weatherInterp = CWeather::InterpolationValue;
 	float invWeatherInterp = 1.0f - weatherInterp;
 	float invTimeInterp = 1.0f - timeInterp;
-	int32 h2 = (h1 + 1) % 24;
+	int16 h2 = (h1 + 1) % 24;
 	interp_c0 = invTimeInterp * invWeatherInterp;
 	interp_c1 = timeInterp * invWeatherInterp;
 	interp_c2 = invTimeInterp * weatherInterp;
@@ -138,8 +138,8 @@ void CTimeCycle::ForceUpdate()
 		m_nCurrentBloomLimit = 0;
 		m_nCurrentBloomIntensity = 0;
 	}
-	unk_3360 = INTERP(unk_2C80);
-	unk_3364 = INTERP(unk_2F80);
+	m_fCurrentGlowIntensity = INTERP(m_fGlowIntensity);
+	m_fCurrentGlowSize = INTERP(m_fGlowSize);
 #undef INTERP
 
 	if(m_FogReduction != 0)
@@ -148,7 +148,7 @@ void CTimeCycle::ForceUpdate()
 	m_CurrentStoredValue = (m_CurrentStoredValue + 1) & 0xF;
 
 	// position of the sun in minutes of the day; in the middle of the day it does not move evenly
-	float sunTime = CClock::GetMinutes() + CClock::GetHours() * 60 + CClock::ms_nGameClockSeconds * (1.0f / 60.0f);
+	float sunTime = CClock::ms_nGameClockMinutes + CClock::ms_nGameClockHours * 60 + CClock::ms_nGameClockSeconds * (1.0f / 60.0f);
 	if(sunTime >= 360.0f && sunTime < 720.0f){
 		sunTime = (sunTime - 360.0f) * (90.0f / 360.0f);
 		sunTime = (1.0f - cosf(sunTime * Quotient(PI, 180.0f))) * 360.0f;

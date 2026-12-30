@@ -168,7 +168,6 @@ WriteRectangle(uint32 sourceWidth, uint32 sourceHeight, uint32 width, uint32 hei
 }
 #endif
 
-inline uint64 GsAlpha(uint32 a, uint32 b, uint32 c, uint32 d, int8 fixed) { return (uint64)fixed << 32 | (uint64)d << 6 | (uint64)c << 4 | (uint64)b << 2 | (uint64)a; }	// ((a - b) * c >> 7) + d
 
 static int32 SendReflection(uint32 data, cLightingStage *stage);	// 0x2EA870
 static int32 SendChangedReflection(uint32 data, cLightingStage *stage);	// 0x2EAAF8
@@ -190,19 +189,26 @@ cLightingStage::Attach(cStageList *stages, int32 second)
 	}
 }
 
+struct sLightingQuad {	// one quadword of the list, name ours
+	union {
+		uint32 w[4];
+		uint64 d[2];
+	};
+	void SetTag(uint32 dma, uint32 vif0, uint32 vif1) { d[0] = dma; w[2] = vif0; w[3] = vif1; }
+};
+
 // The registers for both textures are sent with the data: the program changes between them
 static int32
 SendReflection(uint32 data, cLightingStage *stage)
 {
-	uint64 *p = (uint64*)gDisplayList.Alloc(0x60);
-	p[0] = 0x10000005;
-	((uint32*)p)[3] = data | 0x6C050000;
-	((uint32*)p)[2] = 0x10000000;
-	uint64 *q = p + 2;
+	int32 context = 1;	// the second texture
+	sLightingQuad *p = (sLightingQuad*)gDisplayList.Alloc(0x60);
+	p->SetTag(0x10000005, 0x10000000, data | 0x6C050000);	// DMA: 5 quadwords from here; VIF: FLUSHE, then the registers to the data
+	uint64 *q = (uint64*)(p + 1);
 	q[0] = 1ULL << 60 | 0x8001;
 	q[1] = 0xE;
-	q[2] = 0x45;
 	q[3] = GS_TEXFLUSH;
+	q[2] = 0x45;
 	uint64 a = 0;
 	((float*)q)[8] = stage->m_axes[0].x;
 	((float*)q)[9] = stage->m_axes[1].x;
@@ -212,21 +218,21 @@ SendReflection(uint32 data, cLightingStage *stage)
 	((float*)q)[17] = stage->m_axes[1].z;
 	q[5] = GetTex0(0);
 	q[7] = GetTex0(1);
-	SetPrimitiveBits(1, PRIM_IIP | PRIM_TME | PRIM_ABE, 1);
+	SetPrimitiveBits(context, PRIM_IIP | PRIM_TME | PRIM_ABE, 1);
 	// picture + texture * (alpha of the texture or a fixed one), or mixed with the picture
 	uint32 factor = stage->m_flags & 16 ? 0 : 2;
 	if(stage->m_flags & 4)
-		SetGSRegister(GS_ALPHA_2, GsAlpha(a, 2, factor, 1, stage->m_alpha >> 1));
+		SetGSRegister(GS_ALPHA_2, PackAlpha(a, 2, factor, 1, stage->m_alpha >> 1));
 	else
-		SetGSRegister(GS_ALPHA_2, GsAlpha(a, 1, factor, 1, stage->m_alpha >> 1));
+		SetGSRegister(GS_ALPHA_2, PackAlpha(a, 1, factor, 1, stage->m_alpha >> 1));
 	if(stage->m_flags & 8)
-		SetTextureFunction(1, 0);
+		SetTextureFunction(context, 0);
 	else
-		SetTextureFunction(1, 1);
+		SetTextureFunction(context, 1);
 	SetGSRegister(GS_CLAMP_2, 0);
 	SetGSRegister(0x17, 0x60);	// as in the original: TEX2_2; 0x60 is a value for TEX1_2 (0x15), smooth textures
 	if(stage->m_flags & 2)
-		SetTextureInMemory(1, stage->m_format, 1 << (stage->m_logWidth - 6), stage->m_logWidth, stage->m_logHeight, false, stage->m_address);
+		SetTextureInMemory(context, stage->m_format, context << (stage->m_logWidth - 6), stage->m_logWidth, stage->m_logHeight, false, stage->m_address);
 	stage->m_flags &= ~1;
 	PC_ONLY(return 0;)
 }

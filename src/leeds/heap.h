@@ -23,8 +23,7 @@ class cMemoryBlock { public:
 	int32 flags;
 	struct tChildren { cMemoryBlock *smaller, *notSmaller; };
 	cMemoryBlock *smaller, *notSmaller, **parent;	// 0x8, only in free blocks
-	void Check();		// 0x14F920
-	void Check(int32);	// the same function
+	void Check(uint8 *end);	// 0x14F920
 	void InsertInTree(cMemoryBlock *&tree);	// 0x14F7B8
 	void RemoveFromTree();		// 0x14F828
 	cMemoryBlock *GetLargest();	// 0x14F758
@@ -75,7 +74,7 @@ namespace base { class cMemoryManager { public:
 	uint32 GetSize() { return m_size; }
 	void CheckHeap();	// 0x14F928, empty
 	int32 GetNumFixedBlocks();	// 0x14FE50
-	cMemoryBlock *GetFirstFixedBlock();	// 0x2BC220
+	void GetFirstFixedBlock();	// 0x2BC220
 	void Dump();			// 0x14FF08
 	void *AllocatePages(uint32 size, cMemoryPool *pool);	// 0x1501D8
 	void *ShrinkHeap(uint32 size);	// 0x1502B8

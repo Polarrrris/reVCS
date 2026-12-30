@@ -35,7 +35,7 @@ class CWorld { public:
 	static CPlayerInfo Players[];
 	static CEntity* pIgnoreEntity;
 	static uint8 bDoingCarCollisions, bNoMoreCollisionTorque, bForceProcessControl, bIncludeCarTyres, bIncludeDeadPeds, bIncludeBikers, bProcessCutsceneOnly, bSecondShift;
-	static CEntity *unk_4cd2d8; static uint8 unk_4cd2dc;	// new, cleared by Initialise
+	static CEntity *pIgnoredFightOpponent; static uint8 bBuildingsBlockSniperBullets;	// 0x4CD2D8, new, cleared by Initialise
 	static CColPoint m_aTempColPts[];	// 0x408FD0
 	static int32 ms_nNumSirens;	// name ours
 
@@ -114,3 +114,5 @@ CEntity *FindPlayerEntity();
 extern CColPoint gaTempSphereColPoints[];	// 0x4097D0
 const CVector &FindPlayerCentreOfWorld_NoSniperShift();
 const CVector &FindPlayerCentreOfWorld(int32 player);
+inline CPlayerInfo *FindPlayerInfo() { return &CWorld::Players[CWorld::PlayerInFocus]; }	// name ours
+inline bool IsInWorld(float x, float y) { return x > -2400.0f && x < 1600.0f && y > -2000.0f && y < 2000.0f; }	// name ours; the world is 4000 units wide, its middle is at x = -400

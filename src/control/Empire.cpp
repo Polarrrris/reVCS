@@ -103,7 +103,7 @@ void cEmpireManager::RemoveAllBuildings()
 }
 
 // 2e4428
-void cEmpireManager::unk_2E4428()
+void cEmpireManager::UpdateSites()
 {
 	int32 waiting[16];
 	int32 numWaiting = 0;
@@ -170,7 +170,7 @@ int32 cEmpireManager::FindSite(const CVector2D *pos)
 
 // 2e4b88
 sEmpireSite::sEmpireSite()
- : m_owner(-1), m_business(EMPIRE_BUSINESS_NONE), m_size(1), unk_0C(-1), m_state(-1), m_model(-1), m_bDamaged(false),
+ : m_owner(-1), m_business(EMPIRE_BUSINESS_NONE), m_size(1), m_condition(-1), m_state(-1), m_model(-1), m_bDamaged(false),
    m_heading(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_pBuilding(nil), m_pConstruction(nil)
 {
 }
@@ -186,9 +186,9 @@ sEmpireSite::~sEmpireSite()
 float sEmpireSite::GetHealth()
 {
 	switch(m_size){
-	case 1: return unk_0C / 2.0f;
-	case 2: return unk_0C / 3.0f;
-	case 3: return unk_0C / 4.0f;
+	case 1: return m_condition / 2.0f;
+	case 2: return m_condition / 3.0f;
+	case 3: return m_condition / 4.0f;
 	}
 	return 0.0f;
 }

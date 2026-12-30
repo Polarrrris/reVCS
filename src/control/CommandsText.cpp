@@ -392,12 +392,9 @@ int32 CRunningScript::CommandDisplayTextWithNumber(int32 command)
 	CollectParameters(&m_nIp, 1);
 	if(CTheScripts::NumberOfIntroTextLinesThisFrame >= MAX_NUM_INTRO_TEXT_LINES)
 		return 0;
-	{
-		CMessages::InsertNumberInString(text, ScriptParams[0], -1, -1, -1, -1, -1,
-			CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text);
-		CTheScripts::NumberOfIntroTextLinesThisFrame++;
-		return 0;
-	}
+	CMessages::InsertNumberInString(text, ScriptParams[0], -1, -1, -1, -1, -1,
+		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text);
+	CTheScripts::NumberOfIntroTextLinesThisFrame++;
 	return 0;
 }
 
@@ -412,12 +409,9 @@ int32 CRunningScript::CommandDisplayTextWith2Numbers(int32 command)
 	CollectParameters(&m_nIp, 2);
 	if(CTheScripts::NumberOfIntroTextLinesThisFrame >= MAX_NUM_INTRO_TEXT_LINES)
 		return 0;
-	{
-		CMessages::InsertNumberInString(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
-			CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text);
-		CTheScripts::NumberOfIntroTextLinesThisFrame++;
-		return 0;
-	}
+	CMessages::InsertNumberInString(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
+		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text);
+	CTheScripts::NumberOfIntroTextLinesThisFrame++;
 	return 0;
 }
 
@@ -611,11 +605,11 @@ int32 CRunningScript::CommandDisplayZoneName(int32 command)
 	uint16 *text = GetTextByKeyFromScript();
 	CollectParameters(&m_nIp, 1);
 	if(ScriptParams[0]){
-		CHud::Instance()->Set18((int32)text);
+		CHud::Instance()->SetScriptZoneName((int32)text);
 		CUserDisplay::PlaceName.Display();
 		CHud::Instance()->m_ZoneState = 1;
 	}else{
-		CHud::Instance()->Set18(0);
+		CHud::Instance()->SetScriptZoneName(0);
 		CUserDisplay::PlaceName.Display();
 		CHud::Instance()->SetLastZoneName(CHud::Instance()->GetZoneName());
 		CHud::Instance()->m_ZoneState = 3;

@@ -49,9 +49,9 @@ CMBlur::CMBlur()
 void
 CMBlur::Reset()
 {
-	unk_28 = 0;
+	m_BlurAlpha = 0;
 	BlurType = MOTION_BLUR_NONE;
-	unk_0 = unk_4 = unk_8 = -1;
+	m_DrunkBlurRed = m_DrunkBlurGreen = m_DrunkBlurBlue = -1;
 	m_BlurRed = m_BlurGreen = m_BlurBlue = -1;
 }
 
@@ -303,7 +303,7 @@ static void
 DrawGlowOfTimeCycle(CRGBA color)
 {
 	if(unk_486548)
-		DrawGlow((uint32)(pTimeCycle->unk_3360 * unk_486550), unk_48654C, 0, color, pTimeCycle->unk_3364 * unk_486554, pTimeCycle->unk_3364 * unk_486554);
+		DrawGlow((uint32)(pTimeCycle->m_fCurrentGlowIntensity * unk_486550), unk_48654C, 0, color, pTimeCycle->m_fCurrentGlowSize * unk_486554, pTimeCycle->m_fCurrentGlowSize * unk_486554);
 }
 
 void
@@ -318,7 +318,7 @@ CMBlur::MotionBlurRender(RslCamera *cam)
 	WaitForVU1();
 	MakeEnvironmentTexture();
 	if(BlurOn && pFrontBuffer){
-		RslRGBA color = { unk_0, unk_4, unk_8, unk_28 };
+		RslRGBA color = { m_DrunkBlurRed, m_DrunkBlurGreen, m_DrunkBlurBlue, m_BlurAlpha };
 		if(ms_bJustInitialised)
 			ms_bJustInitialised = false;
 		else
@@ -429,7 +429,7 @@ CMBlur::GetFinalColour()
 	int32 r = 255;
 	int32 g = 255;
 	int32 b = 255;
-	int32 a = unk_28;
+	int32 a = m_BlurAlpha;
 
 	if(unk_486540){
 		if(a < unk_486544)
@@ -445,10 +445,10 @@ CMBlur::GetFinalColour()
 		if(a < 0)
 			a = 0;
 	}
-	if(unk_0 >= 0){
-		r = unk_0;
-		g = unk_4;
-		b = unk_8;
+	if(m_DrunkBlurRed >= 0){
+		r = m_DrunkBlurRed;
+		g = m_DrunkBlurGreen;
+		b = m_DrunkBlurBlue;
 	}
 
 	switch(BlurType){

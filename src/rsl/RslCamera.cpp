@@ -213,10 +213,9 @@ float RslCameraGetNearClipPlane(const RslCamera *camera) { return camera->nearPl
 RslCamera *
 RslCameraShowPixelData(RslCamera *camera, void *window, uint32 flags)
 {
-	sDisplayList *list = &gDisplayList;
-	ClearDrawDisplayListVerts();
+	gDisplayList.Flush();
 	GetTimeInSeconds();
-	list->EndFrame();
+	gDisplayList.EndFrame();
 	gpuReleaseReferences();
 	return camera;
 }

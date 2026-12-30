@@ -72,17 +72,17 @@ CAirplane::CAirplane(int32 id, uint8 CreatedBy)
 	m_fPropSpeed = 0.0f;
 	m_fPropAngle = 0.0f;
 	m_fLandingGearStatus = 0.0f;
-	unk_838 = 0;
+	m_nStallTime = 0;
 	unk_840 = 15.0f;
 	unk_844 = 25.0f;
 	unk_848 = 20.0f;
-	unk_83C = 0.0f;
+	m_fCreationHeading = 0.0f;
 	unk_84C = 0.0f;
 	unk_850 = 0.0f;
 	unk_854 = 0;
 	unk_858 = 0;
 	unk_834 = 0;
-	unk_8A0 = -1.0f;
+	m_fEngineSoundFreq = -1.0f;
 	if(IS_AMPHIBIOUS)
 		m_pWakeTrail = new CWakeTrail;
 	if(!IS_AMPHIBIOUS)
@@ -159,8 +159,8 @@ CAirplane::ProcessControl()
 
 	if(m_pWakeTrail && bIsInWater && m_vecMoveSpeed.Magnitude2D() > 0.05f)
 		m_pWakeTrail->AddPoint(this);
-	if(unk_838)
-		unk_838 = 0;
+	if(m_nStallTime)
+		m_nStallTime = 0;
 	if(IS_AMPHIBIOUS)
 		for(int32 i = 0; i < 4; i++)
 			m_aWheelState[i] = WHEEL_STATE_NORMAL;
@@ -254,11 +254,12 @@ CAirplane::ProcessControlInputs(uint8 pad)
 }
 
 void
-CAirplane::unk_vtDC()
+CAirplane::ProcessFlight()
 {
 	if(CTimer::GetTimeStep() <= 0.0f)
 		return;
 
+	CVector unused;	// unused, inferred from the size of the frame
 	uint32 time = CTimer::GetTimeStep()*20.0f;
 	m_nDamageWave += (uint32)(time*CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR, 1.0f + PLANE_DAMAGE_WAVE_COUNTER_VAR));
 
@@ -376,10 +377,15 @@ CAirplane::unk_vtDC()
 void
 CAirplane::PreRender()
 {
+	CVector right;
 	CMatrix mat;
 	CVector pos;
-	CVector forward(0.0f, 1.0f, 0.0f);	// not used
+	CVector up;
+	CVector forward(0.0f, 1.0f, 0.0f);
+	CVector start;
+	bool bShowDirections = false;
 	RslElement *element = 0;
+	RslElement **pElement = &element;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
 	CVehicle::PreRender();
@@ -409,7 +415,7 @@ CAirplane::PreRender()
 			// the wheels of the big plane tilt with the ground
 			if(GetModelIndex() == MI_PLANE_977){
 				if(m_aSuspensionSpringRatio[i] < 1.0f)
-					m_aWheelRotation[i] = -Asin(MinF(MaxF(DotProduct(m_aWheelColPoints[i].GetNormal(), GetForward()), -1.0f), 1.0f));
+					m_aWheelRotation[i] = -asinf(ClampR(Min(1.0f, MaxR(DotProduct(m_aWheelColPoints[i].normal, GetForward()), -1.0f)), -1.0f, 1.0f));
 				else
 					m_aWheelRotation[i] *= 0.95f;
 			}
@@ -489,20 +495,20 @@ CAirplane::PreRender()
 	int32 staticProp = PLANE_STATIC_PROP;
 	int32 movingProp = PLANE_MOVING_PROP;
 	float direction = 1.0f;
-	do{
+	while(staticProp){
 		if(m_aCarNodes[staticProp]){
 			SetNodeRotation(m_aCarNodes[staticProp], 1, true, 2.0f*direction*m_fPropAngle);
 			element = 0;
-			RslNodeForAllObjects(m_aCarNodes[staticProp], GetCurrentElementObjectCB, &element);
+			RslNodeForAllObjects(m_aCarNodes[staticProp], GetCurrentElementObjectCB, pElement);
 			if(element)
 				SetComponentElementAlpha(element, alpha);
 		}
 		if(m_aCarNodes[movingProp]){
 			SetNodeRotation(m_aCarNodes[movingProp], 1, true, -direction*m_fPropAngle);
 			element = 0;
-			RslNodeForAllObjects(m_aCarNodes[movingProp], GetCurrentElementObjectCB, &element);
+			RslNodeForAllObjects(m_aCarNodes[movingProp], GetCurrentElementObjectCB, pElement);
 			if(element)
-				SetComponentElementAlpha(element, Max(150 - alpha, 0));
+				SetComponentElementAlpha(element, MaxR(150 - alpha, 0));
 		}
 		if(staticProp == PLANE_STATIC_PROP){
 			staticProp = PLANE_STATIC_PROP2;
@@ -510,7 +516,16 @@ CAirplane::PreRender()
 			direction = -1.0f;
 		}else
 			staticProp = 0;
-	}while(staticProp);
+	}
+
+	// inferred: a block that never runs, found to be dead only by the global passes of the compiler. No instruction of it is left, but the original
+	// has room for three more vectors in the frame, sets forward without using it, and has more expressions when gcse numbers its registers
+	if(bShowDirections){
+		right = GetRight();
+		up = GetUp();
+		forward = GetForward();
+		start = GetPosition();
+	}
 
 	// the landing gear
 	int32 gearAxis = -1;
@@ -519,14 +534,11 @@ CAirplane::PreRender()
 	float gearRAngle = 0.0f;
 	float miscAAngle = 0.0f;
 	float miscBAngle = 0.0f;
-	switch(m_modelIndex){
+	switch(GetModelIndex()){
 	case MI_PLANE_980:
 		gearAxis = 1;
-		miscAxis = -1;
 		gearLAngle = DEGTORAD(-85.0f);
 		gearRAngle = DEGTORAD(85.0f);
-		miscAAngle = 0.0f;
-		miscBAngle = 0.0f;
 		break;
 	case MI_PLANE_979:
 	case MI_PLANE_975:
@@ -535,7 +547,6 @@ CAirplane::PreRender()
 		gearLAngle = DEGTORAD(-85.0f);
 		gearRAngle = DEGTORAD(85.0f);
 		miscAAngle = DEGTORAD(130.0f);
-		miscBAngle = 0.0f;
 		break;
 	case MI_HARRIER:
 		gearAxis = 0;
@@ -550,28 +561,23 @@ CAirplane::PreRender()
 		miscAxis = 0;
 		gearLAngle = gearRAngle = DEGTORAD(130.0f);
 		miscAAngle = DEGTORAD(-130.0f);
-		miscBAngle = 0.0f;
 		break;
 	case MI_PLANE_976:
 		gearAxis = 0;
-		miscAxis = -1;
 		gearLAngle = gearRAngle = DEGTORAD(75.0f);
-		miscAAngle = 0.0f;
-		miscBAngle = 0.0f;
 		break;
 	}
 	if(gearAxis >= 0){
 		SetNodeRotation(m_aCarNodes[PLANE_GEAR_L], gearAxis, true, Abs(m_fLandingGearStatus)*gearLAngle);
 		SetNodeRotation(m_aCarNodes[PLANE_GEAR_R], gearAxis, true, Abs(m_fLandingGearStatus)*gearRAngle);
 	}
-	if(miscAxis >= 0){
+	if(miscAxis > -1)
 		SetNodeRotation(m_aCarNodes[PLANE_MISC_A], miscAxis, true, Abs(m_fLandingGearStatus)*miscAAngle);
-		if(miscBAngle > 0.0f)
-			SetNodeRotation(m_aCarNodes[PLANE_MISC_B], miscAxis, true, Abs(m_fLandingGearStatus)*miscBAngle);
-	}
+	if(miscAxis > -1 && miscBAngle > 0.0f)
+		SetNodeRotation(m_aCarNodes[PLANE_MISC_B], miscAxis, true, Abs(m_fLandingGearStatus)*miscBAngle);
 
 	if(GetModelIndex() == MI_PLANE_977)
-		SetNodeRotation(m_aCarNodes[PLANE_MISC_B], 0, true, m_hydraulicState*fPlane977TailAngle);
+		SetNodeRotation(m_aCarNodes[PLANE_MISC_B], 0, true, fPlane977TailAngle*m_hydraulicState);
 	else if(GetModelIndex() == MI_HARRIER){
 		float angle = m_hydraulicState*HALFPI/HARRIER_NOZZLE_ROTATE_LIMIT;
 		SetNodeRotation(m_aCarNodes[CAR_WHEEL_LM], 0, true, angle);
@@ -584,17 +590,27 @@ CAirplane::PreRender()
 		CVector wheelPos;
 		mi->GetWheelPosn(0, wheelPos, false);
 		mat.Attach(RslNodeGetMatrix(m_aCarNodes[PLANE_MISC_A]));
-		mat.GetUp().x = MaxF(MinF(SKIRT_SPEED_MULT*DotProduct(m_vecMoveSpeed, GetRight()), SKIRT_SPEED_LIMIT), -SKIRT_SPEED_LIMIT);
-		mat.GetUp().y = MaxF(MinF(SKIRT_SPEED_MULT*DotProduct(m_vecMoveSpeed, GetForward()), SKIRT_SPEED_LIMIT), -SKIRT_SPEED_LIMIT);
+		mat.GetUp().y = MaxF(MinF(SKIRT_SPEED_MULT*DotProduct(GetMoveSpeed(), GetForward()), SKIRT_SPEED_LIMIT), -SKIRT_SPEED_LIMIT);
+		mat.GetUp().x = MaxF(MinF(SKIRT_SPEED_MULT*DotProduct(GetMoveSpeed(), GetRight()), SKIRT_SPEED_LIMIT), -SKIRT_SPEED_LIMIT);
 		float damping = Pow(SKIRT_DAMPING, CTimer::GetTimeStep());
-		float pitch = (m_aWheelPosition[0] - m_aWheelPosition[1] + (m_aWheelPosition[2] - m_aWheelPosition[3]))*0.5f/(colModel->lines[0].p0.y - colModel->lines[1].p0.y);
-		pitch = Clamp(pitch, -SKIRT_PITCH_LIMIT, SKIRT_PITCH_LIMIT);
+		float pitch = (m_aWheelPosition[0] - m_aWheelPosition[1] + (m_aWheelPosition[2] - m_aWheelPosition[3]))*0.5f;
+		pitch /= (colModel->lines[0].p0.y - colModel->lines[1].p0.y);
+		if(pitch > SKIRT_PITCH_LIMIT)
+			pitch = SKIRT_PITCH_LIMIT;
+		else if(pitch < -SKIRT_PITCH_LIMIT)
+			pitch = -SKIRT_PITCH_LIMIT;
 		mat.GetForward().z = damping*mat.GetForward().z + (1.0f - damping)*pitch;
-		float roll = (m_aWheelPosition[2] - m_aWheelPosition[0] + (m_aWheelPosition[3] - m_aWheelPosition[1]))*0.5f/(colModel->lines[3].p0.x - colModel->lines[1].p0.x);
-		roll = Clamp(roll, -SKIRT_ROLL_LIMIT, SKIRT_ROLL_LIMIT);
+		float roll = (m_aWheelPosition[2] - m_aWheelPosition[0] + (m_aWheelPosition[3] - m_aWheelPosition[1]))*0.5f;
+		roll /= (colModel->lines[3].p0.x - colModel->lines[1].p0.x);
+		if(roll > SKIRT_ROLL_LIMIT)
+			roll = SKIRT_ROLL_LIMIT;
+		else if(roll < -SKIRT_ROLL_LIMIT)
+			roll = -SKIRT_ROLL_LIMIT;
 		mat.GetRight().z = damping*mat.GetRight().z + (1.0f - damping)*roll;
-		float height = 1.0f - ((m_aWheelPosition[0] + m_aWheelPosition[2] + m_aWheelPosition[1] + m_aWheelPosition[3])*0.25f - wheelPos.z)/(mi->m_wheelScale*0.5f);
-		height = MinF(height, SKIRT_HEIGHT_LIMIT);
+		float height = (m_aWheelPosition[0] + m_aWheelPosition[2] + m_aWheelPosition[1] + m_aWheelPosition[3])*0.25f;
+		height = 1.0f - (height - wheelPos.z)/(mi->m_wheelScale*0.5f);
+		if(height > SKIRT_HEIGHT_LIMIT)
+			height = SKIRT_HEIGHT_LIMIT;
 		mat.GetUp().z = damping*mat.GetUp().z + (1.0f - damping)*height;
 		mat.UpdateRW();
 	}
@@ -841,6 +857,12 @@ CAirplane::AreWeInNoBigPlaneZone()
 	return false;
 }
 
+static inline bool
+PlaneGenerationIdle()
+{
+	return CAirplane::GenPlane_Status == 0;
+}
+
 void
 CAirplane::DoPlaneGenerationAndRemoval()
 {
@@ -873,46 +895,46 @@ CAirplane::DoPlaneGenerationAndRemoval()
 				}
 			}
 
-			if(numPlanes > 0 || GenPlane_Status != 0)
-				return;
-			if(!(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-			     FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE)) &&
-			   CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 120000){
-				switch(CGeneral::GetRandomNumber() & 7){
-				case 0:
-				case 1:
-				case 2:
-				case 7:
-					GenPlane_ModelIndex = MI_PLANE_980;
-					break;
-				case 3:
-				case 4:
-					GenPlane_ModelIndex = MI_PLANE_981;
-					break;
-				case 5:
-				case 6:
-					GenPlane_ModelIndex = MI_PLANE_974;
-					break;
+			if(numPlanes < 1){
+				if(PlaneGenerationIdle() && !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
+				     FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE)) &&
+				   CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 120000){
+					switch(CGeneral::GetRandomNumber() & 7){
+					case 0:
+					case 1:
+					case 2:
+					case 7:
+						GenPlane_ModelIndex = MI_PLANE_980;
+						break;
+					case 3:
+					case 4:
+						GenPlane_ModelIndex = MI_PLANE_981;
+						break;
+					case 5:
+					case 6:
+						GenPlane_ModelIndex = MI_PLANE_974;
+						break;
+					}
+					GenPlane_Status = 1;
 				}
-				GenPlane_Status = 1;
-			}
-			if(GenPlane_Status == 0 && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 350000){
-				GenPlane_Status = 1;
-				GenPlane_ModelIndex = MI_CHOPPER;
-			}
-			if(GenPlane_Status == 0 && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&
-			   !AreWeInNoBigPlaneZone() &&
-			   !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-			     FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE))){
-				switch(CGeneral::GetRandomNumber() & 1){
-				case 0:
-					GenPlane_ModelIndex = MI_PLANE_975;
-					break;
-				case 1:
-					GenPlane_ModelIndex = MI_PLANE_977;
-					break;
+				if(PlaneGenerationIdle() && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 350000){
+					GenPlane_Status = 1;
+					GenPlane_ModelIndex = MI_CHOPPER;
 				}
-				GenPlane_Status = 1;
+				if(GenPlane_Status == 0 && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&
+				   !AreWeInNoBigPlaneZone() &&
+				   !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
+				     FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE))){
+					switch(CGeneral::GetRandomNumber() & 1){
+					case 0:
+						GenPlane_ModelIndex = MI_PLANE_975;
+						break;
+					case 1:
+						GenPlane_ModelIndex = MI_PLANE_977;
+						break;
+					}
+					GenPlane_Status = 1;
+				}
 			}
 		}else
 			GenPlane_LastTimeGenerated = CTimer::GetTimeInMilliseconds();
@@ -935,9 +957,9 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			heli->SetStatus(STATUS_PHYSICS);
 			CWorld::Add(heli);
 			heli->AutoPilot.SetCarMission(32);
-			heli->unk_84C = heading;
-			heli->unk_840 = height;
-			heli->unk_848 = height;
+			heli->m_fCreationHeading = heading;
+			heli->m_fTargetHeight = height;
+			heli->m_fMinHeightAboveGround = height;
 			heli->SetMoveSpeed(Cos(heading)/1.5f, Sin(heading)/1.5f, 0.0f);
 			heli->bUnk268_20 = true;
 			heli->unk_26E = 240;
@@ -953,7 +975,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			FindPlaneCreationCoors(&pos, &dest, &heading, &height, bigPlane);
 			CAirplane *plane = new CAirplane(GenPlane_ModelIndex, RANDOM_VEHICLE);
 			plane->SetPosition(pos);
-			plane->unk_83C = heading;
+			plane->m_fCreationHeading = heading;
 			SetRotationFromHeading(plane->GetMatrix(), heading);
 			CCarCtrl::JoinCarWithRoadSystem(plane);
 			plane->SetStatus(STATUS_PHYSICS);

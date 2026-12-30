@@ -35,7 +35,7 @@ void cNetBoatStates::SetOwner(int32 player, int32 number, tNetTime t)
 }
 
 // records the state of the real vehicle
-void cNetBoatStates::unk_vt2C(tNetTime t)
+void cNetBoatStates::Record(tNetTime t)
 {
 	if(m_pEntity == nil)
 		delete this;
@@ -72,8 +72,7 @@ void cNetBoatStates::Compare(cNetBoatState *state, cNetBoatState *old, int32 dt,
 
 void cNetBoatStates::WriteState(cNetWriter *writer, cNetBoatState *state, tNetBoatChanges *c)
 {
-	uint32 flags = c->flags;
-	writer->WriteUint32(flags);
+	writer->WriteUint32(c->flags);
 }
 
 void cNetBoatStates::Read(cNetReader *reader, cNetState *state) { reader->ReadUint32(); }

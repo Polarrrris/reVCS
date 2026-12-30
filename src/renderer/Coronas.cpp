@@ -64,12 +64,6 @@ static int32 LastCamLook = 0;
 CRegisteredCorona CCoronas::aCoronas[NUMCORONAS];
 static cVertex2D vertexbufferX[2];
 
-// the world is 4000 units wide, its middle is at x = -400
-static inline bool IsInsideWorld(float x, float y)
-{
-	return x > -2400.0f && x < 1600.0f && y > -2000.0f && y < 2000.0f;
-}
-
 void CRegisteredCorona::Update()
 {
 	if(!registeredThisFrame)
@@ -77,13 +71,13 @@ void CRegisteredCorona::Update()
 
 	if(LOScheck &&
 	   (CCoronas::SunBlockedByClouds && id == CCoronas::SUN_CORONA ||
-	    !IsInsideWorld(TheCamera.GetPosition().x, TheCamera.GetPosition().y) || !IsInsideWorld(coors.x, coors.y) ||
+	    !IsInWorld(TheCamera.GetPosition().x, TheCamera.GetPosition().y) || !IsInWorld(coors.x, coors.y) ||
 	    !CWorld::GetIsLineOfSightClear(coors, TheCamera.GetPosition(), true, false, false, false, false, false))){
 		// Corona is blocked, fade out
-		fadeAlpha = (int32)FMax(fadeAlpha - 15.0f * CTimer::ms_fTimeStep, 0.0f);
+		fadeAlpha = FMax(fadeAlpha - 15.0f * CTimer::ms_fTimeStep, 0.0f);
 	}else if(offScreen){
 		// Same when off screen
-		fadeAlpha = (int32)FMax(fadeAlpha - 15.0f * CTimer::ms_fTimeStep, 0.0f);
+		fadeAlpha = FMax(fadeAlpha - 15.0f * CTimer::ms_fTimeStep, 0.0f);
 	}else{
 		// Visible
 		if(alpha > fadeAlpha){
@@ -182,8 +176,8 @@ void CCoronas::Render()
 
 				// add new streak point
 				if(aCoronas[i].sightClear){
-					aCoronas[i].prevX[0] = (int32)spriteCoors.x;
-					aCoronas[i].prevY[0] = (int32)spriteCoors.y;
+					aCoronas[i].prevX[0] = spriteCoors.x;
+					aCoronas[i].prevY[0] = spriteCoors.y;
 					aCoronas[i].prevRed[0] = aCoronas[i].red;
 					aCoronas[i].prevGreen[0] = aCoronas[i].green;
 					aCoronas[i].prevBlue[0] = aCoronas[i].blue;
@@ -207,7 +201,7 @@ void CCoronas::Render()
 					distanceFade = 1.0f;
 				else
 					distanceFade = 1.0f - (spriteCoors.z - fadeDistance) / fadeDistance;
-				int16 totalFade = (int32)(aCoronas[i].fadeAlpha * distanceFade);
+				int16 totalFade = aCoronas[i].fadeAlpha * distanceFade;
 
 				switch(aCoronas[i].LOScheck){
 				case LOSCHECK_ON: RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)false); break;
@@ -235,27 +229,27 @@ void CCoronas::Render()
 						CSprite::RenderOneXLUSprite(spriteCoors.x, spriteCoors.y, spriteCoors.z,
 							width,
 							aCoronas[i].size * spriteh * fogscale * hscale,
-							(int32)(aCoronas[i].red / fogscale),
-							(int32)(aCoronas[i].green / fogscale),
-							(int32)(aCoronas[i].blue / fogscale),
+							aCoronas[i].red / fogscale,
+							aCoronas[i].green / fogscale,
+							aCoronas[i].blue / fogscale,
 							totalFade, recipz, 255);
 					}else if(aCoronas[i].clipped){
 						gClipping2D = true;
 						CSprite::RenderOneXLUSprite_Rotate_Aspect_Clipped(spriteCoors.x, spriteCoors.y, spriteCoors.z,
 							aCoronas[i].size * spritew * fogscale,
 							aCoronas[i].size * spriteh * fogscale,
-							(int32)(aCoronas[i].red / fogscale),
-							(int32)(aCoronas[i].green / fogscale),
-							(int32)(aCoronas[i].blue / fogscale),
+							aCoronas[i].red / fogscale,
+							aCoronas[i].green / fogscale,
+							aCoronas[i].blue / fogscale,
 							totalFade, recipz, recipz * 20.0f, 255);
 						gClipping2D = false;
 					}else{
 						CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
 							aCoronas[i].size * spritew * fogscale,
 							aCoronas[i].size * spriteh * fogscale,
-							(int32)(aCoronas[i].red / fogscale),
-							(int32)(aCoronas[i].green / fogscale),
-							(int32)(aCoronas[i].blue / fogscale),
+							aCoronas[i].red / fogscale,
+							aCoronas[i].green / fogscale,
+							aCoronas[i].blue / fogscale,
 							totalFade, recipz, recipz * 20.0f, 255);
 					}
 				}
@@ -311,8 +305,8 @@ void CCoronas::Render()
 			if(!aCoronas[i].hasValue[j] || !aCoronas[i].hasValue[j + 1])
 				continue;
 
-			int32 alpha1 = (int32)((float)(6 - j) * (128.0f / 6.0f));
-			int32 alpha2 = (int32)((float)(6 - (j + 1)) * (128.0f / 6.0f));
+			int32 alpha1 = (6 - j) * (128.0f / 6.0f);
+			int32 alpha2 = (6 - (j + 1)) * (128.0f / 6.0f);
 
 			vertexbufferX[0].SetPos(aCoronas[i].prevX[j], aCoronas[i].prevY[j]);
 			vertexbufferX[1].SetPos(aCoronas[i].prevX[j + 1], aCoronas[i].prevY[j + 1]);
@@ -393,7 +387,7 @@ void CCoronas::RenderReflections()
 							distanceFade *= CWeather::WetRoads;
 							float heightFade = (20.0f - heightAboveRoad) * 230.0f;
 							float alpha = aCoronas[i].fadeAlpha * Quotient(1.0f / 20.0f, 255.0f);
-							int16 intensity = (int32)(distanceFade * heightFade * alpha);
+							int16 intensity = distanceFade * heightFade * alpha;
 
 							CSprite::RenderBufferedOneXLUSprite(spriteCoors.x, spriteCoors.y, GetNearScreenZ(),
 								aCoronas[i].size * spritew * 0.75f,
@@ -418,6 +412,12 @@ void CCoronas::RenderReflections()
 	}
 }
 
+static inline void SetTempBufferCounts(int32 vertices, int32 indices)
+{
+	TempBufferIndicesStored = indices;
+	TempBufferVerticesStored = vertices;
+}
+
 void CCoronas::RenderSunReflection()
 {
 	CVector sunDir;
@@ -432,9 +432,9 @@ void CCoronas::RenderSunReflection()
 		if(intensity > 0.0f){
 			float height = 0.3f;	// above the water, less further away
 			intensity *= 0.25f;
-			uint8 r = (int32)((pTimeCycle->m_nCurrentSunCoronaRed + pTimeCycle->m_nCurrentSunCoreRed) * intensity);
-			uint8 g = (int32)((pTimeCycle->m_nCurrentSunCoronaGreen + pTimeCycle->m_nCurrentSunCoreGreen) * intensity);
-			uint8 b = (int32)((pTimeCycle->m_nCurrentSunCoronaBlue + pTimeCycle->m_nCurrentSunCoreBlue) * intensity);
+			uint8 r = (pTimeCycle->m_nCurrentSunCoronaRed + pTimeCycle->m_nCurrentSunCoreRed) * intensity;
+			uint8 g = (pTimeCycle->m_nCurrentSunCoronaGreen + pTimeCycle->m_nCurrentSunCoreGreen) * intensity;
+			uint8 b = (pTimeCycle->m_nCurrentSunCoronaBlue + pTimeCycle->m_nCurrentSunCoreBlue) * intensity;
 
 			sunPos = pTimeCycle->GetSunDirection();
 			sunPos *= 40.0f;
@@ -453,26 +453,29 @@ void CCoronas::RenderSunReflection()
 			TempBufferRenderIndexList[5] = TempBufferVerticesStored + 1;
 
 			// 60 unit square in sun direction
-			TempVertexBuffer[0].SetRGBA(r, g, b, 255);
-			TempVertexBuffer[0].SetPos(sunPos.x + 30.0f * sunDir.y, sunPos.y - 30.0f * sunDir.x, sunPos.z + height);
-			TempVertexBuffer[1].SetRGBA(r, g, b, 255);
-			TempVertexBuffer[1].SetPos(sunPos.x - 30.0f * sunDir.y, sunPos.y + 30.0f * sunDir.x, sunPos.z + height);
-			TempVertexBuffer[2].SetRGBA(r, g, b, 255);
-			TempVertexBuffer[2].SetPos(sunPos.x + 60.0f * sunDir.x + 30.0f * sunDir.y, sunPos.y + 60.0f * sunDir.y - 30.0f * sunDir.x, sunPos.z + height);
-			TempVertexBuffer[3].SetRGBA(r, g, b, 255);
-			TempVertexBuffer[3].SetPos(sunPos.x + 60.0f * sunDir.x - 30.0f * sunDir.y, sunPos.y + 60.0f * sunDir.y + 30.0f * sunDir.x, sunPos.z + height);
+			cVertex3D &v0 = TempVertexBuffer[0];
+			cVertex3D &v1 = TempVertexBuffer[1];
+			cVertex3D &v2 = TempVertexBuffer[2];
+			cVertex3D &v3 = TempVertexBuffer[3];
+			v0.SetRGBA(r, g, b, 255);
+			v0.SetPos(sunPos.x + 30.0f * sunDir.y, sunPos.y - 30.0f * sunDir.x, sunPos.z + height);
+			v1.SetRGBA(r, g, b, 255);
+			v1.SetPos(sunPos.x - 30.0f * sunDir.y, sunPos.y + 30.0f * sunDir.x, sunPos.z + height);
+			v2.SetRGBA(r, g, b, 255);
+			v2.SetPos(sunPos.x + 60.0f * sunDir.x + 30.0f * sunDir.y, sunPos.y + 60.0f * sunDir.y - 30.0f * sunDir.x, sunPos.z + height);
+			v3.SetRGBA(r, g, b, 255);
+			v3.SetPos(sunPos.x + 60.0f * sunDir.x - 30.0f * sunDir.y, sunPos.y + 60.0f * sunDir.y + 30.0f * sunDir.x, sunPos.z + height);
 
-			TempVertexBuffer[0].SetU(0.0f);
-			TempVertexBuffer[0].SetV(1.0f);
-			TempVertexBuffer[1].SetU(1.0f);
-			TempVertexBuffer[1].SetV(1.0f);
-			TempVertexBuffer[2].SetU(0.0f);
-			TempVertexBuffer[2].SetV(0.5f);
-			TempVertexBuffer[3].SetU(1.0f);
-			TempVertexBuffer[3].SetV(0.5f);
+			v0.u = 0.0f;
+			v0.v = 1.0f;
+			v1.u = 1.0f;
+			v1.v = 1.0f;
+			v2.u = 0.0f;
+			v2.v = 0.5f;
+			v3.u = 1.0f;
+			v3.v = 0.5f;
 
-			TempBufferVerticesStored = 4;
-			TempBufferIndicesStored = 6;
+			SetTempBufferCounts(4, 6);
 
 			// the long part gets wider and moves
 			for(int32 i = 0; i < 20; i++){
@@ -519,8 +522,7 @@ void CCoronas::RenderSunReflection()
 			RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 			RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)false);
 			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)false);
-			TempBufferIndicesStored = 0;
-			TempBufferVerticesStored = 0;
+			SetTempBufferCounts(0, 0);
 		}
 	}
 }
@@ -559,7 +561,7 @@ void CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uin
 			return;
 		if(dist < 50.0f){
 			float fade = alpha * (1.0f / 15.0f);
-			alpha = (int32)(fade * (dist - 35.0f));
+			alpha = fade * (dist - 35.0f);
 		}
 	}
 

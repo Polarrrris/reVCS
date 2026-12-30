@@ -223,7 +223,7 @@ inline int32 EnvironmentAlpha(RslMaterial *material)	// name ours
 		clamped = 0.0f;
 	else
 		clamped = MinOp(coefficient, 1.0f);
-	int32 alpha = (int32)(clamped * 255.0f);
+	int32 alpha = clamped * 255.0f;
 	alpha = (int32)(float)alpha;
 	if(alpha > 255)
 		alpha = 255;
@@ -325,7 +325,7 @@ ElementDefaultRenderCallBack(RslElement *element)
 		gpuAddReference(mi);
 	sDisplayState *state = GetDisplayState();
 	CMatrix matrix(RslNodeGetLTM(element->object.parent), false);
-	if(element->unk_30 && matrix.pz < -180.0f && matrix.px > 0.0f)
+	if(element->lowered && matrix.pz < -180.0f && matrix.px > 0.0f)
 		matrix.pz = -200.0f;
 	matrix.GetPosition() += gCurrentViewOffs;
 	matrix.rw = matrix.fw = matrix.uw = 0.0f;

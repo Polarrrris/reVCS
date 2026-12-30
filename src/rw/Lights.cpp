@@ -38,9 +38,9 @@ extern uint32 gWorldDiffuse;	// 3d9730
 void
 UpdateAmbientColour(const RslRGBAReal &color)
 {
-	uint32 r = (uint32)(color.red * 255.0f * gAmbientScale);
-	uint32 g = (uint32)(color.green * 255.0f * gAmbientScale);
-	uint32 b = (uint32)(color.blue * 255.0f * gAmbientScale);
+	uint32 r = color.red * 255.0f * gAmbientScale;
+	uint32 g = color.green * 255.0f * gAmbientScale;
+	uint32 b = color.blue * 255.0f * gAmbientScale;
 	gWorldDiffuse = (r << 16) + (g << 8) + b;
 }
 
@@ -99,9 +99,9 @@ SetLightsWithTimeOfDayColour()
 		RslNodeTransform(RslLightGetNode(pDirect), &mat, rslCOMBINEREPLACE);
 	}
 
-	if((uint32)cPreferences::Instance()->GetBrightness() > 256){
-		float f1 = 2.0f * ((uint32)cPreferences::Instance()->GetBrightness() / 256.0f - 1.0f) * 0.6f + 1.0f;
-		float f2 = 3.0f * ((uint32)cPreferences::Instance()->GetBrightness() / 256.0f - 1.0f) * 0.6f + 1.0f;
+	if(cPreferences::Instance()->GetBrightness() > 256){
+		float f1 = 2.0f * (cPreferences::Instance()->GetBrightness() / 256.0f - 1.0f) * 0.6f + 1.0f;
+		float f2 = 3.0f * (cPreferences::Instance()->GetBrightness() / 256.0f - 1.0f) * 0.6f + 1.0f;
 
 		AmbientLightColourForFrame.red = Min(1.0f, AmbientLightColourForFrame.red * f2);
 		AmbientLightColourForFrame.green = Min(1.0f, AmbientLightColourForFrame.green * f2);
@@ -273,13 +273,13 @@ ApplyAmbientLight(const RslLight *light, bool)
 	if(light == nil)
 		return;
 	const RslRGBAReal *color = RslLightGetColour(light);
-	uint32 b = (uint32)(color->blue * 255.0f);
-	uint32 g = (uint32)(color->green * 255.0f);
-	uint32 r = (uint32)(color->red * 255.0f);
+	uint32 b = color->blue * 255.0f;
+	uint32 g = color->green * 255.0f;
+	uint32 r = color->red * 255.0f;
 	cLightState *lights = GetDisplayState()->lights;
-	r = (uint32)(r * 1.6f);
-	g = (uint32)(g * 1.6f);
-	b = (uint32)(b * 1.6f);
+	r = r * 1.6f;
+	g = g * 1.6f;
+	b = b * 1.6f;
 	if(b > 255) b = 255;
 	if(g > 255) g = 255;
 	if(r > 255) r = 255;
@@ -326,7 +326,6 @@ ApplyDirectionalLight(const RslLight *light, uint8 index, bool)
 	lights->SetColour(index, r, g, b);
 }
 
-template<class T> inline T ClampI(const T &v, const T &lo, const T &hi) { return v < lo ? lo : hi < v ? hi : v; }
 void
 PSPLightsForElement(RslElement *element, bool unk)
 {
@@ -344,14 +343,14 @@ PSPLightsForElement(RslElement *element, bool unk)
 		RslLightSetColour(pAmbient, &white);
 		ApplyAmbientLight(pAmbient, unk);
 		if(gbLightAlphaEntities){
-			uint8 r = ClampI((int32)(pTimeCycle->m_fCurrentAmbientRed * 255.0f), 0, 255);
-			uint8 g = ClampI((int32)(pTimeCycle->m_fCurrentAmbientGreen * 255.0f), 0, 255);
-			uint8 b = ClampI((int32)(pTimeCycle->m_fCurrentAmbientBlue * 255.0f), 0, 255);
+			uint8 r = ClampR((int32)(pTimeCycle->m_fCurrentAmbientRed * 255.0f), 0, 255);
+			uint8 g = ClampR((int32)(pTimeCycle->m_fCurrentAmbientGreen * 255.0f), 0, 255);
+			uint8 b = ClampR((int32)(pTimeCycle->m_fCurrentAmbientBlue * 255.0f), 0, 255);
 			GetDisplayState()->material->SetAmbient(r, g, b, true, true);
 		}
-		uint32 r = (uint32)(AmbientLightColourForFrame.red * 255.0f);
-		uint32 g = (uint32)(AmbientLightColourForFrame.green * 255.0f);
-		uint32 b = (uint32)(AmbientLightColourForFrame.blue * 255.0f);
+		uint32 r = AmbientLightColourForFrame.red * 255.0f;
+		uint32 g = AmbientLightColourForFrame.green * 255.0f;
+		uint32 b = AmbientLightColourForFrame.blue * 255.0f;
 		GetDisplayState()->material->SetDiffuse(r, g, b);
 	}else
 		AndysTurnOffTheLights();

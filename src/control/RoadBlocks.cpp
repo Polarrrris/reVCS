@@ -72,23 +72,21 @@ void CRoadBlocks::GenerateRoadBlocks()
 
 	int32 frame = CTimer::GetFrameCounter() & 0xF;
 	CVector unused1, unused2;
-	CVector pos;
+	CVector2D pos;
 	CVector2D dist;
-	CVector unusedPos;	// only assigned
-	CVector playerPos = FindPlayerCoors();
-	unusedPos = playerPos;
+	CVector playerPos3D;
+	playerPos3D = FindPlayerCoors();
+	CVector2D playerPos(playerPos3D);
 	CVehicle *pPlayerVehicle = FindPlayerVehicle();
-	int32 first = frame * NUMROADBLOCKS;
-	int32 end = (frame + 1) * NUMROADBLOCKS;
-	first /= 16;
-	end /= 16;
-	int32 last = NumRoadBlocks < end ? NumRoadBlocks : end;
+	int32 end = (frame + 1) * NUMROADBLOCKS / 16;
+	int32 count = NumRoadBlocks;
+	int32 last;
+	if(end <= count) last = end; else last = count;
+	int32 first = frame * NUMROADBLOCKS / 16;
 	for(int32 nRoadblockNode = first; nRoadblockNode < last; nRoadblockNode++){
 		int32 node = RoadBlockNodes[nRoadblockNode];
-		CPathNode *pNode = &gpThePaths->m_pathNodes[node];
-		pos.x = pNode->GetX();
-		pos.y = pNode->GetY();
-		dist = CVector2D(pos.x - playerPos.x, pos.y - playerPos.y);
+		gpThePaths->m_pathNodes[node].GetPosition2D(pos);
+		dist = pos - playerPos;
 		if(dist.MagnitudeSqr() < SQR(ROADBLOCKDIST)){
 			if(!InOrOut[nRoadblockNode]){
 				InOrOut[nRoadblockNode] = true;

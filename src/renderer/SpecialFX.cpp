@@ -1320,12 +1320,12 @@ C3dMarkers::Render()
 						CCoronas::RegisterCorona((uint32)marker,
 							marker->m_Color.r, marker->m_Color.g, marker->m_Color.b, 132,
 							marker->m_Matrix.GetPosition(), 2.2f * marker->m_fSize, 50.0f * TheCamera.LODDistMultiplier,
-							(uint8)CCoronas::TYPE_STAR, 0, 0, 0, 0, 0.0f, false, 1.5f);
+							CCoronas::TYPE_STAR, 0, 0, 0, 0, 0.0f, false, 1.5f);
 					else if(marker->m_nType == MARKERTYPE_ARROW_B)
 						CCoronas::RegisterCorona((uint32)marker,
 							marker->m_Color.r, marker->m_Color.g, marker->m_Color.b, 132,
 							marker->m_Matrix.GetPosition(), 1.2f * marker->m_fSize, 50.0f * TheCamera.LODDistMultiplier,
-							(uint8)CCoronas::TYPE_STAR, 0, 0, 0, 0, 0.0f, false, 1.5f);
+							CCoronas::TYPE_STAR, 0, 0, 0, 0, 0.0f, false, 1.5f);
 				}
 			}
 			if(!marker->m_bFadeOut)
@@ -1447,9 +1447,9 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 				pMarker->m_Color.b = b;
 				if(dist < size + 12.0f){
 					if(dist > size + 1.0f)
-						pMarker->m_Color.a = (float)a * (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f);
+						pMarker->m_Color.a = a * (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f);
 					else
-						pMarker->m_Color.a = (float)a * 0.3f;
+						pMarker->m_Color.a = a * 0.3f;
 				}else
 					pMarker->m_Color.a = a;
 			}
@@ -1471,10 +1471,10 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 			}else if(type == MARKERTYPE_0){
 				if(s > 0.0f){
 					float bob = s * 0.7f;
-					pMarker->m_Color.a = (float)a + (float)a * bob;
+					pMarker->m_Color.a = a + a * bob;
 				}else{
 					float bob = s * 0.4f;
-					pMarker->m_Color.a = (float)a + (float)a * bob;
+					pMarker->m_Color.a = a + a * bob;
 				}
 			}
 			if(pMarker->m_nRotateRate != 0){
@@ -1572,9 +1572,9 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 			}else if(type == MARKERTYPE_CYLINDER){
 				if(dist < size + 12.0f){
 					if(dist > size + 1.0f)
-						pMarker->m_Color.a = (float)a * (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f);
+						pMarker->m_Color.a = a * (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f);
 					else
-						pMarker->m_Color.a = (float)a * 0.3f;
+						pMarker->m_Color.a = a * 0.3f;
 				}else
 					pMarker->m_Color.a = a;
 			}

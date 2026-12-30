@@ -16,19 +16,6 @@
 
 bool gBicycleSuspension = true;		// 0x487410, name ours
 
-inline void
-GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
-{
-	*mat = *RslNodeGetMatrix(node);
-	node = RslNodeGetParent(node);
-	while(node){
-		RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
-		node = RslNodeGetParent(node);
-		if(node == end)
-			node = nil;
-	}
-}
-
 CBicycle::CBicycle(int32 id, uint8 CreatedBy)
  : CBike(id, CreatedBy)
 {
@@ -36,7 +23,7 @@ CBicycle::CBicycle(int32 id, uint8 CreatedBy)
 	m_rideAnim.m_animGroup = (AssocGroupId)62;
 	m_fJumpTimer = 0.0f;
 	m_fPedalSpeed = 0.0f;
-	unk_6C8 = 0.0f;
+	m_fChassisLeanOffset = 0.0f;
 	m_fCrankAngle = 0.0f;
 	m_fRightPedalAngle = 0.0f;
 	m_fLeftPedalAngle = 0.0f;
@@ -68,7 +55,7 @@ CBicycle::ProcessControl()
 
 // The part of the vehicle that depends on its status
 bool
-CBicycle::unk_vtBC(int32 *flags, bool unkFlag)
+CBicycle::ProcessStatus(int32 *flags, bool unkFlag)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(CEntity::GetModelIndex());
 
@@ -86,16 +73,17 @@ CBicycle::unk_vtBC(int32 *flags, bool unkFlag)
 			CPad *pad = CPad::GetPad(0);
 			CPlayerPed *player = (CPlayerPed*)pDriver;
 
+			float force = 0.0f;
 			if(m_rideAnim.m_fLeanInput < 0.0f){
 				m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_rideAnim.m_fLeanInput*pBikeHandling->fLeanBakCOM;
 				if(m_fBrakePedal == 0.0f && !bIsHandbrakeOn || m_nWheelsOnGround == 0){
-					float force = (0.5f*m_fGasPedal + 0.5f)*m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanBackForce*Min(GetMoveSpeed().Magnitude(), 0.1f);
+					force = (0.5f*m_fGasPedal + 0.5f)*m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanBackForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 					ApplyTurnForce(-force*CTimer::GetTimeStep()*GetUp(), m_vecCentreOfMass+GetForward());
 				}
 			}else{
 				m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_rideAnim.m_fLeanInput*pBikeHandling->fLeanFwdCOM;
 				if(m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0){
-					float force = m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanFwdForce*Min(GetMoveSpeed().Magnitude(), 0.1f);
+					force = m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanFwdForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 					ApplyTurnForce(-force*CTimer::GetTimeStep()*GetUp(), m_vecCentreOfMass+GetForward());
 				}
 			}
@@ -109,8 +97,8 @@ CBicycle::unk_vtBC(int32 *flags, bool unkFlag)
 			if(m_aSuspensionSpringRatio[0] == 1.0f && m_aSuspensionSpringRatio[1] == 1.0f &&
 			   m_aSuspensionSpringRatio[2] == 1.0f && m_aSuspensionSpringRatio[3] == 1.0f){
 				float turn = DotProduct(m_vecTurnSpeed, GetUp());
-				if(turn < 0.04f && (float)pad->GetSteeringLeftRight() < 0.0f ||
-				   turn > -0.04f && (float)pad->GetSteeringLeftRight() > 0.0f){
+				if(turn < 0.04f && pad->GetSteeringLeftRight() < 0.0f ||
+				   turn > -0.04f && pad->GetSteeringLeftRight() > 0.0f){
 					float force = pad->GetSteeringLeftRight()/128.0f*CTimer::GetTimeStep();
 					float turnMass = 0.002f*m_fTurnMass;
 					ApplyTurnForce(force*turnMass*GetRight(), GetForward());
@@ -548,16 +536,32 @@ CBicycle::PreRender()
 	if(GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER ||
 	   GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE){
 		for(int32 i = 0; i < 2; i++){
-			float ratio1, ratio2;
+			int32 contact;
 			if(i == BIKEWHEEL_FRONT){
+				float ratio1, ratio2;
 				ratio1 = m_aSuspensionSpringRatioPrev[BIKESUSP_F1];
 				ratio2 = m_aSuspensionSpringRatioPrev[BIKESUSP_F2];
+				if(ratio1 >= 1.0f){
+					if(ratio2 < 1.0f)
+						contact = BIKESUSP_F2;
+					else
+						continue;
+				}else
+					contact = BIKESUSP_F1;
 			}else{
+				float ratio1, ratio2;
 				ratio1 = m_aSuspensionSpringRatioPrev[BIKESUSP_R2];
 				ratio2 = m_aSuspensionSpringRatioPrev[BIKESUSP_R1];
+				if(ratio1 >= 1.0f){
+					if(ratio2 < 1.0f)
+						contact = BIKESUSP_R1;
+					else
+						continue;
+				}else
+					contact = BIKESUSP_R2;
 			}
-			if(ratio1 >= 1.0f && ratio2 < 1.0f)
-				ratio1 = ratio2;
+			CColPoint &point = m_aWheelColPoints[contact];
+			uint8 surface = point.GetSurfaceB();
 		}
 	}
 
@@ -688,7 +692,7 @@ CBicycle::PreRender()
 		float lift = 0.9f*(1.0f - Cos(m_rideAnim.m_fLeanLRAngle));
 		pos.z = height + boxMin.z*lift;
 		mat.SetRotateX(0.0f);
-		mat.RotateY(m_rideAnim.m_fLeanLRAngle + unk_6C8);
+		mat.RotateY(m_rideAnim.m_fLeanLRAngle + m_fChassisLeanOffset);
 		mat.Translate(pos);
 		mat.UpdateRW();
 	}
@@ -744,7 +748,7 @@ CBicycle::PedStartOpeningDoor(CPed *ped, eDoors door)
 	CPed *victim = nil;
 
 	if(GetStatus() == STATUS_ABANDONED){
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f));
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 			bIsBeingPickedUp = true;
@@ -771,7 +775,7 @@ CBicycle::PedStartOpeningDoor(CPed *ped, eDoors door)
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
 		}
 	}else{
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			if(pDriver){
 				if(pDriver->GetPedState() == PED_DRIVING && !pDriver->bDontDragMeOutCar){
 					ped->m_pVehicleAnim = CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f);
@@ -843,7 +847,7 @@ CBicycle::PedStartOpeningDoor(CPed *ped, eDoors door)
 	}
 
 	if(victim){
-		victim->SetBeingDraggedFromCar(this, ped->m_vehDoor, false);
+		victim->SetBeingDraggedFromCar(this, ped->GetVehDoor(), false);
 		if(victim->IsGangMember())
 			victim->RegisterThreatWithGangPeds(ped);
 		if(ped->m_nPedType == PEDTYPE_COP && victim == FindPlayerPed() && m_vehType == VEHICLE_TYPE_BIKE)

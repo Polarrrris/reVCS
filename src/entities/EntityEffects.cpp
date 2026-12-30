@@ -1,11 +1,6 @@
 // CEntity functions that lived in ParticleObject.cpp, Coronas.cpp and Occlusion.cpp in the older games
 #include "effects.h"
 
-inline C2dEffect *Get2dEffect(CBaseModelInfo *mi, int n)
-{
-	return mi->m_2dEffectsID >= 0 ? &Get2dEffects()[mi->m_2dEffectsID + n] : nil;
-}
-
 void
 CEntity::AddSteamsFromGround(CVector *unused)
 {
@@ -272,6 +267,10 @@ CEntity::ProcessLightsForEntity()
 			// Light shadow
 			if(effect->light.shadowSize != 0.0f){
 				if(lightOn){
+					// the original limits a value to 1.0 here and does not use it; which one is not known any more
+					float wetness = CWeather::WetRoads;
+					if(wetness > 1.0f)
+						wetness = 1.0f;
 					CShadows::StoreStaticShadow((uint32)this + i, CShadows::SHADOWTYPE_ADDITIVE,
 						effect->light.shadow, &pos,
 						effect->light.shadowSize, 0.0f,
@@ -300,7 +299,7 @@ CEntity::ProcessLightsForEntity()
 				camDir *= 2.0f/dist;
 				glareDir += camDir;
 				glareDir.Normalise();
-				float camAngle = -DotProduct(glareDir, pTimeCycle->GetSunDirection());
+				float camAngle = -DotProduct(glareDir, pTimeCycle->m_VectorToSun[pTimeCycle->m_CurrentStoredValue]);
 				if(camAngle > 0.0f){
 					camAngle = sqrtf(camAngle) * CWeather::SunGlare;
 					pos += camDir;
@@ -323,7 +322,7 @@ CEntity::ProcessLightsForEntity()
 void
 CEntity::PreRender()
 {
-	if(bUnk48_52)
+	if(bWaitsForCollision)
 		return;
 
 	if(CModelInfo::GetModelInfo(GetModelIndex())->m_num2dEffects != 0)

@@ -38,5 +38,6 @@ class CGeneral { public:
 	static int32 GetRandomNumberInRange(int32 low, int32 high) { return low + (int32)(((uint64)(uint32)base::Random() * (high - low)) >> 31); }
 	static bool GetRandomOneInTwo() { if(GetRandomNumberInRange(0, 2) == 0) return true; return false; }	// name ours; has to be spelled with two returns (movn)
 };
-// name ours: takes references of two types (CGangs::SetUnk_D stores its byte on the stack without need)
+// name ours: takes references of two types (CGangs::SetAccuracy stores its byte on the stack without need)
 template<class T, class U> inline T MinV2(const T &a, const U &b) { return a > b ? b : a; }
+template<class T, class U> inline T MaxV2(const T &a, const U &b) { return a < b ? b : a; }

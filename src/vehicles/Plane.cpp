@@ -202,7 +202,7 @@ CPlane::UpdatePlanes()
 	// Jumbo jets
 	for(i = 0; i < 3; i++){
 		time = CTimer::GetTimeInMilliseconds() + i*(0x80000/3);
-		t = (float)(time & 0x7FFFF) * (mspInst->TotalDurationOfFlightPath/0x80000);
+		t = (time & 0x7FFFF) * (mspInst->TotalDurationOfFlightPath/0x80000);
 		// find current frame
 		j = 0;
 		while(t > mspInst->aPlaneLineBits[j+1].time)
@@ -247,25 +247,25 @@ CPlane::ProcessControl()
 		return;
 
 	// Explosion
+	uint32 frm;
 	if(m_bHasBeenHit){
 		// BUG: since this is all based on frames, you can skip the explosion processing when you go into the menu
 		if(CEntity::GetModelIndex() == MI_AIRTRAIN){
-			uint32 frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
+			frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
 			if(frm == 20){
 				static uint8 nFrameGen;
 
 				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0, true, true, false);
 
 				CRGBAValue colors[8];
-				CRGBAValue *pColors = colors;
-				colors[0] = CRGBA(0, 0, 0, 255);
-				colors[1] = CRGBA(224, 230, 238, 255);
-				colors[2] = CRGBA(224, 230, 238, 255);
-				colors[3] = CRGBA(0, 0, 0, 255);
-				colors[4] = CRGBA(224, 230, 238, 255);
-				colors[5] = CRGBA(0, 0, 0, 255);
-				colors[6] = CRGBA(0, 0, 0, 255);
-				colors[7] = CRGBA(224, 230, 238, 255);
+				colors[0].rgba = CRGBA(0, 0, 0, 255);
+				colors[1].rgba = CRGBA(224, 230, 238, 255);
+				colors[2].rgba = CRGBA(224, 230, 238, 255);
+				colors[3].rgba = CRGBA(0, 0, 0, 255);
+				colors[4].rgba = CRGBA(224, 230, 238, 255);
+				colors[5].rgba = CRGBA(0, 0, 0, 255);
+				colors[6].rgba = CRGBA(0, 0, 0, 255);
+				colors[7].rgba = CRGBA(224, 230, 238, 255);
 
 				
 				CVector pos = GetMatrix() * CVector(0.0f, 0.0f, 0.0f);
@@ -280,7 +280,7 @@ CPlane::ProcessControl()
 					int f = ++nFrameGen & 3;
 					CParticle::AddParticle(PARTICLE_HELI_DEBRIS, pos, dir,
 						nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-						pColors[nFrameGen&7], rotSpeed, 0, f, 0);
+						colors[nFrameGen&7].rgba, rotSpeed, 0, f, 0);
 				}
 			}
 			if(frm >= 40 && frm <= 80 && frm & 1){
@@ -296,22 +296,21 @@ CPlane::ProcessControl()
 				FlagToDestroyWhenNextProcessed();
 			}
 		}else{
-			uint32 frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
+			frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
 			if(frm == 20){
 				static uint8 nFrameGen;
 
 				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0, true, true, false);
 
 				CRGBAValue colors[8];
-				CRGBAValue *pColors = colors;
-				colors[0] = CRGBA(0, 0, 0, 255);
-				colors[1] = CRGBA(224, 230, 238, 255);
-				colors[2] = CRGBA(224, 230, 238, 255);
-				colors[3] = CRGBA(0, 0, 0, 255);
-				colors[4] = CRGBA(252, 66, 66, 255);
-				colors[5] = CRGBA(0, 0, 0, 255);
-				colors[6] = CRGBA(0, 0, 0, 255);
-				colors[7] = CRGBA(252, 66, 66, 255);
+				colors[0].rgba = CRGBA(0, 0, 0, 255);
+				colors[1].rgba = CRGBA(224, 230, 238, 255);
+				colors[2].rgba = CRGBA(224, 230, 238, 255);
+				colors[3].rgba = CRGBA(0, 0, 0, 255);
+				colors[4].rgba = CRGBA(252, 66, 66, 255);
+				colors[5].rgba = CRGBA(0, 0, 0, 255);
+				colors[6].rgba = CRGBA(0, 0, 0, 255);
+				colors[7].rgba = CRGBA(252, 66, 66, 255);
 
 				
 				CVector pos = GetMatrix() * CVector(0.0f, 0.0f, 0.0f);
@@ -326,7 +325,7 @@ CPlane::ProcessControl()
 					int f = ++nFrameGen & 3;
 					CParticle::AddParticle(PARTICLE_HELI_DEBRIS, pos, dir,
 						nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-						pColors[nFrameGen&7], rotSpeed, 0, f, 0);
+						colors[nFrameGen&7].rgba, rotSpeed, 0, f, 0);
 				}
 			}
 			if(frm >= 40 && frm <= 60 && frm & 1){
@@ -351,7 +350,7 @@ CPlane::ProcessControl()
 	float posFrontX, posFrontY, posFrontZ;
 	float posFront2X, posFront2Y, posFront2Z;
 	// Update plane position and speed
-	if(CEntity::GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((CTimer::GetFrameCounter() + m_randomSeed) & 7) == 0)
+	if(CEntity::GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((m_randomSeed + CTimer::m_FrameCounter) & 7) == 0)
 	if(CEntity::GetModelIndex() == MI_AIRTRAIN){
 		position = mspInst->PlanePathPosition[m_nPlaneId];
 		position -= 30.0f;
@@ -648,6 +647,7 @@ CPlane::ProcessControl()
 	UpdateRslNode();
 
 	// Handle streaming and such
+	int id;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 	if(!m_isFarAway){
 		if(CStreaming::HasModelLoaded(GetModelIndex())){
@@ -665,7 +665,7 @@ CPlane::ProcessControl()
 			}
 			// Set high detail model
 			if(m_rslObject == nil){
-				int id = GetModelIndex();
+				id = GetModelIndex();
 				m_modelIndex = -1;
 				CVehicle::SetModelIndex(id);
 			}
@@ -676,8 +676,9 @@ CPlane::ProcessControl()
 		// Switch to LOD model
 		if(m_rslObject && RslObjectGetType(m_rslObject) == rslELEMENTGROUP){
 			DeleteRslObject();
-			if(mi->m_planeLodId != -1){
-				m_rslObject = CModelInfo::GetModelInfo(mi->m_planeLodId)->CreateInstance();
+			id = mi->m_planeLodId;
+			if(id != -1){
+				m_rslObject = CModelInfo::GetModelInfo(id)->CreateInstance();
 				if(m_rslObject)
 					GetMatrix().AttachRW(RslNodeGetMatrix(RslElementGetNode((RslElement*)m_rslObject)));
 			}

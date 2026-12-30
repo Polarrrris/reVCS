@@ -78,7 +78,7 @@ uint32 cMemoryManager::GetBlockSize(void *p)
 {
 	uint32 size;
 	if(p < m_end){
-		((cMemoryBlock*)((uint8*)p - 8))->Check();
+		((cMemoryBlock*)((uint8*)p - 8))->Check(m_end);
 		size = ((uint32*)p)[-2];
 	}else
 		size = m_pages[(uint32)(m_poolsEnd - (uint8*)p - 1) >> 10]->size;
@@ -89,7 +89,7 @@ uint32 cMemoryManager::GetUsableSize(void *p)
 {
 	uint32 size;
 	if(p < m_end){
-		((cMemoryBlock*)((uint8*)p - 8))->Check();
+		((cMemoryBlock*)((uint8*)p - 8))->Check(m_end);
 		size = ((uint32*)p)[-2] - 8;
 	}else
 		size = m_pages[(uint32)(m_poolsEnd - (uint8*)p - 1) >> 10]->size;
@@ -166,10 +166,9 @@ void cMemoryBlock::InsertInTree(cMemoryBlock *&tree)
 		tree = this;
 		return;
 	}
-	uint32 thisSize = size;
 	cMemoryBlock *block = tree;
 	while(true){
-		if(thisSize < block->size){
+		if(size < block->size){
 			if(block->smaller)
 				block = block->smaller;
 			else{
@@ -193,41 +192,40 @@ struct tTreeLinks { cMemoryBlock *smaller, *notSmaller, **parent; };
 void cMemoryBlock::RemoveFromTree()
 {
 	cMemoryBlock *block = smaller;
-	cMemoryBlock *other = notSmaller;
 	if(block == nil){
-		*parent = other;
+		*parent = notSmaller;
 		if(notSmaller)
 			notSmaller->parent = parent;
-	}else if(other == nil){
+	}else if(notSmaller == nil){
 		*parent = block;
 		smaller->parent = parent;
 	}else{	// the largest of the smaller ones takes the place of this one
 		cMemoryBlock *last = block;
 		cMemoryBlock *next = block->notSmaller;
 		if(next){
-			block = next;
-			while(block->notSmaller){
-				last = block;
-				block = block->notSmaller;
+			cMemoryBlock *largest = next;
+			while(largest->notSmaller){
+				last = largest;
+				largest = largest->notSmaller;
 			}
-			cMemoryBlock *child = block->smaller;
+			cMemoryBlock *child = largest->smaller;
 			last->notSmaller = child;
 			if(child)
 				child->parent = &last->notSmaller;
-			*(tTreeLinks*)&block->smaller = *(tTreeLinks*)&smaller;
-			notSmaller->parent = &block->notSmaller;
-			smaller->parent = &block->smaller;
+			*(tTreeLinks*)&largest->smaller = *(tTreeLinks*)&smaller;
+			notSmaller->parent = &largest->notSmaller;
+			smaller->parent = &largest->smaller;
+			*parent = largest;
 		}else{
-			block->notSmaller = other;
+			block->notSmaller = notSmaller;
 			notSmaller->parent = &block->notSmaller;
 			block->parent = parent;
+			*parent = block;
 		}
-		*parent = block;
 	}
 }
 
-void cMemoryBlock::Check() {}
-void cMemoryBlock::Check(int32) {}
+void cMemoryBlock::Check(uint8 *end) {}
 void cMemoryManager::CheckHeap() {}
 
 void *cMemoryBlock::AllocateAligned(uint32 size, uint32 alignment, cMemoryBlock *&tree)
@@ -345,16 +343,20 @@ int32 cMemoryManager::GetNumFixedBlocks()
 	return n;
 }
 
-// Walks over the blocks that are in use and does nothing with them: the rest of an output for debugging, both callers use no result.
-// The name is that of a function of LCS with the same loop, which returned the block
-cMemoryBlock *cMemoryManager::GetFirstFixedBlock()
+// The name is from LCS, which returned the first fixed block. VCS just walks the heap.
+void cMemoryManager::GetFirstFixedBlock()
 {
-	if(m_start){
-		for(cMemoryBlock *block = (cMemoryBlock*)m_start; block != (cMemoryBlock*)m_end; block = block->GetNext())
-			if(block->flags >= 0)
-				;
+	if(m_start == nil)
+		return;
+	cMemoryBlock *block = (cMemoryBlock*)m_start;
+	while(block != (cMemoryBlock*)m_end){
+		if(block->flags < 0){
+			block = block->GetNext();
+			continue;
+		}
+		// Presumably there was diagnostic output for allocated blocks here.
+		block = block->GetNext();
 	}
-	return nil;
 }
 
 // The map of the heap has one letter for each KB: . free, a/c/m/t animation, collision, model, texture (the third letter of the
@@ -652,11 +654,16 @@ void cMemoryManager::Defragment(uint32 size)
 		}
 		block = block->GetNext();
 	}
-	if(best && (int32)MoveBlocks(best, size) >= (int32)size)
+	if(best && MoveBlocks(best, size) >= size)
 		;
 	else
 		;
 }
+
+#ifndef LCS_PC
+// CopyDown needs the PS2 library's forward copy, not the compiler builtin: the blocks can overlap.
+extern "C" void *memcpy(void *dst, const void *src, size_t n);
+#endif
 
 #define MAX_MOVED_BLOCKS 256
 // moves what is behind the free block into it, until the free block behind that has the wanted size. Returns its size

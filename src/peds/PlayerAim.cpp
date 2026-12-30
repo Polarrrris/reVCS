@@ -144,7 +144,7 @@ bool IsAimTargetAttackingPlayer(tAimTarget *target)
 			if(pedInObjective == FindPlayerPed())
 				return true;
 		}
-		CPed *victim = ((CPed**)ped->unk_vt70())[3];
+		CPed *victim = ((CPed**)ped->GetFightObject())[3];
 		if(victim == FindPlayerPed())
 			return true;
 	}
@@ -200,8 +200,8 @@ bool IsAimTargetAttackingGang(tAimTarget *target)
 
 bool CanAimTargetBeSkipped(tAimTarget *target)
 {
-	if(!IsAimTargetAttackingPlayer(target) && target->GetPed()->unk_8B0 <= 0 && !IsAimTargetAttackingGang(target)){
-		if(!CGame::nastyGame && FindPlayerPed()->unk_D14 == target->m_entity)
+	if(!IsAimTargetAttackingPlayer(target) && target->GetPed()->m_nLockOnPriority <= 0 && !IsAimTargetAttackingGang(target)){
+		if(!CGame::nastyGame && FindPlayerPed()->m_pLastTarget == target->m_entity)
 			return false;
 		return true;
 	}
@@ -293,7 +293,7 @@ CEntity *FindBestAimTarget(CPlayerPed *player, float maxAngle, float maxDistance
 			bool valid = false;
 			if((*it).m_distance < maxDistance && (*it).m_angle < maxAngle && player->OurPedCanSeeThisOne(entity, true) &&
 			   player->CanIKReachThisTarget(entity->GetPosition(), player->GetWeapon(), true)){
-				if(entity->IsPed() && ((CPed*)entity)->unk_8B0 >= player->m_pFight->m_aimPriorities[i].m_priority || player->m_pFight->m_aimPriorities[i].m_test(&*it))
+				if(entity->IsPed() && ((CPed*)entity)->m_nLockOnPriority >= player->m_pFight->m_aimPriorities[i].m_priority || player->m_pFight->m_aimPriorities[i].m_test(&*it))
 					valid = true;
 			}
 			if(valid){
@@ -320,7 +320,7 @@ CEntity *FindNearestAimTarget(CPlayerPed *player, int32 *priority, float maxAngl
 			maxDistance = (*it).m_distance;
 			for(int32 i = 0; i < NUM_AIM_PRIORITIES; i++)
 				if(nearest->IsPed())
-					if(((CPed*)nearest)->unk_8B0 >= player->m_pFight->m_aimPriorities[i].m_priority || player->m_pFight->m_aimPriorities[i].m_test(&*it))
+					if(((CPed*)nearest)->m_nLockOnPriority >= player->m_pFight->m_aimPriorities[i].m_priority || player->m_pFight->m_aimPriorities[i].m_test(&*it))
 						*priority = i;
 		}
 	}
@@ -345,7 +345,7 @@ bool FindNextAimTarget(CPlayerPed *player, int32 left)
 		return false;
 	CEntity *target = NULL;
 	for(tAimTargetList::iterator it = player->m_pFight->m_aimTargets.begin(); it != player->m_pFight->m_aimTargets.end(); ++it){
-		if(player->m_pPointGunAt == (*it).m_entity || !CGame::nastyGame && player->unk_D14 == (*it).m_entity){
+		if(player->m_pPointGunAt == (*it).m_entity || !CGame::nastyGame && player->m_pLastTarget == (*it).m_entity){
 			bool wrapped = false;
 			switch(left){
 			case 0:
@@ -389,7 +389,7 @@ bool HasAimTargetForSkipping(CPlayerPed *player)
 		if(entity->IsPed() && !CanAimTargetBeSkipped(&*it) && entity != player->m_pPointGunAt){
 			if(CGame::nastyGame)
 				return true;
-			if(entity != player->unk_D14)
+			if(entity != player->m_pLastTarget)
 				return true;
 		}
 	}
@@ -430,9 +430,9 @@ bool CollectAimTargets(CPlayerPed *player)
 		for(int32 i = 0; i < player->m_numNearPeds; i++){
 			CPed *&nearPed = player->m_nearPeds[i];
 			CPed *ped = nearPed;
-			if((ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD || CGame::nastyGame && ped == player->m_pPointGunAt || !CGame::nastyGame && ped == player->unk_D14) &&
-			   (CGame::nastyGame || ped->m_nPedState != 45 && ped->m_nPedState != 48 && ped->m_nPedState != 46)){
-				if((!ped->InVehicle() == true || ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) && (ped->m_leader != player || ped->bUnk1D0_57) && !ped->bNeverEverTargetThisPed)
+			if((ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD || CGame::nastyGame && ped == player->m_pPointGunAt || !CGame::nastyGame && ped == player->m_pLastTarget) &&
+			   (CGame::nastyGame || ped->GetPedState() != 45 && ped->GetPedState() != 48 && ped->GetPedState() != 46)){
+				if((!ped->InVehicle() == true || ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) && (ped->m_leader != player || ped->bCanBeTargetedByLeader) && !ped->bNeverEverTargetThisPed)
 					AddAimTarget(player, ped, range);
 				else if(ped == player->m_pPointGunAt)
 					AddAimTarget(player, ped, range);
@@ -444,9 +444,9 @@ bool CollectAimTargets(CPlayerPed *player)
 		while(i--){
 			CPed *ped = pool->GetSlot(i);
 			if(ped && ped != player){
-				if((ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD || CGame::nastyGame && ped == player->m_pPointGunAt || !CGame::nastyGame && ped == player->unk_D14) &&
-				   (CGame::nastyGame || ped->m_nPedState != 45 && ped->m_nPedState != 48 && ped->m_nPedState != 46)){
-					if((!ped->InVehicle() || ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) && (ped->m_leader != player || ped->bUnk1D0_57) && !ped->bNeverEverTargetThisPed)
+				if((ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD || CGame::nastyGame && ped == player->m_pPointGunAt || !CGame::nastyGame && ped == player->m_pLastTarget) &&
+				   (CGame::nastyGame || ped->GetPedState() != 45 && ped->GetPedState() != 48 && ped->GetPedState() != 46)){
+					if((!ped->InVehicle() || ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) && (ped->m_leader != player || ped->bCanBeTargetedByLeader) && !ped->bNeverEverTargetThisPed)
 						AddAimTarget(player, ped, range);
 					else if(ped == player->m_pPointGunAt)
 						AddAimTarget(player, ped, range);

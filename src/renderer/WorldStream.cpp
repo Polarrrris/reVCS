@@ -32,7 +32,6 @@ void SetViewOffset(const CVector &offset);	// 0x100000, name ours
 void DelayThread(int32 usec);
 void CdStreamUpdate();	// 0x1F4B58, name ours
 void gpuFlush();
-float HalfToFloat(uint16 half);	// 0x1459D8, name ours
 void AreaCallback(cUmdRequest *request);	// 0x2413F8, names of these ours
 void SectorCallback(cUmdRequest *request);	// 0x241440
 void ScaleV4(RslV4 *v, float scale);	// 0x2BB658, names of these ours
@@ -42,8 +41,8 @@ class cGuList { public: int32 unk_0[6]; cGuList(); };	// 0x192E80
 extern float gMipmapBias, gMipmapBiasOpaque, gMipmapBiasTransparent;	// 0x3D940C, names ours
 extern uint32 gWorldDiffuse;	// 0x3D9730
 static uint32 gWorldAmbient;	// 0x3D98A4
-inline int32 ClampInt(int32 v, int32 low, int32 high) { return v < low ? low : v > high ? high : v; }
-inline int32 ToByte(float f) { int32 v = (int32)(f * 255.0f), r; if(v < 0) r = 0; else { r = v; int32 m = 255; if(m < r) r = m; } return r; }
+inline int32 ClampInt(int32 v, int32 low, int32 high) { int32 r; if(v < low) r = low; else { r = v; int32 m = high; if(m < r) r = m; } return r; }
+inline int32 ToByte(float f) { int32 v = f * 255.0f, r; if(v < 0) r = 0; else { r = v; int32 m = 255; if(m < r) r = m; } return r; }
 inline void SetAmbient(uint8 r, uint8 g, uint8 b, int32 unk, int32 unk2) { GetDisplayState()->material->SetAmbient(r, g, b, unk, unk2); }
 inline void SetDiffuse(uint8 r, uint8 g, uint8 b) { GetDisplayState()->material->SetDiffuse(r, g, b); }
 static const float FLT_MAX = 3.402823466e+38f;	// 0x4ADB9C
@@ -54,8 +53,8 @@ extern CVector gCurrentViewOffs;
 #define SECTOR_WIDTH (125.0f)
 #define SECTOR_HEIGHT (108.25f)
 
-inline int32 GetSectorY(float y) { return (int32)((y - -2000.0f) * (1.0f / SECTOR_HEIGHT)); }
-inline int32 GetSectorX(float x, int32 y) { return (int32)((x - -2400.0f) * (1.0f / SECTOR_WIDTH) + (y & 1) * 0.5f); }
+inline int32 GetSectorY(float y) { return (y - -2000.0f) * (1.0f / SECTOR_HEIGHT); }
+inline int32 GetSectorX(float x, int32 y) { return (x - -2400.0f) * (1.0f / SECTOR_WIDTH) + (y & 1) * 0.5f; }
 CVector GetSectorPosition(float x, float y);
 
 int32 gFadeForever = false;	// 0x487014, names of these ours: the two sectors are faded to and fro
@@ -75,7 +74,7 @@ cWorldStream::cWorldStream() :
 	m_currentArea = &m_areas[0];
 	m_nextArea = &m_areas[1];
 	m_streamArea = &m_areas[2];
-	unk_5A8 = 0;
+	m_memoryUsed = 0;
 	cVolatileRam *volatileRam = &cVolatileRam::msInstance;
 	volatileRam->AddCallback(MakeVolatileCallback2(&cWorldStream::Suspend, this));
 	m_sorted = new sSortedInstance[WORLDSTREAM_NUM_SORTED];
@@ -276,7 +275,7 @@ void cWorldStream::LoadLevel(eLevelName level, bool reload)
 	UmdGetSize(file);	// sic
 	UmdRead(file, buffer, UmdGetSize(file));
 	UmdClose(file);
-	Inflate(m_levelBuffer, buffer, m_levelSize, (uint32*)&unk_C);
+	Inflate(m_levelBuffer, buffer, m_levelSize, (uint32*)&m_inflatedSize);
 	uint8 *data = m_levelBuffer;
 	base::cRelocatableChunk chunk(CHUNK_LEVEL);
 #ifdef LCS_64
@@ -347,7 +346,7 @@ void cWorldStream::FindSwapBuildings()
 {
 	CPool<CBuilding> *pool = CPools::GetBuildingPool();
 	for(int32 i = 0; i < m_level->numSwapBuildings; i++)
-		m_level->swapBuildings[i].building = pool->GetSlot((int32)(intptr)m_level->swapBuildings[i].building);
+		m_level->swapBuildings[i].building = pool->GetSlot((intptr)m_level->swapBuildings[i].building);
 }
 
 void cWorldStream::UseArea(sAreaData *area, uint32 origin)
@@ -502,7 +501,7 @@ void cWorldStream::Update()
 	if(m_level == nil)
 		return;
 	if((gLevelMemory.GetFreeMemory() < 64 * 1024 || gLevelMemory.GetLargestFreeBlock() < 512) && mFade == 0)
-		unk_23CE30();
+		FreeLevelModels();
 	if(m_request && !CdStreamGetStatus(4))
 		cWorldStream::Instance()->StreamingCallback(m_request);
 	if(mFade){
@@ -569,7 +568,7 @@ void cWorldStream::Update()
 	}
 }
 
-void cWorldStream::unk_23CE30()
+void cWorldStream::FreeLevelModels()
 {
 	RemoveOldSectorModels();
 	FreeAllDeletedModels();
@@ -646,7 +645,7 @@ void cWorldStream::CheckForInteriors(int32 swap)
 	}
 }
 
-uint32 cWorldStream::unk_23D158(int32 swap)
+uint32 cWorldStream::GetSwapBuildingIndex(int32 swap)
 {
 	Validate();
 	for(int32 i = 0; i < m_level->numSwapBuildings; i++)
@@ -655,7 +654,7 @@ uint32 cWorldStream::unk_23D158(int32 swap)
 	return 0xFFFFFFFF;
 }
 
-void cWorldStream::unk_23D1F0(int32 swap, CVector *pos, float *radius)
+void cWorldStream::GetSwapBuildingSphere(int32 swap, CVector *pos, float *radius)
 {
 	Validate();
 	for(int32 i = 0; i < m_level->numSwapBuildings; i++)
@@ -672,7 +671,7 @@ void cWorldStream::unk_23D1F0(int32 swap, CVector *pos, float *radius)
 	pos->w = 1.0f;
 }
 
-void cWorldStream::unk_23D3A0(int32 swap, int32 value)
+void cWorldStream::SetSwapBuildingState(int32 swap, int32 value)
 {
 	bool found = false;
 
@@ -862,10 +861,10 @@ void cWorldStream::SwapToStreamedSector()
 				CMatrix inverse;
 				Invert(anim->matrix, inverse);
 				RslV4 &sphere = anim->sphere;
-				sphere.x = HalfToFloat(inst->bound[0]);
-				sphere.y = HalfToFloat(inst->bound[1]);
-				sphere.z = HalfToFloat(inst->bound[2]);
-				sphere.w = HalfToFloat(inst->bound[3]) * 1.1f;
+				sphere.x = inst->GetBound(0);
+				sphere.y = inst->GetBound(1);
+				sphere.z = inst->GetBound(2);
+				sphere.w = inst->GetBound(3) * 1.1f;
 				(RslV3&)sphere = inverse * CVector((RslV3&)sphere);
 				if(!anim->changed)
 					anim->original = anim->matrix;
@@ -1023,10 +1022,10 @@ void cWorldStream::AddSorted(sInstance *instance, int32 pass, int32 alpha, bool 
 	if(gDisplayList.GetFree() <= 0x12BFF)
 		return;
 	RslV4 bound;
-	bound.x = HalfToFloat(instance->bound[0]);
-	bound.y = HalfToFloat(instance->bound[1]);
-	bound.z = HalfToFloat(instance->bound[2]);
-	bound.w = HalfToFloat(instance->bound[3]) * gBoundScale;
+	bound.x = instance->GetBound(0);
+	bound.y = instance->GetBound(1);
+	bound.z = instance->GetBound(2);
+	bound.w = instance->GetBound(3) * gBoundScale;
 	if(TheCamera.IsSphereVisible(CVector(bound.x, bound.y, bound.z), bound.w)){
 		sSortedInstance *sorted = m_sortedEnd;
 		sorted->instance = instance;
@@ -1045,10 +1044,10 @@ inline void cWorldStream::RenderIfVisible(sInstance *instance)
 	if(gDisplayList.GetFree() <= 0x12BFF)
 		return;
 	RslV4 bound;
-	bound.x = HalfToFloat(instance->bound[0]);
-	bound.y = HalfToFloat(instance->bound[1]);
-	bound.z = HalfToFloat(instance->bound[2]);
-	bound.w = HalfToFloat(instance->bound[3]);
+	bound.x = instance->GetBound(0);
+	bound.y = instance->GetBound(1);
+	bound.z = instance->GetBound(2);
+	bound.w = instance->GetBound(3);
 	if(TheCamera.IsSphereVisible(CVector(bound.x, bound.y, bound.z), bound.w)){
 		if(instance == gSkipInstance)
 			return;
@@ -1127,22 +1126,16 @@ void cWorldStream::Render(int32 pass)
 		break;
 	}
 
-	CVector offset;
-	{
-		CVector pos = GetSectorPosition(m_current->x, m_current->y);
-		offset.x = -pos.x;
-		offset.y = -pos.y;
-		offset.z = -pos.z;
-	}
+	CVector offset = -GetSectorPosition(m_current->x, m_current->y);
 	{
 		for(int32 i = firstPass; i < lastPass; i++){
 			sInstance *inst = m_current->sectors[0]->passes[i];
 			sInstance *end = m_current->sectors[0]->passes[i + 1];
-			for(; inst != end && inst->GetId() < WORLDSTREAM_NUM_ANIMATED; inst++){
-				sAnimatedMatrix *anim = GetAnimated(inst->GetId());
+			for(; inst != end && (inst->idBits & 0x7FFF) < WORLDSTREAM_NUM_ANIMATED; inst++){
+				sAnimatedMatrix *anim = GetAnimated(inst->idBits & 0x7FFF);
 				if(anim->changed){
 					CMatrix matrix(anim->original);
-					matrix.GetPosition() = anim->original * CVector(m_level->animatedCentres[inst->GetId()]);
+					matrix.GetPosition() = anim->original * CVector(m_level->animatedCentres[inst->idBits & 0x7FFF]);
 					matrix.GetRight() *= anim->scale.x;
 					matrix.GetForward() *= anim->scale.y;
 					matrix.GetUp() *= anim->scale.z;
@@ -1166,13 +1159,7 @@ void cWorldStream::Render(int32 pass)
 	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void*)rslBLENDINVSRCALPHA);
 	DeActivateDirectional();
 	SetAmbientColours();
-	CVector currentOffset;
-	{
-		CVector pos = GetSectorPosition(m_current->x, m_current->y);
-		currentOffset.x = -pos.x;
-		currentOffset.y = -pos.y;
-		currentOffset.z = -pos.z;
-	}
+	CVector currentOffset = -GetSectorPosition(m_current->x, m_current->y);
 	cGuList list;	// not used
 	gWorldAmbient = ToByte(pTimeCycle->m_fCurrentAmbientRed) << 16 | ToByte(pTimeCycle->m_fCurrentAmbientGreen) << 8 | ToByte(pTimeCycle->m_fCurrentAmbientBlue);
 	SetAmbient(gWorldAmbient >> 16, gWorldAmbient >> 8, gWorldAmbient, 1, 1);
@@ -1185,13 +1172,7 @@ void cWorldStream::Render(int32 pass)
 	if(pass == 0)
 		m_sortedEnd = m_sorted;
 
-	CVector oldOffset;
-	{
-		CVector pos = GetSectorPosition(m_next->x, m_next->y);
-		oldOffset.x = -pos.x;
-		oldOffset.y = -pos.y;
-		oldOffset.z = -pos.z;
-	}
+	CVector oldOffset = -GetSectorPosition(m_next->x, m_next->y);
 	m_current->numLists = 3;
 	m_currentArea->numLists = 3;
 	if(mFade > 0 && m_next->x > 0){
@@ -1246,7 +1227,8 @@ void cWorldStream::Render(int32 pass)
 					}
 				}
 				gCurrentViewOffs = currentOffset;
-				SetCurrentViewOffset(currentOffset);
+				SetViewOffset(currentOffset);
+				gCurrentViewOffs = currentOffset;
 			}else{
 				while(inst != end || old != oldEnd){
 					if(i >= 6){
@@ -1317,7 +1299,7 @@ void cWorldStream::Render(int32 pass)
 	}
 
 	if(pass == 2){
-		gMaxSorted = Max(gMaxSorted, (int32)(m_sortedEnd - m_sorted));
+		gMaxSorted = MaxV(gMaxSorted, (int32)(m_sortedEnd - m_sorted));
 		_STL::sort(m_sorted, m_sortedEnd);
 		int32 currentPass = -1;
 		int32 alpha = 255;
@@ -1328,8 +1310,10 @@ void cWorldStream::Render(int32 pass)
 				old = sorted->old;
 				if(old)
 					SetCurrentViewOffset(oldOffset);
-				else
-					SetCurrentViewOffset(currentOffset);
+				else{
+					SetViewOffset(currentOffset);
+					gCurrentViewOffs = currentOffset;
+				}
 			}
 			if(sorted->alpha != alpha){
 				alpha = sorted->alpha;
@@ -1353,7 +1337,8 @@ void cWorldStream::Render(int32 pass)
 	PS2AlphaFunc(GU_GREATER, 16, 255, false);
 	PS2WorldStreamDepthMask(false);
 	PS2SetDepthOffset(m_depthOffset = 0.0f);
-	SetCurrentViewOffset(currentOffset);
+	SetViewOffset(currentOffset);
+	gCurrentViewOffs = currentOffset;
 	if(gFullAmbient)
 		SetAmbient(128, 128, 128, 0, 0);
 	else
@@ -1509,7 +1494,7 @@ bool cWorldStream::RenderModel(sModelData *model, bool clip)
 				if(size > gMinLevelList && size < gLevelMemory.GetLargestFreeBlock()){
 					EndList(listEnd);
 					resource->allocation = gLevelMemory.Allocate(size);
-					unk_5A8 += cMainMemoryManager::Instance()->GetBlockSize(resource->allocation);
+					m_memoryUsed += cMainMemoryManager::Instance()->GetBlockSize(resource->allocation);
 					memcpy(resource->allocation, start, size);
 				}
 			}
@@ -1608,7 +1593,7 @@ void cWorldStream::RenderInstance(sInstance *instance)
 			if(size > (int32)gMinLevelList && size < gLevelMemory.GetLargestFreeBlock()){
 				EndList(listEnd);
 				resource->allocation = gLevelMemory.Allocate(size);
-				unk_5A8 += cMainMemoryManager::Instance()->GetBlockSize(resource->allocation);
+				m_memoryUsed += cMainMemoryManager::Instance()->GetBlockSize(resource->allocation);
 				memcpy(resource->allocation, start, size);
 				gDisplayList.AllocQuads(1 - size / 16);
 			}else
@@ -1946,7 +1931,7 @@ void cWorldStream::AddDynamic(const sDynamic *dynamic, const CMatrix *matrix)
 // Origin of a sector; the rows are shifted by half a sector against each other. Name ours, inline functions in LCS
 CVector GetSectorPosition(float x, float y)
 {
-	float z = (float)((int32)(TheCamera.GetPosition().z + 16.0f) & ~31);
+	float z = (int32)(TheCamera.GetPosition().z + 16.0f) & ~31;
 	if(!CCutsceneMgr::Instance()->HasLoaded())
 		z = 0.0f;
 	if(CGame::currLevel == LEVEL_UNDERGROUND)

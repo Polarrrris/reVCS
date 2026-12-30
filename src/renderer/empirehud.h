@@ -65,7 +65,7 @@ class cEmpireHud : public base::cSingleton<cEmpireHud> { public:	// 0x48F370, si
 	void RemoveText(int32 text);	// 0x1063A0
 	void SetTextShadow(int32 text, int8 size, cColour colour);	// 0x106570
 	void SetSpriteSize(int32 text, int32 w, int32 h);	// 0x106768
-	void unk_1067B8();	// 0x1067B8, loads the textures
-	void unk_106908();	// 0x106908, the textures go in 5 frames
+	void LoadTextures();	// 0x1067B8, loads the textures
+	void UnloadTextures();	// 0x106908, the textures go in 5 frames
 };
 namespace _STL { template<> struct __type_traits<cEmpireHud::sText> { typedef __false_type is_trivial; }; }

@@ -137,25 +137,6 @@ inline float GetGroundZ(float x, float y, float z)
 	return z;
 }
 
-inline CPlayerInfo *FindPlayerInfo() { return &CWorld::Players[CWorld::PlayerInFocus]; }	// name ours
-
-// Like CPed::IsPedInControl, but with the driving and dying states taken out one by one, name ours
-static inline bool IsPedFreeToAct_(CPed *pPed)
-{
-	if(pPed->m_nPedState >= 4 && pPed->m_nPedState != 36){
-		if(pPed->m_nPedState < 40)
-			return false;
-	}
-	if(pPed->m_nPedState >= 43){
-		if(pPed->m_nPedState < 49)
-			return false;
-	}
-	if(pPed->m_nPedState >= 52){
-		if(pPed->m_nPedState < 66)
-			return false;
-	}
-	return !pPed->bIsInTheAir && !pPed->bIsLanding && pPed->m_fHealth > 0.0f;
-}
 // name ours; an inline function in the original too (SetCharHeading)
 inline CVehicle *GetVehicleOfPed(CPed *pPed)
 {

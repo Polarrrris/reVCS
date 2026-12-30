@@ -23,8 +23,8 @@ class CAutoPilot { public:	// 0x180 in CVehicle, size 0xA0
 	int16 m_nPathFindNodesCount;	// 0x3C ok
 	uint8 m_nSwitchDistance;	// 0x3E ok
 	CVector m_vecDestinationCoors;	// 0x40 ok
-	CVector unk_50;			// 0x50	two points written together with the curve length (0x2D17E8), probably the ends of the straight part
-	CVector unk_60;			// 0x60
+	CVector m_vecCurveStartDir;	// 0x50	two points written together with the curve length (0x2D17E8), probably the ends of the straight part
+	CVector m_vecCurveEndDir;	// 0x60
 	int32 m_nTimeEnteredCurve;	// 0x70 ok
 	int32 m_nTimeToSpendOnCurrentCurve;	// 0x74 ok
 	uint32 m_nAntiReverseTimer;	// 0x78 ok
@@ -39,7 +39,7 @@ class CAutoPilot { public:	// 0x180 in CVehicle, size 0xA0
 	int8 m_nTempAction;		// 0x96 ok
 	int8 m_nCruiseSpeed;		// 0x97 ok
 	uint8 m_nCruiseSpeedMultiplierType;	// 0x98 ok
-	uint8 unk_99;			// 0x99 new, 10 in the constructor
+	uint8 m_nHoverDistance;		// 0x99 new, 10 in the constructor
 	bool m_bSlowedDownBecauseOfCars : 1;	// bits 16 to 20 of the word at 0x98
 	bool m_bSlowedDownBecauseOfPeds : 1;
 	bool m_bStayInCurrentLevel : 1;
@@ -79,6 +79,7 @@ class CAutoPilot { public:	// 0x180 in CVehicle, size 0xA0
 	void SetSlowedDownBecauseOfCars(bool on) { m_bSlowedDownBecauseOfCars = on; }
 	void SetSlowedDownBecauseOfPeds(bool on) { m_bSlowedDownBecauseOfPeds = on; }
 	void ModifySpeed(float speed);
+	void SetPathFindNodesCount(int16 count) { m_nPathFindNodesCount = count; }
 	int16 GetPathFindNodesCount() { return m_nPathFindNodesCount; }
 	void RemoveOnePathNode();
 	CAutoPilotNode &GetRouteNode(int32 n) { return m_aRoute[n]; }

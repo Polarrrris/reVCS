@@ -175,7 +175,7 @@ CAnimManager::CreateAnimAssocGroups()
 		RslAnimBlendElementGroupInit(group);
 		data->assocGroups[i].firstAnimDesc = data->assocDefinitions[i].firstDesc;
 		data->assocGroups[i].CreateAssociations(data->assocDefinitions[i].blockName, group, data->assocDefinitions[i].numAnims);
-		for(j = 0; j < (uint32)data->assocGroups[i].GetNumAssociations(); j++){
+		for(j = 0; j < data->assocGroups[i].GetNumAssociations(); j++){
 			int32 id = data->assocDescs[data->assocDefinitions[i].firstDesc + j].animId;
 			data->assocGroups[i].GetAnimation(id)->flags |= data->assocDescs[data->assocDefinitions[i].firstDesc + j].flags;
 		}
@@ -228,7 +228,7 @@ CAnimManager::RemoveAnimBlock(int32 id)
 		if(data->assocGroups[i].animBlock == block)
 			data->assocGroups[i].DestroyAssociations();
 	if(block->chunk){
-		for(i = 0; i < (uint32)block->numAnims; i++)
+		for(i = 0; i < block->numAnims; i++)
 			CStreaming::UnregisterPointer(&data->trees[block->firstIndex + i], 4);
 		CStreaming::UnregisterPointer(&block->chunk, 4);
 		cSmallHeap::msInstance.Free(block->chunk);
@@ -303,7 +303,7 @@ CAnimManager::LoadAnimBlock(int32 id, void *treeList, void *chunk)
 		gAnimObjects[id] = disc.TakeMemory();
 	}
 #endif
-	for(i = 0; i < (uint32)block->numAnims; i++){
+	for(i = 0; i < block->numAnims; i++){
 		CAnimBlendTree *tree = &data->trees[block->firstIndex + i];
 		*tree = *trees[i];
 		CStreaming::RegisterPointer(tree, 4, true);

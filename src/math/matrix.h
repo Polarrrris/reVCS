@@ -58,11 +58,11 @@ class CMatrix { public:
 	bool bUnderwater : 1;		// bit 45
 	bool bHasPreRenderEffects : 1;	// bit 46
 	bool bIsTreeModel : 1;	// bit 47 (name ours: set for 14 model indices, forces bDrawLast)
-	bool bUnk17 : 1;		// bit 48
-	bool bUnk18 : 1;		// bit 49
-	bool bUnk19 : 1;		// bit 50
-	uint32 bUnk48_51 : 1;		// new, set in CPed::SetDead
-	bool bUnk48_52 : 1;		// new: the collision around is not loaded, the entity waits (CPhysical::FreezeWithoutCollision)
+	bool bIsNetVehicle : 1;		// bit 48
+	bool bIsNetPed : 1;		// bit 49
+	bool bHiddenByCamera : 1;	// bit 50
+	uint32 bIsHidden : 1;		// new, set in CPed::SetDead
+	bool bWaitsForCollision : 1;	// new: the collision around is not loaded, the entity waits (CPhysical::FreezeWithoutCollision)
 	bool bCanHangOnRope : 1;		// new, name ours: set by the script, the rope hook (Ropes.cpp) takes only things that have it
 	uint32 m_randomSeed : 8;	// bit 54, 8 bits now (constructor of CEntity: Random() & 0xFF)
 
@@ -89,7 +89,7 @@ class CMatrix { public:
 	bool GetCollisionProof() const { return bCollisionProof; }
 	bool GetMeleeProof() const { return bMeleeProof; }
 	bool GetOnlyDamagedByPlayer() const { return bOnlyDamagedByPlayer; }
-	void SetUnk48_52(bool value) { bUnk48_52 = value; }	// name ours
+	void SetWaitsForCollision(bool value) { bWaitsForCollision = value; }	// name ours
 	bool GetStreamingDontDelete() const { return bStreamingDontDelete; }
 
 	CMatrix() { m_attachment = nil; m_hasRslMatrix = false; }
@@ -173,8 +173,6 @@ inline CVector operator*(const CMatrix &mat, const CVector &vec);
 // the FPU instead of the vector unit. So they were inline in VCS (Reorthogonalise: CPhysical::ProcessShift). 0x3F2380 is another function, not Rotate
 inline void CMatrix::Reorthogonalise()
 {
-	// The four places in VCS and the function of LCS have the same code with other FP registers. The order of the products and the sums in the
-	// variable of the root are chosen after these registers; what is left are the registers in ProcessShift and a few stores of the last part
 	float u[3], r[3], f[3];
 
 	u[0] = ry * fz - rz * fy;
@@ -182,12 +180,9 @@ inline void CMatrix::Reorthogonalise()
 	u[2] = rx * fy - ry * fx;
 	float invsqrtU = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
 	invsqrtU = 1.0f / __builtin_sqrtf(invsqrtU);
-	ux = u[0] * invsqrtU;
-	uz = u[2] * invsqrtU;
-	uy = u[1] * invsqrtU;
-	u[0] = ux;
-	u[1] = uy;
-	u[2] = uz;
+	u[0] *= invsqrtU;
+	u[1] *= invsqrtU;
+	u[2] *= invsqrtU;
 
 	r[0] = -u[1] * fz + u[2] * fy;
 	r[1] = u[0] * fz - u[2] * fx;
@@ -196,25 +191,23 @@ inline void CMatrix::Reorthogonalise()
 	invsqrtR += r[1] * r[1];
 	invsqrtR += r[2] * r[2];
 	invsqrtR = 1.0f / __builtin_sqrtf(invsqrtR);
-	float r0 = r[0] * invsqrtR;
-	float r2 = r[2] * invsqrtR;
-	float r1 = r[1] * invsqrtR;
-	rx = r0;
-	ry = r1;
-	rz = r2;
-	r[0] = r0;
-	r[1] = r1;
-	r[2] = r2;
+	r[0] *= invsqrtR;
+	r[1] *= invsqrtR;
+	r[2] *= invsqrtR;
 
-	float f2 = u[0] * r[1] - u[1] * r[0];
-	float f1 = -u[0] * r[2] + u[2] * r[0];
-	float f0 = u[1] * r[2] - u[2] * r[1];
-	fy = f1;
-	fx = f0;
-	fz = f2;
-	f[0] = f0;
-	f[1] = f1;
-	f[2] = f2;
+	f[0] = u[1] * r[2] - u[2] * r[1];
+	f[1] = -u[0] * r[2] + u[2] * r[0];
+	f[2] = u[0] * r[1] - u[1] * r[0];
+
+	fx = f[0];
+	fy = f[1];
+	fz = f[2];
+	ux = u[0];
+	uy = u[1];
+	uz = u[2];
+	rx = r[0];
+	ry = r[1];
+	rz = r[2];
 }
 
 inline void CMatrix::Rotate(float x, float y, float z)

@@ -489,6 +489,6 @@ int32 CRunningScript::CommandSetColl43d(int32 command)
 // 4FD RESET_ALL_COLLS
 int32 CRunningScript::CommandResetAllColls(int32 command)
 {
-	CCollectives::GetInstance()->unk_00 = 1;
+	CCollectives::GetInstance()->m_bUpdateNow = 1;
 	return 0;
 }

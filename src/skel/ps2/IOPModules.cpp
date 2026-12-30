@@ -14,7 +14,7 @@ int32 sceCdGetDiskType();	// 0x44F040
 int32 sceCdMmode(int32 media);	// 0x44F120
 int32 sceSifRebootIop(const char *image);	// 0x46D398
 int32 sceSifSyncIop();	// 0x46D348
-void unk_468A08();
+int32 unk_468A08();
 void sceSifInitRpc(uint32 mode);
 int32 sceSifLoadFileReset();	// 0x46CEA0
 int32 sceFsReset();	// 0x46BCF8
@@ -39,7 +39,7 @@ static tIOPModule sModules[NUM_IOP_MODULES];	// 0x4CD7D0
 static int32 unk_4CD894;
 static int32 unk_4CD898;
 static char sDevice[64];	// 0x4CD8D8
-static int32 sDeviceLength;	// 0x4CD918
+static size_t sDeviceLength;	// 0x4CD918
 int32 gIOPModulesReady = 0;	// 0x4818C8
 static int32 DefaultLoadCallback(int32) { return 1; }	// 0x10AFA8
 int32 (*gIOPLoadCallback)(int32) = DefaultLoadCallback;	// 0x4818DC
@@ -83,6 +83,7 @@ void GetIOPImagePath(char *path)
 bool FindIOPModule(const char *name, char *path)
 {
 	const char *directory = sDirectories;
+	char delimiter = '\0';
 	do{
 		char *d;
 		if(sFromDisc){
@@ -103,7 +104,8 @@ bool FindIOPModule(const char *name, char *path)
 			const char *p = name;
 			while(*p != '\0')
 				*d++ = toupper(*p++);
-			*d++ = ';';
+			delimiter = ';';	// in front of the version
+			*d++ = delimiter;
 			*d++ = '1';
 			*d = '\0';
 		}else{
@@ -152,9 +154,9 @@ extern "C" void InitIOPModules(int32 mode, int32 reboot, const char *directories
 		sFromDisc = true;
 		break;
 	}
-	unk_4CD898 = 0;
 	sDirectories = directories;
 	unk_4CD894 = 10;
+	unk_4CD898 = 0;
 	for(int32 i = 0; i < NUM_IOP_MODULES; i++){
 		sModules[i].id = -1;
 		sModules[i].refs = 0;

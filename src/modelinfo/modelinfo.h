@@ -28,7 +28,7 @@ class CBaseModelInfo { public:
 	bool HasObjectData() const { return m_objectId != -1; }	// name ours
 	int16 m_refCount;	// 0x1C ok
 	int16 m_texlistSlot;	// 0x1E ok
-	int16 unk_20;		// 0x20 ok, new, -1 in the constructor
+	int16 m_nPointList;	// 0x20 ok, new, -1 in the constructor
 	// 0x24: vtable
 
 	CBaseModelInfo(ModelInfoType type);
@@ -153,7 +153,7 @@ class CVehicleModelInfo : public CElementGroupModelInfo { public:	// size at lea
 	tBikeHandlingData *m_pBikeHandling;	// 0x3C ok
 	tFlyingHandlingData *m_pFlyingHandling;	// 0x40 ok
 	tBoatHandlingData *m_pBoatHandling;	// 0x44 ok
-	void *unk_48;		// 0x48 ok, copied to CBoat 0x420
+	void *m_pJetskiHandling;	// 0x48 ok, copied to CBoat 0x420
 	struct tAmphibiousHandlingData *m_pAmphibiousHandling;	// 0x4C ok, copied to CVehicle 0x16C
 	float unk_50;		// 0x50 ok, 0.3, unk_184 of LCS
 	int32 m_vehicleType;	// 0x54 ok

@@ -811,7 +811,7 @@ int32 CRunningScript::CommandClearCharThreatSearch(int32 command)
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->m_fearFlags = 0;
-	pPed->unk_1FA430(nil);
+	pPed->SetScriptTarget(nil);
 	return 0;
 }
 
@@ -887,7 +887,7 @@ int32 CRunningScript::CommandCharLookAtCharAlways(int32 command)
 	CPed *pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	pPed->SetLookFlag(pTargetPed, true, true, false);
 	pPed->SetLookTimer(60000);
-	pPed->bUnk1C8_6 = true;
+	pPed->bKeepsLooking = true;
 	return 0;
 }
 
@@ -897,7 +897,7 @@ int32 CRunningScript::CommandStopCharLooking(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1C8_6 = false;
+	pPed->bKeepsLooking = false;
 	pPed->ClearLookFlag();
 	pPed->bKeepTryingToLook = false;
 	if(pPed->GetPedState() == PED_LOOK_HEADING || pPed->GetPedState() == PED_LOOK_ENTITY)
@@ -922,7 +922,7 @@ int32 CRunningScript::CommandSetAnimGroupForChar(int32 command)
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->m_animGroup = (AssocGroupId)ScriptParams[1];
-	pPed->bUnk1D0_52 = false;
+	pPed->bKeepsOwnAnimGroup = false;
 	return 0;
 }
 
@@ -1029,7 +1029,6 @@ int32 CRunningScript::CommandIsCurrentCharWeapon(int32 command)
 int32 CRunningScript::CommandGetRandomCharInArea(int32 command)
 {
 	CPed *pPed;
-	float z;
 	CollectParameters(&m_nIp, 7);
 	int32 handle = -1;
 	float infX = GET_FLOAT_PARAM(0);
@@ -1234,10 +1233,10 @@ int32 CRunningScript::CommandSetCharVisible(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1] != 0){
 		pPed->bIsVisible = true;
-		pPed->bUnk48_51 = false;
+		pPed->bIsHidden = false;
 	}else{
 		pPed->bIsVisible = false;
-		pPed->bUnk48_51 = true;
+		pPed->bIsHidden = true;
 	}
 	return 0;
 }
@@ -1306,7 +1305,7 @@ int32 CRunningScript::CommandAddArmourToChar(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->m_fArmour += ScriptParams[1];
 	if(pPed->IsPlayer())
-		pPed->m_fArmour = FMin((float)((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->m_nMaxArmour, pPed->m_fArmour);
+		pPed->m_fArmour = FMin(((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->m_nMaxArmour, pPed->m_fArmour);
 	else
 		pPed->m_fArmour = FMin(100.0f, pPed->m_fArmour);
 	pPed->m_fArmour = FMax(0.0f, pPed->m_fArmour);
@@ -1826,8 +1825,8 @@ int32 CRunningScript::CommandDetachCharFromCar(int32 command)
 		pPed->DettachPedFromEntity();
 		pPed->bIsAimingGun = false;
 		if(pPed->IsPlayer()){
-			((CPlayerPed*)pPed)->unk_CB4 = 0;
-			((CPlayerPed*)pPed)->unk_CB0 = 0;
+			((CPlayerPed*)pPed)->m_fAttachedCamMinAlpha = 0;
+			((CPlayerPed*)pPed)->m_fAttachedCamMaxAlpha = 0;
 		}
 	}
 	return 0;
@@ -1848,7 +1847,6 @@ int32 CRunningScript::CommandClearCharLastWeaponDamage(int32 command)
 int32 CRunningScript::CommandGetRandomCopInArea(int32 command)
 {
 	int32 i;
-	float z;
 	CPed *pPed;
 	CollectParameters(&m_nIp, 9);
 	int ped_handle = -1;
@@ -1958,11 +1956,7 @@ int32 CRunningScript::CommandCanCharSeeDeadChar(int32 command)
 int32 CRunningScript::CommandSetThreatReactionRangeMultiplier(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	int32 range = (int16)GET_FLOAT_PARAM(0);
-	int32 min = 1;
-	if(range < min)
-		range = min;
-	nThreatReactionRangeMultiplier = range;
+	nThreatReactionRangeMultiplier = MaxRef<int16>(GET_FLOAT_PARAM(0), 1);
 	return 0;
 }
 
@@ -2114,8 +2108,8 @@ int32 CRunningScript::CommandFreezeCharPosition(int32 command)
 	else{
 		pPed->bIsFrozen = false;
 		if(!CColStore::HasCollisionLoaded(pPed->GetPosition())){
-			pPed->bUnk48_52 = false;
-			pPed->unk_vt58();
+			pPed->bWaitsForCollision = false;
+			pPed->WaitForCollision();
 		}
 	}
 	return 0;
@@ -2576,7 +2570,7 @@ int32 CRunningScript::CommandClearAllCharAnims(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if(pPed && pPed->m_nPedState != PED_DRIVING && pPed->m_nPedState != PED_AIM_GUN){
+	if(pPed && pPed->GetPedState() != PED_DRIVING && pPed->GetPedState() != PED_AIM_GUN){
 		pPed->SetVehicleAnim(nil);
 		pPed->RestartNonPartialAnims();
 		if(pPed->GetPedState() == PED_ENTER_CAR || pPed->GetPedState() == PED_CARJACK)
@@ -2706,7 +2700,7 @@ int32 CRunningScript::CommandGetRandomIceCreamCustomerInArea(int32 command)
 int32 CRunningScript::CommandSetGangAttackPlayerWithCops(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CGangs::SetWillAttackPlayerWithCops((ePedType)((int)PEDTYPE_GANG1 + ScriptParams[0]), ScriptParams[1] != 0);
+	CGangs::SetWillAttackPlayerWithCops((ePedType)(PEDTYPE_GANG1 + ScriptParams[0]), ScriptParams[1] != 0);
 	return 0;
 }
 
@@ -2718,11 +2712,11 @@ int32 CRunningScript::CommandSetCharFrightenedInJackedCar(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1] != 0){
 		pPed->bHeldHostageInCar = true;
-		pPed->bUnk1D0_54 = true;
+		pPed->bFrightenedInJackedCar = true;
 	}
 	else{
 		pPed->bHeldHostageInCar = false;
-		pPed->bUnk1D0_54 = false;
+		pPed->bFrightenedInJackedCar = false;
 	}
 	return 0;
 }
@@ -2743,7 +2737,7 @@ int32 CRunningScript::CommandSetCharOnlyAllowedToSitBehind(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D0_48 = ScriptParams[1] == 0;
+	pPed->bOnlySitsInRear = ScriptParams[1] == 0;
 	return 0;
 }
 
@@ -2754,7 +2748,7 @@ int32 CRunningScript::CommandSetCharOnlyAllowedToSitInFront(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D0_49 = ScriptParams[1] != 0;
+	pPed->bOnlySitsInFront = ScriptParams[1] != 0;
 	return 0;
 }
 
@@ -2801,7 +2795,7 @@ int32 CRunningScript::CommandSetCharDropsWeaponsWhenDead(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D0_53 = ScriptParams[1] == 0;
+	pPed->bDoesNotDropWeapons = ScriptParams[1] == 0;
 	return 0;
 }
 
@@ -2860,7 +2854,7 @@ int32 CRunningScript::CommandSetCharShootTimer(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ped->unk_4F0 = ScriptParams[1];
+	ped->m_nShootTimerOverride = ScriptParams[1];
 	return 0;
 }
 
@@ -2869,7 +2863,7 @@ int32 CRunningScript::CommandSetCharAttackTimer(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ped->unk_4F4 = ScriptParams[1];
+	ped->m_nAttackTimerOverride = ScriptParams[1];
 	return 0;
 }
 
@@ -2880,7 +2874,7 @@ int32 CRunningScript::CommandSetCharAttacksPlayerWithCops(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D0_55 = ScriptParams[1];
+	pPed->bAttacksPlayerNearCops = ScriptParams[1];
 	return 0;
 }
 
@@ -2891,7 +2885,7 @@ int32 CRunningScript::CommandOverrideCharMoveAnim(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D0_52 = true;
+	pPed->bKeepsOwnAnimGroup = true;
 	return 0;
 }
 
@@ -2921,9 +2915,9 @@ int32 CRunningScript::CommandSetCharCanBeTargettedByLeader(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	// error of the original: only two parameters are read, the third is an older value
 	if(ScriptParams[2] != 0)
-		pPed->bUnk1D0_57 = ScriptParams[2];
+		pPed->bCanBeTargetedByLeader = ScriptParams[2];
 	else
-		pPed->bUnk1D0_57 = false;
+		pPed->bCanBeTargetedByLeader = false;
 	return 0;
 }
 
@@ -2982,27 +2976,27 @@ int32 CRunningScript::CommandClearAllThreatsForPedType(int32 command)
 	return 0;
 }
 
-// 4B6 SET_CHAR_FLAG1C831
-int32 CRunningScript::CommandSetCharFlag1c831(int32 command)
+// 4B6 SET_CHAR_USES_FOLLOW_PATH_SEEK
+int32 CRunningScript::CommandSetCharUsesFollowPathSeek(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1C8_31 = true;
+		pPed->bUsesFollowPathSeek = true;
 	else
-		pPed->bUnk1C8_31 = false;
+		pPed->bUsesFollowPathSeek = false;
 	return 0;
 }
 
-// 4B7 SET_CHAR_FLAG1C832
-int32 CRunningScript::CommandSetCharFlag1c832(int32 command)
+// 4B7 SET_CHAR_USES_PATH_SEEK
+int32 CRunningScript::CommandSetCharUsesPathSeek(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1C8_32 = true;
+		pPed->bUsesPathSeek = true;
 	else
-		pPed->bUnk1C8_32 = false;
+		pPed->bUsesPathSeek = false;
 	return 0;
 }
 
@@ -3020,13 +3014,13 @@ int32 CRunningScript::CommandSetCharUsePednodeSeekFlags(int32 command)
 		pPed->m_seek.SetDistances(15, 30);
 	}
 	if(ScriptParams[2])
-		pPed->bUnk1C8_32 = true;
+		pPed->bUsesPathSeek = true;
 	else
-		pPed->bUnk1C8_32 = false;
+		pPed->bUsesPathSeek = false;
 	if(ScriptParams[3])
-		pPed->bUnk1C8_31 = true;
+		pPed->bUsesFollowPathSeek = true;
 	else
-		pPed->bUnk1C8_31 = false;
+		pPed->bUsesFollowPathSeek = false;
 	return 0;
 }
 
@@ -3048,8 +3042,8 @@ int32 CRunningScript::CommandSetCharStayInHeading(int32 command)
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(pPed && pPed->m_attachedTo && pPed->IsPlayer()){
-		((CPlayerPed*)pPed)->unk_CB0 = DEGTORAD(GET_FLOAT_PARAM(1));
-		((CPlayerPed*)pPed)->unk_CB4 = DEGTORAD(GET_FLOAT_PARAM(1));
+		((CPlayerPed*)pPed)->m_fAttachedCamMaxAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
+		((CPlayerPed*)pPed)->m_fAttachedCamMinAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
 	}
 	return 0;
 }
@@ -3131,7 +3125,7 @@ int32 CRunningScript::CommandCharSetLockOnPriority(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->unk_8B0 = ScriptParams[1];
+	pPed->m_nLockOnPriority = ScriptParams[1];
 	return 0;
 }
 
@@ -3141,7 +3135,7 @@ int32 CRunningScript::CommandCharGetLockOnPriority(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = pPed->unk_8B0;
+	ScriptParams[0] = pPed->m_nLockOnPriority;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -3151,7 +3145,6 @@ int32 CRunningScript::CommandCharGetLockOnPriority(int32 command)
 int32 CRunningScript::CommandGetRandomCharOfSpecifiedModelInArea3d(int32 command)
 {
 	CollectParameters(&m_nIp, 8);
-	int32 ped_handle = -1;
 	bool bFound = false;
 	int32 i = CPools::GetPedPool()->GetSize();
 	float infX = GET_FLOAT_PARAM(0);
@@ -3287,7 +3280,7 @@ int32 CRunningScript::CommandChangeCharColourSetDontUpdateSavedOne(int32 command
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	((CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex()))->GetColourSet(ScriptParams[1], (CRGBA*)pPed->unk_4FC);
+	((CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex()))->GetColourSet(ScriptParams[1], (CRGBA*)pPed->m_colours);
 	return 0;
 }
 
@@ -3337,7 +3330,7 @@ int32 CRunningScript::CommandSetCharDrawFootprints(int32 command)
 {
 	CollectParameters(&m_nIp, 3);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->m_nUnk1D8_12 = ScriptParams[1];
+	pPed->m_nFootprintKind = ScriptParams[1];
 	pPed->m_bloodyFootprintCountOrDeathTime = ScriptParams[2];
 	return 0;
 }
@@ -3349,7 +3342,7 @@ int32 CRunningScript::CommandSetCharPointGunAtChar(int32 command)
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CPed *pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->unk_1FA430(pTarget);
+	pPed->SetScriptTarget(pTarget);
 	return 0;
 }
 
@@ -3360,7 +3353,7 @@ int32 CRunningScript::CommandSetCharPointGunAtCar(int32 command)
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CVehicle *pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	pPed->unk_1FA430(pTarget);
+	pPed->SetScriptTarget(pTarget);
 	return 0;
 }
 
@@ -3374,9 +3367,9 @@ int32 CRunningScript::CommandChangeCharColourSet(int32 command)
 	CPedModelInfo *pInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex());
 	if(colour >= pInfo->m_numColours)
 		sprintf(str, "CHANGE_CHAR_COLOUR_SET - There are %d colours - requested %d", pInfo->m_numColours, colour);
-	pInfo->GetColourSet(colour, (CRGBA*)pPed->unk_4FC);
-	pPed->unk_8F0 = colour;
-	pPed->unk_8F1 = -1;
+	pInfo->GetColourSet(colour, (CRGBA*)pPed->m_colours);
+	pPed->m_nColourSet = colour;
+	pPed->m_nScriptColourSet = -1;
 	return 0;
 }
 
@@ -3390,9 +3383,9 @@ int32 CRunningScript::CommandChangeCharScriptColourSet(int32 command)
 	CPedModelInfo *pInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pPed->GetModelIndex());
 	if(colour >= pInfo->m_numScriptColours)
 		sprintf(str, "CHANGE_CHAR_SCRIPT_COLOUR_SET - There are %d script colours - requested %d", pInfo->m_numScriptColours, colour);
-	pInfo->GetScriptColourSet(colour, (CRGBA*)pPed->unk_4FC);
-	pPed->unk_8F1 = colour;
-	pPed->unk_8F0 = -1;
+	pInfo->GetScriptColourSet(colour, (CRGBA*)pPed->m_colours);
+	pPed->m_nScriptColourSet = colour;
+	pPed->m_nColourSet = -1;
 	return 0;
 }
 
@@ -3402,7 +3395,7 @@ int32 CRunningScript::CommandGetCharColourSet(int32 command)
 	char str[256];	// not used, name ours
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = pPed->unk_8F0;
+	ScriptParams[0] = pPed->m_nColourSet;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -3413,7 +3406,7 @@ int32 CRunningScript::CommandGetCharScriptColourSet(int32 command)
 	char str[256];	// not used, name ours
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = pPed->unk_8F1;
+	ScriptParams[0] = pPed->m_nScriptColourSet;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -3466,7 +3459,7 @@ int32 CRunningScript::CommandSetAttachedPlayerVerticalCameraAngleMinLimit(int32 
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(pPed && pPed->m_attachedTo && pPed->IsPlayer())
-		((CPlayerPed*)pPed)->unk_CB0 = DEGTORAD(GET_FLOAT_PARAM(1));
+		((CPlayerPed*)pPed)->m_fAttachedCamMaxAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
 	return 0;
 }
 
@@ -3477,7 +3470,7 @@ int32 CRunningScript::CommandSetAttachedPlayerVerticalCameraAngleMaxLimit(int32 
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(pPed && pPed->m_attachedTo && pPed->IsPlayer())
-		((CPlayerPed*)pPed)->unk_CB4 = DEGTORAD(GET_FLOAT_PARAM(1));
+		((CPlayerPed*)pPed)->m_fAttachedCamMinAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
 	return 0;
 }
 
@@ -3493,13 +3486,13 @@ int32 CRunningScript::CommandClearCharLeadership(int32 command)
 	return 0;
 }
 
-// 4E6 SET_CHAR_FLAG1D814
-int32 CRunningScript::CommandSetCharFlag1d814(int32 command)
+// 4E6 SET_CHAR_RENDER_IN_CAR_FROM_ANY_DISTANCE
+int32 CRunningScript::CommandSetCharRenderInCarFromAnyDistance(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(pPed)
-		pPed->bUnk1D8_14 = ScriptParams[1];
+		pPed->bRenderInCarFromAnyDistance = ScriptParams[1];
 	return 0;
 }
 
@@ -3519,7 +3512,7 @@ int32 CRunningScript::CommandSetCharCantBeAttackedByMembersOfGang(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->unk_79C |= 1 << ScriptParams[1];
+	pPed->m_nGangsThatDoNotAttack |= 1 << ScriptParams[1];
 	return 0;
 }
 
@@ -3529,7 +3522,7 @@ int32 CRunningScript::CommandSetCharCanBeAttackedByMembersOfGang(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->unk_79C &= ~(1 << ScriptParams[1]);
+	pPed->m_nGangsThatDoNotAttack &= ~(1 << ScriptParams[1]);
 	return 0;
 }
 
@@ -3539,29 +3532,29 @@ int32 CRunningScript::CommandClearCharGangAttackedFlags(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->unk_79C = 0;
+	pPed->m_nGangsThatDoNotAttack = 0;
 	return 0;
 }
 
-// 506 SET_CHAR_FLAG1D829
-int32 CRunningScript::CommandSetCharFlag1d829(int32 command)
+// 506 SET_CHAR_HIT_BY_SHOTS_AT_VEHICLE
+int32 CRunningScript::CommandSetCharHitByShotsAtVehicle(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1D8_29 = true;
+		pPed->bHitByShotsAtVehicle = true;
 	else
-		pPed->bUnk1D8_29 = false;
+		pPed->bHitByShotsAtVehicle = false;
 	return 0;
 }
 
-// 503 SET_CHAR_FLAG6F41
-int32 CRunningScript::CommandSetCharFlag6f41(int32 command)
+// 503 SET_CHAR_MOVES_WITHOUT_COLLISION
+int32 CRunningScript::CommandSetCharMovesWithoutCollision(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(pPed)
-		pPed->bUnk6F4_1 = ScriptParams[1] != 0;
+		pPed->bMovesWithoutCollision = ScriptParams[1] != 0;
 	return 0;
 }
 
@@ -3576,7 +3569,7 @@ int32 CRunningScript::CommandCharAttackEntityUsingFlyby(int32 command)
 		pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[2]);
 	else
 		pTarget = CPools::GetPedPool()->GetAt(ScriptParams[2]);
-	pPed->unk_217af8(pTarget, ScriptParams[3]);
+	pPed->AttackUsingFlyby(pTarget, ScriptParams[3]);
 	return 0;
 }
 
@@ -3589,15 +3582,15 @@ int32 CRunningScript::CommandUnused504(int32 command)
 	return 0;
 }
 
-// 508 SET_CHAR_FLAG1D834
-int32 CRunningScript::CommandSetCharFlag1d834(int32 command)
+// 508 SET_CHAR_CANNOT_BE_HIT_IN_FIGHT
+int32 CRunningScript::CommandSetCharCannotBeHitInFight(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1D8_34 = true;
+		pPed->bCannotBeHitInFight = true;
 	else
-		pPed->bUnk1D8_34 = false;
+		pPed->bCannotBeHitInFight = false;
 	return 0;
 }
 
@@ -3610,24 +3603,24 @@ int32 CRunningScript::CommandIsCharOnFire(int32 command)
 	return 0;
 }
 
-// 531 SET_CHAR_FLAG1D835
-int32 CRunningScript::CommandSetCharFlag1d835(int32 command)
+// 531 SET_CHAR_DOES_NOT_GET_BACK_ON
+int32 CRunningScript::CommandSetCharDoesNotGetBackOn(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->bUnk1D8_35 = ScriptParams[1];
+	pPed->bDoesNotGetBackOn = ScriptParams[1];
 	return 0;
 }
 
-// 542 SET_CHAR_FLAG1D837
-int32 CRunningScript::CommandSetCharFlag1d837(int32 command)
+// 542 SET_CHAR_IS_FREE_TO_ATTACK
+int32 CRunningScript::CommandSetCharIsFreeToAttack(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1D8_37 = true;
+		pPed->bIsFreeToAttack = true;
 	else
-		pPed->bUnk1D8_37 = false;
+		pPed->bIsFreeToAttack = false;
 	return 0;
 }
 
@@ -3643,8 +3636,8 @@ int32 CRunningScript::CommandSetCharFlag1d836(int32 command)
 	return 0;
 }
 
-// 54B SET_CHAR_VALUE1D838: the car is not used
-int32 CRunningScript::CommandSetCharValue1d838(int32 command)
+// 54B SET_CHAR_DIVE_AWAY_SIDE: the car is not used
+int32 CRunningScript::CommandSetCharDiveAwaySide(int32 command)
 {
 	CollectParameters(&m_nIp, 3);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
@@ -3652,19 +3645,19 @@ int32 CRunningScript::CommandSetCharValue1d838(int32 command)
 	int32 value = ScriptParams[2];
 	if(value < 3)
 		if(value >= 0)
-			pPed->m_nUnk1D8_38 = value;
+			pPed->m_nDiveAwaySide = value;
 	return 0;
 }
 
-// 54D SET_CHAR_FLAG1D840
-int32 CRunningScript::CommandSetCharFlag1d840(int32 command)
+// 54D SET_CHAR_MOVES_OVER_WHEN_JACKED
+int32 CRunningScript::CommandSetCharMovesOverWhenJacked(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1D8_40 = true;
+		pPed->bMovesOverWhenJacked = true;
 	else
-		pPed->bUnk1D8_40 = false;
+		pPed->bMovesOverWhenJacked = false;
 	return 0;
 }
 
@@ -3680,23 +3673,23 @@ int32 CRunningScript::CommandSetCharFlag1d841(int32 command)
 	return 0;
 }
 
-// 558 SET_CHAR_VALUE_793
-int32 CRunningScript::CommandSetCharValue793(int32 command)
+// 558 SET_CHAR_NO_PATH_SEARCH_DISTANCE
+int32 CRunningScript::CommandSetCharNoPathSearchDistance(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	pPed->unk_793 = ScriptParams[1];
+	pPed->m_nNoPathSearchDistance = ScriptParams[1];
 	return 0;
 }
 
-// 563 SET_CHAR_FLAG1E00
-int32 CRunningScript::CommandSetCharFlag1e00(int32 command)
+// 563 SET_CHAR_CAN_BE_HELD
+int32 CRunningScript::CommandSetCharCanBeHeld(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pPed->bUnk1E0_0 = true;
+		pPed->bCanBeHeld = true;
 	else
-		pPed->bUnk1E0_0 = false;
+		pPed->bCanBeHeld = false;
 	return 0;
 }

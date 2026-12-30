@@ -27,13 +27,13 @@ int32 CRunningScript::CommandSetCharConstraintZone(int32 command)
 		y2 = tmp;
 	}
 	if(ScriptParams[5])
-		pPed->bUnk1D8_4 = true;
+		pPed->bClampsSeekPosToZone = true;
 	else
-		pPed->bUnk1D8_4 = false;
+		pPed->bClampsSeekPosToZone = false;
 	if(x1 == 0.0f && y1 == 0.0f && x2 == 0.0f && y2 == 0.0f)
-		pPed->bUnk1D0_62 = false;
+		pPed->bHasMovementZone = false;
 	else{
-		pPed->bUnk1D0_62 = true;
+		pPed->bHasMovementZone = true;
 		CVector2D min(x1, y1);
 		CVector2D max(x2, y2);
 		pPed->m_areaMin = min;
@@ -50,7 +50,7 @@ int32 CRunningScript::CommandIsCharBlockedByMovementConstraintZone(int32 command
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool bResult;
 	if(pPed){
-		if(pPed->bUnk1D8_5)
+		if(pPed->bStoppedByMovementZone)
 			bResult = true;
 		else
 			bResult = false;
@@ -68,7 +68,7 @@ int32 CRunningScript::CommandIsCharMovementConstraintZoneEnabled(int32 command)
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool bResult;
 	if(pPed){
-		if(pPed->bUnk1D0_62)
+		if(pPed->bHasMovementZone)
 			bResult = true;
 		else
 			bResult = false;
@@ -86,7 +86,7 @@ int32 CRunningScript::CommandIsCharOutsideMovementConstraintZone(int32 command)
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool bResult = false;
 	if(pPed)
-		if(pPed->bUnk1D0_62)
+		if(pPed->bHasMovementZone)
 			bResult = IsPointOutsideArea(pPed->GetPosition(), pPed->m_areaMin, pPed->m_areaMax);
 	UpdateCompareFlag(bResult != false);
 	return 0;

@@ -53,7 +53,7 @@ class CPickups { public:
 	static uint16 NumMessages;
 	static uint16 CollectedPickUpIndex;
 	static bool bPickUpcamActivated;
-	static bool unk_4CD314;	// true after a pickup of model index 0xA8, false after 0xAA
+	static bool bLastPickupWasKillFrenzy;	// 0x4CD314, true after a pickup of model index 0xA8, false after 0xAA
 	static CEntity *pPlayerVehicle;	// not CVehicle: the address is worked out before the call (a conversion)
 	static uint32 StaticCamStartTime;
 	static CVector StaticCamCoors;

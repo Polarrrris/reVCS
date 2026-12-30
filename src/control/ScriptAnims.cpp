@@ -7,8 +7,7 @@
 void
 LoadScriptAnimBlock(int32 id)
 {
-	int32 block = 0;
-	CStreaming::RequestAnim(block, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
+	CStreaming::RequestAnim(0, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
 	CStreaming::LoadAllRequestedModels(false);
 }
 

@@ -55,10 +55,8 @@ CWaterLevel::RenderBoatWakes()
 		CVehicle *pBoat = CBoat::apNodeWakeGeneratingBoats[idx];
 		CWakeTrail *trail = pBoat->m_pWakeTrail;
 
-		CVector2D vecDistA, vecDistB, vecAA, vecAB, vecBA, vecBB, vecDir;
-		vecDir.x = pBoat->fx;
-		vecDir.y = pBoat->fy;
-		vecDistA = vecDir;
+		CVector2D vecDistA, vecDistB, vecAA, vecAB, vecBA, vecBB;
+		vecDistA = CVector2D(pBoat->GetForward());
 		float fSize = pBoat->GetColModel()->boundingBox.max.x * 0.65f;
 		if(pBoat->GetModelIndex() == VCS_MI_SKIMMER)
 			fSize *= 0.4f;
@@ -75,8 +73,10 @@ CWaterLevel::RenderBoatWakes()
 		for(int16 wake = 1; wake < trail->numPoints || wake == 1; wake++){
 			bool bRender = true;
 
-			fSizeB = (fSize + (CBoat::WAKE_LIFETIME - trail->lifeTime[wake]) * 3.8f / CBoat::WAKE_LIFETIME -
-			          fWakeLifeTimeMult * MaxF(CBoat::WAKE_LIFETIME - trail->lifeTime[wake], 0.0f)) / CBoat::MIN_WAKE_INTERVAL;
+			float lifeTime = trail->lifeTime[wake];
+			fSizeB = fSize + (CBoat::WAKE_LIFETIME - lifeTime) * 3.8f / CBoat::WAKE_LIFETIME;
+			fSizeB -= fWakeLifeTimeMult * MaxF(CBoat::WAKE_LIFETIME - lifeTime, 0.0f);
+			fSizeB /= CBoat::MIN_WAKE_INTERVAL;
 			if(fSizeB < 0.0f)
 				fSizeB = 1.0f;
 
@@ -93,18 +93,14 @@ CWaterLevel::RenderBoatWakes()
 			if(fDistSqr > SQR(3.0f)){
 				float fDist = Sqrt(fDistSqr);
 				float fNorm = 1.0f / fDist;
-				vecDistB *= fNorm;
-				vecDir = vecDistB;
+				vecDistB = fNorm * vecDistB;
 				if(fDist > 13.0f)
 					bRender = false;
 			}
 
 			if(wake == 1){
 				// the first segment starts at the boat; its sides are exchanged when the boat goes backwards
-				CVector2D pos(pBoat->GetPosition().x, pBoat->GetPosition().y);
-				CVector2D &first = WakePoint(trail, 1);
-				vecDir.y = first.y - pos.y;
-				vecDir.x = first.x - pos.x;
+				CVector2D vecDir = WakePoint(trail, 1) - CVector2D(pBoat->GetPosition());
 				float fDiff = atan2f(vecDir.x, -vecDir.y);
 				fDiff = CGeneral::LimitRadianAngle(fDiff - Atan2(-pBoat->fx, pBoat->fy));
 				if(fDiff >= -HALFPI && fDiff <= HALFPI){
@@ -152,20 +148,19 @@ CWaterLevel::RenderBoatWakes()
 void
 CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fSizeA, float &fSizeB, float &fAlphaA, float &fAlphaB, CVuVector &heights)
 {
+	CVector2D PosA, PosB, PosC, PosD;
 	bool bFirst = heights.x == 0.0f;
 	float farHeights[4];
 	memset(farHeights, 0, sizeof(farHeights));
 
-	CVector pos(vecA.x, vecA.y, 0.0f);
-	CVector dist = pos - TheCamera.GetPosition();
-	float fDistSqr = SQR(dist.x) + SQR(dist.y) + SQR(dist.z);
 	float fWakeZ = CWeather::WindClipped * 0.2f;
-	uint8 red = (int32)MaxF(MinF(pTimeCycle->m_fCurrentWaterRed + 64.0f, 255.0f), 0.0f);
-	uint8 green = (int32)MaxF(MinF(pTimeCycle->m_fCurrentWaterGreen + 64.0f, 255.0f), 0.0f);
-	uint8 blue = (int32)MaxF(MinF(pTimeCycle->m_fCurrentWaterBlue + 64.0f, 255.0f), 0.0f);
+	int32 red = MaxF(0.0f, MinF(255.0f, pTimeCycle->m_fCurrentWaterRed + 64.0f));
+	int32 green = MaxF(0.0f, MinF(255.0f, pTimeCycle->m_fCurrentWaterGreen + 64.0f));
+	int32 blue = MaxF(0.0f, MinF(255.0f, pTimeCycle->m_fCurrentWaterBlue + 64.0f));
+	float fDistSqr = (CVector(vecA.x, vecA.y, 0.0f) - TheCamera.GetPosition()).MagnitudeSqr();
 	float fFade = 1.0f;
 	if(fDistSqr > 4800.0f && fDistSqr < 6400.0f)
-		fFade = MinF(MaxF(1.0f - (fDistSqr - 4800.0f) * 0.00067935f, 0.0f), 1.0f);
+		fFade = MinF(MaxF(1.0f - (fDistSqr - 4800.0f) / 1472.0f, 0.0f), 1.0f);
 	else if(fDistSqr >= 6400.0f)
 		fFade = 0.0f;
 
@@ -173,14 +168,13 @@ CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC
 		if(TempBufferIndicesStored >= 1018 || TempBufferVerticesStored >= 508)
 			RenderAndEmptyRenderBuffer(false);
 
-		TempVertexBuffer[TempBufferVerticesStored+0].SetRGBA(red, green, blue, (int32)(fFade * fAlphaA * aAlphaFade[i]));
-		TempVertexBuffer[TempBufferVerticesStored+1].SetRGBA(red, green, blue, (int32)(fFade * fAlphaA * aAlphaFade[i+1]));
-		TempVertexBuffer[TempBufferVerticesStored+2].SetRGBA(red, green, blue, (int32)(fFade * fAlphaB * aAlphaFade[i+1]));
-		TempVertexBuffer[TempBufferVerticesStored+3].SetRGBA(red, green, blue, (int32)(fFade * fAlphaB * aAlphaFade[i]));
+		TempVertexBuffer[TempBufferVerticesStored+0].SetRGBA(red, green, blue, fFade * fAlphaA * aAlphaFade[i]);
+		TempVertexBuffer[TempBufferVerticesStored+1].SetRGBA(red, green, blue, fFade * fAlphaA * aAlphaFade[i+1]);
+		TempVertexBuffer[TempBufferVerticesStored+2].SetRGBA(red, green, blue, fFade * fAlphaB * aAlphaFade[i+1]);
+		TempVertexBuffer[TempBufferVerticesStored+3].SetRGBA(red, green, blue, fFade * fAlphaB * aAlphaFade[i]);
 
 		float fStep0 = i / 3.0f;
 		float fStep1 = (i + 1) / 3.0f;
-		CVector2D PosA, PosB, PosC, PosD;
 		PosA.x = (1.0f - fStep0) * vecA.x + fStep0 * vecB.x;
 		PosA.y = (1.0f - fStep0) * vecA.y + fStep0 * vecB.y;
 		PosB.x = (1.0f - fStep1) * vecA.x + fStep1 * vecB.x;
@@ -196,10 +190,14 @@ CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC
 		float uD = PosD.x / 4.0f + gWakeTextureU, vD = PosD.y / 4.0f + gWakeTextureV;
 		float fMinU = floorf(MinF(MinF(MinF(uD, uC), uB), uA));
 		float fMinV = floorf(MinF(MinF(MinF(vD, vC), vB), vA));
-		TempVertexBuffer[TempBufferVerticesStored+0].SetUV(uA - fMinU, vA - fMinV);
-		TempVertexBuffer[TempBufferVerticesStored+1].SetUV(uB - fMinU, vB - fMinV);
-		TempVertexBuffer[TempBufferVerticesStored+2].SetUV(uC - fMinU, vC - fMinV);
-		TempVertexBuffer[TempBufferVerticesStored+3].SetUV(uD - fMinU, vD - fMinV);
+		TempVertexBuffer[TempBufferVerticesStored+0].SetU(uA - fMinU);
+		TempVertexBuffer[TempBufferVerticesStored+0].SetV(vA - fMinV);
+		TempVertexBuffer[TempBufferVerticesStored+1].SetU(uB - fMinU);
+		TempVertexBuffer[TempBufferVerticesStored+1].SetV(vB - fMinV);
+		TempVertexBuffer[TempBufferVerticesStored+2].SetU(uC - fMinU);
+		TempVertexBuffer[TempBufferVerticesStored+2].SetV(vC - fMinV);
+		TempVertexBuffer[TempBufferVerticesStored+3].SetU(uD - fMinU);
+		TempVertexBuffer[TempBufferVerticesStored+3].SetV(vD - fMinV);
 
 		float fHeight = bFirst ? mspSurface->GetHeight(PosA.x, PosA.y) + fWakeZ : (&heights.x)[i];
 		TempVertexBuffer[TempBufferVerticesStored+0].SetPos(PosA.x, PosA.y, fHeight + WAKE_Z_OFFSET);

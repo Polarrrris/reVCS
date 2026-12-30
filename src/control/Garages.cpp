@@ -91,9 +91,8 @@ void
 CGarages::Init()
 {
 	NumGarages = 0;
-	MessageEndTime = 0;
-	MessageStartTime = 0;
-	PlayerInGarage = false;
+	MessageStartTime = MessageEndTime = 0;
+	BombsAreFree = false;
 	RespraysAreFree = false;
 	CarsCollected = 0;
 	BankVansCollected = 0;
@@ -106,8 +105,8 @@ CGarages::Init()
 	LastTimeHelpMessage = 0;
 	CrushedCarReward = 1;
 	for(int i = 0; i < NUM_GARAGE_STORED_CARS; i++){
-		for(int j = TOTAL_HIDEOUT_GARAGES - 1; j >= 0; j--)
-			aCarsInSafeHouse[j][i].Init();
+		for(int j = 0; j < TOTAL_HIDEOUT_GARAGES; j++)
+			aCarsInSafeHouse[j][i].m_nModelIndex = 0;
 	}
 	hGarages = DMAudio.CreateEntity(AUDIOTYPE_GARAGE, (void*)1);
 	if(hGarages >= 0)
@@ -216,7 +215,7 @@ CGarages::CreateGarageAt(const CVector &pos, float fAngle)
 	int32 garage = AddOne(corner1.x, corner1.y, corner1.z, corner2.x, corner2.y, corner3.x, corner3.y, pos.z + 4.0f, GARAGE_60SECONDS, 0);
 	SetLeaveCameraForThisGarage(garage);
 	CGarage *pGarage = &aGarages[garage];
-	pGarage->unk_BC = false;
+	pGarage->m_bDeliveryDone = false;
 	pGarage->unk_C8 = false;
 	(CVector&)pGarage->m_vecPos = pos;
 	return garage;
@@ -259,7 +258,7 @@ CGarages::AddOne(float X1, float Y1, float Z1, float X2, float Y2, float X3, flo
 	pGarage->m_bCollectedCarsState = 0;
 	pGarage->m_bDeactivated = false;
 	pGarage->m_bResprayHappened = false;
-	pGarage->unk_BC = false;
+	pGarage->m_bDeliveryDone = false;
 	pGarage->unk_C8 = false;
 	pGarage->m_bDoorsInitialised = false;
 	aGarages[NumGarages].m_bDoorsInitialised = InitDoorGubbins(NumGarages, type);
@@ -497,7 +496,7 @@ CGarage::UpdateRespray()
 		if(IsStaticPlayerCarEntirelyInside()){
 			if(CGarages::IsCarSprayable((CAutomobile*)FindPlayerVehicle())){
 				if(CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= RESPRAY_PRICE || CGarages::RespraysAreFree ||
-					FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->unk_278 >= FREE_RESPRAY_HEALTH_RATIO && FindPlayerPed()->m_Wanted.m_nWantedLevel == 0){
+					FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth >= FREE_RESPRAY_HEALTH_RATIO && FindPlayerPed()->m_Wanted.m_nWantedLevel == 0){
 					m_eGarageState = GS_CLOSING;
 					CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
 					FindPlayerPed()->m_Wanted.m_bIgnoredByCops = true;
@@ -577,16 +576,16 @@ CGarage::UpdateRespray()
 			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
 			FindPlayerPed()->m_Wanted.m_bIgnoredByCops = false;
 			if(FindPlayerVehicle() && (FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_CAR || FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_BIKE || FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_BICYCLE || FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_QUAD)){
-				if(FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->unk_278 < FREE_RESPRAY_HEALTH_RATIO)
+				if(FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < FREE_RESPRAY_HEALTH_RATIO)
 					bTakeMoney = true;
-				FindPlayerVehicle()->m_fHealth = FindPlayerVehicle()->unk_278;
+				FindPlayerVehicle()->m_fHealth = FindPlayerVehicle()->m_fMaxHealth;
 				switch(FindPlayerVehicle()->m_vehType){
 				case VEHICLE_TYPE_CAR:
 					((CAutomobile*)FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
 					((CAutomobile*)FindPlayerVehicle())->Fix();
-					((CAutomobile*)FindPlayerVehicle())->unk_152908();
-					((CAutomobile*)FindPlayerVehicle())->unk_152398();
-					((CAutomobile*)FindPlayerVehicle())->unk_152650();
+					((CAutomobile*)FindPlayerVehicle())->CloseDoors();
+					((CAutomobile*)FindPlayerVehicle())->CloseBoot();
+					((CAutomobile*)FindPlayerVehicle())->CloseBonnet();
 					break;
 				case VEHICLE_TYPE_BIKE:
 					((CBike*)FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
@@ -1045,7 +1044,7 @@ CGarage::UpdateForCarToComeOutOf()
 	}
 }
 
-// In VCS this type of garage takes something that is brought to it by a carrier (unk_C), and removes it
+// In VCS this type of garage takes something that is brought to it by a carrier (m_pCarrier), and removes it
 void
 CGarage::Update60Seconds()
 {
@@ -1072,7 +1071,7 @@ CGarage::Update60Seconds()
 				delete m_pDelivered;
 				m_pDelivered = nil;
 				m_pCarrier = nil;
-				unk_BC = true;
+				m_bDeliveryDone = true;
 				unk_C8 = true;
 			}
 		}
@@ -1080,13 +1079,13 @@ CGarage::Update60Seconds()
 	case GS_CLOSING:
 		m_fDoorPos = MaxF(m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep(), 0.0f);
 		if(m_fDoorPos == 0.0f){
-			if(gNetGame.GetLocalPlayer()->GetNumber() == unk_C4 && m_pDelivered && m_pCarrier->m_pCarried && IsEntityEntirelyInside3D(m_pCarrier->m_pCarried, 0.0f)){
+			if(gNetGame.GetLocalPlayer()->GetNumber() == m_nCarrierPlayer && m_pDelivered && m_pCarrier->m_pCarried && IsEntityEntirelyInside3D(m_pCarrier->m_pCarried, 0.0f)){
 				if(m_pDelivered)
 					m_pDelivered->CleanUpOldReference(&m_pDelivered);
 				CWorld::Remove(m_pDelivered, true);
 				delete m_pDelivered;
 				m_pDelivered = nil;
-				unk_BC = true;
+				m_bDeliveryDone = true;
 				m_pCarrier = nil;
 			}
 			m_eGarageState = GS_FULLYCLOSED;
@@ -1095,7 +1094,7 @@ CGarage::Update60Seconds()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if(gNetGame.GetLocalPlayer()->GetNumber() == unk_C4){
+		if(gNetGame.GetLocalPlayer()->GetNumber() == m_nCarrierPlayer){
 			if(CalcDistToGarageRectangleSquared(FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y) > SQR(10.0f))
 				m_eGarageState = GS_OPENING;
 		}
@@ -1485,7 +1484,6 @@ CGarage::IsStaticPlayerCarEntirelyInside()
 	return IsEntityEntirelyInside3D(pVehicle, 0.0f);
 }
 
-inline CColSphere &GetSphere(CColModel *pColModel, int32 i) { return pColModel->spheres[i]; }	// name ours
 
 bool
 CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float fMargin)
@@ -1497,8 +1495,8 @@ CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float fMargin)
 		return false;
 	for(int16 i = 0; i < pColModel->numSpheres; i++){
 		CVector pos;
-		pos = *pEntity * CVector(GetSphere(pColModel, i).center);
-		if(!IsPointInsideGarage(pos, fMargin - GetSphere(pColModel, i).radius))
+		pos = *pEntity * CVector(pColModel->GetSphere(i).center);
+		if(!IsPointInsideGarage(pos, fMargin - pColModel->GetSphere(i).radius))
 			return false;
 	}
 	return true;
@@ -1513,8 +1511,8 @@ CGarage::IsEntityEntirelyOutside(CEntity *pEntity, float fMargin)
 	CColModel *pColModel = pEntity->GetColModel();
 	for(int16 i = 0; i < pColModel->numSpheres; i++){
 		CVector pos;
-		pos = *pEntity * CVector(GetSphere(pColModel, i).center);
-		if(IsPointInsideGarage(pos, fMargin + GetSphere(pColModel, i).radius))
+		pos = *pEntity * CVector(pColModel->GetSphere(i).center);
+		if(IsPointInsideGarage(pos, fMargin + pColModel->GetSphere(i).radius))
 			return false;
 	}
 	return true;
@@ -1550,8 +1548,8 @@ CGarage::IsEntityTouching3D(CEntity *pEntity)
 		return false;
 	for(int i = 0; i < pColModel->numSpheres; i++){
 		CVector pos;
-		pos = *pEntity * CVector(GetSphere(pColModel, i).center);
-		if(IsPointInsideGarage(pos, GetSphere(pColModel, i).radius))
+		pos = *pEntity * CVector(pColModel->GetSphere(i).center);
+		if(IsPointInsideGarage(pos, pColModel->GetSphere(i).radius))
 			return true;
 	}
 	return false;
@@ -1563,8 +1561,8 @@ CGarage::EntityHasASphereWayOutsideGarage(CEntity *pEntity, float fMargin)
 	CColModel *pColModel = pEntity->GetColModel();
 	for(int i = 0; i < pColModel->numSpheres; i++){
 		CVector pos;
-		pos = *pEntity * CVector(GetSphere(pColModel, i).center);
-		if(!IsPointInsideGarage(pos, fMargin + GetSphere(pColModel, i).radius))
+		pos = *pEntity * CVector(pColModel->GetSphere(i).center);
+		if(!IsPointInsideGarage(pos, fMargin + pColModel->GetSphere(i).radius))
 			return true;
 	}
 	return false;
@@ -1586,8 +1584,8 @@ CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
 		CColModel *pColModel = pVehicle->GetColModel();
 		for(int j = 0; j < pColModel->numSpheres; j++){
 			CVector pos;
-		pos = *pVehicle * CVector(GetSphere(pColModel, j).center);
-			if(IsPointInsideGarage(pos, GetSphere(pColModel, j).radius))
+		pos = *pVehicle * CVector(pColModel->GetSphere(j).center);
+			if(IsPointInsideGarage(pos, pColModel->GetSphere(j).radius))
 				return true;
 		}
 	}
@@ -1608,7 +1606,7 @@ CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
 		CColModel *pColModel = pVehicle->GetColModel();
 		for(int j = 0; j < pColModel->numSpheres; j++){
 			CVector pos;
-		pos = *pVehicle * CVector(GetSphere(pColModel, j).center);
+		pos = *pVehicle * CVector(pColModel->GetSphere(j).center);
 			if(!IsPointInsideGarage(pos, 0.0f)){
 				CVector dir;
 				dir.x = pVehicle->GetPosition().x - GARAGE_CENTER_X;
@@ -1636,8 +1634,8 @@ CGarage::IsAnyOtherPedTouchingGarage(CPed *pException)
 		CColModel *pColModel = pPed->GetColModel();
 		for(int j = 0; j < pColModel->numSpheres; j++){
 			CVector pos;
-		pos = *pPed * CVector(GetSphere(pColModel, j).center);
-			if(IsPointInsideGarage(pos, GetSphere(pColModel, j).radius))
+		pos = *pPed * CVector(pColModel->GetSphere(j).center);
+			if(IsPointInsideGarage(pos, pColModel->GetSphere(j).radius))
 				return true;
 		}
 	}
@@ -1658,8 +1656,8 @@ CGarage::IsAnyCarBlockingDoor()
 		CColModel *pColModel = pVehicle->GetColModel();
 		for(int j = 0; j < pColModel->numSpheres; j++){
 			CVector pos;
-		pos = *pVehicle * CVector(GetSphere(pColModel, j).center);
-			if(!IsPointInsideGarage(pos, GetSphere(pColModel, j).radius))
+		pos = *pVehicle * CVector(pColModel->GetSphere(j).center);
+			if(!IsPointInsideGarage(pos, pColModel->GetSphere(j).radius))
 				return true;
 		}
 	}
@@ -1707,7 +1705,7 @@ void
 CGarages::PrintMessages()
 {
 	if(CTimer::GetTimeInMilliseconds() > MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime){
-		CRadar::Instance()->unk_1AD4 = true;
+		CRadar::Instance()->m_bSubtitleShown = true;
 		CFont::SetFontStyle(1);
 		CFont::Reset();
 		CFont::SetJustify(2);
@@ -1904,9 +1902,9 @@ void
 CGarages::SetCarrierForThisGarage(uint8 a, int16 garage, CGarage::tCarrier *pCarrier)	// new, names ours
 {
 	CGarage *pGarage = &aGarages[garage];
-	pGarage->unk_C4 = a;
+	pGarage->m_nCarrierPlayer = a;
 	pGarage->m_pCarrier = pCarrier;
-	pGarage->unk_BC = false;
+	pGarage->m_bDeliveryDone = false;
 	if(pCarrier == nil){
 		if(pGarage->m_pDelivered)
 			pGarage->m_pDelivered->CleanUpOldReference((CEntity**)&aGarages[garage].m_pDelivered);
@@ -1915,10 +1913,10 @@ CGarages::SetCarrierForThisGarage(uint8 a, int16 garage, CGarage::tCarrier *pCar
 }
 
 bool
-CGarages::GetUnkBC(int16 garage)	// new, name ours
+CGarages::IsDeliveryDone(int16 garage)	// new, name ours
 {
 	CGarage *pGarage = &aGarages[garage];
-	return pGarage->unk_BC;
+	return pGarage->m_bDeliveryDone;
 }
 
 bool
@@ -2088,14 +2086,13 @@ CGarage::FindDoorsEntities()
 		if(distX1 * distX2 + distY1 * distY2 > 0.0f){
 			if(SQR(distX1) + SQR(distY1) < SQR(distX2) + SQR(distY2)){
 				m_pDoor2 = nil;
-				m_bDoor2IsDummy = false;
 			}
 			else{
 				m_pDoor1 = m_pDoor2;
 				m_bDoor1IsDummy = m_bDoor2IsDummy;
 				m_pDoor2 = nil;
-				m_bDoor2IsDummy = false;
 			}
+			m_bDoor2IsDummy = false;
 		}
 	}
 	if(m_pDoor1)
@@ -2198,7 +2195,7 @@ CStoredCar::StoreCar(CVehicle *pVehicle)
 	m_nVariationB = pVehicle->m_aExtras[1];
 	m_fTraction = 1.0f;
 	m_nFlags = 0;
-	if(pVehicle->bUnk268_16) m_nFlags = FLAG_UNK268_16;
+	if(pVehicle->bIsReward) m_nFlags = FLAG_IS_REWARD;
 	if(pVehicle->bBulletProof == true) m_nFlags |= FLAG_BULLETPROOF;
 	if(pVehicle->bFireProof == true) m_nFlags |= FLAG_FIREPROOF;
 	if(pVehicle->bExplosionProof == true) m_nFlags |= FLAG_EXPLOSIONPROOF;
@@ -2234,7 +2231,7 @@ CStoredCar::RestoreCar()
 {
 	CStreaming::RequestModel(m_nModelIndex, STREAMFLAGS_DEPENDENCY, "Stored Car");
 	uint8 createdBy = RANDOM_VEHICLE;
-	if(m_nFlags & FLAG_UNK268_16)
+	if(m_nFlags & FLAG_IS_REWARD)
 		createdBy = MISSION_VEHICLE;
 	if(CStreaming::HasModelLoaded(m_nModelIndex)){
 	CVehicleModelInfo::SetComponentsToUse(m_nVariationA, m_nVariationB);
@@ -2277,7 +2274,7 @@ CStoredCar::RestoreCar()
 	pVehicle->bFreebies = false;
 	pVehicle->bHasBeenOwnedByPlayer = true;
 	pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-	if(m_nFlags & FLAG_UNK268_16) pVehicle->bUnk268_16 = true;
+	if(m_nFlags & FLAG_IS_REWARD) pVehicle->bIsReward = true;
 	if(m_nFlags & FLAG_BULLETPROOF) pVehicle->bBulletProof = true;
 	if(m_nFlags & FLAG_FIREPROOF) pVehicle->bFireProof = true;
 	if(m_nFlags & FLAG_EXPLOSIONPROOF) pVehicle->bExplosionProof = true;
@@ -2333,7 +2330,7 @@ CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aCars, int32 nMax)
 	while(i--){
 		CVehicle *pVehicle = pool->GetSlot(i);
 		if(pVehicle && IsPointInsideGarage(pVehicle->GetPosition())){
-		if(pVehicle->VehicleCreatedBy == MISSION_VEHICLE && !pVehicle->bUnk268_16)
+		if(pVehicle->VehicleCreatedBy == MISSION_VEHICLE && !pVehicle->bIsReward)
 			continue;
 		bool bStore = index < Min(nMax, (int32)NUM_GARAGE_STORED_CARS) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f) && pVehicle->GetStatus() != STATUS_WRECKED;
 		if(bStore)
@@ -2450,8 +2447,8 @@ CGarage::TidyUpGarageClose()
 			CColModel *pColModel = pVehicle->GetColModel();
 			for(int j = 0; j < pColModel->numSpheres; j++){
 				CVector pos;
-		pos = *pVehicle * CVector(GetSphere(pColModel, j).center);
-				if(!IsPointInsideGarage(pos, GetSphere(pColModel, j).radius))
+		pos = *pVehicle * CVector(pColModel->GetSphere(j).center);
+				if(!IsPointInsideGarage(pos, pColModel->GetSphere(j).radius))
 					bRemove = true;
 			}
 		}
@@ -2980,8 +2977,8 @@ CGarage::CGarage()
 	m_bCollectedCarsState = 0;
 	m_pTarget = nil;
 	m_bDoorsInitialised = false;
-	unk_BC = false;
+	m_bDeliveryDone = false;
 	m_bLocked = false;
-	unk_C4 = 0;
+	m_nCarrierPlayer = 0;
 	unk_C8 = false;
 }

@@ -22,7 +22,8 @@ struct sGifTag {
 struct sListTag {
 	uint64 dma;
 	uint32 vif0, vif1;
-	void Set(uint64 dma_, uint32 vif0_, uint32 vif1_) { dma = dma_; vif0 = vif0_; vif1 = vif1_; }
+	void Set(uint64 dma_, uint32 count, uint32 vif0_, uint32 vif1_) { dma = dma_ | count; vif0 = vif0_; vif1 = vif1_; }
+	void SetCall(sGsList *next, uint32 count, uint32 vif0_, uint32 vif1_) { uint32 tag = DMA_CALL_TAG | count; Set((uint64)(uint32)next << 32 | tag, 0, vif0_, vif1_); }
 };
 
 // Registers of the GS that say where a context draws
@@ -159,64 +160,68 @@ cDrawingBuffers::Init(const sDrawingFormat &desc, bool reset)	// 0x3316E0
 	m_smode2.INT = 1;
 	m_smode2.FFMD = 0;
 	m_smode2.DPMS = 0;
-	m_fields[1].display2.DX = left;
-	m_fields[1].display2.DY = top;
-	m_fields[1].display2.MAGV = 0;
-	m_fields[1].display2.MAGH = m_desc.m_magnification;
-	m_fields[1].display2.DH = m_screenHeight - 1;
-	m_fields[1].display2.DW = 2559;
+	m_fields[0].dispfb1.FBP = m_screenPage;
+	m_fields[0].dispfb1.FBW = m_screenWidth >> 6;
+	m_fields[0].dispfb1.PSM = m_screenPsm;
+	m_fields[0].dispfb1.DBX = 0;
+	m_fields[0].dispfb1.DBY = 0;
 	m_fields[0].display1.DX = left;
 	m_fields[0].display1.DY = top;
 	m_fields[0].display1.MAGV = 0;
 	m_fields[0].display1.MAGH = m_desc.m_magnification;
 	m_fields[0].display1.DH = m_screenHeight - 1;
 	m_fields[0].display1.DW = 2559;
+	m_fields[0].dispfb2.FBP = m_screenPage;
+	m_fields[0].dispfb2.FBW = m_screenWidth >> 6;
+	m_fields[0].dispfb2.PSM = m_screenPsm;
+	m_fields[0].dispfb2.DBX = 0;
+	m_fields[0].dispfb2.DBY = 1;
 	m_fields[0].display2.DX = left;
 	m_fields[0].display2.DY = top;
 	m_fields[0].display2.MAGV = 0;
 	m_fields[0].display2.MAGH = m_desc.m_magnification;
 	m_fields[0].display2.DH = m_screenHeight - 2;
 	m_fields[0].display2.DW = 2559;
+	m_fields[1].dispfb1.FBP = m_screenPage;
+	m_fields[1].dispfb1.FBW = m_screenWidth >> 6;
+	m_fields[1].dispfb1.PSM = m_screenPsm;
+	m_fields[1].dispfb1.DBX = 0;
+	m_fields[1].dispfb1.DBY = 1;
 	m_fields[1].display1.DX = left;
 	m_fields[1].display1.DY = top;
 	m_fields[1].display1.MAGV = 0;
 	m_fields[1].display1.MAGH = m_desc.m_magnification;
 	m_fields[1].display1.DH = m_screenHeight - 2;
 	m_fields[1].display1.DW = 2559;
-	m_fields[0].dispfb2.FBP = m_screenPage;
-	m_fields[0].dispfb2.FBW = m_screenWidth >> 6;
-	m_fields[0].dispfb2.PSM = m_screenPsm;
-	m_fields[0].dispfb2.DBX = 0;
-	m_fields[0].dispfb2.DBY = 1;
-	m_fields[1].dispfb1.FBP = m_screenPage;
-	m_fields[1].dispfb1.FBW = m_screenWidth >> 6;
-	m_fields[1].dispfb1.PSM = m_screenPsm;
-	m_fields[1].dispfb1.DBX = 0;
-	m_fields[1].dispfb1.DBY = 1;
 	m_fields[1].dispfb2.FBP = m_screenPage;
 	m_fields[1].dispfb2.FBW = m_screenWidth >> 6;
 	m_fields[1].dispfb2.PSM = m_screenPsm;
 	m_fields[1].dispfb2.DBX = 0;
 	m_fields[1].dispfb2.DBY = 0;
-	m_fields[0].dispfb1.FBP = m_screenPage;
-	m_fields[0].dispfb1.FBW = m_screenWidth >> 6;
-	m_fields[0].dispfb1.PSM = m_screenPsm;
-	m_fields[0].dispfb1.DBX = 0;
-	m_fields[0].dispfb1.DBY = 0;
+	m_fields[1].display2.DX = left;
+	m_fields[1].display2.DY = top;
+	m_fields[1].display2.MAGV = 0;
+	m_fields[1].display2.MAGH = m_desc.m_magnification;
+	m_fields[1].display2.DH = m_screenHeight - 1;
+	m_fields[1].display2.DW = 2559;
 	unk_1C4C = 3;
 
-	m_startTag.Set(DMA_CNT_TAG | 2, 0, VIF_DIRECT_CODE | 2);
+	m_startTag.Set(DMA_CNT_TAG, 2, 0, VIF_DIRECT_CODE | 2);
 	m_startGif.Set(1);
-	m_prmodecont.value = 1;
 	m_prmodecont.reg = GS_CONTEXT_PRMODECONT;
-	m_clearTarget.Set(0, m_page << 11, m_psm, m_desc.m_width, m_desc.m_height, 0, m_depthPage << 11, m_depthPsm, 1, TEST_DEPTH(1), 0);
+	m_prmodecont.value = 1;
+	uint64 test = TEST_DEPTH(1);
+	m_clearTarget.Set(0, m_page << 11, m_psm, m_desc.m_width, m_desc.m_height, 0, m_depthPage << 11, m_depthPsm, 1, test, 0);
 	m_clearList = CreateRectangleList(m_desc.m_width, m_desc.m_height, 0, 0, 0, 0, m_clearTarget.GetOffsetX(), m_clearTarget.GetOffsetY());
-	m_callClear.Set((uint64)(uint32)m_clearList << 32 | DMA_CALL_TAG, 0, 0);
-	for(uint32 i = 0; i < 2; i++)
-		m_targets[i].Set(i, m_page << 11, m_psm, m_desc.m_width, m_desc.m_height, 0, m_depthPage << 11, m_depthPsm, 1, TEST_DEPTH(2), 0);
-	m_callScene.Set(DMA_REF_NEXT, 0, 0);	// what is drawn comes here
-	m_wait.Set(DMA_REF_NEXT, VIF_FLUSHA_CODE, VIF_MARK_CODE | 0xEEEE);
-	m_screenTarget.Set(0, m_screenPage << 11, m_screenPsm, m_screenWidth, m_screenHeight, 0, m_depthPage << 11, m_depthPsm, 0, TEST_DEPTH(1), 0);
+	m_callClear.SetCall(m_clearList, 0, 0, 0);
+	uint32 i;
+	test = TEST_DEPTH(2);
+	for(i = 0; i < 2; i++)
+		m_targets[i].Set(i, m_page << 11, m_psm, m_desc.m_width, m_desc.m_height, 0, m_depthPage << 11, m_depthPsm, 1, test, 0);
+	m_callScene.Set(DMA_REF_NEXT, 0, 0, 0);	// what is drawn comes here
+	m_wait.Set(DMA_REF_NEXT, 0, VIF_FLUSHA_CODE, VIF_MARK_CODE | 0xEEEE);
+	test = TEST_DEPTH(1);
+	m_screenTarget.Set(0, m_screenPage << 11, m_screenPsm, m_screenWidth, m_screenHeight, 0, m_depthPage << 11, m_depthPsm, 0, test, 0);
 
 	sDisplayRect source, dest;
 	source.x = 0.0f;
@@ -228,20 +233,21 @@ cDrawingBuffers::Init(const sDrawingFormat &desc, bool reset)	// 0x3316E0
 	dest.w = m_screenWidth;
 	dest.h = m_screenHeight;
 	m_copyList = CreateTexturedRectangleList(&source, &dest, m_screenTarget.GetOffsetX(), m_screenTarget.GetOffsetY(), 0x11C, CRGBA(0xFFFFFFFF));
-	m_callCopy.Set((uint64)(uint32)m_copyList << 32 | DMA_CALL_TAG | 5, 0x80000000, VIF_DIRECT_CODE | 5);	// interrupt
+	m_callCopy.SetCall(m_copyList, 5, 0x80000000, VIF_DIRECT_CODE | 5);	// interrupt
 	m_copyGif.Set(4);
 	m_tex0.reg = GS_TEX0_1;
-	m_tex0.value = (uint64)m_logHeight << 30 | 1ULL << 35 | (uint64)m_logWidth << 26 | (uint64)m_psm << 20 | (uint64)(m_desc.m_width >> 6) << 14 | (m_page << 11) >> 6;	// decal: only the colour of the picture
+	uint32 page = (m_page << 11) >> 6;
+	uint32 width = m_desc.m_width >> 6;
+	m_tex0.value = (uint64)m_logHeight << 30 | 1ULL << 35 | (uint64)m_logWidth << 26 | (uint64)m_psm << 20 | (uint64)width << 14 | page;	// decal: only the colour of the picture
 	m_tex1.reg = GS_TEX1_1;
 	m_tex1.value = 0x60;	// smooth
 	m_clamp.reg = GS_CLAMP_1;
 	m_clamp.value = 0;
 	m_texflush.reg = GS_TEXFLUSH;
 	m_texflush.value = 0x42;	// any value
-	for(uint32 i = 0; i < NUM_MARKS; i++){
-		m_marks[i].Set(DMA_REF_NEXT, VIF_MARK_CODE | i, 0);
-	}
-	m_end.Set(DMA_END_TAG, 0, 0);
+	for(i = 0; i < NUM_MARKS; i++)
+		m_marks[i].Set(DMA_REF_NEXT, 0, VIF_MARK_CODE | i, 0);
+	m_end.Set(DMA_END_TAG, 0, 0, 0);
 	unk_1C38 = 0;
 }
 
@@ -262,9 +268,9 @@ void
 sDrawTarget::Set(uint32 context, uint32 address, int32 format, uint32 width, uint32 height, uint32 mask, uint32 depthAddress, uint32 depthFormat, int32 depthWrite, uint64 test, int32 forCall)
 {
 	if(forCall)
-		m_tag.Set(DMA_RET_TAG | 6, 0, VIF_DIRECT_CODE | 6);
+		m_tag.Set(DMA_RET_TAG, 6, 0, VIF_DIRECT_CODE | 6);
 	else
-		m_tag.Set(DMA_CNT_TAG | 6, 0, VIF_DIRECT_CODE | 6);
+		m_tag.Set(DMA_CNT_TAG, 6, 0, VIF_DIRECT_CODE | 6);
 	m_gif.Set(5);
 	m_frame.reg = context + GS_FRAME_1;
 	m_frame.value = (uint64)mask << 32 | format << 24 | (width >> 6) << 16 | address >> 11;

@@ -627,7 +627,7 @@ void CPlaneTrail::Render(float visibility)
 			m_time[i] = 0;
 		if(m_time[i] != 0){
 			float fade = Min(1.0f, (30000.0f - time) / 10000.0f);
-			TempVertexBuffer[numVerts].SetRGBA(255, 255, 255, (int32)(alpha * fade));
+			TempVertexBuffer[numVerts].SetRGBA(255, 255, 255, alpha * fade);
 			TempVertexBuffer[numVerts].SetPos(m_pos[i].x, m_pos[i].y, m_pos[i].z);
 			numVerts++;
 		}

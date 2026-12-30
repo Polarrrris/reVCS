@@ -46,7 +46,7 @@ enum { rslGEOMETRYMODULATEMATERIALCOLOR = rw::Geometry::MODULATE };
 // ----- plugins
 // place, treePlace: see sHeapPlace in native.h
 struct sNodePlugin { const char *name; int32 treeId; void *place, *treePlace[3]; };
-struct sElementPlugin { int16 modelId; uint16 visibilityFlags; void *place; uint32 lowered; };	// lowered: unk_30 of the original's RslElement, see RslElementSetLowered
+struct sElementPlugin { int16 modelId; uint16 visibilityFlags; void *place; uint32 lowered; };	// lowered: as in the original's RslElement, see RslElementSetLowered
 struct sElementGroupPlugin { bool (*visibilityCallback)(RslElementGroup *); int32 alpha; CAnimBlendElementGroupData *animBlend; void *place; };
 struct sGeometryMeshInfo { float uvScale[2]; int32 mipmapBias; };	// of one mesh; its material is in the instance data
 struct sGeometryPlugin {	// what the converter of the game wrote for the drawing (sGeometryData in RslElement.cpp of the original)

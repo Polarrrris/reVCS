@@ -6,15 +6,14 @@ CWaterGrid::CWaterGrid(float size)
 	unk_0 = 0;
 	unk_4 = 0;
 	m_colour = CRGBA(0, 255, 0, 255);
+	int32 stride = 2 * GRID_POINTS;
 	uint16 n = 0;
 	for(uint16 strip = 0; strip < GRID_STRIPS; strip++){
-		int32 last = strip * (2 * GRID_POINTS) + GRID_POINTS;
-		for(uint16 i = strip * (2 * GRID_POINTS); i < last; i++){
+		for(uint16 i = strip * stride; i < strip * stride + GRID_POINTS; i++){
 			m_indices[n++] = i;
 			m_indices[n++] = i + GRID_POINTS;
 		}
-		int32 first = strip * (2 * GRID_POINTS) + (GRID_POINTS - 1);
-		for(uint16 i = strip * (2 * GRID_POINTS) + (2 * GRID_POINTS - 1); i > first; i--){
+		for(uint16 i = strip * stride + (stride - 1); i > strip * stride + (GRID_POINTS - 1); i--){
 			m_indices[n++] = i;
 			m_indices[n++] = i + GRID_POINTS;
 		}

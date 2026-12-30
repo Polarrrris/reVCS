@@ -316,16 +316,16 @@ CVehicle::FireFixedMachineGuns()
 	offset = CVector(0.95f, 9.3f, 0.85f);
 	source = GetMatrix() * offset;
 	target = source + CVector(dx * 60.0f, dy * 60.0f, 0.0f);
-	target += CVector(((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
-		((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
+	target += CVector(((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
+		((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
 	CWeapon::DoTankDoomAiming(this, (CEntity*)pDriver, &source, &target);
 	FireOneInstantHitRound(&source, &target, FIXED_GUN_DAMAGE);
 
 	offset = CVector(-0.95f, 9.3f, 0.85f);
 	source = GetMatrix() * offset;
 	target = source + CVector(dx * 60.0f, dy * 60.0f, 0.0f);
-	target += CVector(((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
-		((int32)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
+	target += CVector(((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f, ((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f,
+		((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.02f);
 	CWeapon::DoTankDoomAiming(this, (CEntity*)pDriver, &source, &target);
 	FireOneInstantHitRound(&source, &target, FIXED_GUN_DAMAGE);
 

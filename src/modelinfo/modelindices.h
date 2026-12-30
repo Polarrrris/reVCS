@@ -7,7 +7,7 @@ enum { MI_MALE01 = 7, MI_TAXI_D = 9, MI_SPECIAL01 = 109, MI_NIGHTSTICK = 262, MI
 enum { NUM_DEFAULT_MODELS = 300 };
 enum { MI_PLAYER = 0, MI_COP = 8, MI_SWAT = 9, MI_FBI = 10, MI_ARMY = 11, MI_MEDIC = 12, MI_FIREMAN = 13, MI_LAW_117 = 117, MI_LAW_118, MI_LAW_119 };	// fixed ids; ok, tested by CWanted::WorkOutPolicePresence
 struct CModelIndices {		// VCS places, read from the functions that test them (IsTreeModel 3C28A0, CGarages::IsModelIndexADoor 25E6A0, CCranes::InitCranes 25EBB0 ...)
-	uint16 unk_0;			// 0x00 new: IsCarAllowedInMultiplayer, CCivilianPed::CCivilianPed
+	uint16 MI_LAST_MULTIPLAYER_CAR;	// 0x00 new: IsCarAllowedInMultiplayer, CCivilianPed::CCivilianPed
 	uint16 MI_TRAFFICLIGHTS;	// 0x02; the four pieces of a broken traffic light of LCS are gone
 	uint16 MI_TRAFFICLIGHTS_VERTICAL;	// 0x04
 	uint16 MI_TRAFFICLIGHTS_MIAMI;	// 0x06
@@ -35,10 +35,10 @@ struct CModelIndices {		// VCS places, read from the functions that test them (I
 	uint16 MI_GARAGEDOOR[23];	// 0x54 ok, one more at 0x12A
 	uint16 MI_NAUTICALMINE;		// 0x82
 	uint16 MI_BRIEFCASE;		// 0x84
-	uint16 unk_86;			// target of the free aim (CPlayerPed::SetInitialState), 0xF6 of LCS
+	uint16 MI_FREEAIMTARGET;	// 0x86, target of the free aim (CPlayerPed::SetInitialState), 0xF6 of LCS
 	uint16 unk_88;
 	uint16 MI_EXPLODINGBARREL;	// 0x8A
-	uint16 unk_8C[3];		// 0x8C, CRopes::CreateRopeWithSwatComingDown
+	uint16 MI_ROPE[3];		// 0x8C, CRopes::CreateRopeWithSwatComingDown
 	uint16 MI_PICKUP_RACE[5];	// 0x92, name ours; [4] gives the car handling (CPickups::GivePlayerGoodiesWithPickUpMI)
 	uint16 MI_PICKUP_ADRENALINE;	// 0x9C
 	uint16 MI_PICKUP_BODYARMOUR;	// 0x9E
@@ -81,7 +81,7 @@ struct CModelIndices {		// VCS places, read from the functions that test them (I
 	uint16 MI_GARAGEDOOR24;		// 0x12A ok, name ours
 	uint16 unk_12C[2];
 	uint16 unk_130;		// something thrown that leaves a white streak (CEntity::PreRender)
-	uint16 unk_132[2];		// 0x132, CBridge::FindBridgeEntities: probably the lift (written to 0x486020) and one more part
+	uint16 MI_FERRISWHEEL[2];	// 0x132, the wheel and its cabin (CFerrisWheel)
 	// Not a part of the table. No use of these LCS entries was found in VCS; they stay here only until the
 	// functions that name them are rewritten. The places are wrong.
 	uint16 MODELID_CRANE_6;

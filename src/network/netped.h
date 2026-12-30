@@ -78,7 +78,7 @@ class cNetHalos { public:	// size 0x14
 };
 extern struct cNetGame {	// 0x6EDEC0, name ours
 	uint8 unk_0[0x14];
-	int32 unk_14;	// 1 while CWorld::ClearForRestart removes everything
+	int32 m_bClearingWorld;	// 0x14, 1 while CWorld::ClearForRestart removes everything
 	uint8 unk_18[0x28];
 	int32 m_flags;		// 0x40, bit 1: teams
 	uint8 unk_44[0x20];
@@ -106,30 +106,31 @@ extern struct cNetGame {	// 0x6EDEC0, name ours
 } gNetGame;
 // One received (or recorded) state; Find of the queue interpolates between two of them
 class cNetState { public:	// vtable 0x48F298, at 0x4
-	uint8 unk_0;		// 1: the state of this time was received (cNetPedStates::Confirm)
+	uint8 m_bReceived;	// 0x0, 1: the state of this time was received (cNetPedStates::Confirm)
 	static void *operator new(size_t size) { return gNetMemory.Allocate(size); }
 	static void operator delete(void *p) { gNetMemory.Free(p); }
-	cNetState() { unk_0 = 0; }
+	cNetState() { m_bReceived = 0; }
 	virtual ~cNetState() {}
 };
 class cNetObjectState : public cNetState { public:	// vtable 0x48F288; constructor 0x367340
 	CMatrix m_matrix __attribute__((aligned(16)));	// 0x10
-	CVector unk_60, unk_70;	// move speed, turn speed
+	CVector m_vecMoveSpeed, m_vecTurnSpeed;	// 0x60, move speed, turn speed
 	CVector unk_80, unk_90;
 	uint8 unk_A0;
 	cNetObjectState();
 	bool operator==(const cNetObjectState &other) const { return false; }	// vehicles are not compared
 };
 class cNetPedState : public cNetObjectState { public:
-	uint16 unk_B0;		// 0xFFFF: not in a vehicle
+	uint16 m_nVehicle;	// 0xFFFF: not in a vehicle
 	uint16 m_nHealth;	// 0xB2, name ours
 	uint8 m_nPedState;	// 0xB4, PedState
 	uint8 unk_B5[0x9F];
-	uint8 unk_154;		// 0: no collision with vehicles (CPhysical::ProcessCollisionSectorList)
+	uint8 GetCollidesWithVehicles() const { return m_bCollidesWithVehicles; }
+	uint8 m_bCollidesWithVehicles;	// 0x154, 0: no collision with vehicles (CPhysical::ProcessCollisionSectorList)
 	uint8 unk_155;
 	uint16 m_nSurfaceTouched;	// 0x156
 	uint8 m_nMoveState;	// 0x158, eMoveState
-	bool InVehicle() { return unk_B0 != 0xFFFF; }	// name ours
+	bool InVehicle() { return m_nVehicle != 0xFFFF; }	// name ours
 };
 struct tNetVehicleData { uint32 unk_0[14]; };	// 0x38 bytes, copied as a whole
 class cNetVehicleState : public cNetObjectState { public:	// vtable 0x48F200, size 0x294
@@ -143,7 +144,7 @@ class cNetVehicleState : public cNetObjectState { public:	// vtable 0x48F200, si
 	uint8 m_nCarHornTimer;	// 0xC3
 	uint8 m_nCurrentGear;	// 0xC4
 	float unk_C8;
-	uint8 unk_CC_0 : 1, bCanBeEntered : 1, unk_CC_2 : 1, bIsDrowning : 1;	// names ours; bit 1: a player outside may take the vehicle
+	uint8 bHasDriver : 1, bCanBeEntered : 1, unk_CC_2 : 1, bIsDrowning : 1;	// 0xCC, names ours; bit 1: a player outside may take the vehicle
 	uint8 unk_CD; int8 unk_CE; uint8 unk_CF, unk_D0;	// 0xCE negative: the vehicle can be taken without the tests of the doors
 	uint8 m_aWheelTimer[4];	// 0xD1; the names of the arrays: the members of CAutomobile they come from
 	uint32 m_aWheelState[4];	// 0xD8
@@ -171,7 +172,7 @@ void *StatesType();	// 0x47E1C0
 class cNetPedStates { public:	// queue of the received states
 	typedef _STL::pair<tNetTime, cNetState*> tEntry;
 	typedef _STL::deque<tEntry> tQueue;
-	uint32 unk_0_0 : 1;
+	uint32 m_bCollisionSent : 1;	// 0x0
 	uint8 unk_1;
 	int8 m_nLastPlayer;	// 0x2, the owner before
 	int8 m_nPlayer;		// 0x3, compared with the number of the own player
@@ -194,19 +195,20 @@ class cNetPedStates { public:	// queue of the received states
 	virtual void DeleteState(cNetState *state) = 0;	// 0x18
 	virtual cNetState *CloneState(cNetState *state) = 0;	// 0x1C
 	virtual bool Equals(cNetState *a, cNetState *b) = 0;	// 0x20
-	virtual int32 unk_vt24() = 0;	// 1: collides with vehicles (ProcessCollisionSectorList); 10 for a bicycle, 4 for a helicopter
+	int8 GetPlayerIndex() const { return m_nPlayer; }
+	virtual int32 GetKind() = 0;	// vtable 0x24, name ours, 1: collides with vehicles (ProcessCollisionSectorList); 10 for a bicycle, 4 for a helicopter
 	virtual void SetTime(tNetTime t);	// 0x28, 0x38E668: drops the states before
-	virtual void unk_vt2C(tNetTime t);	// 0x3902A8
+	virtual void Record(tNetTime t);	// vtable 0x2C, name ours, 0x3902A8
 	virtual bool Write(class cNetWriter *writer, tNetTime t, tNetTime last) = 0;	// 0x30: the changes since the state `last`, or everything
 	virtual void Read(class cNetReader *reader, cNetState *state) {}	// 0x34
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x38, 0x38F6D8
-	virtual void unk_vt3C(cNetState *state, int32 dt);	// 0x390270: moves a state on by the time dt
-	virtual void unk_vt40(cNetState *state, int32 dt);	// 0x390278, the same after the last received state
-	virtual void unk_vt44(cNetState *state, cNetState *next, float t);	// 0x3902A0, between two received states
+	virtual void Extrapolate(cNetState *state, int32 dt);	// vtable 0x3C, name ours, 0x390270: moves a state on by the time dt
+	virtual void ExtrapolateLast(cNetState *state, int32 dt);	// vtable 0x40, name ours, 0x390278, the same after the last received state
+	virtual void Interpolate(cNetState *state, cNetState *next, float t);	// vtable 0x44, name ours, 0x3902A0, between two received states
 	virtual int32 unk_vt48();	// 0x3905D8
 	virtual void unk_vt4C();	// 0x3905E0
 	virtual void unk_vt50();	// 0x38E350
-	virtual void unk_vt54(int32 player, int32 number);	// 0x38E358
+	virtual void SetPlayerAndNumber(int32 player, int32 number);	// vtable 0x54, name ours, 0x38E358
 	tNetTime GetTime() { return m_time; }
 	CEntity *GetEntity() { return m_pEntity; }
 	uint16 GetNumber() { return m_nNumber; }
@@ -248,7 +250,7 @@ void *ObjectType();	// 0x470B98
 class cNetObjectStates : public cNetPedStates { public:	// vtable 0x48F310
 	class CNetEntity *m_pNetEntity;	// 0x88, what stands in the world for it
 	uint64 unk_90;
-	CEntity *unk_98;	// the ped it has hit? (ProcessCollisionSectorList)
+	CEntity *m_pHitPed;	// 0x98, the ped it has hit? (ProcessCollisionSectorList)
 	uint8 unk_9C[4];
 	CRGBA m_currentColour1, m_currentColour2;	// 0xA0
 	float m_aSuspensionLineLength[4];	// 0xA8, set by the vehicles
@@ -260,8 +262,8 @@ class cNetObjectStates : public cNetPedStates { public:	// vtable 0x48F310
 	virtual ~cNetObjectStates() {}
 	virtual void SetTime(tNetTime t) {}
 	virtual void SetOwner(int32 player, int32 number, tNetTime t) {}
-	virtual void unk_vt40(cNetState *state, int32 dt) {}
-	virtual void unk_vt44(cNetState *state, cNetState *next, float t) {}
+	virtual void ExtrapolateLast(cNetState *state, int32 dt) {}		// vtable 0x40, name ours
+	virtual void Interpolate(cNetState *state, cNetState *next, float t) {}	// vtable 0x44, name ours
 	virtual void unk_vt50() {}
 	virtual void unk_vt58() {}
 };
@@ -271,7 +273,7 @@ class cNetVehicleStates : public cNetObjectStates { public:	// IsA(VehicleType);
 	virtual bool IsA(void *(*type)()) { return type == VehicleType || cNetObjectStates::IsA(type); }
 	virtual void SetTime(tNetTime t) {}
 	virtual void SetOwner(int32 player, int32 number, tNetTime t) {}
-	virtual void unk_vt3C(cNetState *state, int32 dt) {}
+	virtual void Extrapolate(cNetState *state, int32 dt) {}	// vtable 0x3C, name ours
 	virtual int32 unk_vt48() { return 0; }
 	virtual void unk_vt4C() {}
 	virtual void InitModel() {}	// vtable 0x5C
@@ -392,7 +394,7 @@ class cNetFourWheelerStates : public cNetVehicleStates { public:	// vtable 0x491
 	virtual ~cNetFourWheelerStates();	// 0x3A3710
 	virtual void SetTime(tNetTime t);	// 0x3A3C68
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x3A3C88
-	virtual void unk_vt3C(cNetState *state, int32 dt) {}
+	virtual void Extrapolate(cNetState *state, int32 dt) {}		// vtable 0x3C, name ours
 	virtual int32 unk_vt48();	// 0x3A4200
 	virtual void unk_vt4C();	// 0x3A41F8
 	virtual void InitModel();	// vtable 0x5C, 0x3A3738
@@ -403,7 +405,7 @@ class cNetFourWheelerStates : public cNetVehicleStates { public:	// vtable 0x491
 	void WriteState(cNetWriter *writer, cNetFourWheelerState *state, uint32 *changes);	// 0x3A3E98
 	void ReadState(cNetReader *reader, cNetFourWheelerState *state);	// 0x3A4088
 };
-// What every kind of thing has in the same form: BASE is the queue above it, STATE its state, KIND the result of unk_vt24
+// What every kind of thing has in the same form: BASE is the queue above it, STATE its state, KIND the result of GetKind
 template<class BASE, class STATE, int32 KIND, void *(*TYPE)()> class tNetStates : public BASE { public:
 	virtual void *GetType() { return (void*)TYPE; }
 	virtual bool IsA(void *(*type)()) { return type == TYPE || BASE::IsA(type); }
@@ -412,12 +414,12 @@ template<class BASE, class STATE, int32 KIND, void *(*TYPE)()> class tNetStates 
 	virtual void DeleteState(cNetState *state) { delete state; }
 	virtual cNetState *CloneState(cNetState *state) { return new STATE(*(STATE*)state); }
 	virtual bool Equals(cNetState *a, cNetState *b) { return *(STATE*)a == *(STATE*)b; }
-	virtual int32 unk_vt24() { return KIND; }
+	virtual int32 GetKind() { return KIND; }	// vtable 0x24, name ours
 };
 void *AirplaneType();	// 0x472510
 class CAirplane;
 class cNetAirplaneState : public cNetFourWheelerState { public:	// vtable 0x48F658, size 0x390
-	float unk_370, unk_374, unk_378, unk_37C, unk_380, unk_384, unk_388, unk_38C;
+	float m_fAttackLift, m_fGearDownL, m_fPropSpeed, m_fYawInput, m_fPitchInput, m_fRollInput, m_fThrottleInput, m_fLandingGearStatus;	// 0x370
 	cNetAirplaneState();		// 0x11D5B0
 	cNetAirplaneState(CAirplane *plane);	// 0x11D608
 };
@@ -431,7 +433,7 @@ class cNetAirplaneStates : public tNetStates<cNetFourWheelerStates, cNetAirplane
 	cNetAirplaneStates();		// 0x11D690
 	cNetAirplaneStates(CAirplane *plane);	// 0x11D6E0
 	virtual void SetTime(tNetTime t);	// 0x11D7A0
-	virtual void unk_vt2C(tNetTime t);	// 0x11D910
+	virtual void Record(tNetTime t);	// vtable 0x2C, name ours, 0x11D910
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last);	// 0x11D998
 	virtual void Read(cNetReader *reader, cNetState *state);	// 0x11E3C8
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x11D7D0
@@ -452,7 +454,7 @@ class cNetBoatState : public cNetVehicleState { public:	// vtable 0x48FAF8, size
 	cNetBoatState(CBoat *boat);	// 0x1768A0
 };
 class cNetBicycleState : public cNetVehicleState { public:	// vtable 0x48F1F0, size 0x2B0
-	float unk_2A0, unk_2A4, unk_2A8;	// unk_6D0, unk_6D4, unk_6CC of CBicycle
+	float m_fRightPedalAngle, m_fLeftPedalAngle, m_fCrankAngle;	// 0x2A0, as in CBicycle
 	cNetBicycleState();		// 0x102EA0
 	cNetBicycleState(CBicycle *bicycle);	// 0x102F18
 };
@@ -466,7 +468,7 @@ class cNetBikeState : public cNetVehicleState { public:	// vtable 0x4913E0, size
 	cNet##kind##States(); \
 	cNet##kind##States(vehicle *p); \
 	virtual void SetTime(tNetTime t); \
-	virtual void unk_vt2C(tNetTime t); \
+	virtual void Record(tNetTime t); \
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last); \
 	virtual void Read(cNetReader *reader, cNetState *state); \
 	virtual void SetOwner(int32 player, int32 number, tNetTime t); \
@@ -511,7 +513,7 @@ class cNetQuadStates : public tNetStates<cNetFourWheelerStates, cNetQuadState, 1
 	cNetQuadStates();		// 0x2B5E40
 	cNetQuadStates(CQuad *vehicle);	// 0x2B5E90
 	virtual void SetTime(tNetTime t);	// 0x2B5F50
-	virtual void unk_vt2C(tNetTime t);	// 0x2B60C0
+	virtual void Record(tNetTime t);	// vtable 0x2C, name ours, 0x2B60C0
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last);	// 0x2B6148
 	virtual void Read(cNetReader *reader, cNetState *state);	// 0x2B6450
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x2B5F80
@@ -532,7 +534,7 @@ class cNetHeliStates : public tNetStates<cNetFourWheelerStates, cNetHeliState, 4
 	cNetHeliStates();		// 0x403930
 	cNetHeliStates(CHeli *vehicle);	// 0x403980
 	virtual void SetTime(tNetTime t);	// 0x403A40
-	virtual void unk_vt2C(tNetTime t);	// 0x403BB0
+	virtual void Record(tNetTime t);	// vtable 0x2C, name ours, 0x403BB0
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last);	// 0x403C38
 	virtual void Read(cNetReader *reader, cNetState *state);	// 0x403F58
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x403A70
@@ -571,7 +573,7 @@ class cNetCarStates : public tNetStates<cNetFourWheelerStates, cNetCarState, 2, 
 	cNetCarStates();		// 0x361B40
 	cNetCarStates(CAutomobile *car);	// 0x361BC0
 	virtual void SetTime(tNetTime t);	// 0x361D30
-	virtual void unk_vt2C(tNetTime t);	// 0x364450
+	virtual void Record(tNetTime t);	// vtable 0x2C, name ours, 0x364450
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last);	// 0x3644D8
 	virtual void Read(cNetReader *reader, cNetState *state);	// 0x364958
 	virtual void SetOwner(int32 player, int32 number, tNetTime t);	// 0x363F90
@@ -595,7 +597,6 @@ class CNetCar : public CNetFourWheeler { public:	// vtable 0x491070
 	virtual void PreRender();	// 0x3621F8
 	virtual void Render();		// 0x3621F0
 	void AddDamagedVehicleParticles();	// 0x3638D8
-	void AddWheelParticles();	// inline in PreRender
 };
 class CNetAirplane : public CNetFourWheeler { public:	// vtable 0x48F578
 	int32 unk_180;
@@ -619,3 +620,9 @@ class CNetHeli : public CNetFourWheeler { public:	// vtable 0x491BC0
 };
 void *PedType();	// 0x474108: the entity stands for a ped
 inline cNetVehicleStates *GetNetVehicle(CEntity *entity) { cNetPedStates *states = ((CNetPed*)entity)->m_pStates; return states && states->IsA(VehicleType) ? (cNetVehicleStates*)states : nil; }
+inline void HideNode(RslNode *node)
+{
+	RslObject *object = GetFirstObject(node);
+	if(object)
+		object->flags = 0;
+}

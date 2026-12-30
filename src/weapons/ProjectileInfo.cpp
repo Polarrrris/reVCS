@@ -41,12 +41,20 @@ CProjectileInfo *CProjectileInfo::GetProjectileInfo(int32 id)
 	return &gaProjectileInfo[id];
 }
 
+// name ours: the original has an empty statement macro between the value and its use, so probably network code
+// that is left out in this version
+static inline int32 GetLocalPlayerId()
+{
+	int32 id = -1;
+	do{ }while(0);
+	return id;
+}
+
 int8 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed, bool unk)
 {
 	uint32 time = 0;
 	uint8 SpecialCollisionResponseCase = COLLRESPONSE_NONE;
 	bool gravity = true;
-	int32 playerId = -1;
 	CMatrix matrix;
 	float elasticity = 0.75f;
 	CPed *ped = (CPed*)entity;
@@ -193,7 +201,7 @@ int8 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector
 		break;
 	}
 
-	return CreateProjectile(weapon, entity, matrix, velocity, gravity, time, elasticity, SpecialCollisionResponseCase, unk, false, playerId);
+	return CreateProjectile(weapon, entity, matrix, velocity, gravity, time, elasticity, SpecialCollisionResponseCase, unk, false, GetLocalPlayerId());
 }
 
 // New in VCS: from one position to another, for the scripts (rockets only)
@@ -255,7 +263,7 @@ int8 CProjectileInfo::CreateProjectile(eWeaponType weapon, CEntity *source, CMat
 		ms_apProjectile[i]->m_fTurnMass = 10000.0f;
 		ms_apProjectile[i]->SetUseCollisionRecords(true);
 		ms_apProjectile[i]->SetExplosionProof(false);
-		ms_apProjectile[i]->SetUnk1E3_2(true);
+		ms_apProjectile[i]->SetIsProjectile(true);
 		break;
 	case WEAPONTYPE_UNK_15:	// nautical mine
 		ms_apProjectile[i] = new CProjectile(gpModelIndices->MI_NAUTICALMINE, false);
@@ -263,7 +271,7 @@ int8 CProjectileInfo::CreateProjectile(eWeaponType weapon, CEntity *source, CMat
 		ms_apProjectile[i]->m_fTurnMass = 10000.0f;
 		ms_apProjectile[i]->SetUseCollisionRecords(true);
 		ms_apProjectile[i]->SetExplosionProof(false);
-		ms_apProjectile[i]->SetUnk1E3_2(true);
+		ms_apProjectile[i]->SetIsProjectile(true);
 		break;
 	case WEAPONTYPE_MOLOTOV:
 		ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);

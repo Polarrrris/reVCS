@@ -116,7 +116,7 @@ CHud::ReInitialise()
 	m_Wants_To_Draw_Hud = true;
 	m_Wants_To_Draw_3dMarkers = true;
 	bScriptDontDisplayRadar = 0;
-	unk_2C24 = 0;
+	m_cameraDontDisplayRadar = 0;
 	mAlwaysAllowHelpText = false;
 	m_MessageAfterFade = 0;
 	for(int32 i = 0; i < NUMONSCREENCOUNTERS; i++){
@@ -155,9 +155,9 @@ CHud::ReInitialise()
 	m_WeaponState = FADE_DISABLED;
 	m_ClockState = 1;
 	m_bAlwaysDrawSight = false;
-	unk_2C2C = 0.0f;
+	m_fSightFOV = 0.0f;
 	m_bAlwaysDrawCash = false;
-	unk_18 = 0;
+	m_scriptZoneName = 0;
 	gFreezeSound = 0;
 }
 
@@ -172,8 +172,8 @@ CHud::GetRidOfAllHudMessages()
 }
 
 void CHud::SetZoneName(uint16 *name) { m_pZoneName = name; }
-void CHud::Set18(int32 value) { unk_18 = value; }
-int32 CHud::Get18() { return unk_18; }
+void CHud::SetScriptZoneName(int32 value) { m_scriptZoneName = value; }
+int32 CHud::GetScriptZoneName() { return m_scriptZoneName; }
 
 void
 CHud::SetHelpMessage(uint16 *message, bool quick, bool displayForever, bool addToBrief)
@@ -316,12 +316,12 @@ CHud::DrawFadeState(DRAW_FADE_STATE fadingElement, int forceFadingIn)
 	return alpha;
 }
 
-extern int32 unk_48A63C;	// nothing of the HUD is drawn while it is set
+extern int32 gbHideHud;	// nothing of the HUD is drawn while it is set
 
 void
 CHud::Draw()
 {
-	if(!unk_48A63C){
+	if(!gbHideHud){
 		gGSDevice.SetWrap(1, 1);
 		DoHudFade();
 		RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void*)rslFILTERNEAREST);
@@ -349,7 +349,7 @@ CHud::Draw()
 				DrawWantedLevel();
 				DrawMediaAttention();
 				REPLAY(HudPlace(1, 1);)
-				if(!unk_18)
+				if(!m_scriptZoneName)
 					DrawZoneName();
 				DrawVehicleName();
 				REPLAY(HudPlace(1, -1);)
@@ -408,7 +408,7 @@ CHud::ClearSmallMessages()
 	SetZoneName(nil);
 	m_pLastZoneName = nil;
 	m_ZoneState = 0;
-	unk_18 = 0;
+	m_scriptZoneName = 0;
 	for(i = 0; i < HELP_MSG_LENGTH; i++){
 		m_HelpMessage[i] = 0;
 		m_LastHelpMessage[i] = 0;
@@ -440,7 +440,7 @@ CHud::ClearBigMessagesExcept(int16 keep1, int16 keep2)
 	}
 }
 
-#define RADAR_IS_ON (cPreferences::Instance()->GetRadarMode() != 2 && bScriptDontDisplayRadar != 2 && unk_2C24 != 2)
+#define RADAR_IS_ON (cPreferences::Instance()->GetRadarMode() != 2 && bScriptDontDisplayRadar != 2 && m_cameraDontDisplayRadar != 2)
 
 void
 CHud::DrawAfterFade()
@@ -451,7 +451,7 @@ CHud::DrawAfterFade()
 	if(CTimer::m_UserPause)
 		return;
 	REPLAY(HudPlace(1, 1);)
-	if(unk_18)
+	if(m_scriptZoneName)
 		DrawZoneName();
 	REPLAY(HudPlace(0, 1);)
 	if(m_Message[0] && !m_BigMessage[2][0] && m_MessageAfterFade == 1){
@@ -484,7 +484,7 @@ CHud::DrawAfterFade()
 				CFont::SetRect(cTextRect(24.0f, 0.0f, 456.0f, 272.0f));
 				CFont::PrintString(m_Message, 0, 221);
 			}
-			CRadar::Instance()->unk_1AD4 = 1;
+			CRadar::Instance()->m_bSubtitleShown = 1;
 		}
 	}
 
@@ -783,7 +783,7 @@ CHud::DrawPedBars()
 	bool drawn = false;
 	m_bar1.Update(0.02f);
 	if(m_bar1.GetState() != cHudBar::STATE_OFF && m_bDrawItem[ITEM_BAR1]){
-		float progress = ped->unk_830;
+		float progress = ped->m_fBreath;
 		m_bar1.Draw(rect, &Sprites[HUD_BAR_INSIDE1], &Sprites[HUD_BAR_INSIDE1DARK], &Sprites[HUD_BAR_OUTLINE], cBarColour(0x1F1F7F00), progress);
 		drawn = true;
 	}
@@ -846,8 +846,8 @@ CHud::DrawTime()
 	char str[200];
 	if(gFreezeDuration != 0){
 		if(!gFreezeState){
-			int32 hours = (uint16)(gFreezeDuration / 60);
-			int32 minutes = (int)fmodf(gFreezeDuration, 60.0f);
+			int32 hours = gFreezeDuration / 60;
+			int32 minutes = fmodf(gFreezeDuration, 60.0f);
 			int32 minute = gFreezeMinute - minutes;
 			if(minute < 0){
 				hours++;
@@ -884,9 +884,10 @@ void
 CHud::DrawTimeAndCashNumbers(char *str, float x, float y, uint8 blue)
 {
 	CRGBA colour(255, 255, 255, m_HudAlpha);
+	int32 i = 0;
 	float width = WIDESCREEN ? (WIDESCREEN ? 9.0f : 8.25f) : (WIDESCREEN ? 12.0f : 11.0f);
 	char *p;
-	for(int32 i = 0; *(p = &str[i]) != '\0';){
+	while(*(p = &str[i]) != '\0'){
 		uint8 c = *p;
 		if((uint8)(c - '0') < 10){
 			if(!blue)
@@ -1042,7 +1043,7 @@ CHud::DrawWeapon()
 			int32 sprite = HUD_GREN_REM;
 			if(weaponType == 0)
 				sprite = HUD_FIST;
-			Sprites[sprite].Draw(rect, CRGBA(255, 255, 255, (uint8)alpha), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+			Sprites[sprite].Draw(rect, CRGBA(255, 255, 255, alpha), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 		}
 		if(m_bDrawItem[ITEM_AMMO]){
 			CFont::SetFontStyle(3);
@@ -1057,7 +1058,7 @@ CHud::DrawWeapon()
 				return;
 			if((int32)CWeaponInfo::GetWeaponInfo(playerPed->GetWeapon()->m_eWeaponType)->m_nWeaponSlot < 2)
 				return;
-			CFont::SetColour(cColour(255, 255, 255, (uint8)alpha));
+			CFont::SetColour(cColour(255, 255, 255, alpha));
 			if(SHOWHUD){
 				if(clipSize >= 2 && clipSize < 1000){
 					char sAmmo[16];
@@ -1106,7 +1107,7 @@ CHud::DrawHealth()
 	if(m_ItemToFlash != ITEM_HEALTH || CTimer::GetFrameCounter() & 8){
 		if((int16)PLAYERINFO.m_pPed->m_fHealth >= 10 || CTimer::GetFrameCounter() & 8){
 			if(SHOWHUD){
-				DrawHealthBar((int16)PLAYERINFO.m_pPed->m_fHealth);
+				DrawHealthBar(PLAYERINFO.m_pPed->m_fHealth);
 				unk_31ef00();
 			}
 		}
@@ -1190,7 +1191,7 @@ CHud::DrawZoneName()
 				m_VehicleState = 3;
 			break;
 		case 1:
-			if(!unk_18)
+			if(!m_scriptZoneName)
 				m_ZoneState = 4;
 			m_ZoneNameTimer = 5;
 			m_ZoneToPrint = GetZoneName();
@@ -1243,8 +1244,10 @@ CHud::DrawZoneName()
 			break;
 		case 1:
 			m_ZoneFadeTimer = 1000;
-			if(m_ZoneNameTimer > 10000.0f)
+			if(m_ZoneNameTimer > 10000.0f){
+				m_ZoneFadeTimer = 1000;
 				m_ZoneState = 3;
+			}
 			break;
 		}
 		if(!m_Message[0] && BigMessageInUse[1] == 0.0f && BigMessageInUse[6] == 0.0f && BigMessageInUse[2] == 0.0f){
@@ -1254,7 +1257,7 @@ CHud::DrawZoneName()
 			CFont::SetJustify(TEXT_RIGHT | TEXT_MIDDLE);
 			CFont::SetScale(1.0f);
 			if(!CTheScripts::bPlayerIsInTheStadium && m_ZoneToPrint){
-				cColour colour(255, 255, 255, (uint8)zoneAlpha);
+				cColour colour(255, 255, 255, zoneAlpha);
 				cTextRect rect(0.0f, 234.0f, 456.0f, 234.0f + CFont::GetLineHeight());
 				CFont::PrintString(m_ZoneToPrint, 0, 0, colour, rect, true);
 			}
@@ -1466,14 +1469,15 @@ CHud::DrawRadar()
 	if(!m_bDrawItem[ITEM_RADAR])
 		return;
 	if(RADAR_IS_ON){
-		if(m_ItemToFlash != ITEM_RADAR || CTimer::GetFrameCounter() & 8){
+		const int16 flashItem = m_ItemToFlash;
+		if(flashItem != ITEM_RADAR || (CTimer::GetFrameCounter() & 8) || flashItem == ITEM_NONE){
 			RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void*)rslFILTERLINEAR);
 			CRadar::Instance()->DrawMap();
 			CRadar::Instance();
 			Sprites[HUD_RADARDISC].Draw(CRect(GetRadarPosX() - 4.0f, GetRadarPosY() - 4.0f, GetRadarPosX() + GetRadarSizeX() + 4.0f, GetRadarPosY() + GetRadarSizeY() + 4.0f), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255));
 			CRadar::Instance()->DrawBlips();
 		}
-		CRadar::Instance()->unk_1AD4 = 0;
+		CRadar::Instance()->m_bSubtitleShown = 0;
 	}
 }
 
@@ -1546,7 +1550,7 @@ CHud::DrawSubtitles()
 			}else
 				CFont::SetRect(cTextRect(24.0f, 221.0f, 456.0f, 267.0f));
 			CFont::PrintString(m_Message, 0, 0);
-			CRadar::Instance()->unk_1AD4 = 1;
+			CRadar::Instance()->m_bSubtitleShown = 1;
 		}
 	}
 }
@@ -1582,6 +1586,7 @@ CHud::DrawHelpText()
 			}
 			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
 		}
+		float helpAlpha = 225.0f;	// not used any more, as in LCS
 		if(m_HelpMessageState != 0){
 			switch(m_HelpMessageState){
 			case 2:
@@ -1592,6 +1597,7 @@ CHud::DrawHelpText()
 					m_HelpMessageFadeTimer = 0;
 					m_HelpMessageState = 1;
 				}
+				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
 			case 3:
 				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
@@ -1600,6 +1606,7 @@ CHud::DrawHelpText()
 					m_HelpMessageState = 0;
 					mAlwaysAllowHelpText = false;
 				}
+				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
 			case 4:
 				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
@@ -1608,6 +1615,7 @@ CHud::DrawHelpText()
 					m_HelpMessageFadeTimer = 0;
 					CMessages::WideStringCopy(m_HelpMessageToPrint, m_LastHelpMessage, HELP_MSG_LENGTH);
 				}
+				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
 			case 1:
 				m_HelpMessageFadeTimer = 600;
@@ -1648,7 +1656,9 @@ CHud::DrawMissionPassed()
 			CFont::SetFontStyle(FONT_HEADING);
 			CFont::Reset();
 			CFont::SetJustify(TEXT_CENTRE);
-			uint8 bigAlpha = BigMessageAlpha[0];	// replaced below; the original loads the address here already
+			uint8 bigAlpha = BigMessageAlpha[0];	// calculated again below
+			if(m_HudAlpha < bigAlpha)
+				bigAlpha = m_HudAlpha;
 			BigMessageInUse[0] += CTimer::GetTimeStepInMilliseconds();
 			if(BigMessageX[0] < 460.0f){
 				BigMessageX[0] += CTimer::GetTimeStepInMilliseconds() * 0.3f;

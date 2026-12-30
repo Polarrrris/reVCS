@@ -30,15 +30,15 @@ class cMenu { public:	// size 0x8C, the only object is at 0x729480
 	bool m_bControllerMessage;	// 0x30: CPad::Update asks for the message that no controller is there
 	uint32 m_nMessageTime;	// 0x34, how long "done" is shown after formatting or deleting
 	uint8 unk_38[4];
-	bool unk_3C;
+	bool m_bDisabled;	// 0x3C
 	bool m_bActive;		// 0x40
 	bool m_bCompressedTexturesLoaded;	// 0x44
 	bool m_bTexturesLoaded;	// 0x48, the pages too
 	int32 m_nDrawState;	// 0x4C
 	bool m_bCloseWanted;	// 0x50
 	int32 unk_54;
-	bool unk_58;		// 0x58, DoFade: the brightness counts although the menu is there; Update closes the menu then
-	bool unk_5C;		// 0x5C, the draw state has to be set when the splash screen is loaded
+	bool m_bLoadWanted;	// 0x58, DoFade: the brightness counts although the menu is there; Update closes the menu then
+	bool m_bWaitsForSplashScreen;	// 0x5C, the draw state has to be set when the splash screen is loaded
 	bool m_bSwitchWanted;	// 0x60
 	const char *m_openPage;	// 0x64, the page to begin with when the menu is opened
 	bool unk_68;
@@ -78,8 +78,8 @@ class cMenu { public:	// size 0x8C, the only object is at 0x729480
 	bool LoadCompressedTextures();	// 0x3B67C0
 	void UnloadCompressedTextures(bool unk);	// 0x3B6890
 	void SetCompressedTextures(void *textures);	// 0x3B68F8
-	bool unk_3B6900();	// member 0x3C
-	void unk_3B6908(bool on);
+	bool IsDisabled();	// 0x3B6900, name ours, member 0x3C
+	void SetDisabled(bool on);	// 0x3B6908, name ours
 	void SetDrawState(int32 state);	// 0x3B6910
 	void DrawLoadingText(const char *text, bool black);	// 0x3B6918, tables: CMenuManager::DrawLoadingText
 	int32 unk_3B6B18();
@@ -92,7 +92,7 @@ class cMenu { public:	// size 0x8C, the only object is at 0x729480
 	void ShowErrorPage(int32 message, bool restart);	// 0x3B6E48
 	void ProcessRequests();	// 0x3B7428
 	void LoadTextures();	// 0x3B74D0
-	void unk_3B7860();	// after the splash screen was loaded
+	void SplashScreenLoaded();	// 0x3B7860, name ours, after the splash screen was loaded
 	void SetHelpBar(int32 bar);	// 0x3B7898
 	void OpenPages();	// 0x3B78B0
 	void ChangeLanguage();	// 0x3B7938
@@ -106,8 +106,8 @@ class cMenu { public:	// size 0x8C, the only object is at 0x729480
 	bool FormatCard();	// 0x3B84A0
 	bool LoadGame(uint8 slot);	// 0x3B84F0
 	bool DeleteSlot(int32 slot);	// 0x3B8568
-	void unk_3B85A0();	// sets the help bar again after a change of the page or of the widescreen setting
-	bool unk_3B85D8();
+	void ShowHelpBarOfPage();	// 0x3B85A0, name ours, sets the help bar again after a change of the page or of the widescreen setting
+	bool ShowHelpBarOfTabs();	// 0x3B85D8, name ours
 	bool ShowHelpBarOf(cMenuPage *page);	// 0x3B85F8
 	bool SetPageChoice(const char *page, const char *item, uint8 choice);	// 0x3B8698
 	uint8 GetPageChoice(const char *page, const char *item);	// 0x3B89C8

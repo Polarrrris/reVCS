@@ -29,7 +29,7 @@ void cPedFightAI::ResetMove()
 		if(GetFight((CPed*)m_opponent)->unk_125F78() == true)
 			return;
 	}
-	bUnk08_12 = false;
+	bWasPushed = false;
 }
 
 bool cPedFightAI::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *attacker, bool unk2)
@@ -48,7 +48,7 @@ bool cPedFightAI::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *a
 	bool result = StartPhase(ped, phase, busy, index, &dir);
 	m_nextMove = 0xFF;
 	if(m_opponent && m_opponent->IsPed())
-		((cFightAttackers*)((CPed*)m_opponent)->unk_vt78())->Add(ped);
+		((cFightAttackers*)((CPed*)m_opponent)->GetFightAttackers())->Add(ped);
 	m_style = gpFightStyles->GetStyle(ped);
 	cPedFight::StartMove(move, ped, dir, unk1, attacker, false);
 	PlaceOpponent(ped);
@@ -118,7 +118,7 @@ bool cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 	int32 i;
 	int32 num = 0;
 	float progress = GetProgress(ped);
-	uint8 now = (int32)(progress * 254.0f);
+	uint8 now = progress * 254.0f;
 	int32 numNext = move->GetNumNext();
 	for(i = 0; i < numNext; i++){
 		sFightNextMove *next = move->GetNext(i);
@@ -234,7 +234,7 @@ uint8 cPedFightAI::GetRealMove(CPed *ped, uint8 next)
 
 bool cPedFightAI::GetKeyTimes(sFightMove *move, uint8 n, uint8 *from, uint8 *length, uint8 *rest, float progress)
 {
-	uint8 now = (int32)(progress * 254.0f);
+	uint8 now = progress * 254.0f;
 	sFightNextMove *next = move->GetNext(n);
 	bool possible = true;
 	uint8 first = next->m_keys[0].m_from;
@@ -271,7 +271,7 @@ void cPedFightAI::StartNextMove(CPed *ped)
 {
 	sFightMove *move = gpFightMoves->GetMove(m_move);
 	RestoreCamera(ped);
-	UseEnergy(move->unk_120d50(ped)->m_energy);
+	UseEnergy(move->GetWeapon(ped)->m_energy);
 	int32 old = GetMove();
 	m_next = move->GetNext(m_nextMove);
 	StartMove(move->GetNext(m_nextMove)->m_move, ped, FIGHTDIR_ANY, true, nil, false);
@@ -307,7 +307,7 @@ void cPedFightAI::Process(sFightKeys *keys, CPed *ped)
 	bool half = cPedFight::Process(ped, keys->x, keys->y);
 	float progress = GetProgress(ped);
 	sFightMove *move = gpFightMoves->GetMove(m_move);
-	if(move->GetHold() && !bUnk08_10 && !bUnk08_9){
+	if(move->GetHold() && !bIsHolding && !bIsHeld){
 		SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
 		return;
 	}
@@ -372,7 +372,7 @@ void cPedFightAI::GetKeys(CPed *ped, sFightKeys *keys)
 void cPedFightAI::Start(CPed *ped)
 {
 	cPedFight::Start(ped);
-	if(!bUnk08_10 && !bUnk08_9 && !m_assoc){
+	if(!bIsHolding && !bIsHeld && !m_assoc){
 		ped->SetMoveState(PEDMOVE_STILL);
 		ped->SetMoveAnim();
 	}

@@ -80,7 +80,7 @@ class cPreferences : public base::cSingleton<cPreferences> { public:	// size 0x9
 	bool m_bUseVibration;
 	bool m_bMono;
 	int32 unk_80, unk_84;
-	bool unk_88;
+	bool m_bLanguageChanged;
 	bool m_bTrails;
 
 	cPreferences();
@@ -139,8 +139,8 @@ class cPreferences : public base::cSingleton<cPreferences> { public:	// size 0x9
 	void SetLanguage(int8 language);
 	bool GetWidescreen();
 	void SetWidescreen(bool on);
-	bool Get88();
-	void Set88(bool on);
+	bool GetLanguageChanged();
+	void SetLanguageChanged(bool on);
 	bool GetTrails();
 	void SetTrails(bool on);
 };

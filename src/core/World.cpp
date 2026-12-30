@@ -40,9 +40,7 @@ int32 CWorld::ms_nNumSirens = 0;
 static float gStuckPlayerSpeedMult = 0.707f;	// name ours
 #define MAP_Z_LOW_LIMIT (-250.0f)	// as in script.h
 #define SQR(x) ((x) * (x))
-inline bool IsInRange(float a, float b, float range) { return Abs(a - b) < range; }	// name ours
 inline bool IsInRangeRef(float a, float b, float range) { return AbsRef(a - b) < range; }	// name ours
-inline CColSphere &GetSphere(CColModel *colModel, int32 i) { return colModel->spheres[i]; }	// name ours
 // inline in the original (CCollision::TestSphereBox in Vice City)
 inline bool TestSphereBox(const CSphere &sph, const CBox &box)
 {
@@ -50,7 +48,6 @@ inline bool TestSphereBox(const CSphere &sph, const CBox &box)
 	return true;
 }
 // name ours; LCS has its own limits for the line of sight
-inline bool IsInWorld(float x, float y) { return x > -2400.0f && x < 1600.0f && y > -2000.0f && y < 2000.0f; }
 extern CVehicle *gapSirenVehicles[MAX_SIRENS];
 
 void CWorld::Initialise()
@@ -64,16 +61,16 @@ void CWorld::Initialise()
 	bProcessCutsceneOnly = false;
 	bSecondShift = false;
 	pIgnoreEntity = nil;
-	unk_4cd2d8 = nil;
-	unk_4cd2dc = 0;
+	pIgnoredFightOpponent = nil;
+	bBuildingsBlockSniperBullets = 0;
 }
 
 int32 unk_4891b0 = 0;	// only ever written: 1 while things are removed that the other players know
 
 void CWorld::ClearForRestart()
 {
-	gNetGame.unk_14 = 1;
 	unk_4891b0 = 1;
+	gNetGame.m_bClearingWorld = 1;
 	CFerrisWheel::Shutdown();
 	if(CCutsceneMgr::Instance()->HasLoaded())
 		CCutsceneMgr::Instance()->DeleteCutsceneData();
@@ -83,9 +80,9 @@ void CWorld::ClearForRestart()
 	CObject::DeleteAllMissionObjects();
 	CPopulation::ConvertAllObjectsToDummyObjects();
 	for(int32 i = 0; i < NUMPLAYERS; i++){
-		if(Players[i].m_pPed){
-			Remove(Players[i].m_pPed);
-			delete Players[i].m_pPed;
+		if(Players[i].GetPed()){
+			Remove(Players[i].GetPed());
+			delete Players[i].GetPed();
 			Players[i].m_pPed = nil;
 		}
 		Players[i].Clear();
@@ -132,7 +129,7 @@ void CWorld::ClearForRestart()
 	pool->ResetFlags();
 	CPools::CheckPoolsEmpty();
 	unk_4891b0 = 0;
-	gNetGame.unk_14 = 0;
+	gNetGame.m_bClearingWorld = 0;
 }
 
 void CWorld::Add(CEntity *ent)
@@ -140,7 +137,7 @@ void CWorld::Add(CEntity *ent)
 	if(ent->GetType() == ENTITY_TYPE_VEHICLE || ent->GetType() == ENTITY_TYPE_PED)
 		DMAudio.SetEntityStatus(((CPhysical*)ent)->m_audioEntityId, true);
 	if(ent->GetType() == ENTITY_TYPE_VEHICLE)
-		((CVehicle*)ent)->bUnk268_27 = true;
+		((CVehicle*)ent)->bIsInWorld = true;
 	if(ent->bIsBIGBuilding == true){
 		CPtrNode *node = new CPtrNode(ent);
 		ms_bigBuildingsList[ent->m_level].InsertNode(node);
@@ -159,7 +156,7 @@ void CWorld::Remove(CEntity *ent, int32 mode)
 			ent->SetStatus(STATUS_ABANDONED);
 			((CVehicle*)ent)->FlagOccupantsToDestroy();
 		}
-		((CVehicle*)ent)->bUnk268_27 = false;
+		((CVehicle*)ent)->bIsInWorld = false;
 	}else if(ent->GetType() == ENTITY_TYPE_PED){
 		if(mode != 2){
 			if(((CPed*)ent)->m_pMyVehicle)
@@ -656,7 +653,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position,
 									CParticleObject::AddObject(5, pos, true);
 									CParticleObject::AddObject(6, pos, true);
 									object->SetHasBeenDamaged(true);
-								}else if(e->IsObject() && !e->unk_vt14() && !IsExplosiveThingModel(object->GetModelIndex()))
+								}else if(e->IsObject() && !e->IsProjectile() && !IsExplosiveThingModel(object->GetModelIndex()))
 									object->SetHasBeenDamaged(true);
 							}
 						}
@@ -727,21 +724,21 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position,
 static void SetOpponentOf(CEntity *e)
 {
 	if(e->IsPed()){
-		CEntity *opponent = ((cPedFight*)((CPed*)e)->unk_vt70())->m_opponent;
+		CEntity *opponent = ((cPedFight*)((CPed*)e)->GetFightObject())->m_opponent;
 		if(opponent && opponent->IsPed()){
-			cPedFight *fight2 = (cPedFight*)((CPed*)opponent)->unk_vt70();
-			cPedFight *fight = (cPedFight*)((CPed*)e)->unk_vt70();
+			cPedFight *fight2 = (cPedFight*)((CPed*)opponent)->GetFightObject();
+			cPedFight *fight = (cPedFight*)((CPed*)e)->GetFightObject();
 			sFightMove &move = fight->GetFightMove();
 			sFightMove &move2 = fight2->GetFightMove();
-			if(fight2->bUnk08_10 || fight2->bUnk08_9 || fight2->unk_125F78() || fight2->bUnk08_12 || move.bUnk28_42 || move2.bUnk28_42)
-				CWorld::unk_4cd2d8 = opponent;
+			if(fight2->bIsHolding || fight2->bIsHeld || fight2->unk_125F78() || fight2->bWasPushed || move.bUnk28_42 || move2.bUnk28_42)
+				CWorld::pIgnoredFightOpponent = opponent;
 		}
 	}
 }
 
 inline void ProcessControlOf(CPhysical *e)	// name ours
 {
-	CSector *sector = e->unk_vt58();
+	CSector *sector = e->WaitForCollision();
 	if(sector)
 		sector->ShowHiddenEntity();
 	e->ProcessControl();
@@ -762,7 +759,7 @@ void CWorld::Process()
 			CCutsceneObject *object = CCutsceneMgr::Instance()->GetObject(i);
 			if(object && object->m_entryInfoList.first){
 				object->UpdateAnim();
-				CSector *sector = object->unk_vt58();
+				CSector *sector = object->WaitForCollision();
 				if(sector)
 					sector->ShowHiddenEntity();
 				object->ProcessControl();
@@ -795,12 +792,12 @@ void CWorld::Process()
 				bool process;
 				if(!CCutsceneMgr::GetProcessing())
 					process = true;
-				else if(e->unk_vt18())
+				else if(e->IsCutsceneObject())
 					process = true;
 				else{
 					process = false;
 					if(e->IsVehicle())
-						((CVehicle*)e)->bUnk268_26 = true;
+						((CVehicle*)e)->bControlSkipped = true;
 				}
 				if(process)
 					ProcessControlOf(e);
@@ -830,12 +827,12 @@ void CWorld::Process()
 			e = (CPhysical*)node->item;
 			node = node->next;
 			if(!e->bIsInSafePosition){
-				CSector *sector = e->unk_vt58();
+				CSector *sector = e->WaitForCollision();
 				if(sector)
 					sector->ShowHiddenEntity();
 				SetOpponentOf(e);
 				e->ProcessCollision();
-				unk_4cd2d8 = nil;
+				pIgnoredFightOpponent = nil;
 				if(sector)
 					sector->HideEntityAgain();
 				e->GetMatrix().UpdateRW();
@@ -849,12 +846,12 @@ void CWorld::Process()
 				e = (CPhysical*)node->item;
 				node = node->next;
 				if(!e->bIsInSafePosition){
-					CSector *sector = e->unk_vt58();
+					CSector *sector = e->WaitForCollision();
 					if(sector)
 						sector->ShowHiddenEntity();
 					SetOpponentOf(e);
 					e->ProcessCollision();
-					unk_4cd2d8 = nil;
+					pIgnoredFightOpponent = nil;
 					if(sector)
 						sector->HideEntityAgain();
 					e->GetMatrix().UpdateRW();
@@ -868,7 +865,7 @@ void CWorld::Process()
 			node = node->next;
 			if(!e->bIsInSafePosition){
 				e->SetIsStuck(true);
-				CSector *sector = e->unk_vt58();
+				CSector *sector = e->WaitForCollision();
 				if(sector)
 					sector->ShowHiddenEntity();
 				e->ProcessCollision();
@@ -995,7 +992,7 @@ void CWorld::MakeSirenList()
 		CVehicle *vehicle = (CVehicle*)node->item;
 		if(vehicle->GetType() == ENTITY_TYPE_VEHICLE && (vehicle->m_bSirenOrAlarm || vehicle->IsAlarmOn()) && FindPlayerVehicle() != vehicle){
 			gapSirenVehicles[ms_nNumSirens] = vehicle;
-			distances[ms_nNumSirens] = (int32)Sqrt(SQR(player->GetPosition().x - vehicle->GetPosition().x) + SQR(player->GetPosition().y - vehicle->GetPosition().y));
+			distances[ms_nNumSirens] = Sqrt(SQR(player->GetPosition().x - vehicle->GetPosition().x) + SQR(player->GetPosition().y - vehicle->GetPosition().y));
 			ms_nNumSirens++;
 			if(ms_nNumSirens >= MAX_SIRENS)
 				break;
@@ -1989,8 +1986,8 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, flo
 				bool inside = false;
 				CVector pos;
 				for(int32 i = 0; i < colModel->numSpheres; i++){
-					pos = vehicle->GetMatrix() * CVector(GetSphere(colModel, i).center);
-					float radius = GetSphere(colModel, i).radius;
+					pos = vehicle->GetMatrix() * CVector(colModel->GetSphere(i).center);
+					float radius = colModel->GetSphere(i).radius;
 					if(pos.x + radius > x1 && pos.x - radius < x2 && pos.y + radius > y1 && pos.y - radius < y2)
 						inside = true;
 				}
@@ -2116,8 +2113,8 @@ uint8 CWorld::bIncludeCarTyres;	// 0x3D9CF1
 uint8 CWorld::bIncludeBikers;	// 0x3D9CF2
 uint8 CWorld::bProcessCutsceneOnly;	// 0x3D9CF3
 uint8 CWorld::bSecondShift;	// 0x3D9CF4
-CEntity *CWorld::unk_4cd2d8;
-uint8 CWorld::unk_4cd2dc;
+CEntity *CWorld::pIgnoredFightOpponent;
+uint8 CWorld::bBuildingsBlockSniperBullets;
 CPlayerInfo CWorld::Players[1];	// 0x408E40
 CColPoint CWorld::m_aTempColPts[32];	// 0x408FD0
 CColPoint gaTempSphereColPoints[32];	// 0x4097D0

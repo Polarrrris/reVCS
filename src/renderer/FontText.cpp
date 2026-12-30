@@ -76,7 +76,7 @@ void CFont::PrintString(uint16 *str, int32 x, int32 y, const cColour &colour, co
 	if(GetFontStyle() == FONT_BANK || GetFontStyle() == FONT_HEADING){
 		// the shadow
 		cColour shadow(0, 0, 0, colour.a);
-		int32 offset = (int32)(GetFontStyle() == FONT_BANK ? GetScale()*2.0f : GetScale()*3.0f);
+		int32 offset = GetFontStyle() == FONT_BANK ? GetScale()*2.0f : GetScale()*3.0f;
 		cTextRect shadowRect(rect.left + offset, rect.top + offset, rect.right + offset, rect.bottom + offset);
 		font->Render(str, x + offset, y + offset, shadow, shadowRect, wrap, true);
 	}

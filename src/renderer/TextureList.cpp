@@ -21,7 +21,7 @@ struct sTextureDescription {
 };
 
 static inline uint64 PackMipmaps(uint32 address1, uint32 width1, uint32 address2, uint32 width2, uint32 address3, uint32 width3) { return (uint64)width3 << 54 | (uint64)address3 << 40 | (uint64)width2 << 34 | (uint64)address2 << 20 | (uint64)width1 << 14 | address1; }
-static inline uint64 PackTexture(uint32 address, uint32 width, uint32 format, uint32 logWidth, uint32 logHeight, uint32 alpha) { return (uint64)logHeight << 30 | (uint64)alpha << 34 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)width << 14 | address; }
+static inline uint64 PackTexture(uint32 address, uint32 width, uint32 format, uint32 logWidth, uint32 logHeight, uint64 alpha) { return (uint64)logHeight << 30 | alpha | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)width << 14 | address; }
 class cTextureListMaker { public:
 	uint8 unk_00[0x20];
 	uint32 m_textureSpace[2];	// 0x20, addresses in the memory of the GS
@@ -104,8 +104,9 @@ cTextureListMaker::Make(const sTextureDescription *texture, uint64 *tex0)	// 0x2
 		packet->regs[3].value = 0x42;	// any value
 
 		space = m_textureSpace[texture->m_context];
+		uint64 useAlpha = 1ULL << 34;	// TCC, set before the branch as in LoadTexture (Display.cpp)
 		if(texture->m_alpha)
-			*tex0 |= PackTexture(space >> 6, 1 << bufferWidth[0], texture->m_format, texture->m_logWidth, texture->m_logHeight, 1);
+			*tex0 |= PackTexture(space >> 6, 1 << bufferWidth[0], texture->m_format, texture->m_logWidth, texture->m_logHeight, useAlpha);
 		else
 			*tex0 |= PackTexture(space >> 6, 1 << bufferWidth[0], texture->m_format, texture->m_logWidth, texture->m_logHeight, 0);
 	}

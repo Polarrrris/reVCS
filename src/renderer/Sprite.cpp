@@ -350,7 +350,6 @@ CSprite::RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, fl
 	float ys[4];
 	float us[4];
 	float vs[4];
-	int32 i;
 
 	xs[0] = x + w * (-c - s);
 	xs[1] = x + w * (-c + s);
@@ -433,7 +432,6 @@ CSprite::RenderOneXLUSprite_Rotate_Aspect_Clipped(float x, float y, float z, flo
 	float ys[4];
 	float us[4];
 	float vs[4];
-	int32 i;
 
 	xs[0] = x + w * (-c - s);
 	xs[1] = x + w * (-c + s);
@@ -583,7 +581,6 @@ CSprite::RenderOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w,
 	float ys[4];
 	float us[4];
 	float vs[4];
-	int32 i;
 
 	xs[0] = x - c * w - s * h;
 	xs[1] = x - c * w + s * h;

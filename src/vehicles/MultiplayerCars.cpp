@@ -27,7 +27,7 @@ IsCarAllowedInMultiplayer(uint32 model, bool special)
 {
 	if(model < 170)
 		return false;
-	if(model > gpModelIndices->unk_0)
+	if(model > gpModelIndices->MI_LAST_MULTIPLAYER_CAR)
 		return false;
 	if(special){
 		switch(model){

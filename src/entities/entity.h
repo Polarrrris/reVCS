@@ -36,7 +36,7 @@ class CEntity : public CPlaceable { public:
 	RslObject *m_rslObject;		// 0x50 ok
 	uint16 m_scanCode;		// 0x54 ok
 	int16 m_modelIndex;		// 0x56 ok
-	int16 unk_58;			// a second model index, set together with the first by SetModelIndex; getter 0x3C29D0
+	int16 m_modelIndex2;		// 0x58, a second model index, set together with the first by SetModelIndex; getter 0x3C29D0
 	uint8 m_level : 3;		// 0x5A
 	uint8 m_area : 5;
 	int8 m_nLastWeaponToDamage;	// 0x5B, -1; m_lastWepDam of CPed and m_nLastWeaponToDamage of CObject in LCS
@@ -45,8 +45,8 @@ class CEntity : public CPlaceable { public:
 	virtual void Add();			// vtable 0x08
 	virtual void Remove();			// 0x0C
 	virtual ~CEntity();			// 0x10
-	virtual bool unk_vt14() { return false; }	// 0x14, new
-	virtual bool unk_vt18() { return false; }	// 0x18, 0x20 in LCS (CCutsceneObject has one of its own)
+	virtual bool IsProjectile() { return false; }	// 0x14, new
+	virtual bool IsCutsceneObject() { return false; }	// 0x18, 0x20 in LCS (CCutsceneObject has one of its own)
 	virtual void SetModelIndex(uint32 id);	// 0x1C
 	virtual void SetModelIndexNoCreate(uint32 id);	// 0x20
 	virtual void CreateRslObject();		// 0x24
@@ -62,8 +62,8 @@ class CEntity : public CPlaceable { public:
 	virtual bool SetupLighting();		// 0x4C
 	virtual void RemoveLighting(bool);	// 0x50
 	virtual void FlagToDestroyWhenNextProcessed() {}	// 0x54
-	virtual class CSector *unk_vt58();	// 0x58, new (0x3C51C0, 824 instructions; CPhysical and CPed have their own): finds the ground below when the collision around is not loaded; returns the sector with a hidden building (ENTITYLIST_11) or nil
-	virtual void unk_vt5C() {}		// 0x5C, new (CAutomobile has one of its own)
+	virtual class CSector *WaitForCollision();	// 0x58, new (0x3C51C0, 824 instructions; CPhysical and CPed have their own): finds the ground below when the collision around is not loaded; returns the sector with a hidden building (ENTITYLIST_11) or nil
+	virtual void OnCollisionLoaded() {}	// 0x5C, new (CAutomobile has one of its own)
 	uint32 GetType() const { return m_type; }
 	void SetPedPhysics(bool set) { bPedPhysics = set; }	// ok, names ours: the constructor of CPed clears and sets these two bits, so the value went through a parameter
 	void SetUseCollisionRecords(bool set) { bUseCollisionRecords = set; }	// ok
@@ -104,6 +104,7 @@ class CEntity : public CPlaceable { public:
 	void SetOrientation(float x, float y, float z) { CVector pos = GetPosition(); SetRotate(x, y, z); Translate(pos); }	// has to be inline: it passes the constants on without a register
 	void SetPosition(float x, float y, float z) { px = x; py = y; pz = z; }	// ok: CCrane::SetHookMatrix
 	void SetPosition(const CVector &v) { SetTranslateOnly(v.x, v.y, v.z); }
+	uint16 GetScanCode() const { return m_scanCode; }
 	int32 GetModelIndex() const { return m_modelIndex; }
 	CColModel *GetColModel();
 	void GetBoundCentre(CVector &out);
@@ -136,3 +137,5 @@ class CEntity : public CPlaceable { public:
 	int32 GetModelIndex2();	// 0x3C29D0, name ours: the second model index (0x58)
 };
 const CVector &EntityPos(CEntity *entity);	// 0x2774B0, position of the entity
+inline int32 ModelIndexOf(const CEntity *entity) { return entity->GetModelIndex(); }	// name ours
+inline void SetLastWeaponToDamage(CEntity *entity, int8 weapon) { entity->m_nLastWeaponToDamage = weapon; }

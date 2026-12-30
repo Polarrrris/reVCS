@@ -292,7 +292,7 @@ OpenSavePage()
 {
 	if(strncmp(cMenu::Instance()->GetPageWithFocus()->m_name.c_str(), "SAVE_RESULT", strlen("SAVE_RESULT")) == 0){
 		if(cMenu::Instance()->GetPageChoice("SAVE_RESULT", "SaveResult") == SAVERESULT_OK)
-			cMenu::Instance()->unk_58 = true;
+			cMenu::Instance()->m_bLoadWanted = true;
 		else{
 			cMenu::Instance()->OpenPage("SURE_SAVE_GAME_PAGE");
 			cMenu::Instance()->FocusPage();

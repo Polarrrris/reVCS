@@ -17,7 +17,7 @@ class cPoliceRadioQueue { public:	// size 0xF4
 	uint8 m_nRemoveOffset;	// 0xF2
 	cPoliceRadioQueue() { m_nAddOffset = 0; m_nRemoveOffset = 0; m_nSamplesInQueue = 0; }
 	void Reset() { m_nSamplesInQueue = 0; m_nAddOffset = 0; m_nRemoveOffset = 0; }
-	bool IsFull() { return m_nSamplesInQueue == POLICE_RADIO_QUEUE_MAX_SAMPLES; }	// name ours
+	bool8 IsFull() { return m_nSamplesInQueue == POLICE_RADIO_QUEUE_MAX_SAMPLES; }	// name ours
 	uint8 GetFreeSpace() { return POLICE_RADIO_QUEUE_MAX_SAMPLES - m_nSamplesInQueue; }	// name ours
 	bool Add(uint32 sample)
 	{

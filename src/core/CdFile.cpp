@@ -317,11 +317,12 @@ cUmdReadQueue::Update()	// 0x220FA8
 cUmdRequest*
 cUmdReadQueue::GetFirst()	// 0x2210D0
 {
-	cRing<cUmdRequest>::iterator first(m_pending.begin());
-	cRing<cUmdRequest>::iterator last(m_pending.end());
-	if(first == last)
-		return nil;
-	return first.node;
+	cUmdRequest *request = nil;
+	for(cRing<cUmdRequest>::iterator first = m_pending.begin(); !(first == m_pending.end()); first.node = first.node->next){
+		request = first.node;
+		break;
+	}
+	return request;
 }
 
 cUmdReadQueue::cUmdReadQueue()	// 0x2210F8

@@ -9,3 +9,4 @@ enum eSurfaceType {	// order of Vice City; the values that were known before (GR
 };
 enum { ADHESIVE_RUBBER, ADHESIVE_HARD, ADHESIVE_ROAD, ADHESIVE_LOOSE, ADHESIVE_SAND, ADHESIVE_WET, NUMADHESIVEGROUPS };
 class CSurfaceTable { public: static float *ms_aAdhesiveLimitTable;	/* 0x3D9B9C, NUMADHESIVEGROUPS squared */ static int32 GetAdhesionGroup(uint8 surface); static float GetAdhesiveLimit(CColPoint &colpoint); static float GetWetMultiplier(uint8 surface); static bool IsSoftLanding(uint8 surface); };
+inline bool IsShootThrough(uint8 surf) { return surf == SURFACE_TRANSPARENT_CLOTH || surf == SURFACE_16 || surf == SURFACE_31 || surf == SURFACE_12; }

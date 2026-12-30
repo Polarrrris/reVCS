@@ -302,7 +302,7 @@ cEmpireHud::SetSpriteSize(int32 text, int32 w, int32 h)
 }
 
 void
-cEmpireHud::unk_1067B8()
+cEmpireHud::LoadTextures()
 {
 	if(m_unloadTimer != 0){
 		m_unloadTimer = 0;	// they are still there
@@ -331,7 +331,7 @@ cEmpireHud::UpdateUnloading()
 }
 
 void
-cEmpireHud::unk_106908()
+cEmpireHud::UnloadTextures()
 {
 	m_unloadTimer = 5;
 }

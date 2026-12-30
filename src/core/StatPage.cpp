@@ -6,7 +6,6 @@
 #include "world.h"
 #include "preferences.h"
 #include "empire.h"
-inline CPlayerInfo *FindPlayerInfo() { return &CWorld::Players[CWorld::PlayerInFocus]; }	// name ours
 
 // Each line of the statistics page. When the requested line is reached it is built and the function returns 0
 #define STAT_LINE(name, type, ctype, value, indent) \
@@ -82,43 +81,43 @@ CMenuManager::ConstructStatLine(int32 line)
 	STAT_LINE("NUMSHV", STAT_INT, int32, CStats::SafeHouseVisits, 0);
 	if(gbEmpiresEnabled){
 		STAT_LINE_TEXT("EMP_STA", 0);
-		if(CStats::unk_ST_E_CD > 0){
-			STAT_LINE("ST_E_CD", STAT_MONEY, float, CStats::unk_ST_E_CD, 4);
+		if(CStats::EmpireDevelopmentCosts > 0){
+			STAT_LINE("ST_E_CD", STAT_MONEY, float, CStats::EmpireDevelopmentCosts, 4);
 		}
-		if(CStats::unk_ST_E_CR > 0){
-			STAT_LINE("ST_E_CR", STAT_MONEY, float, CStats::unk_ST_E_CR, 4);
+		if(CStats::EmpireRepairCosts > 0){
+			STAT_LINE("ST_E_CR", STAT_MONEY, float, CStats::EmpireRepairCosts, 4);
 		}
-		if(CStats::unk_ST_E_BP > 0){
-			STAT_LINE("ST_E_BP", STAT_MONEY, float, CStats::unk_ST_E_BP, 4);
+		if(CStats::BiggestPayday > 0){
+			STAT_LINE("ST_E_BP", STAT_MONEY, float, CStats::BiggestPayday, 4);
 		}
-		if(CStats::unk_ST_E_TE > 0){
-			STAT_LINE("ST_E_TE", STAT_MONEY, float, CStats::unk_ST_E_TE, 4);
+		if(CStats::TotalEmpireEarnings > 0){
+			STAT_LINE("ST_E_TE", STAT_MONEY, float, CStats::TotalEmpireEarnings, 4);
 		}
 		int32 owned;
 		int32 total = cEmpireManager::Instance()->m_numSites;
-		if(CStats::unk_ST_E_OV > 0){
+		if(CStats::EmpireSitesOwnedByVance > 0){
 			if(counter == line){
-				owned = CStats::unk_ST_E_OV;
+				owned = CStats::EmpireSitesOwnedByVance;
 				BuildStatLine("ST_E_OW", &owned, STAT_INT, &total, 0, 4);
 				return 0;
 			}
 			counter++;
-			STAT_LINE("ST_E_OV", STAT_PERCENT, int32, CStats::unk_ST_E_OV * 100 / total, 4);
+			STAT_LINE("ST_E_OV", STAT_PERCENT, int32, CStats::EmpireSitesOwnedByVance * 100 / total, 4);
 		}
-		if(CStats::unk_ST_E_OC > 0){
-			STAT_LINE("ST_E_OC", STAT_PERCENT, int32, CStats::unk_ST_E_OC * 100 / total, 4);
+		if(CStats::EmpireSitesOwnedByCholos > 0){
+			STAT_LINE("ST_E_OC", STAT_PERCENT, int32, CStats::EmpireSitesOwnedByCholos * 100 / total, 4);
 		}
-		if(CStats::unk_ST_E_OS > 0){
-			STAT_LINE("ST_E_OS", STAT_PERCENT, int32, CStats::unk_ST_E_OS * 100 / total, 4);
+		if(CStats::EmpireSitesOwnedBySharks > 0){
+			STAT_LINE("ST_E_OS", STAT_PERCENT, int32, CStats::EmpireSitesOwnedBySharks * 100 / total, 4);
 		}
-		if(CStats::unk_ST_E_OB > 0){
-			STAT_LINE("ST_E_OB", STAT_PERCENT, int32, CStats::unk_ST_E_OB * 100 / total, 4);
+		if(CStats::EmpireSitesOwnedByBikers > 0){
+			STAT_LINE("ST_E_OB", STAT_PERCENT, int32, CStats::EmpireSitesOwnedByBikers * 100 / total, 4);
 		}
 		if(CStats::AttacksWon + CStats::AttacksLost > 0){
 			STAT_LINE("ATT_SUC", STAT_PERCENT, int32, CStats::AttacksWon * 100 / (CStats::AttacksWon + CStats::AttacksLost), 4);
 		}
-		if(CStats::DefencesWon + CStats::DefencesLost > 0){
-			STAT_LINE("DEF_SUC", STAT_PERCENT, int32, CStats::DefencesWon * 100 / (CStats::DefencesWon + CStats::DefencesLost), 4);
+		if(CStats::TotalSuccessfulDefences + CStats::DefencesLost > 0){
+			STAT_LINE("DEF_SUC", STAT_PERCENT, int32, CStats::TotalSuccessfulDefences * 100 / (CStats::TotalSuccessfulDefences + CStats::DefencesLost), 4);
 		}
 		for(int i = 0; i < CStats::TOTAL_BUSINESS_TYPES; i++){
 			sprintf(name, "PROP_T%i", i + 2);
@@ -141,7 +140,7 @@ CMenuManager::ConstructStatLine(int32 line)
 	}
 	if(CGame::nastyGame){
 		STAT_LINE("PE_WAST", STAT_INT, int32, CStats::PeopleKilledByPlayer, 0);
-		STAT_LINE("NUM_NS", STAT_INT, int32, CStats::NeckSnaps, 0);
+		STAT_LINE("NUM_NS", STAT_INT, int32, CStats::NecksSnapped, 0);
 		STAT_LINE("PE_WSOT", STAT_INT, int32, CStats::PeopleKilledByOthers, 0);
 	}
 	STAT_LINE("CAR_EXP", STAT_INT, int32, CStats::CarsExploded, 0);
@@ -191,7 +190,7 @@ CMenuManager::ConstructStatLine(int32 line)
 	STAT_LINE("KGS_EXP", STAT_INT, int32, CStats::KgsOfExplosivesUsed, 0);
 	STAT_LINE("BUL_FIR", STAT_INT, int32, CStats::RoundsFiredByPlayer, 0);
 	STAT_LINE("BUL_HIT", STAT_INT, int32, CStats::BulletsThatHit, 0);
-	STAT_LINE("ACCURA", STAT_PERCENT, int32, CStats::RoundsFiredByPlayer == 0 ? 0 : (int32)(CStats::BulletsThatHit * 100.0f / (float)CStats::RoundsFiredByPlayer), 0);
+	STAT_LINE("ACCURA", STAT_PERCENT, int32, CStats::RoundsFiredByPlayer == 0 ? 0 : (CStats::BulletsThatHit * 100.0f / CStats::RoundsFiredByPlayer), 0);
 	switch(cLanguage::Instance()->language){
 	case cLanguage::AMERICAN:
 		STAT_LINE("FEST_DF", STAT_FLOAT, float, CStats::DistanceTravelledOnFoot * METERS_TO_MILES, 0);
@@ -272,80 +271,80 @@ CMenuManager::ConstructStatLine(int32 line)
 	if(CStats::NumberOfExportedCars > 0){
 		STAT_LINE_OF("CARSEXP", int32, CStats::NumberOfExportedCars, CStats::TotalNumberOfCarsForExport);
 	}
-	if(CStats::unk_ST_CRA > 0){
-		STAT_LINE("ST_CRA", STAT_MONEY, float, CStats::unk_ST_CRA, 0);
+	if(CStats::MostDamageCausedOnCrash > 0){
+		STAT_LINE("ST_CRA", STAT_MONEY, float, CStats::MostDamageCausedOnCrash, 0);
 	}
-	if(CStats::unk_ST_CRA2 > 0){
-		STAT_LINE("ST_CRA2", STAT_MONEY, float, CStats::unk_ST_CRA2, 0);
+	if(CStats::MostDamageCausedOnRush > 0){
+		STAT_LINE("ST_CRA2", STAT_MONEY, float, CStats::MostDamageCausedOnRush, 0);
 	}
-	if(CStats::unk_BMX_MAL < INT_MAX){
-		STAT_LINE_TIME("BMX_MAL", CStats::ConvertToMins(CStats::unk_BMX_MAL), CStats::ConvertToSecs(CStats::unk_BMX_MAL), 0);
+	if(CStats::FastestTimeForMashinUpTheMall < INT_MAX){
+		STAT_LINE_TIME("BMX_MAL", CStats::ConvertToMins(CStats::FastestTimeForMashinUpTheMall), CStats::ConvertToSecs(CStats::FastestTimeForMashinUpTheMall), 0);
 	}
-	if(CStats::unk_ST_HOVA < INT_MAX){
-		STAT_LINE_TIME("ST_HOVA", CStats::ConvertToMins(CStats::unk_ST_HOVA), CStats::ConvertToSecs(CStats::unk_ST_HOVA), 0);
+	if(CStats::FastestTimesHarborHovercraftRace < INT_MAX){
+		STAT_LINE_TIME("ST_HOVA", CStats::ConvertToMins(CStats::FastestTimesHarborHovercraftRace), CStats::ConvertToSecs(CStats::FastestTimesHarborHovercraftRace), 0);
 	}
-	if(CStats::unk_ST_HOVB < INT_MAX){
-		STAT_LINE_TIME("ST_HOVB", CStats::ConvertToMins(CStats::unk_ST_HOVB), CStats::ConvertToSecs(CStats::unk_ST_HOVB), 0);
+	if(CStats::FastestTimesHaitiHovercraftRace < INT_MAX){
+		STAT_LINE_TIME("ST_HOVB", CStats::ConvertToMins(CStats::FastestTimesHaitiHovercraftRace), CStats::ConvertToSecs(CStats::FastestTimesHaitiHovercraftRace), 0);
 	}
-	if(CStats::unk_FEST_SH > 0){
-		STAT_LINE("FEST_SH", STAT_INT, int32, CStats::unk_FEST_SH, 0);
+	if(CStats::TotalShopliftersApprehended > 0){
+		STAT_LINE("FEST_SH", STAT_INT, int32, CStats::TotalShopliftersApprehended, 0);
 	}
-	if(CStats::unk_ST_SLGS > 0){
-		STAT_LINE("ST_SLGS", STAT_MONEY, float, CStats::unk_ST_SLGS, 0);
+	if(CStats::HighestValueSavedCrimewave > 0){
+		STAT_LINE("ST_SLGS", STAT_MONEY, float, CStats::HighestValueSavedCrimewave, 0);
 	}
-	if(CStats::unk_ST_SLHL > 0){
-		STAT_LINE("ST_SLHL", STAT_INT, int32, CStats::unk_ST_SLHL, 0);
+	if(CStats::HighestLevelCrimewave > 0){
+		STAT_LINE("ST_SLHL", STAT_INT, int32, CStats::HighestLevelCrimewave, 0);
 	}
-	if(CStats::unk_ST_ARHL > 0){
-		STAT_LINE("ST_ARHL", STAT_INT, int32, CStats::unk_ST_ARHL, 0);
+	if(CStats::HighestLevelAirRescue > 0){
+		STAT_LINE("ST_ARHL", STAT_INT, int32, CStats::HighestLevelAirRescue, 0);
 	}
-	if(CStats::unk_ST_HTHL > 0){
-		STAT_LINE("ST_HTHL", STAT_INT, int32, CStats::unk_ST_HTHL, 0);
+	if(CStats::HighestLevelHeliSightSeeing > 0){
+		STAT_LINE("ST_HTHL", STAT_INT, int32, CStats::HighestLevelHeliSightSeeing, 0);
 	}
-	if(CStats::unk_ST_HTSW > 0){
-		STAT_LINE("ST_HTSW", STAT_INT, int32, CStats::unk_ST_HTSW, 0);
+	if(CStats::NumberOfSightsViewedInViceSights > 0){
+		STAT_LINE("ST_HTSW", STAT_INT, int32, CStats::NumberOfSightsViewedInViceSights, 0);
 	}
-	if(CStats::unk_ST_FHHL > 0){
-		STAT_LINE("ST_FHHL", STAT_INT, int32, CStats::unk_ST_FHHL, 0);
+	if(CStats::HighestLevelFireCopter > 0){
+		STAT_LINE("ST_FHHL", STAT_INT, int32, CStats::HighestLevelFireCopter, 0);
 	}
-	if(CStats::unk_ST_BPHL > 0){
-		STAT_LINE("ST_BPHL", STAT_INT, int32, CStats::unk_ST_BPHL, 0);
+	if(CStats::HighestLevelBeachPatrol > 0){
+		STAT_LINE("ST_BPHL", STAT_INT, int32, CStats::HighestLevelBeachPatrol, 0);
 	}
-	if(CStats::unk_ST_ARFT < INT_MAX){
-		STAT_LINE_TIME("ST_ARFT", CStats::ConvertToMins(CStats::unk_ST_ARFT), CStats::ConvertToSecs(CStats::unk_ST_ARFT), 0);
+	if(CStats::FastestCrimsOnWings < INT_MAX){
+		STAT_LINE_TIME("ST_ARFT", CStats::ConvertToMins(CStats::FastestCrimsOnWings), CStats::ConvertToSecs(CStats::FastestCrimsOnWings), 0);
 	}
-	if(CStats::unk_ST_ARF2 < INT_MAX){
-		STAT_LINE_TIME("ST_ARF2", CStats::ConvertToMins(CStats::unk_ST_ARF2), CStats::ConvertToSecs(CStats::unk_ST_ARF2), 0);
+	if(CStats::FastestCrimsOnWaterWings < INT_MAX){
+		STAT_LINE_TIME("ST_ARF2", CStats::ConvertToMins(CStats::FastestCrimsOnWaterWings), CStats::ConvertToSecs(CStats::FastestCrimsOnWaterWings), 0);
 	}
-	if(CStats::unk_ST_PCJ1 < INT_MAX){
-		STAT_LINE_TIME("ST_PCJ1", CStats::ConvertToMins(CStats::unk_ST_PCJ1), CStats::ConvertToSecs(CStats::unk_ST_PCJ1), 0);
+	if(CStats::FastestPlaygroundOnTheTown < INT_MAX){
+		STAT_LINE_TIME("ST_PCJ1", CStats::ConvertToMins(CStats::FastestPlaygroundOnTheTown), CStats::ConvertToSecs(CStats::FastestPlaygroundOnTheTown), 0);
 	}
-	if(CStats::unk_ST_PCJ2 < INT_MAX){
-		STAT_LINE_TIME("ST_PCJ2", CStats::ConvertToMins(CStats::unk_ST_PCJ2), CStats::ConvertToSecs(CStats::unk_ST_PCJ2), 0);
+	if(CStats::FastestPlaygroundOnThePoint < INT_MAX){
+		STAT_LINE_TIME("ST_PCJ2", CStats::ConvertToMins(CStats::FastestPlaygroundOnThePoint), CStats::ConvertToSecs(CStats::FastestPlaygroundOnThePoint), 0);
 	}
-	if(CStats::unk_ST_PCJ3 < INT_MAX){
-		STAT_LINE_TIME("ST_PCJ3", CStats::ConvertToMins(CStats::unk_ST_PCJ3), CStats::ConvertToSecs(CStats::unk_ST_PCJ3), 0);
+	if(CStats::FastestPlaygroundOnTheDock < INT_MAX){
+		STAT_LINE_TIME("ST_PCJ3", CStats::ConvertToMins(CStats::FastestPlaygroundOnTheDock), CStats::ConvertToSecs(CStats::FastestPlaygroundOnTheDock), 0);
 	}
-	if(CStats::unk_ST_PCJ4 < INT_MAX){
-		STAT_LINE_TIME("ST_PCJ4", CStats::ConvertToMins(CStats::unk_ST_PCJ4), CStats::ConvertToSecs(CStats::unk_ST_PCJ4), 0);
+	if(CStats::FastestPlaygroundOnThePark < INT_MAX){
+		STAT_LINE_TIME("ST_PCJ4", CStats::ConvertToMins(CStats::FastestPlaygroundOnThePark), CStats::ConvertToSecs(CStats::FastestPlaygroundOnThePark), 0);
 	}
-	if(CStats::unk_ST_M_FT < INT_MAX){
-		STAT_LINE_TIME("ST_M_FT", CStats::ConvertToMins(CStats::unk_ST_M_FT), CStats::ConvertToSecs(CStats::unk_ST_M_FT), 0);
+	if(CStats::FastestLandSeaAndAirAce < INT_MAX){
+		STAT_LINE_TIME("ST_M_FT", CStats::ConvertToMins(CStats::FastestLandSeaAndAirAce), CStats::ConvertToSecs(CStats::FastestLandSeaAndAirAce), 0);
 	}
-	if(CStats::unk_ST_M_F2 < INT_MAX){
-		STAT_LINE_TIME("ST_M_F2", CStats::ConvertToMins(CStats::unk_ST_M_F2), CStats::ConvertToSecs(CStats::unk_ST_M_F2), 0);
+	if(CStats::FastestHymanMemorialODT < INT_MAX){
+		STAT_LINE_TIME("ST_M_F2", CStats::ConvertToMins(CStats::FastestHymanMemorialODT), CStats::ConvertToSecs(CStats::FastestHymanMemorialODT), 0);
 	}
-	if(CStats::unk_ST_H_FT < INT_MAX){
-		STAT_LINE_TIME("ST_H_FT", CStats::ConvertToMins(CStats::unk_ST_H_FT), CStats::ConvertToSecs(CStats::unk_ST_H_FT), 0);
+	if(CStats::FastestSkywolf < INT_MAX){
+		STAT_LINE_TIME("ST_H_FT", CStats::ConvertToMins(CStats::FastestSkywolf), CStats::ConvertToSecs(CStats::FastestSkywolf), 0);
 	}
-	if(CStats::unk_ST_BSDR > 0){
-		STAT_LINE("ST_BSDR", STAT_INT, int32, CStats::unk_ST_BSDR, 0);
-		STAT_LINE("ST_HDDR", STAT_FLOAT, float, CStats::unk_ST_HDDR, 0);
+	if(CStats::BestScoreDrivingRange > 0){
+		STAT_LINE("ST_BSDR", STAT_INT, int32, CStats::BestScoreDrivingRange, 0);
+		STAT_LINE("ST_HDDR", STAT_FLOAT, float, CStats::FurthestDriveOnRange, 0);
 	}
-	if(CStats::unk_ST_BSSR > 0){
-		STAT_LINE("ST_BSSR", STAT_INT, int32, CStats::unk_ST_BSSR, 0);
-		STAT_LINE_TIME("ST_BSST", CStats::ConvertToMins(CStats::unk_ST_BSST), CStats::ConvertToSecs(CStats::unk_ST_BSST), 0);
-		STAT_LINE("ST_BSSA", STAT_PERCENT, int32, CStats::unk_ST_BSSA, 0);
+	if(CStats::BestScoreShootingRange > 0){
+		STAT_LINE("ST_BSSR", STAT_INT, int32, CStats::BestScoreShootingRange, 0);
+		STAT_LINE_TIME("ST_BSST", CStats::ConvertToMins(CStats::BestTimeShootingRange), CStats::ConvertToSecs(CStats::BestTimeShootingRange), 0);
+		STAT_LINE("ST_BSSA", STAT_PERCENT, int32, CStats::BestAccuracyShootingRange, 0);
 	}
 
 	for(int i = 0; i < CStats::TOTAL_RACES; i++){
@@ -361,15 +360,15 @@ CMenuManager::ConstructStatLine(int32 line)
 
 	shown = false;
 	for(int i = 0; i < CStats::TOTAL_JETSKI_TRACKS; i++){
-		if(CStats::FastestJetSkiLapTimes[i] != 0){
+		if(CStats::FastestWaterSportsLapTimes[i] != 0){
 			if(!shown){
 				STAT_LINE_TEXT("TT_JSKI", 0);
 				shown = true;
 			}
 			sprintf(name, "ST_C_%02d", i + 1);
 			STAT_LINE_TEXT(name, 2);
-			STAT_LINE_TIME("ST_FTIM", CStats::ConvertToMins(CStats::FastestJetSkiTimes[i]), CStats::ConvertToSecs(CStats::FastestJetSkiTimes[i]), 4);
-			STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestJetSkiLapTimes[i]), CStats::ConvertToSecs(CStats::FastestJetSkiLapTimes[i]), 4);
+			STAT_LINE_TIME("ST_FTIM", CStats::ConvertToMins(CStats::FastestWaterSportsTimes[i]), CStats::ConvertToSecs(CStats::FastestWaterSportsTimes[i]), 4);
+			STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestWaterSportsLapTimes[i]), CStats::ConvertToSecs(CStats::FastestWaterSportsLapTimes[i]), 4);
 		}
 	}
 
@@ -388,8 +387,8 @@ CMenuManager::ConstructStatLine(int32 line)
 			STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestSanchezLapTimes[i]), CStats::ConvertToSecs(CStats::FastestSanchezLapTimes[i]), 4);
 		}
 	}
-	if(CStats::SanchezMaxAir > 0.0f && airShown){
-		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::SanchezMaxAir, 2);
+	if(CStats::SanchezMaximumAir > 0.0f && airShown){
+		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::SanchezMaximumAir, 2);
 	}
 
 	shown = false;
@@ -407,8 +406,8 @@ CMenuManager::ConstructStatLine(int32 line)
 			STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestBmxLapTimes[i]), CStats::ConvertToSecs(CStats::FastestBmxLapTimes[i]), 4);
 		}
 	}
-	if(CStats::BmxMaxAir > 0.0f && airShown){
-		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::BmxMaxAir, 2);
+	if(CStats::BmxMaximumAir > 0.0f && airShown){
+		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::BmxMaximumAir, 2);
 	}
 
 	shown = false;
@@ -426,8 +425,8 @@ CMenuManager::ConstructStatLine(int32 line)
 			STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestQuadLapTimes[i]), CStats::ConvertToSecs(CStats::FastestQuadLapTimes[i]), 4);
 		}
 	}
-	if(CStats::QuadMaxAir > 0.0f && airShown){
-		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::QuadMaxAir, 2);
+	if(CStats::QuadMaximumAir > 0.0f && airShown){
+		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::QuadMaximumAir, 2);
 	}
 
 	airShown = false;
@@ -437,8 +436,8 @@ CMenuManager::ConstructStatLine(int32 line)
 		STAT_LINE_TIME("ST_FTIM", CStats::ConvertToMins(CStats::FastestGolfTime), CStats::ConvertToSecs(CStats::FastestGolfTime), 4);
 		STAT_LINE_TIME("ST_FLAP", CStats::ConvertToMins(CStats::FastestGolfLapTime), CStats::ConvertToSecs(CStats::FastestGolfLapTime), 4);
 	}
-	if(CStats::QuadMaxAir > 0.0f && airShown){	// the original checks the quad here
-		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::GolfMaxAir, 2);
+	if(CStats::QuadMaximumAir > 0.0f && airShown){	// the original checks the quad here
+		STAT_LINE("ST_MAIR", STAT_FLOAT, float, CStats::GolfMaximumAir, 2);
 	}
 
 	if(CStats::PhotosTaken > 0){
@@ -494,7 +493,7 @@ CMenuManager::ConstructStatLine(int32 line)
 		return 0;
 	}
 	counter++;
-	STAT_LINE("TMSOUT", STAT_INT, int32, CStats::unk_TMSOUT, 0);
+	STAT_LINE("TMSOUT", STAT_INT, int32, CStats::NumberOfClothingChanges, 0);
 
 	shown = false;
 	for(int i = 0; i < CStats::NUM_COSTUMES; i++){

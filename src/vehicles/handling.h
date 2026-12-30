@@ -100,7 +100,7 @@ struct tJetskiHandlingData {	// new, name ours; the model info has the pointer a
 	float fLeanFwdCOM, fLeanBakCOM, fLeanSideCOM;	// 0x00 ok
 };
 struct tAmphibiousHandlingData {	// new, name ours; the model info has the pointer at 0x4C
-	float unk_0, unk_4;	// used for the wheels in water (0x153F30)
+	float fThrust, fTurnForce;	// used for the wheels in water (0x153F30)
 	float fCentreOfMassShiftY;	// 0x08 ok
 };
 #define fWheelFriction 0.9f	// a member of the manager in LCS, a constant in VCS (0x3E6C18)

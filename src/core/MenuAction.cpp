@@ -8,7 +8,8 @@
 #include "memorycard.h"
 extern "C" int atoi(const char *s);
 extern "C" int strncmp(const char *a, const char *b, size_t n);
-extern bool gbStartNewGame, gbGameRestarted;
+extern volatile bool gbStartNewGame;
+extern bool gbGameRestarted;
 extern int32 gMemoryCardAnswer;	// Frontend.cpp
 void DoSettingsBeforeStartingAGame();	// 0x3BAD28, the tables have it in CMenuManager
 
@@ -120,7 +121,7 @@ cMenuAction::FocusToMasterPage()
 {
 	DMAudio.PlayFrontEndSound(0xC6, 0);
 	cMenu::Instance()->FocusTabs();
-	if(cPreferences::Instance()->Get88())
+	if(cPreferences::Instance()->GetLanguageChanged())
 		cMenu::Instance()->ChangeLanguage();
 	CPad::GetPad(0)->OldState = CPad::GetPad(0)->NewState;
 	return true;
@@ -175,7 +176,7 @@ cMenuAction::SetNamedElementVisible()
 bool
 cMenuAction::ReturnToGame()
 {
-	cMenu::Instance()->unk_58 = true;
+	cMenu::Instance()->m_bLoadWanted = true;
 	return true;
 }
 

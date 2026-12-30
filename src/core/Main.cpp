@@ -137,7 +137,7 @@ void PlayIntroMovies();	// 0x1F3728, name ours
 void GameInit(bool onlyRenderer);
 void GameStart();
 
-bool gbStartNewGame = false;	// 486ddc, name ours
+volatile bool gbStartNewGame = false;	// 486ddc, name ours; volatile: GameCoreTick reads it again after every branch
 bool requestSplashScreen = false;	// 486de0
 bool gbLoadingSplash = true;	// 486de4, name ours: nothing is drawn, the splash screen stays (cleared by ClearMultiplayerSplashScreen)
 bool4 gMemoryStickLoadOK = BOOL4(false);	// 486df0
@@ -216,7 +216,7 @@ void *VolMemoryFailureHandler(base::cMemoryManager *manager, uint32 size)
 
 void *LevelMemoryFailureHandler(base::cMemoryManager *manager, uint32 size)	// name ours
 {
-	cWorldStream::Instance()->unk_23CE30();
+	cWorldStream::Instance()->FreeLevelModels();
 	return manager->Allocate(size);
 }
 
@@ -224,7 +224,7 @@ void *MainMemoryFailureHandler(base::cMemoryManager *manager, uint32 size)
 {
 	if(!gbInMainFailure){
 		gbInMainFailure = true;
-		uint32 before = manager->GetFreeMemory();
+		uint32 freeMemory = manager->GetFreeMemory();
 		CPedPool *peds = CPools::ms_pPedPool;
 		for(int32 i = 0; i < peds->GetSize(); i++){
 			CPed *ped = peds->GetAt(i);
@@ -241,7 +241,8 @@ void *MainMemoryFailureHandler(base::cMemoryManager *manager, uint32 size)
 				delete veh;
 			}
 		}
-		if(manager->GetFreeMemory() != before)
+		freeMemory = manager->GetFreeMemory() - freeMemory;
+		if(freeMemory)
 			gbInMainFailure = false;
 		return manager->Allocate(size);
 	}
@@ -278,7 +279,7 @@ int32 LucidGameInit(int32 argc, char **argv)
 	cMainMemoryManager::Instance()->ReservePool(224, 10240);
 	cMainMemoryManager::Instance()->ReservePool(240, 34816);
 	cMainMemoryManager::Instance()->ReservePool(256, 22528);
-	base::SeedRandom((int32)ReadCycleCounter());
+	base::SeedRandom(ReadCycleCounter());
 	SystemInit();
 	InitialiseDiscDirectory();
 	cWorldStream::Instance()->Init();
@@ -438,12 +439,10 @@ bool DoRslStuffBeginFrame_Setup(int16 topRed, int16 topGreen, int16 topBlue, int
 
 void DoRslRenderHorizon() { CClouds::RenderHorizon(); }
 
-inline int32 MinC(int32 a, int32 b) { return a < b ? a : b; }
-inline int32 MaxC(int32 a, int32 b) { return a < b ? b : a; }
 void DoFade()
 {
 	if(cMenu::Instance()->IsActive()){
-		if(!cMenu::Instance()->unk_58){
+		if(!cMenu::Instance()->m_bLoadWanted){
 			requestSplashScreen = false;
 			return;
 		}
@@ -469,15 +468,16 @@ void DoFade()
 		colour.g = 0;
 		colour.r = 0;
 	}else{
-		sum -= brightness;
+		int32 divisor = sum - brightness;
 		int32 alpha = 255 - (int32)(full - fade) * brightness / 256;
-		if(alpha < 0)
-			alpha = 0;
-		colour.r = CDraw::FadeRed * fade / sum;
-		colour.g = CDraw::FadeGreen * fade / sum;
-		colour.b = CDraw::FadeBlue * fade / sum;
-		colour.a = alpha;
-		colour.a = MinC(255, colour.a + (int32)(colour.a * 0.234375f));
+		int32 opacity = 0;
+		if(alpha >= 0)
+			opacity = alpha;
+		colour.r = CDraw::FadeRed * fade / divisor;
+		colour.g = CDraw::FadeGreen * fade / divisor;
+		colour.b = CDraw::FadeBlue * fade / divisor;
+		colour.a = opacity;
+		colour.a = MinV<int32>(255, colour.a + (int32)(colour.a * 0.234375f));
 	}
 	rect = CRect(0.0f, 0.0f, 480.0f, 272.0f);
 	CSprite2d::DrawRect(rect, colour, true);
@@ -565,9 +565,9 @@ void DrawLoadingText()
 			CFont::SetRect(cTextRect(24.0f, 16.0f, 456.0f, 256.0f));
 			CFont::SetFontStyle(0);
 			if(white)
-				CFont::SetColour(cColour(0, 0, 0, (int32)gLoadingTextAlpha));
+				CFont::SetColour(cColour(0, 0, 0, gLoadingTextAlpha));
 			else
-				CFont::SetColour(cColour(237, 130, 180, (int32)gLoadingTextAlpha));
+				CFont::SetColour(cColour(237, 130, 180, gLoadingTextAlpha));
 			CFont::PrintString(CText::GetInstance()->GetLoadingMessage(), 24, 16);
 		}
 	}else if(cMenu::Instance()->IsActive()){
@@ -649,8 +649,8 @@ CSprite2d *LoadSplash(const char *name)
 		gSplashSprite.m_pTexture = TextureDefaultFind(name);
 		CStreaming::RegisterPointer(&gSplashSprite, 1, true);
 	}
-	if(cMenu::Instance()->unk_5C)
-		cMenu::Instance()->unk_3B7860();
+	if(cMenu::Instance()->m_bWaitsForSplashScreen)
+		cMenu::Instance()->SplashScreenLoaded();
 	return &gSplashSprite;
 }
 
@@ -1091,7 +1091,7 @@ void Render2dStuff()
 	REPLAY(HudLayout(false);)
 }
 
-inline int32 ClampColour(int32 v) { int32 c = 0; if(v >= 0) c = MinC(255, v); return c; }
+inline int32 ClampColour(int32 v) { int32 c = 0; if(v >= 0) c = MinV<int32>(255, v); return c; }
 void RenderMenus()
 {
 	if(!cMenu::Instance()->IsActive())

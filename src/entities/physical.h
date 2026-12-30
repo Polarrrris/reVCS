@@ -24,7 +24,7 @@ class CPhysical : public CEntity { public:
 	uint64 bIsInWater : 1, bUnkE8_41 : 1, m_phy_flagA20 : 1, bHitByTrain : 1, bSkipLineCol : 1;	// bits 40 to 44; 41 is not set by the constructor
 	uint64 bDontLoadCollision : 1, m_bIsVehicleBeingShifted : 1, bJustCheckCollision : 1;	// bits 45 to 47; 45 by the order only
 	uint64 : 1;
-	uint64 bUnkE8_49 : 1;	// no sniper bullet kills the pilot of a helicopter (CHeli::TestSniperCollision)
+	uint64 bPilotCannotBeSniped : 1;	// no sniper bullet kills the pilot of a helicopter (CHeli::TestSniperCollision)
 	uint64 : 1;
 	uint64 bUnkE8_51 : 1;	// cleared by the constructor
 	uint64 : 1;
@@ -37,14 +37,14 @@ class CPhysical : public CEntity { public:
 	uint64 : 2;
 	uint64 bIsHangingOnRope : 1;	// bit 61, name ours (CRope)
 	uint64 bIsFrozen : 1;	// bit 62 ok (no speed: ApplyMoveSpeed), set by scripts and while the collision around is not loaded (0x3562E8)
-	uint64 bUnkE8_63 : 1;	// the same effect; set by 0x212030, cleared by 0x211F70 (CPed, together with the attachment)
+	uint64 bIsGripping : 1;	// the same effect; set by 0x212030, cleared by 0x211F70 (CPed, together with the attachment)
 	CEntity *m_aCollisionRecords[PHYSICAL_MAX_COLLISIONRECORDS];	// 0xF0 ok
 	float m_fDistanceTravelled;	// 0x108 ok
 	float m_fDamageImpulse;	// 0x10C ok
 	float unk_110;	// -1.0, new
 	CVector m_vecDamageNormal;	// 0x120 ok
-	uint8 unk_130_0 : 1;	// unk_144 of LCS (an int32 there), set by the constructor
-	bool unk_130_1 : 1;	// new; the constructors of CPhysical and CPed clear it
+	uint8 bCollidesWithEntities : 1;	// 0x130, unk_144 of LCS (an int32 there), set by the constructor
+	bool bHasWaitedForCollision : 1;	// 0x130, new; the constructors of CPhysical and CPed clear it
 	int16 m_nDamagePieceType;	// 0x132 ok
 	int8 m_phys_unused2;	// 0x134
 	uint8 m_nStaticFrames, m_nCollisionRecords;	// 0x135 ok
@@ -55,9 +55,9 @@ class CPhysical : public CEntity { public:
 	float m_fBuoyancy;	// 0x158 ok
 	CPhysical(); ~CPhysical();
 	void Add(); void Remove(); CRect GetBoundRect(); void ProcessControl(); void ProcessCollision(); void ProcessShift();
-	virtual class CSector *unk_vt58();	// 0x3563D0
+	virtual class CSector *WaitForCollision();	// vtable 0x58, name ours, 0x3563D0
 	void FreezeWithoutCollision();	// 0x3562E8, name ours
-	virtual bool unk_vt60() { return false; }	// vtable 0x60, new; CPed returns bUnk6F4_1
+	virtual bool MovesWithoutCollision() { return false; }	// vtable 0x60, new; CPed returns bMovesWithoutCollision
 	virtual void ApplyMoveSpeed(); virtual void ApplyTurnSpeed(); virtual int32 ProcessEntityCollision(CEntity *ent, CColPoint *colpoints);
 	void RemoveAndAdd(); void AddToMovingList(); void RemoveFromMovingList();
 	void ApplyMoveForce(float jx, float jy, float jz); void ApplyMoveForce(const CVector &j) { ApplyMoveForce(j.x, j.y, j.z); }
@@ -66,11 +66,12 @@ class CPhysical : public CEntity { public:
 	void ApplyFrictionTurnForce(float jx, float jy, float jz, float px, float py, float pz); void ApplyFrictionTurnForce(const CVector &j, const CVector &p) { ApplyFrictionTurnForce(j.x, j.y, j.z, p.x, p.y, p.z); }
 	CVector GetSpeed() { return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, CVector(0.0f, 0.0f, 0.0f)) + m_vecMoveSpeed + m_vecMoveFriction; }	// CCam::RotCamIfInFrontCar
 	CVector GetSpeed(float x, float y, float z) { return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, CVector(x, y, z)) + m_vecMoveSpeed + m_vecMoveFriction; }
-	CVector GetSpeed(const CVector &r) { return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, CVector(r.x, r.y, r.z)) + m_vecMoveSpeed + m_vecMoveFriction; }
+	CVector GetSpeed(const CVector &r) { return GetSpeed(r.x, r.y, r.z); }
 	float GetMass(const CVector &pos, const CVector &dir) { CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass); return 1.0f / (1.0f / m_fMass + CrossProduct(pos - com, dir).MagnitudeSqr() / m_fTurnMass); }
 	float GetMassAt(const CVector &pos, const CVector &dir) { CVector c = CrossProduct(pos, dir); return 1.0f / (1.0f / m_fMass + c.MagnitudeSqr() / m_fTurnMass); }
 	float GetMassAt(const CVector &pos, const CVector &dir, const CVector &com) { CVector c = CrossProduct(pos - com, dir); return 1.0f / (1.0f / m_fMass + c.MagnitudeSqr() / m_fTurnMass); }
 	float GetMassTweak(const CVector &pos, const CVector &dir, const CVector &com, float t) { CVector c = CrossProduct(pos - com, dir); return 1.0f / (1.0f / (m_fMass * t) + c.MagnitudeSqr() / (m_fTurnMass * t)); }
+	CEntity *GetDamageEntity() { return m_pDamageEntity; }	// name ours
 	void SetDamagedPieceRecord(uint16 piece, float impulse, CEntity *entity, CVector dir) { if(impulse > m_fDamageImpulse){ m_nDamagePieceType = piece; m_fDamageImpulse = impulse; m_pDamageEntity = entity; entity->RegisterReference(&m_pDamageEntity); m_vecDamageNormal = dir; } }
 	bool GetUnk154_2() { return unk_154 >> 2 & 1; }	// name ours
 	CVector &GetMoveSpeed() { return m_vecMoveSpeed; }

@@ -94,17 +94,24 @@ void WaterBlock::BeginVertices() {}
 // The grid is one strip: numX - 1 rows of numY pairs with two more vertices between them
 void WaterBlock::SelectVertex(uint32 x, uint32 y)
 {
-	// byte offsets in the grid, in units of one vertex
+	// Both buffers have the same layout, so get the vertex indices from the first one.
 	if(x == 0){
 		m_nNumSelected = 1;
-		m_aSelected[0] = y << 5 >> 4;
+		const tWaterVertexPair *positions = m_apPositions[0];
+		const CVuVector *vertex = &positions[y].first;
+		m_aSelected[0] = ((uintptr)vertex - (uintptr)positions) / sizeof(CVuVector);
 	}else if(x == m_nNumX - 1){
 		m_nNumSelected = 1;
-		m_aSelected[0] = (((m_nNumY + 1) * (m_nNumX - 2) + y) << 5 | 16) >> 4;
+		const tWaterVertexPair *positions = m_apPositions[0];
+		const CVuVector *vertex = &positions[(m_nNumY + 1) * (m_nNumX - 2) + y].second;
+		m_aSelected[0] = ((uintptr)vertex - (uintptr)positions) / sizeof(CVuVector);
 	}else{
 		m_nNumSelected = 2;
-		m_aSelected[1] = (((m_nNumY + 1) * (x - 1) + y) << 5 | 16) >> 4;
-		m_aSelected[0] = ((m_nNumY + 1) * x + y) << 5 >> 4;
+		const tWaterVertexPair *positions = m_apPositions[0];
+		const CVuVector *second = &positions[(m_nNumY + 1) * (x - 1) + y].second;
+		m_aSelected[1] = ((uintptr)second - (uintptr)positions) / sizeof(CVuVector);
+		const CVuVector *first = &positions[(m_nNumY + 1) * x + y].first;
+		m_aSelected[0] = ((uintptr)first - (uintptr)positions) / sizeof(CVuVector);
 	}
 }
 
@@ -208,7 +215,6 @@ void WaterBlock::RegisterInstance(CMatrix &matrix)
 	}
 }
 
-inline uint64 GsAlpha(uint32 a, uint32 b, uint32 c, uint32 d, int8 fixed) { return (uint64)fixed << 32 | (uint64)d << 6 | (uint64)c << 4 | (uint64)b << 2 | (uint64)a; }	// ((a - b) * c >> 7) + d
 
 void WaterBlock::End()
 {
@@ -219,7 +225,7 @@ void WaterBlock::End()
 		SetVertexFormat(7);
 	else
 		SetVertexFormat(5);
-	SetGSRegister(GS_ALPHA_1, GsAlpha(0, 1, 2, 1, m_nAlphaRef >> 1));
+	SetGSRegister(GS_ALPHA_1, PackAlpha(0, 1, 2, 1, m_nAlphaRef >> 1));
 	SetMaterialColour(m_nColour);
 	BeginParts();
 	for(uint32 i = 0; i < m_apVertexLists[m_nCurrent]->GetNumParts(); i++){
@@ -255,7 +261,7 @@ void WaterBlock::SetAlphaRef(uint8 value)
 void WaterBlock::SetAmbient(uint32 colour)
 {
 	if(m_pFade)
-		m_pFade->SetColour((int32)colour << 24 >> 24, (int32)colour << 16 >> 24, (int32)colour << 8 >> 24);
+		m_pFade->SetColour(colour << 24 >> 24, colour << 16 >> 24, colour << 8 >> 24);
 }
 
 void WaterBlock::SetLight(float a, float b, float c)

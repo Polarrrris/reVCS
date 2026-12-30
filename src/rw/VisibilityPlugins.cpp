@@ -120,7 +120,7 @@ void CVisibilityComponents::SetupVehicleVariables(RslElementGroup *vehicle)
 
 RslMaterial *SetAlphaCB(RslMaterial *material, void *data)
 {
-	RslMaterialSetAlpha(material, (uint8)(uint32)data);
+	RslMaterialSetAlpha(material, (uint32)data);
 	return material;
 }
 
@@ -498,7 +498,7 @@ void CVisibilityComponents::RenderAlphaElements()
 
 static RslMaterial *SetRotorAlphaCB(RslMaterial *material, void *data)
 {
-	RslMaterialSetAlpha(material, (uint8)(uint32)data);
+	RslMaterialSetAlpha(material, (uint32)data);
 	return material;
 }
 

@@ -182,7 +182,6 @@ float CParticle::m_CosTable[SIN_COS_TABLE_SIZE];
 static int32 Randomizer = 0;	// 3d4ce0
 float PARTICLE_WIND_TEST_SCALE = 0.002f;	// 3d4d3c
 int32 gbDontDrawParticles = 0;	// 3d4d40, name ours; nothing writes it
-int32 gnFlyersMinSize = 12;	// 0x4AB03C, in the read-only data of the original; name ours
 extern bool4 gbLighting;	// 0x4864c8
 
 // Buffers of the commands for the GS, see Sprite.cpp
@@ -621,11 +620,11 @@ void CParticle::Initialise() {
 void CParticle::AddParticlesAlongLine(tParticleType type, const CVector &vecStart, const CVector &vecEnd, const CVector &vecDir, float fPower, CEntity *pEntity, float fSize, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan) {
 	CVector vecStep = vecEnd - vecStart;
 	int32 numParticles = Max(1.0f, vecStep.Magnitude() / fPower);
-	vecStep *= 1.0f / (float)numParticles;
+	vecStep *= 1.0f / numParticles;
 
 	for(int32 i = 0; i < numParticles; i++) {
 		CVector vecPos;
-		vecPos = vecStart + (float)i * vecStep;
+		vecPos = vecStart + i * vecStep;
 		AddParticle(type, vecPos, vecDir, pEntity, fSize, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
 	}
 }
@@ -700,20 +699,21 @@ CParticle *CParticle::AddParticle(tParticleType type, const CVector &vecPos, con
 
 		if ( psystem->m_InitialColorVariation != 0 )
 		{
-			float ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, (int32)psystem->m_InitialColorVariation) / 100.0f;
+			float ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, psystem->m_InitialColorVariation) / 100.0f;
 
-			int32 r = pParticle->m_Color.r;
-			int32 g = pParticle->m_Color.g;
-			int32 b = pParticle->m_Color.b;
-			r += (int32)((float)r * ColorVariation);
-			g += (int32)((float)g * ColorVariation);
-			b += (int32)((float)b * ColorVariation);
+			RslRGBA &col = pParticle->m_Color;
+			int32 r = col.r;
+			int32 g = col.g;
+			int32 b = col.b;
+			r += (int32)(r * ColorVariation);
+			g += (int32)(g * ColorVariation);
+			b += (int32)(b * ColorVariation);
 			if(r < 0) r = 0; else if(r > 255) r = 255;
 			if(g < 0) g = 0; else if(g > 255) g = 255;
 			if(b < 0) b = 0; else if(b > 255) b = 255;
-			pParticle->m_Color.r = r;
-			pParticle->m_Color.g = g;
-			pParticle->m_Color.b = b;
+			col.r = r;
+			col.g = g;
+			col.b = b;
 		}
 	}
 
@@ -725,7 +725,7 @@ CParticle *CParticle::AddParticle(tParticleType type, const CVector &vecPos, con
 		pParticle->m_nRotationStep = psystem->m_nRotationSpeed;
 
 	if ( CGeneral::GetRandomNumber() & 1 )
-		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
+		pParticle->m_nRotationStep *= -1;
 
 	if ( psystem->m_fPositionRandomError != 0.0f )
 	{
@@ -766,24 +766,21 @@ CParticle *CParticle::AddParticle(tParticleType type, const CVector &vecPos, con
 		static CVector LastTestCoors;
 		static float LastTestGroundZ;
 
-		if(bValidGroundFound && (vecPos.x == LastTestCoors.x && vecPos.y == LastTestCoors.y && vecPos.z == LastTestCoors.z)) {
+		if(bValidGroundFound && vecPos == LastTestCoors) {
 			pParticle->m_fZGround = LastTestGroundZ;
 		} else {
 			CColPoint point;
 			CEntity *entity;
-			CVector offset(0.0f, 0.0f, 0.5f);
 
 			bValidGroundFound = false;
-			CVector vecTest = pParticle->m_vecPosition + offset;
-			bool found = CWorld::ProcessVerticalLine(vecTest, -100.0f, point, entity, true, true, false, false, true, false, nil);
-			if(!found)
-				return nil;
-			if(!(point.point.z < pParticle->m_vecPosition.z))
-				return nil;
-			pParticle->m_fZGround = point.point.z;
-			LastTestCoors = vecPos;
-			LastTestGroundZ = point.point.z;
-			bValidGroundFound = true;
+			if(CWorld::ProcessVerticalLine(pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f), -100.0f, point, entity, true, true, false, false, true, false, nil)) {
+				if(point.GetPoint().z < pParticle->m_vecPosition.z) {
+					pParticle->m_fZGround = point.GetPoint().z;
+					LastTestCoors = vecPos;
+					LastTestGroundZ = point.GetPoint().z;
+					bValidGroundFound = true;
+				} else return nil;
+			} else return nil;
 		}
 	}
 
@@ -808,6 +805,10 @@ CParticle *CParticle::AddParticle(tParticleType type, const CVector &vecPos, con
 
 	switch ( type )
 	{
+		case PARTICLE_WATER_HYDRANT:
+			pParticle->m_vecPosition.z += 20.0f * psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
+			break;
+
 		case PARTICLE_DEBRIS:
 			pParticle->m_vecVelocity.z *= CGeneral::GetRandomNumberInRange(0.5f, 3.0f);
 			break;
@@ -826,9 +827,6 @@ CParticle *CParticle::AddParticle(tParticleType type, const CVector &vecPos, con
 			pParticle->m_vecPosition.z -= CGeneral::GetRandomNumberInRange(-0.3f, 0.3f);
 			break;
 
-		case PARTICLE_WATER_HYDRANT:
-			pParticle->m_vecPosition.z += 20.0f * psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-			break;
 		default: break;
 	}
 
@@ -902,7 +900,7 @@ void CParticle::Update()
 
 			if ( psystem->m_Type == PARTICLE_BEASTIE )
 			{
-				int32 nSinCosIndex = (int32)((float)particle->m_nRotation * 2.8444445f) & (SIN_COS_TABLE_SIZE - 1);
+				int32 nSinCosIndex = (int32)(particle->m_nRotation * 2.8444445f) & (SIN_COS_TABLE_SIZE - 1);
 				particle->m_vecVelocity.z = Sin(nSinCosIndex) * 0.25f;
 				particle->m_vecVelocity.y = Cos(nSinCosIndex);
 				particle->m_vecVelocity.x = Cos(nSinCosIndex) * 0.5f;
@@ -935,7 +933,7 @@ void CParticle::Update()
 				|| psystem->m_Type == PARTICLE_RAIN_SPLASH || psystem->m_Type == PARTICLE_RAIN_SPLASH_BIGGROW)
 			{
 				// the water drops on the screen of Vice City: their number is still calculated, nothing uses it (which member of TheCamera is not known)
-				int32 nMaxDrops = (int32)(6.0f * TheCamera.CamFrontXNorm);
+				int32 nMaxDrops = 6.0f * TheCamera.CamFrontXNorm;
 				CGeneral::GetRandomNumber();
 				if(psystem->m_Type == PARTICLE_BOAT_SPLASH || psystem->m_Type == PARTICLE_CAR_SPLASH) {
 					float fWaterLevel = 0.0f;
@@ -978,9 +976,9 @@ void CParticle::Update()
 					int32 r = from.r;
 					int32 g = from.g;
 					int32 b = from.b;
-					r += (int32)((float)(to.r - r) * colorMul);
-					g += (int32)((float)(to.g - g) * colorMul);
-					b += (int32)((float)(to.b - b) * colorMul);
+					r += (int32)((to.r - r) * colorMul);
+					g += (int32)((to.g - g) * colorMul);
+					b += (int32)((to.b - b) * colorMul);
 					if(r < 0) r = 0; else if(r > 255) r = 255;
 					if(g < 0) g = 0; else if(g > 255) g = 255;
 					if(b < 0) b = 0; else if(b > 255) b = 255;
@@ -1113,7 +1111,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 
-									int32 randVal = (uint16)CGeneral::GetRandomNumber();
+									int32 randVal = CGeneral::GetRandomNumber();
 
 									if ( randVal & 1 )
 									{
@@ -1342,6 +1340,13 @@ void CParticle::Update()
 	}
 }
 
+template<class T, class U> inline T Max(const T &size, const U &minimum)
+{
+	return size > minimum ? size : minimum;
+}
+
+inline void SetLighting(bool on) { gbLighting = on; }
+
 void CParticle::Render()
 {
 	gFans2D = 1;
@@ -1364,10 +1369,10 @@ void CParticle::Render()
 	for ( int32 i = 0; i < NUM_PARTICLE_SYSTEMS; i++ )
 	{
 		tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[i];
-		gClipping2D = false;
 		CParticle *particle = psystem->m_pParticles;
 
 		RslRaster **frames = psystem->m_ppRaster;
+		gClipping2D = false;
 		tParticleType type = psystem->m_Type;
 
 		if ( type == PARTICLE_ENGINE_SMOKE
@@ -1422,11 +1427,10 @@ void CParticle::Render()
 
 		if ( i == PARTICLE_76 || i == PARTICLE_RAIN_SPLASH_BIGGROW )
 		{
-			gbLighting = false;
+			SetLighting(false);
 			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)0);
 		}
 
-		float minStretch = 0.1f, maxStretch = 1.0f;
 		while ( particle != nil )
 		{
 			bool canDraw = particle->m_nAlpha != 0;
@@ -1445,29 +1449,25 @@ void CParticle::Render()
 			}
 
 			RslRGBA color = particle->m_Color;
-			uint8 b = color.b;
 			uint8 r = color.r;
 			uint8 g = color.g;
+			uint8 b = color.b;
 
-			if(!canDraw) {
-				particle = particle->m_pNext;
-				continue;
-			}
-			if ( psystem->Flags & DRAWTOP2D )
+			if ( canDraw && (psystem->Flags & DRAWTOP2D) )
 			{
-				CalcScreenZ(particle->m_vecPosition.z);
 				float stretchTexW;
-				float stretchTexH;
+				float stretchTexH = 63.0f;
+				CalcScreenZ(particle->m_vecPosition.z);
 
 				if ( i == PARTICLE_RAINDROP || i == PARTICLE_RAINDROP_SMALL || i == PARTICLE_RAINDROP_2D )
 				{
-					stretchTexW = psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(minStretch, maxStretch) * (float)particle->m_nCurrentFrame + 63.0f;
-					stretchTexH = psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(minStretch, maxStretch) * (float)particle->m_nCurrentFrame + 63.0f;
+					stretchTexW = psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(0.1f, 1.0f) * (float)particle->m_nCurrentFrame + stretchTexH;
+					stretchTexH = psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(0.1f, 1.0f) * (float)particle->m_nCurrentFrame + stretchTexH;
 				}
 				else
 				{
-					stretchTexW = psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(minStretch, maxStretch) + 63.0f;
-					stretchTexH = psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(minStretch, maxStretch) + 63.0f;
+					stretchTexW = psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(0.1f, 1.0f) + stretchTexH;
+					stretchTexH = psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(0.1f, 1.0f) + stretchTexH;
 				}
 
 				if ( canDraw )
@@ -1500,14 +1500,14 @@ void CParticle::Render()
 				canDraw = false;
 			}
 
+			struct { int32 x, y, w, h; } rect;
+			CVector coors;
 			CVector pos = particle->m_vecPosition;
 			if ( i == PARTICLE_89 )
 				pos.z += particle->m_fSize;
 
 			if ( canDraw )
 			{
-				struct { int32 x, y, w, h; } rect;
-				CVector coors;
 				float w;
 				float h;
 
@@ -1516,7 +1516,8 @@ void CParticle::Render()
 				{
 					if ( psystem->Flags & NARROW_FROM_ABOVE )
 					{
-						CVector dir = particle->m_vecPosition - TheCamera.GetPosition();
+						const CVector &camPos = TheCamera.GetMatrix().GetPosition();
+						CVector dir = particle->m_vecPosition - camPos;
 						dir.Normalise();
 						dir.z = 0.0f;
 						float dist = dir.Magnitude2D();
@@ -1537,13 +1538,13 @@ void CParticle::Render()
 						{
 							case LOOKING_LEFT:
 							case LOOKING_RIGHT:
-								w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(maxStretch, 7.5f);
-								h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(minStretch, maxStretch);
+								w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(1.0f, 7.5f);
+								h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(0.1f, 1.0f);
 								break;
 
 							default:
-								w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(minStretch, maxStretch);
-								h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(minStretch, maxStretch);
+								w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(0.1f, 1.0f);
+								h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(0.1f, 1.0f);
 								break;
 						}
 					}
@@ -1557,13 +1558,13 @@ void CParticle::Render()
 						w += psystem->m_vecTextureStretch.x;
 						h += psystem->m_vecTextureStretch.y;
 
-						w = Max(w, (float)gnFlyersMinSize);
-						h = MaxF(h, (float)gnFlyersMinSize);
+						w = Max(w, 12);
+						h = Max(h, 12);
 					}
 					else
 					{
-						w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(minStretch, maxStretch);
-						h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(minStretch, maxStretch);
+						w += psystem->m_vecTextureStretch.x * CGeneral::GetRandomNumberInRange(0.1f, 1.0f);
+						h += psystem->m_vecTextureStretch.y * CGeneral::GetRandomNumberInRange(0.1f, 1.0f);
 					}
 
 					{
@@ -1603,6 +1604,7 @@ void CParticle::Render()
 							}
 							else if ( psystem->Flags & SCREEN_TRAIL )
 							{
+								float timeStep = CTimer::GetTimeStep();
 								float fRotation;
 								float fTrailLength;
 
@@ -1613,33 +1615,35 @@ void CParticle::Render()
 								}
 								else
 								{
+									float y = coors.y;
 									float distX = coors.x - particle->m_fZGround;
-									float distY = coors.y - particle->m_fExpansionRate;
+									float distY = y - particle->m_fExpansionRate;
 
-									float fDist = Sqrt(distX * distX + distY * distY);
-									if(fDist == 0.0f)
-										fDist = 1.0f;
+									fTrailLength = Sqrt(distX * distX + distY * distY);
+									if(fTrailLength == 0.0f)
+										fTrailLength = 1.0f;
 
-									fTrailLength = fDist;
-
-									float fRot = asinf(Clamp(distX / fDist, -1.0f, 1.0f));
+									float fRot = asinf(ClampR(distX / fTrailLength, -1.0f, 1.0f));
 
 									fRotation = fRot;
 
 									if ( distY < 0.0f )
 										fRotation = PI - fRot;
 
-									float fSpeed = particle->m_vecVelocity.Magnitude();
+									float fNewTrailLength = particle->m_vecVelocity.Magnitude();
+									fNewTrailLength *= timeStep;
 
-									float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
+									float width = w;
+									fNewTrailLength = fNewTrailLength * width * 2.0f;
+									width = 0.0f;	// inferred: the original sets the copy of w a second time, the value is not used
 
-									if ( fDist > fNewTrailLength )
+									if ( fTrailLength > fNewTrailLength )
 										fTrailLength = fNewTrailLength;
 								}
 
 								CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
 										particle->m_fSize * w * sizeScale,
-										(particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier) * sizeScale,
+										(particle->m_fSize * h + psystem->m_fTrailLengthMultiplier * fTrailLength) * sizeScale,
 										r,
 										g,
 										b,
@@ -1653,10 +1657,10 @@ void CParticle::Render()
 							}
 							else if ( psystem->Flags & SPEED_TRAIL )
 							{
+								CVector vecScreenPosition;
 								CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
 								float fRotation;
 								float fTrailLength;
-								CVector vecScreenPosition;
 
 								if ( CSprite::CalcScreenCoors(vecPrevPos, &vecScreenPosition, &fTrailLength, &fRotation, true) )
 								{
@@ -1667,7 +1671,7 @@ void CParticle::Render()
 
 									fTrailLength = fDist;
 
-									float fRot = asinf(Clamp(distX / fDist, -1.0f, 1.0f));
+									float fRot = asinf(ClampR(distX / fDist, -1.0f, 1.0f));
 
 									fRotation = fRot;
 
@@ -1676,13 +1680,13 @@ void CParticle::Render()
 								}
 								else
 								{
-									fRotation = 0.0f;
 									fTrailLength = 0.0f;
+									fRotation = 0.0f;
 								}
 
 								CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
 										particle->m_fSize * w * sizeScale,
-										(particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier) * sizeScale,
+										(particle->m_fSize * h + psystem->m_fTrailLengthMultiplier * fTrailLength) * sizeScale,
 										r,
 										g,
 										b,
@@ -1699,7 +1703,7 @@ void CParticle::Render()
 
 								CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
 										particle->m_fSize * w * sizeScale,
-										(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h * sizeScale,
+										(particle->m_fSize + psystem->m_fTrailLengthMultiplier * fTrailLength) * h * sizeScale,
 										r,
 										g,
 										b,
@@ -1721,9 +1725,11 @@ void CParticle::Render()
 							}
 							else if ( i == PARTICLE_89 )
 							{
+								float height = particle->m_fSize * h * sizeScale;
+								float scale = sizeScale * 0.01f;
 								CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-										w * (sizeScale * 0.01f),
-										particle->m_fSize * h * sizeScale,
+										w * scale,
+										height,
 										r,
 										g,
 										b,
@@ -1756,7 +1762,7 @@ void CParticle::Render()
 
 		if ( i == PARTICLE_76 || i == PARTICLE_RAIN_SPLASH_BIGGROW )
 		{
-			gbLighting = true;
+			SetLighting(true);
 			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void*)1);
 		}
 	}

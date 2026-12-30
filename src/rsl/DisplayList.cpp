@@ -107,9 +107,9 @@ sDisplayList::EndFrame()
 	SendBuffer();
 	m_ready = -1;
 	DmaSendChainDouble(start, tag);
-	do
-		WaitForVBlank();
-	while((uint32)m_vblanks < 2);	// 30 pictures a second at most
+	WaitForVBlank();
+	while((uint32)m_vblanks < 2)
+		WaitForVBlank();	// 30 pictures a second at most
 	m_vblanks = 0;
 	m_ready = m_building;
 	SwapPictures();
@@ -243,8 +243,8 @@ cGSDevice::SetRegion(int32 u, int32 v, int32 minU, int32 maxU, int32 minV, int32
 		uint64 clamp = 0;
 		if(u){
 			clamp |= 2;
-			clamp |= (uint64)(uint32)(minU << 4);
-			clamp |= (uint64)(uint32)(maxU << 14);
+			clamp |= (uint32)(minU << 4);
+			clamp |= (uint32)(maxU << 14);
 		}
 		if(v){
 			clamp |= 8;

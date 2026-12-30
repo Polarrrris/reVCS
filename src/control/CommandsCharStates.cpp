@@ -44,14 +44,14 @@ int32 CRunningScript::CommandIsCharFighting(int32 command)
 	return 0;
 }
 
-// 4F8 IS_CHAR_FIGHT_FLAG9: with a ped as opponent
-int32 CRunningScript::CommandIsCharFightFlag9(int32 command)
+// 4F8 IS_CHAR_HELD: with a ped as opponent
+int32 CRunningScript::CommandIsCharHeld(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool bResult;
 	if(pPed){
-		if(GetFight(pPed)->bUnk08_9 && GetFight(pPed)->m_opponent && GetFight(pPed)->m_opponent->IsPed())
+		if(GetFight(pPed)->bIsHeld && GetFight(pPed)->m_opponent && GetFight(pPed)->m_opponent->IsPed())
 			bResult = true;
 		else
 			bResult = false;
@@ -60,14 +60,14 @@ int32 CRunningScript::CommandIsCharFightFlag9(int32 command)
 	return 0;
 }
 
-// 4F9 IS_CHAR_FIGHT_FLAG10
-int32 CRunningScript::CommandIsCharFightFlag10(int32 command)
+// 4F9 IS_CHAR_HOLDING_PED
+int32 CRunningScript::CommandIsCharHoldingPed(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	bool bResult;
 	if(pPed){
-		if(GetFight(pPed)->bUnk08_10 && GetFight(pPed)->m_opponent && GetFight(pPed)->m_opponent->IsPed())
+		if(GetFight(pPed)->bIsHolding && GetFight(pPed)->m_opponent && GetFight(pPed)->m_opponent->IsPed())
 			bResult = true;
 		else
 			bResult = false;

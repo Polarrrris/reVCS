@@ -232,7 +232,7 @@ CPed::AimFromCar(const CVector &target)
 		else if (!bAimsLeft && toLeft == true)
 			anim = toFront ? ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT : ANIM_VEHICLEAIM_RHS_TOLEFT_BACK;
 		else {
-			CAnimBlendAssociation *assoc;
+			CAnimBlendAssociation *assoc = NULL;
 			if (bAimsLeft)
 				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_RHS_LEFT);
 			else
@@ -244,8 +244,9 @@ CPed::AimFromCar(const CVector &target)
 					low = -1.4f;
 					high = 1.1f;
 				}
-				float value = Clamp(dot, low, high);
-				assoc->SetCurrentTime(assoc->hierarchy->totalLength * (1.0f - (value - low) / (high - low)));
+				dot = Clamp(dot, low, high);
+				dot = 1.0f - (dot - low) / (high - low);
+				assoc->SetCurrentTime(assoc->hierarchy->totalLength * dot);
 			}
 		}
 	} else {
@@ -254,7 +255,7 @@ CPed::AimFromCar(const CVector &target)
 		else if (bAimsLeft && !toLeft)
 			anim = toFront ? ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT : ANIM_VEHICLEAIM_LHS_TORIGHT_BACK;
 		else {
-			CAnimBlendAssociation *assoc;
+			CAnimBlendAssociation *assoc = NULL;
 			if (bAimsLeft)
 				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_LHS_LEFT);
 			else
@@ -266,8 +267,9 @@ CPed::AimFromCar(const CVector &target)
 					low = -1.4f;
 					high = 1.1f;
 				}
-				float value = Clamp(dot, low, high);
-				assoc->SetCurrentTime(assoc->hierarchy->totalLength * (1.0f - (value - low) / (high - low)));
+				dot = Clamp(dot, low, high);
+				dot = 1.0f - (dot - low) / (high - low);
+				assoc->SetCurrentTime(assoc->hierarchy->totalLength * dot);
 			}
 		}
 	}
@@ -280,9 +282,9 @@ CPed::AimFromCar(const CVector &target)
 		assoc->speed = 0.6f;
 		assoc->SetFinishCallback(VehicleAimAnimCB, this);
 	}
+	bIsAimingGun = false;
 	bAimsLeft = toLeft;
 	bAimsForward = toFront;
-	bIsAimingGun = false;
 }
 
 void
@@ -375,7 +377,7 @@ CPed::IsShootingPassenger()
 }
 
 void
-CPed::unk_217af8(CEntity *target, int32 aim)
+CPed::AttackUsingFlyby(CEntity *target, int32 aim)
 {
 	if (!bPlaysAnim414) {
 		RslAnimBlendElementGroupRemoveAllAssociations(GetClump());

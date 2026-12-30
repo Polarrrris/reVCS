@@ -178,7 +178,7 @@ cMapMenuItem::Move()
 			move = screen - CROSS_HAIR;
 			zoomStep = 290.0f*t + 110.0f - m_mapSize;
 		}
-		if(CPad::GetPad(0)->unk_286B78()){
+		if(CPad::GetPad(0)->IsCrossHeld()){
 			cPreferences::Instance()->SetMapLegend(false);
 			cPreferences::Instance()->SetMapOptions(true);
 		}

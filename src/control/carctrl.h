@@ -66,8 +66,8 @@ class CCarCtrl { public:	// 0x3D56A0
 	static void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *, float *, float *, float *, bool *);
 	static void SteerAIHeliTowardsTargetCoors(CAutomobile *);
 	static void SteerAIHeliAttackingTargetCar(CAutomobile *);	// 0x43C968, mission 27 (name ours)
-	static void unk_43cb10(CAutomobile *, bool, float, float);	// steering of a flyable helicopter by a heading and a distance
-	static void unk_43d8f8(CAutomobile *);	// mission 30: flies away from the player
+	static void SteerAIHeliToHeading(CAutomobile *, bool, float, float);	// 0x43CB10, name ours, steering of a flyable helicopter by a heading and a distance
+	static void SteerAIHeliFleeingPlayer(CAutomobile *);	// 0x43D8F8, name ours, mission 30: flies away from the player
 	static void SteerAIPlaneTowardsTargetCoors(CAutomobile *);
 	static void RegisterVehicleOfInterest(CVehicle *);
 	static bool IsThisVehicleInteresting(CVehicle *);

@@ -59,7 +59,11 @@ void AnimBlockRemoved(int32 animBlock);	// 0x18A0F8, empty
 CPad *GetPadFromPlayer(CPlayerPed *);
 void VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg);	// 0x2161F8
 extern bool gbDeletingObject;	// 0x4873F0, Fluff.cpp
-inline bool CPlayerPed::HasTarget() { return m_pPointGunAt || !CGame::nastyGame && unk_D14; }
+inline bool CPlayerPed::HasTarget()
+{
+	bool hasTarget = m_pPointGunAt != nil;
+	return hasTarget || !CGame::nastyGame && m_pLastTarget;
+}
 bool4 gbOldFightSystem = BOOL4(false);	// 0x48A630, name ours: the player fights like the other peds
 // 0x486F90, name after San Andreas; the kinds are walking, a bicycle and two more
 static struct {
@@ -85,8 +89,8 @@ HasDriveByWeapon(CPed *ped)	// name ours
 	  || weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5);
 }
 
-CPlayerPed::CPlayerPed(int32 model) : CPed(PEDTYPE_PLAYER1), m_fMoveSpeed(0.0f), unk_CB0(0.0f), unk_CB4(0.0f), bUnkCCD_6(true), bUnkCCE_1(false), bUnkCCE_2(false),
-	bUnkCCE_4(false), bUnkCCE_5(false), bUnkCCE_7(false), unk_D00(0.0f, 0.0f, 0.0f), unk_D14(NULL), unk_D18(1), unk_D1C(0)
+CPlayerPed::CPlayerPed(int32 model) : CPed(PEDTYPE_PLAYER1), m_fMoveSpeed(0.0f), m_fAttachedCamMaxAlpha(0.0f), m_fAttachedCamMinAlpha(0.0f), bUnkCCD_6(true), bCannotSprint(false), bUnkCCE_2(false),
+	bDriveByAimsAhead(false), bForcedFreeAim(false), bIsDeactivated(false), m_vecLastVehiclePos(0.0f, 0.0f, 0.0f), m_pLastTarget(NULL), unk_D18(1), unk_D1C(0)
 {
 	m_pFight = new CPlayerFight;
 	m_pFight->m_targets.SetOwner(this);
@@ -132,13 +136,13 @@ CPlayerPed::CPlayerPed(int32 model) : CPed(PEDTYPE_PLAYER1), m_fMoveSpeed(0.0f),
 	m_nAttackDirToCheck = 0;
 	m_nLastBusFareCollected = 0;
 	idleAnimBlockIndex = CAnimManager::Instance()->GetAnimationBlockIndex("playidles");
-	unk_C90 = CVector(0.0f, 0.0f, 0.0f);
+	m_vecTargetMarkPos = CVector(0.0f, 0.0f, 0.0f);
 	unk_CF0 = 0;
 	m_multiplayerFlags = 0;
 	unk_CF4 = 0;
-	unk_CCC = 0;
-	PC_ONLY(bUnkCCE_6 = false;)	// the original sets it only in FindNewAttackPoints: the first time it is what the memory held
-	((cFightAttackers*)unk_vt78())->SetOwner(this);
+	m_nAimAgainFrames = 0;
+	PC_ONLY(bAttackPointsSearched = false;)	// the original sets it only in FindNewAttackPoints: the first time it is what the memory held
+	((cFightAttackers*)GetFightAttackers())->SetOwner(this);
 	SetFightStyles();
 	InitAimPriorities(this);
 }
@@ -183,7 +187,7 @@ CPlayerPed::SetupPlayerPed(int32 index, int32 model)
 void
 CPlayerPed::DeactivatePlayerPed(int32 index)
 {
-	CWorld::Players[index].m_pPed->bUnkCCE_7 = true;
+	CWorld::Players[index].m_pPed->bIsDeactivated = true;
 	CWorld::Remove(CWorld::Players[index].m_pPed, false);
 }
 
@@ -191,11 +195,11 @@ void
 CPlayerPed::ReactivatePlayerPed(int32 index)
 {
 	CWorld::Add(CWorld::Players[index].m_pPed);
-	CWorld::Players[index].m_pPed->bUnkCCE_7 = false;
+	CWorld::Players[index].m_pPed->bIsDeactivated = false;
 }
 
 void
-CPlayerPed::unk_22FEF0()
+CPlayerPed::SetFightStyle()
 {
 	if(m_pFight)
 		GetPlayerFight(this)->SetStyle(this);
@@ -220,7 +224,7 @@ CPlayerPed::SetInitialState()
 	m_fleeTimer = 0;
 	m_objective = OBJECTIVE_NONE;
 	m_prevObjective = OBJECTIVE_NONE;
-	unk_130_0 = 1;
+	bCollidesWithEntities = 1;
 	SetUsesCollision(true);
 	ClearAimFlag();
 	ClearLookFlag();
@@ -249,17 +253,17 @@ CPlayerPed::SetInitialState()
 	m_attachWepAmmo = 0;
 	m_bFreeAim = 0;
 	if (m_pFreeAimTarget == nil) {	// an invisible object that is aimed at while no target is locked
-		m_pFreeAimTarget = new CObject(gpModelIndices->unk_86, false);
+		m_pFreeAimTarget = new CObject(gpModelIndices->MI_FREEAIMTARGET, false);
 		((CObject*)m_pFreeAimTarget)->ObjectCreatedBy = 5;
 		CWorld::Add(m_pFreeAimTarget);
 	}
-	unk_D00 = CVector(0.0f, 0.0f, 0.0f);
+	m_vecLastVehiclePos = CVector(0.0f, 0.0f, 0.0f);
 	CMatrix matrix(*this);
 	*(CMatrix*)m_pFreeAimTarget = matrix;
 	m_pFreeAimTarget->bIsVisible = false;
 	m_pFreeAimTarget->bUsesCollision = false;
 	m_pFreeAimTarget->bHasPreRenderEffects = false;
-	bUnk48_51 = false;
+	bIsHidden = false;
 }
 
 CPad* GetPadFromPlayer(CPlayerPed*)
@@ -269,7 +273,7 @@ CPad* GetPadFromPlayer(CPlayerPed*)
 
 // The player kicks a dead ped that lies in front, and stops with it
 void
-CPlayerPed::unk_230348()
+CPlayerPed::SetDeadPedAsOpponent()
 {
 	if (m_pPointGunAt || !CGame::nastyGame || GetPedState() == PED_DRIVING || InVehicle())
 		return;
@@ -313,7 +317,7 @@ void
 CPlayerPed::ProcessControl()
 {
 	m_pFight->m_targets.Process();
-	if (bUnk48_51)
+	if (bIsHidden)
 		return;
 	if (m_nEvadeAmount != 0)
 		--m_nEvadeAmount;
@@ -322,11 +326,11 @@ CPlayerPed::ProcessControl()
 	if (m_Wanted.GetWantedLevel() > 0)
 		FindNewAttackPoints();
 	UpdateMeleeAttackers();
-	if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->m_vehType == VEHICLE_TYPE_BOAT) {
+	if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->GetVehicleType() == VEHICLE_TYPE_BOAT) {
 		bTryingToReachDryLand = true;
 	} else if (((CTimer::GetFrameCounter() + m_randomSeed) & 0xF) == 0) {
 		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(GetPosition(), 7.0f, NULL, false, true, false, false, false, false);
-		if (nearVeh && nearVeh->m_vehType == VEHICLE_TYPE_BOAT)
+		if (nearVeh && nearVeh->GetVehicleType() == VEHICLE_TYPE_BOAT)
 			bTryingToReachDryLand = true;
 		else
 			bTryingToReachDryLand = false;
@@ -345,7 +349,7 @@ CPlayerPed::ProcessControl()
 	}
 	CPed::ProcessControl();
 	SetNearbyPedsToInteractWithPlayer();
-	unk_230348();
+	SetDeadPedAsOpponent();
 	if (GetWasPostponed())
 		return;
 	CPad *padUsed = GetPadFromPlayer(this);
@@ -379,15 +383,15 @@ CPlayerPed::ProcessControl()
 	}
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !InVehicle()) {
 		// the sound of the chainsaw depends on the move and on whether the opponent is hit
-		if (GetFight(this)->GetFightMove().unk_120d50(this)->unk_14 > 0.0f) {
-			if (GetFight(this)->m_opponent && GetFight(this)->unk_125520(GetFight(this)->m_opponent))
+		if (GetFight(this)->GetFightMove().GetWeapon(this)->m_damage > 0.0f) {
+			if (GetFight(this)->m_opponent && GetFight(this)->HasHit(GetFight(this)->m_opponent))
 				DMAudio.PlayOneShot(m_audioEntityId, 54, 0.0f);
 			else
 				DMAudio.PlayOneShot(m_audioEntityId, 53, 0.0f);
 		} else
 			DMAudio.PlayOneShot(m_audioEntityId, 52, 0.0f);
 	}
-	if (!(InVehicle() && m_pMyVehicle && m_pMyVehicle->m_vehType == VEHICLE_TYPE_BICYCLE)) {
+	if (!(InVehicle() && m_pMyVehicle && m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BICYCLE)) {
 		if (GetMoveState() != PEDMOVE_RUN && GetMoveState() != PEDMOVE_SPRINT)
 			RestoreSprintEnergy(1.0f);
 		else if (GetMoveState() == PEDMOVE_RUN)
@@ -528,13 +532,13 @@ CPlayerPed::ProcessControl()
 			if (!m_bFreeAim && GetPedState() == PED_PASSENGER && HasDriveByWeapon(this) && bMayShootFromVehicle) {
 				SetPedState(PED_UNK_50);
 				StartFreeAim();
-				bUnkCCE_4 = false;
+				bDriveByAimsAhead = false;
 			}
-			if (m_bFreeAim && bUnkCCE_4) {
+			if (m_bFreeAim && bDriveByAimsAhead) {
 				m_pFreeAimTarget->SetPosition(GetInitialFreeAimPosition());
-				bUnkCCE_4 = false;
+				bDriveByAimsAhead = false;
 			}
-			if (!m_attachedTo || bUnkCCE_5) {
+			if (!m_attachedTo || bForcedFreeAim) {
 				if (TheCamera.Using1stPersonWeaponMode()) {
 					if (padUsed)
 						PlayerControlSniper(padUsed);
@@ -543,13 +547,13 @@ CPlayerPed::ProcessControl()
 						PlayerControl1stPersonRunAround(padUsed);
 				} else if (GetPedState() == PED_FIGHT) {
 					if (padUsed) {
-						if (unk_23ad18() || GetFight(this)->bUnk08_10)
+						if (unk_23ad18() || GetFight(this)->bIsHolding)
 							PlayerControlFighter(padUsed);
 						else
 							PlayerControlZelda(padUsed);
 					}
 				} else if (m_bFreeAim && (GetPedState() == PED_AIM_GUN || GetPedState() == PED_ATTACK || GetPedState() == PED_PASSENGER || GetPedState() == PED_UNK_50
-				  || GetPedState() == PED_IDLE && bUnkCCE_5 && m_attachedTo && (GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING || GetWeapon()->m_eWeaponState == WEAPONSTATE_READY))) {
+				  || GetPedState() == PED_IDLE && bForcedFreeAim && m_attachedTo && (GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING || GetWeapon()->m_eWeaponState == WEAPONSTATE_READY))) {
 					if (padUsed)
 						PlayerControlFreeAim(padUsed);
 				} else if (padUsed && GetPedState() != PED_PASSENGER) {
@@ -659,11 +663,11 @@ CPlayerPed::ReApplyMoveAnims()
 void
 CPlayerPed::SetRealMoveAnim()
 {
-	if (unk_23ae08())
+	if (IsPlayingFullSwimAnim())
 		return;
-	if (unk_1D0_59) {
+	if (m_nStandStillFrames) {
 		m_fMoveSpeed = 0.0f;
-		unk_1D0_59--;
+		m_nStandStillFrames--;
 	}
 	bool walkStartDone = false;
 	CAnimBlendAssociation *curWalkAssoc = GetAnimAssociation(GetClump(), ANIM_STD_WALK);
@@ -1041,8 +1045,13 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 
 	// the player does not leave the map
 	CVector speed = GetMoveSpeed();
-	speed.x = MaxF(MinF(speed.x, (1550.0f - GetPosition().x) * 0.01f), (-2100.0f - GetPosition().x) * 0.01f);
-	speed.y = MaxF(MinF(speed.y, (1900.0f - GetPosition().y) * 0.01f), (-1900.0f - GetPosition().y) * 0.01f);
+	float distance;
+	speed.x = MinF(speed.x, (1550.0f - GetPosition().x) * 0.01f);
+	distance = (-2100.0f - GetPosition().x);
+	speed.x = MaxF(speed.x, distance * 0.01f);
+	speed.y = MinF(speed.y, (1900.0f - GetPosition().y) * 0.01f);
+	distance = (-1900.0f - GetPosition().y);
+	speed.y = MaxF(speed.y, distance * 0.01f);
 	SetMoveSpeed(speed);
 	if (GetPedState() == PED_IDLE)
 		PlayIdleAnimations(padUsed);
@@ -1239,7 +1248,7 @@ CPlayerPed::PlayerControlSniper(CPad *padUsed)
 		bCrouchWhenShooting = false;
 	}
 
-	if(!padUsed->GetTarget() && !m_attachedTo && !bUnkCCE_5){
+	if(!padUsed->GetTarget() && !m_attachedTo && !bForcedFreeAim){
 		RestorePreviousState();
 		TheCamera.ClearPlayerWeaponMode();
 		return;
@@ -1275,15 +1284,15 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 		bCrouchWhenShooting = false;
 	}
 
-	if(!padUsed->GetTarget() && !m_attachedTo && !bUnkCCE_5){
+	if(!padUsed->GetTarget() && !m_attachedTo && !bForcedFreeAim){
 		RestorePreviousState();
 		TheCamera.ClearPlayerWeaponMode();
 	}
 
 	if(GetWeapon()->m_eWeaponType != WEAPONTYPE_CAMERA){
 		if(padUsed->GetWeapon() && CTimer::GetTimeInMilliseconds() > GetWeapon()->m_nTimer){
-			if(GetWeapon()->m_eWeaponState == WEAPONSTATE_OUT_OF_AMMO || GetFight(this)->bUnk08_9 || GetFight(this)->unk_125F78() ||
-			   GetFight(this)->GetFightMove().GetUnk28_34() || GetPedState() == PED_FALL || GetPedState() == PED_GETUP){
+			if(GetWeapon()->m_eWeaponState == WEAPONSTATE_OUT_OF_AMMO || GetFight(this)->bIsHeld || GetFight(this)->unk_125F78() ||
+			   GetFight(this)->GetFightMove().CannotBeInterrupted() || GetPedState() == PED_FALL || GetPedState() == PED_GETUP){
 				DMAudio.PlayFrontEndSound(59, 0);
 				GetWeapon()->m_nTimer = CTimer::GetTimeInMilliseconds() + CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_nFiringRate;
 			}else{
@@ -1299,7 +1308,6 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 	}
 }
 
-static inline double DoubleAbs(double x) { return x < 0.0 ? -x : x; }
 
 void
 CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
@@ -1307,15 +1315,15 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 	static float fPrevHeadingDiff = 180.0f;	// 0x486F8C, name ours
 	float leftRight = padUsed->SniperModeLookLeftRight();
 	float upDown = padUsed->SniperModeLookUpDown();
-	float maxAngle = 110.0f;
 	float minAngle = 50.0f;
+	float maxAngle = 110.0f;
 	CVector aimPos;
 
 	// the target moves along with the vehicle or the entity to which the player is attached
 	if (AimsFreelyFromVehicle()) {
 		aimPos = m_pFreeAimTarget->GetPosition();
 		CVector vehiclePos = m_pMyVehicle->GetPosition();
-		CVector moved = vehiclePos - unk_D00;
+		CVector moved = vehiclePos - m_vecLastVehiclePos;
 		leftRight *= 1.5f;
 		if ((float)DoubleAbs(moved.x) >= 0.1f || (float)DoubleAbs(moved.y) >= 0.1f || (float)DoubleAbs(moved.z) >= 0.1f) {
 			aimPos += moved;
@@ -1328,14 +1336,14 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 		SetMoveState(PEDMOVE_STILL);
 		SetRealMoveAnim();
 	}
-	if (m_attachedTo && bUnkCCE_5) {
+	if (m_attachedTo && bForcedFreeAim) {
 		aimPos = m_pFreeAimTarget->GetPosition();
 		CVector attachedPos = m_attachedTo->GetPosition();
-		CVector moved = attachedPos - unk_D00;
-		minAngle = 50.0f;
-		maxAngle = 110.0f;
+		CVector moved = attachedPos - m_vecLastVehiclePos;
 		aimPos += moved;
 		m_pFreeAimTarget->GetMatrix().SetTranslateOnly(aimPos);
+		minAngle = 50.0f;
+		maxAngle = 110.0f;
 	}
 
 	CMatrix invCamera;
@@ -1354,6 +1362,7 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 	CVector dir = m_pFreeAimTarget->GetPosition();
 	dir = invPlayer * dir;
 	dir.Normalise();
+	float newAngle;
 	float oldAngle = RADTODEG(acosf(DotProduct(dir, CVector(0.0f, 0.0f, 1.0f))));
 
 	float dist = Sqrt(SQR(aimPos.x - camPos.x) + SQR(aimPos.y - camPos.y) + SQR(aimPos.z - camPos.z));
@@ -1364,7 +1373,7 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 		dir = newPos;
 		dir = invPlayer * dir;
 		dir.Normalise();
-		float newAngle = RADTODEG(acosf(DotProduct(dir, CVector(0.0f, 0.0f, 1.0f))));
+		newAngle = RADTODEG(acosf(DotProduct(dir, CVector(0.0f, 0.0f, 1.0f))));
 
 		if ((newAngle >= minAngle || newAngle < minAngle && newAngle > oldAngle) &&
 			(newAngle <= maxAngle || (newAngle > maxAngle && newAngle < oldAngle))) {
@@ -1404,17 +1413,17 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 	if (CWorld::ProcessLineOfSight(camPos, m_pFreeAimTarget->GetPosition(), point, entity, true, true, true, true, false, false, false, false, false) && entity != this && entity != m_pMyVehicle) {
 		dir = invPlayer * m_pFreeAimTarget->GetPosition();
 		dir.Normalise();
-		float angle = RADTODEG(acosf(DotProduct(dir, CVector(0.0f, 0.0f, 1.0f))));
-		if (angle >= 45.0f && angle <= 124.0f)
+		newAngle = RADTODEG(acosf(DotProduct(dir, CVector(0.0f, 0.0f, 1.0f))));
+		if (newAngle >= 45.0f && newAngle <= 124.0f)
 			m_pFreeAimTarget->GetMatrix().SetTranslateOnly(point.GetPoint());
 	}
 
 	if (AimsFreelyFromVehicle()) {
-		unk_D00 = m_pMyVehicle->GetPosition();
+		m_vecLastVehiclePos = m_pMyVehicle->GetPosition();
 		ProcessVehicleAim();
-	} else if (bUnkCCE_5) {
+	} else if (bForcedFreeAim) {
 		if (m_attachedTo)
-			unk_D00 = m_attachedTo->GetPosition();
+			m_vecLastVehiclePos = m_attachedTo->GetPosition();
 	}
 }
 
@@ -1478,7 +1487,7 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 	int32 oldMove = fight->GetMove();
 	if(m_pPointGunAt){
 		if(m_nPedState == PED_FIGHT && GetWeapon()->IsTypeGun() && fight->m_opponent == m_pPointGunAt && fight->m_opponent->IsPed()
-		  && !fight->GetFightMove().bUnk28_34 && !IsPointBlankRange((CPed*)m_pPointGunAt)){
+		  && !fight->GetFightMove().CannotBeInterrupted() && !IsPointBlankRange((CPed*)m_pPointGunAt)){
 			fight->SetOpponent(this, nil, true);
 			setOpponent = false;
 			SetPedState(PED_AIM_GUN);
@@ -1488,7 +1497,7 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 			if(fight->m_opponent && gpFightMoves->IsMelee(GetWeapon()))
 				SetPedState(PED_FIGHT);
 		}
-	}else if(!fight->bUnk08_9 && !fight->GetFightMove().GetUnk28_34()){
+	}else if(!fight->bIsHeld && !fight->GetFightMove().CannotBeInterrupted()){
 		if(fight->m_opponent == nil || fight->GetMove() == gpFightMoves->GetSpecial(SPECIALMOVE_IDLE)){
 			if(m_nPedState == PED_FIGHT){
 				fight->SetOpponent(this, nil, true);
@@ -1526,19 +1535,22 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 		SetIdleAndResetAnim();
 }
 
+// The PS2 game has no multiplayer vehicle lookup.
+static inline CNetVehicle *FindNetVehicle(uint16 number) { return nil; }
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
 	bool targetJustDown = padUsed->TargetJustDown();
 
-	if(unk_CCC){
-		unk_CCC--;
-		if(unk_CCC == 0 && padUsed->GetTarget())
+	if(m_nAimAgainFrames){
+		m_nAimAgainFrames--;
+		if(m_nAimAgainFrames == 0 && padUsed->GetTarget())
 			targetJustDown = true;
 	}
 	bool inWater = GetIsInWater();
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-	if(m_bHasLockOnTarget && (!m_pPointGunAt || inWater) && !bUnkCCE_5){
+	if(m_bHasLockOnTarget && (!m_pPointGunAt || inWater) && !bForcedFreeAim){
 		TheCamera.ClearPlayerWeaponMode();
 		CWeaponEffects::ClearCrossHair();
 		ClearPointGunAt();
@@ -1555,7 +1567,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 	ProcessFight(padUsed);
 
-	if(inWater || GetFreeAim() && !padUsed->GetTarget() && !bUnkCCE_5 && !AimsFreelyFromVehicle()){
+	if(inWater || GetFreeAim() && !padUsed->GetTarget() && !bForcedFreeAim && !AimsFreelyFromVehicle()){
 		m_bFreeAim = false;
 		bAimsLeft = false;
 		bAimsForward = true;
@@ -1564,7 +1576,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 
 	if(weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM))
-		m_wepAccuracy = MinOp((float)playerWeaponAccuracy * 1.25f, 100.0f);
+		m_wepAccuracy = MinOp(playerWeaponAccuracy * 1.25f, 100.0f);
 	else
 		m_wepAccuracy = 100;
 
@@ -1640,22 +1652,22 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		}
 	}
 
-	if(m_pPointGunAt && GetWeapon()->m_eWeaponType == WEAPONTYPE_CHAINSAW && m_pPointGunAt->IsPed() && ((CPed*)m_pPointGunAt)->m_fHealth <= 0.0f && !bUnkCCE_5)
+	if(m_pPointGunAt && GetWeapon()->m_eWeaponType == WEAPONTYPE_CHAINSAW && m_pPointGunAt->IsPed() && ((CPed*)m_pPointGunAt)->m_fHealth <= 0.0f && !bForcedFreeAim)
 		ClearWeaponTarget();
 
-	if((padUsed->GetTarget() || GetPedState() == PED_UNK_50 || bUnkCCE_5 && m_attachedTo) && m_nSelectedWepSlot == m_currentWeapon &&
+	if((padUsed->GetTarget() || GetPedState() == PED_UNK_50 || bForcedFreeAim && m_attachedTo) && m_nSelectedWepSlot == m_currentWeapon &&
 	   (GetMoveState() != PEDMOVE_SPRINT || weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE) && !TheCamera.Using1stPersonWeaponMode() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM)){
-		if(bUnkCCE_5 && !m_attachedTo)
+		if(bForcedFreeAim && !m_attachedTo)
 			return;
-		if(unk_CCC)
+		if(m_nAimAgainFrames)
 			return;
 
 		if(padUsed->EnterFreeAim() && !m_bFreeAim && !IsOffBalance() && weaponInfo->m_eWeaponFire != WEAPON_FIRE_MELEE &&
 		   TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FIXED && !GetIsInWater()){
 			StartFreeAim();
 		}else if(!HasTarget() && !GetIsInWater()){
+			bool found = false;
 			if(!CCamera::m_bUseMouse3rdPerson){
-				bool found = false;
 				if(targetJustDown && !padUsed->NewState.LeftShoulder1 || TheCamera.m_bJustJumpedOutOf1stPersonBecauseOfTarget){
 					if(CollectAimTargets(this)){
 						found = FindAimTarget(this);
@@ -1712,10 +1724,11 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		}
 	}else if(HasTarget() && !GetFreeAim()){
 		ClearWeaponTarget();
-		unk_CCC = 6;
+		m_nAimAgainFrames = 6;
 	}
 
-	if(m_pPointGunAt){
+	CEntity *target = m_pPointGunAt;
+	if(target){
 		CVector markPos(0.0f, 0.0f, 0.0f);
 		CVector targetSpeed(0.0f, 0.0f, 0.0f);
 		if(m_pPointGunAt->IsPed()){
@@ -1727,11 +1740,16 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			if(netPed->GetStates()->IsA(PedType)){
 				cNetPedStates *states = netPed->GetStates();
 				cNetPedStates *pedStates = states;
-				if(((cNetPedState*)states->Get())->InVehicle())	// in a vehicle
-					states->Get();
-				targetSpeed = ((cNetPedState*)pedStates->Get())->unk_60;
+				CNetVehicle *vehicle = nil;
+				if(((cNetPedState*)states->Get())->InVehicle())
+					vehicle = FindNetVehicle(((cNetPedState*)states->Get())->m_nVehicle);
+				if(vehicle){
+					markPos = vehicle->GetState()->m_matrix.GetPosition();
+					targetSpeed = vehicle->GetState()->m_vecMoveSpeed;
+				}else
+					targetSpeed = ((cNetPedState*)pedStates->Get())->m_vecMoveSpeed;
 			}else
-				targetSpeed = netPed->GetState()->unk_60;
+				targetSpeed = netPed->GetState()->m_vecMoveSpeed;
 		}else
 			markPos = m_pPointGunAt->GetPosition();
 
@@ -1742,7 +1760,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			else
 				CWeaponEffects::MarkTarget(targetPos, 255, 0, 0, 225, 0.8f, m_pPointGunAt);
 		}
-		unk_C90 = targetPos;
+		m_vecTargetMarkPos = targetPos;
 		if(m_pPointGunAt->Is7() && m_pPointGunAt){
 			cNetPedStates *states = ((CNetPed*)m_pPointGunAt)->GetStates();
 			cNetPedStates *pedStates = states;
@@ -1891,7 +1909,7 @@ CPlayerPed::UpdateCameraWeaponModes(CPad *padUsed)
 		TheCamera.SetNewPlayerWeaponMode(45, 0, 0);
 		break;
 	default:
-		if(!bUnkCCE_5)
+		if(!bForcedFreeAim)
 			TheCamera.ClearPlayerWeaponMode();
 		break;
 	}
@@ -1968,7 +1986,7 @@ CPlayerPed::ClearWeaponTarget(bool unk)
 {
 	if (m_nPedType == PEDTYPE_PLAYER1) {
 		SetWeaponLockOnTarget(NULL);
-		if (!GetFight(this)->bUnk08_9)
+		if (!GetFight(this)->bIsHeld)
 			GetFight(this)->SetOpponent(this, nil, false);
 		TheCamera.ClearPlayerWeaponMode();
 		CWeaponEffects::ClearCrossHair();
@@ -1976,7 +1994,7 @@ CPlayerPed::ClearWeaponTarget(bool unk)
 	ClearPointGunAt();
 	m_bFreeAim = 0;
 	if (!unk)
-		unk_D14 = 0;
+		m_pLastTarget = 0;
 	if (bAimsFromVehicle) {
 		m_pLookTarget = NULL;
 		bAimsFromVehicle = false;
@@ -2186,12 +2204,12 @@ CPlayerPed::FindNewAttackPoints()
 {
 	// once in 16 frames: the other frames only allow the next search
 	if (((CTimer::GetFrameCounter() + 2) & 0xF) == 0) {
-		bUnkCCE_6 = false;
+		bAttackPointsSearched = false;
 		return;
 	}
-	if (bUnkCCE_6)
+	if (bAttackPointsSearched)
 		return;
-	bUnkCCE_6 = true;
+	bAttackPointsSearched = true;
 
 	CEntity *entities[6];
 	CVector attackerPos, dirTowardsUs, entAttackPoint;
@@ -2336,14 +2354,12 @@ CPlayerPed::UpdateMeleeAttackers()
 	}
 	// 6 directions
 	for (int16 i = 0; i < 6; i++) {
-		CPed *victim = m_pFight->m_pMeleeList[i];
+		CPed **list = m_pFight->m_pMeleeList;
+		CPed *&victim = list[i];
 		if (victim && victim != this) {
-			if (victim->IsDead()) {
-				m_pFight->m_pMeleeList[i] = nil;
-			} else if (victim->m_pedInObjective != this) {
-				m_pFight->m_pMeleeList[i] = nil;
-			} else if (victim->GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT && victim->GetObjective() != OBJECTIVE_KILL_CHAR_ANY_MEANS && victim->GetObjective() != OBJECTIVE_KILL_CHAR_ON_BOAT) {
-				m_pFight->m_pMeleeList[i] = nil;
+			if (victim->GetPedState() == PED_DEAD || victim->m_pedInObjective != this ||
+			    victim->GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT && victim->GetObjective() != OBJECTIVE_KILL_CHAR_ANY_MEANS && victim->GetObjective() != OBJECTIVE_KILL_CHAR_ON_BOAT) {
+				victim = nil;
 			} else {
 				GetMeleeAttackCoords(attackCoord, i, 2.0f);
 				if ((attackCoord - GetPosition()).MagnitudeSqr() > 12.25f)
@@ -2508,7 +2524,7 @@ CPlayerPed::StartFreeAim()
 	SetPointGunAt(m_pFreeAimTarget);
 	bool inVehicle = m_bFreeAim && m_pMyVehicle && InVehicle();
 	if (inVehicle) {
-		unk_D00 = m_pMyVehicle->GetPosition();
+		m_vecLastVehiclePos = m_pMyVehicle->GetPosition();
 		SetVehicleAnim(nil);
 		RslAnimBlendElementGroupRemoveAssociations(GetClump(), 0);
 		if (m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_BIKE) {
@@ -2537,7 +2553,7 @@ CPlayerPed::GetInitialFreeAimPosition() const
 	bool free = ped->m_bFreeAim && m_pMyVehicle && ped->InVehicle();
 	if (free || ped->GetPedState() == PED_PASSENGER) {
 		pos = m_pMyVehicle->GetPosition();
-		if (ped->bUnkCCE_4)
+		if (ped->bDriveByAimsAhead)
 			pos = pos + info->m_fRange * m_pMyVehicle->GetForward();
 		else if (ped->bSitsLeft)
 			pos = pos - info->m_fRange * m_pMyVehicle->GetRight();
@@ -2593,7 +2609,7 @@ CPlayerPed::CheatWantedLevel(int32 level)
 }
 
 void*
-CPlayerPed::unk_vt70()
+CPlayerPed::GetFightObject()
 {
 	if (gbOldFightSystem)
 		return &m_fight;
@@ -2609,7 +2625,7 @@ CPlayerPed::unk_vt74()
 }
 
 void*
-CPlayerPed::unk_vt78()
+CPlayerPed::GetFightAttackers()
 {
 	return &m_pFight->m_attackers;
 }
@@ -2638,7 +2654,7 @@ CPlayerPed::ControlButtonSprint(int32 type)
 {
 	bool canSprint = false;
 	CPad *pad = GetPadFromPlayer(nil);
-	if (!bUnkCCE_1 && (m_fSprintCounter > 0.0f || m_fCurrentStamina > 0.0f))
+	if (!bCannotSprint && (m_fSprintCounter > 0.0f || m_fCurrentStamina > 0.0f))
 		canSprint = true;
 	if (pad->AccelerateJustDown() && canSprint)
 		m_fSprintCounter = Min(aSprintTypes[type].max, m_fSprintCounter + aSprintTypes[type].pressEnergy);
@@ -2711,10 +2727,10 @@ CPlayerPed::SetWeaponLockOnTarget(CEntity *target)
 {
 	CPed::SetWeaponLockOnTarget(target);
 	if (!CGame::nastyGame && target) {
-		if (unk_D14)
-			unk_D14->CleanUpOldReference(&unk_D14);
-		unk_D14 = target;
-		target->RegisterReference(&unk_D14);
+		if (m_pLastTarget)
+			m_pLastTarget->CleanUpOldReference(&m_pLastTarget);
+		m_pLastTarget = target;
+		target->RegisterReference(&m_pLastTarget);
 	}
 }
 
@@ -2740,7 +2756,7 @@ CPlayerPed::GetTargets()
 }
 
 bool
-CPlayerPed::unk_23ae08()
+CPlayerPed::IsPlayingFullSwimAnim()
 {
 	for (CAnimBlendLink *link = RslElementGroupGetAnimBlend(GetClump())->link.next; link; link = link->next)
 		if (((CAnimBlendAssociation*)link)->flags & ASSOC_SWIM)
@@ -2752,7 +2768,7 @@ CPlayerPed::unk_23ae08()
 void
 CPlayerPed::Render()
 {
-	if(!bUnk48_51)
+	if(!bIsHidden)
 		CPed::Render();
 }
 

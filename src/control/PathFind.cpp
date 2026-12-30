@@ -130,7 +130,7 @@ void CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVect
 		return;
 	}
 	search.GetPath(&request);
-	int32 numNodes = FMin((float)maxNumNodes, (float)(request.numNodes - 1));
+	int32 numNodes = FMin(maxNumNodes, request.numNodes - 1);
 	for(int32 i = 0; i < numNodes; i++)
 		nodes[i] = &m_pathNodes[path[i + 1]];
 	*pNumNodes = numNodes;
@@ -884,14 +884,15 @@ CVector CPathFind::TakeWidthIntoAccountForWandering(CPathNode *nextNode, uint16 
 {
 	CVector pos = nextNode->GetPosition();
 	pos.x += ((random % 16) - 7) * nextNode->width * WIDTH_TO_PED_NODE_WIDTH;
-	pos.y += ((random / 16) % 16 - 7) * nextNode->width * WIDTH_TO_PED_NODE_WIDTH;
+	int8 hi = random >> 4;
+	pos.y += ((hi & 15) - 7) * nextNode->width * WIDTH_TO_PED_NODE_WIDTH;
 	return pos;
 }
 
 void CPathFind::TakeWidthIntoAccountForCoors(CPathNode *node1, CPathNode *node2, uint16 random, float *x, float *y)
 {
 	*x += ((random % 16) - 7) * Min(node1->width, node2->width) * WIDTH_TO_PED_NODE_WIDTH;
-	*y += ((random / 16) % 16 - 7) * Min(node1->width, node2->width) * WIDTH_TO_PED_NODE_WIDTH;
+	*y += (((int16(random) >> 4) & 15) - 7) * Min(node1->width, node2->width) * WIDTH_TO_PED_NODE_WIDTH;
 }
 
 float CCarPathLink::OneWayLaneOffset()

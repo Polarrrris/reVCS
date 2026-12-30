@@ -4,64 +4,44 @@
 #include "stages.h"
 #include "vertexlist.h"
 
-struct sVifTag { uint64 dma; uint32 vif0, vif1; };	// one quadword
+struct sVifTag { uint64 dma; uint32 vif0, vif1;
+	void Set(uint32 a, uint32 b, uint32 d, uint32 addr = 0) { dma = d | (uint64)addr << 32; vif0 = a; vif1 = b; }
+};	// one quadword
 enum { DMA_CNT = 0x10000000, DMA_REF = 0x30000000, DMA_RET = 0x60000000 };
 enum { VIF_FLUSHE = 0x10000000, VIF_MSCAL = 0x14000000, VIF_STMASK = 0x20000000, VIF_STROW = 0x30000000, VIF_UNPACK_V4_32 = 0x6C000000, VIF_UNPACK_V4_32_MASK = 0x7C000000 };
-
-inline void
-AddTag(sVifTag *&p, uint64 dma, uint32 vif0, uint32 vif1)
-{
-	p->dma = dma;
-	p->vif0 = vif0;
-	p->vif1 = vif1;
-	p++;
-}
-
-// the elements of the mask come from row instead of from memory
-inline void
-AddMask(sVifTag *&p, uint32 mask, float x, float y, float z, float w)
-{
-	AddTag(p, DMA_REF, VIF_STMASK, mask);
-	AddTag(p, DMA_CNT | 1, 0, VIF_STROW);
-	*(CVuVector*)p = CVuVector(x, y, z, w);
-	p++;
-}
-
-inline void
-AddStream(sVifTag *&p, void *stream, uint32 first, uint32 num, uint32 command, uint32 address)
-{
-	AddTag(p, (uint64)(num | DMA_REF) | (uint64)((uint32)stream + first * 16) << 32, 0, address | command | num << 16);
-}
 
 // A batch has at most layout->numVertices vertices; the next one repeats the last two, because it is a strip
 cVertexList *
 CreateVertexList(tVertexStreams *streams, uint32 numVertices, int32 format, cVertexFormat *layout)
 {
 	uint32 numParts = 0;
-	uint32 first, next;
-	for(first = 0; first != numVertices; first = next){
-		next = first + layout->numVertices;
-		if(next < numVertices)
-			next -= 2;
-		else
+	uint32 first = 0;
+	while(first != numVertices){
+		uint32 num = layout->numVertices;
+		uint32 next;
+		if(first + num >= numVertices)
 			next = numVertices;
+		else
+			next = first + num - 2;
+		first = next;
 		numParts++;
 	}
 
-	uint32 hasPositions = format & 1;
-	uint32 hasUVs = format & 4;
+	uint32 bits = format;
 	int32 numTags = 3;
-	for(uint32 bits = format; bits; bits >>= 1)
+	for(; bits; bits >>= 1)
 		numTags += bits & 1;
-	if(hasPositions)
+	if(format & 1)
 		numTags += 3;
-	if(hasUVs)
+	if(format & 4)
 		numTags += 3;
 	sVifTag *p = (sVifTag*)new uint8[numTags * numParts * sizeof(sVifTag)];
 	cVertexList *list = new cVertexList(numParts, p);
 
 	uint32 part = 0;
-	for(first = 0; first != numVertices; first = next){
+	first = 0;
+	while(first != numVertices){
+		uint32 next;
 		uint32 num = layout->numVertices;
 		if(first + num >= numVertices){
 			next = numVertices;
@@ -70,30 +50,65 @@ CreateVertexList(tVertexStreams *streams, uint32 numVertices, int32 format, cVer
 			next = first + num - 2;
 		list->m_parts[part++] = p;
 
-		AddTag(p, DMA_CNT | 1, VIF_FLUSHE, (layout->commands[4] - 1) | VIF_UNPACK_V4_32 | 1 << 16);
+		p->Set(VIF_FLUSHE, (layout->commands[4] - 1) | VIF_UNPACK_V4_32 | 1 << 16, DMA_CNT | 1);
+		p++;
 		uint32 *header = (uint32*)p;
 		header[0] = 0;
 		header[1] = 0;
 		header[2] = num;
 		header[3] = num | 0x8000;
 		p++;
-		if(hasPositions){
-			AddMask(p, 0x40404040, 0.0f, 0.0f, 0.0f, 0.0f);
-			AddStream(p, streams->positions, first, num, VIF_UNPACK_V4_32_MASK, layout->commands[4]);
+		if(format & 1){
+			p->Set(VIF_STMASK, 0x40404040, DMA_REF);
+			p++;
+			p->Set(0, VIF_STROW, DMA_CNT | 1);
+			p++;
+			*(CVuVector*)p = CVuVector(0.0f, 0.0f, 0.0f, 0.0f);
+			p++;
+			uint32 address = first * 16 + (uint32)streams->positions;
+			uint32 command = layout->commands[4] | VIF_UNPACK_V4_32_MASK;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
 		}
-		if(format & 2)
-			AddStream(p, streams->normals, first, num, VIF_UNPACK_V4_32, layout->commands[5]);
-		if(hasUVs){
-			AddMask(p, 0x50505050, 0.0f, 0.0f, 1.0f, 0.0f);
-			AddStream(p, streams->uvs, first, num, VIF_UNPACK_V4_32_MASK, layout->commands[6]);
+		if(format & 2){
+			uint32 address = first * 16 + (uint32)streams->normals;
+			uint32 command = layout->commands[5] | VIF_UNPACK_V4_32;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
 		}
-		if(format & 8)
-			AddStream(p, streams->unk_8, first, num, VIF_UNPACK_V4_32, layout->commands[7]);
-		if(format & 0x10)
-			AddStream(p, streams->unk_10, first, num, VIF_UNPACK_V4_32, layout->commands[8]);
-		if(format & 0x20)
-			AddStream(p, streams->unk_14, first, num, VIF_UNPACK_V4_32, layout->commands[9]);
-		AddTag(p, DMA_RET, 0, 0);
+		if(format & 4){
+			p->Set(VIF_STMASK, 0x50505050, DMA_REF);
+			p++;
+			p->Set(0, VIF_STROW, DMA_CNT | 1);
+			p++;
+			*(CVuVector*)p = CVuVector(0.0f, 0.0f, 1.0f, 0.0f);
+			p++;
+			uint32 address = first * 16 + (uint32)streams->uvs;
+			uint32 command = layout->commands[6] | VIF_UNPACK_V4_32_MASK;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
+		}
+		if(format & 8){
+			uint32 address = first * 16 + (uint32)streams->unk_8;
+			uint32 command = layout->commands[7] | VIF_UNPACK_V4_32;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
+		}
+		if(format & 0x10){
+			uint32 address = first * 16 + (uint32)streams->unk_10;
+			uint32 command = layout->commands[8] | VIF_UNPACK_V4_32;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
+		}
+		if(format & 0x20){
+			uint32 address = first * 16 + (uint32)streams->unk_14;
+			uint32 command = layout->commands[9] | VIF_UNPACK_V4_32;
+			p->Set(0, num << 16 | command, num | DMA_REF, address);
+			p++;
+		}
+		p->Set(0, 0, DMA_RET);
+		p++;
+		first = next;
 	}
 	return list;
 }

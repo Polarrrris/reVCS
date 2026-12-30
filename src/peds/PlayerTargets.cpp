@@ -65,13 +65,14 @@ tPlayerTarget::SetBox(float minX, float minY, float maxX, float maxY)
 void
 CPlayerTargets::Update(int32 kind)
 {
-	CPed *owner = m_pOwner;
+	int32 i;
 	float range;
 	switch(kind){
 	case PEDS: range = 40.0f; break;
 	case VEHICLES: range = 80.0f; break;
 	case OBJECTS: range = 20.0f; break;
 	}
+	CPed *owner = m_pOwner;
 	CRect rect;
 	const CVector &pos = owner->GetPosition();
 	float rangeSq = range * range;
@@ -79,10 +80,10 @@ CPlayerTargets::Update(int32 kind)
 	rect.top = pos.y - range;
 	rect.right = pos.x + range;
 	rect.bottom = pos.y + range;
-	int32 minX = GetSectorIndexX(rect.left);
-	int32 minY = GetSectorIndexY(rect.top);
-	int32 maxX = GetSectorIndexX(rect.right);
-	int32 maxY = GetSectorIndexY(rect.bottom);
+	int32 minX = Max(GetSectorIndexX(rect.left), 0);
+	int32 minY = Max(GetSectorIndexY(rect.top), 0);
+	int32 maxX = Min(GetSectorIndexX(rect.right), NUMSECTORS_X - 1);
+	int32 maxY = Min(GetSectorIndexY(rect.bottom), NUMSECTORS_Y - 1);
 	m_lists[kind].m_count = 0;
 
 	for(int32 y = minY; y <= maxY; y++)
@@ -100,9 +101,9 @@ CPlayerTargets::Update(int32 kind)
 				float distSq = dist.MagnitudeSqr();
 				if(distSq > rangeSq)
 					continue;
-				CColModel *colModel = CModelInfo::GetColModel(entity->GetModelIndex());
-				const CVector &max = colModel->boundingBox.max;
+				CColModel *colModel = entity->GetColModel();
 				const CVector &min = colModel->boundingBox.min;
+				const CVector &max = colModel->boundingBox.max;
 				if(max.z - min.z < 0.2f)
 					continue;
 				float distance = Sqrt(distSq);
@@ -119,25 +120,30 @@ CPlayerTargets::Update(int32 kind)
 					}else
 						high = mid;
 				}
-				int32 last = m_lists[kind].m_count - 1;
-				if(m_lists[kind].m_count == tPlayerTargetList::NUM_TARGETS){
-					last = tPlayerTargetList::NUM_TARGETS - 2;
-					rangeSq = SQR(m_lists[kind].m_targets[tPlayerTargetList::NUM_TARGETS - 2].m_distance);
-				}
-				for(int32 i = last; i >= low; i--){
+				int32 last = m_lists[kind].m_count;
+				if(last == tPlayerTargetList::NUM_TARGETS){
+					last -= 2;
+					rangeSq = SQR(m_lists[kind].m_targets[last].m_distance);
+				}else
+					last--;
+				for(i = last; i >= low; i--){
 					if(m_lists[kind].m_targets[i].m_pEntity)
 						m_lists[kind].m_targets[i].m_pEntity->CleanUpOldReference(&m_lists[kind].m_targets[i].m_pEntity);
 					m_lists[kind].m_targets[i + 1] = m_lists[kind].m_targets[i];
 					if(m_lists[kind].m_targets[i + 1].m_pEntity)
 						m_lists[kind].m_targets[i + 1].m_pEntity->RegisterReference(&m_lists[kind].m_targets[i + 1].m_pEntity);
 				}
-				m_lists[kind].m_targets[low].SetEntity(entity);
+				if(m_lists[kind].m_targets[low].m_pEntity)
+					m_lists[kind].m_targets[low].m_pEntity->CleanUpOldReference(&m_lists[kind].m_targets[low].m_pEntity);
+				m_lists[kind].m_targets[low].m_pEntity = entity;
+				if(m_lists[kind].m_targets[low].m_pEntity)
+					m_lists[kind].m_targets[low].m_pEntity->RegisterReference(&m_lists[kind].m_targets[low].m_pEntity);
 				m_lists[kind].m_targets[low].m_distance = distance;
 				m_lists[kind].m_targets[low].m_minX = min.x;
 				m_lists[kind].m_targets[low].m_maxX = max.x;
 				m_lists[kind].m_targets[low].m_minY = min.y;
 				m_lists[kind].m_targets[low].m_maxY = max.y;
-				m_lists[kind].m_targets[low].m_radius = CModelInfo::GetColModel(entity->GetModelIndex())->boundingSphere.radius;
+				m_lists[kind].m_targets[low].m_radius = entity->GetBoundRadius();
 				m_lists[kind].m_targets[low].m_speedSq = 0.0f;
 				m_lists[kind].m_targets[low].m_moveSpeed.x = 0.0f;
 				m_lists[kind].m_targets[low].m_moveSpeed.y = 0.0f;
@@ -151,27 +157,28 @@ CPlayerTargets::Update(int32 kind)
 
 	switch(kind){
 	case PEDS: {
-		for(int32 i = 0; i < m_lists[PEDS].m_count; i++){
-			tPlayerTarget *target = &m_lists[PEDS].m_targets[i];
-			if(static_cast<CPed*>(target->m_pEntity)->InVehicle())
-				target->bInVehicle = true;
-			target->UpdateSpeed();
-			target->m_radius = 0.4f;
-			target->m_groundOffset = -1.04f;
-			target->bUseRadius = true;
+		for(i = 0; i < m_lists[kind].m_count; i++){
+			if(static_cast<CPed*>(m_lists[kind].m_targets[i].m_pEntity)->InVehicle())
+				m_lists[kind].m_targets[i].bInVehicle = true;
+			m_lists[kind].m_targets[i].UpdateSpeed();
+			m_lists[kind].m_targets[i].m_radius = 0.4f;
+			m_lists[kind].m_targets[i].m_groundOffset = -1.04f;
+			m_lists[kind].m_targets[i].bUseRadius = true;
 		}
 		// peds that stand together get one box around all of them
 		int32 groups[2048];
-		int32 num = 0, numGroups = 0;
-		for(int32 i = 0; i < m_lists[kind].m_count && num < 2048; i++){
+		int32 num = 0;
+		float groupRangeSq = SQR(1.6f);
+		int32 numGroups = 0;
+		CVector dist;
+		for(i = 0; i < m_lists[kind].m_count && num < 2048; i++){
 			groups[num] = i;
 			bool found = false;
 			if(static_cast<CPed*>(m_lists[kind].m_targets[i].m_pEntity)->m_nMoveState < PEDMOVE_WALK){
 				for(int32 j = 0; j < m_lists[kind].m_count && num < 2048; j++)
 					if(i != j && static_cast<CPed*>(m_lists[kind].m_targets[j].m_pEntity)->m_nMoveState < PEDMOVE_WALK){
-						CVector dist;
 						dist = m_lists[kind].m_targets[i].m_pEntity->GetPosition() - m_lists[kind].m_targets[j].m_pEntity->GetPosition();
-						if(dist.MagnitudeSqr() < SQR(1.6f)){
+						if(dist.MagnitudeSqr() < groupRangeSq){
 							if(!found)
 								num++;
 							found = true;
@@ -184,19 +191,22 @@ CPlayerTargets::Update(int32 kind)
 				}
 			}
 		}
+		i = 0;
 		if(numGroups)
-			for(int32 i = 0; i < num; i++){
+			for(; i < num; i++){
 				CVector min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f);
 				int32 first = groups[i];
 				while(groups[i] != -1){
-					if(groups[i] != first){
-						CVector dist = m_lists[kind].m_targets[groups[i]].m_pEntity->GetPosition() - m_lists[kind].m_targets[first].m_pEntity->GetPosition();
-						CVector local = Multiply3x3(dist, m_lists[kind].m_targets[first].m_pEntity->GetMatrix());
-						if(local.x < min.x) min.x = local.x;
-						if(local.x > max.x) max.x = local.x;
-						if(local.y < min.y) min.y = local.y;
-						if(local.y > max.y) max.y = local.y;
+					if(first == groups[i]){
+						i++;
+						continue;
 					}
+					CVector dist = m_lists[kind].m_targets[groups[i]].m_pEntity->GetPosition() - m_lists[kind].m_targets[first].m_pEntity->GetPosition();
+					CVector local = Multiply3x3(dist, m_lists[kind].m_targets[first].m_pEntity->GetMatrix());
+					if(local.x < min.x) min.x = local.x;
+					if(local.x > max.x) max.x = local.x;
+					if(local.y < min.y) min.y = local.y;
+					if(local.y > max.y) max.y = local.y;
 					i++;
 				}
 				min.x -= 0.564f;
@@ -208,65 +218,62 @@ CPlayerTargets::Update(int32 kind)
 		break;
 	}
 	case VEHICLES: {
-		tPlayerTargetList *list = &m_lists[VEHICLES];
-		for(int32 i = 0; i < list->m_count; i++){
-			tPlayerTarget *target = &list->m_targets[i];
-			CEntity *entity = target->m_pEntity;
-			target->UpdateSpeed();
-			target->bUseRadius = false;
-			target->m_groundOffset = -CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.min.z;
+		for(i = 0; i < m_lists[kind].m_count; i++){
+			CEntity *entity = m_lists[kind].m_targets[i].m_pEntity;
+			m_lists[kind].m_targets[i].UpdateSpeed();
+			m_lists[kind].m_targets[i].m_groundOffset = -entity->GetColModel()->boundingBox.min.z;
+			m_lists[kind].m_targets[i].bUseRadius = false;
 		}
 		break;
 	}
 	case OBJECTS: {
-		tPlayerTargetList *list = &m_lists[OBJECTS];
-		for(int32 i = 0; i < list->m_count; i++){
-			CEntity *entity = list->m_targets[i].m_pEntity;
+		for(i = 0; i < m_lists[kind].m_count; i++){
+			CEntity *entity = m_lists[kind].m_targets[i].m_pEntity;
 			int32 model = entity->GetModelIndex();
 			CColModel *colModel = CModelInfo::GetColModel(model);
 			// an object of the same model has its box already. But the original compares the entity with itself, so all get the box of the first
 			bool found = false;
 			for(int32 j = 0; j < i && !found; j++)
 				if(entity->GetModelIndex() == model){
-					list->m_targets[i].m_maxX = list->m_targets[j].m_maxX;
-					list->m_targets[i].m_maxY = list->m_targets[j].m_maxY;
-					list->m_targets[i].m_minX = list->m_targets[j].m_minX;
-					list->m_targets[i].m_minY = list->m_targets[j].m_minY;
-					list->m_targets[i].m_radius = list->m_targets[j].m_radius;
+					m_lists[kind].m_targets[i].m_maxX = m_lists[kind].m_targets[j].m_maxX;
+					m_lists[kind].m_targets[i].m_maxY = m_lists[kind].m_targets[j].m_maxY;
+					m_lists[kind].m_targets[i].m_minX = m_lists[kind].m_targets[j].m_minX;
+					m_lists[kind].m_targets[i].m_minY = m_lists[kind].m_targets[j].m_minY;
+					m_lists[kind].m_targets[i].m_radius = m_lists[kind].m_targets[j].m_radius;
 					found = true;
 				}
 			if(!found){
 				// the box of the spheres that a ped can touch
-				CVector min(999999.0f, 999999.0f, colModel->boundingBox.min.z);
+				float bottom = colModel->boundingBox.min.z;
+				CVector min(999999.0f, 999999.0f, bottom);
 				CVector max(-999999.0f, -999999.0f, colModel->boundingBox.max.z);
 				bool any = false;
-				for(int32 j = 0; j < colModel->numSpheres; j++){
-					CVector centre;
-					centre.x = colModel->spheres[j].center.x;
-					centre.y = colModel->spheres[j].center.y;
-					centre.z = colModel->spheres[j].center.z;
-					float radius = colModel->spheres[j].radius;
-					if(centre.z <= min.z + 2.08f){
-						if(centre.x + radius > max.x) max.x = centre.x + radius;
-						if(centre.y + radius > max.y) max.y = centre.y + radius;
-						if(centre.x - radius < min.x) min.x = centre.x - radius;
-						if(centre.y - radius < min.y) min.y = centre.y - radius;
-						any = true;
+				if(colModel->numSpheres){
+					for(int32 j = 0; j < colModel->numSpheres; j++){
+						CVector centre = colModel->spheres[j].center;
+						float radius = colModel->spheres[j].radius;
+						if(centre.z <= bottom + 2.08f){
+							if(centre.x + radius > max.x) max.x = centre.x + radius;
+							if(centre.y + radius > max.y) max.y = centre.y + radius;
+							if(centre.x - radius < min.x) min.x = centre.x - radius;
+							if(centre.y - radius < min.y) min.y = centre.y - radius;
+							any = true;
+						}
 					}
 				}
 				if(!any){
-					list->m_targets[i].SetBox(0.0f, 0.0f, 0.0f, 0.0f);
-					list->m_targets[i].bUseRadius = true;
+					m_lists[kind].m_targets[i].SetBox(0.0f, 0.0f, 0.0f, 0.0f);
+					m_lists[kind].m_targets[i].bUseRadius = true;
 				}else{
 					m_lists[kind].m_targets[i].SetBox(min.x, min.y, max.x, max.y);
 					float ratio = (max.x - min.x) / (max.y - min.y) - 1.0f;
 					if(ratio >= -0.1f && ratio <= 0.1f)
 						m_lists[kind].m_targets[i].bUseRadius = true;
 					else
-						list->m_targets[i].bUseRadius = false;
+						m_lists[kind].m_targets[i].bUseRadius = false;
 				}
 			}
-			list->m_targets[i].m_groundOffset = -CModelInfo::GetColModel(model)->boundingBox.min.z;
+			m_lists[kind].m_targets[i].m_groundOffset = -CModelInfo::GetColModel(model)->boundingBox.min.z;
 		}
 		break;
 	}
@@ -300,27 +307,27 @@ tPlayerTarget::UpdateSpeed()
 	switch(entity->GetType()){
 	case ENTITY_TYPE_PED: {
 		CPed *ped = (CPed*)entity;
-		if(!ped->bUnk1D8_28){
+		if(!ped->bWasSeeking){
 			m_moveSpeed = ped->m_vecMoveSpeed;
 			m_speedSq = m_moveSpeed.MagnitudeSqr();
 		}else{
 			switch(ped->m_nMoveState){
 			case PEDMOVE_WALK:
-				m_moveSpeed = ped->unk_420;
+				m_moveSpeed = ped->m_vecToSeekPos;
 				m_moveSpeed.z = 0.0f;
 				m_moveSpeed.Normalise();
 				m_moveSpeed *= 0.4f;
 				m_speedSq = 0.4f * 0.4f;
 				break;
 			case PEDMOVE_RUN:
-				m_moveSpeed = ped->unk_420;
+				m_moveSpeed = ped->m_vecToSeekPos;
 				m_moveSpeed.z = 0.0f;
 				m_moveSpeed.Normalise();
 				m_moveSpeed *= 0.8f;
 				m_speedSq = 0.8f * 0.8f;
 				break;
 			case PEDMOVE_SPRINT:
-				m_moveSpeed = ped->unk_420;
+				m_moveSpeed = ped->m_vecToSeekPos;
 				m_moveSpeed.z = 0.0f;
 				m_moveSpeed.Normalise();
 				m_moveSpeed *= 2.0f;

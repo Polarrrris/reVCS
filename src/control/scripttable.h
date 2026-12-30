@@ -1082,7 +1082,7 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandIsCharOutsideMovementConstraintZone,	// 437
 	&CRunningScript::CommandIsCharMovementConstraintZoneEnabled,	// 438
 	&CRunningScript::CommandIsCharBlockedByMovementConstraintZone,	// 439
-	&CRunningScript::CommandSetCarFlag26823,	// 43A
+	&CRunningScript::CommandSetCarCanFireProjectiles,	// 43A
 	&CRunningScript::CommandHasCollNoObj,	// 43B
 	&CRunningScript::CommandSetColl43c,	// 43C
 	&CRunningScript::CommandSetColl43d,	// 43D
@@ -1134,7 +1134,7 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandGetEmpireState,	// 46B
 	&CRunningScript::CommandGetEmpireHeading,	// 46C
 	&CRunningScript::CommandGetCharModelScreenRect,	// 46D
-	&CRunningScript::CommandTestAndClearCarFlag26825,	// 46E
+	&CRunningScript::CommandTestAndClearCarPhotographed,	// 46E
 	&CRunningScript::CommandGetCarModelScreenRect,	// 46F
 	&CRunningScript::CommandGetActiveCameraCoordinates,	// 470
 	&CRunningScript::CommandGetActiveCameraPointAt,	// 471
@@ -1206,8 +1206,8 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandGetNumberOfCharScriptColourSets,	// 4B3
 	&CRunningScript::CommandPlayCharAnimWithBlend,	// 4B4
 	&CRunningScript::CommandSetPedCollision,	// 4B5
-	&CRunningScript::CommandSetCharFlag1c831,	// 4B6
-	&CRunningScript::CommandSetCharFlag1c832,	// 4B7
+	&CRunningScript::CommandSetCharUsesFollowPathSeek,	// 4B6
+	&CRunningScript::CommandSetCharUsesPathSeek,	// 4B7
 	&CRunningScript::CommandHasObjectCollidedWithCar,	// 4B8
 	&CRunningScript::CommandSetCharUsePednodeSeekFlags,	// 4B9
 	&CRunningScript::CommandResetObjectNumCollidedEntities,	// 4BA
@@ -1254,7 +1254,7 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandFireRocketProjectileFromChar,	// 4E3
 	&CRunningScript::CommandSetCharFlag1c833,	// 4E4
 	&CRunningScript::CommandSetNumberOfEmpireBusinessSitesOwned,	// 4E5
-	&CRunningScript::CommandSetCharFlag1d814,	// 4E6
+	&CRunningScript::CommandSetCharRenderInCarFromAnyDistance,	// 4E6
 	&CRunningScript::CommandHasCollisionLoadedAtCoords,	// 4E7
 	&CRunningScript::CommandIsVehiclePerformingWheelie,	// 4E8
 	&CRunningScript::CommandIsVehiclePerformingStoppie,	// 4E9
@@ -1272,8 +1272,8 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetRadarZoom,	// 4F5
 	&CRunningScript::CommandEnableEmpireStats,	// 4F6
 	&CRunningScript::CommandDisplayTextBeforeFade,	// 4F7
-	&CRunningScript::CommandIsCharFightFlag9,	// 4F8
-	&CRunningScript::CommandIsCharFightFlag10,	// 4F9
+	&CRunningScript::CommandIsCharHeld,	// 4F8
+	&CRunningScript::CommandIsCharHoldingPed,	// 4F9
 	&CRunningScript::CommandSetCarFlag26828,	// 4FA
 	&CRunningScript::CommandGetStreamedTrackPositionSampleCount,	// 4FB
 	&CRunningScript::CommandGang4fc,	// 4FC
@@ -1283,12 +1283,12 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetCharCantBeAttackedByMembersOfGang,	// 500
 	&CRunningScript::CommandSetCharCanBeAttackedByMembersOfGang,	// 501
 	&CRunningScript::CommandClearCharGangAttackedFlags,	// 502
-	&CRunningScript::CommandSetCharFlag6f41,	// 503
+	&CRunningScript::CommandSetCharMovesWithoutCollision,	// 503
 	&CRunningScript::CommandUnused504,	// 504
 	&CRunningScript::CommandCharAttackEntityUsingFlyby,	// 505
-	&CRunningScript::CommandSetCharFlag1d829,	// 506
+	&CRunningScript::CommandSetCharHitByShotsAtVehicle,	// 506
 	&CRunningScript::CommandSetMissionCharTalkSfx,	// 507
-	&CRunningScript::CommandSetCharFlag1d834,	// 508
+	&CRunningScript::CommandSetCharCannotBeHitInFight,	// 508
 	&CRunningScript::CommandSetRadarInteriorOrigin,	// 509
 	&CRunningScript::CommandRegisterEmpireAttackSuccessful,	// 50A
 	&CRunningScript::CommandRegisterEmpireAttackUnsuccessful,	// 50B
@@ -1329,7 +1329,7 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandGetRadioChannelAllValues,	// 52E
 	&CRunningScript::CommandReturnPlayerWeapons,	// 52F
 	&CRunningScript::CommandDisableSplashScreenWhenMovingBetweenLevels,	// 530
-	&CRunningScript::CommandSetCharFlag1d835,	// 531
+	&CRunningScript::CommandSetCharDoesNotGetBackOn,	// 531
 	&CRunningScript::CommandPlayerInfiniteOxygenFlag,	// 532
 	&CRunningScript::CommandRemoveCarDoor,	// 533
 	&CRunningScript::CommandAllowPlanesToMove,	// 534
@@ -1346,7 +1346,7 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetCharSayPickupCashPedComment,	// 53F
 	&CRunningScript::CommandSetStreamedTrackPositionSampleCount,	// 540
 	&CRunningScript::CommandGetCarPathNodePosition,	// 541
-	&CRunningScript::CommandSetCharFlag1d837,	// 542
+	&CRunningScript::CommandSetCharIsFreeToAttack,	// 542
 	&CRunningScript::CommandSetCharFlag1d836,	// 543
 	&CRunningScript::CommandSetBlockSniperBulletByBuildings,	// 544
 	&CRunningScript::CommandSetCameraFov,	// 545
@@ -1355,9 +1355,9 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetRadarEntrance,	// 548
 	&CRunningScript::CommandKeepBlipsNearPlayer,	// 549
 	&CRunningScript::CommandSetTextFont,	// 54A
-	&CRunningScript::CommandSetCharValue1d838,	// 54B
+	&CRunningScript::CommandSetCharDiveAwaySide,	// 54B
 	&CRunningScript::CommandSetGameProgress,	// 54C
-	&CRunningScript::CommandSetCharFlag1d840,	// 54D
+	&CRunningScript::CommandSetCharMovesOverWhenJacked,	// 54D
 	&CRunningScript::CommandGetNumberOfWeaponsToReturnToPlayer,	// 54E
 	&CRunningScript::CommandSetPhotographHasNotBeenTaken,	// 54F
 	&CRunningScript::CommandAddToStatECd,	// 550
@@ -1368,8 +1368,8 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandIsLineOfSightBlocked,	// 555
 	&CRunningScript::CommandSetNearclipZLimit,	// 556
 	&CRunningScript::CommandSetCharFlag1d841,	// 557
-	&CRunningScript::CommandSetCharValue793,	// 558
-	&CRunningScript::CommandSetObjectFlag1e34,	// 559
+	&CRunningScript::CommandSetCharNoPathSearchDistance,	// 558
+	&CRunningScript::CommandSetObjectRenderWithAlpha,	// 559
 	&CRunningScript::CommandIsStreamingBusy,	// 55A
 	&CRunningScript::CommandRegisterStatCra2,	// 55B
 	&CRunningScript::CommandRegisterStatArf2,	// 55C
@@ -1379,6 +1379,6 @@ static const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandRegisterFastestGolfLapTime,	// 560
 	&CRunningScript::CommandRegisterGolfMaxAir,	// 561
 	&CRunningScript::CommandRegisterFastestGolfTime,	// 562
-	&CRunningScript::CommandSetCharFlag1e00,	// 563
+	&CRunningScript::CommandSetCharCanBeHeld,	// 563
 	&CRunningScript::CommandAllowPauseInWidescreen,	// 564
 };

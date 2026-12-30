@@ -23,12 +23,21 @@ inline uint16 *StrcpyInline(uint16 *dst, const uint16 *src)
 	return dst;
 }
 
-uint16 *UnicodeStrcat(uint16 *dst, const uint16 *append)
+inline void AppendString(const uint16 *src, uint16 *p)
 {
-	uint16 *p = dst;
 	while(*p != '\0')
 		p++;
-	StrcpyInline(p, append);
+	while(*src != '\0'){
+		*p = *src;
+		src++;
+		p++;
+	}
+	*p = '\0';
+}
+
+uint16 *UnicodeStrcat(uint16 *dst, const uint16 *append)
+{
+	AppendString(append, dst);
 	return dst;
 }
 
@@ -39,7 +48,7 @@ uint16 *UnicodeMakeUpperCase(uint16 *dst, const uint16 *src)
 	uint16 *p = dst;
 	while(*src != '\0'){
 		if(*src >= 'a' && *src <= 'z')
-			*p = *src++ + (uint16)('A' - 'a');
+			*p = *src++ + ('A' - 'a');
 		else
 			*p = *src++;
 		p++;

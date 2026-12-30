@@ -59,7 +59,7 @@ struct CWeaponTables { void *unk_0; CWeaponInfo *info; };	// names ours
 extern CWeaponTables *gpWeaponTables;
 #define WEAPONBIT(name) ((uint64)1 << WEAPONTYPE_##name)	// for the result of CPed::GetWeaponBit
 class CWeapon { public:	// size 0x1C ok
-	int32 unk_00;			// 0x00: counter for the comments while firing (FireInstantHit)
+	int32 m_nCommentCounter;	// 0x00: counter for the comments while firing (FireInstantHit)
 	eWeaponType m_eWeaponType;	// 0x04 ok
 	eWeaponState m_eWeaponState;	// 0x08 ok
 	int32 m_nAmmoInClip;		// 0x0C ok

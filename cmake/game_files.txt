@@ -200,6 +200,7 @@ core/StatLines.cpp
 core/StatPage.cpp
 core/Stats.cpp
 core/Streaming.cpp
+core/StreamingPointers.cpp
 core/Stubs.cpp
 core/Surface.cpp
 core/Timer.cpp

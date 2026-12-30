@@ -802,10 +802,11 @@ int32 CMemoryCard::GetLevelToLoad()
 bool CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID, int32 slotID, int32 *iconFile)
 {
 	bool found = true;
+	int32 total = 326;
 
 	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
 	if(nError != NO_ERR_SUCCESS) return false;
-	int32 clusters = 326 - IsRootDirectoryThere(CurrentCard);
+	int32 clusters = total - IsRootDirectoryThere(CurrentCard);
 	if(Cards[CurrentCard].free < clusters){
 		nError = ERR_DIRFULLDEVICE;
 		return false;

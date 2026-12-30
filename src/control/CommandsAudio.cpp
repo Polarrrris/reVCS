@@ -274,7 +274,7 @@ int32 CRunningScript::CommandAudio4cc(int32 command)
 int32 CRunningScript::CommandSetPlayerStatusComments(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	DMAudio.unk_2FAD50(ScriptParams[0]);
+	DMAudio.SetPlayerStatusComments(ScriptParams[0]);
 	return 0;
 }
 
@@ -331,7 +331,7 @@ int32 CRunningScript::CommandSetCharSayPickupCashPedComment(int32 command)
 int32 CRunningScript::CommandSetStreamedTrackPositionSampleCount(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	ScriptParams[1] = DMAudio.unk_2FAE30(ScriptParams[1]);
-	DMAudio.unk_2FAE10(ScriptParams[0], ScriptParams[1]);
+	ScriptParams[1] = DMAudio.ScriptTimeToMilliseconds(ScriptParams[1]);
+	DMAudio.SetTrackPosition(ScriptParams[0], ScriptParams[1]);
 	return 0;
 }

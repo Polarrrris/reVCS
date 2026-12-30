@@ -15,9 +15,9 @@ CRGBA &CRGBA::operator=(const cHSV &hsv)	// alpha stays
 {
 	float fr, fg, fb;
 	HSVToRGB(fr, fg, fb, hsv.h, hsv.s, hsv.v);
-	r = (int32)(fr * 255.0f);
-	g = (int32)(fg * 255.0f);
-	b = (int32)(fb * 255.0f);
+	r = fr * 255.0f;
+	g = fg * 255.0f;
+	b = fb * 255.0f;
 	return *this;
 }
 

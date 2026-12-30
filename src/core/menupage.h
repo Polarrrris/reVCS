@@ -9,7 +9,7 @@ class cMenuPage { public:	// size 0x4C ok
 	_STL::vector<cMenuElement*> m_items;	// 0x2C
 	cMenuItem *m_focus;	// 0x3C
 	int32 m_lastDirection;	// 0x40, TRIGGER_UP_PRESSED or TRIGGER_DOWN_PRESSED
-	int32 unk_44;
+	int32 m_helpBar;	// 0x44
 	int32 unk_48;
 
 	cMenuPage(const char *file);	// 0x3CD978

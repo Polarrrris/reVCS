@@ -59,9 +59,9 @@ CBoat::CBoat(int32 id, uint8 CreatedBy)
 		m_vehType = VEHICLE_TYPE_JETSKI;
 	else
 		m_vehType = VEHICLE_TYPE_BOAT;
-	unk_444 = 0;
-	unk_358 = VEHICLE_TYPE_BOAT;
-	unk_448 = 0;
+	m_nEngineSoundFreq = 0;
+	m_vehClassType = VEHICLE_TYPE_BOAT;
+	m_nEngineSoundVolume = 0;
 	m_fAccelerate = 0.0f;
 	m_fBrake = 0.0f;
 	m_fSteeringLeftRight = 0.0f;
@@ -69,17 +69,17 @@ CBoat::CBoat(int32 id, uint8 CreatedBy)
 	m_fMovingSpeed = 0.0f;
 	m_skimmerThingTimer = 0.0f;
 	m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds();
-	unk_450 = 0.0f;
-	unk_454 = 0.0f;
-	unk_458 = 0.0f;
-	unk_45C = 0.0f;
+	m_fLeanUDInput = 0.0f;
+	m_fLeanLRInput = 0.0f;
+	m_fRiderLeanLR = 0.0f;
+	m_fRiderLeanUD = 0.0f;
 	m_rideAnim.m_animGroup = ASSOCGRP_BIKE_STANDARD;
 	SetModelIndex(id);
 
 	pHandling = mi->m_pHandling;
 	pFlyingHandling = mi->m_pFlyingHandling;
 	pBoatHandling = mi->m_pBoatHandling;
-	pJetskiHandling = (tJetskiHandlingData*)mi->unk_48;
+	pJetskiHandling = (tJetskiHandlingData*)mi->m_pJetskiHandling;
 	ChooseColours();
 	ChooseRadioStation();
 
@@ -127,7 +127,7 @@ CBoat::CBoat(int32 id, uint8 CreatedBy)
 	m_pWaterWakeRight = new CWaterWake;
 	m_fSinkDepth = 0.0f;
 	if(CEntity::GetModelIndex() == MI_PREDATOR)
-		bUnk268_24 = true;
+		bHasFixedMachineGuns = true;
 }
 
 void
@@ -563,12 +563,12 @@ CBoat::ProcessControlInputs(uint8 pad)
 		// the rider leans
 		float leanUD = -CPad::GetPad(pad)->GetSteeringUpDown()/128.0f;
 		float lean = 0.2f*CTimer::GetTimeStep();
-		unk_450 += (leanUD - unk_450)*lean;
-		unk_450 = MinF(1.0f, MaxF(-1.0f, unk_450));
+		m_fLeanUDInput += (leanUD - m_fLeanUDInput)*lean;
+		m_fLeanUDInput = MinF(1.0f, MaxF(-1.0f, m_fLeanUDInput));
 		float leanLR = -CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f;
 		lean = 0.2f*CTimer::GetTimeStep();
-		unk_454 += (leanLR - unk_454)*lean;
-		unk_454 = MinF(1.0f, MaxF(-1.0f, unk_454));
+		m_fLeanLRInput += (leanLR - m_fLeanLRInput)*lean;
+		m_fLeanLRInput = MinF(1.0f, MaxF(-1.0f, m_fLeanLRInput));
 	}
 
 	float steering = m_fSteeringLeftRight;
@@ -662,9 +662,9 @@ CBoat::ProcessControl()
 		m_fOrientation = INVALID_ORIENTATION;
 		if(GetUp().z >= -0.6f){
 			ProcessControlInputs(0);
-			if(bUnk268_24)
+			if(bHasFixedMachineGuns)
 				DoFixedMachineGuns();
-			if(bUnk268_23 && CPad::GetPad(0)->CarGunJustDown())
+			if(bCanFireProjectiles && CPad::GetPad(0)->CarGunJustDown())
 				FireProjectileFromVehicle();
 			if(CRecordDataForChase::Status != RECORDSTATE_1)
 				DoDriveByShootings();
@@ -697,16 +697,16 @@ CBoat::ProcessControl()
 			SetHandbrake(false);
 			m_fGasPedal = 0.0f;
 			m_fBrakePedal = 1.0f;
-			unk_450 = 0.0f;
-			unk_454 = 0.0f;
+			m_fLeanUDInput = 0.0f;
+			m_fLeanLRInput = 0.0f;
 		}else{
 			m_fSteerAngle = 0.0f;
 			SetHandbrake(false);
 			m_fGasPedal = 0.0f;
 			m_fBrakePedal = 0.9f;
 		}
-		unk_458 = 0.0f;
-		unk_45C = 0.0f;
+		m_fRiderLeanLR = 0.0f;
+		m_fRiderLeanUD = 0.0f;
 		CVector dist = GetPosition() - FindPlayerCentreOfWorld_NoSniperShift();
 		if(GetStatus() == STATUS_ABANDONED && dist.Magnitude() > 150.0f){
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
@@ -807,13 +807,13 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 			}
 			if(m_fJumpForce > 0.0f){
 				m_fJumpForce -= CTimer::GetTimeStep();
-				if(unk_450 < 0.0f){
-					m_fJumpForce += unk_450*(CTimer::GetTimeStep()*fJetskiJumpLeanForward);
-					ApplyTurnForce(-unk_450*fJetskiJumpTurnForce*GetUp(), GetForward());
+				if(m_fLeanUDInput < 0.0f){
+					m_fJumpForce += m_fLeanUDInput*(CTimer::GetTimeStep()*fJetskiJumpLeanForward);
+					ApplyTurnForce(-m_fLeanUDInput*fJetskiJumpTurnForce*GetUp(), GetForward());
 				}else
-					m_fJumpForce += unk_450*(CTimer::GetTimeStep()*fJetskiJumpLeanBack);
-				if(Abs(unk_454) > 0.1f)
-					m_fJumpForce -= Abs(unk_454)*(CTimer::GetTimeStep()*fJetskiJumpLeanSide);
+					m_fJumpForce += m_fLeanUDInput*(CTimer::GetTimeStep()*fJetskiJumpLeanBack);
+				if(Abs(m_fLeanLRInput) > 0.1f)
+					m_fJumpForce -= Abs(m_fLeanLRInput)*(CTimer::GetTimeStep()*fJetskiJumpLeanSide);
 				if(m_fJumpForce < 0.0f)
 					m_fJumpForce = 0.0f;
 				else
@@ -823,12 +823,10 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 
 		// this was for debug lines and is not used
 		CVector up = 5.0f*GetUp();
-		{
-			CVector centre = GetPosition();
-			centre = centre + Multiply3x3(*this, m_vecCentreOfMass);
-		}
+		CVector linePoint = GetPosition();
+		linePoint = linePoint + Multiply3x3(*this, m_vecCentreOfMass);
 		float lineScale = 1.0f/(0.02f*m_fMass);
-		CVector linePoint = GetPosition() + buoyancePoint;
+		linePoint = GetPosition() + buoyancePoint;
 		CVector lineForce = lineScale*buoyanceImpulse;
 
 		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
@@ -862,7 +860,11 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 		if(!onLand && bBoatInWater && uz > 0.0f){
 			float impulse = pBoatHandling->fAqPlaneForce*buoyanceImpulse.z*GetMoveSpeed().MagnitudeSqr()*CTimer::GetTimeStep()*0.5f;
 			if(GetModelIndex() == MI_SKIMMER)
+#ifdef LCS_PC
 				impulse = m_fGasPedal*impulse + impulse;	// in this order on every compiler (the original turns impulse*(gas + 1) into it)
+#else
+				impulse *= m_fGasPedal + 1.0f;
+#endif
 			else if(m_fGasPedal > 0.05f)
 				impulse *= m_fGasPedal;
 			else
@@ -1019,9 +1021,13 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 					if(brake > limit)
 						brake = limit;
 					if(Abs(m_fGasPedal) > 0.01f){
-						float mult = GetStatus() == STATUS_PLAYER ? 1.3f : 1.5f;
-						mult *= brake;
-						brake = mult*(0.55f - Abs(m_fGasPedal));
+						if(GetStatus() == STATUS_PLAYER){
+							float mult = brake*1.3f;
+							brake = mult*(0.55f - Abs(m_fGasPedal));
+						}else{
+							float mult = brake*1.5f;
+							brake = mult*(0.55f - Abs(m_fGasPedal));
+						}
 					}
 					if(m_fGasPedal < 0.0f && brake > 0.0f || m_fGasPedal > 0.0f && brake < 0.0f)
 						brake = -brake;
@@ -1054,10 +1060,13 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 		// Slow down or push back boat as it approaches the world limits
 		CVector speed = GetMoveSpeed();
 		if(GetModelIndex() != MI_SKIMMER){
-			speed.x = MinF(speed.x, (1550.0f - GetPosition().x)*0.01f);	// east
-			speed.x = MaxF(speed.x, (-2100.0f - GetPosition().x)*0.01f);	// west
-			speed.y = MinF(speed.y, (1900.0f - GetPosition().y)*0.01f);	// north
-			speed.y = MaxF(speed.y, (-1900.0f - GetPosition().y)*0.01f);	// south
+			float distance;
+			speed.x = Min((1550.0f - GetPosition().x)*0.01f, speed.x);	// east
+			distance = -2100.0f - GetPosition().x;	// west
+			speed.x = Max(distance*0.01f, speed.x);
+			speed.y = Min((1900.0f - GetPosition().y)*0.01f, speed.y);	// north
+			distance = -1900.0f - GetPosition().y;	// south
+			speed.y = Max(distance*0.01f, speed.y);
 		}
 		SetMoveSpeed(speed);
 
@@ -1076,7 +1085,7 @@ pitch = 1.0f - Clamp(pitch, 0.0f, 1.0f);
 				if(CPad::GetPad(0)->GetHandBrake())
 					resZ += mult*0.09f;
 				else
-					{ float lean = mult*0.09f; resZ -= unk_450*lean; }
+					{ float lean = mult*0.09f; resZ -= m_fLeanUDInput*lean; }
 				resZ = Clamp(resZ, 0.1f, 0.99f);
 			}
 			CVector res(Pow(resX, CTimer::GetTimeStep()),
@@ -1170,25 +1179,25 @@ CBoat::ProcessRiderLean(bool applyForce)
 		return;
 
 	float strength = 0.0f;
-	if(unk_450 < 0.0f){
-		m_vecCentreOfMass.y = pHandling->CentreOfMass.y + unk_450*pJetskiHandling->fLeanFwdCOM;
+	if(m_fLeanUDInput < 0.0f){
+		m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_fLeanUDInput*pJetskiHandling->fLeanFwdCOM;
 		if(applyForce){
-			strength = unk_450*m_fTurnMass*pJetskiHandling->fLeanFwdCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f);
+			strength = m_fLeanUDInput*m_fTurnMass*pJetskiHandling->fLeanFwdCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 			CVector force = -strength*CTimer::GetTimeStep()*GetUp();
 			ApplyTurnForce(force, m_vecCentreOfMass + GetForward());
 		}
 	}else{
-		m_vecCentreOfMass.y = pHandling->CentreOfMass.y + unk_450*pJetskiHandling->fLeanBakCOM;
+		m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_fLeanUDInput*pJetskiHandling->fLeanBakCOM;
 		if(applyForce){
-			strength = unk_450*m_fTurnMass*pJetskiHandling->fLeanBakCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f);
+			strength = m_fLeanUDInput*m_fTurnMass*pJetskiHandling->fLeanBakCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 			CVector force = -strength*CTimer::GetTimeStep()*GetUp();
 			ApplyTurnForce(force, m_vecCentreOfMass + GetForward());
 		}
 	}
 
-	m_vecCentreOfMass.x = -(pHandling->CentreOfMass.x + unk_454*pJetskiHandling->fLeanSideCOM);
+	m_vecCentreOfMass.x = -(pHandling->CentreOfMass.x + m_fLeanLRInput*pJetskiHandling->fLeanSideCOM);
 	if(applyForce){
-		CVector force = -(unk_454*m_fTurnMass*pJetskiHandling->fLeanSideCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f)*0.01f)*CTimer::GetTimeStep()*GetRight();
+		CVector force = -(m_fLeanLRInput*m_fTurnMass*pJetskiHandling->fLeanSideCOM*MinF(GetMoveSpeed().Magnitude(), 0.1f)*0.01f)*CTimer::GetTimeStep()*GetRight();
 		ApplyTurnForce(force, m_vecCentreOfMass + GetForward());
 	}
 }
@@ -1221,7 +1230,7 @@ CBoat::ApplyWaterResistance()
 	CVector speed(0.0f, 0.0f, 1.0f);
 	float upright = DotProduct(speed, GetUp());
 	if(m_vehType == VEHICLE_TYPE_JETSKI){
-		float lean = unk_450*0.2f;
+		float lean = m_fLeanUDInput*0.2f;
 		if(CPad::GetPad(0)->GetHandBrake())
 			lean = -0.2f;
 		sideRes -= lean;
@@ -1617,9 +1626,7 @@ CBoat::KnockOffRidersByDamage()
 	if(pDriver && pDriver->GetPedState() == PED_DRIVING && impulse > fJetskiKnockOffMinImpulse){
 		float fwd;
 		if(Abs(DotProduct(m_vecDamageNormal, GetForward())) > 0.85f){
-			float zero = 0.0f;
-			CVector vecUp(zero, zero, 1.0f);
-			fwd = MaxF(DotProduct(m_vecDamageNormal, vecUp), 0.0f);
+			fwd = Max(0.0f, DotProduct(m_vecDamageNormal, CVector(0.0f, 0.0f, 1.0f)));
 			if(fwd < 0.85f)
 				fwd = 0.0f;
 			fwd = fJetskiKnockOffFrontMult + fJetskiKnockOffFrontUpMult*fwd*fwd;

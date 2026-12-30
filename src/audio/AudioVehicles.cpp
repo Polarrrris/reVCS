@@ -20,14 +20,11 @@
 class CGame { public: static int32 currArea; };	// see MusicManager.cpp
 extern "C" float sinf(float x);
 #define Clamp2(v, center, radius) ((v) > (center) ? Min(v, (center) + (radius)) : Max(v, (center) - (radius)))
-template<class T> static inline T MaxV(T a, T b) { return a > b ? a : b; }
 static inline bool DoorFree(const CDoor &door) { return door.m_nDoorState == DOORST_OPEN || door.m_nDoorState == DOORST_CLOSED; }
-static inline uint32 MinC(const uint32 limit, uint32 b) { uint32 l = limit; return l < b ? l : b; }
 static inline float UpTilt(const CVector &a, const CVector &b) { float d = a.x * b.x + a.y * b.y; if(d < b.z) d = -d; return d; }
 static inline CPed *GetDriver(CVehicle *veh) { return veh->pDriver; }	// to become a member of CVehicle
 static inline uint32 MODEL(CVehicle *veh) { return veh->m_modelIndex; }	// CVehicle needs a GetModelIndex that returns uint32 (work/trees/vehicles has it)
 
-inline tVehicleSampleData *SampleData(CBaseModelInfo *mi) { return (tVehicleSampleData*)&((CVehicleModelInfo*)mi)->unk_280[4]; }	// to become a member of CVehicleModelInfo
 extern uint32 gBankStartSample[] PC_NAME("BankStartOffset");	// 0x4CDB00, SampMan.cpp; first sample of each bank, name ours
 
 static const struct { int32 m_nIdle, m_nRev; } aEngineSamples[] = {	// 0x4A9538, index is the sample bank - 4
@@ -81,7 +78,7 @@ void cAudioManager::ProcessVehicle(CPhysical *phys)
 	if(params.m_pVehicle->GetStatus() == STATUS_SIMPLE) params.m_fVelocityChange = params.m_pVehicle->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
 	else params.m_fVelocityChange = DotProduct(params.m_pVehicle->GetMoveSpeed(), params.m_pVehicle->GetForward());
 	params.m_VehicleType = params.m_pVehicle->m_vehType;
-	params.unk_1C = params.m_pVehicle->m_fWheelspinShake;
+	params.m_fWheelspinShake = params.m_pVehicle->m_fWheelspinShake;
 	if(CGame::currArea == 4 && FindVehicleOfPlayer() != params.m_pVehicle){
 		ProcessVehicleOneShots(params);
 		ProcessVehicleSirenOrAlarm(params);
@@ -103,7 +100,7 @@ void cAudioManager::ProcessVehicle(CPhysical *phys)
 			ProcessModelPlane(params);
 			ProcessVehicleHorn(params);
 			ProcessEngineDamage(params);
-			unk_1BD8D0(params);
+			ProcessVehicleOnWater(params);
 			ProcessVehicleOneShots(params);
 			break;
 		case 222: case 278:
@@ -172,7 +169,7 @@ void cAudioManager::ProcessVehicle(CPhysical *phys)
 				break;
 			case VEHICLE_APPEARANCE_BOAT: case VEHICLE_APPEARANCE_PLANE: break;
 			default:
-				if(veh->m_modelIndex == 251) unk_1BE640(params);
+				if(veh->m_modelIndex == 251) ProcessFork(params);
 				if(ProcessVehicleRoadNoise(params)){
 					ProcessReverseGear(params);
 					if(CWeather::WetRoads > 0.0f) ProcessWetRoadNoise(params);
@@ -199,8 +196,6 @@ void cAudioManager::ProcessVehicle(CPhysical *phys)
 	ProcessRainOnVehicle(params);
 }
 
-inline float PlaneTilt(CAirplane *plane) { return *(float*)&plane->unk_820; }	// still an int32 in plane.h
-inline float PropellerSpeed(CAirplane *plane) { return *(float*)&plane->unk_85C; }	// still an int32 in plane.h
 
 bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 {
@@ -233,7 +228,7 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 			isSkimmerBankLoaded = SampleManager.IsSampleBankLoaded(35) == LOADING_STATUS_LOADED;
 		} else if(params.m_pVehicle->m_modelIndex == 222){
 			plane = (CAirplane*)params.m_pVehicle;
-			propellerSpeed = PropellerSpeed(plane) * 50.0f / 11.0f;
+			propellerSpeed = plane->m_fPropSpeed * 50.0f / 11.0f;
 			isSkimmerBankLoaded = SampleManager.IsSampleBankLoaded(35) == LOADING_STATUS_LOADED;
 		} else if(params.m_VehicleType == VEHICLE_TYPE_HELI) propellerSpeed = ((CAutomobile*)params.m_pVehicle)->m_aWheelSpeed[1] * 50.0f / 11.0f;
 		else {
@@ -257,11 +252,11 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 					if(accelerateState > 0 || brakeState > 0){
 						m_sQueueSample.m_nFrequency = 4600;
 						float mult = Max(accelerateState, brakeState) / 255 * 563.0f;
-						m_sQueueSample.m_nFrequency += MinV<uint32>(563, (uint32)(tilt * mult));
+						m_sQueueSample.m_nFrequency += MinV<uint32>(563, tilt * mult);
 					} else {
 						uint32 lim = 949;
 						m_sQueueSample.m_nFrequency = 3651;
-						m_sQueueSample.m_nFrequency += MinR<uint32>(949, (uint32)(tilt * 949.0f));
+						m_sQueueSample.m_nFrequency += Min<uint32>(949, tilt * 949.0f);
 					}
 				} else {
 					m_sQueueSample.m_nSampleIndex = 178;
@@ -286,7 +281,7 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 			if(propellerSpeed < 0.4f) volumeModifier = 0.0f;
 			else volumeModifier = (propellerSpeed - 0.4f) / 0.6f;
 			if(!boat && !plane){
-				freq = MinV<uint32>(1300, (uint32)(tilt * 7000.0f));
+				freq = MinV<uint32>(1300, tilt * 7000.0f);
 				if(FindPlayerVehicle() == params.m_pVehicle && (accelerateState > 0 || brakeState > 0) && freq < 1300) freq = 1300;
 				if(MODEL(params.m_pVehicle) == 275){
 					hunter = true;
@@ -302,13 +297,13 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 				if(accelerateState > 0 || brakeState > 0){
 					m_sQueueSample.m_nFrequency = 18000;
 					float mult = Max(accelerateState, brakeState) / 255 * 2204.0f;
-					m_sQueueSample.m_nFrequency += MinC(2204, (uint32)(tilt * mult));
+					m_sQueueSample.m_nFrequency += MinV<uint32>(2204, tilt * mult);
 				} else {
 					m_sQueueSample.m_nFrequency = 14287;
 					uint32 lim = 3713;
-					m_sQueueSample.m_nFrequency += MinV<uint32>(lim, (uint32)(tilt * 3713.0f));
+					m_sQueueSample.m_nFrequency += MinV<uint32>(lim, tilt * 3713.0f);
 				}
-				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed;
 				if(m_sQueueSample.m_nFrequency >= freqFrontPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqFrontPrev + 197);
 				else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqFrontPrev - 197);
 				freqFrontPrev = m_sQueueSample.m_nFrequency;
@@ -319,7 +314,7 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 				if(hunter){
 					m_sQueueSample.m_nSampleIndex = 5899;
 					m_sQueueSample.m_nBankIndex = 30;
-					{ uint32 f = (uint32)(volumeModifier * 16000.0f); f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
+					{ uint32 f = volumeModifier * 16000.0f; f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
 				} else if(boat || plane){
 					if(isSkimmerBankLoaded){
 						m_sQueueSample.m_nSampleIndex = 5909;
@@ -372,13 +367,13 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 				if(accelerateState > 0 || brakeState > 0){
 					m_sQueueSample.m_nFrequency = 9000;
 					float mult = Max(accelerateState, brakeState) / 255 * 1102.0f;
-					m_sQueueSample.m_nFrequency += MinV<uint32>(1102, (uint32)(tilt * mult));
+					m_sQueueSample.m_nFrequency += MinV<uint32>(1102, tilt * mult);
 				} else {
 					m_sQueueSample.m_nFrequency = 7143;
 					uint32 lim = 1857;
-					m_sQueueSample.m_nFrequency += MinR<uint32>(1857, (uint32)(tilt * 1857.0f));
+					m_sQueueSample.m_nFrequency += Min<uint32>(1857, tilt * 1857.0f);
 				}
-				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+				if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed;
 				if(m_sQueueSample.m_nFrequency >= freqPropellerPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqPropellerPrev + 98);
 				else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqPropellerPrev - 98);
 				freqPropellerPrev = m_sQueueSample.m_nFrequency;
@@ -396,7 +391,7 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 				} else {
 					m_sQueueSample.m_nSampleIndex = 40;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-					{ uint32 f = (uint32)(volumeModifier * 16000.0f); f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
+					{ uint32 f = volumeModifier * 16000.0f; f += 16000; f += freq; m_sQueueSample.m_nFrequency = f; }
 				}
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 0;
@@ -415,13 +410,13 @@ bool cAudioManager::ProcessCarHeli(cVehicleParams &params)
 					if(accelerateState > 0 || brakeState > 0){
 						m_sQueueSample.m_nFrequency = 18000;
 						float mult = Max(accelerateState, brakeState) / 255 * 2204.0f;
-						m_sQueueSample.m_nFrequency += MinC(2204, (uint32)(tilt * mult));
+						m_sQueueSample.m_nFrequency += MinV<uint32>(2204, tilt * mult);
 					} else {
 						uint32 lim = 3713;
 						m_sQueueSample.m_nFrequency = 14287;
-						m_sQueueSample.m_nFrequency += MinR<uint32>(3713, (uint32)(tilt * 3713.0f));
+						m_sQueueSample.m_nFrequency += Min<uint32>(3713, tilt * 3713.0f);
 					}
-					if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (uint32)((m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed);
+					if(propellerSpeed < 1.0f) m_sQueueSample.m_nFrequency = (m_sQueueSample.m_nFrequency >> 1) + (m_sQueueSample.m_nFrequency >> 1) * propellerSpeed;
 					if(m_sQueueSample.m_nFrequency >= freqSkimmerPrev) m_sQueueSample.m_nFrequency = Min(m_sQueueSample.m_nFrequency, freqSkimmerPrev + 197);
 					else m_sQueueSample.m_nFrequency = Max(m_sQueueSample.m_nFrequency, freqSkimmerPrev - 197);
 					freqSkimmerPrev = m_sQueueSample.m_nFrequency;
@@ -489,7 +484,7 @@ bool cAudioManager::ProcessReverseGear(cVehicleParams &params)
 {
 	float modificator;
 	if(params.m_fDistance < 30.0f * 30.0f){
-		if(MODEL(params.m_pVehicle) == (uint32)-1000) return true;
+		if(MODEL(params.m_pVehicle) == -1000) return true;
 		if(params.m_pVehicle->bEngineOn && (params.m_pVehicle->m_fGasPedal < 0.0f || params.m_pVehicle->m_nCurrentGear == 0)){
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			CAutomobile *automobile = (CAutomobile*)params.m_pVehicle;
@@ -584,7 +579,7 @@ void cAudioManager::ProcessModelPlane(cVehicleParams &params)
 	if(params.m_fDistance < 50.0f * 50.0f){
 		CAirplane *plane = (CAirplane*)params.m_pVehicle;
 		if(plane->GetStatus() != STATUS_WRECKED){
-			float tilt = MaxF(MinF(Abs(PlaneTilt(plane) / 1.5f), 1.0f), 0.0f);
+			float tilt = MaxF(MinF(Abs(plane->m_fYawInput / 1.5f), 1.0f), 0.0f);
 			int16 accelerate, brake;
 			if(FindPlayerVehicle() == params.m_pVehicle){
 				if(params.m_fVelocityChange < 0.001f){
@@ -606,14 +601,14 @@ void cAudioManager::ProcessModelPlane(cVehicleParams &params)
 			float pedal = 0.0f;
 			if(accelerate > 0) pedal = 0.1f;
 			if(brake > 0) pedal = -0.05f;
-			float speed = MaxF(MinF(PropellerSpeed(plane) * 50.0f / 17.0f, 1.0f), 0.0f);
+			float speed = MaxF(MinF(plane->m_fPropSpeed * 50.0f / 17.0f, 1.0f), 0.0f);
 			float vol = fPlaneMinVol + speed * fPlaneVolRange;
 			float freq = fPlaneMinFreq + speed * fPlaneFreqRange + tilt * fPlaneTiltFreq + pedal;
-			if(plane->unk_8A0 < 0.0f) plane->unk_8A0 = freq;
-			if(plane->unk_8A0 <= freq) freq = MinF(plane->unk_8A0 + 0.0026666662f, freq);
-			else freq = MaxF(plane->unk_8A0 - 0.0026666662f, freq);
+			if(plane->m_fEngineSoundFreq < 0.0f) plane->m_fEngineSoundFreq = freq;
+			if(plane->m_fEngineSoundFreq <= freq) freq = MinF(plane->m_fEngineSoundFreq + 0.0026666662f, freq);
+			else freq = MaxF(plane->m_fEngineSoundFreq - 0.0026666662f, freq);
 			if(freq < fPlaneMinFreq) freq = fPlaneMinFreq;
-			plane->unk_8A0 = freq;
+			plane->m_fEngineSoundFreq = freq;
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
 			if(m_sQueueSample.m_nVolume > 0){
@@ -650,7 +645,7 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 		if(FindPlayerVehicle() == params.m_pVehicle) isPlayerVeh = true;
 		else if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle != nil) isPlayerVeh = true;
 		else isPlayerVeh = false;
-		if(modelIndex == (uint32)-943){
+		if(modelIndex == -943){
 			if(((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround != 0){
 				speed = Abs(params.m_fVelocityChange);
 				uint8 v = speed * 381.0f;
@@ -660,16 +655,16 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 				vol = 127;
 				freq = 25000;
 			}
-			if(params.unk_1C > 0.3f && params.m_pVehicle->m_fBrakePedal == 1.0f && params.m_pVehicle->m_fGasPedal == 1.0f){
+			if(params.m_fWheelspinShake > 0.3f && params.m_pVehicle->m_fBrakePedal == 1.0f && params.m_pVehicle->m_fGasPedal == 1.0f){
 				uint8 v = ((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio * 381.0f;
 				vol = MinV<int32>(127, v);
 				freq = (uint32)(((CAutomobile*)params.m_pVehicle)->m_fGasPedalAudio * 8000.0f) + 14000;
 			}
 			if(isPlayerVeh){
-				if(vol > params.m_pVehicle->unk_2C8) vol = Min(vol, params.m_pVehicle->unk_2C8 + 7);
-				else vol = Max(vol, params.m_pVehicle->unk_2C8 - 7);
-				if(freq > (uint32)params.m_pVehicle->unk_2C4) freq = Min(freq, (uint32)params.m_pVehicle->unk_2C4 + 800);
-				else freq = Max(freq, (uint32)params.m_pVehicle->unk_2C4 - 800);
+				if(vol > params.m_pVehicle->m_nEngineSoundVolume) vol = Min(vol, params.m_pVehicle->m_nEngineSoundVolume + 7);
+				else vol = Max(vol, params.m_pVehicle->m_nEngineSoundVolume - 7);
+				if(freq > params.m_pVehicle->m_nEngineSoundFreq) freq = Min(freq, (uint32)params.m_pVehicle->m_nEngineSoundFreq + 800);
+				else freq = Max(freq, (uint32)params.m_pVehicle->m_nEngineSoundFreq - 800);
 			}
 			if(vol > 0){
 				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -691,8 +686,8 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 				}
 			}
 			if(isPlayerVeh){
-				params.m_pVehicle->unk_2C8 = vol;
-				params.m_pVehicle->unk_2C4 = freq;
+				params.m_pVehicle->m_nEngineSoundVolume = vol;
+				params.m_pVehicle->m_nEngineSoundFreq = freq;
 			}
 		} else if(params.m_pVehicle){
 			if(isPlayerVeh){
@@ -710,10 +705,10 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 			if(tilt < up.z) tilt = -tilt;
 			if(state > 0){
 				float mult = 127 * state / 255 * 3.0f;
-				vol = MinV<int32>(127, (int32)(speed * mult));
+				vol = MinV<int32>(127, speed * mult);
 				freq = 8000 * state / 255 + 14000;
 				float mult2 = freq * 3.0f;
-				freq = MinV<int32>(22000, (int32)(speed * mult2));
+				freq = MinV<int32>(22000, speed * mult2);
 				vehSlowdown = false;
 			} else {
 				vol = 127;
@@ -721,10 +716,10 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 				vehSlowdown = true;
 			}
 			if(isPlayerVeh && !vehSlowdown){
-				if(vol > params.m_pVehicle->unk_2C8) vol = Min(vol, params.m_pVehicle->unk_2C8 + 7);
-				else vol = Max(vol, params.m_pVehicle->unk_2C8 - 7);
-				if(freq > (uint32)params.m_pVehicle->unk_2C4) freq = Min(freq, (uint32)params.m_pVehicle->unk_2C4 + 800);
-				else freq = Max(freq, (uint32)params.m_pVehicle->unk_2C4 - 800);
+				if(vol > params.m_pVehicle->m_nEngineSoundVolume) vol = Min(vol, params.m_pVehicle->m_nEngineSoundVolume + 7);
+				else vol = Max(vol, params.m_pVehicle->m_nEngineSoundVolume - 7);
+				if(freq > params.m_pVehicle->m_nEngineSoundFreq) freq = Min(freq, (uint32)params.m_pVehicle->m_nEngineSoundFreq + 800);
+				else freq = Max(freq, (uint32)params.m_pVehicle->m_nEngineSoundFreq - 800);
 			}
 			if(!vehSlowdown) freq += (uint32)(tilt * 8000.0f);
 			if(params.m_pVehicle->bIsDrowning) vol >>= 2;
@@ -754,8 +749,8 @@ void cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 				}
 			}
 			if(isPlayerVeh && vehSlowdown){
-				params.m_pVehicle->unk_2C8 = vol;
-				params.m_pVehicle->unk_2C4 = freq;
+				params.m_pVehicle->m_nEngineSoundVolume = vol;
+				params.m_pVehicle->m_nEngineSoundFreq = freq;
 			}
 		}
 	}
@@ -875,7 +870,7 @@ bool cAudioManager::ProcessVehicleEngine(cVehicleParams &params)
 		}
 		if(params.m_pVehicle->bEngineOn){
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			if(FindPlayerVehicle() == params.m_pVehicle && MODEL(params.m_pVehicle) != (uint32)-1000){
+			if(FindPlayerVehicle() == params.m_pVehicle && MODEL(params.m_pVehicle) != -1000){
 				if(SampleManager.IsSampleBankLoaded(GetVehicleSampleData(params.m_pVehicle->m_modelIndex)->m_nBank) == true) ProcessPlayersVehicleEngine(params, params.m_pVehicle);
 				return true;
 			}
@@ -1113,8 +1108,6 @@ void cAudioManager::ProcessCesna(cVehicleParams &params)
 }
 
 // a maximum of references with the result in a local (name ours): the original keeps currentGear in memory for it
-template<class T> inline T MaxRef(const T &a, const T &b) { T m = a; if(m < b) m = b; return m; }
-
 void cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh)
 {
 	static int32 GearFreqAdj[] = { 6000, 6000, 3400, 1200, 0, -1000 };	// 486598
@@ -1201,11 +1194,11 @@ void cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle
 		if(slowingDown) freqModifier = -freqModifier;
 	} else freqModifier = 0;
 	lostTraction = false;
-	if(params.unk_1C > fAudioWheelSpinLimit) lostTraction = true;
-	float spin = MinF(fAudioWheelSpinLimit, params.unk_1C);
+	if(params.m_fWheelspinShake > fAudioWheelSpinLimit) lostTraction = true;
+	float spin = MinF(fAudioWheelSpinLimit, params.m_fWheelspinShake);
 	wheelSpinFreq = (uint32)(nWheelSpinFreq * (spin / fAudioWheelSpinLimit));
 	lostTraction = false;
-	if(params.unk_1C > fAudioWheelSpinLimit) lostTraction = true;
+	if(params.m_fWheelspinShake > fAudioWheelSpinLimit) lostTraction = true;
 	if(params.m_VehicleType == VEHICLE_TYPE_BIKE){
 		if(((CBike*)params.m_pVehicle)->bExtraSpeed) freqModifier += 1400;
 		freqModifier += (int32)(nBikeLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)));
@@ -1231,7 +1224,11 @@ PlayCruising:
 				AddPlayerCarSample(127, engineSoundType == SFX_BANK_TRUCK ? freq >> 1 : freq, baseSample + 5828, engineSoundType, 64, TRUE, params);
 			}
 		} else {
-			bool stuckInSand = params.m_VehicleType == VEHICLE_TYPE_CAR && ((CAutomobile*)params.m_pVehicle)->bStuckInSand;
+			bool stuckInSand;
+			if(params.m_VehicleType == VEHICLE_TYPE_CAR){
+				if(((CAutomobile*)params.m_pVehicle)->bStuckInSand) stuckInSand = true;
+				else stuckInSand = false;
+			} else stuckInSand = false;
 			if(accelerateState < 150 || wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction ||
 				(currentGear < 2 && params.m_fVelocityChange - velocityChangeForAudio < 0.01f) || brakeState > 0){
 				if(((wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction) && !stuckInSand) || brakeState > 0){
@@ -1281,7 +1278,8 @@ PlayCruising:
 					params.m_pVehicle->bAudioChangingGear = TRUE;
 					SampleManager.InitialiseChannel(nChannel, baseSample + 5827, engineSoundType, 0, 0);
 				}
-				SampleManager.SetChannelVolume(nChannel, ComputeVolume(127, 37.0f, m_sQueueSample.m_fDistance), false);
+				vol = ComputeVolume(127, 37.0f, m_sQueueSample.m_fDistance);
+				SampleManager.SetChannelVolume(nChannel, vol, false);
 				SampleManager.SetChannelPan(nChannel, pan);
 				if(m_bIsSurround) SampleManager.SetChannelFrontRearPan(nChannel, frontRearPan);
 				if(engineSoundType == SFX_BANK_TRUCK){
@@ -1316,7 +1314,7 @@ PlayCruising:
 			}
 			nCruising = 0;
 			if(wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction || (params.m_fVelocityChange < 0.01f && *gasPedalAudioPtr > 0.2f)){
-				if(MODEL(params.m_pVehicle) == 229 || MODEL(params.m_pVehicle) == (uint32)-968 || MODEL(params.m_pVehicle) == (uint32)-969 || MODEL(params.m_pVehicle) == 174 || MODEL(params.m_pVehicle) == 184 || MODEL(params.m_pVehicle) == 208) gasPedalAudio = 0.0f;
+				if(MODEL(params.m_pVehicle) == 229 || MODEL(params.m_pVehicle) == -968 || MODEL(params.m_pVehicle) == -969 || MODEL(params.m_pVehicle) == 174 || MODEL(params.m_pVehicle) == 184 || MODEL(params.m_pVehicle) == 208) gasPedalAudio = 0.0f;
 				else {
 					*gasPedalAudioPtr *= 0.6f;
 					gasPedalAudio = *gasPedalAudioPtr;
@@ -1686,7 +1684,7 @@ bool cAudioManager::ProcessEngineDamage(cVehicleParams &params)
 {
 	uint8 vol;
 	if(params.m_fDistance < 30.0f * 30.0f){
-		if(MODEL(params.m_pVehicle) == (uint32)-1000) return true;
+		if(MODEL(params.m_pVehicle) == -1000) return true;
 		if(params.m_pVehicle->GetStatus() == STATUS_WRECKED) return true;
 		float health = params.m_pVehicle->m_fHealth;
 		if(health >= 390.0f) return true;
@@ -1848,7 +1846,7 @@ void cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 			break;
 		case SOUND_CAR_ENGINE_START:
 			if(params.m_pVehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_CAR) continue;
-			if(MODEL(params.m_pVehicle) == (uint32)-1000) continue;
+			if(MODEL(params.m_pVehicle) == -1000) continue;
 			vol = 60;
 			m_sQueueSample.m_nSampleIndex = 90;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -2072,7 +2070,7 @@ void cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 			vol = m_anRandomTable[1] % 20 + 70;
 			break;
 		case SOUND_SPLATTER:
-			m_sQueueSample.m_nSampleIndex = (uint32)(EVENTVOL + 225.0f);
+			m_sQueueSample.m_nSampleIndex = EVENTVOL + 225.0f;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 48;
 			m_sQueueSample.m_nFrequency = RandomDisplacement(6000) + 16000;
@@ -2241,7 +2239,7 @@ bool cAudioManager::ProcessBoatEngine(cVehicleParams &params)
 		}
 		CBoat *boat = (CBoat*)params.m_pVehicle;
 		if(!boat) return false;
-		if(boat->unk_444 == 0) boat->unk_444 = baseFreq;
+		if(boat->m_nEngineSoundFreq == 0) boat->m_nEngineSoundFreq = baseFreq;
 		if(FindPlayerVehicle() == params.m_pVehicle){
 			int32 accelerateState = Pads[0].GetAccelerate(), brakeState = Pads[0].GetBrake();
 			padRelativeAccelerate = (int16)((int16)accelerateState > (int16)brakeState ? accelerateState : brakeState) / 255.0f;
@@ -2254,15 +2252,15 @@ bool cAudioManager::ProcessBoatEngine(cVehicleParams &params)
 		int32 vol = baseVol + (uint8)(padRelativeAccelerate * volModificator);
 		if(!boat->bPropellerInWater) freq = 9 * freq >> 3;
 		if(isPlayerVeh){
-			if(freq > (uint32)boat->unk_444){
-				if(isV12) freq = Min(freq, (uint32)boat->unk_444 + 100);
-				else freq = Min(freq, (uint32)boat->unk_444 + 15);
+			if(freq > boat->m_nEngineSoundFreq){
+				if(isV12) freq = Min(freq, (uint32)boat->m_nEngineSoundFreq + 100);
+				else freq = Min(freq, (uint32)boat->m_nEngineSoundFreq + 15);
 			} else {
-				if(isV12) freq = Max(freq, (uint32)boat->unk_444 - 100);
-				else freq = Max(freq, (uint32)boat->unk_444 - 15);
+				if(isV12) freq = Max(freq, (uint32)boat->m_nEngineSoundFreq - 100);
+				else freq = Max(freq, (uint32)boat->m_nEngineSoundFreq - 15);
 			}
-			if(vol > boat->unk_448) vol = Min(vol, boat->unk_448 + 3);
-			else vol = Max(vol, boat->unk_448 - 3);
+			if(vol > boat->m_nEngineSoundVolume) vol = Min(vol, boat->m_nEngineSoundVolume + 3);
+			else vol = Max(vol, boat->m_nEngineSoundVolume - 3);
 		}
 		float speed = __builtin_sqrtf(SQR(boat->m_vecMoveSpeed.x) + SQR(boat->m_vecMoveSpeed.y));
 		if(vol > 0 && (isPlayerVeh || boat->AreThereAnyPassengers() || (boat->pDriver && boat->pDriver->bIsVisible != false))){
@@ -2308,8 +2306,8 @@ bool cAudioManager::ProcessBoatEngine(cVehicleParams &params)
 			}
 		}
 		if(isPlayerVeh){
-			boat->unk_448 = vol;
-			boat->unk_444 = freq;
+			boat->m_nEngineSoundVolume = vol;
+			boat->m_nEngineSoundFreq = freq;
 		}
 		return true;
 	}
@@ -2335,7 +2333,7 @@ bool cAudioManager::ProcessJetskiEngine(cVehicleParams &params)
 			if(relativeSpeed > 1.0f) relativeSpeed = 1.0f;
 			freq = (uint32)(relativeSpeed * freqModificator) + 5000;
 			vol = (uint8)(relativeSpeed * volModificator) + 100;
-			if(boat->unk_450 > 0.5f) freq += 500;
+			if(boat->m_fLeanUDInput > 0.5f) freq += 500;
 			int32 accelerateState = Pads[0].GetAccelerate(), brakeState = Pads[0].GetBrake();
 			float padRelativeAccelerate = (int16)((int16)accelerateState > (int16)brakeState ? accelerateState : brakeState) / 255.0f;
 			isPlayerVeh = true;
@@ -2345,7 +2343,7 @@ bool cAudioManager::ProcessJetskiEngine(cVehicleParams &params)
 			freq = (uint32)(relativeSpeed * freqModificator) + 5000;
 			vol = (uint8)(relativeSpeed * volModificator) + 100;
 		}
-		int32 extraFreq = (int8)boat->m_boat_unused3 < 5 ? 0 : 1500;
+		int32 extraFreq = boat->m_boat_unused3 < 5 ? 0 : 1500;
 		if(isPlayerVeh){
 			if(freq > LastFreq) freq = Min(freq, LastFreq + 25);
 			else freq = Max(freq, LastFreq - 100);
@@ -2414,11 +2412,11 @@ bool cAudioManager::ProcessBoatMovingOverWater(cVehicleParams &params)
 	return false;
 }
 
-bool cAudioManager::unk_1BD8D0(cVehicleParams &params)
+bool cAudioManager::ProcessVehicleOnWater(cVehicleParams &params)
 {
 	if(params.m_fDistance < 50.0f * 50.0f){
 		float velocityChange = Abs(params.m_fVelocityChange);
-		if(velocityChange > 0.0005f && params.m_pVehicle->bUnk268_29){{
+		if(velocityChange > 0.0005f && params.m_pVehicle->bTouchesWater){{
 				float multiplier = (Min(0.75f, velocityChange) - 0.0005f) * 1.3342229f;
 				multiplier += multiplier;
 				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -2684,9 +2682,9 @@ int32 cAudioManager::GetJumboTaxiFreq()
 	return (uint32)(ratio * 10950.0f) + 22050;
 }
 
-bool cAudioManager::unk_1BE640(cVehicleParams &params)
+bool cAudioManager::ProcessFork(cVehicleParams &params)
 {
-	if(!((CAutomobile*)params.m_pVehicle)->unk_7F0) return false;
+	if(!((CAutomobile*)params.m_pVehicle)->m_bForkMoving) return false;
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	if(m_sQueueSample.m_fDistance < 40.0f){
 		m_sQueueSample.m_nVolume = ComputeVolume(60, 40.0f, m_sQueueSample.m_fDistance);
@@ -2711,7 +2709,6 @@ bool cAudioManager::unk_1BE640(cVehicleParams &params)
 }
 
 // Bicycles, new in VCS (names ours). In the original behind the functions of AudioPedTalk.cpp
-static inline double DoubleAbs(double x) { return x < 0.0 ? -x : x; }
 static float fWheelMinVol = 2.0f;	// 4867B8
 static float fChainMinVol = -10.0f;	// 4867BC
 static float fWheelSlowFreq = 0.95f;	// 4867C0
@@ -2737,14 +2734,14 @@ void cAudioManager::ProcessBicycle(cVehicleParams &params)
 	freq *= fWheelLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)) + 1.0f;
 	bool8 isPedalling;
 	float pedalVol;
-	if(((CBicycle*)params.m_pVehicle)->unk_6E0){
-		pedalVol = unk_1C8410(speed);
+	if(((CBicycle*)params.m_pVehicle)->m_bFootDown){
+		pedalVol = GetPedalVolume(speed);
 		isPedalling = TRUE;
 	} else {
 		pedalVol = 0.0f;
 		isPedalling = FALSE;
 	}
-	float chainVol = unk_1C8518(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
+	float chainVol = GetChainVolume(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
 	float chainFreq = fChainMinFreq + speed * fChainSpeedFreq;
 	if(vol < 0.0f) vol = 0.0f;
 	m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
@@ -2810,25 +2807,24 @@ void cAudioManager::ProcessPlayersBicycle(cVehicleParams &params)
 	if((float)DoubleAbs(params.m_fVelocityChange) < 0.01f) return;
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	CBicycle *bicycle = (CBicycle*)params.m_pVehicle;
-	if(bicycle->unk_6C4 > 5.0f && bicycle->unk_6CC * prevPedalTime < 7.0f && volBoost == 0.0f) volBoost = 6.0f;
+	if(bicycle->m_fPedalSpeed > 5.0f && bicycle->m_fCrankAngle * prevPedalTime < 7.0f && volBoost == 0.0f) volBoost = 6.0f;
 	volBoost = MaxF(volBoost - 0.7f, 0.0f);
 	float speed = MaxF(0.0f, MinF(1.0f, Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity)));
 	float wheels = ((CBike*)params.m_pVehicle)->m_nWheelsOnGround;
-	float quarter = 0.25f;
-	float vol = speed * quarter * wheels * 20.0f + fWheelMinVol;
+	float vol = speed * (wheels / 4.0f) * 20.0f + fWheelMinVol;
 	vol += volBoost * 2.0f;
 	float freq = fWheelMinFreq + speed * fWheelSpeedFreq + fWheelSpeedFreq * wheels * 0.125f;
 	freq *= fWheelLeanFreq * Abs(Sin(((CBike*)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)) + 1.0f;
 	bool8 isPedalling;
 	float pedalVol;
-	if(((CBicycle*)params.m_pVehicle)->unk_6E0){
-		pedalVol = unk_1C8410(speed);
+	if(((CBicycle*)params.m_pVehicle)->m_bFootDown){
+		pedalVol = GetPedalVolume(speed);
 		isPedalling = TRUE;
 	} else {
 		pedalVol = 0.0f;
 		isPedalling = FALSE;
 	}
-	float chainVol = unk_1C8518(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
+	float chainVol = GetChainVolume(pedalVol) * 20.0f + fChainVolBase + fChainMinVol;
 	float chainFreq = fChainMinFreq + speed * fChainSpeedFreq;
 	if(vol < 0.0f) vol = 0.0f;
 	m_sQueueSample.m_nVolume = ComputeVolume(vol, 50.0f, m_sQueueSample.m_fDistance);
@@ -2883,11 +2879,11 @@ void cAudioManager::ProcessPlayersBicycle(cVehicleParams &params)
 			AudioManager.AddSampleToRequestedQueue();
 		}
 	}
-	prevPedalTime = ((CBicycle*)params.m_pVehicle)->unk_6CC;
+	prevPedalTime = ((CBicycle*)params.m_pVehicle)->m_fCrankAngle;
 	wasPedalling = isPedalling;
 }
 
-float cAudioManager::unk_1C8410(float speed)
+float cAudioManager::GetPedalVolume(float speed)
 {
 	int16 i;
 	for(i = 0; i < 5; i++)
@@ -2897,7 +2893,7 @@ float cAudioManager::unk_1C8410(float speed)
 	return aPedalVolume[i - 1].volume + (speed - aPedalVolume[i - 1].speed) / (aPedalVolume[i].speed - aPedalVolume[i - 1].speed) * (aPedalVolume[i].volume - aPedalVolume[i - 1].volume);
 }
 
-float cAudioManager::unk_1C8518(float speed)
+float cAudioManager::GetChainVolume(float speed)
 {
 	if(speed >= 0.000007079f) return -0.2f;
 	return -5.15f;

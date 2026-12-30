@@ -12,7 +12,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		default: return NO_SAMPLE;
 		}
 	}
-	if((int32)ped->m_getUpTimer == -1 || CTimer::m_snTimeInMilliseconds < ped->m_getUpTimer){
+	if(ped->m_getUpTimer == -1 || CTimer::m_snTimeInMilliseconds < ped->m_getUpTimer){
 		switch(sound){
 		case SOUND_PED_DAMAGE: case SOUND_PED_HIT: case SOUND_PED_LAND: break;
 		default: return NO_SAMPLE;
@@ -25,7 +25,7 @@ uint32 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 	uint32 sfx = PedTalk.GetTalkSfx(ped, sound);
 	if(sfx != NO_SAMPLE) return sfx;
 	int32 variant;
-	switch((uint32)ped->GetModelIndex()){
+	switch(ped->GetModelIndex()){
 	case 0: return GetPlayerTalkSfx(ped, sound);
 	case 76: return GetGenericFemaleTalkSfx(ped, sound);
 	case 95: return PedTalk.GetModel95TalkSfx(ped, sound);
@@ -134,7 +134,7 @@ uint32 cAudioManager::GetPlayerTalkSfx(CPed *ped, uint16 sound)
 		GetPhrase(sfx, ped->m_lastComment, 3279, 19);
 		return sfx;
 	}
-	switch(unk_7910){
+	switch(m_bPlayerStatusComments){
 	case 0:
 		switch(m_nPlayerMood){
 		case PLAYER_MOOD_PISSED_OFF: return PedTalk.GetPlayerPissedOff0TalkSfx(ped, sound);

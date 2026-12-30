@@ -134,12 +134,12 @@ bool CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplo
 			CVector posGround = pos;
 			posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, nil);
 			CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
-			if((TheCamera.GetPosition() - explosion.m_vecPosition).Magnitude() < 40.0f){
+			if((TheCamera.GetPosition() - explosion.GetPosition()).Magnitude() < 40.0f){
 				int16 shade = CGeneral::GetRandomNumberInRange(-64, 0);
 				RslRGBA colorGrenade = { 96, 96, 96, 255 };
 				colorGrenade.g += shade;
 				colorGrenade.b += shade;
-				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 4.5f, RslRGBA(colorGrenade), 0, 0, 0, 0);
+				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 4.5f, RslRGBA(colorGrenade), 0, 0, 0, 0);
 			}
 			break;
 		}
@@ -169,8 +169,8 @@ bool CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplo
 			explosion.m_fStopTime = stopTime + CTimer::GetTimeInMilliseconds();
 			explosion.m_fPropagationRate = 0.5f;
 			CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
-			if((TheCamera.GetPosition() - explosion.m_vecPosition).Magnitude() < 200.0f)
-				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color, 0, 0, 0, 0);
+			if((TheCamera.GetPosition() - explosion.GetPosition()).Magnitude() < 200.0f)
+				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color, 0, 0, 0, 0);
 			break;
 		}
 		case EXPLOSION_CAR:
@@ -200,9 +200,9 @@ bool CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplo
 				CVector componentPos(0.0f, 0.0f, 0.0f);
 				CVector wheelPos(0.0f, 0.0f, 0.0f);
 				CVehicle *veh = (CVehicle*)explosion.m_pVictimEntity;
-				if(veh->m_vehType == VEHICLE_TYPE_BICYCLE)
+				if(veh->GetVehicleType() == VEHICLE_TYPE_BICYCLE)
 					;
-				else if(veh->m_vehType == VEHICLE_TYPE_BIKE)
+				else if(veh->GetVehicleType() == VEHICLE_TYPE_BIKE)
 					veh->GetComponentWorldPosition(3, componentPos);	// BIKE_FORKS_REAR
 				else if(veh->IsComponentPresent(CAR_BUMP_REAR) && veh->IsComponentPresent(CAR_WHEEL_LB)){
 					veh->GetComponentWorldPosition(CAR_BUMP_REAR, componentPos);
@@ -349,13 +349,13 @@ void CExplosion::Update()
 			if(CTimer::GetTimeInMilliseconds() > explosion.m_nParticlesExpireTime){
 				explosion.m_nParticlesExpireTime = 0;
 				if(explosion.m_fPower != 0.0f)
-					CWorld::TriggerExplosion(explosion.m_vecPosition, explosion.m_fRadius, explosion.m_fPower, explosion.m_pCreatorEntity, IS_BIG_EXPLOSION(explosion.m_ExplosionType), false);
+					CWorld::TriggerExplosion(explosion.GetPosition(), explosion.m_fRadius, explosion.m_fPower, explosion.m_pCreatorEntity, IS_BIG_EXPLOSION(explosion.m_ExplosionType), false);
 			}
 			continue;
 		}
 
 		explosion.m_fRadius += explosion.m_fPropagationRate * CTimer::GetTimeStep();
-		CVector position = explosion.m_vecPosition;
+		CVector position = explosion.GetPosition();
 		int32 someTime = explosion.m_fStopTime - CTimer::GetTimeInMilliseconds();
 		switch(explosion.m_ExplosionType){
 		case EXPLOSION_CAR:
@@ -369,7 +369,7 @@ void CExplosion::Update()
 						CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, size, color, 0, 0, 0, 0);
 					}
 					float size = CGeneral::GetRandomNumberInRange(0.5f, 2.0f);
-					CVector pos = explosion.m_vecPosition;
+					CVector pos = explosion.GetPosition();
 					pos.z += 1.0f;
 					CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, pos, CVector(0.0f, 0.0f, 0.11f), nil, size, color, 0, 0, 0, 0);
 				}
@@ -419,14 +419,14 @@ void CExplosion::Update()
 			CCoronas::RegisterCorona((uint32)&explosion + 1, 30, 30, 25, 255, position, explosion.m_fRadius, 120.0f, gpCoronaTexture[7], CCoronas::TYPE_STAR, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 			break;
 		case EXPLOSION_MOLOTOV: {
-			CVector firePos = explosion.m_vecPosition;
+			CVector firePos = explosion.GetPosition();
 			CWorld::SetPedsOnFire(firePos.x, firePos.y, firePos.z, 6.0f, explosion.m_pCreatorEntity);
 			CWorld::SetCarsOnFire(firePos.x, firePos.y, firePos.z, 6.0f, explosion.m_pCreatorEntity);
 			CWorld::CheckObjectsEffectedByFire(firePos.x, firePos.y, firePos.z, 6.0f, explosion.m_pCreatorEntity);
 			RslRGBA colorFire = { 255, 255, 0, 30 };
 			if(explosion.m_nIteration < 10){
 				if(explosion.m_nIteration == 1){
-					CVector point1 = explosion.m_vecPosition;
+					CVector point1 = explosion.GetPosition();
 					point1.z += 2.0f;
 					CColPoint colPoint;
 					CEntity *pEntity;
@@ -438,7 +438,7 @@ void CExplosion::Update()
 				float ff = explosion.m_nIteration * 0.55f;
 				for(int j = 0; j < 30 * (int32)ff; j++){
 					float angle = (CGeneral::GetRandomNumber() & 0xFF) * (6.28f / 256.0f);
-					CVector pos = explosion.m_vecPosition;
+					CVector pos = explosion.GetPosition();
 					pos.x += ff * Sin(angle);
 					pos.y += ff * Cos(angle);
 					pos.z = explosion.m_fZshift;
@@ -446,11 +446,11 @@ void CExplosion::Update()
 					int32 rot = CGeneral::GetRandomNumberInRange(-180, 180);
 					CParticle::AddParticle(PARTICLE_FLAME, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.4f, colorFire, rotSpeed, rot, 0, 200);
 				}
-				CVector shadowPos = explosion.m_vecPosition;
+				CVector shadowPos = explosion.GetPosition();
 				shadowPos.z = explosion.m_fZshift + 0.01f;
 				CShadows::StoreStaticShadow((uint32)&explosion, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, 7.0f, 0.0f, 0.0f, -7.0f, 100, 60, 60, 255, 10.0f, 1.0f, 40.0f, false, 0.0f);
 			}else{
-				CVector pos = explosion.m_vecPosition;
+				CVector pos = explosion.GetPosition();
 				pos.z = explosion.m_fZshift + 0.01f;
 				CGeneral::GetRandomNumber();	// two random numbers that are not used
 				CGeneral::GetRandomNumber();
@@ -458,7 +458,7 @@ void CExplosion::Update()
 					CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, pos, CVector(0.0f, 0.0f, 0.0f));
 			}
 			if(explosion.m_nIteration == 7){
-				CVector pos = explosion.m_vecPosition;
+				CVector pos = explosion.GetPosition();
 				pos.z = explosion.m_fZshift + 1.7f;
 				for(int j = 0; j < 10; j++){
 					CVector dir;
@@ -473,7 +473,7 @@ void CExplosion::Update()
 			}
 			if(explosion.m_nIteration >= 7 && explosion.m_nIteration < 33){
 				int32 brightness = 256 - explosion.m_nIteration * 8;
-				CVector pos = explosion.m_vecPosition;
+				CVector pos = explosion.GetPosition();
 				pos.z = explosion.m_fZshift + 0.01f;
 				float size = CGeneral::GetRandomNumberInRange(-0.3f, 0.3f) + explosion.m_nIteration * 0.08f;
 				CShadows::StoreStaticShadow((uint32)&explosion + 1, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, size + 1.8f, 0.0f, 0.0f, -1.8f - size, 255, brightness, brightness, 0, 10.0f, 1.0f, 40.0f, false, 0.0f);

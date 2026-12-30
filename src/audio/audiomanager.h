@@ -31,7 +31,7 @@ class tSound { public:	// size 0x60
 	bool8 m_bIsPlayingFinished;	// 0x49
 	uint32 m_nFinalPriority;	// 0x4C
 	int8 m_nVolumeChange;	// 0x50
-	uint8 unk_51;		// 0x51, the parameter of AddSampleToRequestedQueue, goes to cSampleManager::InitialiseChannel
+	uint8 m_nType;		// 0x51, the parameter of AddSampleToRequestedQueue, goes to cSampleManager::InitialiseChannel
 };
 class tAudioEntity { public:	// size 0x38
 	eAudioType m_nType;	// 0x00
@@ -40,7 +40,7 @@ class tAudioEntity { public:	// size 0x38
 	bool8 m_bStatus;	// 0x09
 	uint16 m_awAudioEvent[NUM_AUDIOENTITY_EVENTS];	// 0x0A
 	float m_afVolume[NUM_AUDIOENTITY_EVENTS];	// 0x14
-	float unk_24[NUM_AUDIOENTITY_EVENTS];	// 0x24, last parameter of PlayOneShot
+	float m_afFrequencyFactor[NUM_AUDIOENTITY_EVENTS];	// 0x24, last parameter of PlayOneShot
 	uint8 m_AudioEvents;	// 0x34
 };
 class tPedComment { public:	// size 0x30
@@ -50,7 +50,7 @@ class tPedComment { public:	// size 0x30
 	float m_fDistance;	// 0x20
 	uint8 m_nVolume;	// 0x24
 	int8 m_nLoadingTimeout;	// 0x25
-	uint8 unk_26;		// 0x26
+	uint8 m_bIsPainOrLanding;	// 0x26
 	uint32 m_nSound;	// 0x28
 };
 class cPedComments { public:	// size 0x7B0
@@ -62,9 +62,9 @@ class cPedComments { public:	// size 0x7B0
 	{
 		for(int i = 0; i < NUM_PED_COMMENTS_SLOTS; i++){
 			m_aPedCommentQueue[0][i].m_nLoadingTimeout = -1;
-			m_aPedCommentQueue[0][i].unk_26 = 0;
+			m_aPedCommentQueue[0][i].m_bIsPainOrLanding = 0;
 			m_aPedCommentQueue[1][i].m_nLoadingTimeout = -1;
-			m_aPedCommentQueue[1][i].unk_26 = 0;
+			m_aPedCommentQueue[1][i].m_bIsPainOrLanding = 0;
 			m_aPedCommentOrderList[0][i] = NUM_PED_COMMENTS_SLOTS;
 			m_aPedCommentOrderList[1][i] = NUM_PED_COMMENTS_SLOTS;
 		}
@@ -101,7 +101,7 @@ class cVehicleParams { public:	// size 0x20
 	cTransmission *m_pTransmission;	// 0x10
 	uint32 m_nIndex;	// 0x14
 	float m_fVelocityChange;	// 0x18
-	float unk_1C;		// 0x1C, copy of CVehicle 0x264
+	float m_fWheelspinShake;	// 0x1C, copy of CVehicle 0x264
 	cVehicleParams() { m_VehicleType = -1; m_bDistanceCalculated = false; m_fDistance = 0.0f; m_pVehicle = nil; m_pTransmission = nil; m_nIndex = 0; m_fVelocityChange = 0.0f; }
 };
 class CNetVehicle;
@@ -121,14 +121,14 @@ enum { LOADING_STATUS_NOT_LOADED, LOADING_STATUS_LOADED, LOADING_STATUS_LOADING,
 enum { PED_COMMENT_VOLUME = 127, PED_COMMENT_VOLUME_BEHIND_WALL = 31, COLLISION_MAX_DIST = 60 };
 
 struct tRecentScriptSound {	// size 0x30, name ours: see 2A66D0
-	uint32 unk_0;		// 0x00
+	uint32 m_nKey;		// 0x00
 	CVector m_vecPos;	// 0x10
-	uint8 unk_20;		// 0x20
+	uint8 m_nSound;		// 0x20
 	uint32 m_nTime;		// 0x24
 };
 struct tRecentPedSound {	// size 0xC, name ours: see 2A67E8
-	uint32 unk_0;	// 0x0
-	uint32 unk_4;	// 0x4
+	uint32 m_nKey;	// 0x0
+	uint32 m_nSound;	// 0x4
 	uint32 m_nTime;	// 0x8
 };
 enum { NUM_RECENT_SCRIPT_SOUNDS = 10, NUM_RECENT_PED_SOUNDS = 15 };
@@ -145,8 +145,8 @@ class cAudioManager { public:	// size 0x7C30
 	float m_fSpeedOfSound;	// 0x8
 	bool8 m_bTimerJustReset;	// 0xC
 	uint32 m_nTimer;	// 0x10
-	uint32 unk_14;		// 0x14, time until which no second script sound 0x55 at the same place is started
-	CVector unk_20;		// 0x20, that place
+	uint32 m_nNextRepeatTime;	// 0x14, time until which no second script sound 0x55 at the same place is started
+	CVector m_vecLastRepeatPos;	// 0x20, that place
 	tSound m_sQueueSample;	// 0x30
 	uint8 m_nActiveQueue;	// 0x90
 	tSound m_aRequestedQueue[NUM_SOUND_QUEUES][NUM_CHANNELS_GENERIC];	// 0xA0
@@ -193,7 +193,7 @@ class cAudioManager { public:	// size 0x7C30
 	bool8 m_bWasPaused;	// 0x7906
 	uint32 m_FrameCounter;	// 0x7908
 	int32 unk_790C;
-	bool8 unk_7910;
+	bool8 m_bPlayerStatusComments;						// 0x7910
 	tRecentScriptSound m_aRecentScriptSounds[NUM_RECENT_SCRIPT_SOUNDS];	// 0x7920
 	tRecentPedSound m_aRecentPedSounds[NUM_RECENT_PED_SOUNDS];	// 0x7B00
 	uint32 m_nPlayerFootstepBank;	// 0x7BB4, name ours: ProcessSpecial loads the bank for the surface under the player
@@ -237,12 +237,12 @@ class cAudioManager { public:	// size 0x7C30
 	void ProcessVehicle(CPhysical *vehicle);	// 19ED80
 	void ProcessModelPlane(cVehicleParams &params);	// 1B7B20, names of the new functions are ours
 	bool ProcessJetskiEngine(cVehicleParams &params);	// 1BD438
-	bool unk_1BD8D0(cVehicleParams &params);	// a vehicle other than a boat (model plane, jet ski) moving over water, 1BD8D0
-	bool unk_1BE640(cVehicleParams &params);	// 1BE640
+	bool ProcessVehicleOnWater(cVehicleParams &params);	// a vehicle other than a boat (model plane, jet ski) moving over water, 1BD8D0
+	bool ProcessFork(cVehicleParams &params);	// 1BE640
 	void ProcessBicycle(cVehicleParams &params);	// 1C7B60
 	void ProcessPlayersBicycle(cVehicleParams &params);	// 1C7F60
-	float unk_1C8410(float speed);	// volume curve of the pedalling, 1C8410
-	float unk_1C8518(float speed);	// 1C8518
+	float GetPedalVolume(float speed);	// volume curve of the pedalling, 1C8410
+	float GetChainVolume(float speed);	// 1C8518
 	bool ProcessCarHeli(cVehicleParams &params);	// 19F2A8
 	void ProcessRainOnVehicle(cVehicleParams &params);	// 1A0280
 	bool ProcessReverseGear(cVehicleParams &params);	// 1A0428
@@ -331,7 +331,7 @@ class cAudioManager { public:	// size 0x7C30
 	bool HasScriptSoundBeenPlayedRecently(uint8 sound, const CVector &pos, uint32 unk);	// 2A6740, name ours
 	void AddRecentPedSound(uint32 sound, uint32 key);	// 2A67E8, name ours
 	bool HasPedSoundBeenPlayedRecently(uint8 sound, uint32 key);	// 2A6838, name ours
-	void unk_1C2028(int32 state);	// sets unk_7910
+	void SetPlayerStatusComments(int32 state);	// 0x1C2028, name ours, sets m_bPlayerStatusComments
 	void KeepMissionAudio(int32 slot);	// 1C2030, name ours: the slot is not released at the end
 	uint32 GetRadioPosition();	// 1C2050, name ours
 	void SetPedVoice(int32 pedHandle, int32 voice);	// 1C20A8, name ours: CPed 0x8F8

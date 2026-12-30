@@ -82,7 +82,7 @@ int32 CRunningScript::CommandConvertMetresToFeet(int32 command)
 int32 CRunningScript::CommandConvertMetresToFeetInt(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	ScriptParams[0] = (float)ScriptParams[0] * FEET_IN_METER;
+	ScriptParams[0] = ScriptParams[0] * FEET_IN_METER;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }

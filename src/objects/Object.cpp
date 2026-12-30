@@ -69,7 +69,7 @@ CObject::CObject()
 	m_breakEffect = BREAK_EFFECT_NONE;
 	m_destroyEffect = BREAK_EFFECT_NONE;
 	m_pFire = nil;
-	bUnk1E3_4 = false;
+	bRenderWithAlpha = false;
 }
 
 CObject::CObject(int32 mi, bool createRsl)
@@ -79,7 +79,7 @@ CObject::CObject(int32 mi, bool createRsl)
 	else
 		SetModelIndexNoCreate(mi);
 	Init();
-	bUnk1E3_4 = false;
+	bRenderWithAlpha = false;
 }
 
 CObject::CObject(CDummyObject *dummy)
@@ -92,7 +92,7 @@ CObject::CObject(CDummyObject *dummy)
 	m_objectMatrix = dummy->GetMatrix();
 	dummy->DetachFromRslObject();
 	Init();
-	bUnk1E3_4 = false;
+	bRenderWithAlpha = false;
 	m_level = dummy->m_level;
 	m_area = dummy->m_area;
 }
@@ -206,7 +206,7 @@ void CObject::ProcessControl()
 		float damp = Pow(1.0f - m_vecMoveSpeed.MagnitudeSqr() / 5.0f, CTimer::GetTimeStep());
 		SetMoveSpeed(damp * GetMoveSpeed());
 	}
-	if(GetModelIndex() == gpModelIndices->MI_BEACHBALL && !unk_vt14()){
+	if(GetModelIndex() == gpModelIndices->MI_BEACHBALL && !IsProjectile()){
 		float speed = Sqrt(SQR(GetMoveSpeed().x) + SQR(GetMoveSpeed().y));
 		float damp = Pow(0.95f, CTimer::GetTimeStep());
 		CVector moveSpeed = GetMoveSpeed();

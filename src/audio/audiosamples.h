@@ -13,3 +13,4 @@ struct tVehicleSampleData {	// size 0x1C
 };
 // The table aVehicleSettings of LCS is gone: each CVehicleModelInfo holds its data at 0x284. To become a member of that class (group base)
 inline tVehicleSampleData *GetVehicleSampleData(int32 model) { return (tVehicleSampleData*)&((CVehicleModelInfo*)CModelInfo::GetModelInfo(model))->unk_280[4]; }
+inline tVehicleSampleData *SampleData(CBaseModelInfo *mi) { return (tVehicleSampleData*)&((CVehicleModelInfo*)mi)->unk_280[4]; }	// to become a member of CVehicleModelInfo

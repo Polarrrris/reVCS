@@ -8,11 +8,11 @@ struct CColSphere : public CSphere { CColSurface surface; void Set(float radius,
 struct CBox { CVector min, max; const CVector &GetMin() const { return min; } const CVector &GetMax() const { return max; } void Set(const CVector &min, const CVector &max); };
 struct CColBox : public CBox { CColSurface surface; void Set(const CVector &min, const CVector &max, uint8 surf, uint8 piece); CColBox &operator=(const CColBox &other); };
 struct CColLine { CVector p0, p1; CColLine() {} CColLine(const CVector &p0, const CVector &p1); };
-struct CColPoint { CVector point; float depth; CVector normal; CColSurface surfaceA, surfaceB; const CVector &GetPoint() const { return point; } void SetPoint(const CVector &p) { point = p; } void SetSurfaceB(uint8 surf) { surfaceB.type = surf; } CVector &GetNormal() { return normal; } const CVector &GetNormal() const { return normal; } void SetNormal(const CVector &n) { normal = n; } uint8 GetSurfaceB() { return surfaceB.type; } uint8 GetPieceB() { return surfaceB.piece; } void SetSurfaceA(uint8 surf) { surfaceA.type = surf; } float GetDepth() { return depth; } CColPoint &operator=(const CColPoint &other); };
+struct CColPoint { CVector point; float depth; CVector normal; CColSurface surfaceA, surfaceB; const CVector &GetPoint() const { return point; } void SetPoint(const CVector &p) { point = p; } void SetSurfaceB(uint8 surf) { surfaceB.type = surf; } CVector &GetNormal() { return normal; } const CVector &GetNormal() const { return normal; } void SetNormal(const CVector &n) { normal = n; } uint8 GetSurfaceA() { return surfaceA.type; } uint8 GetPieceA() { return surfaceA.piece; } uint8 GetSurfaceB() { return surfaceB.type; } uint8 GetPieceB() { return surfaceB.piece; } void SetSurfaceA(uint8 surf) { surfaceA.type = surf; } float GetDepth() { return depth; } CColPoint &operator=(const CColPoint &other); };
 struct CompressedVector { int16 x, y, z; CompressedVector() {}
 	uint128 Unpack() const { uint128 q; UNPACK_3_INT16(q, this); return q; }
 	void Get(CVector &v) const { v.x = x * (1.0f / 128); v.y = y * (1.0f / 128); v.z = z * (1.0f / 128); } };
-struct CColTriangle { uint16 a, b, c; uint8 surface; };	// a, b, c: byte offsets into the vertex array
+struct CColTriangle { uint16 a, b, c; uint8 surface; uint8 GetSurface() const { return surface; } };	// a, b, c: byte offsets into the vertex array
 inline const CompressedVector &GetVertex(const CompressedVector *verts, uint16 offset) { return *(const CompressedVector*)((const uint8*)verts + offset); }
 struct CColTrianglePlane { struct { int16 x, y, z; } normal; int16 dist; uint8 dir;
 	uint128 Unpack() const { uint128 q; UNPACK_4_INT16(q, this); return q; }
@@ -38,6 +38,8 @@ class CColModel { public:
 	CompressedVector *vertices;	// 0x48 ok
 	CColTriangle *triangles;	// 0x4C ok
 	CColTrianglePlane *trianglePlanes;	// 0x50 ok
+	CSphere &GetBoundSphere() { return boundingSphere; }
+	CBox &GetBoundBox() { return boundingBox; }
 	float GetWidth() const { return boundingBox.max.x - boundingBox.min.x; } float GetLength() const { return boundingBox.max.y - boundingBox.min.y; } float GetHeight() const { return boundingBox.max.z - boundingBox.min.z; }
 	CColTrianglePlane *GetTrianglePlanes() { return trianglePlanes; }	// name ours; without it the compiler strength-reduces the index of the plane in the loops of CollisionVu.cpp
 	CColSphere &GetSphere(int32 i) { return spheres[i]; }

@@ -19,9 +19,14 @@ CVector CGridWalk::GetPosition(uint16 cell, float z)
 {
 	if(!(GetFlags(cell) & HAS_POSITION)){
 		SetFlags(cell, GetFlags(cell) | HAS_POSITION);
+		float cellSize = m_cellSize;
 		int32 row = cell / m_size;
 		int32 column = cell % m_size;
-		m_points[cell].SetPosition(CVector(m_from.x + (row - (m_size - 1) / 2) * m_cellSize, m_from.y + (column - (m_size - 1) / 2) * m_cellSize, z));
+		CVector pos;
+		pos.x = m_from.x + (row - (m_size - 1) / 2) * cellSize;
+		pos.y = m_from.y + (column - (m_size - 1) / 2) * cellSize;
+		pos.z = z;
+		m_points[cell].SetPosition(pos);
 	}
 	return m_points[cell].GetPosition();
 }

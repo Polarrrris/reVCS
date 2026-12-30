@@ -54,8 +54,8 @@ void CPlaceName::ProcessAfterFrontEndShutDown()
 void CPlaceName::Display()
 {
 	uint16 *text;
-	if(CHud::Instance()->Get18()){	// a name that the script has set
-		CHud::Instance()->SetZoneName((uint16*)CHud::Instance()->Get18());
+	if(CHud::Instance()->GetScriptZoneName()){	// a name that the script has set
+		CHud::Instance()->SetZoneName((uint16*)CHud::Instance()->GetScriptZoneName());
 		return;
 	}
 	if(m_pZone != nil)

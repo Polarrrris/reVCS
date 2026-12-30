@@ -179,7 +179,7 @@ void HealthCheat(uint8 message)
 		CHud::Instance()->SetHelpMessage(TheText.Get("CHEAT3"), true, false, true);
 	FindPlayerPed()->m_fHealth = CWorld::Players[0].m_nMaxHealth;
 	if(FindPlayerVehicle()){
-		FindPlayerVehicle()->m_fHealth = FindPlayerVehicle()->unk_278;
+		FindPlayerVehicle()->m_fHealth = FindPlayerVehicle()->m_fMaxHealth;
 		if(FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_CAR){
 			((CAutomobile*)FindPlayerVehicle())->Damage.SetEngineStatus(0);
 			((CAutomobile*)FindPlayerVehicle())->Damage.SetWheelStatus(0, WHEEL_STATUS_OK);
@@ -426,8 +426,8 @@ void CPad::Initialise()
 	bDisplayNoControllerMessage = false;
 	bMapPadOneToPadTwo = false;
 	bDebug = false;
-	GetPad(0)->unk_D0 = 0.5f;
-	GetPad(0)->unk_CC = 1.05f;
+	GetPad(0)->m_fRightStickMultiplier = 0.5f;
+	GetPad(0)->m_fLeftStickMultiplier = 1.05f;
 }
 void CControllerState::Clear()
 {
@@ -466,7 +466,7 @@ void CPad::Clear(bool bResetPlayerControls)
 	AverageEntries = 0;
 	NoShakeBeforeThis = -10000;
 	unk_C4 = -10000;
-	unk_C8 = -1;
+	m_nCrossPressTime = -1;
 }
 uint32 CPad::InputHowLongAgo() { return CTimer::GetTimeInMilliseconds() - LastTimeTouched; }
 void CPad::SetDrunkInputDelay(int32 delay) { DrunkDrivingBufferUsed = delay; }
@@ -516,7 +516,7 @@ void CPad::StartShake_Train(float x, float y)
 	float dist = SQR(TheCamera.GetPosition().x - x) + SQR(TheCamera.GetPosition().y - y);
 	if(dist < SQR(70.0f)){
 		dist = Sqrt(dist);
-		uint8 freq = (int32)((70.0f - dist) + 30.0f);
+		uint8 freq = (70.0f - dist) + 30.0f;
 		if(ShakeDur < 100){
 			ShakeDur = 100;
 			ShakeFreq = freq;
@@ -725,7 +725,6 @@ void unk_16f7e8(int16 *axis)
 		*axis = v > 0 ? Max(0, v - 42) * 127 / 85 : Min(0, v + 42) * 127 / 85;
 }
 #define ANY_BUTTON_PRESSED(s) (s.RightStickX || s.RightStickY || s.LeftStickX || s.LeftStickY || s.DPadUp || s.DPadDown || s.DPadLeft || s.DPadRight || s.Triangle || s.Cross || s.Circle || s.Square || s.Start || s.Select || s.LeftShoulder1 || s.LeftShoulder2 || s.RightShoulder1 || s.RightShoulder2 || s.LeftShock || s.RightShock)
-inline uint32 GetTimeOfMenuOrGame() { if(cMenu::Instance()->IsActive()) return CTimer::GetTimeInMillisecondsPauseMode(); return CTimer::GetTimeInMilliseconds(); }	// name ours
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -956,14 +955,14 @@ void CPad::Update(int16 pad)
 			Phase = 0;
 			if(!cMenu::Instance()->IsActive())
 				cMenu::Instance()->m_bControllerMessage = true;
-			if(cMenu::Instance()->unk_3B6900() || gbLoadingSplash)
+			if(cMenu::Instance()->IsDisabled() || gbLoadingSplash)
 				cMenu::Instance()->m_bControllerMessage = false;
 		}else
 			bDisplayNoControllerMessage = false;
 		if(bObsoleteControllerMessage){
 			if(!cMenu::Instance()->IsActive())
 				cMenu::Instance()->m_bControllerMessage = true;
-			if(cMenu::Instance()->unk_3B6900() || gbLoadingSplash)
+			if(cMenu::Instance()->IsDisabled() || gbLoadingSplash)
 				cMenu::Instance()->m_bControllerMessage = false;
 		}
 	}
@@ -972,11 +971,11 @@ void CPad::Update(int16 pad)
 			LastTimeTouched = CTimer::GetTimeInMillisecondsPauseMode();
 		else
 			LastTimeTouched = CTimer::GetTimeInMilliseconds();
-	// The same slip as in unk_286B78: the address of the function instead of the time
+	// The same slip as in IsCrossHeld: the address of the function instead of the time
 	if(GetCrossJustDown_())
-		unk_C8 = cMenu::Instance()->IsActive() ? CTimer::GetTimeInMillisecondsPauseMode() : (uint32)&CTimer::GetTimeInMillisecondsNonClipped;
+		m_nCrossPressTime = cMenu::Instance()->IsActive() ? CTimer::GetTimeInMillisecondsPauseMode() : (uint32)&CTimer::GetTimeInMillisecondsNonClipped;
 	if(GetCrossJustUp())
-		unk_C8 = 0xFFFFFFFF;
+		m_nCrossPressTime = 0xFFFFFFFF;
 	if(++iCurrHornHistory >= 8)
 		iCurrHornHistory = 0;
 	bHornHistory[iCurrHornHistory] = GetHorn();
@@ -1052,10 +1051,7 @@ int16 CPad::GetSteeringLeftRight()
 			else
 				sDrift -= (factor + 1) >> 1;
 		}
-		int32 drift = sDrift < -96 ? -96 : sDrift;
-		int32 max = 96;
-		if(max < drift) drift = max;
-		sDrift = drift;
+		sDrift = ClampRef<int16>(sDrift, -96, 96);
 	}else
 		sDrift = 0;
 	if(ArePlayerControlsDisabled())
@@ -1659,8 +1655,8 @@ int16 CPad::SniperModeLookLeftRight()
 	int16 axis = GetLeftStickX();
 	int16 dpad = (GetDPadRight() - GetDPadLeft()) / 2;
 	if(TheCamera.PlayerWeaponMode.Mode == 45 || TheCamera.PlayerWeaponMode.Mode == 11){
-		axis = axis * unk_CC;
-		dpad = dpad * unk_CC;
+		axis = axis * m_fLeftStickMultiplier;
+		dpad = dpad * m_fLeftStickMultiplier;
 	}
 	if(Abs(axis) > Abs(dpad))
 		return axis;
@@ -1696,12 +1692,12 @@ int16 CPad::LookAroundUpDown()
 		{ int16 y = GetPad(0)->NewState.RightStickY; return -y; }
 	return GetPad(0)->NewState.RightStickY;
 }
-// 286b78, new, name ours: whether unk_C8 is a time that lies more than 320 ms back; used by the map of the menu.
+// 286b78, new, name ours: whether m_nCrossPressTime is a time that lies more than 320 ms back; used by the map of the menu.
 // Out of the menu the original forgets the brackets behind the name of the function and takes its address as the time
-bool CPad::unk_286B78()
+bool CPad::IsCrossHeld()
 {
-	uint32 time = unk_C8;
-	if((cMenu::Instance()->IsActive() ? CTimer::GetTimeInMillisecondsPauseMode() - time > 320 : (uint32)&CTimer::GetTimeInMillisecondsNonClipped - time > 320) && unk_C8 != 0xFFFFFFFF)
+	uint32 time = m_nCrossPressTime;
+	if((cMenu::Instance()->IsActive() ? CTimer::GetTimeInMillisecondsPauseMode() - time > 320 : (uint32)&CTimer::GetTimeInMillisecondsNonClipped - time > 320) && m_nCrossPressTime != 0xFFFFFFFF)
 		return true;
 	return false;
 }

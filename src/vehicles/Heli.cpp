@@ -45,7 +45,7 @@ CVector vecHunterGunPos(0.0f, 4.8f, -1.3f);	// 0x51F700
 CHeli::CHeli(int32 id, uint8 CreatedBy)
  : CAutomobile(id, CreatedBy)
 {
-
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
 	m_vehType = VEHICLE_TYPE_HELI;
 	m_fYawInput = 0.0f;
 	m_fPitchInput = 0.0f;
@@ -56,11 +56,11 @@ CHeli::CHeli(int32 id, uint8 CreatedBy)
 	m_fRearRotorAngle = 0.0f;
 	unk_821_0 = false;
 	bSearchLightOnTarget = false;
+	m_fMinHeightAboveGround = 10.0f;
+	m_fTargetHeight = 10.0f;
+	m_fFlyHeight = 10.0f;
 	bUnkE8_55 = true;
-	unk_848 = 10.0f;
-	unk_840 = 10.0f;
-	unk_844 = 10.0f;
-	unk_84C = 0;
+	m_fCreationHeading = 0;
 	m_fSearchLightIntensity = 0.0f;
 	m_nBulletDamage = 0;
 	m_nExplosionTimer = 0;
@@ -75,8 +75,8 @@ CHeli::CHeli(int32 id, uint8 CreatedBy)
 	m_nShootTimer = 0;
 	m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds();
 	bUnk268_20 = true;
-	GetAutoPilot()->unk_99 = 10;
-	unk_850 = 0;
+	GetAutoPilot()->m_nHoverDistance = 10;
+	m_bObstacleAhead = 0;
 	m_bSearchLightOn = false;
 	unk_8A4 = 16;
 	unk_8A8 = CGeneral::GetRandomNumberInRange(2.0f, 8.0f);
@@ -161,7 +161,7 @@ CHeli::ProcessControl()
 			float targetDistSq = SQR(targetPos.x - m_fSearchLightX) + SQR(targetPos.y - m_fSearchLightY);
 			if(m_fSearchLightIntensity < 0.9f || targetDistSq > sq(7.0f)){
 				m_nShootTimer = CTimer::GetTimeInMilliseconds();
-				unk_2A4 = m_nShootTimer;
+				m_nNextShotTime = m_nShootTimer;
 			}else{
 				uint32 time = CTimer::GetTimeInMilliseconds();
 				if(time > m_nPoliceShoutTimer){
@@ -193,11 +193,11 @@ CHeli::ProcessControl()
 						if(CTimer::GetPreviousTimeInMilliseconds() <= m_nShootTimer + shootTimeout)
 							if(!CWorld::GetIsLineOfSightClear(gunPos, targetPos, true, false, false, false, false, false, false, false)){
 								m_nShootTimer = CTimer::GetTimeInMilliseconds();
-								unk_2A4 = m_nShootTimer;
+								m_nNextShotTime = m_nShootTimer;
 							}
 
 						// Shoot!
-						if(CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout && CTimer::GetTimeInMilliseconds() > unk_2A4){
+						if(CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout && CTimer::GetTimeInMilliseconds() > m_nNextShotTime){
 							CVector shootTarget = targetPos;
 							// some inaccuracy
 							shootTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
@@ -212,14 +212,14 @@ CHeli::ProcessControl()
 							FireOneInstantHitRound(&source, &shootTarget, 20);
 							DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
 							if(base::RandomReal() < gHeliShootPauseChance)
-								unk_2A4 = CTimer::GetTimeInMilliseconds() + 400;
+								m_nNextShotTime = CTimer::GetTimeInMilliseconds() + 400;
 							else
-								unk_2A4 = CTimer::GetTimeInMilliseconds() + 150;
+								m_nNextShotTime = CTimer::GetTimeInMilliseconds() + 150;
 						}
 					}
 				}else{
 					m_nShootTimer = CTimer::GetTimeInMilliseconds();
-					unk_2A4 = m_nShootTimer;
+					m_nNextShotTime = m_nShootTimer;
 				}
 			}
 		}
@@ -305,7 +305,7 @@ CHeli::ProcessControlInputs(uint8 pad)
 }
 
 void
-CHeli::unk_vtDC()
+CHeli::ProcessFlight()
 {
 	bool playRotorSound = false;
 	bool playerBusted = false;
@@ -339,7 +339,7 @@ CHeli::unk_vtDC()
 
 		// Fly
 		if(!bIsDrowning && m_aWheelSpeed[1] > 0.15f){
-			if(bUnk268_19)
+			if(bFliesAsRCHeli)
 				FlyingControl(FLIGHT_MODEL_RCHELI, m_fYawInput, m_fPitchInput, m_fRollInput, m_fThrottleInput);
 			else if(m_nWheelsOnGround < 4 && !onWater ||
 				m_fThrottleInput > 0.0f ||
@@ -662,12 +662,15 @@ void
 CHeli::UpdateHelis()
 {
 	int32 numHelis = 0;
+	CHeli *heli;
 
 	NumSearchLights = 0;
 	int32 numHelisRequired = FindPlayerPed()->m_Wanted.NumOfHelisRequired();
 	for(int32 i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i])
+		if(pHelis[i]){
+			heli = pHelis[i];	// not used, but it keeps the branch of the original
 			numHelis++;
+		}
 	if(CCullZones::PlayerNoRain() || CGame::currArea != 0)
 		numHelisRequired = 0;
 	if(!bPoliceHelisAllowed)
@@ -679,7 +682,7 @@ CHeli::UpdateHelis()
 	if(CStreaming::HasModelLoaded(MI_CHOPPER) && CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer){
 		TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
 		if(numHelis < numHelisRequired){
-			CHeli *heli = GenerateHeli(FindPlayerPed(), false);
+			heli = GenerateHeli(FindPlayerPed(), false);
 			if(pHelis[0] == nil){
 				pHelis[0] = heli;
 				if(heli)
@@ -695,10 +698,10 @@ CHeli::UpdateHelis()
 	// Delete helis that we no longer need
 	for(int32 i = 0; i < NUM_HELIS; i++)
 		if(pHelis[i]){
-			if(pHelis[i]->GetRenderScorched() || pHelis[i]->bIsDrowning){
+			if(pHelis[i]->bRenderScorched || pHelis[i]->bIsDrowning){
 				pHelis[i]->AutoPilot.SetCarMission(MISSION_30);
 				pHelis[i] = nil;
-			}else if(pHelis[i]->AutoPilot.GetCarMission() == MISSION_30 && Abs((FindPlayerCoors() - pHelis[i]->GetPosition()).Magnitude()) > 170.0f){
+			}else if(pHelis[i]->AutoPilot.GetCarMission() == MISSION_30 && AbsRef((FindPlayerCoors() - pHelis[i]->GetPosition()).Magnitude()) > 170.0f){
 				CWorld::Remove(pHelis[i]);
 				delete pHelis[i];
 				pHelis[i] = nil;
@@ -713,7 +716,7 @@ CHeli::UpdateHelis()
 				numHelisLeft--;
 			else{
 				pHelis[i]->AutoPilot.SetCarMission(MISSION_30);
-				pHelis[i]->unk_840 = pHelis[i]->unk_848 = 100.0f;
+				pHelis[i]->m_fTargetHeight = pHelis[i]->m_fMinHeightAboveGround = 100.0f;
 			}
 		}
 }
@@ -775,12 +778,12 @@ GenerateHeli(CEntity *target, bool catalina)
 		heli->AutoPilot.SetCarMission(MISSION_27);
 		heli->AutoPilot.SetCruiseSpeed(70);
 	}
-	heli->unk_840 = 20.0f;
-	heli->unk_848 = 12.0f;
+	heli->m_fTargetHeight = 20.0f;
+	heli->m_fMinHeightAboveGround = 12.0f;
 	heli->AutoPilot.SetTargetCar(heli, (CVehicle*)target);
 	if(catalina){
-		heli->unk_840 += 10.0f;
-		heli->unk_848 += 15.0f;
+		heli->m_fTargetHeight += 10.0f;
+		heli->m_fMinHeightAboveGround += 15.0f;
 	}
 	heli->m_aWheelSpeed[1] = 0.165f;
 
@@ -805,7 +808,7 @@ CHeli::TestSniperCollision(CVector *line0, CVector *line1)
 	}
 	if(z < 0.5f*length){
 		for(int32 i = 0; i < NUM_HELIS; i++){
-			if(pHelis[i] && !pHelis[i]->bUnkE8_49){
+			if(pHelis[i] && !pHelis[i]->bPilotCannotBeSniped){
 				CVector pilotPos = pHelis[i]->GetMatrix() * CVector(-0.43f, 1.49f, 1.5f);
 				if(CCollision::DistToLine(line0, line1, &pilotPos) < 0.8f){
 					bool left = CGeneral::GetRandomNumberInRange(0, 2) == 0;
@@ -971,10 +974,10 @@ CHeli::OpenAllDoors()
 
 	if(!IsDoorMissing(DOOR_FRONT_LEFT))
 		OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
-	if((int8)mi->m_numDoors > 1){
+	if(mi->m_numDoors > 1){
 		if(!IsDoorMissing(DOOR_FRONT_RIGHT))
 			OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
-		if((int8)mi->m_numDoors > 2){
+		if(mi->m_numDoors > 2){
 			if(!IsDoorMissing(DOOR_REAR_LEFT))
 				OpenDoor(CAR_DOOR_LR, DOOR_REAR_LEFT, 0.0f);
 			if(!IsDoorMissing(DOOR_REAR_RIGHT))

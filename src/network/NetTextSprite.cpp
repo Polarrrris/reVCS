@@ -123,7 +123,7 @@ cNetTextSpriteStates::Read(cNetReader *reader, cNetState *s)
 }
 
 void
-cNetTextSpriteStates::unk_vt3C(cNetState *state, int32 dt)
+cNetTextSpriteStates::Extrapolate(cNetState *state, int32 dt)
 {
 	((cNetTextSpriteState*)state)->Move(dt);
 }

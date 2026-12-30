@@ -46,29 +46,29 @@ class CPlane : public CVehicle { public:	// size 0x3D0
 };
 // Members that NetAirplane.cpp, AudioVehicles.cpp and Vehicle.cpp still use as unk_OFFSET have both names
 class CAirplane : public CAutomobile { public:	// size 0x8B0 (operator new in DoPlaneGenerationAndRemoval)
-	union { float m_fYawInput, unk_820; };		// 0x820 to 0x82C: the control inputs, names ours as in CHeli
-	union { float m_fPitchInput, unk_824; };
-	union { float m_fRollInput, unk_828; };
-	union { float m_fThrottleInput, unk_82C; };
+	float m_fYawInput;				// 0x820 to 0x82C: the control inputs, names ours as in CHeli
+	float m_fPitchInput;
+	float m_fRollInput;
+	float m_fThrottleInput;
 	float unk_830;			// 1.0
 	int32 unk_834;
-	int32 unk_838;			// milliseconds of a stall (CVehicle::FlyingControl)
-	float unk_83C;			// heading at its creation
+	int32 m_nStallTime;		// milliseconds of a stall (CVehicle::FlyingControl)
+	float m_fCreationHeading;	// heading at its creation
 	float unk_840;			// 15.0, the height it is created at
 	float unk_844;			// 25.0
 	float unk_848;			// 20.0, the height it is created at
 	float unk_84C, unk_850;		// heading
 	int32 unk_854, unk_858;
-	union { float m_fPropSpeed, unk_85C; };	// 0x85C, name ours
+	float m_fPropSpeed;			// 0x85C, name ours
 	float m_fPropAngle;		// 0x860, name ours
-	union { float m_fLandingGearStatus, unk_864; };	// 0x864, name ours: 0 down, 1 up, between them it goes up, below 0 (-1 to 0) it goes down
+	float m_fLandingGearStatus;			// 0x864, name ours: 0 down, 1 up, between them it goes up, below 0 (-1 to 0) it goes down
 	uint32 m_nDamageWave;		// 0x868, name ours: runs with the time, for the engine that fails and catches again
 	uint8 unk_86C;			// 16
 	int32 unk_870, unk_874;		// 0
 	uint8 unk_878[8];
 	uint8 m_bSmokeEjectorOn;	// 0x880, name ours: the coloured smoke behind the plane
 	CVector unk_890;		// the place of the last damage, as it seems (VehicleDamage)
-	float unk_8A0;			// -1.0
+	float m_fEngineSoundFreq;	// 0x8A0, -1.0
 
 	// names ours
 	static int32 GenPlane_ModelIndex;	// 0x4CD664
@@ -88,7 +88,7 @@ class CAirplane : public CAutomobile { public:	// size 0x8B0 (operator new in Do
 	virtual void BurstTyre(uint8, bool) {}	// 0x47EF30
 	virtual bool CanPedJumpOutCar();	// 0x3F9C68
 	virtual void VehicleDamage(float impulse, uint16 damagedPiece, CEntity *culprit = nil, CVector *from = nil, CVector *to = nil, eWeaponType weapon = WEAPONTYPE_RAMMEDBYCAR);	// 0x3F81B8
-	virtual void unk_vtDC();		// 0x3F5B40: the propeller, the damage and flying
+	virtual void ProcessFlight();		// vtable 0xDC, name ours, 0x3F5B40: the propeller, the damage and flying
 	virtual void Fix();			// vtable 0xE0
 	virtual void SetupDamageAfterLoad();	// vtable 0xE4
 

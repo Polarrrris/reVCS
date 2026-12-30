@@ -7,10 +7,10 @@ class CGangInfo { public:	// size 0x1C ok
 	int32 m_nVehicleMI;	// 0x00 ok
 	int32 m_nPedModel1MI, m_nPedModel2MI;	// 0x04 ok
 	int8 m_nPedModelOverride;	// 0x0C ok
-	int8 unk_D;		// 0x0D new, 60 at first, 0 to 100 (command 0x4FC)
-	int8 unk_E;		// 0x0E new, 100 at first, percentage (command 0x547)
+	int8 m_nAccuracy;	// 0x0D new, 60 at first, 0 to 100 (command 0x4FC)
+	int8 m_nDropWeaponChance;	// 0x0E new, 100 at first, percentage (command 0x547)
 	int32 m_Weapon1, m_Weapon2;	// 0x10 ok
-	uint16 unk_18, unk_1A;	// 0x18 new, not set by the constructor (command 0x4FF)
+	uint16 m_nMaxNearRadius, m_nMaxNear;	// 0x18 new, not set by the constructor (command 0x4FF)
 	CGangInfo();
 };
 class CGangs { public:
@@ -23,9 +23,9 @@ class CGangs { public:
 	static void SetGangPedModels(int16 gang, int32 mi1, int32 mi2);
 	static void SetGangVehicleModel(int16 gang, int32 mi);
 	static void SetGangWeapons(int16 gang, int32 weapon1, int32 weapon2);
-	static void SetUnk_D(int16 gang, uint8 value);	// 0x365A20, new, names ours
-	static void SetUnk_E(int16 gang, float value);	// 0x365A60, new
-	static void SetUnk_18(int16 gang, uint16 value1, uint16 value2);	// 0x365B18, new
+	static void SetAccuracy(int16 gang, uint8 value);	// 0x365A20, new, names ours
+	static void SetDropWeaponChance(int16 gang, float value);	// 0x365A60, new
+	static void SetMaxNear(int16 gang, uint16 value1, uint16 value2);	// 0x365B18, new
 	static bool GetWillAttackPlayerWithCops(ePedType type);
 	static void SetWillAttackPlayerWithCops(ePedType type, bool will);
 	static int32 GetGangVehicleModel(int32 gang) { return Gang[gang].m_nVehicleMI; }

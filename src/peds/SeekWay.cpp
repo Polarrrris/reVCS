@@ -83,7 +83,7 @@ void TestGroundOfWay(const CVector &from, const CVector &to, sSeekWayHit *hit, b
 			if(!CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, pos.z + CSeekTarget::GetStepHeight()), pos.z - gMaxDrop + CSeekTarget::GetStepHeight(), point, entity, true, false, false, false, false, false, NULL)){
 				hit->bFree = false;
 				hit->m_entity = entity;
-				hit->m_point.SetPoint(pos - (float)numSteps * step);
+				hit->m_point.SetPoint(pos - numSteps * step);
 				hit->m_point.SetNormal(-step);
 				if(withStep){
 					CSeekTarget::GetStepHeight();

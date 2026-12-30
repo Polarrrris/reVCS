@@ -35,7 +35,7 @@ namespace _STL {	// this compiler treats std as the global namespace
 	template<class T> inline void _Destroy(T *first, T *last) { for(; first != last; ++first) first->~T(); }
 	template<class T> inline void __destroy_aux(T *first, T *last, const __false_type &) { _Destroy(first, last); }
 	template<class T> inline void __destroy_aux(T *, T *, const __true_type &) {}
-	inline void _Destroy(int32 *, int32 *) {}	// trivial destructor
+	inline void _Destroy(int32 *first, int32 *last) { __destroy_aux(first, last, __type_traits<int32>::is_trivial()); }	// trivial destructor
 	inline void _Destroy(float *, float *) {}
 	inline void _Destroy(uint8 *, uint8 *) {}
 	template<class T> inline void _Destroy(T **, T **) {}

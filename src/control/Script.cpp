@@ -292,8 +292,8 @@ void CMissionCleanup::Process(CRunningScript *script, bool bKeepExtraColour)
 	CWorld::Players[0].m_pPed->m_nDrunkCountdown = 0;
 	CPad::GetPad(0)->SetDrunkInputDelay(0);
 	CWorld::Players[0].m_bDriveByAllowed = true;
-	CPad::GetPad(0)->unk_CC = 1.05f;
-	CPad::GetPad(0)->unk_D0 = 0.5f;
+	CPad::GetPad(0)->m_fLeftStickMultiplier = 1.05f;
+	CPad::GetPad(0)->m_fRightStickMultiplier = 0.5f;
 	DMAudio.ShutUpPlayerTalking(0);
 	CTheScripts::StoreVehicleIndex = -1;
 	CTheScripts::StoreVehicleWasRandom = true;
@@ -869,7 +869,10 @@ void CTheScripts::Process()
 	DbgFlag = false;
 }
 
-CRunningScript *CTheScripts::StartTestScript() { return StartNewScript(0); }
+void CTheScripts::StartTestScript()
+{
+	StartNewScript(0);
+}
 
 bool CTheScripts::IsPlayerOnAMission()
 {
@@ -2384,15 +2387,8 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32 *pIp)
 }
 
 // Saved games: a block is written field by field, unaligned
-template<class T> inline void WriteSaveBuf(uint8 *&buf, T value) { *(T*)buf = value; buf += sizeof(T); }
-inline void WriteSaveHeader(uint8 *&buf, char a, char b, char c, char d, uint32 size)
-{
-	WriteSaveBuf(buf, a);
-	WriteSaveBuf(buf, b);
-	WriteSaveBuf(buf, c);
-	WriteSaveBuf(buf, d);
-	WriteSaveBuf(buf, size);
-}
+#define WriteSaveBuf(buf, value) { *(__typeof__(value)*)(buf) = (value); (buf) += sizeof(value); }
+#define WriteSaveHeader(buf, a, b, c, d, size) { WriteSaveBuf(buf, (char)a); WriteSaveBuf(buf, (char)b); WriteSaveBuf(buf, (char)c); WriteSaveBuf(buf, (char)d); WriteSaveBuf(buf, size); }
 #ifdef LCS_64	// a script in a saved game has the size of the original, with two pointers of 4 bytes; loading leaves them out
 enum { SAVED_SCRIPT_SIZE = 0x218 };
 typedef char check_saved_script[(sizeof(CRunningScript) - offsetof(CRunningScript, m_nId) >= SAVED_SCRIPT_SIZE - 8) ? 1 : -1] __attribute__((unused));
@@ -2401,7 +2397,11 @@ typedef char check_saved_script[(sizeof(CRunningScript) - offsetof(CRunningScrip
 #endif
 void CTheScripts::SaveAllScripts(uint8 *data, uint32 *size)
 {
-	uint32 varSpace = GetSizeOfVariableSpace();
+	const uint8 *p = &ScriptSpace[3];
+	uint32 varSpace = p[0];
+	varSpace |= p[1] << 8;
+	varSpace |= p[2] << 16;
+	varSpace |= (int8)p[3] << 24;
 	uint32 runningScripts = 0;
 	uint32 i, type;
 	CRunningScript *pScript;
@@ -2411,11 +2411,11 @@ void CTheScripts::SaveAllScripts(uint8 *data, uint32 *size)
 	total += SCRIPT_SAVE_SIZE;
 	*size = total;
 	uint8 *buf = data;
-	WriteSaveHeader(buf, 'S', 'C', 'R', '\0', *size - SAVE_HEADER_SIZE);
+	WriteSaveHeader(buf, 'S', 'C', 'R', '\0', total - SAVE_HEADER_SIZE);
 	WriteSaveBuf(buf, varSpace);
 	for(i = 0; i < varSpace; i++)
 		WriteSaveBuf(buf, ScriptSpace[i]);
-	WriteSaveBuf(buf, (uint32)SCRIPT_DATA_SIZE);
+	WriteSaveBuf(buf, SCRIPT_DATA_SIZE);
 	WriteSaveBuf(buf, OnAMissionFlag);
 	WriteSaveBuf(buf, LastMissionPassedTime);
 	for(i = 0; i < MAX_NUM_BUILDING_SWAPS; i++){
@@ -2469,8 +2469,8 @@ void CTheScripts::SaveAllScripts(uint8 *data, uint32 *size)
 	WriteSaveBuf(buf, (uint16)0);
 	WriteSaveBuf(buf, MainScriptSize);
 	WriteSaveBuf(buf, LargestMissionScriptSize);
-	WriteSaveBuf(buf, (uint16)NumberOfMissionScripts);
-	WriteSaveBuf(buf, (uint16)NumberOfExclusiveMissionScripts);
+	WriteSaveBuf(buf, NumberOfMissionScripts);
+	WriteSaveBuf(buf, NumberOfExclusiveMissionScripts);
 	WriteSaveBuf(buf, runningScripts);
 	for(pScript = pActiveScripts; pScript; pScript = pScript->GetNext()){
 #ifdef LCS_64
@@ -2716,10 +2716,10 @@ void CTheScripts::CleanUpThisPed(CPed *pPed, bool bKeepPath, CRunningScript *scr
 	eMoveState ms = PEDMOVE_NONE;
 	if(pPed->GetPedState() == PED_FLEE_POS || pPed->GetPedState() == PED_FLEE_ENTITY){
 		ms = pPed->m_nMoveState;
-		state = pPed->m_nPedState;
+		state = pPed->GetPedState();
 		flees = true;
 	}
-	if(!pPed->bUnk1D0_55)
+	if(!pPed->bAttacksPlayerNearCops)
 		pPed->ClearObjective();
 	pPed->SetWaitState(WAITSTATE_FALSE, nil, false);
 	pPed->SetRespondsToThreats(true);

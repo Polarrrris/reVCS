@@ -18,6 +18,7 @@ class CWaterCannon { public:	// size 0x250
 };
 class CWaterCannons { public:
 	static CWaterCannon aCannons[NUM_WATERCANNONS];
+	static bool IsActive(int32 i) { return aCannons[i].m_nId != 0; }
 	static void Init();
 	static void UpdateOne(uint32 id, CVector *pos, CVector *dir);
 	static void Update();

@@ -16,7 +16,7 @@ void cAudioScriptObject::Reset()
 	Posn.y = 0.0f;
 	Posn.z = 0.0f;
 	AudioEntity = AEHANDLE_NONE;
-	unk_24 = 0;
+	m_nKey = 0;
 }
 
 void PlayOneShotScriptObject(uint8 id, const CVector &pos, uint32 unk)
@@ -28,7 +28,7 @@ void PlayOneShotScriptObject(uint8 id, const CVector &pos, uint32 unk)
 		audioScriptObject->Posn = pos;
 		audioScriptObject->AudioId = id;
 		audioScriptObject->AudioEntity = AEHANDLE_NONE;
-		audioScriptObject->unk_24 = unk;
+		audioScriptObject->m_nKey = unk;
 		AudioManager.AddRecentScriptSound(id, pos, unk);
 		DMAudio.CreateOneShotScriptObject(audioScriptObject);
 	}

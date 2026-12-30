@@ -48,19 +48,6 @@ float fMaxWheelDirtSize = 0.04f;
 extern bool gMultiplayerSuperBrakeOnPause;
 extern float gBikeWheelCheat;	// 0x487A68, Pad.cpp
 
-inline void
-GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
-{
-	*mat = *RslNodeGetMatrix(node);
-	node = RslNodeGetParent(node);
-	while(node){
-		RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
-		node = RslNodeGetParent(node);
-		if(node == end)
-			node = nil;
-	}
-}
-
 CBike::CBike(int32 id, uint8 CreatedBy)
  : CVehicle(CreatedBy)
 {
@@ -77,7 +64,7 @@ CBike::CBike(int32 id, uint8 CreatedBy)
 	m_vehType = VEHICLE_TYPE_BIKE;
 	m_fFireBlowUpTimer = 0.0f;
 	m_doingBurnout = 0;
-	unk_358 = VEHICLE_TYPE_BIKE;
+	m_vehClassType = VEHICLE_TYPE_BIKE;
 	bFixedColour = false;
 
 	SetModelIndex(id);
@@ -126,12 +113,12 @@ CBike::CBike(int32 id, uint8 CreatedBy)
 	bExtraSpeed = false;
 	bIsOnFire = false;
 	bWheelieCam = false;
-	unk_130_1 = false;
+	bHasWaitedForCollision = false;
 
 	m_fTireTemperature = 1.0f;
 	m_fBrakeDestabilization = 0.0f;
 	m_fVelocityChangeForAudio = 0.0f;
-	unk_664 = 0;
+	m_bWaterFallSoundPlayed = 0;
 
 	for(int32 i = 0; i < 2; i++){
 		m_aWheelRotation[i] = 0.0f;
@@ -179,7 +166,7 @@ CBike::CBike(int32 id, uint8 CreatedBy)
 	bIsBus = false;
 	bLowVehicle = false;
 	m_bombType = CARBOMB_NONE;
-	bUnk5E8_51 = false;
+	bHadDriver = false;
 	m_pBombRigger = nil;
 	bPedPhysics = false;
 
@@ -206,6 +193,40 @@ CBike::SetupModelNodes()
 	CElementGroupModelInfo::FillNodeArray((RslElementGroup*)m_rslObject, m_aBikeNodes);
 }
 
+static inline RslNode *
+GetSuspensionNode(CBike *bike, CVehicleModelInfo *mi, int16 i, RslNode *node, float &suspOffset)
+{
+	switch(i){
+	case BIKESUSP_F1:
+		suspOffset = 0.25f*mi->m_wheelScale;
+		return bike->m_aBikeNodes[BIKE_WHEEL_FRONT];
+	case BIKESUSP_F2:
+		suspOffset = -0.25f*mi->m_wheelScale;
+		return bike->m_aBikeNodes[BIKE_WHEEL_FRONT];
+	case BIKESUSP_R1:
+		suspOffset = 0.25f*mi->m_wheelScale;
+		return bike->m_aBikeNodes[BIKE_WHEEL_REAR];
+	case BIKESUSP_R2:
+		suspOffset = -0.25f*mi->m_wheelScale;
+		return bike->m_aBikeNodes[BIKE_WHEEL_REAR];
+	}
+	return node;
+}
+
+static inline RslNode *
+StartRelativeMatrix(RslMatrix *mat, RslNode *node)
+{
+	*mat = *RslNodeGetMatrix(node);
+	return RslNodeGetParent(node);
+}
+
+static inline RslNode *
+TransformParent(RslMatrix *mat, RslNode *node)
+{
+	RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
+	return RslNodeGetParent(node);
+}
+
 void
 CBike::SetupSuspensionLines()
 {
@@ -230,31 +251,12 @@ CBike::SetupSuspensionLines()
 			else
 				posn.z = m_aWheelBasePosition[BIKEWHEEL_REAR];
 		}else{
-			switch(i){
-			case BIKESUSP_F1:
-				node = m_aBikeNodes[BIKE_WHEEL_FRONT];
-				suspOffset = 0.25f*mi->m_wheelScale;
-				break;
-			case BIKESUSP_F2:
-				node = m_aBikeNodes[BIKE_WHEEL_FRONT];
-				suspOffset = -0.25f*mi->m_wheelScale;
-				break;
-			case BIKESUSP_R1:
-				node = m_aBikeNodes[BIKE_WHEEL_REAR];
-				suspOffset = 0.25f*mi->m_wheelScale;
-				break;
-			case BIKESUSP_R2:
-				node = m_aBikeNodes[BIKE_WHEEL_REAR];
-				suspOffset = -0.25f*mi->m_wheelScale;
-				break;
-			}
+			node = GetSuspensionNode(this, mi, i, node, suspOffset);
 
 			end = node;
-			*mat = *RslNodeGetMatrix(node);
-			node = RslNodeGetParent(node);
+			node = StartRelativeMatrix(mat, node);
 			while(node){
-				RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
-				node = RslNodeGetParent(node);
+				node = TransformParent(mat, node);
 				if(node == end)
 					node = nil;
 			}
@@ -267,11 +269,9 @@ CBike::SetupSuspensionLines()
 				node = m_aBikeNodes[BIKE_FORKS_REAR];
 				if(node){
 					end = node;
-					*mat = *RslNodeGetMatrix(node);
-					node = RslNodeGetParent(node);
+					node = StartRelativeMatrix(mat, node);
 					while(node){
-						RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
-						node = RslNodeGetParent(node);
+						node = TransformParent(mat, node);
 						if(node == end)
 							node = nil;
 					}
@@ -301,11 +301,9 @@ CBike::SetupSuspensionLines()
 	if(!initialized){
 		node = m_aBikeNodes[BIKE_FORKS_FRONT];
 		end = node;
-		*mat = *RslNodeGetMatrix(node);
-		node = RslNodeGetParent(node);
+		node = StartRelativeMatrix(mat, node);
 		while(node){
-			RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
-			node = RslNodeGetParent(node);
+			node = TransformParent(mat, node);
 			if(node == end)
 				node = nil;
 		}
@@ -536,8 +534,8 @@ CBike::ProcessBuoyancy()
 					else
 						KnockOffRider(WEAPONTYPE_DROWNING, 0, pDriver, false);
 				}
-			}else if(unk_664 == 0){
-				unk_664 = 1;
+			}else if(m_bWaterFallSoundPlayed == 0){
+				m_bWaterFallSoundPlayed = 1;
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_WATER_FALL, 0.0f);
 			}
 			for(int32 i = 0; i < m_nNumMaxPassengers; i++)
@@ -561,19 +559,20 @@ CBike::ProcessBuoyancy()
 		bIsInWater = false;
 		bIsDrowning = false;
 		bTouchingWater = false;
-		unk_664 = 0;
+		m_bWaterFallSoundPlayed = 0;
 	}
 }
 
 void
 CBike::ProcessControl()
 {
-	float acceleration = 0.0f;
 	bool skipPhysics;
+	bool strongGrip1 = false;	// never set
 	bool bBalancedByRider = false;
-	bool unkFlag = TestAndClearUnk268_26();
+	bool unkFlag = TestAndClearControlSkipped();
 	bool bStuckInSand = false;
 	float brake = 0.0f;
+	float acceleration = 0.0f;
 	CColModel *colModel = GetColModel();
 	float wheelScale = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_wheelScale;
 	bWarnedPeds = false;
@@ -589,16 +588,16 @@ CBike::ProcessControl()
 
 	// Arm the bomb that goes off when somebody gets on
 	if(pDriver){
-		if(m_bombType == CARBOMB_ONIGNITIONACTIVE && !bUnk5E8_51){
+		if(m_bombType == CARBOMB_ONIGNITIONACTIVE && !bHadDriver){
 			m_nBombTimer = 1000;
 			m_pBlowUpEntity = m_pBombRigger;
 			if(m_pBlowUpEntity)
 				m_pBlowUpEntity->RegisterReference(&m_pBlowUpEntity);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
 		}
-		bUnk5E8_51 = true;
+		bHadDriver = true;
 	}else
-		bUnk5E8_51 = false;
+		bHadDriver = false;
 
 	CRubbish::StirUp(this);
 
@@ -606,9 +605,12 @@ CBike::ProcessControl()
 
 	GetAutoPilot()->SetSlowedDownBecauseOfCars(false);
 	GetAutoPilot()->SetSlowedDownBecauseOfPeds(false);
+	// a guess: between the two flags above and the call the original reads something through a pointer and writes the same value back (only the order of the instructions shows it);
+	// which member it is cannot be told
+	pHandling->Flags = pHandling->Flags;
 
 	int32 unkValue = 0;
-	unk_vtBC(&unkValue, unkFlag);
+	ProcessStatus(&unkValue, unkFlag);
 
 	switch(GetStatus()){
 	case STATUS_PLAYER:
@@ -616,11 +618,11 @@ CBike::ProcessControl()
 		bIsBeingPickedUp = false;
 		if(FindPlayerPed()->m_nPedState != PED_EXIT_CAR && FindPlayerPed()->m_nPedState != PED_DRAG_FROM_CAR){
 			ProcessControlInputs(0);
+			float force = 0.0f;
 
 			if(m_rideAnim.m_fLeanInput < 0.0f){
 				m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_rideAnim.m_fLeanInput*pBikeHandling->fLeanBakCOM;
 				if(m_fBrakePedal == 0.0f && !bIsHandbrakeOn || m_nWheelsOnGround == 0){
-					float force;
 					if(GetModelIndex() == MI_BIKE_205)
 						force = (0.7f*m_fGasPedal + 0.3f)*m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanBackForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 					else
@@ -630,7 +632,7 @@ CBike::ProcessControl()
 			}else{
 				m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_rideAnim.m_fLeanInput*pBikeHandling->fLeanFwdCOM;
 				if(m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0){
-					float force = m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanFwdForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
+					force = m_rideAnim.m_fLeanInput*m_fTurnMass*pBikeHandling->fLeanFwdForce*MinF(GetMoveSpeed().Magnitude(), 0.1f);
 					ApplyTurnForce(-force*CTimer::GetTimeStep()*GetUp(), m_vecCentreOfMass+GetForward());
 				}
 			}
@@ -778,8 +780,10 @@ CBike::ProcessControl()
 					res.x = fInAirXRes;
 			}else if(m_aWheelTimer[BIKESUSP_R1] == 0.0f && m_aWheelTimer[BIKESUSP_R2] == 0.0f){
 				fDx = fDAxisXExtra;
-				if(GetForward().z < 0.0f)
+				if(GetForward().z < 0.0f){
+					do{ }while(0);
 					res.x *= MinF(0.3f*Abs(pBikeHandling->fStoppieAng-GetForward().z), 0.1f) + 0.9f;
+				}
 			}
 		}
 
@@ -868,12 +872,12 @@ CBike::ProcessControl()
 	VehicleDamage(0.0f, 0);
 
 	// The bike waits for the collision around it; let it move again when that has been loaded
-	if(bUnk48_52)
-		unk_130_1 = true;
+	if(bWaitsForCollision)
+		bHasWaitedForCollision = true;
 	else{
-		if(unk_130_1)
+		if(bHasWaitedForCollision)
 			skipPhysics = false;
-		unk_130_1 = false;
+		bHasWaitedForCollision = false;
 	}
 
 	if(skipPhysics){
@@ -1083,7 +1087,13 @@ CBike::ProcessControl()
 				springDirections[3] = -normal;
 		}
 
-		// game has dead code here if GetMoveSpeed().Magnitude() < 0.01f
+		// the game has code here that never runs. Vice City has some as well, for speeds below 0.01f; what it does is a guess, its size is right
+		if(strongGrip1)
+			for(int32 i = 0; i < 4; i++){
+				contactSpeeds[i] = GetSpeed(contactPoints[i]);
+				if(GetSpeed(contactPoints[i]).Magnitude() < 0.01f)
+					contactSpeeds[i] = CVector(0.0f, 0.0f, 0.0f);
+			}
 
 		// dampen springs
 		for(uint16 i = 0; i < 4; i++)
@@ -1102,14 +1112,11 @@ CBike::ProcessControl()
 		}
 
 		float fwdSpeed = DotProduct(GetMoveSpeed(), GetForward());
-		uint8 gripCheat = 1;
-		if(!CVehicle::bCheat3)
-			gripCheat = false;
-		acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, nil, nil, m_nDriveWheelsOnGround, gripCheat);
+		acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, nil, nil, m_nDriveWheelsOnGround, strongGrip1 || CVehicle::bCheat3);
 		acceleration = acceleration / m_fForceMultiplier;
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
-		bool neutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && (pHandling->Flags & HANDLING_NEUTRALHANDLING);
+		bool neutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && TestHandlingFlag(HANDLING_NEUTRALHANDLING);
 		float brakeBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fBrakeBias;
 		float brakeBiasRear  = neutralHandling ? 1.0f : 2.0f*(1.0f-pHandling->fBrakeBias);
 		float tractionBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fTractionBias;
@@ -1122,9 +1129,9 @@ CBike::ProcessControl()
 		m_nDriveWheelsOnGround = 0;
 
 		if(Abs(acceleration) > 0.0f)
-			unk_280 += Abs(acceleration);
+			m_fSummedAcceleration += Abs(acceleration);
 		else
-			unk_280 = 0.0f;
+			m_fSummedAcceleration = 0.0f;
 
 		for(int32 i = 0; i < 4; i++){
 			if(m_aSuspensionSpringRatio[i] < 1.0f)
@@ -1173,8 +1180,8 @@ CBike::ProcessControl()
 		wheelContact[BIKEWHEEL_REAR].z = colModel->lines[BIKESUSP_R1].p0.z - m_aSuspensionSpringRatio[rearLine]*m_aSuspensionSpringLength[BIKESUSP_R1] - 0.5f*wheelScale;
 		wheelContact[BIKEWHEEL_REAR] = Multiply3x3(GetMatrix(), wheelContact[BIKEWHEEL_REAR]);
 
-		float traction = 0.0004f*10.0f*pHandling->GetTractionMultiplier();
-		traction = m_fTraction*traction*0.25f;
+		float baseTraction = 0.0004f*10.0f*pHandling->GetTractionMultiplier();
+		float traction = m_fTraction*baseTraction*0.25f;
 
 		// Turn wheel
 		if(GetStatus() != STATUS_PLAYER && !bIsBeingPickedUp && bIsStanding){
@@ -1183,20 +1190,26 @@ CBike::ProcessControl()
 		}else if(Abs(GetMoveSpeed().x) < 0.01f && Abs(GetMoveSpeed().y) < 0.01f && m_fSteerAngle == 0.0f){
 			m_rideAnim.m_fWheelAngle *= Pow(0.96f, CTimer::GetTimeStep());
 		}else{
-			float f;
+			float f, limit;
 			if(fwdSpeed > 0.01f && (m_aWheelTimer[BIKESUSP_F1] > 0.0f || m_aWheelTimer[BIKESUSP_F2] > 0.0f) && GetStatus() == STATUS_PLAYER){
 				CColPoint point;
 				point.SetSurfaceA(SURFACE_WHEELBASE);
 				point.SetSurfaceB(SURFACE_TARMAC);
-				float steer = pBikeHandling->fSpeedSteer*(traction*4.0f)*CSurfaceTable::GetAdhesiveLimit(point);
+				float adhesion = CSurfaceTable::GetAdhesiveLimit(point);
+				float wheelTraction = traction*4.0f;
+				float steer = pBikeHandling->fSpeedSteer*wheelTraction*adhesion;
 				if(CSurfaceTable::GetAdhesionGroup(m_aWheelColPoints[rearLine].GetSurfaceB()) == ADHESIVE_LOOSE ||
 				   CSurfaceTable::GetAdhesionGroup(m_aWheelColPoints[rearLine].GetSurfaceB()) == ADHESIVE_SAND)
 					steer *= pBikeHandling->fSlipSteer;
-				float limit = Asin(MinF(steer/SQR(fwdSpeed), 1.0f))/DEGTORAD(pHandling->fSteeringLock);
-				f = limit;
+				f = MinF(steer/SQR(fwdSpeed), 1.0f);
+				f = Asin(f)/DEGTORAD(pHandling->fSteeringLock);
+				limit = f;
 				if(m_fSteerAngle < 0.0f && m_rideAnim.m_fLeanLRAngle < 0.0f ||
-				   m_fSteerAngle > 0.0f && m_rideAnim.m_fLeanLRAngle > 0.0f)
+				   m_fSteerAngle > 0.0f && m_rideAnim.m_fLeanLRAngle > 0.0f){
+					if(strongGrip1)
+						limit *= 2.0f;
 					f = 2.0f*limit;
+				}
 				f = MinF(f, 1.0f);
 			}else{
 				f = 1.0f;
@@ -1273,8 +1286,9 @@ CBike::ProcessControl()
 
 		if(m_aWheelTimer[BIKESUSP_R1] > 0.0f || m_aWheelTimer[BIKESUSP_R2] > 0.0f){
 			// Wheel on ground
-			float rearBrake = brake;
+			eBikeWheelSpecial spec = BIKE_WHEELSPEC_1;
 			float rearTraction = traction;
+			float rearBrake = brake;
 
 			CVector wheelFwd = GetForward();
 			CVector wheelRight = GetRight();
@@ -1326,7 +1340,7 @@ CBike::ProcessControl()
 				BIKEWHEEL_REAR,
 				&m_aWheelSpeed[BIKEWHEEL_REAR],
 				&WheelState[BIKEWHEEL_REAR],
-				BIKE_WHEELSPEC_1,
+				spec,
 				m_wheelStatus[BIKEWHEEL_REAR]);
 			ProcessWheelOverPeds(wheelContact[BIKEWHEEL_REAR]);
 			if(bStuckInSand && (WheelState[BIKEWHEEL_REAR] == WHEEL_STATE_SPINNING || WheelState[BIKEWHEEL_REAR] == WHEEL_STATE_SKIDDING))
@@ -1413,16 +1427,17 @@ CBike::ProcessControl()
 		}
 
 		// Process leaning
+		float f;
+		float idleAngle = 0.0f;
 		CAnimBlendAssociation *assoc = nil;
 		if(pDriver)
-			assoc = RslAnimBlendElementGroupGetAssociation(pDriver->GetClump(), GetReadyAnim());
-		float idleAngle = 0.0f;
+			assoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup*)pDriver->m_rslObject, GetReadyAnim());
 		if(assoc)
 			idleAngle = DEGTORAD(10.0f) * assoc->blendAmount;
 		if(bBalancedByRider || bIsBeingPickedUp){
+			float lean = 0.0f;
 			m_vecAvgSurfaceRight = CrossProduct(GetForward(), m_vecAvgSurfaceNormal);
 			m_vecAvgSurfaceRight.Normalise();
-			float lean;
 			if(m_nWheelsOnGround == 0)
 				lean = -(m_fSteerAngle/DEGTORAD(pHandling->fSteeringLock))*0.5f*GRAVITY*CTimer::GetTimeStep();
 			else{
@@ -1441,14 +1456,14 @@ CBike::ProcessControl()
 				else if(lean < -pBikeHandling->fMaxLean)
 					lean = -pBikeHandling->fMaxLean;
 			}
-			float f = Pow(pBikeHandling->fDesLean, CTimer::GetTimeStep());
+			f = Pow(pBikeHandling->fDesLean, CTimer::GetTimeStep());
 			m_rideAnim.m_fLeanLRAngle2 = f*m_rideAnim.m_fLeanLRAngle2 + (1.0f-f)*(Asin(lean) - idleAngle);
 		}else{
 			if(bIsStanding){
-				float f = Pow(0.97f, CTimer::GetTimeStep());
+				f = Pow(0.97f, CTimer::GetTimeStep());
 				m_rideAnim.m_fLeanLRAngle2 = f*m_rideAnim.m_fLeanLRAngle2 - (1.0f-f)*(Asin(GetRight().z) + DEGTORAD(15.0f) + idleAngle);
 			}else{
-				float f = Pow(0.95f, CTimer::GetTimeStep());
+				f = Pow(0.95f, CTimer::GetTimeStep());
 				m_rideAnim.m_fLeanLRAngle2 = f*m_rideAnim.m_fLeanLRAngle2;
 			}
 		}
@@ -1473,15 +1488,15 @@ CBike::ProcessControl()
 			m_fBrakeDestabilization = 0.0f;
 
 		// Update wheel positions from suspension
-		float frontWheelPos = colModel->lines[frontLine].p0.z;
+		float wheelPos = colModel->lines[frontLine].p0.z;
 		if(m_aSuspensionSpringRatio[frontLine] > 0.0f)
-			frontWheelPos -= m_aSuspensionSpringRatio[frontLine]*m_aSuspensionSpringLength[frontLine];
-		m_aWheelPosition[BIKEWHEEL_FRONT] += (frontWheelPos - m_aWheelPosition[BIKEWHEEL_FRONT])*0.75f;
+			wheelPos -= m_aSuspensionSpringRatio[frontLine]*m_aSuspensionSpringLength[frontLine];
+		m_aWheelPosition[BIKEWHEEL_FRONT] += (wheelPos - m_aWheelPosition[BIKEWHEEL_FRONT])*0.75f;
 
-		float rearWheelPos = colModel->lines[rearLine].p0.z;
+		wheelPos = colModel->lines[rearLine].p0.z;
 		if(m_aSuspensionSpringRatio[rearLine] > 0.0f)
-			rearWheelPos -= m_aSuspensionSpringRatio[rearLine]*m_aSuspensionSpringLength[rearLine];
-		m_aWheelPosition[BIKEWHEEL_REAR] += (rearWheelPos - m_aWheelPosition[BIKEWHEEL_REAR])*0.75f;
+			wheelPos -= m_aSuspensionSpringRatio[rearLine]*m_aSuspensionSpringLength[rearLine];
+		m_aWheelPosition[BIKEWHEEL_REAR] += (wheelPos - m_aWheelPosition[BIKEWHEEL_REAR])*0.75f;
 
 		for(int32 i = 0; i < 2; i++)
 			m_aWheelState[i] = WheelState[i];
@@ -1606,9 +1621,10 @@ CBike::ProcessControl()
 
 	// Shake pad
 
+	float speed = 0.0f;
 	if(suspShake > 0.0f || surfShake > 0.0f)
 	if(GetStatus() == STATUS_PLAYER){
-		float speed = GetMoveSpeed().MagnitudeSqr();
+		speed = GetMoveSpeed().MagnitudeSqr();
 		if(speed > sq(0.1f)){
 			speed = Sqrt(speed);
 			if(suspShake > 0.0f){
@@ -1661,32 +1677,33 @@ CBike::ProcessControl()
 
 		// Wheelie/Stoppie stabilization
 		if(GetStatus() == STATUS_PLAYER){
+			float stab = 0.0f;
 			if(m_aWheelTimer[BIKESUSP_F1] == 0.0f && m_aWheelTimer[BIKESUSP_F2] == 0.0f && GetForward().z > 0.0f &&
 			   !(m_aWheelTimer[BIKESUSP_R1] == 0.0f && m_aWheelTimer[BIKESUSP_R2] == 0.0f)){
 				// Wheelie
-				float wheelie = pBikeHandling->fWheelieAng - GetForward().z;
-				if(wheelie > 0.15f)
-					// below wheelie angle
-					wheelie = MaxF(0.3f - wheelie, 0.0f);
-				else if(wheelie < -0.08f)
-					// above wheelie angle
-					wheelie = MinF(-0.14f - wheelie, 0.0f);
-				float wheelieStab = wheelie * (pBikeHandling->fWheelieStabMult * MinF(GetMoveSpeed().Magnitude(), 0.1f));
-				ApplyTurnForce(0.5f*CTimer::GetTimeStep()*wheelieStab*m_fTurnMass*GetUp(), worldCOM+GetForward());
+				stab = pBikeHandling->fWheelieAng - GetForward().z;
+				if(stab > 0.15f)
+					// below angle
+					stab = MaxF(0.3f - stab, 0.0f);
+				else if(stab < -0.08f)
+					// above angle
+					stab = MinF(-0.14f - stab, 0.0f);
+				stab *= pBikeHandling->fWheelieStabMult * MinF(GetMoveSpeed().Magnitude(), 0.1f);
+				ApplyTurnForce(0.5f*CTimer::GetTimeStep()*stab*m_fTurnMass*GetUp(), worldCOM+GetForward());
 				ApplyTurnForce(0.5f*CTimer::GetTimeStep()*m_rideAnim.m_fWheelAngle*pBikeHandling->fWheelieSteer*m_fTurnMass*GetRight(), worldCOM+GetForward());
 			}else if(m_aWheelTimer[BIKESUSP_R1] == 0.0f && m_aWheelTimer[BIKESUSP_R2] == 0.0f && GetForward().z < 0.0f &&
 			         !(m_aWheelTimer[BIKESUSP_F1] == 0.0f && m_aWheelTimer[BIKESUSP_F2] == 0.0f)){
 				// Stoppie
-				float stoppie = pBikeHandling->fStoppieAng - GetForward().z;
-				if(stoppie > 0.15f)
-					// below stoppie angle
-					stoppie = MaxF(0.3f - stoppie, 0.0f);
-				else if(stoppie < -0.15f)
-					// above stoppie angle
-					stoppie = MinF(-0.3f - stoppie, 0.0f);
+				stab = pBikeHandling->fStoppieAng - GetForward().z;
+				if(stab > 0.15f)
+					// below angle
+					stab = MaxF(0.3f - stab, 0.0f);
+				else if(stab < -0.15f)
+					// above angle
+					stab = MinF(-0.3f - stab, 0.0f);
 				float speed = GetMoveSpeed().Magnitude();
-				float stoppieStab = stoppie * (pBikeHandling->fStoppieStabMult * MinF(speed, 0.1f));
-				ApplyTurnForce(0.5f*CTimer::GetTimeStep()*stoppieStab*m_fTurnMass*GetUp(), worldCOM+GetForward());
+				stab *= pBikeHandling->fStoppieStabMult * MinF(speed, 0.1f);
+				ApplyTurnForce(0.5f*CTimer::GetTimeStep()*stab*m_fTurnMass*GetUp(), worldCOM+GetForward());
 				ApplyTurnForce(0.5f*MinF(5.0f*speed,1.0f)*CTimer::GetTimeStep()*m_rideAnim.m_fWheelAngle*pBikeHandling->fWheelieSteer*m_fTurnMass*GetRight(), worldCOM+GetForward());
 			}
 		}
@@ -2881,7 +2898,7 @@ CBike::BurstTyre(uint8 wheel, bool applyForces)
 	}
 }
 
-// empty; only CBicycle::unk_vtBC calls it
+// empty; only CBicycle::ProcessStatus calls it
 void
 CBike::unk_345078(int32 *flags)
 {
@@ -3015,7 +3032,7 @@ CBike::PedStartOpeningDoor(CPed *ped, eDoors door)
 	CPed *victim = nil;
 
 	if(GetStatus() == STATUS_ABANDONED){
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f));
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 			bIsBeingPickedUp = true;
@@ -3042,7 +3059,7 @@ CBike::PedStartOpeningDoor(CPed *ped, eDoors door)
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
 		}
 	}else{
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			if(pDriver){
 				if(pDriver->GetPedState() == PED_DRIVING && !pDriver->bDontDragMeOutCar){
 					ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f));
@@ -3114,7 +3131,7 @@ CBike::PedStartOpeningDoor(CPed *ped, eDoors door)
 	}
 
 	if(victim){
-		victim->SetBeingDraggedFromCar(this, ped->m_vehDoor, false);
+		victim->SetBeingDraggedFromCar(this, ped->GetVehDoor(), false);
 		if(victim->IsGangMember())
 			victim->RegisterThreatWithGangPeds(ped);
 		if(ped->m_nPedType == PEDTYPE_COP && victim == FindPlayerPed() && m_vehType == VEHICLE_TYPE_BIKE)

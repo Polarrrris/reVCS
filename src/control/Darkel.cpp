@@ -78,7 +78,7 @@ CDarkel::Update()
 	if(KillsNeeded <= 0){
 		Status = KILLFRENZY_PASSED;
 		CPopulation::m_AllRandomPedsThisType = -1;
-		if(bProperKillFrenzy && CPickups::unk_4CD314)
+		if(bProperKillFrenzy && CPickups::bLastPickupWasKillFrenzy)
 			CStats::AnotherKillFrenzyPassed();
 		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 		FindPlayerPed()->SetWantedLevel(0);
@@ -282,7 +282,7 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time)
 
 	bStandardSoundAndMessages = true;
 	bNeedHeadShot = false;
-	CPickups::unk_4CD314 = false;
+	CPickups::bLastPickupWasKillFrenzy = false;
 	TimeLimit = time;
 	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 	PreviousTime = time / 1000;
@@ -321,10 +321,9 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 mode
 	else
 		fixedWeapon = weaponType;
 
-	WeaponType = weaponType;
 	Status = KILLFRENZY_ONGOING;
-	KillsNeeded = kill;
-	KillsTotal = kill;
+	WeaponType = weaponType;
+	KillsTotal = KillsNeeded = kill;
 	ModelToKill = modelId0;
 	ModelToKill2 = modelId2;
 	ModelToKill3 = modelId3;
@@ -344,13 +343,14 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 mode
 	PreviousTime = time / 1000;
 
 	if(fixedWeapon < WEAPONTYPE_TOTALWEAPONS){
-		uint8 slot;
+		CWeaponInfo *info;
 		if(weaponType == WEAPONTYPE_UZI_DRIVEBY)
-			slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_UZI)->m_nWeaponSlot;
+			info = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_UZI);
 		else if(weaponType == WEAPONTYPE_RAMMEDBYCAR || weaponType == WEAPONTYPE_RUNOVERBYCAR)
-			slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_UNARMED)->m_nWeaponSlot;
+			info = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_UNARMED);
 		else
-			slot = CWeaponInfo::GetWeaponInfo(weaponType)->m_nWeaponSlot;
+			info = CWeaponInfo::GetWeaponInfo(weaponType);
+		uint8 slot = info->m_nWeaponSlot;
 		InterruptedWeaponType = FindPlayerPed()->m_weapons[slot].GetType();
 		AmmoInterruptedWeapon = FindPlayerPed()->m_weapons[slot].GetAmmoTotal();
 		InterruptedWeaponSelected = FindPlayerPed()->GetWeapon()->GetType();

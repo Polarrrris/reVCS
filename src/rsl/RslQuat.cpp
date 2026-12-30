@@ -12,20 +12,16 @@ RslQuatConvertToMatrix(const RslQuat *quat, RslMatrix *matrix)
 inline void
 RslQuatMultiply(RslQuat *out, const RslQuat *a, const RslQuat *b)
 {
-	float w = a->real * b->real - RslV3DotProduct(&a->imag, &b->imag);
-	float x = a->imag.y * b->imag.z - a->imag.z * b->imag.y;
-	float y = a->imag.z * b->imag.x - a->imag.x * b->imag.z;
-	float z = a->imag.x * b->imag.y - a->imag.y * b->imag.x;
-	x += b->imag.x * a->real;
-	y += b->imag.y * a->real;
-	z += b->imag.z * a->real;
-	x += a->imag.x * b->real;
-	y += a->imag.y * b->real;
-	z += a->imag.z * b->real;
-	out->imag.x = x;
-	out->imag.y = y;
-	out->imag.z = z;
-	out->real = w;
+	out->real = a->real * b->real - RslV3DotProduct(&a->imag, &b->imag);
+	out->imag.x = a->imag.y * b->imag.z - a->imag.z * b->imag.y;
+	out->imag.y = a->imag.z * b->imag.x - a->imag.x * b->imag.z;
+	out->imag.z = a->imag.x * b->imag.y - a->imag.y * b->imag.x;
+	out->imag.x += b->imag.x * a->real;
+	out->imag.y += b->imag.y * a->real;
+	out->imag.z += b->imag.z * a->real;
+	out->imag.x += a->imag.x * b->real;
+	out->imag.y += a->imag.y * b->real;
+	out->imag.z += a->imag.z * b->real;
 }
 
 RslQuat *

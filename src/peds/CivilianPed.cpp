@@ -65,7 +65,7 @@ CCivilianPed::CCivilianPed(ePedType pedtype, uint32 mi) : CPed(pedtype)
 	m_bJustStoleACar = false;
 	m_bStealCarEvenIfThereIsSomeoneInIt = false;
 	for (int i = 0; i < 16; i++) {
-		uint32 randomCarModel = CGeneral::GetRandomNumberInRange(170, gpModelIndices->unk_0 + 1);
+		uint32 randomCarModel = CGeneral::GetRandomNumberInRange(170, gpModelIndices->MI_LAST_MULTIPLAYER_CAR + 1);
 		if (CModelInfo::IsCarModel(randomCarModel) || CModelInfo::IsBikeModel(randomCarModel))
 			m_nStealWishList[i] = randomCarModel;
 		else
@@ -83,16 +83,6 @@ CCivilianPed::CCivilianPed(ePedType pedtype, uint32 mi) : CPed(pedtype)
 CCivilianPed::~CCivilianPed()
 {
 	LeaveVehicleAtOnce();
-}
-
-static inline bool
-IsGang(int32 type)
-{
-	if (type < PEDTYPE_GANG1)
-		return false;
-	if (type > PEDTYPE_GANG9)
-		return false;
-	return true;
 }
 
 void
@@ -266,7 +256,7 @@ CCivilianPed::ProcessControl()
 		default:
 			break;
 	}
-	if (IsPedInControl() && !GetFight(this)->GetFightMove().GetUnk28_34())
+	if (IsPedInControl() && !GetFight(this)->GetFightMove().CannotBeInterrupted())
 		CivilianAI();
 	if (CharCreatedBy == RANDOM_CHAR) {
 		EnterVacantNearbyCars();
@@ -477,7 +467,7 @@ IsDrowning(CPed *ped)
 static inline bool
 IsNotAlliedWithGang(CPed *ped, int32 pedType)
 {
-	return !((ped->unk_79C >> (pedType - PEDTYPE_GANG1)) & 1);
+	return !((ped->m_nGangsThatDoNotAttack >> (pedType - PEDTYPE_GANG1)) & 1);
 }
 
 void
@@ -616,7 +606,7 @@ CCivilianPed::CivilianAI()
 			threatPed = (CPed*)GetThreatEntity();
 			if ((m_pedStats->m_fear > 100 - threatPed->m_pedStats->m_temper || threatPed->m_nPedType == PEDTYPE_COP) && !bKindaStayInSamePlace && !m_attachedTo) {
 				SetFindPathAndFlee(GetThreatEntity(), 10000, true);
-			} else if (CDarkel::FrenzyOnGoing() && bUnk1D8_37 || threatPed->GetWeapon()->IsTypeMelee() || !GetWeapon()->IsTypeMelee()) {
+			} else if (CDarkel::FrenzyOnGoing() && bIsFreeToAttack || threatPed->GetWeapon()->IsTypeMelee() || !GetWeapon()->IsTypeMelee()) {
 				if (IsNotAlliedWithGang(threatPed, m_nPedType)) {
 					if (threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) {
 						SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, GetThreatEntity());

@@ -22,7 +22,7 @@ class CPlayerInfo { public:	// size 0x190
 	uint8 m_WBState;			// 0xE0 ok
 	uint32 m_nWBTime;		// 0xE4 ok
 	bool m_bInRemoteMode;		// 0xE8 ok
-	bool unk_EC, unk_F0;
+	bool m_bBlowUpRemoteCar, m_bFadeAfterRemoteCar;	// 0xEC
 	uint32 m_nTimeLostRemoteCar;	// 0xF4 ok
 	uint32 m_nTimeLastHealthLoss;	// 0xF8 ok
 	uint32 m_nTimeLastArmourLoss;	// 0xFC ok
@@ -51,7 +51,7 @@ class CPlayerInfo { public:	// size 0x190
 	float m_fMediaAttention;	// 0x158 ok
 	uint8 m_nCarTransferTimer;	// 0x15C ok, name ours: frames in which leaving and entering a car is forced
 	int32 unk_160;
-	int32 unk_164;			// 0x164 ok, new, 0 in Clear
+	int32 m_bInfiniteOxygen;	// 0x164 ok, new, 0 in Clear
 	bool4 m_bInfiniteSprint;		// 0x168 ok (CPlayerPed::UseSprintEnergy)
 	bool4 m_bFastReload;		// 0x16C ok
 	bool4 m_bFireproof;		// 0x170 ok
@@ -62,6 +62,7 @@ class CPlayerInfo { public:	// size 0x190
 	bool4 m_bDriveByAllowed;		// 0x180 ok
 	uint8 m_nBustedAudioStatus;	// 0x184 ok
 	uint16 m_nCurrentBustedAudio;	// 0x186 ok
+	CPlayerPed *GetPed() const { return m_pPed; }
 	void MakePlayerSafe(bool);
 	CVector GetPos();
 	CVector GetSpeed();

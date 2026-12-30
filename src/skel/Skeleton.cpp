@@ -46,37 +46,38 @@ int32 RslEventHandler(int32 event, void *param)
 
 	if(event == rsQUITAPP)
 		RslGlobal.quit = true;
-	if(es == rsEVENTNOTPROCESSED){
-		switch(event){
-		case rsCOMMANDLINE:
-			result = rsCommandLine((const char*)param) ? rsEVENTPROCESSED : rsEVENTERROR;
-			break;
-		case rsPREINITCOMMANDLINE:
-			result = rsPreInitCommandLine((const char*)param) ? rsEVENTPROCESSED : rsEVENTERROR;
-			break;
-		case rsINITDEBUG:	// no result is set: the original returns what the register holds
-			PC_ONLY(result = rsEVENTPROCESSED;)
-			break;
-		case rsRSLTERMINATE:
-			RslTerminate();
-			// fall through
-		case rsREGISTERIMAGELOADER:
-		case rsSELECTDEVICE:
-		case rsTERMINATE:
-			result = rsEVENTPROCESSED;
-			break;
-		case rsRSLINITIALIZE:
-			result = RslInitialize(param) ? rsEVENTPROCESSED : rsEVENTERROR;
-			break;
-		case rsINITIALIZE:
-			result = RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
-			break;
-		default:
-			result = es;
-			break;
-		}
-	}else
+	if(es != rsEVENTNOTPROCESSED)
+		goto useAppStatus;
+
+	switch(event){
+	case rsCOMMANDLINE:
+		result = rsCommandLine((const char*)param) ? rsEVENTPROCESSED : rsEVENTERROR;
+		break;
+	case rsPREINITCOMMANDLINE:
+		result = rsPreInitCommandLine((const char*)param) ? rsEVENTPROCESSED : rsEVENTERROR;
+		break;
+	case rsINITDEBUG:	// no result is set: the original returns what the register holds
+		PC_ONLY(result = rsEVENTPROCESSED;)
+		break;
+	case rsRSLTERMINATE:
+		RslTerminate();
+		// fall through
+	case rsREGISTERIMAGELOADER:
+	case rsSELECTDEVICE:
+	case rsTERMINATE:
+		result = rsEVENTPROCESSED;
+		break;
+	case rsRSLINITIALIZE:
+		result = RslInitialize(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+		break;
+	case rsINITIALIZE:
+		result = RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
+		break;
+	default:
+	useAppStatus:
 		result = es;
+		break;
+	}
 	return result;
 }
 

@@ -60,17 +60,21 @@ MakePictureTags(uint8 *tags, uint8 *pixels, int32 field, int32 width, int32 heig
 	sceGifPkInit(&packet, (void*)UNCACHED(tags));
 	sceGifPkReset(&packet);
 	if(field == 0){
+		int32 blockHeight = 16;
+		uint32 direction = 0;	// from the memory to the graphics chip
 		sceGifPkCnt(&packet, 0, 0, 0);
 		sceGifPkOpenGifTag(&packet, *(uint128*)&tag);
 		sceGifPkAddGsAD(&packet, GS_BITBLTBUF, (uint64)VRAM_MOVIE << 32 | (uint64)VRAM_MOVIE_WIDTH << 48);
-		sceGifPkAddGsAD(&packet, GS_TRXREG, 16 | (uint64)16 << 32);
+		sceGifPkAddGsAD(&packet, GS_TRXREG, 16 | (uint64)blockHeight << 32);
 		sceGifPkCloseGifTag(&packet);
 		for(int32 x = 0; x < numX; x++){
 			for(int32 y = 0; y < numY; y++){
+				uint32 dx = x * 16;
+				uint32 dy = y * blockHeight;
 				sceGifPkCnt(&packet, 0, 0, 0);
 				sceGifPkOpenGifTag(&packet, *(uint128*)&tag);
-				sceGifPkAddGsAD(&packet, GS_TRXPOS, (uint64)(x * 16) << 32 | (uint64)(y * 16) << 48);
-				sceGifPkAddGsAD(&packet, GS_TRXDIR, 0);
+				sceGifPkAddGsAD(&packet, GS_TRXPOS, (uint64)dx << 32 | (uint64)dy << 48);
+				sceGifPkAddGsAD(&packet, GS_TRXDIR, direction);
 				sceGifPkCloseGifTag(&packet);
 				uint64 *p = (uint64*)sceGifPkReserve(&packet, 4);
 				p[0] = 64 | (uint64)2 << 58;

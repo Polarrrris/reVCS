@@ -2,11 +2,6 @@
 // The only difference: the shadow of a light takes the intensity of the effect into account
 #include "effects.h"
 
-inline C2dEffect *Get2dEffect(CBaseModelInfo *mi, int n)
-{
-	return mi->m_2dEffectsID >= 0 ? &Get2dEffects()[mi->m_2dEffectsID + n] : nil;
-}
-
 // 32e750
 void
 CEntity::unk_32E750()
@@ -176,6 +171,10 @@ CEntity::unk_32E750()
 			// Light shadow
 			if(effect->light.shadowSize != 0.0f){
 				if(lightOn){
+					// the original limits a value to 1.0 here and does not use it; which one is not known any more
+					float wetness = CWeather::WetRoads;
+					if(wetness > 1.0f)
+						wetness = 1.0f;
 					float intensity = effect->light.shadowIntensity * 6.3f;
 					CShadows::StoreStaticShadow((uint32)this + i, CShadows::SHADOWTYPE_ADDITIVE,
 						effect->light.shadow, &pos,
@@ -207,7 +206,7 @@ CEntity::unk_32E750()
 				camDir *= 2.0f/dist;
 				glareDir += camDir;
 				glareDir.Normalise();
-				float camAngle = -DotProduct(glareDir, pTimeCycle->GetSunDirection());
+				float camAngle = -DotProduct(glareDir, pTimeCycle->m_VectorToSun[pTimeCycle->m_CurrentStoredValue]);
 				if(camAngle > 0.0f){
 					camAngle = sqrtf(camAngle) * CWeather::SunGlare;
 					pos += camDir;

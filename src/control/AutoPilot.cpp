@@ -12,7 +12,7 @@
 
 CAutoPilot::CAutoPilot()
  : m_pTargetCar(nil), m_nPathFindNodesCount(0), m_nSwitchDistance(0),
-   m_vecDestinationCoors(0.0f, 0.0f, 0.0f), unk_50(0.0f, 0.0f, 0.0f), unk_60(0.0f, 0.0f, 0.0f)
+   m_vecDestinationCoors(0.0f, 0.0f, 0.0f), m_vecCurveStartDir(0.0f, 0.0f, 0.0f), m_vecCurveEndDir(0.0f, 0.0f, 0.0f)
 {
 	m_nTimeEnteredCurve = 0;
 	m_nTimeToSpendOnCurrentCurve = 1000;
@@ -24,7 +24,7 @@ CAutoPilot::CAutoPilot()
 	m_nCarMission = MISSION_NONE;
 	m_nTempAction = TEMPACT_NONE;
 	m_nCruiseSpeed = 10;
-	unk_99 = 10;
+	m_nHoverDistance = 10;
 	m_nCruiseSpeedMultiplierType = 0;
 	m_bSlowedDownBecauseOfCars = false;
 	m_bSlowedDownBecauseOfPeds = false;
@@ -83,7 +83,10 @@ CAutoPilot::GetRoutePoint(int32 n, CVector *point)
 	CVector pos1 = nodes.node1->GetPosition();
 	CVector pos2 = nodes.node2->GetPosition();
 	*point = (pos1 + pos2)*0.5f;
-	CVector side(pos1.y - pos2.y, pos2.x - pos1.x, 0.0f);
+	CVector side;
+	side.y = pos2.x - pos1.x;
+	side.x = pos1.y - pos2.y;
+	side.z = 0.0f;
 	side *= laneOffset*node->m_nDirection/Sqrt(side.x*side.x + side.y*side.y);
 	point->x += side.x;
 	point->y += side.y;
@@ -100,7 +103,7 @@ CAutoPilot::GetCurvePoint(float t, CVector *position, CVector *speed)
 	CVector points[NUM_ROUTE_NODES];
 	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
-	CCurves::CalcSplinePoint(points[0], points[1], points[2], points[3], unk_50, unk_60, t, m_fCurveLength, m_nTimeToSpendOnCurrentCurve, position, speed);
+	CCurves::CalcSplinePoint(points[0], points[1], points[2], points[3], m_vecCurveStartDir, m_vecCurveEndDir, t, m_fCurveLength, m_nTimeToSpendOnCurrentCurve, position, speed);
 }
 
 void
@@ -110,12 +113,12 @@ CAutoPilot::CalculateCurve()
 	for(int32 i = 0; i < NUM_ROUTE_NODES; i++)
 		GetRoutePoint(i, &points[i]);
 	m_fCurveLength = CCurves::CalcSplineLength(points[0], points[1], points[2], points[3]);
-	unk_50 = points[2] - points[0];
-	unk_60 = points[3] - points[1];
-	unk_50.z = 0.0f;
-	unk_60.z = 0.0f;
-	unk_50.Normalise();
-	unk_60.Normalise();
+	m_vecCurveStartDir = points[2] - points[0];
+	m_vecCurveEndDir = points[3] - points[1];
+	m_vecCurveStartDir.z = 0.0f;
+	m_vecCurveEndDir.z = 0.0f;
+	m_vecCurveStartDir.Normalise();
+	m_vecCurveEndDir.Normalise();
 }
 
 void

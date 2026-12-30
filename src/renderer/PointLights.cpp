@@ -135,6 +135,8 @@ void CPointLights::RenderFogEffect()
 		if(aLights[i].fogType == FOG_NORMAL || aLights[i].fogType == FOG_ALWAYS){
 			float fogginess = aLights[i].fogType == FOG_NORMAL ? CWeather::Foggyness : 1.0f;
 			if(fogginess != 0.0f){
+				int16 xi, yi, r;
+				float recipz;
 				if(aLights[i].type == LIGHT_DIRECTIONAL){
 					coors2 = aLights[i].coors + FOG_AREA_LENGTH * aLights[i].dir;
 					if(coors2.x < aLights[i].coors.x){
@@ -156,9 +158,9 @@ void CPointLights::RenderFogEffect()
 					ymin -= FOG_AREA_WIDTH;
 					ymax += FOG_AREA_WIDTH;
 
-					for(int16 xi = (int16)xmin - (int16)xmin % 4; xi <= (int16)xmax + 4; xi += 4){
-						for(int16 yi = (int16)ymin - (int16)ymin % 4; yi <= (int16)ymax + 4; yi += 4){
-							int16 r = (yi ^ xi) >> 2 & 0xF;
+					for(xi = (int16)xmin - (int16)xmin % 4; xi <= (int16)xmax + 4; xi += 4){
+						for(yi = (int16)ymin - (int16)ymin % 4; yi <= (int16)ymax + 4; yi += 4){
+							r = (yi ^ xi) >> 2 & 0xF;
 							if((r & 1) == 0)
 								continue;
 							r >>= 1;	// index of the size
@@ -183,15 +185,16 @@ void CPointLights::RenderFogEffect()
 											distsq = SQR(dx) + SQR(dy) + SQR(dz);
 											linedistsq = distsq - SQR(dot);
 											if(linedistsq < SQR(FOG_AREA_WIDTH)){
-												float intensity = fogginess * (158.0f * dot) / Sqrt(distsq);
+												float intensity = fogginess * 158.0f * dot / Sqrt(distsq);
 												intensity *= 1.0f - SQR(dot / FOG_AREA_LENGTH);
 												intensity *= 1.0f - SQR(Sqrt(linedistsq) / FOG_AREA_WIDTH);
 												if(CSprite::CalcScreenCoors(CVector(xi, yi, fogcoors.z), &spriteCoors, &spritew, &spriteh, true)){
 													float size = FogSizes[r];
+													recipz = 1.0f / spriteCoors.z;
 													CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
 														size * spritew, size * spriteh,
 														(int32)(intensity * aLights[i].red), (int32)(intensity * aLights[i].green), (int32)(intensity * aLights[i].blue),
-														(int32)intensity, 1.0f / spriteCoors.z, (CTimer::GetTimeInMilliseconds() & 0x1FFF) * (2 * 3.14f / 0x2000), 255);
+														(int32)intensity, recipz, (CTimer::GetTimeInMilliseconds() & 0x1FFF) * (2 * 3.14f / 0x2000), 255);
 												}
 											}
 										}
@@ -208,9 +211,9 @@ void CPointLights::RenderFogEffect()
 						ymin = aLights[i].coors.y - FOG_AREA_RADIUS;
 						ymax = aLights[i].coors.y + FOG_AREA_RADIUS;
 
-						for(int16 xi = (int16)xmin - (int16)xmin % 2; xi <= (int16)xmax + 2; xi += 2){
-							for(int16 yi = (int16)ymin - (int16)ymin % 2; yi <= (int16)ymax + 2; yi += 2){
-								int16 r = (xi / 2 ^ yi / 2) & 0xF;
+						for(xi = (int16)xmin - (int16)xmin % 2; xi <= (int16)xmax + 2; xi += 2){
+							for(yi = (int16)ymin - (int16)ymin % 2; yi <= (int16)ymax + 2; yi += 2){
+								r = (xi / 2 ^ yi / 2) & 0xF;
 								if((r & 1) == 0)
 									continue;
 
@@ -228,14 +231,15 @@ void CPointLights::RenderFogEffect()
 											intensity = 1.0f;
 										else
 											intensity = 1.0f - (camdist - MAX_DIST / 2) / (MAX_DIST / 2);
-										intensity *= (1.0f - SQR(lightdist / FOG_AREA_RADIUS)) * (132.0f * fogginess);
+										intensity *= (fogginess * 132.0f) * (1.0f - SQR(lightdist / FOG_AREA_RADIUS));
 
 										if(CSprite::CalcScreenCoors(CVector(xi, yi, groundZ + 1.6f), &spriteCoors, &spritew, &spriteh, true)){
 											float size = FogSizes[r];
+											recipz = 1.0f / spriteCoors.z;
 											CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
 												size * spritew, size * spriteh,
 												(int32)(intensity * aLights[i].red), (int32)(intensity * aLights[i].green), (int32)(intensity * aLights[i].blue),
-												(int32)intensity, 1.0f / spriteCoors.z, (CTimer::GetTimeInMilliseconds() & 0x3FFF) * (2 * 3.14f / 0x4000), 255);
+												(int32)intensity, recipz, (CTimer::GetTimeInMilliseconds() & 0x3FFF) * (2 * 3.14f / 0x4000), 255);
 										}
 									}
 								}

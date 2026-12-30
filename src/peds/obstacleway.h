@@ -12,6 +12,7 @@ struct sObstacleWay {	// size 0x50 ok, the straight way between two points
 	float m_length;		// 0x40
 	float m_length2D;	// 0x44
 	int32 m_unk48;		// 0x48, handed to CSeekTarget::AdjustHeight
+	const CVector &GetDir() const { return m_dir; }
 	sObstacleWay();	// 0x17DEC0
 	void Set(const CVector &to, const CVector &from);	// 0x17CA38
 	void SetToGround(const CVector &to, const CVector &from);	// 0x17C9B8
@@ -25,6 +26,7 @@ struct sObstacleBody {	// size 0x50 ok
 	float m_radius;		// 0x40
 	tPlayerTarget *GetTarget() const { return m_target; }
 	float GetRadius() const { return m_radius; }
+	const CVector &GetCentre() const { return m_centre; }
 	sObstacleBody();	// 0x17DEB0
 	void Set(tPlayerTarget *target);	// 0x17C840
 };

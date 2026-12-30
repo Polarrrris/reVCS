@@ -253,9 +253,9 @@ int32 CRunningScript::CommandDisablePauseMenu(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	if(ScriptParams[0])
-		cMenu::Instance()->unk_3B6908(true);
+		cMenu::Instance()->SetDisabled(true);
 	else
-		cMenu::Instance()->unk_3B6908(false);
+		cMenu::Instance()->SetDisabled(false);
 	return 0;
 }
 

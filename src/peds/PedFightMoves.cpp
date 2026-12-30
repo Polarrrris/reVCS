@@ -34,7 +34,7 @@ static bool CheckDirection(int32 dir, int32 condition)
 	}
 }
 
-sFightMoveWeapon *sFightMove::unk_120d50(CPed *ped)
+sFightMoveWeapon *sFightMove::GetWeapon(CPed *ped)
 {
 	return GetWeapon(ped->GetWeapon()->m_eWeaponType);
 }
@@ -49,7 +49,7 @@ sFightMoveWeapon *sFightMove::GetWeapon(eWeaponType type)
 }
 
 cPedFight::cPedFight()
- : m_energy(0.0f), m_assoc(nil), m_move(0), bPastHalf(false), bUnk08_9(false), bUnk08_10(false), bUnk08_11(false), bUnk08_12(false), bUnk08_13(false),
+ : m_energy(0.0f), m_assoc(nil), m_move(0), bPastHalf(false), bIsHeld(false), bIsHolding(false), bLosesOpponentAfterMove(false), bWasPushed(false), bUnk08_13(false),
    bUnk08_14(false), bSoundPlayed(false), bLooking(false), m_combo(0), m_keys(0), m_opponent(nil), m_phase(0), m_next(nil)
 {
 	m_hits.reserve(7);
@@ -63,7 +63,7 @@ void cPedFight::CheckPed(CPed *ped)
 		if(state == PED_FIGHT)
 			ped->SetIdle();
 		stop = true;
-	}else if(!bUnk08_10 && !bUnk08_9){
+	}else if(!bIsHolding && !bIsHeld){
 		if(ped->bIsDucking)
 			stop = true;
 		else if(ped->bIsInTheAir || ped->bIsLanding){
@@ -100,7 +100,7 @@ void cPedFight::CheckPed(CPed *ped)
 		ped->bIsInTheAir = false;
 		return;
 	case PED_DIE:
-		if(bUnk08_10)
+		if(bIsHolding)
 			EndHold(ped, true);
 		SetOpponent(ped, nil, true);
 		SetSpecialMove(SPECIALMOVE_DIE, ped, true);
@@ -183,7 +183,7 @@ bool cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 float cPedFight::GetPhaseSpeed(CPed *ped)
 {
 	sFightMove *move = gpFightMoves->GetMove(m_move);
-	sFightPhase *phase = &move->unk_120d50(ped)->m_phases[m_phase];
+	sFightPhase *phase = &move->GetWeapon(ped)->m_phases[m_phase];
 	float low = phase->m_speedLow / 127.0f;
 	float high = phase->m_speedHigh / 127.0f;
 	float energy = m_energy / 255.0f;
@@ -195,7 +195,7 @@ float cPedFight::GetPhaseSpeed(CPed *ped)
 
 sFightPhase *cPedFight::ChoosePhase(CPed *ped, int32 *index, uint8 move, int32 *pDir)
 {
-	sFightMoveWeapon *weapon = gpFightMoves->GetMove(move)->unk_120d50(ped);
+	sFightMoveWeapon *weapon = gpFightMoves->GetMove(move)->GetWeapon(ped);
 	int32 dir = FIGHTDIR_ANY;
 	if(pDir)
 		dir = *pDir;
@@ -220,7 +220,7 @@ bool cPedFight::StartPhase(CPed *ped, sFightPhase *phase, bool partial, int32 in
 {
 	ClearHits();
 	sFightMove *move = gpFightMoves->GetMove(m_move);
-	move->unk_120d50(ped);
+	move->GetWeapon(ped);
 	if(DoSpecialMove(ped, phase))
 		return false;
 	m_phase = index;
@@ -270,9 +270,12 @@ bool cPedFight::StartPhase(CPed *ped, sFightPhase *phase, bool partial, int32 in
 
 static inline bool IsPossible(const sFightPhase &phase, uint8 dir)
 {
-	if(phase.m_dir == FIGHTDIR_ANY || dir == FIGHTDIR_ANY)
-		return true;
-	return CheckDirection(dir, phase.m_dir) ? true : false;
+	if(phase.m_dir != FIGHTDIR_ANY && dir != FIGHTDIR_ANY){
+		if(CheckDirection(dir, phase.m_dir))
+			return true;
+		return false;
+	}
+	return true;
 }
 
 sFightPhase *sFightMoveWeapon::ChoosePhase(uint8 dir, int32 *index)
@@ -301,7 +304,7 @@ bool cPedFight::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *att
 		CPed *opponent = (CPed*)m_opponent;
 		cPedFight *fight = GetFight(opponent);
 		bool ok;
-		if(bUnk08_10 && !CanHold(ped, opponent)){
+		if(bIsHolding && !CanHold(ped, opponent)){
 			EndHold(ped, false);
 			ok = false;
 		}else
@@ -318,14 +321,14 @@ bool cPedFight::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *att
 
 void cPedFight::SetOpponent(CPed *ped, CEntity *opponent, bool now)
 {
-	if(m_opponent == opponent && !bUnk08_11)
+	if(m_opponent == opponent && !bLosesOpponentAfterMove)
 		return;
 	if(!opponent && !now){
-		bUnk08_11 = true;
+		bLosesOpponentAfterMove = true;
 		return;
 	}
 	if(opponent && !now){
-		bUnk08_11 = false;
+		bLosesOpponentAfterMove = false;
 		if(m_opponent == opponent)
 			return;
 	}
@@ -377,15 +380,15 @@ uint8 cPedFight::PrepareMove(CPed *ped, uint8 oldMove, uint8 newMove, bool unk1,
 	}
 	sFightMove *pOld = gpFightMoves->GetMove(oldMove);
 	sFightMove *pMove = gpFightMoves->GetMove(move);
-	if(pOld->GetHold() && !pMove->GetHold() && bUnk08_10){
-		if(bUnk08_11 && !attacker)
+	if(pOld->GetHold() && !pMove->GetHold() && bIsHolding){
+		if(bLosesOpponentAfterMove && !attacker)
 			EndHold(ped, true);
 		else
 			EndHold(ped, false);
 	}
-	if(bUnk08_11 && !attacker){
+	if(bLosesOpponentAfterMove && !attacker){
 		SetOpponent(ped, nil, true);
-		bUnk08_11 = false;
+		bLosesOpponentAfterMove = false;
 	}
 	if(oldMove != move && (!pMove->bKeepsCombo || !pOld->bKeepsCombo))
 		m_combo = 0;
@@ -398,26 +401,30 @@ void cPedFight::PlaceOpponent(CPed *ped)
 {
 	sFightMove *move = gpFightMoves->GetMove(m_move);
 	if(m_opponent && move->m_opponentPos != CVector(0.0f, 0.0f, 0.0f)){
-		m_opponent->SetHeading(ped->GetHeading() + PI);
-		m_opponent->SetPosition(ped->GetPosition() - Multiply3x3(*m_opponent, move->m_opponentPos));
+		CEntity *opponent = m_opponent;
+		opponent->SetHeading(ped->GetHeading() + PI);
+		CVector offset = Multiply3x3(*m_opponent, move->m_opponentPos);
+		offset = ped->GetPosition() - offset;
+		m_opponent->SetPosition(offset);
 	}
 	if(m_opponent && move->m_push != CVector(0.0f, 0.0f, 0.0f) && move->GetPush()){
 		if(m_opponent->IsPed()){
 			((CPed*)m_opponent)->bIsStanding = false;
-			bUnk08_12 = true;
+			bWasPushed = true;
 		}
-		CVector force = Multiply3x3(*ped, move->m_push);
+		CVector force = move->m_push;
+		force = Multiply3x3(*ped, force);
 		((CPhysical*)m_opponent)->ApplyMoveForce(force);
 	}
-	if(!bUnk08_9 && ped->m_attachedTo && ped->m_attachedTo->IsPed())
+	if(!bIsHeld && ped->m_attachedTo && ped->m_attachedTo->IsPed())
 		ped->m_attachedTo = nil;
 	if(!ped->GetIsInWater()){
-		CColModel *normal = &gpTempColModels->ms_colModelPed1;
-		CColModel *holding = &gpTempColModels->ms_colModelBBox + 2;	// new in VCS: a third one for two peds
-		if(bUnk08_10 && CModelInfo::ms_modelInfoPtrs[ped->GetModelIndex()]->GetColModel() != holding)
-			CModelInfo::GetModelInfo(ped->GetModelIndex())->SetColModel(holding);
-		else if(!bUnk08_10 && CModelInfo::ms_modelInfoPtrs[ped->GetModelIndex()]->GetColModel() != normal)
-			CModelInfo::GetModelInfo(ped->GetModelIndex())->SetColModel(normal);
+		// new in VCS: a third collision model for two peds
+		bool holding = bIsHolding;
+		if(holding && CModelInfo::ms_modelInfoPtrs[ped->GetModelIndex()]->GetColModel() != &gpTempColModels->ms_colModelBBox + 2)
+			CModelInfo::GetModelInfo(ped->GetModelIndex())->SetColModel(&gpTempColModels->ms_colModelBBox + 2);
+		else if(!bIsHolding && CModelInfo::ms_modelInfoPtrs[ped->GetModelIndex()]->GetColModel() != &gpTempColModels->ms_colModelPed1)
+			CModelInfo::GetModelInfo(ped->GetModelIndex())->SetColModel(&gpTempColModels->ms_colModelPed1);
 	}
 }
 
@@ -427,9 +434,10 @@ CVector cPedFight::FindCameraPos(CPed *ped, const CVector &target)
 	CVector dir = target - pedPos;
 	dir.Normalise();
 	CVector side = CrossProduct(dir, CVector(0.0f, 0.0f, 1.0f));
+	float tanHalfFov = 0.577f;
+	float dist = dir.Magnitude() * 1.5f / tanHalfFov;
 	if(DotProduct(TheCamera.GetRight(), target - TheCamera.GetPosition()) > 0.0f)
 		side = -side;
-	float dist = dir.Magnitude() * 1.5f / 0.577f;
 	CVector pos = side * dist + dir * 0.5f + pedPos;
 	if(!CWorld::GetIsLineOfSightClear(pos, target, true, true, false, true, true, false) || !CWorld::GetIsLineOfSightClear(pos, pedPos, true, true, false, true, true, false))
 		pos = -side * dist + dir * 0.5f + pedPos;
@@ -489,9 +497,9 @@ void cPedFight::DoCameraEffect(CPed *ped, uint32 effect)
 void cPedFight::Release(CPed *ped)
 {
 	RestoreCamera(ped);
-	if(bUnk08_10)
+	if(bIsHolding)
 		EndHold(ped, false);
-	if(bUnk08_9){
+	if(bIsHeld){
 		CPed *opponent = (CPed*)m_opponent;
 		if(opponent && opponent->IsPed())
 			GetFight(opponent)->EndHold(opponent, false);
@@ -513,7 +521,7 @@ void cPedFight::ClearAnim()
 
 bool cPedFight::TurnTo(CPed *ped, const CVector &target, int32 mode)
 {
-	if(mode == 5 || bUnk08_10 || bUnk08_9){
+	if(mode == 5 || bIsHolding || bIsHeld){
 		if(bLooking){
 			ped->ClearLookFlag();
 			bLooking = false;
@@ -590,7 +598,7 @@ bool cPedFight::UseEnergy(float energy)
 void cPedFight::RecoverEnergy(CPed *ped)
 {
 	float gain;
-	if(GetFightMove().unk_120d50(ped)->m_energy > 0.0f)
+	if(GetFightMove().GetWeapon(ped)->m_energy > 0.0f)
 		gain = 0.0f;
 	else
 		gain = CTimer::GetTimeStep() * 0.005f;
@@ -637,7 +645,7 @@ void cPedFight::Walk(CPed *ped, float x, float y)
 			CVector move;
 			move = Rotate2D(*ped, x * force, y * force);
 			bool ok = true;
-			if(ped->bUnk1D0_62 && ped->bUnk1D8_5){
+			if(ped->bHasMovementZone && ped->bStoppedByMovementZone){
 				CVector out = ClampToArea(ped->GetPosition(), ped->GetPosition() + move * 100.0f, ped->m_areaMin, ped->m_areaMax);
 				CVector dist = out - ped->GetPosition();
 				if(dist.MagnitudeSqr() < 0.25f)
@@ -671,17 +679,17 @@ bool cPedFight::Process(CPed *ped, float x, float y)
 	sFightMove *move = gpFightMoves->GetMove(GetMove());
 	if(move->GetHold() && m_opponent && m_opponent->IsPed()){
 		CPed *opponent = (CPed*)m_opponent;
-		if(GetFight(opponent)->bUnk08_9){
+		if(GetFight(opponent)->bIsHeld){
 			if(CanHold(ped, opponent))
 				ped->HoldPed(opponent);
 		}else if(opponent->DyingOrDead()){
-			if(bUnk08_10)
+			if(bIsHolding)
 				EndHold(ped, false);
 			SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
 		}
 	}
 	float progress = GetProgress(ped);
-	if(move->unk_120d50(ped)->m_numSounds != 0 && !bSoundPlayed)
+	if(move->GetWeapon(ped)->m_numSounds != 0 && !bSoundPlayed)
 		PlaySound(ped, GetMove(), ped->GetWeapon()->m_eWeaponType, false);
 	return PassesHalf(progress);
 }
@@ -689,10 +697,10 @@ bool cPedFight::Process(CPed *ped, float x, float y)
 int32 cPedFight::CheckNextMove(sFightMove *move, int32 n, CPed *ped)
 {
 	CPed *opponent = nil;
-	move->unk_120d50(ped);
+	move->GetWeapon(ped);
 	sFightNextMove *next = move->GetNext(n);
 	sFightMove *newMove = gpFightMoves->GetMove(next->m_move);
-	sFightMoveWeapon *weapon = newMove->unk_120d50(ped);
+	sFightMoveWeapon *weapon = newMove->GetWeapon(ped);
 	if(m_opponent && m_opponent->IsPed())
 		opponent = (CPed*)m_opponent;
 	if(ped->GetIsInWater() && n != 0 && next->m_move != gpFightMoves->m_special[SPECIALMOVE_IDLE])
@@ -713,7 +721,7 @@ int32 cPedFight::CheckNextMove(sFightMove *move, int32 n, CPed *ped)
 			if(dir != FIGHTDIR_ANY && !CheckDirection(dir, next->m_dir))
 				return 5;
 		}
-		if(bit & 0xFFFF80000ULL && !GetFightMove().bUnk28_34 && !ped->IsPointBlankRange((CPed*)m_opponent))
+		if(bit & 0xFFFF80000ULL && !GetFightMove().bCannotBeInterrupted && !ped->IsPointBlankRange((CPed*)m_opponent))
 			return 12;
 	}else if(next->m_dir != FIGHTDIR_ANY)
 		return 5;
@@ -722,7 +730,7 @@ int32 cPedFight::CheckNextMove(sFightMove *move, int32 n, CPed *ped)
 			return 6;
 		if(opponent->unk_219d80())
 			return 0;
-		if(gpFightMoves->IsInGroup(0, GetFight(opponent)->GetMove()) && (float)weapon->unk_14 > 0.0f)
+		if(gpFightMoves->IsInGroup(0, GetFight(opponent)->GetMove()) && (float)weapon->m_damage > 0.0f)
 			return 8;
 	}else if(next->m_opponentMove != 0xFF)
 		return 6;
@@ -813,7 +821,7 @@ bool cPedFight::IsOutsideHitTime(CPed *ped)
 {
 	if(!m_assoc)
 		return true;
-		sFightPhase *phase = &gpFightMoves->GetMove(GetMove())->unk_120d50(ped)->m_phases[m_phase];
+		sFightPhase *phase = &gpFightMoves->GetMove(GetMove())->GetWeapon(ped)->m_phases[m_phase];
 		int32 percent = GetProgress(ped) * 100.0f;
 		if(percent >= phase->m_hitFrom && percent <= phase->m_hitTo)
 			return false;
@@ -836,18 +844,18 @@ int32 sFightMove::GetNumNext()
 
 bool cPedFight::CanHold(CPed *ped, CPed *opponent)
 {
-	if(bUnk08_9)
+	if(bIsHeld)
 		return false;
 	cPedFight *fight = GetFight(opponent);
 	if(opponent->DyingOrDead() || ped->m_attachedTo)
 		return false;
 	if(opponent->m_attachedTo && opponent->m_attachedTo != ped)
 		return false;
-	if(fight->bUnk08_9 && fight->m_opponent != ped)
+	if(fight->bIsHeld && fight->m_opponent != ped)
 		return false;
-	if(fight->GetFightMove().bUnk28_40)
+	if(fight->GetFightMove().bCannotBeHit)
 		return false;
-	if(opponent->bUnk1E0_0)	// two returns: ld + andi
+	if(opponent->bCanBeHeld)	// two returns: ld + andi
 		return true;
 	return false;
 }
@@ -856,12 +864,12 @@ void cPedFight::StartHold(CPed *ped)
 {
 	CPed *opponent = (CPed*)m_opponent;
 	cPedFight *fight = GetFight(opponent);
-	if(fight->bUnk08_10)
+	if(fight->bIsHolding)
 		fight->EndHold(opponent, false);
-	if(bUnk08_10)
+	if(bIsHolding)
 		EndHold(ped, true);
-	fight->bUnk08_9 = true;
-	bUnk08_10 = true;
+	fight->bIsHeld = true;
+	bIsHolding = true;
 	opponent->m_attachedTo = ped;
 	fight->SetOpponent(opponent, ped, true);
 	ped->HoldPed(opponent);
@@ -871,8 +879,8 @@ void cPedFight::EndHold(CPed *ped, bool resetOpponent)
 {
 	CPed *opponent = (CPed*)m_opponent;
 	cPedFight *fight = GetFight(opponent);
-	fight->bUnk08_9 = false;
-	bUnk08_10 = false;
+	fight->bIsHeld = false;
+	bIsHolding = false;
 	opponent->m_attachedTo = nil;
 	if(GetFightMove().GetHold())
 		SetSpecialMove(SPECIALMOVE_IDLE, ped, true);
@@ -882,11 +890,11 @@ void cPedFight::EndHold(CPed *ped, bool resetOpponent)
 
 void cPedFight::EndHolds(CPed *ped, bool resetOpponent)
 {
-	if(bUnk08_10)
+	if(bIsHolding)
 		EndHold(ped, resetOpponent);
-	if(bUnk08_9){
+	if(bIsHeld){
 		CPed *opponent = (CPed*)m_opponent;
-		if(opponent && opponent->IsPed() && GetFight(opponent)->bUnk08_10)
+		if(opponent && opponent->IsPed() && GetFight(opponent)->bIsHolding)
 			GetFight(opponent)->EndHold(opponent, false);
 	}
 }
@@ -921,7 +929,7 @@ void cPedFight::GetHit(CPed *ped, sFightMove *move, eWeaponType type, int32 dir,
 	if(effect)
 		DoCameraEffect(ped, effect);
 	int32 answer = GetAnswer(ped, weapon, strong);
-	if(answer != 0xFF && !ped->DyingOrDead() && !bUnk08_9)
+	if(answer != 0xFF && !ped->DyingOrDead() && !bIsHeld)
 		StartMove(answer, ped, dir, true, attacker, false);
 }
 
@@ -955,30 +963,33 @@ bool cPedFight::UpdateKeys(CPed *ped, sFightKeys *keys)
 	bool walks = ped->GetMoveState() >= PEDMOVE_WALK;
 	bool nearVehicle = false;
 	if(ped->IsPlayer()){
+		float range = 2.0f;
 		CRect rect;
-		rect.left = ped->GetPosition().x - 2.0f;
-		rect.right = ped->GetPosition().x + 2.0f;
-		rect.top = ped->GetPosition().y - 2.0f;
-		rect.bottom = ped->GetPosition().y + 2.0f;
-		int32 ystart = GetSectorIndexY(rect.top);
-		int32 yend = GetSectorIndexY(rect.bottom);
+		const CVector &pos = ped->GetPosition();
+		const CVector &forward = ped->GetForward();
+		rect.left = pos.x - range;
+		rect.top = pos.y - range;
+		rect.right = pos.x + range;
+		rect.bottom = pos.y + range;
 		int32 xstart = GetSectorIndexX(rect.left);
+		int32 ystart = GetSectorIndexY(rect.top);
 		int32 xend = GetSectorIndexX(rect.right);
+		int32 yend = GetSectorIndexY(rect.bottom);
+		float rangeSq = range * range;
 		for(int32 y = ystart; y <= yend && !nearVehicle; y++)
 			for(int32 x = xstart; x <= xend && !nearVehicle; x++)
-				for(CPtrNode *node = CWorld::GetSector(x, y)->m_lists[3].first; node && !nearVehicle; node = node->next){
+				for(CPtrNode *node = CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS].first; node && !nearVehicle; node = node->next){
 					CEntity *entity = (CEntity*)node->item;
-					CVector2D dist(entity->GetPosition().x - ped->GetPosition().x, entity->GetPosition().y - ped->GetPosition().y);
+					CVector2D dist(entity->GetPosition().x - pos.x, entity->GetPosition().y - pos.y);
 					float sq = dist.MagnitudeSqr();
-					if(sq <= 4.0f){
-						if(sq == 0.0f)
-							nearVehicle = true;
-						else
-							dist *= RecipSqrt(sq);
-						CVector2D forward = ped->GetForward();
-						if(DotProduct2D(dist, forward) > 0.707f)
-							nearVehicle = true;
-					}
+					if(sq > rangeSq)
+						continue;
+					if(sq != 0.0f)
+						dist *= RecipSqrt(sq);
+					else
+						nearVehicle = true;
+					if(DotProduct2D(dist, forward) > 0.707f)
+						nearVehicle = true;
 				}
 	}
 	bool pointBlank = false;
@@ -995,15 +1006,17 @@ bool cPedFight::UpdateKeys(CPed *ped, sFightKeys *keys)
 			pointBlank = true;
 	}
 	if(ped->GetPedState() == PED_FIGHT){
-		if(!bUnk08_9){
-			bool ground = false;
+		bool ground = false;
+		if(!bIsHeld){
 			if(ped->GetIsInWater())
 				ground = true;
 			else if(ped->m_vecMoveSpeed.z <= 0.0f){
+				float radius = ped->GetBoundRadius();
 				CVector pos = ped->GetPosition();
 				CColPoint point;
 				CEntity *entity;
-				ground = CWorld::ProcessVerticalLine(pos, pos.z - CModelInfo::ms_modelInfoPtrs[ped->GetModelIndex()]->GetColModel()->boundingSphere.radius * 1.25f, point, entity, true, true, false, true, false, false, nil);
+				if(CWorld::ProcessVerticalLine(pos, pos.z - radius * 1.25f, point, entity, true, true, false, true, false, false, nil))
+					ground = true;
 			}
 			if(SetKey(keys, 0x15, ground) && keys->m_pressed & (1 << 0x15)){
 				ped->bIsInTheAir = false;
@@ -1021,10 +1034,11 @@ bool cPedFight::UpdateKeys(CPed *ped, sFightKeys *keys)
 					isNear = true;
 				if(sq <= SQR(1.6f))
 					isVeryNear = true;
-				isDucking = ((CPed*)m_opponent)->bIsDucking ? true : false;
+				if(((CPed*)m_opponent)->bIsDucking)
+					isDucking = true;
 			}
-			if(ped->IsPlayer())
-				isUnk = ((CPlayerPed*)ped)->unk_23ad18() ? true : false;
+			if(ped->IsPlayer() && ((CPlayerPed*)ped)->unk_23ad18())
+				isUnk = true;
 		}
 		if(SetKey(keys, 0x1B, isDucking))
 			changed = true;
@@ -1037,8 +1051,8 @@ bool cPedFight::UpdateKeys(CPed *ped, sFightKeys *keys)
 		if(SetKey(keys, 0x19, isUnk))
 			changed = true;
 	}
-	if(m_opponent && m_opponent->IsPed())
-		unk = ((CPed*)m_opponent)->unk_219d80();
+	if(m_opponent && m_opponent->IsPed() && ((CPed*)m_opponent)->unk_219d80())
+		unk = true;
 	if(SetKey(keys, 0xF, walks))
 		changed = true;
 	if(SetKey(keys, 0x1C, nearVehicle))
@@ -1057,7 +1071,7 @@ void cPedFight::AddHit(CEntity *entity)
 	m_hits.push_back(entity);
 }
 
-bool cPedFight::unk_125520(CEntity *entity)
+bool cPedFight::HasHit(CEntity *entity)
 {
 	for(uint32 i = 0; i < m_hits.size(); i++)
 		if(entity == m_hits[i])
@@ -1095,7 +1109,7 @@ void cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 					if(weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
 						DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 				}else if(m_assoc){
-					uint8 time = (int32)(m_assoc->GetProgress() * 255.0f);
+					uint8 time = m_assoc->GetProgress() * 255.0f;
 					if(time >= weapon->m_sounds[i].m_time){
 						if(weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
 							DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);

@@ -3,7 +3,6 @@
 #include "surface.h"
 #include "vu0.h"
 inline bool IsSeeThrough(uint8 surf) { return surf == SURFACE_GLASS || surf == SURFACE_TRANSPARENT_CLOTH || surf == SURFACE_16 || surf == SURFACE_31 || surf == SURFACE_12; }
-inline bool IsShootThrough(uint8 surf) { return surf == SURFACE_TRANSPARENT_CLOTH || surf == SURFACE_16 || surf == SURFACE_31 || surf == SURFACE_12; }
 CVector CrossProduct(const CVector &a, const CVector &b);
 CVector operator*(const CMatrix &m, const CVector &v); CVector Multiply3x3(const CMatrix &m, const CVector &v);
 // two overloads with identical code: RslV3 (2e7f98) for the spheres, CVector (2e8008) for the lines

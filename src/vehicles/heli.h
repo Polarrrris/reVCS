@@ -28,11 +28,11 @@ class CHeli : public CAutomobile { public:	// vtable 0x490968; size at least 0x8
 	float unk_834;
 	float m_fRotorAngle;		// 0x838, name ours
 	float m_fRearRotorAngle;	// 0x83C, name ours
-	float unk_840;			// 0x840 to 0x848: 10.0 in the constructor; heights over ground and target
-	float unk_844;
-	float unk_848;
-	float unk_84C;			// heading at its creation (CAirplane::DoPlaneGenerationAndRemoval)
-	uint8 unk_850;
+	float m_fTargetHeight;		// 0x840 to 0x848: 10.0 in the constructor; heights over ground and target
+	float m_fFlyHeight;		// 0x844
+	float m_fMinHeightAboveGround;	// 0x848
+	float m_fCreationHeading;	// 0x84C, heading at its creation (CAirplane::DoPlaneGenerationAndRemoval)
+	uint8 m_bObstacleAhead;		// 0x850
 	uint8 m_numSwat;		// 0x851 ok
 	uint8 m_aSwatState[4];		// 0x852 ok
 	float m_aSearchLightHistoryX[6];	// 0x858 ok
@@ -67,7 +67,7 @@ class CHeli : public CAutomobile { public:	// vtable 0x490968; size at least 0x8
 	virtual bool SetUpWheelColModel(CColModel *) { return false; }	// 0x47A7B8
 	virtual void BurstTyre(uint8, bool) {}	// 0x47A7C0
 	virtual bool CanPedJumpOutCar();	// 0x2EB9D8
-	virtual void unk_vtDC();		// 0x2E7600: the rotor and flying, a part of CAutomobile::ProcessControl in LCS
+	virtual void ProcessFlight();		// vtable 0xDC, name ours, 0x2E7600: the rotor and flying, a part of CAutomobile::ProcessControl in LCS
 	virtual void Fix();			// vtable 0xE0
 	virtual void SetupDamageAfterLoad();	// vtable 0xE4
 	void PreRenderAlways();

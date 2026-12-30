@@ -183,7 +183,7 @@ CCopPed::ProcessControl()
 			SetArrestPlayer(CWorld::Players[CWorld::PlayerInFocus].m_pPed);
 			return;
 		}
-		if (IsPedInControl() && !GetFight(this)->GetFightMove().GetUnk28_34()) {
+		if (IsPedInControl() && !GetFight(this)->GetFightMove().CannotBeInterrupted()) {
 			GetFight(this)->SetOpponent(this, nil, true);
 			SetIdle();
 		}
@@ -507,7 +507,7 @@ CCopPed::CopAI()
 						if (bIsDucking)
 							ClearDuck(false);
 						// Target is coming onto us
-						if (DotProduct(playerOrHisVeh->m_vecMoveSpeed, targetDist) > 0.0f) {
+						if (DotProduct(playerOrHisVeh->GetMoveSpeed(), targetDist) > 0.0f) {
 							m_bIsDisabledCop = false;
 							bKindaStayInSamePlace = false;
 							bDuckAndCover = false;
@@ -657,7 +657,7 @@ CCopPed::SetPursuit(bool ignoreCopLimit)
 	CWanted *wanted = &CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted;
 	if (m_bIsInPursuit || !IsPedInControl())
 		return;
-	if ((wanted->m_CurrentCops < wanted->m_MaxCops || ignoreCopLimit) && !GetFight(this)->GetFightMove().GetUnk28_34()) {
+	if ((wanted->m_CurrentCops < wanted->m_MaxCops || ignoreCopLimit) && !GetFight(this)->GetFightMove().CannotBeInterrupted()) {
 		for (int i = 0; i < wanted->m_MaxCops; ++i) {
 			if (!wanted->m_pCops[i]) {
 				m_bIsInPursuit = true;
@@ -755,7 +755,7 @@ SetArrestingCop(CPlayerPed *player, CCopPed *cop)
 void
 CCopPed::SetArrestPlayer(CPed *player)
 {
-	if (!IsPedInControl() || !player || GetFight(this)->GetFightMove().GetUnk28_34())
+	if (!IsPedInControl() || !player || GetFight(this)->GetFightMove().CannotBeInterrupted())
 		return;
 
 	player->Say(SOUND_PED_PLAYER_REACTTOCOP);

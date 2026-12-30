@@ -98,13 +98,11 @@ void cFlyingDollars::Add(int32 n, CVector pos, CVector dir, float spread)
 	}
 }
 
+
 // 32fd78
 void cFlyingDollars::Update()
 {
-	int32 num = NUM_FLYING_DOLLARS;	// an error of the original: always the last entry
-	if(m_next > num)
-		num = m_next;
-	uint8 last = num - 1;
+	uint8 last = MaxV<int32>(m_next, NUM_FLYING_DOLLARS) - 1;
 	bool found = false;
 	float ground;
 	uint8 i = m_next;

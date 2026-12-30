@@ -43,8 +43,8 @@ void CPlayerInfo::Clear()
 	m_nTrafficMultiplier = 0;
 	m_fRoadDensity = 1.0f;
 	m_bInRemoteMode = false;
-	unk_EC = false;
-	unk_F0 = false;
+	m_bBlowUpRemoteCar = false;
+	m_bFadeAfterRemoteCar = false;
 	m_bUnusedTaxiThing = false;
 	m_nUnusedTaxiTimer = 0;
 	m_nTimeLastHealthLoss = 0;
@@ -74,7 +74,7 @@ void CPlayerInfo::Clear()
 	m_bFastReload = false;
 	m_bFireproof = false;
 	m_nMaxHealth = m_nMaxArmour = 100;
-	unk_164 = 0;
+	m_bInfiniteOxygen = 0;
 	m_bGetOutOfJailFree = false;
 	m_bGetOutOfHospitalFree = false;
 	m_bDriveByAllowed = true;
@@ -85,6 +85,13 @@ void CPlayerInfo::Clear()
 	m_nCurrentBustedAudio = 20;
 	m_nBustedAudioStatus = 0;
 	unk_160 = 0;
+}
+
+static inline bool HasRemoteVehicle(const CPlayerInfo *player)
+{
+	if(player->m_pRemoteVehicle)
+		return true;
+	return false;
 }
 
 void CPlayerInfo::Process()
@@ -287,7 +294,7 @@ void CPlayerInfo::Process()
 
 	if(enterOrExitVeh && m_pPed->GetPedState() != PED_ANSWER_MOBILE && m_pPed->GetPedState() != PED_SNIPER_MODE && m_pPed->GetPedState() != PED_DRAG_FROM_CAR && m_pPed->GetPedState() != PED_ROCKET_MODE && !m_pPed->DyingOrDead()){
 		if(m_pPed->InVehicle() && !m_pPed->m_pMyVehicle->bIsBeingCarJacked){
-			if(m_pRemoteVehicle == nil){
+			if(!HasRemoteVehicle(this)){
 				if(m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT && m_pPed->m_pMyVehicle->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE){
 					m_pPed->SetExitBoat(m_pPed->m_pMyVehicle);
 					m_pPed->bTryingToReachDryLand = true;
@@ -381,12 +388,12 @@ void CPlayerInfo::Process()
 
 	if(m_bInRemoteMode){
 		uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
-		if(CTimer::m_snPreviousTimeInMilliseconds - m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING && unk_F0){
+		if(CTimer::m_snPreviousTimeInMilliseconds - m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING && m_bFadeAfterRemoteCar){
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(1.0f, 0);
 		}
 		if(timeWithoutRemoteCar > 2000){
-			if(m_WBState == WBSTATE_PLAYING && unk_F0){
+			if(m_WBState == WBSTATE_PLAYING && m_bFadeAfterRemoteCar){
 				TheCamera.RestoreWithJumpCut();
 				TheCamera.SetFadeColour(0, 0, 0);
 				TheCamera.Fade(1.0f, 1);
@@ -557,11 +564,11 @@ void CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 		if(!m_pPed->IsRoomToEnterNetVehicle(veh, &doorPos))
 			return;
 		cNetVehicleState *state = NETSTATE;
-		if(Sqrt(SQR(state->unk_60.x) + SQR(state->unk_60.y)) > 0.0125f)
+		if(Sqrt(SQR(state->m_vecMoveSpeed.x) + SQR(state->m_vecMoveSpeed.y)) > 0.0125f)
 			return;
-		if(states->unk_vt24() == 2){
+		if(states->GetKind() == 2){
 			cNetVehicleStates *vehicleStates = states;
-			int32 team = FindPlayerPed()->unk_214ac0();
+			int32 team = FindPlayerPed()->GetTeam();
 			if(team == 1 && ((cNetVehicleState*)vehicleStates->Get())->m_nObjectType == 7)
 				return;
 			if(team == 2 && ((cNetVehicleState*)vehicleStates->Get())->m_nObjectType == 8)
@@ -599,7 +606,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &carList, CPed *ped, float u
 				continue;
 			bool isBike = false;
 			if(car->Is7()){
-				if(car->bUnk17){
+				if(car->bIsNetVehicle){
 					int32 type = ((CNetVehicle*)car)->GetVehicleType();
 					if(type == VEHICLE_TYPE_BIKE) isBike = true; else isBike = false;
 					if(type == VEHICLE_TYPE_BICYCLE) isBike = true;
@@ -611,7 +618,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &carList, CPed *ped, float u
 			}
 			if(car->GetUp().z > 0.3f || isBike){
 				float maxDistZ = 2.0f;
-				if(ped->GetIsInWater() && car->IsVehicle() && car->m_vehType == VEHICLE_TYPE_BOAT)
+				if(ped->GetIsInWater() && car->IsVehicle() && car->GetVehicleType() == VEHICLE_TYPE_BOAT)
 					maxDistZ = 2.6f;
 				if(Abs(ped->GetPosition().z - GetCarCentre(car).z) < maxDistZ){
 					float dist = Sqrt(SQR(ped->GetPosition().x - GetCarCentre(car).x) + SQR(ped->GetPosition().y - GetCarCentre(car).y));

@@ -19,8 +19,6 @@ inline void SetVertexPos(cVertex3D *vertices, int32 i, RslV3 pos) { vertices[i].
 inline void SetVertexPos(cVertex3D *vertex, RslV3 pos) { vertex->x = pos.x; vertex->y = pos.y; vertex->z = pos.z; }
 inline RslV3 GetVertexPos(cVertex3D *vertex) { return *(RslV3*)vertex; }
 inline void SetVertexAlpha(cVertex3D *vertex, uint8 a) { vertex->a = a; }
-inline int32 MaxAlpha(int32 x) { return x >= 0 ? x : 0; }
-
 CWaterWake::CWaterWake()
 {
 	Init();

@@ -198,7 +198,7 @@ void cNetBikeStates::SetOwner(int32 player, int32 number, tNetTime t)
 }
 
 // records the state of the real vehicle
-void cNetBikeStates::unk_vt2C(tNetTime t)
+void cNetBikeStates::Record(tNetTime t)
 {
 	if(m_pEntity == nil)
 		delete this;

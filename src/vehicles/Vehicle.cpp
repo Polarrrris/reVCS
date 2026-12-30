@@ -38,9 +38,8 @@ RslGeometry *RslGeometryForAllMaterials(RslGeometry *geometry, RslMaterial *(*ca
 
 bool CVehicle::bCheat5 = false;
 
-static inline bool IsTaxi(int32 model) { return model == MI_TAXI || model == MI_CABBIE || model == MI_BORGNINE || model == (int32)MI_KAUFMAN; }
-static inline bool IsLimo(int32 model) { return model == MI_STRETCH || model == (int32)MI_LOVEFIST; }
-static inline CPlayerInfo *CurrentPlayerInfo() { return &CWorld::Players[CWorld::PlayerInFocus]; }
+static inline bool IsTaxi(int32 model) { return model == MI_TAXI || model == MI_CABBIE || model == MI_BORGNINE || model == MI_KAUFMAN; }
+static inline bool IsLimo(int32 model) { return model == MI_STRETCH || model == MI_LOVEFIST; }
 
 void*
 CVehicle::operator new(size_t size)
@@ -55,12 +54,12 @@ CVehicle::operator delete(void *p)
 }
 
 CVehicle::CVehicle(uint8 CreatedBy)
- : m_pWaterWakeLeft(nil), m_pWaterWakeRight(nil), m_fWheelspinShake(0.0f), m_fChangeGearTime(0.0f), unk_2AC(0), unk_2B8(0), m_nCurrentGear(1), unk_2BD(0), m_nLastHitNetPlayer(-1), m_pWakeTrail(nil)
+ : m_pWaterWakeLeft(nil), m_pWaterWakeRight(nil), m_fWheelspinShake(0.0f), m_fChangeGearTime(0.0f), unk_2AC(0), unk_2B8(0), m_nCurrentGear(1), m_nBladeCollisionDelay(0), m_nLastHitNetPlayer(-1), m_pWakeTrail(nil)
 {
 	int i;
 
 	unk_35C = 0;
-	CVector &v = unk_370;
+	CVector &v = m_vecRopeOffset;
 	v.x = 0.0f;
 	v.y = 0.0f;
 	v.z = 0.0f;
@@ -68,28 +67,28 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	m_fSteerInput = 0.0f;
 	bTyresDontBurst = false;
 	bFixedColour = false;
-	bUnk268_16 = false;
+	bIsReward = false;
 	bWaterTight = false;
 	bMoreResistantToDamage = false;
-	bUnk268_19 = false;
+	bFliesAsRCHeli = false;
 	bUnk268_20 = false;
-	bUnk268_23 = false;
-	bUnk268_24 = false;
-	bUnk268_27 = false;
-	bUnk268_29 = false;
-	bUnk268_25 = false;
-	bUnk268_26 = false;
+	bCanFireProjectiles = false;
+	bHasFixedMachineGuns = false;
+	bIsInWorld = false;
+	bTouchesWater = false;
+	bHasBeenPhotographed = false;
+	bControlSkipped = false;
 	bUnk268_28 = false;
 	m_type = ENTITY_TYPE_VEHICLE;
 	VehicleCreatedBy = CreatedBy;
 	m_nRouteSeed = 0;
-	unk_360 = 0;
+	m_nRopeType = 0;
 	bIsLocked = false;
 	bIsLawEnforcer = false;
 	bIsAmbulanceOnDuty = false;
 	bIsFireTruckOnDuty = false;
 	CCarCtrl::UpdateCarCount(this, false);
-	unk_278 = 1000.0f;
+	m_fMaxHealth = 1000.0f;
 	m_fHealth = 1000.0f;
 	bEngineOn = true;
 	bFreebies = true;
@@ -145,17 +144,17 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	bIsBus = false;
 	bLowVehicle = false;
 	bUnk268_1 = false;
-	bUnk268_16 = false;
+	bIsReward = false;
 	bUnk268_22 = false;
-	unk_280 = 0.0f;
+	m_fSummedAcceleration = 0.0f;
 	unk_220 = 0;
-	unk_2C4 = 0;
-	unk_2C8 = 0;
+	m_nEngineSoundFreq = 0;
+	m_nEngineSoundVolume = 0;
 	m_nSetPieceExtendedRangeTime = 0;
 	m_nAlarmState = 0;
 	m_bGarageTurnedLightsOff = 0;
 	m_nDoorLock = CARLOCK_UNLOCKED;
-	unk_2A4 = 0;
+	m_nNextShotTime = 0;
 	m_pLastDamageEntity = nil;
 	int32 none = -1;
 	m_nLastWeaponToDamage = none;
@@ -301,10 +300,10 @@ CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVec
 
 // name ours
 bool
-CVehicle::TestAndClearUnk268_26()
+CVehicle::TestAndClearControlSkipped()
 {
-	if(bUnk268_26){
-		bUnk268_26 = false;
+	if(bControlSkipped){
+		bControlSkipped = false;
 		return true;
 	}
 	return false;
@@ -628,8 +627,8 @@ CVehicle::InflictDamage(CEntity *damagedBy, eWeaponType weaponType, float damage
 		return;
 
 	if(damage > 10.0f && (damagedBy == FindPlayerPed() || damagedBy == FindPlayerVehicle())){
-		CurrentPlayerInfo()->m_nHavocLevel += 2;
-		CurrentPlayerInfo()->m_fMediaAttention += 1.0f;
+		FindPlayerInfo()->m_nHavocLevel += 2;
+		FindPlayerInfo()->m_fMediaAttention += 1.0f;
 		CStats::PropertyDestroyed += 5 + CGeneral::GetRandomNumber() % 20;
 	}
 
@@ -901,7 +900,7 @@ CVehicle::SetDriver(CPed *driver)
 		case MI_TAXI:
 		case MI_CABBIE:
 		case MI_BORGNINE:
-			CurrentPlayerInfo()->m_nMoney += 12;
+			FindPlayerInfo()->m_nMoney += 12;
 			break;
 		case MI_AMBULAN:
 			FindPlayerPed()->m_fHealth = (uint8)MinF(FindPlayerPed()->m_fHealth + 20.0f, CWorld::Players[0].m_nMaxHealth);
@@ -1063,7 +1062,7 @@ CVehicle::KillPedsInVehicle(CEntity *culprit)
 					driver->FlagToDestroyWhenNextProcessed();
 				else{
 					driver->RemoveFromVehicle(PED_DIE);
-					driver->bUnk48_51 = true;
+					driver->bIsHidden = true;
 				}
 				driver->SetDead();
 			}else
@@ -1079,7 +1078,7 @@ CVehicle::KillPedsInVehicle(CEntity *culprit)
 					passenger->FlagToDestroyWhenNextProcessed();
 				else{
 					passenger->RemoveFromVehicle(PED_DIE);
-					passenger->bUnk48_51 = true;
+					passenger->bIsHidden = true;
 					((CPlayerPed*)passenger)->ClearWeaponTarget();
 				}
 				passenger->SetDead();
@@ -1356,7 +1355,7 @@ CVehicle::ShufflePassengersToMakeSpace()
 				SetPassenger(1, nil);
 				GetPassenger(2)->m_vehDoor = CAR_DOOR_RR;
 				moved = true;
-			}else if(GetPassenger(0) == nil && !GetPassenger(1)->bUnk1D0_48 && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)){
+			}else if(GetPassenger(0) == nil && !GetPassenger(1)->bOnlySitsInRear && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)){
 				SetPassenger(0, GetPassenger(1));
 				SetPassenger(1, nil);
 				GetPassenger(0)->m_vehDoor = CAR_DOOR_RF;
@@ -1368,13 +1367,13 @@ CVehicle::ShufflePassengersToMakeSpace()
 				SetPassenger(2, nil);
 				GetPassenger(1)->m_vehDoor = CAR_DOOR_LR;
 				moved = true;
-			}else if(GetPassenger(0) == nil && !GetPassenger(2)->bUnk1D0_48 && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)){
+			}else if(GetPassenger(0) == nil && !GetPassenger(2)->bOnlySitsInRear && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)){
 				SetPassenger(0, GetPassenger(2));
 				SetPassenger(2, nil);
 				GetPassenger(0)->m_vehDoor = CAR_DOOR_RF;
 				moved = true;
 			}
-		}else if(GetPassenger(0) && !GetPassenger(0)->bUnk1D0_49 && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF) && !(m_nGettingOutFlags & CAR_DOOR_FLAG_RF) && IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil)){
+		}else if(GetPassenger(0) && !GetPassenger(0)->bOnlySitsInFront && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF) && !(m_nGettingOutFlags & CAR_DOOR_FLAG_RF) && IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil)){
 			if(GetPassenger(1) == nil && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)){
 				SetPassenger(1, GetPassenger(0));
 				SetPassenger(0, nil);
@@ -1457,6 +1456,8 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 	if(GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
 		pad = CPad::GetPad(0);
 
+	bool bNoControl = false;	// name ours, nothing sets it: the code behind it is not in the binary, but it was still there when the common expressions were moved
+
 	// the speed through the air
 	CVector moveSpeed(0.0f, 0.0f, 0.0f);
 	if(VehicleCreatedBy != MISSION_VEHICLE)
@@ -1470,7 +1471,7 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 	{
 		// Move left/right
 		float slip = -DotProduct(moveSpeed, GetRight())/moveSpeed.Magnitude();
-		CVector tail = GetForward();
+		CVector tail = GetMatrix().GetForward();
 		float magic = DotProduct(moveSpeed, tail);
 		magic = magic*(moveSpeed.MagnitudeSqr()*magic);
 		tail *= -4.0f;
@@ -1481,15 +1482,15 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		force = GetRight();
 		force *= slip*0.2f*magic*m_fMass*CTimer::GetTimeStep();
 		ApplyMoveForce(force);
-		ApplyTurnForce(force, 2.0f*GetUp());
+		ApplyTurnForce(force, 2.0f*GetMatrix().GetUp());
 
 		// Move up/down
-		slip = -DotProduct(moveSpeed, GetUp())/moveSpeed.Magnitude();
+		slip = -DotProduct(moveSpeed, GetMatrix().GetUp())/moveSpeed.Magnitude();
 		float steer = 0.0f;
 		if(pad)
 			steer = pad->GetSteeringUpDown()/-128.0f;
 		float turnImpulse = (steer*0.001f + slip*0.002f)*magic*m_fTurnMass*CTimer::GetTimeStep();
-		force = GetUp();
+		force = GetMatrix().GetUp();
 		force *= turnImpulse;
 		ApplyTurnForce(force, tail);
 
@@ -1497,8 +1498,8 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		if((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE) &&
 		   CTimer::GetTimeStep()*GRAVITY*m_fMass < magic && GetHeightAboveCeiling(GetPosition().z, flightModel) > 0.0f)
 			magic = CTimer::GetTimeStep()*(0.9f*GRAVITY)*m_fMass;
-		force = magic*GetUp();
-		tail = 2.0f*GetUp() + centreOfMass;
+		force = magic*GetMatrix().GetUp();
+		tail = 2.0f*GetMatrix().GetUp() + centreOfMass;
 		ApplyMoveForce(force);
 		ApplyTurnForce(force, tail);
 
@@ -1516,6 +1517,8 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 			if(pad)
 				yawInput = pad->GetSteeringLeftRight()/128.0f;
 		}
+		if(bNoControl && !(((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40))
+			pitchInput = 0.0f;
 		if(pitchInput == -9999.99f){
 			pitchInput = 0.0f;
 			if(pad && !(((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40))
@@ -1539,7 +1542,7 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		pitchInput *= -fSteerMult;
 
 		// thrust
-		CVector fwd = GetForward();
+		CVector fwd = GetMatrix().GetForward();
 		CVector vecTail = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel()->boundingBox.min.y*fwd;
 		float fForwSpeed = DotProduct(moveSpeed, fwd);
 		float fForwSpeedSq = SQR(fForwSpeed);
@@ -1554,7 +1557,7 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		}
 
 		bool bInTheAir = false;
-		if(unk_358 != 0 ||
+		if(m_vehClassType != 0 ||
 		   !(((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40) &&
 		   ((CAutomobile*)this)->m_aSuspensionSpringRatio[0] == 1.0f &&
 		   ((CAutomobile*)this)->m_aSuspensionSpringRatio[1] == 1.0f &&
@@ -1573,11 +1576,11 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 				throttleInput = pFlyingHandling->fThrust*0.5f*(throttleInput + 1.0f);
 			if(fForwSpeed > 0.0f && pFlyingHandling->fThrustFallOff < 1.0f){
 				if(pFlyingHandling->fThrustFallOff >= 0.0f)
-					throttleInput *= MaxF(1.0f - 0.65f*(fForwSpeed - pFlyingHandling->fThrustFallOff)*(fForwSpeed - pFlyingHandling->fThrustFallOff), 0.0f);
+					throttleInput *= Max(0.0f, 1.0f - 0.65f*(fForwSpeed - pFlyingHandling->fThrustFallOff)*(fForwSpeed - pFlyingHandling->fThrustFallOff));
 				else
-					throttleInput *= MaxF(1.0f - 3.0f*(fForwSpeed + pFlyingHandling->fThrustFallOff)*(fForwSpeed + pFlyingHandling->fThrustFallOff), 0.0f);
+					throttleInput *= Max(0.0f, 1.0f - 3.0f*(fForwSpeed + pFlyingHandling->fThrustFallOff)*(fForwSpeed + pFlyingHandling->fThrustFallOff));
 			}
-		}else if(throttleInput < 0.0f && DotProduct(GetForward(), GetMoveSpeed()) < 0.02f)
+		}else if(throttleInput < 0.0f && DotProduct(GetMatrix().GetForward(), GetMoveSpeed()) < 0.02f)
 			throttleInput = pFlyingHandling->fThrust*MinF(throttleInput - fForwSpeed*(0.97f*8.0f), 0.0f);
 		else
 			throttleInput = 0.0f;
@@ -1586,10 +1589,10 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		else if(flightModel == FLIGHT_MODEL_PLANE)
 			throttleInput *= 0.1f;
 
-		CVector thrustDir = GetForward();
+		CVector thrustDir = GetMatrix().GetForward();
 		if(GetModelIndex() == MI_HARRIER){
 			float fNozzleAngle = ((CAutomobile*)this)->m_hydraulicState*HALFPI/HARRIER_NOZZLE_ROTATE_LIMIT;
-			thrustDir = Cos(fNozzleAngle)*GetForward() + Sin(fNozzleAngle)*GetUp();
+			thrustDir = Cos(fNozzleAngle)*GetMatrix().GetForward() + Sin(fNozzleAngle)*GetMatrix().GetUp();
 		}
 		ApplyMoveForce(GRAVITY*thrustDir*throttleInput*m_fMass*CTimer::GetTimeStep());
 
@@ -1600,14 +1603,14 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		ApplyMoveForce(m_fMass*force*CTimer::GetTimeStep());
 
 		force = GetRight();
-		float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
+		fSideSpeed = -DotProduct(GetSpeed(vecTail), GetRight());
 		if(((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40){
 			float fSteerSpeed = MaxF(throttleInput, fForwSpeed);
 			if(fForwSpeed <= 0.0f)
 				fSteerSpeed = MinF(throttleInput, fForwSpeed);
-			force *= (pFlyingHandling->fYaw*yawInput*fSteerSpeed + pFlyingHandling->fYawStab*fYaw*Abs(fYaw))*m_fTurnMass*CTimer::GetTimeStep();
+			force *= (pFlyingHandling->fYaw*yawInput*fSteerSpeed + pFlyingHandling->fYawStab*fSideSpeed*Abs(fSideSpeed))*m_fTurnMass*CTimer::GetTimeStep();
 		}else
-			force *= (pFlyingHandling->fYaw*yawInput*fForwSpeed + pFlyingHandling->fYawStab*fYaw*Abs(fYaw))*m_fTurnMass*CTimer::GetTimeStep();
+			force *= (pFlyingHandling->fYaw*yawInput*fForwSpeed + pFlyingHandling->fYawStab*fSideSpeed*Abs(fSideSpeed))*m_fTurnMass*CTimer::GetTimeStep();
 		ApplyTurnForce(force, vecTail + centreOfMass);
 
 		force = GetRight();
@@ -1615,45 +1618,47 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 			force *= pFlyingHandling->fRoll*yawInput*fForwSpeed*m_fTurnMass*CTimer::GetTimeStep();
 		else
 			force *= pFlyingHandling->fRoll*rollInput*fForwSpeed*m_fTurnMass*CTimer::GetTimeStep();
-		ApplyTurnForce(force, GetUp() + centreOfMass);
+		ApplyTurnForce(force, GetMatrix().GetUp() + centreOfMass);
 
-		float fStabiliseDirection = 1.0f;
-		force = CrossProduct(GetForward(), CVector(0.0f, 0.0f, 1.0f));
-		if(GetUp().z > 0.0f){
+		force = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+		float fStabilise = 1.0f;
+		if(GetMatrix().GetUp().z > 0.0f){
 			if(GetRight().z > 0.0f)
-				fStabiliseDirection = -1.0f;
+				fStabilise = -1.0f;
 		}else{
 			force.x = -force.x;
 			force.y = -force.y;
 			force.z = -force.z;
 			if(GetRight().z > 0.0f)
-				fStabiliseDirection = -1.0f;
+				fStabilise = -1.0f;
 		}
-		float fStabilise = fStabiliseDirection*(1.0f - DotProduct(GetRight(), force))*(1.0f - Abs(GetForward().z));
+		fStabilise *= (1.0f - DotProduct(GetRight(), force));
+		fStabilise *= (1.0f - Abs(GetMatrix().GetForward().z));
 		if(((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40)
 			fStabilise *= 10.0f;
-		ApplyTurnForce(pFlyingHandling->fRollStab*fStabilise*m_fTurnMass*0.5f*CTimer::GetTimeStep()*GetRight(), GetUp() + centreOfMass);
+		ApplyTurnForce(pFlyingHandling->fRollStab*fStabilise*m_fTurnMass*0.5f*CTimer::GetTimeStep()*GetRight(), GetMatrix().GetUp() + centreOfMass);
 
 		// up/down
-		force = GetUp();
-		float fTail = -DotProduct(GetSpeed(vecTail), GetUp());
-		force *= (pFlyingHandling->fPitch*pitchInput*fForwSpeed + pFlyingHandling->fPitchStab*fTail*Abs(fTail))*m_fTurnMass*CTimer::GetTimeStep();
+		force = GetMatrix().GetUp();
+		float fLift = -1.0f*DotProduct(GetSpeed(vecTail), GetMatrix().GetUp());
+		force *= (pFlyingHandling->fPitch*pitchInput*fForwSpeed + pFlyingHandling->fPitchStab*fLift*Abs(fLift))*m_fTurnMass*CTimer::GetTimeStep();
 		ApplyTurnForce(force, vecTail + centreOfMass);
 
-		float fLift = -Asin(MaxF(MinF(DotProduct(moveSpeed, GetUp())/MaxF(moveSpeed.Magnitude(), 0.01f), 1.0f), -1.0f));
+		fLift = DotProduct(moveSpeed, GetMatrix().GetUp())/MaxF(moveSpeed.Magnitude(), 0.01f);
+		fLift = -Asin(MaxF(MinF(fLift, 1.0f), -1.0f));
 		if(m_vehType == VEHICLE_TYPE_PLANE && fLift > DEGTORAD(20.0f))	// stalls
-			((CAirplane*)this)->unk_838 += (uint32)(20.0f*CTimer::GetTimeStep());
+			((CAirplane*)this)->m_nStallTime += (uint32)(20.0f*CTimer::GetTimeStep());
 		float fFormLift = pFlyingHandling->fFormLift;
 		if(flightModel == FLIGHT_MODEL_RCPLANE){
 			float fMaxLift = fRCPlaneMaxFormLift*GRAVITY;
 			if(fMaxLift < fFormLift*fForwSpeedSq)
 				fFormLift = fMaxLift/fForwSpeedSq;
-		}else if(m_vehType == VEHICLE_TYPE_PLANE && ((CAirplane*)this)->unk_864 < 1.0f)
+		}else if(m_vehType == VEHICLE_TYPE_PLANE && ((CAirplane*)this)->m_fLandingGearStatus < 1.0f)
 			fFormLift *= pFlyingHandling->fGearDownL;
 		float fLiftImpulse = (fFormLift + pFlyingHandling->fAttackLift*fLift)*fForwSpeedSq*m_fMass*CTimer::GetTimeStep();
 		if(CTimer::GetTimeStep()*GRAVITY*m_fMass < fLiftImpulse && GetHeightAboveCeiling(GetPosition().z, flightModel) > 0.0f)
 			fLiftImpulse = MaxF(1.0f - GetHeightAboveCeiling(GetPosition().z, flightModel)*0.02f, 0.0f)*GRAVITY*CTimer::GetTimeStep()*m_fMass;
-		force = fLiftImpulse*GetUp();
+		force = fLiftImpulse*GetMatrix().GetUp();
 		ApplyMoveForce(force);
 		break;
 	}
@@ -1669,7 +1674,7 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 
 		if(flightModel == FLIGHT_MODEL_AUTOGYRO){
 			// the propeller
-			float fThrust = DotProduct(moveSpeed, GetForward());
+			float fThrust = DotProduct(moveSpeed, GetMatrix().GetForward());
 			if(throttleInput == -9999.99f){
 				throttleInput = 0.0f;
 				if(pad)
@@ -1679,14 +1684,14 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 				fThrust = pFlyingHandling->fThrust*(throttleInput - pFlyingHandling->fThrustFallOff*fThrust);
 			else
 				fThrust = pFlyingHandling->fThrust*MinF(throttleInput - pFlyingHandling->fThrustFallOff*8.0f*fThrust, 0.0f);
-			ApplyMoveForce(fThrust*GetForward()*m_fMass*CTimer::GetTimeStep());
+			ApplyMoveForce(fThrust*GetMatrix().GetForward()*m_fMass*CTimer::GetTimeStep());
 
 			// the rotor turns in the wind
-			CVector rotorUp = GetUp() - 0.25f*GetForward();
+			CVector rotorUp = GetMatrix().GetUp() - 0.25f*GetMatrix().GetForward();
 			rotorUp.Normalise();
 			fUpSpeed = DotProduct(moveSpeed, rotorUp);
 			float fRotorSpeed = 0.22f;
-			if(unk_358 == 0){
+			if(m_vehClassType == 0){
 				CAutomobile *car = (CAutomobile*)this;
 				fUpSpeed = MinF(MaxF(fUpSpeed, -0.25f), 0.0f);
 				car->m_aWheelSpeed[1] -= fUpSpeed*0.006f*CTimer::GetTimeStep();
@@ -1697,16 +1702,20 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 					car->m_aWheelSpeed[1] = 0.08f;
 				fRotorSpeed = car->m_aWheelSpeed[1];
 			}
-			ApplyMoveForce(GRAVITY*rotorUp*(4.5f*fRotorSpeed - 0.75f*fUpSpeed)*m_fMass*CTimer::GetTimeStep());
+			if(bNoControl)
+				rotorUp = GetMatrix().GetUp();
+			fRotorSpeed *= 4.5f;
+			fRotorSpeed -= 0.75f*fUpSpeed;
+			ApplyMoveForce(GRAVITY*rotorUp*fRotorSpeed*m_fMass*CTimer::GetTimeStep());
 		}else{
-			CVector up = GetUp();
+			CVector up = GetMatrix().GetUp();
 			if(bHeliMinimumTilt){
 				up.x = Sin(4.0f*Asin(up.x));
 				up.y = Sin(4.0f*Asin(up.y));
 				up.z = Cos(4.0f*Acos(up.z));
 			}else if(GetModelIndex() == MI_HARRIER){
 				float fNozzleAngle = ((CAutomobile*)this)->m_hydraulicState*HALFPI/HARRIER_NOZZLE_ROTATE_LIMIT;
-				up = Cos(fNozzleAngle)*GetForward() + Sin(fNozzleAngle)*GetUp();
+				up = Cos(fNozzleAngle)*GetMatrix().GetForward() + Sin(fNozzleAngle)*GetMatrix().GetUp();
 			}
 
 			fUpSpeed = DotProduct(moveSpeed, up);
@@ -1728,22 +1737,23 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 			ApplyMoveForce(GRAVITY*up*fThrust*m_fMass*CTimer::GetTimeStep());
 		}
 
-		if(GetUp().z > 0.0f){
+		float upRight = 0.0f;
+		if(GetMatrix().GetUp().z > 0.0f){
 			CVector windUp(0.0f, 0.0f, 1.0f);
 			windUp += pFlyingHandling->fWindMult*CWeather::WindVector;
 			windUp.Normalise();
 
-			float upRight = -MinF(MaxF(DotProduct(GetRight(), windUp), -pFlyingHandling->fFormLift), pFlyingHandling->fFormLift);
-			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetUp(), GetRight() + centreOfMass);
+			upRight = -MinF(MaxF(DotProduct(GetRight(), windUp), -pFlyingHandling->fFormLift), pFlyingHandling->fFormLift);
+			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetMatrix().GetUp(), GetRight() + centreOfMass);
 
-			float upFwd = -MinF(MaxF(DotProduct(GetForward(), windUp), -pFlyingHandling->fFormLift), pFlyingHandling->fFormLift);
-			ApplyTurnForce(pFlyingHandling->fAttackLift*upFwd*m_fTurnMass*CTimer::GetTimeStep()*GetUp(), GetForward() + centreOfMass);
+			upRight = -MinF(MaxF(DotProduct(GetMatrix().GetForward(), windUp), -pFlyingHandling->fFormLift), pFlyingHandling->fFormLift);
+			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetMatrix().GetUp(), GetMatrix().GetForward() + centreOfMass);
 		}else{
-			float upRight = GetRight().z < 0.0f ? pFlyingHandling->fFormLift : -pFlyingHandling->fFormLift;
-			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetUp(), GetRight() + centreOfMass);
+			upRight = GetRight().z < 0.0f ? pFlyingHandling->fFormLift : -pFlyingHandling->fFormLift;
+			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetMatrix().GetUp(), GetRight() + centreOfMass);
 
-			float upFwd = GetForward().z < 0.0f ? pFlyingHandling->fFormLift : -pFlyingHandling->fFormLift;
-			ApplyTurnForce(pFlyingHandling->fAttackLift*upFwd*m_fTurnMass*CTimer::GetTimeStep()*GetUp(), GetForward() + centreOfMass);
+			upRight = GetMatrix().GetForward().z < 0.0f ? pFlyingHandling->fFormLift : -pFlyingHandling->fFormLift;
+			ApplyTurnForce(pFlyingHandling->fAttackLift*upRight*m_fTurnMass*CTimer::GetTimeStep()*GetMatrix().GetUp(), GetMatrix().GetForward() + centreOfMass);
 		}
 
 		if(!gbHeliAlternativeControls){
@@ -1789,11 +1799,11 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		}
 		if(bHeliMinimumTilt){
 			float fTiltMult = Sin(0.25f*Asin(pFlyingHandling->fPitch/pFlyingHandling->fAttackLift))*pFlyingHandling->fAttackLift/pFlyingHandling->fPitch;
-			rollInput *= fTiltMult;
 			pitchInput *= fTiltMult;
+			rollInput *= fTiltMult;
 		}
-		ApplyTurnForce(pitchInput*GetUp()*pFlyingHandling->fPitch*m_fTurnMass*CTimer::GetTimeStep(), GetForward() + centreOfMass);
-		ApplyTurnForce(rollInput*GetUp()*pFlyingHandling->fRoll*m_fTurnMass*CTimer::GetTimeStep(), GetRight() + centreOfMass);
+		ApplyTurnForce(pitchInput*GetMatrix().GetUp()*pFlyingHandling->fPitch*m_fTurnMass*CTimer::GetTimeStep(), GetMatrix().GetForward() + centreOfMass);
+		ApplyTurnForce(rollInput*GetMatrix().GetUp()*pFlyingHandling->fRoll*m_fTurnMass*CTimer::GetTimeStep(), GetRight() + centreOfMass);
 
 		float fSideSpeed = -DotProduct(moveSpeed, GetRight());
 		CVector force = GetRight();
@@ -1802,9 +1812,9 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 
 		force = GetRight();
 		force *= (pFlyingHandling->fYaw*yawInput + pFlyingHandling->fYawStab*fSideSpeed*Abs(fSideSpeed))*m_fTurnMass*CTimer::GetTimeStep();
-		ApplyTurnForce(force, -GetForward() + centreOfMass);
+		ApplyTurnForce(force, -GetMatrix().GetForward() + centreOfMass);
 
-		ApplyTurnForce(yawInput*GetForward()*pFlyingHandling->fYaw*m_fTurnMass*CTimer::GetTimeStep(), GetRight() + centreOfMass);
+		ApplyTurnForce(yawInput*GetMatrix().GetForward()*pFlyingHandling->fYaw*m_fTurnMass*CTimer::GetTimeStep(), GetRight() + centreOfMass);
 		break;
 	}
 	}
@@ -1839,29 +1849,25 @@ CVehicle::FlyingControl(eFlightModel flightModel, float yawInput, float pitchInp
 		vecImpulse.z = vecTurnSpeed.z*Pow(vecImpulse.z, CTimer::GetTimeStep()) - vecTurnSpeed.z;
 	}else
 		vecTurnSpeed.z *= Pow(vecResistance.z, fSpeedMult);
-	{
-		CVector newTurnSpeed;
-		newTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
-		m_vecTurnSpeed = newTurnSpeed;
-	}
+	m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
 
 	vecImpulse *= fSpeedMult;
 	if(vecImpulse.x != 0.0f){
 		CVector force, arm;
-		force = m_fTurnMass*(vecImpulse.x*-GetForward());
-		arm = GetUp() + centreOfMass;
+		force = m_fTurnMass*(vecImpulse.x*-GetMatrix().GetForward());
+		arm = GetMatrix().GetUp() + centreOfMass;
 		ApplyTurnForce(force, arm);
 	}
 	if(vecImpulse.y != 0.0f){
 		CVector force, arm;
-		force = m_fTurnMass*(vecImpulse.y*-GetUp());
+		force = m_fTurnMass*(vecImpulse.y*-GetMatrix().GetUp());
 		arm = GetRight() + centreOfMass;
 		ApplyTurnForce(force, arm);
 	}
 	if(vecImpulse.z != 0.0f){
 		CVector force, arm;
 		force = m_fTurnMass*(vecImpulse.z*-GetRight());
-		arm = GetForward() + centreOfMass;
+		arm = GetMatrix().GetForward() + centreOfMass;
 		ApplyTurnForce(force, arm);
 	}
 }
@@ -1886,8 +1892,8 @@ CVehicle::DoBladeCollision(CVector pos, CMatrix &matrix, int16 rotorType, float 
 	CVector min(-radius, -radius, -radius);
 	CVector max(radius, radius, radius);
 	// tested in every 12th frame only while there is nothing in the way
-	if(unk_2BD != 0){
-		unk_2BD--;
+	if(m_nBladeCollisionDelay != 0){
+		m_nBladeCollisionDelay--;
 		return false;
 	}
 	switch(rotorType){
@@ -1986,9 +1992,9 @@ CVehicle::DoBladeCollision(CVector pos, CMatrix &matrix, int16 rotorType, float 
 	rotorColModel.spheres = nil;
 	rotorColModel.numSpheres = 0;
 	if(hadCollision)
-		unk_2BD = 0;
+		m_nBladeCollisionDelay = 0;
 	else
-		unk_2BD = 12;
+		m_nBladeCollisionDelay = 12;
 	return hadCollision;
 }
 
@@ -2151,9 +2157,8 @@ CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed *ped1, CPed *ped2, CPlayerPed *&pl
 
 	CPed *peds[9];
 	CPed *peds2[9];
-	int numPeds = 0;
-	int numPeds2 = 0;
-	for(int i = 0; i < m_nNumMaxPassengers; i++){
+	int numPeds, numPeds2;
+	for(i = 0, numPeds = 0, numPeds2 = 0; i < m_nNumMaxPassengers; i++){
 		if(GetPassenger(i) && GetPassenger(i) != ped1){
 			bool stays = GetPassenger(i)->bStayInCarOnJack;
 			if(!ped2->IsPlayer()){
@@ -2163,7 +2168,9 @@ CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed *ped1, CPed *ped2, CPlayerPed *&pl
 			}
 			if(!stays){
 				peds[numPeds++] = GetPassenger(i);
-				if(i > 0 || ped1IsDriver)
+				if(i > 0)
+					peds2[numPeds2++] = GetPassenger(i);
+				else if(ped1IsDriver)
 					peds2[numPeds2++] = GetPassenger(i);
 			}
 		}
@@ -2198,7 +2205,7 @@ CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed *ped1, CPed *ped2, CPlayerPed *&pl
 			CPed *p = peds2[i];
 			if(p->IsFemale() || CGeneral::GetRandomOneInTwo()){
 				p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 10000;
-				if(p->bUnk1D0_54)
+				if(p->bFrightenedInJackedCar)
 					p->bHeldHostageInCar = true;
 				p->bFleeAfterExitingCar = true;
 			}
@@ -2600,7 +2607,7 @@ CVehicle::KnockOffRider(eWeaponType weapon, uint8 direction, CPed *ped, bool bGe
 	if(!ped->IsPlayer()){
 		if(!bGetBackOn){
 			if(ped->m_leader == nil){
-				if(ped->bUnk1D8_35)
+				if(ped->bDoesNotGetBackOn)
 					ped->SetObjective(OBJECTIVE_NONE);
 				else if(pDriver == ped)
 					ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, this);
@@ -2997,7 +3004,7 @@ int8
 CVehicle::ChooseColours()
 {
 	m_nColourVariation = GetModelInfo()->ChooseVehicleColour(m_currentColour1, m_currentColour2);
-	unk_381 = -1;
+	m_nScriptColourSet = -1;
 	return m_nColourVariation;
 }
 

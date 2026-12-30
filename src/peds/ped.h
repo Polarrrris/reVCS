@@ -177,14 +177,14 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint8 unk_1A8[8];
 	CVector m_gripPos;	// 0x1B0 ok (0x217F60), names ours: the point the ped holds on to, relative to m_pGripEntity if there is one
 	CEntity *m_pGripEntity;	// 0x1C0 ok, a reference, cleaned up by the destructor
-	float unk_1C4;	// distance fallen: summed up in InTheAir, 11 = hard landing
+	float m_fDistanceFallen;	// 0x1C4, distance fallen: summed up in InTheAir, 11 = hard landing
 	bool bIsStanding : 1;	// 0x1C8 ok
 	bool bWasStanding : 1;	// ok
 	uint32 bIsAttacking : 1;
 	uint32 bIsPointingGunAt : 1;
 	uint32 bIsLooking : 1;
 	uint32 bKeepTryingToLook : 1;
-	uint32 bUnk1C8_6 : 1;	// new, before bIsRestoringLook (constructor, MoveHeadToLook, SetLookFlag); set by a script command
+	uint32 bKeepsLooking : 1;	// new, before bIsRestoringLook (constructor, MoveHeadToLook, SetLookFlag); set by a script command
 	uint32 bIsRestoringLook : 1;
 	uint32 bIsAimingGun : 1;
 	uint32 bIsRestoringGun : 1;
@@ -209,11 +209,11 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint32 bStopAndShoot : 1;
 	uint32 bIsPedDieAnimPlaying : 1;
 	uint32 bUsePedNodeSeek : 1;
-	uint32 bUnk1C8_31 : 1;	// 31 to 33: new, set by script commands
-	uint32 bUnk1C8_32 : 1;
+	uint32 bUsesFollowPathSeek : 1;	// 31 to 33: new, set by script commands
+	uint32 bUsesPathSeek : 1;
 	uint32 bUnk1C8_33 : 1;
 	uint32 m_nWalkAroundDir : 3;	// 34 to 36: one of the 8 directions (SetPathDirTo, TurnPathDir), name ours
-	uint32 bUnk1C8_37 : 1;	// new
+	uint32 bFollowsWayOnGrid : 1;	// new
 	uint32 bWalkAroundLeft : 1;	// 38: chosen by chance (0x219148), name ours
 	uint32 bObjectiveCompleted : 1;	// bit 39 ok
 	uint32 bScriptObjectiveCompleted : 1;
@@ -267,7 +267,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint32 bDrownsInWater : 1;	// ok (constructor); bIsDrowning, before it in LCS, is at 0x1D8 now
 	uint32 bWaitForLeaderToComeCloser : 1;
 	uint32 bHeldHostageInCar : 1;
-	uint32 bUnk1D0_27 : 1;	// bUnk198_52 of LCS
+	uint32 bHasScreamed : 1;	// bUnk198_52 of LCS
 	uint32 bIsPlayerFriend : 1;
 	uint32 bHeadStuckInCollision : 1;
 	uint32 bDeadPedInFrontOfCar : 1;
@@ -288,51 +288,51 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint32 bBoughtIceCream : 1;
 	uint32 bDonePositionOutOfCollision : 1;
 	uint32 bCanAttackPlayerWithCops : 1;
-	uint32 bUnk1D0_48 : 1;	// bits 48 to 52 are 9 to 13 of 0x1A0 in LCS
-	uint32 bUnk1D0_49 : 1;
+	uint32 bOnlySitsInRear : 1;	// bits 48 to 52 are 9 to 13 of 0x1A0 in LCS
+	uint32 bOnlySitsInFront : 1;
 	uint32 bUnk1D0_50 : 1;
-	uint32 bUnk1D0_51 : 1;
-	uint32 bUnk1D0_52 : 1;
-	uint32 bUnk1D0_53 : 1;	// SetDead neither drops nor keeps the weapon of such a ped
-	uint32 bUnk1D0_54 : 1;	// set by the constructor
-	uint32 bUnk1D0_55 : 1;
-	uint32 bUnk1D0_56 : 1;	// ProcessBeingJacked does nothing
-	uint32 bUnk1D0_57 : 1;	// a follower of the player that can still be targeted (CPlayerPed::FindNextWeaponLockOnTarget)
-	uint32 bUnk1D0_58 : 1;	// new, set and cleared in SetJump, read in FinishLaunchCB
-	uint32 unk_1D0_59 : 3;	// 4 in SetIdleAndResetAnim
-	uint32 bUnk1D0_62 : 1;
+	uint32 bTurnsRoundWhenIdle : 1;
+	uint32 bKeepsOwnAnimGroup : 1;
+	uint32 bDoesNotDropWeapons : 1;	// SetDead neither drops nor keeps the weapon of such a ped
+	uint32 bFrightenedInJackedCar : 1;	// set by the constructor
+	uint32 bAttacksPlayerNearCops : 1;
+	uint32 bIgnoresBeingJacked : 1;	// ProcessBeingJacked does nothing
+	uint32 bCanBeTargetedByLeader : 1;	// a follower of the player that can still be targeted (CPlayerPed::FindNextWeaponLockOnTarget)
+	uint32 bJumpsOutOfWater : 1;	// new, set and cleared in SetJump, read in FinishLaunchCB
+	uint32 m_nStandStillFrames : 3;	// 0x1D0, 4 in SetIdleAndResetAnim
+	uint32 bHasMovementZone : 1;
 	uint32 bSitsLeft : 1;
 	uint32 bAimsFromVehicle : 1;	// 0x1D8: new flags; order and initial values from the constructor. 0 to 2: a gun is aimed out of a vehicle (0x216A10, 0x216B60, 0x217950)
 	uint32 bAimsLeft : 1;
 	uint32 bAimsForward : 1;
 	uint32 bMayShootFromVehicle : 1;
-	uint32 bUnk1D8_4 : 1;
-	uint32 bUnk1D8_5 : 1;
+	uint32 bClampsSeekPosToZone : 1;
+	uint32 bStoppedByMovementZone : 1;
 	uint32 bUnk1D8_6 : 1;
 	uint32 bIsDrowning : 1;	// set and cleared in ProcessBuoyancy
 	uint32 m_nClimbPhase : 3;	// bits 8 to 10, eClimbPhase (PED_UNK_44), name ours
 	uint32 bUnk1D8_11 : 1;
-	uint32 m_nUnk1D8_12 : 2;	// leaves footprints of blood or something else, m_bloodyFootprintCountOrDeathTime of them
-	uint32 bUnk1D8_14 : 1;
-	uint32 bUnk1D8_15 : 1;
+	uint32 m_nFootprintKind : 2;	// leaves footprints of blood or something else, m_bloodyFootprintCountOrDeathTime of them
+	uint32 bRenderInCarFromAnyDistance : 1;
+	uint32 bIsSeeking : 1;
 	uint8 unk_1DA;	// 100
-	uint32 unk_1D8_24 : 4;
-	uint32 bUnk1D8_28 : 1;
-	uint32 bUnk1D8_29 : 1;
-	uint32 bUnk1D8_30 : 1;	// set in Attack, cleared in CWeapon::Fire
-	uint32 bUnk1D8_31 : 1;	// swims, probably (ProcessBuoyancy)
+	uint32 m_nLimbsUnderWater : 4;
+	uint32 bWasSeeking : 1;
+	uint32 bHitByShotsAtVehicle : 1;
+	uint32 bIsAboutToThrow : 1;	// set in Attack, cleared in CWeapon::Fire
+	uint32 bIsSwimming : 1;	// ProcessBuoyancy
 	uint32 bPlaysAnim414 : 1;
-	uint32 bUnk1D8_33 : 1;
-	uint32 bUnk1D8_34 : 1;
-	uint32 bUnk1D8_35 : 1;
+	uint32 bHasPointBlankPed : 1;
+	uint32 bCannotBeHitInFight : 1;
+	uint32 bDoesNotGetBackOn : 1;
 	uint32 bUnk1D8_36 : 1;
-	uint32 bUnk1D8_37 : 1;
-	uint32 m_nUnk1D8_38 : 2;
-	uint32 bUnk1D8_40 : 1;
+	uint32 bIsFreeToAttack : 1;
+	uint32 m_nDiveAwaySide : 2;
+	uint32 bMovesOverWhenJacked : 1;
 	uint32 bUnk1D8_41 : 1;
 	uint32 : 6;
 	uint16 m_gangFlags;	// 0x1DE ok
-	uint64 bUnk1E0_0 : 1;	// set by the constructor, read in CObject::SetupLighting
+	uint64 bCanBeHeld : 1;	// set by the constructor, read in CObject::SetupLighting
 	uint8 unk_1E1[3];
 	int32 m_nJackedAnimPair;	// 0x1E4, names of these members ours: a ped that is pulled out of its vehicle in the net game (ProcessBeingJacked)
 	uint8 unk_1E8[8];
@@ -373,7 +373,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	CPathNode *m_pLastPathNode;	// 0x404
 	CPathNode *m_pNextPathNode;	// 0x408 (accessors 0x2186B0, 0x218750, 0x218758)
 	CVector m_followPathDestPos;	// 0x410 (accessors 0x218958, 0x2188F0)
-	CVector unk_420;	// written in Seek
+	CVector m_vecToSeekPos;	// 0x420, written in Seek
 	float m_followPathAbortDist;	// 0x430 (accessors 0x218F20, 0x218F68)
 	CVector m_vecSeekPos;	// 0x440 (accessors 0x218500, 0x2189E0)
 	CEntity *m_pSeekTarget;	// 0x450 (accessors 0x218478, 0x218990)
@@ -397,10 +397,10 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	float m_fHealth;	// 0x4E4 ok
 	float m_fArmour;	// 0x4E8 ok
 	uint32 m_nExtendedRangeTimer;	// 0x4EC
-	uint32 unk_4F0;	// ok unsigned (SetShootTimer), see SetShootTimer
-	uint32 unk_4F4;	// attack timer override, see SetAttackTimer
+	uint32 m_nShootTimerOverride;	// 0x4F0, ok unsigned (SetShootTimer), see SetShootTimer
+	uint32 m_nAttackTimerOverride;	// 0x4F4, attack timer override, see SetAttackTimer
 	float m_fSprintCounter;	// 0x4F8, name ours: grows with every press of the sprint button (CPlayerPed::ControlButtonSprint)
-	CRGBA unk_4FC[6];	// the colours of the model, CPedColours
+	CRGBA m_colours[6];	// 0x4FC, the colours of the model, CPedColours
 	CPhysical *m_pCurrentPhysSurface;	// 0x514 ok
 	CVector m_vecOffsetFromPhysSurface;	// 0x520
 	CEntity *m_pCurSurface;	// 0x530
@@ -443,23 +443,23 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint32 m_shotTime;	// 0x6EC
 	uint32 m_ceaseAttackTimer;	// 0x6F0
 	bool m_deadBleeding : 1;	// 0x6F4
-	bool bUnk6F4_1 : 1;	// returned by the virtual function at vtable 0x60
+	bool bMovesWithoutCollision : 1;	// returned by the virtual function at vtable 0x60
 	CPed *m_nearPeds[10];	// 0x6F8 ok
-	CPed *unk_720[10];	// 0x720, a second list of the same kind (constructor, BuildPedLists); number at 0x778
+	CPed *m_nearNetPeds[10];	// 0x720, a second list of the same kind (constructor, BuildPedLists); number at 0x778
 	CEntity *m_lastDamEntity;	// 0x748
 	CVector m_vecAttachOffset;	// 0x750
 	float m_attachRotStep;	// 0x760
 	int32 m_attachWepAmmo;	// 0x764
-	eWeaponType unk_768;
+	eWeaponType m_weaponTypeBeforeAttachment;	// 0x768
 	uint32 m_threatFlags;	// 0x76C
 	uint32 m_threatCheckTimer;	// 0x770
 	uint32 m_threatCheckInterval;	// 0x774
-	uint16 unk_778;	// number of peds in unk_720
+	uint16 m_numNearNetPeds;	// 0x778, number of peds in m_nearNetPeds
 	uint16 m_numNearPeds;	// 0x77A ok
-	uint16 unk_77C;
+	uint16 m_nTeam;		// 0x77C
 	uint16 m_nPedMoney;	// 0x77E ok
 	uint16 m_attachType;	// 0x780
-	uint16 unk_782;
+	uint16 m_weaponAmmoBeforeAttachment;	// 0x782
 	int16 m_phoneId;	// 0x784
 	int8 m_bodyPartBleeding;	// 0x786
 	uint8 unk_787;
@@ -473,23 +473,23 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	uint8 bRunningToPhone;	// 0x790
 	uint8 unk_791;
 	uint8 m_panicCounter;	// 0x792
-	int8 unk_793;	// 5, no path nodes are looked for within this distance (0x204A10)
+	int8 m_nNoPathSearchDistance;	// 0x793, 5, no path nodes are looked for within this distance (0x204A10)
 	CVector2D m_moved;	// 0x794 ok
-	uint16 unk_79C;
+	uint16 m_nGangsThatDoNotAttack;	// 0x79C
 	int32 m_delayedSoundID;	// 0x7A0
 	uint32 m_delayedSoundTimer;	// 0x7A4
 	CPedSpeech m_speech;	// 0x7A8 ok
-	CVector unk_7C0;
-	CVector unk_7D0;
+	CVector m_vecLastPosOutOfWalls;	// 0x7C0
+	CVector m_vecLastHoldPosOutOfWalls;	// 0x7D0
 	cPedFightAI m_fight;	// 0x7E0 ok (constructor), returned by the virtual functions at vtable 0x70 and 0x74
 	float m_distanceToCountSeekDone;	// 0x810 (setter 0x218400)
 	CVector2D m_action;	// 0x814, one vector (constructor), m_actionX and m_actionY of Vice City
 	uint32 m_nPedStateTimer;	// 0x81C ok
 	CEntity *m_pPointGunAt;	// 0x820 ok
-	CEntity *unk_824;
+	CEntity *m_pScriptTarget;	// 0x824
 	float m_fMaxHealth;	// 0x828, 100, name ours: set together with the health by a script command
-	int32 unk_82C;
-	float unk_830;	// the breath: 1.0, used up in the water (0x1F3060), cleared in InflictDamage
+	int32 m_bBumpNoiseDone;	// 0x82C
+	float m_fBreath;	// 0x830, the breath: 1.0, used up in the water (0x1F3060), cleared in InflictDamage
 	CVector m_vecSpotToGuard;	// 0x840
 	float m_radiusToGuard;	// 0x850
 	CEntity *m_pCollidingEntity;	// 0x854 ok
@@ -497,9 +497,9 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	tPlayerTarget m_obstacle;	// 0x860 ok, copied by 0x219440, name ours: what CPedSeek walks around
 	CPed *m_pedInObjective;	// 0x8A0 ok (setter 0x219078)
 	eObjective m_objective;	// 0x8A4 ok
-	int32 unk_8A8, unk_8AC;
-	int32 unk_8B0;	// 0, or 9 for the peds of a frenzy (constructor)
-	CVector2D m_areaMin, m_areaMax;	// 0x8B4, 0x8BC, names ours: the area of CommandSetCharArea (used while bUnk1D0_62 is set); read in CalculateNewVelocity
+	int32 m_nSubwayNailTime, m_bNailedToSubwayTracks;	// 0x8A8
+	int32 m_nLockOnPriority;	// 0x8B0, 0, or 9 for the peds of a frenzy (constructor)
+	CVector2D m_areaMin, m_areaMax;	// 0x8B4, 0x8BC, names ours: the area of CommandSetCharArea (used while bHasMovementZone is set); read in CalculateNewVelocity
 	PedState m_nPedState;	// 0x8C4 ok (setter 0x219340)
 	PedState m_nLastPedState;	// 0x8C8 ok (setter 0x2190C0)
 	eWaitState m_nWaitState;	// 0x8CC ok
@@ -512,13 +512,13 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	float m_fRotationDest;	// 0x8E4 ok
 	float m_headingRate;	// 0x8E8
 	cNoFightAttackers m_attackers;	// 0x8EC, returned by the virtual function at vtable 0x78
-	int8 unk_8F0;	// number of the set of colours (SetModelIndex)
-	int8 unk_8F1;	// -1
+	int8 m_nColourSet;	// 0x8F0, number of the set of colours (SetModelIndex)
+	int8 m_nScriptColourSet;	// 0x8F1, -1
 	uint16 m_vehDoor;	// 0x8F2 ok
 	uint16 GetVehDoor() { return m_vehDoor; }	// name ours: two compares joined with || stay two compares (CVehicle::PedStartGettingIn)
 	int32 CharCreatedBy;	// 0x8F4 ok, 32 bits now
 	int32 m_nVoice;	// 0x8F8 ok, name ours: -1 in the constructor; 1 to 29 selects the lines of a mission character (0x1C24F8, table at 0x1C8560)
-	float unk_8FC;	// distance to the player, probably: 10 in the constructor, written in PlayFootSteps
+	float m_fFootStepAnimTime;	// 0x8FC, distance to the player, probably: 10 in the constructor, written in PlayFootSteps
 
 	static bool unk_3d4e84, bNastyLimbsCheat, bFannyMagnetCheat, bPedCheat3;
 	static int32 nCloseBlockedLosWaitTime;	// lw in SetAttack
@@ -682,13 +682,13 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	}
 	CPed(uint32);
 	virtual ~CPed();
-	virtual class CSector *unk_vt58();	// 0x219A38
-	virtual bool unk_vt60() { return bUnk6F4_1; }	// 0x476940
-	virtual void *unk_vt70();	// vtable 0x70, new (CPlayerPed: its own object at 0xCEC)
+	virtual class CSector *WaitForCollision();	// vtable 0x58, name ours, 0x219A38
+	virtual bool MovesWithoutCollision() { return bMovesWithoutCollision; }	// vtable 0x60, name ours, 0x476940
+	virtual void *GetFightObject();	// vtable 0x70, new (CPlayerPed: its own object at 0xCEC)
 	virtual void *unk_vt74();	// vtable 0x74, new
-	virtual void *unk_vt78();	// vtable 0x78, new
+	virtual void *GetFightAttackers();	// vtable 0x78, new
 	virtual void SetWeaponLockOnTarget(CEntity *);	// vtable 0x7C, virtual now
-	virtual void SetMoveAnim(CAnimBlendAssociation *except = 0);	// vtable 0x80; the parameter is new in VCS, name ours: this animation does not count for unk_1f4998
+	virtual void SetMoveAnim(CAnimBlendAssociation *except = 0);	// vtable 0x80; the parameter is new in VCS, name ours: this animation does not count for IsPlayingFullBodyAnim
 	virtual void ProcessVehicleAim();	// vtable 0x84, new, name ours (0x2163B8, CPlayerPed 0x23AC10)
 	void SetModelIndex(uint32);
 	void SetPedStats(ePedStats);
@@ -764,14 +764,14 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	bool AdvanceOnRoute(float dist);	// 0x392DA0, at the next point of the route?
 	int32 IsPlaceFree(CVehicle *veh, CVector from, CVector to);	// 0x27A1A8, for PositionPedOutOfCollision
 	void unk_219ff8();	// 0x219FF8
-	bool unk_1f4998(CAnimBlendAssociation *assoc);	// 0x1F4998: whether an animation of the whole body other than this one is playing
+	bool IsPlayingFullBodyAnim(CAnimBlendAssociation *assoc);	// 0x1F4998: whether an animation of the whole body other than this one is playing
 	void RegisterAttack(eWeaponType method, CEntity *attacker);	// 0x1D8B30, name ours: the event when the player hurts this ped
 	bool IsPointBlankRange(CPed *ped);	// 0x1D25C0, name ours
 	bool unk_219d80();	// 0x219D80
 	void StartClimb(sLedge *ledge);	// 0x211E50, name ours: from the water onto something, PED_UNK_44
 	void LeaveGrip();	// 0x211F70, leaves state 44, name ours
 	void ProcessClimb();	// 0x212030, name ours
-	bool unk_2190c8();	// new: false in a fight with a weapon that has bit 34 of its flags
+	bool CanBeInterrupted();	// 0x2190C8, name ours, new: false in a fight with a weapon that has bit 34 of its flags
 	bool IsPedShootable();
 	bool UseGroundColModel();
 	bool CanPedReturnToState();
@@ -1004,7 +1004,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	void ClearFollowPath();
 	bool IsFollowingRoute(int16 routePoint, int16 routeType);	// 0x3C1168, name ours; never with gbPathSeekForAll
 	void unk_1009f8(bool unk);	// 0x1009F8: when a mission char gets a target or shoots; the player's or a gun's flags in the ped
-	void unk_219dd8();	// 0x219DD8: moves the ped to where the root bone of the animation is
+	void MoveToRootBone();	// 0x219DD8: moves the ped to where the root bone of the animation is
 	void RemoveVehicleAimAnims();	// 0x216560: removes the animations 235..249 and 201..203 before the ped leaves a car
 	// Accessors, one block of small functions in the original (0x218400 to 0x219D7C), no longer inline. Names ours; those of the path are
 	// diverted to m_seek when the variable at 0x48A638 is set
@@ -1060,7 +1060,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	void RemoveFromVehicle(PedState state);	// 0x219F08, name ours: takes the ped out of m_pMyVehicle and sets the state
 	void SetCarInObjective(CVehicle *vehicle);	// 0x219688
 	void SetInVehicle(bool inVehicle);	// 0x219CB8, empty: the member bInVehicle of LCS is gone
-	uint16 unk_214ac0();	// 0x214AC0, reads 0x77C (team in a network game: CPlayerInfo::StealNetVehicle)
+	uint16 GetTeam();	// 0x214AC0, reads 0x77C (team in a network game: CPlayerInfo::StealNetVehicle)
 	int32 GetNearestDoor(class CNetVehicle *veh, CVector *doorPos);	// 0x303F38, name ours: a vehicle of a network game
 	bool IsRoomToEnterNetVehicle(class CNetVehicle *veh, CVector *doorPos);	// 0x304438, name ours
 	bool IsInVehicleState();	// 0x219CC0, by the state
@@ -1081,7 +1081,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	void ShootFromVehicleAt(CEntity *target);	// 0x2168E8
 	void StartVehicleAim();	// 0x216A10
 	void AimFromQuad(const CVector &target);	// 0x2175E8
-	void unk_217af8(CEntity *target, int32 aim);	// 0x217AF8, for a script command: plays 413 or 414 of group 89 and shoots
+	void AttackUsingFlyby(CEntity *target, int32 aim);	// 0x217AF8, for a script command: plays 413 or 414 of group 89 and shoots
 	void StopVehicleAim();	// 0x217950: ends the aiming out of a vehicle
 	CVector GetGripPosition();	// 0x217E58
 	void SetGripPosition(CEntity *entity, const CVector &pos);	// 0x217F60
@@ -1101,7 +1101,7 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	bool Dying() { return GetPedState() == PED_DIE; }
 	bool IsDying() { return GetPedState() == PED_DIE; }	// separate tests in the original (SetAnswerMobile)
 	bool IsDead() { return GetPedState() == PED_DEAD; }
-	void SetUnk1D0_48(bool set) { bUnk1D0_48 = set; }	// inline, name ours
+	void SetOnlySitsInRear(bool set) { bOnlySitsInRear = set; }	// inline, name ours
 	bool DyingOrDead() { return GetPedState() == PED_DEAD || GetPedState() == PED_DIE; }	// the order of the original (SetIdle, UsesPathSeek)
 	bool OnGround() { return GetPedState() == PED_FALL || GetPedState() == PED_DIE || GetPedState() == PED_DEAD; }
 	bool OnGroundOrGettingUp() { return OnGround() || GetPedState() == PED_GETUP; }
@@ -1124,10 +1124,10 @@ class CPed : public CPhysical { public:	// size 0x900 ok
 	void SetDrowning();	// 0x202208, name ours: PED_UNK_68
 	CAnimBlendAssociation *GetWalkAnim();	// 0x1EFE90, name ours
 	bool IsOffBalance();	// 0x1FA830, name ours
-	void unk_1FA430(CEntity *entity);	// 0x1FA430, sets the entity at 0x824 (threat) with the references
+	void SetScriptTarget(CEntity *entity);	// 0x1FA430, sets the entity at 0x824 (threat) with the references
 	bool CanPlayAnim(CAnimBlendAssociation *assoc);	// 0x1FDA30, name ours: whether the state of the ped allows an animation of the script
 };
-inline cPedFight *GetFight(CPed *ped) { return (cPedFight*)ped->unk_vt70(); }
+inline cPedFight *GetFight(CPed *ped) { return (cPedFight*)ped->GetFightObject(); }
 #include "wanted.h"
 enum eCopType { COP_STREET, COP_FBI, COP_SWAT, COP_HELI_SWAT, COP_ARMY, COP_MIAMIVICE, COP_BIKE };	// COP_BIKE: new, model 119, armed as COP_STREET
 class CPlayerInfo;
@@ -1171,11 +1171,11 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	CEntity *m_pEvadingFrom;	// 0xC74
 	int32 m_nTargettableObjects[4];	// 0xC78
 	uint32 m_nAdrenalineTime;	// 0xC88
-	CVector unk_C90;
+	CVector m_vecTargetMarkPos;	// 0xC90
 	uint8 unk_CA0[8];
 	float m_fWalkAngle;	// 0xCA8
 	float m_fFPSMoveHeading;	// 0xCAC
-	float unk_CB0, unk_CB4;	// 0
+	float m_fAttachedCamMaxAlpha, m_fAttachedCamMinAlpha;	// 0xCB0, 0
 	RslElement *m_pMinigunTopAtomic;	// 0xCB8
 	float m_fGunSpinSpeed;	// 0xCBC
 	float m_fGunSpinAngle;	// 0xCC0
@@ -1184,7 +1184,7 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	uint8 m_nEvadeAmount;	// 0xCC9
 	uint8 m_nDrunkenness;	// 0xCCA
 	uint8 m_nDrunkCountdown;	// 0xCCB
-	uint8 unk_CCC;
+	uint8 m_nAimAgainFrames;	// 0xCCC
 	uint32 m_nFadeDrunkenness : 1;	// 0xCCD: flags; bit 40 of the 64-bit word at 0xCC8
 	uint32 m_bHaveTargetSelected : 1;
 	uint32 m_bSpeedTimerFlag : 1;
@@ -1194,13 +1194,13 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	uint32 bUnkCCD_6 : 1;	// unk_BAC of LCS
 	uint32 bUnkCCD_7 : 1;
 	uint32 m_bHasLockOnTarget : 1;	// 0xCCE, bit 48
-	uint32 bUnkCCE_1 : 1;	// new
+	uint32 bCannotSprint : 1;	// new
 	uint32 bUnkCCE_2 : 1;	// new
 	uint32 m_bFreeAim : 1;	// bit 51, name ours: 0 when the target is locked
-	uint32 bUnkCCE_4 : 1;	// new
-	uint32 bUnkCCE_5 : 1;	// new
-	uint32 bUnkCCE_6 : 1;	// new, FindNewAttackPoints
-	uint32 bUnkCCE_7 : 1;	// new, DeactivatePlayerPed
+	uint32 bDriveByAimsAhead : 1;	// new
+	uint32 bForcedFreeAim : 1;	// new
+	uint32 bAttackPointsSearched : 1;	// new, FindNewAttackPoints
+	uint32 bIsDeactivated : 1;	// new, DeactivatePlayerPed
 	bool GetFreeAim() { return m_bFreeAim; }
 	bool HasTarget();	// inline in PlayerPed.cpp, name ours
 	bool AimsFreelyFromVehicle() { return m_bFreeAim && m_pMyVehicle && InVehicle(); }	// name ours
@@ -1213,17 +1213,17 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	CPlayerFight *m_pFight;	// 0xCEC ok, name ours; holds the safe positions and the melee list of LCS
 	int32 unk_CF0, unk_CF4;
 	CEntity *m_pFreeAimTarget;	// 0xCF8, name ours
-	CVector unk_D00;
+	CVector m_vecLastVehiclePos;	// 0xD00
 	int16 m_nAttackDirToCheck;	// 0xD10
 	uint8 m_multiplayerFlags;	// 0xD12: 1 quad damage, 2, 4, 0x10 and 0x20 other bonuses of a network game (0x239420 to 0x239450, 0x23ADA0)
-	CEntity *unk_D14;	// a reference: the last target
+	CEntity *m_pLastTarget;	// 0xD14, a reference: the last target
 	int32 unk_D18;	// 1
 	int32 unk_D1C;	// 0
 	static bool bDontAllowWeaponChange;	// 0x3D9034
 	CPlayerPed(int32 model);	// 0x22F708; the parameter is new
 	~CPlayerPed();
 	bool unk_23ad18();	// 0x23AD18, always false
-	void unk_230348();	// 0x230348: something with the peds nearby (nasty game, no target, not in a vehicle)
+	void SetDeadPedAsOpponent();	// 0x230348: something with the peds nearby (nasty game, no target, not in a vehicle)
 	void MarkVisiblePeds();	// 0x237A00, name ours
 	bool SetFirstPersonWeaponMode();	// 0x235C70, name ours; false for the M16 view of the other weapons
 	void TurnToTarget();	// 0x236F80, name ours: m_fRotationDest towards m_pPointGunAt
@@ -1243,7 +1243,7 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	CEntity *GetFreeAimTarget();	// 0x23AC08
 	void StopFreeAim();	// 0x23ADC0, name ours
 	void StartFreeAim();	// 0x2394D8, name ours
-	bool unk_23ae08();	// true while a partial animation with flag 0x40000 plays: no movement animations then
+	bool IsPlayingFullSwimAnim();	// 0x23AE08, name ours, true while a partial animation with flag 0x40000 plays: no movement animations then
 	void SetFightStyles();	// 0x22FB98, name ours
 	void ProcessFight(CPad *padUsed);	// 0x2357F8, name ours
 	CPlayerTargets *GetTargets();	// 0x23ADF0, name ours
@@ -1257,9 +1257,9 @@ class CPlayerPed : public CPed { public:	// size 0xD20 ok; offsets from the cons
 	void SetWantedLevel(int32); void SetWantedLevelNoDrop(int32); void RunningLand(CPad *); void MakeObjectTargettable(int32); bool DoesTargetHaveToBeBroken(CVector, CWeapon *); bool CanIKReachThisTarget(CVector, CWeapon *, bool);
 	void KeepAreaAroundPlayerClear(); CPlayerInfo *GetPlayerInfoForThisPlayerPed(); void DoStuffToGoOnFire(); void AnnoyPlayerPed(bool); void ClearAdrenaline(); void FindNewAttackPoints(); void UpdateMeleeAttackers();
 	void GetMeleeAttackCoords(CVector &, int8, float); void RemovePedFromMeleeList(CPed *); void SetNearbyPedsToInteractWithPlayer(); bool HasQuadDamage() const; void GiveCarHandling(uint32); CVector GetInitialFreeAimPosition() const; void Render();
-	void *unk_vt70(); void *unk_vt74(); void *unk_vt78(); void SetWeaponLockOnTarget(CEntity *); void ProcessVehicleAim();
+	void *GetFightObject(); void *unk_vt74(); void *GetFightAttackers(); void SetWeaponLockOnTarget(CEntity *); void ProcessVehicleAim();	// 0x78, 0x74, 0x70 .. of the vtable, names ours
 	void SetMoveAnim(CAnimBlendAssociation *except = 0) {}
-	void unk_22FEF0();	// 0x22FEF0, sets the style of the player's fight after the death
+	void SetFightStyle();	// 0x22FEF0, sets the style of the player's fight after the death
 	void SetSelectedWeaponSlot(int32 slot) { m_nSelectedWepSlot = slot; }	// name ours (CDarkel, end of a rampage)
 };
 // the choice of the target, PlayerAim.cpp; instead of FindWeaponLockOnTarget and FindNextWeaponLockOnTarget of LCS
@@ -1325,3 +1325,5 @@ CPlayerPed *FindPlayerPed();
 class CVehicle *FindPlayerTrain();	// 0x24A3E0, PlayerInfo.cpp
 CVector FindPlayerCoors();
 inline bool CWeaponInfo::IsFlagSet(uint32 flag) const { return (m_Flags & flag) != 0; }	// must follow CPed, see weapon.h
+inline int32 GetNumNearPeds(CPed *ped) { return ped->m_numNearPeds + ped->m_numNearNetPeds; }	// name ours; the peds near a ped and, after them, the peds of the other players
+inline void GetPedMidPosition(CPed *ped, CVector &pos) { ped->m_pedIK.GetComponentPosition(pos, PED_MID); }	// name ours

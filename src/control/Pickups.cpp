@@ -52,7 +52,7 @@ int32 CollectPickupBuffer = 0;
 uint16 CPickups::NumMessages;
 uint16 CPickups::CollectedPickUpIndex;
 bool CPickups::bPickUpcamActivated;
-bool CPickups::unk_4CD314;
+bool CPickups::bLastPickupWasKillFrenzy;
 CEntity *CPickups::pPlayerVehicle;
 uint32 CPickups::StaticCamStartTime;
 
@@ -527,11 +527,11 @@ CPickup::ExtractAmmoFromPickup(CPlayerPed *player)
 		return;
 	if(m_nQuantity != 0){
 		player->GrantAmmo(weaponType, m_nQuantity);
-		DMAudio.PlayOneShot(player->m_audioEntityId, SOUND_WEAPON_RELOAD, (uint32)weaponType);
+		DMAudio.PlayOneShot(player->m_audioEntityId, SOUND_WEAPON_RELOAD, weaponType);
 	}
 	else if(!m_bWasAmmoCollected){
 		player->GrantAmmo(weaponType, AmmoForWeapon_OnStreet[weaponType]);
-		DMAudio.PlayOneShot(player->m_audioEntityId, SOUND_WEAPON_RELOAD, (uint32)weaponType);
+		DMAudio.PlayOneShot(player->m_audioEntityId, SOUND_WEAPON_RELOAD, weaponType);
 	}
 	m_nQuantity = 0;
 	m_bWasAmmoCollected = true;
@@ -741,7 +741,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		if(model == MI_MINIGUN || model == MI_MINIGUN2)
 			scale = 1.2f;
 
-		float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * (2.0f * EFFECT_PI / 0x800);
+		float angle = (CTimer::GetTimeInMilliseconds() & 0x7FF) * (2.0f * EFFECT_PI / 0x800);
 		float c = cosf(angle) * scale;
 		float s = sinf(angle) * scale;
 		entity->rx = c;
@@ -777,7 +777,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 				scale = CVector(0.0f, 0.0f, entity->GetColModel()->boundingBox.max.z - entity->GetColModel()->boundingBox.min.z);
 
 			for(int i = 0; i < 4; i++){
-				float f = (float)i / 3.0f;
+				float f = i / 3.0f;
 				pos = Transform(*entity, f * scale.x, f * scale.y, f * scale.z);
 				CCoronas::RegisterCorona(
 					(uint32)entity + 8 + i,
@@ -808,7 +808,7 @@ CPickups::DoCollectableEffects(CEntity *entity)
 	const float MAXDIST = 14.0f;
 
 	if(dist < MAXDIST){
-		float s = sinf((float)((CTimer::GetTimeInMilliseconds() + (uint32)entity) & 0x7FF) * (6.28f / 0x800));
+		float s = sinf(((CTimer::GetTimeInMilliseconds() + (uint32)entity) & 0x7FF) * (6.28f / 0x800));
 
 		float intensity = (0.5f * s + 0.5f) * (MAXDIST - dist) / MAXDIST;
 		int32 color = intensity * 255.0f;
@@ -817,7 +817,7 @@ CPickups::DoCollectableEffects(CEntity *entity)
 		CCoronas::RegisterCorona((uint32)entity, color, color, color, 255, pos, -0.6f, 40.0f, CCoronas::TYPE_HEX, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
 
-	float angle = (float)(CTimer::GetTimeInMilliseconds() & 0xFFF) * (2.0f * EFFECT_PI / 0x1000);
+	float angle = (CTimer::GetTimeInMilliseconds() & 0xFFF) * (2.0f * EFFECT_PI / 0x1000);
 	float c = cosf(angle);
 	float s = sinf(angle);
 	entity->rx = c;
@@ -839,7 +839,7 @@ CPickups::DoMoneyEffects(CEntity *entity)
 	const float MAXDIST = 20.0f;
 
 	if(dist < MAXDIST){
-		float s = sinf((float)((CTimer::GetTimeInMilliseconds() + (uint32)entity) & 0x3FF) * (6.28f / 0x400));
+		float s = sinf(((CTimer::GetTimeInMilliseconds() + (uint32)entity) & 0x3FF) * (6.28f / 0x400));
 
 		float intensity = (0.2f * s + 0.3f) * (MAXDIST - dist) / MAXDIST;
 		int32 green = intensity * 64.0f;
@@ -848,7 +848,7 @@ CPickups::DoMoneyEffects(CEntity *entity)
 		CCoronas::RegisterCorona((uint32)entity, 0, green, 0, 255, pos, -0.4f, 40.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
 
-	float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * (2.0f * EFFECT_PI / 0x800);
+	float angle = (CTimer::GetTimeInMilliseconds() & 0x7FF) * (2.0f * EFFECT_PI / 0x800);
 	float c = cosf(angle);
 	float s = sinf(angle);
 	entity->rx = c;
@@ -955,13 +955,15 @@ void
 CPickups::RemoveUnnecessaryPickups(const CVector &center, float radius)
 {
 	for(int i = 0; i < NUMPICKUPS; i++){
-		if(aPickUps[i].m_eType == PICKUP_ONCE_TIMEOUT || aPickUps[i].m_eType == PICKUP_MONEY){
-			if(IsWithinDistance(aPickUps[i].m_vecPos, center, radius)){
-				aPickUps[i].GetRidOfObjects();
-				aPickUps[i].m_bRemoved = true;
-				aPickUps[i].m_eType = PICKUP_NONE;
-			}
-		}
+		uint8 type = aPickUps[i].m_eType;
+		if(type == PICKUP_ONCE_TIMEOUT){
+			if(!IsWithinDistance(aPickUps[i].m_vecPos, center, radius)) continue;
+		}else if(type == PICKUP_MONEY){
+			if(!IsWithinDistance(aPickUps[i].m_vecPos, center, radius)) continue;
+		}else continue;
+		aPickUps[i].GetRidOfObjects();
+		aPickUps[i].m_bRemoved = true;
+		aPickUps[i].m_eType = PICKUP_NONE;
 	}
 }
 
@@ -1018,14 +1020,14 @@ CPed::CreateDeadPedWeaponPickups()
 		return;
 
 	CVector unused1, unused2;	// 0x20 bytes of the stack that the code does not touch
-	int16 i = 0;
-	for(CWeapon *weapon = m_weapons; i < 10; i++, weapon++){
-		if(weapon->m_eWeaponType == WEAPONTYPE_UNARMED || weapon->m_eWeaponType == WEAPONTYPE_DETONATOR || (weapon->m_nAmmoTotal == 0 && !weapon->IsTypeMelee()))
+	for(int16 i = 0; i < TOTAL_WEAPON_SLOTS; i++){
+		if(m_weapons[i].GetWeaponType() == WEAPONTYPE_UNARMED || m_weapons[i].GetWeaponType() == WEAPONTYPE_DETONATOR || (m_weapons[i].GetAmmoTotal() == 0 && !m_weapons[i].IsTypeMelee()))
 			continue;
+		CWeapon *weapon = &GetWeapon(i);
 		CreateDeadPedPickupCoors(&pickupPos.x, &pickupPos.y, &pickupPos.z);
 		pickupPos.z += 0.3f;
-		if(!CPickups::TryToMerge_WeaponType(pickupPos, weapon->m_eWeaponType, PICKUP_ONCE_TIMEOUT, MinV(weapon->m_nAmmoTotal, AmmoForWeapon_OnStreet[weapon->m_eWeaponType] / 2), false))
-			CPickups::GenerateNewOne_WeaponType(pickupPos, weapon->m_eWeaponType, PICKUP_ONCE_TIMEOUT, MinV(weapon->m_nAmmoTotal, AmmoForWeapon_OnStreet[weapon->m_eWeaponType] / 2), false, nil);
+		if(!CPickups::TryToMerge_WeaponType(pickupPos, weapon->m_eWeaponType, PICKUP_ONCE_TIMEOUT, MinV(weapon->GetAmmoTotal(), AmmoForWeapon_OnStreet[weapon->m_eWeaponType] / 2), false))
+			CPickups::GenerateNewOne_WeaponType(pickupPos, weapon->m_eWeaponType, PICKUP_ONCE_TIMEOUT, MinV(weapon->GetAmmoTotal(), AmmoForWeapon_OnStreet[weapon->m_eWeaponType] / 2), false, nil);
 	}
 	ClearWeapons();
 }
@@ -1123,9 +1125,9 @@ CPickups::GivePlayerGoodiesWithPickUpMI(uint16 modelIndex, int32 playerIndex)
 	}else if(modelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY || modelIndex == gpModelIndices->unk_AA){
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 		if(modelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY)
-			unk_4CD314 = true;
+			bLastPickupWasKillFrenzy = true;
 		else
-			unk_4CD314 = false;
+			bLastPickupWasKillFrenzy = false;
 		return true;
 	}
 	if(modelIndex == gpModelIndices->MI_PICKUP_RACE[3]){

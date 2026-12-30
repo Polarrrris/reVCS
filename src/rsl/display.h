@@ -25,6 +25,7 @@ struct sDisplayList {	// size 0x1CCD10
 	void Open();		// 0x2B51F8
 	void SendBuffer();	// 0x2B5398
 	void EndFrame();	// 0x2B5400
+	void Flush();
 	void VBlank();		// 0x2B5528
 	void WaitForDrawing();	// 0x2B5540
 	bool IsInUse(int32 buffer);	// 0x2B55B0
@@ -103,6 +104,7 @@ enum {
 enum { PRIM_LINE = 1, PRIM_TRIANGLE_FAN = 5, PRIM_IIP = 8, PRIM_TME = 0x10, PRIM_FGE = 0x20, PRIM_ABE = 0x40, PRIM_CTXT = 0x200 };	// GS register PRIM
 void SetDrawBuffers(const int32 *texture, const int32 *clut, const int32 *texture2, const int32 *clut2);	// 0x29D360: where in the memory of the GS there is room for textures and their colours (address, size), for both contexts
 void ClearDrawDisplayListVerts();	// 0x29D4A0, name of the tables: waits until everything is drawn
+inline void sDisplayList::Flush() { ClearDrawDisplayListVerts(); }	// appends VIF_FLUSHA to gDisplayList
 void SetWorldMatrix2(CMatrix &matrix);		// 0x29D4E0
 void SetClipMatrix(const CMatrix *matrix, const CVector *viewOffset);	// 0x29D520
 void SetWorldMatrix(const RslMatrix *matrix);	// 0x29D5B0
@@ -185,3 +187,5 @@ extern int32 gNumGSRegisters;		// 0x3D70C0
 inline void SetGSRegister(uint64 reg, uint64 value) { gaGSRegisters[gNumGSRegisters].reg = reg; gaGSRegisters[gNumGSRegisters].value = value; gNumGSRegisters++; }
 void SetGSRegister(sDisplayList *list, int32 reg, uint64 value);	// 0x2B56F0 (the tables call it Display::_SetSamplerState)
 extern float gMipmapFactor PC_NAME("gMipmapBias");	// 0x3D940C, name ours: by the width of the view, for the choice of the smaller pictures
+inline uint64 PackAlpha(uint32 a, uint32 b, uint32 c, uint32 d, int8 fix) { return (int64)fix << 32 | (uint64)d << 6 | (uint64)c << 4 | (uint64)b << 2 | (uint64)a; }	// ((a - b) * c >> 7) + d
+inline uint64 PackGifTag(uint32 num, uint32 eop, uint32 numRegs = 1) { return (uint64)num | (uint64)numRegs << 60 | (uint64)eop << 15; }

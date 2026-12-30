@@ -54,7 +54,7 @@ int32 CStats::FiresExtinguished;
 int32 CStats::PhotosTaken;
 int32 CStats::NumberKillFrenziesPassed;
 int32 CStats::TotalNumberKillFrenzies;
-int32 CStats::NeckSnaps;
+int32 CStats::NecksSnapped;
 int32 CStats::TimesDrowned;
 int32 CStats::SeagullsKilled;
 float CStats::WeaponBudget;
@@ -79,24 +79,24 @@ int32 CStats::FastestBmxLapTimes[TOTAL_BMX_TRACKS];
 int32 CStats::FastestBmxTimes[TOTAL_BMX_TRACKS];
 int32 CStats::FastestQuadLapTimes[TOTAL_QUAD_TRACKS];
 int32 CStats::FastestQuadTimes[TOTAL_QUAD_TRACKS];
-int32 CStats::FastestJetSkiLapTimes[TOTAL_JETSKI_TRACKS];
-int32 CStats::FastestJetSkiTimes[TOTAL_JETSKI_TRACKS];
+int32 CStats::FastestWaterSportsLapTimes[TOTAL_JETSKI_TRACKS];
+int32 CStats::FastestWaterSportsTimes[TOTAL_JETSKI_TRACKS];
 uint8 CStats::PropertiesOwned[TOTAL_BUSINESS_TYPES];
 int32 CStats::BusinessJobsCompleted[TOTAL_BUSINESS_TYPES];
 int32 CStats::FastestGolfLapTime;
 int32 CStats::FastestGolfTime;
 uint32 CStats::AttacksWon;
 uint32 CStats::AttacksLost;
-uint32 CStats::DefencesWon;
+uint32 CStats::TotalSuccessfulDefences;
 uint32 CStats::DefencesLost;
-uint32 CStats::unk_ST_E_CD;
-uint32 CStats::unk_ST_E_CR;
-uint32 CStats::unk_ST_E_BP;
-uint32 CStats::unk_ST_E_TE;
-uint8 CStats::unk_ST_E_OV;
-uint8 CStats::unk_ST_E_OC;
-uint8 CStats::unk_ST_E_OS;
-uint8 CStats::unk_ST_E_OB;
+uint32 CStats::EmpireDevelopmentCosts;
+uint32 CStats::EmpireRepairCosts;
+uint32 CStats::BiggestPayday;
+uint32 CStats::TotalEmpireEarnings;
+uint8 CStats::EmpireSitesOwnedByVance;
+uint8 CStats::EmpireSitesOwnedByCholos;
+uint8 CStats::EmpireSitesOwnedBySharks;
+uint8 CStats::EmpireSitesOwnedByBikers;
 int32 CStats::KillsSinceLastCheckpoint;
 int32 CStats::TotalLegitimateKills;
 char CStats::LastMissionPassedName[8];
@@ -110,42 +110,41 @@ uint16 CStats::BalloonsBurst;
 uint16 CStats::TotalNumberOfBalloons;
 int32 CStats::NumberOfExportedCars;
 int32 CStats::TotalNumberOfCarsForExport;
-float CStats::SanchezMaxAir;
-float CStats::BmxMaxAir;
-float CStats::QuadMaxAir;
-float CStats::GolfMaxAir;
-int32 CStats::unk_TMSOUT;
-int32 CStats::unk_FEST_SH;
-int32 CStats::unk_ST_SLGS;
-int32 CStats::unk_ST_SLHL;
-int32 CStats::unk_ST_CRA;
-int32 CStats::unk_ST_CRA2;
-int32 CStats::unk_BMX_MAL;
-int32 CStats::unk_ST_HOVA;
-int32 CStats::unk_ST_HOVB;
-int32 CStats::unk_ST_ARHL;
-int32 CStats::unk_ST_HTHL;
-int32 CStats::unk_ST_HTSW;
-int32 CStats::unk_ST_FHHL;
-int32 CStats::unk_ST_BPHL;
-int32 CStats::unk_ST_ARFT;
-int32 CStats::unk_ST_ARF2;
-int32 CStats::unk_ST_PCJ1;
-int32 CStats::unk_ST_PCJ2;
-int32 CStats::unk_ST_PCJ3;
-int32 CStats::unk_ST_PCJ4;
-int32 CStats::unk_ST_M_FT;
-int32 CStats::unk_ST_M_F2;
-int32 CStats::unk_ST_H_FT;
-int32 CStats::unk_ST_BSDR;
-float CStats::unk_ST_HDDR;
-int32 CStats::unk_ST_BSST;
-int32 CStats::unk_ST_BSSR;
-int32 CStats::unk_ST_BSSA;
+float CStats::SanchezMaximumAir;
+float CStats::BmxMaximumAir;
+float CStats::QuadMaximumAir;
+float CStats::GolfMaximumAir;
+int32 CStats::NumberOfClothingChanges;
+int32 CStats::TotalShopliftersApprehended;
+int32 CStats::HighestValueSavedCrimewave;
+int32 CStats::HighestLevelCrimewave;
+int32 CStats::MostDamageCausedOnCrash;
+int32 CStats::MostDamageCausedOnRush;
+int32 CStats::FastestTimeForMashinUpTheMall;
+int32 CStats::FastestTimesHarborHovercraftRace;
+int32 CStats::FastestTimesHaitiHovercraftRace;
+int32 CStats::HighestLevelAirRescue;
+int32 CStats::HighestLevelHeliSightSeeing;
+int32 CStats::NumberOfSightsViewedInViceSights;
+int32 CStats::HighestLevelFireCopter;
+int32 CStats::HighestLevelBeachPatrol;
+int32 CStats::FastestCrimsOnWings;
+int32 CStats::FastestCrimsOnWaterWings;
+int32 CStats::FastestPlaygroundOnTheTown;
+int32 CStats::FastestPlaygroundOnThePoint;
+int32 CStats::FastestPlaygroundOnTheDock;
+int32 CStats::FastestPlaygroundOnThePark;
+int32 CStats::FastestLandSeaAndAirAce;
+int32 CStats::FastestHymanMemorialODT;
+int32 CStats::FastestSkywolf;
+int32 CStats::BestScoreDrivingRange;
+float CStats::FurthestDriveOnRange;
+int32 CStats::BestTimeShootingRange;
+int32 CStats::BestScoreShootingRange;
+int32 CStats::BestAccuracyShootingRange;
 float CStats::FavoriteRadioStationList[NUM_RADIOS];
 float CStats::TotalProgressInGame;
 
-inline CPlayerInfo *FindPlayerInfo() { return &CWorld::Players[CWorld::PlayerInFocus]; }	// name ours
 
 void
 CStats::Init()
@@ -198,7 +197,7 @@ CStats::Init()
 	PhotosTaken = 0;
 	NumberKillFrenziesPassed = 0;
 	TotalNumberKillFrenzies = 0;
-	NeckSnaps = 0;
+	NecksSnapped = 0;
 	TimesDrowned = 0;
 	SeagullsKilled = 0;
 	WeaponBudget = 0.0f;
@@ -234,9 +233,9 @@ CStats::Init()
 	for(i = 0; i < TOTAL_QUAD_TRACKS; i++)
 		FastestQuadTimes[i] = 0;
 	for(i = 0; i < TOTAL_JETSKI_TRACKS; i++)
-		FastestJetSkiLapTimes[i] = 0;
+		FastestWaterSportsLapTimes[i] = 0;
 	for(i = 0; i < TOTAL_JETSKI_TRACKS; i++)
-		FastestJetSkiTimes[i] = 0;
+		FastestWaterSportsTimes[i] = 0;
 	for(i = 0; i < TOTAL_BUSINESS_TYPES; i++)
 		PropertiesOwned[i] = 0;
 	for(i = 0; i < TOTAL_BUSINESS_TYPES; i++)
@@ -245,16 +244,16 @@ CStats::Init()
 	FastestGolfTime = 0;
 	AttacksWon = 0;
 	AttacksLost = 0;
-	DefencesWon = 0;
+	TotalSuccessfulDefences = 0;
 	DefencesLost = 0;
-	unk_ST_E_CD = 0;
-	unk_ST_E_CR = 0;
-	unk_ST_E_BP = 0;
-	unk_ST_E_TE = 0;
-	unk_ST_E_OV = 0;
-	unk_ST_E_OC = 0;
-	unk_ST_E_OS = 0;
-	unk_ST_E_OB = 0;
+	EmpireDevelopmentCosts = 0;
+	EmpireRepairCosts = 0;
+	BiggestPayday = 0;
+	TotalEmpireEarnings = 0;
+	EmpireSitesOwnedByVance = 0;
+	EmpireSitesOwnedByCholos = 0;
+	EmpireSitesOwnedBySharks = 0;
+	EmpireSitesOwnedByBikers = 0;
 	KillsSinceLastCheckpoint = 0;
 	TotalLegitimateKills = 0;
 	for(i = 0; i < 8; i++)
@@ -270,38 +269,38 @@ CStats::Init()
 	TotalNumberOfBalloons = 0;
 	NumberOfExportedCars = 0;
 	TotalNumberOfCarsForExport = 0;
-	SanchezMaxAir = 0.0f;
-	BmxMaxAir = 0.0f;
-	QuadMaxAir = 0.0f;
-	GolfMaxAir = 0.0f;
-	unk_TMSOUT = 0;
-	unk_FEST_SH = 0;
-	unk_ST_SLGS = 0;
-	unk_ST_SLHL = 0;
-	unk_ST_CRA = 0;
-	unk_ST_CRA2 = 0;
-	unk_BMX_MAL = INT_MAX;
-	unk_ST_HOVA = INT_MAX;
-	unk_ST_HOVB = INT_MAX;
-	unk_ST_ARHL = 0;
-	unk_ST_HTHL = 0;
-	unk_ST_HTSW = 0;
-	unk_ST_FHHL = 0;
-	unk_ST_BPHL = 0;
-	unk_ST_ARFT = INT_MAX;
-	unk_ST_ARF2 = INT_MAX;
-	unk_ST_PCJ1 = INT_MAX;
-	unk_ST_PCJ2 = INT_MAX;
-	unk_ST_PCJ3 = INT_MAX;
-	unk_ST_PCJ4 = INT_MAX;
-	unk_ST_M_FT = INT_MAX;
-	unk_ST_M_F2 = INT_MAX;
-	unk_ST_H_FT = INT_MAX;
-	unk_ST_BSDR = 0;
-	unk_ST_HDDR = 0.0f;
-	unk_ST_BSST = INT_MAX;
-	unk_ST_BSSR = 0;
-	unk_ST_BSSA = 0;
+	SanchezMaximumAir = 0.0f;
+	BmxMaximumAir = 0.0f;
+	QuadMaximumAir = 0.0f;
+	GolfMaximumAir = 0.0f;
+	NumberOfClothingChanges = 0;
+	TotalShopliftersApprehended = 0;
+	HighestValueSavedCrimewave = 0;
+	HighestLevelCrimewave = 0;
+	MostDamageCausedOnCrash = 0;
+	MostDamageCausedOnRush = 0;
+	FastestTimeForMashinUpTheMall = INT_MAX;
+	FastestTimesHarborHovercraftRace = INT_MAX;
+	FastestTimesHaitiHovercraftRace = INT_MAX;
+	HighestLevelAirRescue = 0;
+	HighestLevelHeliSightSeeing = 0;
+	NumberOfSightsViewedInViceSights = 0;
+	HighestLevelFireCopter = 0;
+	HighestLevelBeachPatrol = 0;
+	FastestCrimsOnWings = INT_MAX;
+	FastestCrimsOnWaterWings = INT_MAX;
+	FastestPlaygroundOnTheTown = INT_MAX;
+	FastestPlaygroundOnThePoint = INT_MAX;
+	FastestPlaygroundOnTheDock = INT_MAX;
+	FastestPlaygroundOnThePark = INT_MAX;
+	FastestLandSeaAndAirAce = INT_MAX;
+	FastestHymanMemorialODT = INT_MAX;
+	FastestSkywolf = INT_MAX;
+	BestScoreDrivingRange = 0;
+	FurthestDriveOnRange = 0.0f;
+	BestTimeShootingRange = INT_MAX;
+	BestScoreShootingRange = 0;
+	BestAccuracyShootingRange = 0;
 }
 
 void
@@ -409,19 +408,19 @@ CStats::RegisterFastestGolfTime(int32 time)
 void
 CStats::RegisterFastestJetSkiLapTime(int32 index, int32 time)
 {
-	if(FastestJetSkiLapTimes[index] == 0)
-		FastestJetSkiLapTimes[index] = time;
+	if(FastestWaterSportsLapTimes[index] == 0)
+		FastestWaterSportsLapTimes[index] = time;
 	else
-		FastestJetSkiLapTimes[index] = Min(FastestJetSkiLapTimes[index], time);
+		FastestWaterSportsLapTimes[index] = Min(FastestWaterSportsLapTimes[index], time);
 }
 
 void
 CStats::RegisterFastestJetSkiTime(int32 index, int32 time)
 {
-	if(FastestJetSkiTimes[index] == 0)
-		FastestJetSkiTimes[index] = time;
+	if(FastestWaterSportsTimes[index] == 0)
+		FastestWaterSportsTimes[index] = time;
 	else
-		FastestJetSkiTimes[index] = Min(FastestJetSkiTimes[index], time);
+		FastestWaterSportsTimes[index] = Min(FastestWaterSportsTimes[index], time);
 }
 
 bool
@@ -570,7 +569,7 @@ CStats::FindChaseString(float mediaLevel)
 
 void CStats::AnotherKillFrenzyPassed() { NumberKillFrenziesPassed++; }
 void CStats::SetTotalNumberKillFrenzies(int32 total) { TotalNumberKillFrenzies = total; }
-void CStats::AnotherNeckSnap() { NeckSnaps++; }
+void CStats::AnotherNeckSnap() { NecksSnapped++; }
 void CStats::MoneySpentOnWeapons(int32 money) { WeaponBudget += money; }
 
 void
@@ -689,7 +688,7 @@ CStats::SaveStats(uint8 *buffer, uint32 *size)
 	CopyToBuf(buf, PhotosTaken);
 	CopyToBuf(buf, NumberKillFrenziesPassed);
 	CopyToBuf(buf, TotalNumberKillFrenzies);
-	CopyToBuf(buf, NeckSnaps);
+	CopyToBuf(buf, NecksSnapped);
 	CopyToBuf(buf, TimesDrowned);
 	CopyToBuf(buf, SeagullsKilled);
 	CopyToBuf(buf, WeaponBudget);
@@ -709,11 +708,11 @@ CStats::SaveStats(uint8 *buffer, uint32 *size)
 	CopyToBuf(buf, TotalLegitimateKills);
 	CopyToBuf(buf, LastMissionPassedName);
 	CopyToBuf(buf, CheatedCount);
-	CopyToBuf(buf, SanchezMaxAir);
-	CopyToBuf(buf, BmxMaxAir);
-	CopyToBuf(buf, QuadMaxAir);
-	CopyToBuf(buf, GolfMaxAir);
-	CopyToBuf(buf, unk_TMSOUT);
+	CopyToBuf(buf, SanchezMaximumAir);
+	CopyToBuf(buf, BmxMaximumAir);
+	CopyToBuf(buf, QuadMaximumAir);
+	CopyToBuf(buf, GolfMaximumAir);
+	CopyToBuf(buf, NumberOfClothingChanges);
 	CopyToBuf(buf, BestStreetRacePositions);
 	CopyToBuf(buf, FastestStreetRaceLapTimes);
 	CopyToBuf(buf, FastestStreetRaceTimes);
@@ -725,44 +724,44 @@ CStats::SaveStats(uint8 *buffer, uint32 *size)
 	CopyToBuf(buf, FastestQuadTimes);
 	CopyToBuf(buf, FastestGolfLapTime);
 	CopyToBuf(buf, FastestGolfTime);
-	CopyToBuf(buf, FastestJetSkiLapTimes);
-	CopyToBuf(buf, FastestJetSkiTimes);
+	CopyToBuf(buf, FastestWaterSportsLapTimes);
+	CopyToBuf(buf, FastestWaterSportsTimes);
 	CopyToBuf(buf, BusinessJobsCompleted);
 	CopyToBuf(buf, AttacksWon);
 	CopyToBuf(buf, AttacksLost);
-	CopyToBuf(buf, DefencesWon);
+	CopyToBuf(buf, TotalSuccessfulDefences);
 	CopyToBuf(buf, DefencesLost);
-	CopyToBuf(buf, unk_ST_E_CD);
-	CopyToBuf(buf, unk_ST_E_CR);
-	CopyToBuf(buf, unk_ST_E_BP);
-	CopyToBuf(buf, unk_ST_E_TE);
-	CopyToBuf(buf, unk_FEST_SH);
-	CopyToBuf(buf, unk_ST_SLGS);
-	CopyToBuf(buf, unk_ST_SLHL);
-	CopyToBuf(buf, unk_ST_CRA);
-	CopyToBuf(buf, unk_ST_CRA2);
-	CopyToBuf(buf, unk_BMX_MAL);
-	CopyToBuf(buf, unk_ST_HOVA);
-	CopyToBuf(buf, unk_ST_HOVB);
-	CopyToBuf(buf, unk_ST_ARHL);
-	CopyToBuf(buf, unk_ST_HTHL);
-	CopyToBuf(buf, unk_ST_HTSW);
-	CopyToBuf(buf, unk_ST_FHHL);
-	CopyToBuf(buf, unk_ST_BPHL);
-	CopyToBuf(buf, unk_ST_ARFT);
-	CopyToBuf(buf, unk_ST_ARF2);
-	CopyToBuf(buf, unk_ST_PCJ1);
-	CopyToBuf(buf, unk_ST_PCJ2);
-	CopyToBuf(buf, unk_ST_PCJ3);
-	CopyToBuf(buf, unk_ST_PCJ4);
-	CopyToBuf(buf, unk_ST_M_FT);
-	CopyToBuf(buf, unk_ST_M_F2);
-	CopyToBuf(buf, unk_ST_H_FT);
-	CopyToBuf(buf, unk_ST_BSDR);
-	CopyToBuf(buf, unk_ST_HDDR);
-	CopyToBuf(buf, unk_ST_BSST);
-	CopyToBuf(buf, unk_ST_BSSR);
-	CopyToBuf(buf, unk_ST_BSSA);
+	CopyToBuf(buf, EmpireDevelopmentCosts);
+	CopyToBuf(buf, EmpireRepairCosts);
+	CopyToBuf(buf, BiggestPayday);
+	CopyToBuf(buf, TotalEmpireEarnings);
+	CopyToBuf(buf, TotalShopliftersApprehended);
+	CopyToBuf(buf, HighestValueSavedCrimewave);
+	CopyToBuf(buf, HighestLevelCrimewave);
+	CopyToBuf(buf, MostDamageCausedOnCrash);
+	CopyToBuf(buf, MostDamageCausedOnRush);
+	CopyToBuf(buf, FastestTimeForMashinUpTheMall);
+	CopyToBuf(buf, FastestTimesHarborHovercraftRace);
+	CopyToBuf(buf, FastestTimesHaitiHovercraftRace);
+	CopyToBuf(buf, HighestLevelAirRescue);
+	CopyToBuf(buf, HighestLevelHeliSightSeeing);
+	CopyToBuf(buf, NumberOfSightsViewedInViceSights);
+	CopyToBuf(buf, HighestLevelFireCopter);
+	CopyToBuf(buf, HighestLevelBeachPatrol);
+	CopyToBuf(buf, FastestCrimsOnWings);
+	CopyToBuf(buf, FastestCrimsOnWaterWings);
+	CopyToBuf(buf, FastestPlaygroundOnTheTown);
+	CopyToBuf(buf, FastestPlaygroundOnThePoint);
+	CopyToBuf(buf, FastestPlaygroundOnTheDock);
+	CopyToBuf(buf, FastestPlaygroundOnThePark);
+	CopyToBuf(buf, FastestLandSeaAndAirAce);
+	CopyToBuf(buf, FastestHymanMemorialODT);
+	CopyToBuf(buf, FastestSkywolf);
+	CopyToBuf(buf, BestScoreDrivingRange);
+	CopyToBuf(buf, FurthestDriveOnRange);
+	CopyToBuf(buf, BestTimeShootingRange);
+	CopyToBuf(buf, BestScoreShootingRange);
+	CopyToBuf(buf, BestAccuracyShootingRange);
 	PopulateFavoriteRadioStationList();
 	for(int i = 0; i < NUM_RADIOS; i++)
 		CopyToBuf(buf, FavoriteRadioStationList[i]);
@@ -820,7 +819,7 @@ CStats::LoadStats(uint8 *buf, uint32 size)
 	CopyFromBuf(buf, PhotosTaken);
 	CopyFromBuf(buf, NumberKillFrenziesPassed);
 	CopyFromBuf(buf, TotalNumberKillFrenzies);
-	CopyFromBuf(buf, NeckSnaps);
+	CopyFromBuf(buf, NecksSnapped);
 	CopyFromBuf(buf, TimesDrowned);
 	CopyFromBuf(buf, SeagullsKilled);
 	CopyFromBuf(buf, WeaponBudget);
@@ -840,11 +839,11 @@ CStats::LoadStats(uint8 *buf, uint32 size)
 	CopyFromBuf(buf, TotalLegitimateKills);
 	CopyFromBuf(buf, LastMissionPassedName);
 	CopyFromBuf(buf, CheatedCount);
-	CopyFromBuf(buf, SanchezMaxAir);
-	CopyFromBuf(buf, BmxMaxAir);
-	CopyFromBuf(buf, QuadMaxAir);
-	CopyFromBuf(buf, GolfMaxAir);
-	CopyFromBuf(buf, unk_TMSOUT);
+	CopyFromBuf(buf, SanchezMaximumAir);
+	CopyFromBuf(buf, BmxMaximumAir);
+	CopyFromBuf(buf, QuadMaximumAir);
+	CopyFromBuf(buf, GolfMaximumAir);
+	CopyFromBuf(buf, NumberOfClothingChanges);
 	CopyFromBuf(buf, BestStreetRacePositions);
 	CopyFromBuf(buf, FastestStreetRaceLapTimes);
 	CopyFromBuf(buf, FastestStreetRaceTimes);
@@ -856,44 +855,44 @@ CStats::LoadStats(uint8 *buf, uint32 size)
 	CopyFromBuf(buf, FastestQuadTimes);
 	CopyFromBuf(buf, FastestGolfLapTime);
 	CopyFromBuf(buf, FastestGolfTime);
-	CopyFromBuf(buf, FastestJetSkiLapTimes);
-	CopyFromBuf(buf, FastestJetSkiTimes);
+	CopyFromBuf(buf, FastestWaterSportsLapTimes);
+	CopyFromBuf(buf, FastestWaterSportsTimes);
 	CopyFromBuf(buf, BusinessJobsCompleted);
 	CopyFromBuf(buf, AttacksWon);
 	CopyFromBuf(buf, AttacksLost);
-	CopyFromBuf(buf, DefencesWon);
+	CopyFromBuf(buf, TotalSuccessfulDefences);
 	CopyFromBuf(buf, DefencesLost);
-	CopyFromBuf(buf, unk_ST_E_CD);
-	CopyFromBuf(buf, unk_ST_E_CR);
-	CopyFromBuf(buf, unk_ST_E_BP);
-	CopyFromBuf(buf, unk_ST_E_TE);
-	CopyFromBuf(buf, unk_FEST_SH);
-	CopyFromBuf(buf, unk_ST_SLGS);
-	CopyFromBuf(buf, unk_ST_SLHL);
-	CopyFromBuf(buf, unk_ST_CRA);
-	CopyFromBuf(buf, unk_ST_CRA2);
-	CopyFromBuf(buf, unk_BMX_MAL);
-	CopyFromBuf(buf, unk_ST_HOVA);
-	CopyFromBuf(buf, unk_ST_HOVB);
-	CopyFromBuf(buf, unk_ST_ARHL);
-	CopyFromBuf(buf, unk_ST_HTHL);
-	CopyFromBuf(buf, unk_ST_HTSW);
-	CopyFromBuf(buf, unk_ST_FHHL);
-	CopyFromBuf(buf, unk_ST_BPHL);
-	CopyFromBuf(buf, unk_ST_ARFT);
-	CopyFromBuf(buf, unk_ST_ARF2);
-	CopyFromBuf(buf, unk_ST_PCJ1);
-	CopyFromBuf(buf, unk_ST_PCJ2);
-	CopyFromBuf(buf, unk_ST_PCJ3);
-	CopyFromBuf(buf, unk_ST_PCJ4);
-	CopyFromBuf(buf, unk_ST_M_FT);
-	CopyFromBuf(buf, unk_ST_M_F2);
-	CopyFromBuf(buf, unk_ST_H_FT);
-	CopyFromBuf(buf, unk_ST_BSDR);
-	CopyFromBuf(buf, unk_ST_HDDR);
-	CopyFromBuf(buf, unk_ST_BSST);
-	CopyFromBuf(buf, unk_ST_BSSR);
-	CopyFromBuf(buf, unk_ST_BSSA);
+	CopyFromBuf(buf, EmpireDevelopmentCosts);
+	CopyFromBuf(buf, EmpireRepairCosts);
+	CopyFromBuf(buf, BiggestPayday);
+	CopyFromBuf(buf, TotalEmpireEarnings);
+	CopyFromBuf(buf, TotalShopliftersApprehended);
+	CopyFromBuf(buf, HighestValueSavedCrimewave);
+	CopyFromBuf(buf, HighestLevelCrimewave);
+	CopyFromBuf(buf, MostDamageCausedOnCrash);
+	CopyFromBuf(buf, MostDamageCausedOnRush);
+	CopyFromBuf(buf, FastestTimeForMashinUpTheMall);
+	CopyFromBuf(buf, FastestTimesHarborHovercraftRace);
+	CopyFromBuf(buf, FastestTimesHaitiHovercraftRace);
+	CopyFromBuf(buf, HighestLevelAirRescue);
+	CopyFromBuf(buf, HighestLevelHeliSightSeeing);
+	CopyFromBuf(buf, NumberOfSightsViewedInViceSights);
+	CopyFromBuf(buf, HighestLevelFireCopter);
+	CopyFromBuf(buf, HighestLevelBeachPatrol);
+	CopyFromBuf(buf, FastestCrimsOnWings);
+	CopyFromBuf(buf, FastestCrimsOnWaterWings);
+	CopyFromBuf(buf, FastestPlaygroundOnTheTown);
+	CopyFromBuf(buf, FastestPlaygroundOnThePoint);
+	CopyFromBuf(buf, FastestPlaygroundOnTheDock);
+	CopyFromBuf(buf, FastestPlaygroundOnThePark);
+	CopyFromBuf(buf, FastestLandSeaAndAirAce);
+	CopyFromBuf(buf, FastestHymanMemorialODT);
+	CopyFromBuf(buf, FastestSkywolf);
+	CopyFromBuf(buf, BestScoreDrivingRange);
+	CopyFromBuf(buf, FurthestDriveOnRange);
+	CopyFromBuf(buf, BestTimeShootingRange);
+	CopyFromBuf(buf, BestScoreShootingRange);
+	CopyFromBuf(buf, BestAccuracyShootingRange);
 	for(int i = 0; i < NUM_RADIOS; i++)
 		CopyFromBuf(buf, FavoriteRadioStationList[i]);
 }

@@ -7,7 +7,7 @@ class CFire { public:	// size 0x40 ok, members as in Vice City, all checked in F
 	uint8 m_bIsScriptFire;
 	uint8 m_bPropagationFlag;
 	uint8 m_bAudioSet;
-	uint8 unk_04;	// new: set by StartScriptFire for a ped, no light on the ground then
+	uint8 m_bNoGroundLight;	// 0x04, new: set by StartScriptFire for a ped, no light on the ground then
 	CVector m_vecPos;	// 0x10 ok
 	CEntity *m_pEntity;	// 0x20
 	CEntity *m_pSource;

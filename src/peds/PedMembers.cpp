@@ -68,16 +68,25 @@ unk_199bb8()	// 0x199BB8
 	return TheCamera.m_WideScreenOn;
 }
 
+static inline cPedFight *GetFightIfPed(CEntity *ped)
+{
+	cPedFight *fight;
+	if(ped->IsPed())
+		fight = GetFight((CPed*)ped);
+	else
+		fight = nil;
+	return fight;
+}
+
 // Which sphere of the ped touches something of the world, and what is it?
 int32
 CPed::FindCollidingSphere(CEntity **hit)	// 0x3C6000
 {
 	CColModel *colModel = (CColModel*)gpTempColModels + 2;	// after ms_colModelPed1
-	if(IsPed())
-		GetFight(this);	// the result is not used
+	GetFightIfPed(this);
 	for(int32 i = 0; i < colModel->numSpheres; i++){
-		CVector pos = GetPosition() + Multiply3x3(GetMatrix(), CVector(colModel->spheres[i].center.x, colModel->spheres[i].center.y, colModel->spheres[i].center.z));
-		CEntity *entity = CWorld::TestSphereAgainstWorld(pos, colModel->spheres[i].radius, this, true, true, false, true, true, false);
+		CVector pos = GetPosition() + Multiply3x3(GetMatrix(), colModel->GetSphere(i).center);
+		CEntity *entity = CWorld::TestSphereAgainstWorld(pos, colModel->GetSphere(i).radius, this, true, true, false, true, true, false);
 		if(entity){
 			*hit = entity;
 			return i;

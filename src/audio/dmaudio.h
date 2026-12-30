@@ -58,7 +58,7 @@ class cDMAudio { public:
 	void SetPedTalkingStatus(CPed *ped, uint8 status);
 	void SetPlayersMood(uint8 mood, uint32 time);
 	void ShutUpPlayerTalking(uint8 state);
-	void unk_2FAD50(int32 state);
+	void SetPlayerStatusComments(int32 state);	// 0x2FAD50, name ours
 	void KeepMissionAudio(int32 slot);
 	uint32 GetRadioPosition();	// 2FAD90, name ours
 	void SetPedVoice(int32 pedHandle, int32 voice);	// 2FADB0, name ours
@@ -67,8 +67,8 @@ class cDMAudio { public:
 	int32 GetMissionAudioTime(int32 time);	// 0x2FAE60, name ours: milliseconds into the units of the scripts
 	int32 unk_2FADD0(int32 id);	// the parameter is not used
 	void unk_2FADF0(int32 id);
-	int32 unk_2FAE30(int32 time);	// units of the scripts into milliseconds
-	void unk_2FAE10(int32 id, int32 time);
+	int32 ScriptTimeToMilliseconds(int32 time);	// 0x2FAE30, name ours, units of the scripts into milliseconds
+	void SetTrackPosition(int32 id, int32 time);	// 0x2FAE10, name ours
 };
 extern cDMAudio DMAudio;
 #include "audioscriptobject.h"

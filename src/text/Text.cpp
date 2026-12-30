@@ -71,7 +71,7 @@ CKeyArray::Search(const char *key, uint8 *result)
 		*result = false;
 		sprintf(errstr, "");
 		for(uint16 i = 0; i < 25; i++)
-			WideErrorString[i] = (int8)errstr[i];
+			WideErrorString[i] = errstr[i];
 		return WideErrorString;
 	}
 	*result = true;
@@ -126,7 +126,8 @@ void
 CMissionTextOffsets::Load(uint32 table_size, size_t file, uint32 *bytes_read, int32)
 {
 	uint32 num = table_size / sizeof(Entry);
-	for(uint16 i = 0; i < num; i++){
+	uint16 i = 0;
+	if(i < table_size / sizeof(Entry)) do{
 		char offset[4];
 		for(uint16 j = 0; j < 8; j++){
 			char c;
@@ -139,7 +140,7 @@ CMissionTextOffsets::Load(uint32 table_size, size_t file, uint32 *bytes_read, in
 			(*bytes_read)++;
 		}
 		data[i].offset = *(uint32*)offset;
-	}
+	} while(++i < num);
 	size = num;
 }
 

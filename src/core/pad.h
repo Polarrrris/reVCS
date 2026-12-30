@@ -37,8 +37,8 @@ class CPad { public:	// 0xBC
 	int32 AverageEntries;		// 0xBC
 	int32 NoShakeBeforeThis;	// 0xC0
 	int32 unk_C4;
-	uint32 unk_C8;			// a time, -1: none
-	float unk_CC, unk_D0;		// 1.05 and 0.5 for pad 0 (Initialise)
+	uint32 m_nCrossPressTime;	// 0xC8, a time, -1: none
+	float m_fLeftStickMultiplier, m_fRightStickMultiplier;	// 0xCC, 1.05 and 0.5 for pad 0 (Initialise)
 	CPad() { Clear(true); }
 	void StopShaking(int16 pad);	// 0x170B90
 	static bool bMapPadOneToPadTwo, bDebug;	// 3d08e8, 3d08ec
@@ -112,7 +112,7 @@ class CPad { public:	// 0xBC
 	int32 GetDPadUp(); int32 GetDPadDown(); int32 GetDPadLeft(); int32 GetDPadRight();	// 172a70, 172a90, 172ab0, 172ad0; no names in the table
 	bool AccelerateJustDown();	// 2861f0, name ours
 	bool GetLookDownForCar();	// 2866a8, name ours
-	bool unk_286B78();
+	bool IsCrossHeld();		// 0x286B78, name ours
 	bool GetCrossJustDownForMenu();	// 286d28, name ours
 	bool JumpJustDown();
 	bool GetExitVehicle();

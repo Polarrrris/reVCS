@@ -12,12 +12,11 @@
 class CGame { public: static int32 currArea; };	// see MusicManager.cpp
 extern const bool8 HornPattern[8][44];	// AudioVehicles.cpp
 
-inline tVehicleSampleData *SampleData(CBaseModelInfo *mi) { return (tVehicleSampleData*)&((CVehicleModelInfo*)mi)->unk_280[4]; }	// to become a member of CVehicleModelInfo
 inline uint8 WheelTimer(CNetVehicle *veh, int32 wheel) { return veh->GetState()->m_aWheelTimer[(uint8)wheel]; }	// not 0: on the ground
 inline uint32 WheelState(CNetVehicle *veh, int32 wheel) { return veh->GetState()->m_aWheelState[wheel]; }	// tWheelState
 inline uint8 Surface(CNetVehicle *veh) { return veh->GetState()->m_aWheelColPoints[0].surfaceA.type; }
 
-static const struct { int32 m_nIdle, m_nRev; } aEngineSamples[] = {	// 0x4B86A0, index is the sample bank - 4. Not the table of AudioVehicles.cpp
+static const struct { int32 m_nIdle, m_nRev; } aNetEngineSamples[] = {	// 0x4B86A0, index is the sample bank - 4. Not the table of AudioVehicles.cpp
 	{ 58, 81 }, { 54, 76 }, { 54, 76 }, { 58, 81 }, { 64, 87 }, { 54, 76 }, { 54, 76 }, { 58, 81 },
 	{ 58, 81 }, { 58, 81 }, { 58, 81 }, { 52, 74 }, { 52, 74 }, { 52, 74 }, { 52, 74 }, { 52, 74 },
 	{ 62, 85 }, { 62, 85 }, { 62, 85 }, { 62, 85 }, { 58, 81 }, { 65, 88 }, { 65, 88 }, { 65, 88 },
@@ -42,7 +41,7 @@ void cAudioManager::ProcessNetVehicle(CPhysical *phys)
 	params.m_pTransmission = nil;
 	if(handling) params.m_pTransmission = &handling->Transmission;
 	params.m_nIndex = veh->m_modelIndex - 170;
-	params.m_fVelocityChange = params.m_pVehicle->GetState()->unk_60.Magnitude();
+	params.m_fVelocityChange = params.m_pVehicle->GetState()->m_vecMoveSpeed.Magnitude();
 	if(params.m_pVehicle->m_pStates->IsA(AutomobileType)) params.m_VehicleType = VEHICLE_TYPE_CAR;
 	else if(params.m_pVehicle->m_pStates->IsA(BikeType)) params.m_VehicleType = VEHICLE_TYPE_BIKE;
 	else if(params.m_pVehicle->m_pStates->IsA(BoatType)) params.m_VehicleType = VEHICLE_TYPE_BOAT;
@@ -160,12 +159,16 @@ bool cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 					}
 				}
 				if(params.m_pTransmission->fMaxVelocity > 0.0f){
+					do{ }while(0);	// inferred: the original has a barrier for the first cse pass here, as an empty statement macro (debug output of another build) leaves it
 					if(isMoped || isGolfCart) modificator = MinF(Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity), 1.0f);
 					else if(currentGear != 0){
 						modificator = MinF((params.m_fVelocityChange - params.m_pTransmission->Gears[currentGear].fShiftDownVelocity) / params.m_pTransmission->fMaxVelocity * 2.5f, 1.0f);
 						if(traction == 0.0f && params.m_pVehicle->GetState()->m_nStatus != STATUS_SIMPLE && params.m_fVelocityChange < params.m_pTransmission->Gears[1].fShiftUpVelocity) traction = 0.7f;
 						modificator = (1.0f - traction) * modificator + traction * *gasPedalAudioPtr * 0.95f;
-					} else modificator = MinF(1.0f - Abs((params.m_fVelocityChange - params.m_pTransmission->Gears[0].fShiftDownVelocity) / params.m_pTransmission->fMaxReverseVelocity), 1.0f);
+					} else {
+						float shift = params.m_pTransmission->Gears[0].fShiftDownVelocity;
+						modificator = MinF(1.0f - Abs((params.m_fVelocityChange - shift) / params.m_pTransmission->fMaxReverseVelocity), 1.0f);
+					}
 				} else modificator = 0.0f;
 			} else {
 				if(wheelsOnGroundPrev > 0) *gasPedalAudioPtr *= 0.4f;
@@ -196,7 +199,7 @@ bool cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 				uint32 bank = SampleData(mi)->m_nBank - 4;
 				if(params.m_pVehicle->GetState()->m_nStatus == STATUS_SIMPLE){
 					if(modificator < 0.02f){
-						m_sQueueSample.m_nSampleIndex = aEngineSamples[bank].m_nIdle;
+						m_sQueueSample.m_nSampleIndex = aNetEngineSamples[bank].m_nIdle;
 						freq = (uint32)(modificator * 10000.0f) + 22050;
 						m_sQueueSample.m_nCounter = 52;
 					} else {
@@ -205,7 +208,7 @@ bool cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 					}
 				} else {
 					if(params.m_pVehicle->GetState()->m_fGasPedal < 0.02f){
-						m_sQueueSample.m_nSampleIndex = aEngineSamples[bank].m_nIdle;
+						m_sQueueSample.m_nSampleIndex = aNetEngineSamples[bank].m_nIdle;
 						freq = (uint32)(modificator * 10000.0f) + 22050;
 						m_sQueueSample.m_nCounter = 52;
 					} else {
@@ -274,7 +277,7 @@ bool cAudioManager::ProcessNetReverseGear(cNetVehicleParams &params)
 	return false;
 }
 
-static inline CVector GetTurnSpeed(CNetVehicle *veh) { return veh->GetState()->unk_70; }
+static inline CVector GetTurnSpeed(CNetVehicle *veh) { return veh->GetState()->m_vecTurnSpeed; }
 float cAudioManager::GetNetVehicleDriveWheelSkidValue(CNetVehicle *veh, tWheelState wheelState, float gasPedalAudio, cTransmission *transmission, float velocityChange)
 {
 	float relativeVelChange = 0.0f;

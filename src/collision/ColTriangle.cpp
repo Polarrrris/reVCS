@@ -17,11 +17,11 @@ void CColTrianglePlane::Set(const CompressedVector *v, CColTriangle &tri)
 		norm = CrossProduct(v1, v2);
 		norm.Normalise();
 	}
-	normal.x = (int16)(norm.x * 4096.0f + 0.5f);
-	normal.y = (int16)(norm.y * 4096.0f + 0.5f);
-	normal.z = (int16)(norm.z * 4096.0f + 0.5f);
+	normal.x = norm.x * 4096.0f + 0.5f;
+	normal.y = norm.y * 4096.0f + 0.5f;
+	normal.z = norm.z * 4096.0f + 0.5f;
 	float d = degenerate ? -1000.0f : DotProduct(norm, va);
-	dist = (int16)(d * 128.0f + 0.5f);
+	dist = d * 128.0f + 0.5f;
 	// largest component and its sign
 	if(Abs(norm.x) > Abs(norm.y) && Abs(norm.x) > Abs(norm.z)){
 		if(norm.x > 0.0f) dir = DIR_X_POS;

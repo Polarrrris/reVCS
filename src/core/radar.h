@@ -16,7 +16,7 @@ struct sRadarTrace {	// 0x30 bytes, offsets from CRadar::SetCoordBlip
 	int32 m_eBlipType;	// 0x04
 	int32 m_nEntityHandle;	// 0x08
 	CVector m_vecPos;	// 0x10
-	uint8 unk_20_0 : 1;	// not 0: not drawn
+	uint8 m_bHidden : 1;	// 0x20, not 0: not drawn
 	uint8 m_bDim : 1;
 	uint8 m_bInUse : 1;
 	uint8 m_bShortRange : 1;
@@ -47,14 +47,14 @@ class CRadar : public base::cSingleton<CRadar> { public:	// size 0x1b20, pointer
 	float m_radarRange;	// 0x1AC8
 	float m_fixedRange;	// 0x1ACC, name ours: used by DrawMap while it is greater than 0
 	uint8 m_RadarAlpha;	// 0x1AD0
-	int32 unk_1AD4;		// 1 while a subtitle is drawn beside the radar
+	int32 m_bSubtitleShown;	// 0x1AD4, 1 while a subtitle is drawn beside the radar
 	uint8 m_bShowPlayer;	// 0x1AD8, name ours
 	uint8 m_bMenuMap;	// 0x1AD9, name ours: the map of the menu is drawn, not the radar
 	CVector2D m_mapCentre;	// 0x1ADC, of the menu, on the screen
 	float m_mapSize;	// 0x1AE4
 	CVector m_entrance;	// 0x1AF0, name ours: where the interior is on the map in which the player is, 0: outside
 	CVector m_interiorOrigin;	// 0x1B00, name ours: the point of the interior that belongs to it, 0: the player
-	_STL::list<CEmpireObject*> unk_1B10;	// type of the pointer: a guess from RemoveObjects (its member 0x160 is read)
+	_STL::list<CEmpireObject*> m_empireObjects;	// 0x1B10, type of the pointer: a guess from RemoveObjects (its member 0x160 is read)
 	void **m_pTiles;	// 0x1B18, 64 compressed pictures, from the resource image
 	uint8 m_loadedTile[4];	// 0x1B1C, name ours: tile in each of the four buffers, 255: none
 

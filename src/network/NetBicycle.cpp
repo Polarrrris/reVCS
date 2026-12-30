@@ -9,16 +9,16 @@
 
 cNetBicycleState::cNetBicycleState()
 {
-	unk_2A0 = 0.0f;
-	unk_2A4 = 0.0f;
-	unk_2A8 = 0.0f;
+	m_fRightPedalAngle = 0.0f;
+	m_fLeftPedalAngle = 0.0f;
+	m_fCrankAngle = 0.0f;
 }
 
 cNetBicycleState::cNetBicycleState(CBicycle *bicycle)
 {
-	unk_2A0 = bicycle->unk_6D0;
-	unk_2A4 = bicycle->unk_6D4;
-	unk_2A8 = bicycle->unk_6CC;
+	m_fRightPedalAngle = bicycle->m_fRightPedalAngle;
+	m_fLeftPedalAngle = bicycle->m_fLeftPedalAngle;
+	m_fCrankAngle = bicycle->m_fCrankAngle;
 	_STL::copy(bicycle->m_aWheelTimer, End(bicycle->m_aWheelTimer), m_aWheelTimer);
 	_STL::copy(bicycle->m_aWheelState, End(bicycle->m_aWheelState), m_aWheelState);
 	_STL::copy(bicycle->m_aWheelRotation, End(bicycle->m_aWheelRotation), m_aWheelRotation);
@@ -68,7 +68,7 @@ void cNetBicycleStates::SetOwner(int32 player, int32 number, tNetTime t)
 }
 
 // records the state of the real vehicle
-void cNetBicycleStates::unk_vt2C(tNetTime t)
+void cNetBicycleStates::Record(tNetTime t)
 {
 	if(m_pEntity == nil)
 		delete this;
@@ -101,27 +101,27 @@ void cNetBicycleStates::Compare(cNetBicycleState *state, cNetBicycleState *old, 
 {
 	if(c->flags[1])
 		c->flags[0] |= 1;
-	if(!IsSame(old->unk_2A0, state->unk_2A0)) c->flags[0] |= 2;
-	if(!IsSame(old->unk_2A4, state->unk_2A4)) c->flags[0] |= 4;
-	if(!IsSame(old->unk_2A8, state->unk_2A8)) c->flags[0] |= 8;
+	if(!IsSame(old->m_fRightPedalAngle, state->m_fRightPedalAngle)) c->flags[0] |= 2;
+	if(!IsSame(old->m_fLeftPedalAngle, state->m_fLeftPedalAngle)) c->flags[0] |= 4;
+	if(!IsSame(old->m_fCrankAngle, state->m_fCrankAngle)) c->flags[0] |= 8;
 }
 
 void cNetBicycleStates::WriteState(cNetWriter *writer, cNetBicycleState *state, tNetChanges<8> *c)
 {
 	uint32 flags = c->flags[0];
 	writer->WriteUint32(flags);
-	if(flags & 2) writer->WriteFloat(state->unk_2A0);
-	if(flags & 4) writer->WriteFloat(state->unk_2A4);
-	if(flags & 8) writer->WriteFloat(state->unk_2A8);
+	if(flags & 2) writer->WriteFloat(state->m_fRightPedalAngle);
+	if(flags & 4) writer->WriteFloat(state->m_fLeftPedalAngle);
+	if(flags & 8) writer->WriteFloat(state->m_fCrankAngle);
 }
 
 void cNetBicycleStates::Read(cNetReader *reader, cNetState *s)
 {
 	cNetBicycleState *state = (cNetBicycleState*)s;
 	uint32 flags = reader->ReadUint32();
-	if(flags & 2) state->unk_2A0 = reader->ReadFloat();
-	if(flags & 4) state->unk_2A4 = reader->ReadFloat();
-	if(flags & 8) state->unk_2A8 = reader->ReadFloat();
+	if(flags & 2) state->m_fRightPedalAngle = reader->ReadFloat();
+	if(flags & 4) state->m_fLeftPedalAngle = reader->ReadFloat();
+	if(flags & 8) state->m_fCrankAngle = reader->ReadFloat();
 }
 
 void cNetBicycleStates::FindNodes()

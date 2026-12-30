@@ -169,8 +169,9 @@ void COnscreenTimer::AddClock(uint32 offset, char *text, bool bGoingDown)
 
 void COnscreenTimer::AddCounter(uint32 offset, uint16 type, char *text, uint16 pos, int32 maximum, char *text2, uint16 a8)
 {
+	COnscreenCounterEntry *counter = nil;
 	for(uint16 i = 0; i < NUMONSCREENCOUNTERS; i++);	// an empty loop is in the original
-	COnscreenCounterEntry *counter = &m_sCounters[pos];
+	counter = &m_sCounters[pos];
 	if(counter->m_nCounterOffset != 0)
 		return;
 	counter->m_nCounterOffset = offset;

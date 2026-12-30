@@ -103,12 +103,12 @@ Interpolate(const cVertex2D *a, const cVertex2D *b, cVertex2D *out, float t)	// 
 	out->x = Interpolate(a->x, b->x, t);
 	out->y = Interpolate(a->y, b->y, t);
 	out->z = Interpolate(a->z, b->z, t);
-	out->u = (int32)(Interpolate(a->u * (1.0f / 32768.0f), b->u * (1.0f / 32768.0f), t) * 32768.0f + 0.5f);
-	out->v = (int32)(Interpolate(a->v * (1.0f / 32768.0f), b->v * (1.0f / 32768.0f), t) * 32768.0f + 0.5f);
-	uint8 red = (int32)Interpolate(a->r, b->r, t);
-	uint8 green = (int32)Interpolate(a->g, b->g, t);
-	uint8 blue = (int32)Interpolate(a->b, b->b, t);
-	uint8 alpha = (int32)Interpolate(a->a, b->a, t);
+	out->u = Interpolate(a->u * (1.0f / 32768.0f), b->u * (1.0f / 32768.0f), t) * 32768.0f + 0.5f;
+	out->v = Interpolate(a->v * (1.0f / 32768.0f), b->v * (1.0f / 32768.0f), t) * 32768.0f + 0.5f;
+	uint8 red = Interpolate(a->r, b->r, t);
+	uint8 green = Interpolate(a->g, b->g, t);
+	uint8 blue = Interpolate(a->b, b->b, t);
+	uint8 alpha = Interpolate(a->a, b->a, t);
 	out->r = red;
 	out->g = green;
 	out->b = blue;
@@ -189,7 +189,7 @@ AddVertices2D(int32 primitive, uint32 num, const cVertex2D *vertices, const uint
 		tag.hi = *(uint32*)&q;
 		AddQuad(tag);
 		if(gHalfColours2D){
-			uint64 r = (uint64)v->r >> 1, g = (uint64)v->g >> 1, b = (uint64)v->b >> 1, alpha = (uint64)v->a >> 1;
+			uint64 r = v->r >> 1, g = v->g >> 1, b = v->b >> 1, alpha = v->a >> 1;
 			tag.lo = g << 32 | r;
 			tag.hi = alpha << 32 | b;
 			AddQuad(tag);

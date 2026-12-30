@@ -45,7 +45,7 @@ int32 CRunningScript::CommandSetEmpireType(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_business = ScriptParams[1];
-	cEmpireManager::Instance()->unk_2E4428();
+	cEmpireManager::Instance()->UpdateSites();
 	return 0;
 }
 
@@ -64,7 +64,7 @@ int32 CRunningScript::CommandGetEmpireType(int32 command)
 int32 CRunningScript::CommandSetEmpireCondition(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	cEmpireManager::Instance()->GetSite(ScriptParams[0])->unk_0C = ScriptParams[1];
+	cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_condition = ScriptParams[1];
 	return 0;
 }
 
@@ -73,7 +73,7 @@ int32 CRunningScript::CommandSetEmpireCondition(int32 command)
 int32 CRunningScript::CommandGetEmpireCondition(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	ScriptParams[0] = cEmpireManager::Instance()->GetSite(ScriptParams[0])->unk_0C;
+	ScriptParams[0] = cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_condition;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -84,7 +84,7 @@ int32 CRunningScript::CommandSetEmpireVisualDamageFlag(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_bDamaged = ScriptParams[1] != 0;
-	cEmpireManager::Instance()->unk_2E4428();
+	cEmpireManager::Instance()->UpdateSites();
 	return 0;
 }
 
@@ -104,7 +104,7 @@ int32 CRunningScript::CommandSetEmpireState(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_state = ScriptParams[1];
-	cEmpireManager::Instance()->unk_2E4428();
+	cEmpireManager::Instance()->UpdateSites();
 	return 0;
 }
 
@@ -192,7 +192,7 @@ int32 CRunningScript::CommandSetEmpireOwner(int32 command)
 // name: Sanny Builder library
 int32 CRunningScript::CommandLoadEmpireHud(int32 command)
 {
-	cEmpireHud::Instance()->unk_1067B8();
+	cEmpireHud::Instance()->LoadTextures();
 	return 0;
 }
 
@@ -200,7 +200,7 @@ int32 CRunningScript::CommandLoadEmpireHud(int32 command)
 // Sanny Builder library: INITIALISE_EMPIRE_HUD_TEX_REFS
 int32 CRunningScript::CommandEmpireHudStop(int32 command)
 {
-	cEmpireHud::Instance()->unk_106908();
+	cEmpireHud::Instance()->UnloadTextures();
 	return 0;
 }
 

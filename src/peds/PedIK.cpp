@@ -43,7 +43,7 @@ CPedIK::CPedIK(CPed *ped) : m_ped(ped)
 }
 void CPedIK::GetComponentPosition(RslV3 &pos, uint32 node)
 {
-	if(m_ped->bUnk48_51)	// set by SetDead: no skeleton any more
+	if(m_ped->bIsHidden)	// set by SetDead: no skeleton any more
 		pos = *(RslV3*)&m_ped->GetPosition();
 	else
 		pos = GetComponentMatrix(node)->pos;
@@ -232,6 +232,7 @@ bool CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 bool CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 {
 	bool result = false;
+	RslTAnimInterpFrame *frame;
 	float uaRoll = gfUpperArmRoll;
 	float handRoll = gfHandRoll;
 	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup(m_ped->GetClump());
@@ -260,7 +261,8 @@ bool CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 			uaRoll *= 1.0f - MinF(rollReduce, 1.0f);
 			handRoll *= 1.0f - MinF(rollReduce, 1.0f);
 			targetYaw *= gfLowerArmYawMult;
-			laStatus = MoveLimb(m_lowerArmOrient, targetYaw, 0.0f, ms_lowerArmInfo);
+			targetPitch = 0.0f;
+			laStatus = MoveLimb(m_lowerArmOrient, targetYaw, targetPitch, ms_lowerArmInfo);
 			float uaPitchAmount = 1.0f - gfUpperArmPitchMult * (m_lowerArmOrient.yaw + m_upperArmOrient.yaw);
 			m_upperArmOrient.pitch = MinF(m_upperArmOrient.pitch + gfUpperArmPitchAdd * m_lowerArmOrient.yaw, ms_upperArmInfo.maxPitch * MaxF(uaPitchAmount, 0.0f));
 		}else
@@ -272,21 +274,22 @@ bool CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 		tree = GetAnimTreeFromSkinElementGroup(m_ped->GetClump());
 		idx = RslTAnimIDGetIndex(tree, m_ped->m_pFrames[PED_FOREARMR]->nodeID);
 		tElementGroupAnimData *data = GetAnimData(m_ped->GetClump());
-		RslQuat *q = &data->frames[idx].hanimFrame->q;
+		AnimBlendNodeData *node = &data->frames[idx];
+		RslQuat *q = &node->hanimFrame->q;
 		RslQuatRotate(q, &ZaxisIK, -RADTODEG(m_lowerArmOrient.yaw), rslCOMBINEREPLACE);
 		RslQuatRotate(q, &XaxisIK, -RADTODEG(m_lowerArmOrient.pitch), rslCOMBINEPOSTCONCAT);
 		m_ped->bDontAcceptIKLookAts = true;
 		m_flags |= 8;
 	}
-	RslQuat *q = &m_ped->m_pFrames[PED_UPPERARMR]->hanimFrame->q;
-	RslQuatRotate(q, &XaxisIK, uaRoll, rslCOMBINEREPLACE);
+	frame = m_ped->m_pFrames[PED_UPPERARMR]->hanimFrame;
+	RslQuatRotate(&frame->q, &XaxisIK, uaRoll, rslCOMBINEREPLACE);
 	m_uaRoll = DEGTORAD(uaRoll);
 	m_handRoll = DEGTORAD(handRoll);
-	RslQuatRotate(q, &YaxisIK, -RADTODEG(m_upperArmOrient.pitch), rslCOMBINEPOSTCONCAT);
-	RslQuatRotate(q, &ZaxisIK, -RADTODEG(m_upperArmOrient.yaw + HALFPI), rslCOMBINEPOSTCONCAT);
+	RslQuatRotate(&frame->q, &YaxisIK, -RADTODEG(m_upperArmOrient.pitch), rslCOMBINEPOSTCONCAT);
+	RslQuatRotate(&frame->q, &ZaxisIK, -RADTODEG(m_upperArmOrient.yaw + HALFPI), rslCOMBINEPOSTCONCAT);
 	m_ped->bDontAcceptIKLookAts = true;
-	q = &m_ped->m_pFrames[PED_HANDR]->hanimFrame->q;
-	RslQuatRotate(q, &XaxisIK, handRoll, rslCOMBINEPRECONCAT);
+	frame = m_ped->m_pFrames[PED_HANDR]->hanimFrame;
+	RslQuatRotate(&frame->q, &XaxisIK, handRoll, rslCOMBINEPRECONCAT);
 	m_flags |= 0x10;
 	return result;
 }

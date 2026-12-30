@@ -13,7 +13,7 @@ cNetPedStates::cNetPedStates() : unk_1(0), m_nLastPlayer(-1), m_nPlayer(gNetGame
 
 void cNetPedStates::unk_vt50() {}
 
-void cNetPedStates::unk_vt54(int32 player, int32 number)
+void cNetPedStates::SetPlayerAndNumber(int32 player, int32 number)
 {
 	m_nPlayer = player;
 	m_nNumber = number;
@@ -94,7 +94,8 @@ cNetState *cNetPedStates::Find(tNetTime time, bool *exact)
 				*exact = false;
 			return (*i).second;
 		}
-		if(i == m_states.rbegin()){
+		// same is always false here; the code shows that a flag is tested, inferred
+		if(i == m_states.rbegin() || same){
 			delay = m_startTime - (*i).first;
 			from = m_startTime;
 			state = (*i).second;
@@ -111,15 +112,15 @@ cNetState *cNetPedStates::Find(tNetTime time, bool *exact)
 	cNetState *result = CloneState(state);
 	m_shown.insert(shown, tEntry(time, result));
 	if(delay)
-		unk_vt3C(result, delay);
+		Extrapolate(result, delay);
 	if(i != m_states.rbegin()){
 		--i;
 		float t = float(time - from) / float((*i).first - from);
-		unk_vt44(result, (*i).second, t);
+		Interpolate(result, (*i).second, t);
 	}else{
 		int32 dt = time - from;
 		if(dt)
-			unk_vt40(result, dt);
+			ExtrapolateLast(result, dt);
 	}
 	return result;
 }
@@ -213,21 +214,21 @@ cNetState *cNetPedStates::AddStateAfter(tNetTime time, tNetTime last)
 		while(i + 1 != m_states.end() && last >= i[1].first)
 			++i;
 		state = CloneState((*i).second);
-		unk_vt3C(state, time - (*i).first);
+		Extrapolate(state, time - (*i).first);
 	}else
 		state = NewState();
 	InsertSorted(m_states, tEntry(time, state));
-	unk_0_0 = 0;
+	m_bCollisionSent = 0;
 	return state;
 }
 
-void cNetPedStates::unk_vt3C(cNetState *state, int32 dt) {}
+void cNetPedStates::Extrapolate(cNetState *state, int32 dt) {}
 
-void cNetPedStates::unk_vt40(cNetState *state, int32 dt) { unk_vt3C(state, dt); }
+void cNetPedStates::ExtrapolateLast(cNetState *state, int32 dt) { Extrapolate(state, dt); }
 
-void cNetPedStates::unk_vt44(cNetState *state, cNetState *next, float t) {}
+void cNetPedStates::Interpolate(cNetState *state, cNetState *next, float t) {}
 
-void cNetPedStates::unk_vt2C(tNetTime t)
+void cNetPedStates::Record(tNetTime t)
 {
 	AddState(t, CloneState(Find(t, nil)));
 }
@@ -238,7 +239,7 @@ void cNetPedStates::Confirm(tNetTime time)
 	while(i != m_states.rend() && (*i).first != time)
 		++i;
 	if(i != m_states.rend())
-		(*i).second->unk_0 = 1;
+		(*i).second->m_bReceived = 1;
 }
 
 int32 cNetPedStates::unk_vt48() { return 1; }

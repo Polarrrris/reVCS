@@ -18,13 +18,13 @@ struct CStoredShadow {	// 0x40
 	CVector2D m_vecSide;	// 0x18
 	float m_fZDistance;	// 0x20
 	float m_fScale;		// 0x24
-	float unk_28;		// 0x28 last argument of FinishStoringShadowAndRender
+	float m_fTextureOffset;	// 0x28 last argument of FinishStoringShadowAndRender
 	RslTexture *m_pTexture;	// 0x2C
 	int16 m_nIntensity;	// 0x30
 	uint8 m_ShadowType;	// 0x32
 	uint8 m_nRed, m_nGreen, m_nBlue;	// 0x33
 	uint8 bDrawOnWater : 1, bRendered : 1; uint32 bDrawOnBuildings : 1;	// 0x36
-	uint8 unk_37;
+	uint8 m_bSecondLayer;							// 0x37
 	CStoredShadow() {}
 };
 struct CPermanentShadow {	// 0x40
@@ -58,10 +58,10 @@ struct CStaticShadow {	// 0x80
 	uint8 m_nType;		// 0x5E
 	uint8 m_nRed, m_nGreen, m_nBlue;	// 0x5F
 	uint8 m_bJustCreated;	// 0x62
-	float unk_64;		// last argument of RenderShadow
+	float m_fTextureOffset;	// 0x64, last argument of RenderShadow
 	bool m_bRendered;	// 0x68
 	bool m_bTemp;		// 0x6C
-	bool unk_70;		// last bool of RenderShadow
+	bool m_bSecondLayer;	// 0x70, last bool of RenderShadow
 	CStaticShadow() {}
 	void Free();
 };

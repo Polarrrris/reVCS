@@ -144,7 +144,7 @@ CPed::Say(uint16 audio)
 	if (audio < m_speech.m_queuedSound) {
 		if (audio != m_speech.m_lastQueuedSound || audio == SOUND_PED_DEATH
 			|| m_speech.m_lastSoundStart + CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
-				+ (uint32)CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
+				+ CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
 			if ((uint16)(audio - SOUND_PED_DEATH) < ARRAY_SIZE(CommentWaitTime))
 				m_speech.m_queuedSound = audio;
 		}

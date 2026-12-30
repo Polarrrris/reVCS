@@ -440,7 +440,7 @@ void cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, uint8 un
 		left = nVolume;
 		right = (int32)((nPan << 1) * left) / 127;
 	}else{
-		left = (int32)((127 - nPan) * nVolume) >> 6;
+		left = ((127 - nPan) * nVolume) >> 6;
 		right = nVolume;
 	}
 	if(bEffect){

@@ -353,9 +353,9 @@ void CRope::CreateHook()
 	if(m_pHook)
 		return;
 	switch(m_type){
-	case ROPE_WINCH1: model = gpModelIndices->unk_8C[2]; break;
-	case ROPE_WINCH2: model = gpModelIndices->unk_8C[0]; break;
-	case ROPE_WINCH3: model = gpModelIndices->unk_8C[1]; break;
+	case ROPE_WINCH1: model = gpModelIndices->MI_ROPE[2]; break;
+	case ROPE_WINCH2: model = gpModelIndices->MI_ROPE[0]; break;
+	case ROPE_WINCH3: model = gpModelIndices->MI_ROPE[1]; break;
 	default: return;
 	}
 	m_pHook = new CObject(model, true);
@@ -458,7 +458,7 @@ bool CRope::SetEnd(CVector pos, CVector *end, float unused)
 	for(int32 j = 1; j < 32; j++){
 		dist.Normalise();
 		dist *= segment;
-		m_pos[j] = first + dist * (float)j;
+		m_pos[j] = first + dist * j;
 	}
 	return true;
 }

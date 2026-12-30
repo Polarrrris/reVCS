@@ -53,7 +53,7 @@ class cNetTextSpriteStates : public tNetStates<cNet2dStates, cNetTextSpriteState
 	virtual ~cNetTextSpriteStates();	// 0x24B4A8
 	virtual bool Write(cNetWriter *writer, tNetTime t, tNetTime last);	// 0x24B4F0
 	virtual void Read(cNetReader *reader, cNetState *state);	// 0x24BAD8
-	virtual void unk_vt3C(cNetState *state, int32 dt);	// 0x24BC80
+	virtual void Extrapolate(cNetState *state, int32 dt);	// vtable 0x3C, name ours, 0x24BC80
 	virtual void Draw();		// 0x24C328, empty
 	void Compare(cNetTextSpriteState *state, cNetTextSpriteState *old, tNet2dChanges *changes);	// 0x24B638
 	bool WriteChanges(cNetWriter *writer, cNetTextSpriteState *state, cNetTextSpriteState *old);	// 0x24B818

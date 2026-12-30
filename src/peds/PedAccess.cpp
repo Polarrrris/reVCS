@@ -372,10 +372,10 @@ CPed::SetLastPedState(PedState state)
 }
 
 bool
-CPed::unk_2190c8()
+CPed::CanBeInterrupted()
 {
 	bool result = false;
-	if(GetPedState() != PED_FIGHT || !GetFight(this)->GetFightMove().GetUnk28_34())
+	if(GetPedState() != PED_FIGHT || !GetFight(this)->GetFightMove().CannotBeInterrupted())
 		result = true;
 	return result;
 }
@@ -528,7 +528,7 @@ CPed::SetCarInObjective(CVehicle *vehicle)
 void
 CPed::StopFight(CEntity *)
 {
-	if(!Fleeing() && !GetFight(this)->GetFightMove().bUnk28_34 && GetPedState() == PED_FIGHT){
+	if(!Fleeing() && !GetFight(this)->GetFightMove().bCannotBeInterrupted && GetPedState() == PED_FIGHT){
 		GetFight(this)->SetOpponent(this, nil, true);
 		SetIdle();
 	}
@@ -554,29 +554,29 @@ CPed::KeepFightOutOfWalls()
 		int32 sphere = FindCollidingSphere(&hit);
 		if(hit && hit != m_pMyVehicle && m_nPedState != PED_DRIVING && !InVehicle()){
 			if(sphere >= 3){
-				if(GetFight(this)->bUnk08_10)
-					SetTranslateOnly(unk_7D0);
+				if(GetFight(this)->bIsHolding)
+					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
 				else
-					unk_7C0 = GetPosition();
+					m_vecLastPosOutOfWalls = GetPosition();
 			}else{
-				if(GetFight(this)->bUnk08_10)
-					SetTranslateOnly(unk_7D0);
+				if(GetFight(this)->bIsHolding)
+					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
 				else
-					SetTranslateOnly(unk_7C0);
+					SetTranslateOnly(m_vecLastPosOutOfWalls);
 			}
 			return;
 		}
 	}
-	unk_7C0 = GetPosition();
-	unk_7D0 = GetPosition();
+	m_vecLastPosOutOfWalls = GetPosition();
+	m_vecLastHoldPosOutOfWalls = GetPosition();
 }
 
 CSector *
-CPed::unk_vt58()
+CPed::WaitForCollision()
 {
 	if(m_attachedTo)
 		return NULL;
-	return CPhysical::unk_vt58();
+	return CPhysical::WaitForCollision();
 }
 
 void
@@ -644,7 +644,7 @@ IsBikerGang(ePedType type)
 }
 
 void
-CPed::unk_219dd8()
+CPed::MoveToRootBone()
 {
 	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup*)m_rslObject);
 	int32 index = RslTAnimIDGetIndex(tree, m_pFrames[PED_MID]->nodeID);
@@ -686,7 +686,7 @@ CPed::IsFreeToAttack(CPed *victim)
 {
 	if(m_nPedType == PEDTYPE_COP)
 		return true;
-	if(CharCreatedBy == MISSION_CHAR && bUnk1D8_37)
+	if(CharCreatedBy == MISSION_CHAR && bIsFreeToAttack)
 		return true;
 	bool notMelee = !GetWeapon()->IsTypeMelee();
 	if(notMelee)

@@ -199,15 +199,15 @@ CPed::FindLedge(sLedge *ledge)
 	CVector normal = point.GetNormal();
 	normal.z = 0.0f;
 	normal.Normalise();
+	float dot;
 	{
-		CVector side = -normal;
-		float dot = DotProduct(side, toWall);
+		dot = DotProduct(-normal, toWall);
 		bool facing = false;
-		side = CrossProduct(normal, CVector(0.0f, 0.0f, 1.0f));
-		float limit = 0.939f;
-		if(DotProduct(side, toWall) > 0.0f)
-			limit = 0.88f;
-		if(dot > limit)
+		CVector side = CrossProduct(normal, CVector(0.0f, 0.0f, 1.0f));
+		if(DotProduct(side, toWall) > 0.0f){
+			if(dot > 0.88f)
+				facing = true;
+		}else if(dot > 0.939f)
 			facing = true;
 		if(!facing){
 			ledge->found = false;
@@ -225,19 +225,18 @@ CPed::FindLedge(sLedge *ledge)
 		ledge->found = false;
 		return;
 	}
-	dir = from;
-	dir += GetForward() * (ledge->distance + 0.1f);
+	DebugLine(from, from + above);
+	dir = GetForward() * (ledge->distance + 0.1f) + from;
 	CEntity *entity;
-	CVector top = dir;
-	top += above;
-	if((miss = !CWorld::ProcessVerticalLine(top, dir.z, point, entity, true, true, false, true, false, false, nil))){
-		DebugLine(dir + above, dir);
+	if((miss = !CWorld::ProcessVerticalLine(above + dir, dir.z, point, entity, true, true, false, true, false, false, nil))){
+		DebugLine(above + dir, dir);
 		ledge->found = false;
 		return;
 	}
-	DebugLine(dir + above, point.point);
+	DebugLine(above + dir, point.point);
 	if(entity == nil || !entity->IsVehicle()){
-		if(DotProduct(point.GetNormal(), CVector(0.0f, 0.0f, 1.0f)) < 0.866f){
+		dot = DotProduct(point.GetNormal(), CVector(0.0f, 0.0f, 1.0f));
+		if(dot < 0.866f){
 			ledge->found = false;
 			return;
 		}

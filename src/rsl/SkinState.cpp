@@ -69,14 +69,16 @@ struct sSkinQuad {	// one quadword of the list, name ours
 		uint32 w[4];
 		uint64 d[2];
 	};
-	void SetTag(uint64 dma, uint32 vif0, uint32 vif1) { d[0] = dma; w[2] = vif0; w[3] = vif1; }
-	void Set(uint32 a, uint32 b, uint32 c) { w[0] = a; w[1] = b; w[2] = c; }
+	void SetTag(uint64 dma, uint32 vif0, uint32 vif1, void *addr = nil) { d[0] = dma | (uint64)(uint32)addr << 32; w[2] = vif0; w[3] = vif1; }
+	void Set(sSkinState *skin, uint32 data) { w[1] = skin->mask; w[0] = skin->numMatrices; w[2] = data; }
 };
 
 // With 64 matrices the number of vectors is 256, which the VIF wants to have as 0; but the original uses the 0 for the DMA controller as well, which then sends nothing
 static int32
 SendMatrices(uint32 data, sSkinState *skin)
 {
+	uint32 cnt = 0x10000000;	// DMA: what follows the tag
+	uint32 ref = 0x30000000;	// DMA: from another address
 	int32 size = 0;
 	uint32 bit = 1;
 	for(uint32 i = 0; i < 2; i++){
@@ -87,24 +89,20 @@ SendMatrices(uint32 data, sSkinState *skin)
 				if(num == 256)
 					num = 0;
 				p->SetTag(0x10000001, 0, 0x6C018000);	// DMA: 1 quadword from here; VIF: one vector to the beginning of the buffer
-				(p + 1)->Set(skin->numMatrices, skin->mask, data);
-				uint64 tag = 0x10000000;
-				tag |= num;
-				(p + 2)->SetTag(tag, 0, num << 16 | 0x6C008001);	// the matrices behind it
+				(p + 1)->Set(skin, data);
+				(p + 2)->SetTag(num | cnt, 0, num << 16 | 0x6C008001);	// the matrices behind it
 				memcpy(p + 3, skin->matrices[i], skin->numMatrices * 64);
 				p += num + 3;
-				p->SetTag(0x30000000, 0, skin->routines[i] | 0x14000000);	// run
+				p->SetTag(ref, 0, skin->routines[i] | 0x14000000);	// run
 			}else{
 				uint32 num = skin->numMatrices * 4;
 				sSkinQuad *p = (sSkinQuad*)gDisplayList.AllocQuads(4);
 				if(num == 256)
 					num = 0;
 				p->SetTag(0x10000001, 0, 0x6C018000);
-				(p + 1)->Set(skin->numMatrices, skin->mask, data);
-				uint64 tag = 0x30000000;
-				tag |= num;
-				(p + 2)->SetTag((uint64)(uint32)skin->matrices[i] << 32 | tag, 0, num << 16 | 0x6C008001);	// the matrices from where they are
-				(p + 3)->SetTag(0x30000000, 0, skin->routines[i] | 0x14000000);
+				(p + 1)->Set(skin, data);
+				(p + 2)->SetTag(num | ref, 0, num << 16 | 0x6C008001, skin->matrices[i]);	// the matrices from where they are
+				(p + 3)->SetTag(ref, 0, skin->routines[i] | 0x14000000);
 			}
 			size += 1 + skin->numMatrices * 4;
 		}

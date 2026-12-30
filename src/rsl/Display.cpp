@@ -16,7 +16,7 @@ extern uint8 vuProgram;	// 0x24B5A0
 extern uint8 vuSetWorld, vuLightsAfterWorld, vuLightsAfterView, vuSetView, vuSetProjection;	// 24B780, 24B7F0, 24B948, 24B9B8, 24BA18
 extern uint8 vuNoClipping, vuClipping;	// 24BC90, 24BCE8
 extern uint8 vuData;	// 0x3A1F40
-extern uint8 vuDataView, vuDataProjection, vuDataViewport, vuDataCamera, vuDataTextureMatrix, vuDataFormat, vuDataConstants, vuDataPlanes, vuDataGuardBand;	// 3A1F80, 3A1FC0, 3A2000, 3A2140, 3A2200, 3A2230, 3A2250, 3A22F0, 3A2350
+extern uint8 vuDataView, vuDataProjection, vuDataViewport, vuDataCamera, vuDataTextureMatrix, vuDataVertexFormat, vuDataConstants, vuDataPlanes, vuDataGuardBand;	// 3A1F80, 3A1FC0, 3A2000, 3A2140, 3A2200, 3A2230, 3A2250, 3A22F0, 3A2350
 extern uint8 vu0TestSphere, vu0TestSphere2, vu0TestBox, vu0TestBox2, vu0SetPlanes, vu0SetView, vu0SetWorld, vu0End;	// 2FA800, 2FA810, 2FA8E8, 2FA8F8, 2FAA30, 2FAA98, 2FAAB8, 2FABB0
 
 extern uint8 StagePosition, StageUV;	// 0x24BC70, 0x24CB50
@@ -45,7 +45,6 @@ void VuSetMatrix(uint32 program, const cVuMatrix *matrix);	// 0x2E3E50
 #define DMA_CALL 0x50000000
 #define DMA_TAG(tag, address) ((uint64)(int32)(address) << 32 | (tag))
 #define GIF_PACKED_AD(num) ((uint64)(num) | 1ULL << 60 | 0x8000)
-inline uint64 GifTag(uint32 num, uint32 end, uint32 numRegisters) { return (uint64)num | (uint64)numRegisters << 60 | (uint64)end << 15; }
 
 struct sGifTag { uint64 tag, regs; };
 struct sConstants {	// size 0x50
@@ -458,7 +457,7 @@ EnableFog(int32 context, bool on)
 void
 SetFogColour(uint32 colour)	// the register has red in the lowest byte
 {
-	SetGSRegister((uint64)GS_FOGCOL, (colour & 0xFF) << 16 | (colour & 0xFF00) | (colour >> 16 & 0xFF));
+	SetGSRegister(GS_FOGCOL, (colour & 0xFF) << 16 | (colour & 0xFF00) | (colour >> 16 & 0xFF));
 }
 
 void
@@ -477,15 +476,15 @@ SetFogRange(float start, float end)
 void
 SetScissor(int32 context, const sDisplayRect *rect)
 {
-	uint32 x0 = (uint32)(rect->x);
-	uint32 y0 = (uint32)(rect->y);
-	uint32 x1 = (uint32)(rect->x + rect->w - 1.0f);
-	uint32 y1 = (uint32)(rect->y + rect->h - 1.0f);
+	uint32 x0 = rect->x;
+	uint32 y0 = rect->y;
+	uint32 x1 = rect->x + rect->w - 1.0f;
+	uint32 y1 = rect->y + rect->h - 1.0f;
 	uint64 value = (uint64)y1 << 48 | (uint64)y0 << 32 | (uint64)x1 << 16 | x0;
 	if(context == 0)
-		SetGSRegister((uint64)GS_SCISSOR_1, value);
+		SetGSRegister(GS_SCISSOR_1, value);
 	else
-		SetGSRegister((uint64)GS_SCISSOR_2, value);
+		SetGSRegister(GS_SCISSOR_2, value);
 }
 
 bool
@@ -603,18 +602,34 @@ LoadTexture(int32 context, uint32 format, uint32 logWidth, uint32 logHeight, uin
 	packet->regs[0].reg = GS_TEXA;
 	packet->regs[0].value = (uint64)(transparency & 0xFF) << 32;
 	packet->regs[1].reg = (uint32)(context + GS_MIPTBP1_1);
-	packet->regs[1].value = (uint64)(1 << bufferWidth[3]) << 54 | (uint64)(address[3] >> 6) << 40 | (uint64)(1 << bufferWidth[2]) << 34 | (uint64)(address[2] >> 6) << 20 | (uint64)(uint32)(1 << bufferWidth[1]) << 14 | address[1] >> 6;
+	uint32 base1 = address[1] >> 6;
+	uint32 width1 = 1 << bufferWidth[1];
+	uint32 base2 = address[2] >> 6;
+	int32 width2 = 1 << bufferWidth[2];
+	uint32 base3 = address[3] >> 6;
+	int32 width3 = 1 << bufferWidth[3];
+	packet->regs[1].value = (uint64)width3 << 54 | (uint64)base3 << 40 | (uint64)width2 << 34 | (uint64)base2 << 20 | (uint64)width1 << 14 | base1;
 	packet->regs[2].reg = (uint32)(context + GS_MIPTBP2_1);
-	packet->regs[2].value = (uint64)(uint32)(1 << bufferWidth[6]) << 54 | (uint64)(address[6] >> 6) << 40 | (uint64)(uint32)(1 << bufferWidth[6]) << 34 | (uint64)(address[5] >> 6) << 20 | (uint64)(uint32)(1 << bufferWidth[4]) << 14 | address[4] >> 6;
+	uint32 base4 = address[4] >> 6;
+	uint32 width4 = 1 << bufferWidth[4];
+	uint32 base5 = address[5] >> 6;
+	uint32 width5 = 1 << bufferWidth[6];
+	uint32 base6 = address[6] >> 6;
+	uint32 width6 = 1 << bufferWidth[6];
+	packet->regs[2].value = (uint64)width6 << 54 | (uint64)base6 << 40 | (uint64)width5 << 34 | (uint64)base5 << 20 | (uint64)width4 << 14 | base4;
 	packet->regs[3].reg = GS_TEXFLUSH;
 	packet->regs[3].value = 0x42;	// any value
 
 	uint64 tex0;
 	current = gTextureSpace[context].address;
-	if(alpha)
-		tex0 = (uint64)logHeight << 30 | 1ULL << 34 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)(uint32)(1 << bufferWidth[0]) << 14 | current >> 6;
-	else
-		tex0 = (uint64)logHeight << 30 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)(uint32)(1 << bufferWidth[0]) << 14 | current >> 6;
+	uint64 useAlpha = 1ULL << 34;	// TCC
+	if(alpha){
+		uint32 base = current >> 6;
+		tex0 = (uint64)logHeight << 30 | useAlpha | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)(uint32)(1 << bufferWidth[0]) << 14 | base;
+	}else{
+		uint32 base = current >> 6;
+		tex0 = (uint64)logHeight << 30 | (uint64)logWidth << 26 | (uint64)format << 20 | (uint64)(uint32)(1 << bufferWidth[0]) << 14 | base;
+	}
 	uint32 flags[2] = { DIRTY_TEX0, DIRTY_TEX0_2 };
 	gTex0[context] = gTex0[context] & ~0x7FFFFFFFFULL | tex0;
 	gDirty |= flags[context];
@@ -746,7 +761,7 @@ Log2(float x)
 	powers.z = x;
 	powers.y = x * x;
 	powers.x = x * x * x;
-	return (float)exponent + DotProduct4(powers, *(const CVuVector*)gLogCoefficients);
+	return exponent + DotProduct4(powers, *(const CVuVector*)gLogCoefficients);
 }
 
 void
@@ -923,13 +938,13 @@ inline void
 CollectTextureRegisters()
 {
 	if(gDirty & DIRTY_TEX0)
-		SetGSRegister((uint64)GS_TEX0_1, gTex0[0]);
+		SetGSRegister(GS_TEX0_1, gTex0[0]);
 	if(gDirty & DIRTY_TEX0_2)
-		SetGSRegister((uint64)GS_TEX0_2, gTex0[1]);
+		SetGSRegister(GS_TEX0_2, gTex0[1]);
 	if(gDirty & DIRTY_TEX1)
-		SetGSRegister((uint64)GS_TEX1_1, gTex1[0]);
+		SetGSRegister(GS_TEX1_1, gTex1[0]);
 	if(gDirty & DIRTY_TEX1_2)
-		SetGSRegister((uint64)GS_TEX1_2, gTex1[1]);
+		SetGSRegister(GS_TEX1_2, gTex1[1]);
 }
 
 struct sRegisterList { uint64 dma; uint32 vif[2]; sGifTag tag; };
@@ -943,10 +958,10 @@ SendGSRegisters()
 		list->vif[0] = VIF_FLUSHE;
 		list->dma = size | DMA_CNT;
 		list->vif[1] = VIF_DIRECT(size);
-		list->tag.tag = GifTag(gNumGSRegisters, 1, 1);
+		list->tag.tag = PackGifTag(gNumGSRegisters, 1, 1);
 		list->tag.regs = 0xE;
 		tGSRegister *regs = (tGSRegister*)list;
-		for(uint32 i = 0; i < (uint32)gNumGSRegisters; i++){
+		for(uint32 i = 0; i < gNumGSRegisters; i++){
 			regs[i + 2].value = gaGSRegisters[i].value;
 			regs[i + 2].reg = gaGSRegisters[i].reg;
 		}
@@ -1026,6 +1041,7 @@ DrawPart(cMatrixState *matrix)
 }
 
 struct sStreamTag {
+	void SetCommand(uint32 command) { *(uint64*)this = DMA_CNT; vif[0] = 0; vif[1] = command; }
 	uint32 dma, address, vif[2];
 	void Set(uint32 first, uint32 second, uint64 tag) { *(uint64*)this = tag; vif[0] = first; vif[1] = second; }	// order of the parameters from the code; name ours
 };
@@ -1041,18 +1057,19 @@ struct sStreamTag {
 void
 DrawStreams(const void *const *streams, uint32 numVertices, int32 format)
 {
-	uint32 first = 0, next, end;
+	uint32 first = 0;
 	uint32 numBatches = 0;
 	FlushConstants();
 	SendGSRegisters();
 	cVertexFormat layout;
 	layout.Create(gStageList->m_pVertexProgram, format, 0);
 	while(first != numVertices){
-		end = first + layout.numVertices;
-		next = end - 2;	// a strip: the last two vertices are used again
-		first = numVertices;
-		if(end < numVertices)
-			first = next;
+		uint32 end = first + layout.numVertices;
+		bool more = end < numVertices;
+		uint32 next = end - 2;	// a strip: the last two vertices are used again
+		if(!more)
+			next = numVertices;
+		first = next;
 		numBatches++;
 	}
 	uint32 bits = format;
@@ -1071,12 +1088,12 @@ DrawStreams(const void *const *streams, uint32 numVertices, int32 format)
 	first = 0;
 	while(first != numVertices){
 		uint32 num = layout.numVertices;
-		end = first + num;
-		next = end - 2;
-		if(end >= numVertices){
+		uint32 next;
+		if(first + num >= numVertices){
 			next = numVertices;
 			num = numVertices - first;
-		}
+		}else
+			next = first + num - 2;
 		uint32 command = layout.commands[4] - 1 | 0x6C018000;
 		*(uint64*)tag = DMA_CNT | 1;
 		tag->vif[0] = 0;
@@ -1093,7 +1110,7 @@ DrawStreams(const void *const *streams, uint32 numVertices, int32 format)
 		STREAM(8, 2, 3, 0x6C008000)
 		STREAM(0x10, 4, 4, 0x6C008000)
 		STREAM(0x20, 5, 5, 0x6C008000)
-		tag->Set(0, 0x14000006, DMA_CNT);	// MSCAL 6: draw
+		tag->SetCommand(0x14000006);	// MSCAL 6: draw
 		first = next;
 		tag++;
 	}
@@ -1404,7 +1421,7 @@ RslCalcScreenZ(float z)
 {
 	float w = gProjectionToScreen.at.w * z;
 	float screenZ = gProjectionToScreen.at.z * z + gProjectionToScreen.pos.z;
-	return (uint32)(screenZ / w);
+	return screenZ / w;
 }
 
 struct sPositionRange { RslV4 scale, offset; uint32 vif[4]; };

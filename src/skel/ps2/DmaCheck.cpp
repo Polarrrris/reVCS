@@ -29,7 +29,7 @@ enum { DMA_VIF0, DMA_VIF1, DMA_GIF, DMA_FROM_IPU, DMA_TO_IPU, DMA_SIF0, DMA_SIF1
 
 int32 DebugAddLine(char *text);
 int32 DebugMessage(int32 number, int32 kind, const char *text);
-int32 DEBUG_addField(uint32 type, char *line, char *format, ...);
+void DEBUG_addField(uint32 type, char *line, char *format, ...);
 
 struct sDmaTag { uint32 m_words[4]; };	// REFE to END and the size in the first word, the address in the second
 
@@ -167,21 +167,22 @@ CheckDmaData(uint32 address)
 int32
 CheckDmaTag()
 {
-	struct { uint32 first[4], end[4]; } areas;
+	uint32 first[4], end[4];
 	int32 i;
 	int32 result = 0;
+	uint32 id;
 	sDmaTag *tag = (sDmaTag*)DmaToMemoryAddress(gDmaRegisters->m_tagAddress);
 	uint32 word = tag->m_words[0];
 	uint32 tagAddress = tag->m_words[1];
 	uint32 address;
 	int32 transferTag = gDmaRegisters->m_transferTag;
-	int32 depth = gDmaRegisters->m_stackDepth;
-	uint32 id = word >> 28 & 7;
+	id = word >> 28 & 7;
 	int32 size = word & 0xFFFF;
 	int32 interrupt = word >> 31;
 	int32 priority = word >> 26 & 3;
 
 	address = tagAddress;
+	int32 depth = gDmaRegisters->m_stackDepth;
 
 	gDmaLine[0] = '\0';
 	DEBUG_addField(FIELD_NAME, gDmaLine, ESC "[42m" ESC "[30mDMA %s%s %-4s" ESC "[0m [" ESC "[36m%08x" ESC "[0m]", depth ? "->" : "  ", depth == 2 ? "->" : "  ",
@@ -216,30 +217,30 @@ CheckDmaTag()
 	int32 numAreas = 0;
 	if(id == CHECK_TAG_REF || id == CHECK_TAG_REFE || id == CHECK_TAG_REFS){
 		if(transferTag){
-			areas.first[numAreas] = (uint32)tag;
-			areas.end[numAreas] = (uint32)(tag + 1);
+			first[numAreas] = (uint32)tag;
+			end[numAreas] = (uint32)(tag + 1);
 			numAreas++;
 		}
 		if(size){
-			areas.first[numAreas] = DmaToMemoryAddress(address);
-			areas.end[numAreas] = areas.first[numAreas] + size * 16;
+			first[numAreas] = DmaToMemoryAddress(address);
+			end[numAreas] = first[numAreas] + size * 16;
 			numAreas++;
 		}
 	}else{
 		if(transferTag)
-			areas.first[0] = (uint32)tag;
+			first[0] = (uint32)tag;
 		else
-			areas.first[0] = (uint32)(tag + 1);
+			first[0] = (uint32)(tag + 1);
 		if(size || transferTag){
-			areas.end[numAreas] = (uint32)(tag + (size + 1));
+			end[numAreas] = (uint32)(tag + (size + 1));
 			numAreas++;
 		}
 	}
 	for(i = 0; i < numAreas; i++){
-		int32 areaResult = CheckDmaAddress(MemoryToDmaAddress(areas.first[i]), "Transfer start address");
-		areaResult |= CheckDmaAddress(MemoryToDmaAddress(areas.end[i] - 16), "Transfer end address");
+		int32 areaResult = CheckDmaAddress(MemoryToDmaAddress(first[i]), "Transfer start address");
+		areaResult |= CheckDmaAddress(MemoryToDmaAddress(end[i] - 16), "Transfer end address");
 		if(areaResult & (DEBUG_EXIT | DEBUG_FATAL)){
-			sprintf(gDebugInitError, "Data to be transferred falls outside main mem/scratch pad RAM. [%08x -> %08x]", areas.first[i], areas.end[i]);
+			sprintf(gDebugInitError, "Data to be transferred falls outside main mem/scratch pad RAM. [%08x -> %08x]", first[i], end[i]);
 			result |= DmaMessage(40, DEBUG_FATAL, 0, gDebugInitError);
 			break;
 		}
@@ -249,19 +250,18 @@ CheckDmaTag()
 	else
 		for(i = 0; i < numAreas; i++)
 			DEBUG_addField(FIELD_LINE, gDmaLine, "Transfers: [" ESC "[33m%08x" ESC "[0m->" ESC "[33m%08x" ESC "[0m) [len(qwords):" ESC "[32m0x%x" ESC "[0m]%s",
-				areas.first[i], areas.end[i], (areas.end[i] - areas.first[i]) / 16, i == 0 && transferTag ? " (Includes DMA tag)" : "");
+				first[i], end[i], (end[i] - first[i]) / 16, i == 0 && transferTag ? " (Includes DMA tag)" : "");
 	gNumDmaTags[id]++;
 	for(i = 0; i < numAreas; i++)
-		gNumDmaQuads[id] += (areas.end[i] - areas.first[i]) / 16;
+		gNumDmaQuads[id] += (end[i] - first[i]) / 16;
 
 	// what the hardware does
 	gDmaRegisters->m_size = size;
 	if(id < NUM_DMA_TAGS){
-		uint32 from;
 		switch(id){
 		case CHECK_TAG_CNT:
 			gNextDmaTag = (uint32)(tag + (size + 1));
-			from = (uint32)(tag + 1);
+			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		case CHECK_TAG_REFE:
 		case CHECK_TAG_REF:
@@ -270,14 +270,14 @@ CheckDmaTag()
 				gNextDmaTag = 0;
 			else
 				gNextDmaTag = MemoryToDmaAddress((uint32)(tag + 1));
-			from = address;
+			gDmaRegisters->m_address = MemoryToDmaAddress(address);
 			break;
 		case CHECK_TAG_END:
 			gNextDmaTag = 0;
-			from = (uint32)(tag + 1);
+			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		case CHECK_TAG_RET: {
-			int32 calls = gDmaRegisters->m_stackDepth;
+			uint8 calls = gDmaRegisters->m_stackDepth;
 			if(calls == 0){
 				gNextDmaTag = 0;
 				result |= DmaMessage(1030, DEBUG_WARNING, (uint32)tag, "RET tag encountered, but the call stack is not empty!");
@@ -287,16 +287,16 @@ CheckDmaTag()
 				gNextDmaTag = gDmaRegisters->m_stack[1];
 			else
 				DEBUG_ERROR(610, ("Logic error - ASP of CHCR is > 2\n"));
-			from = (uint32)(tag + 1);
+			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		}
 		case CHECK_TAG_NEXT:
 			gNextDmaTag = MemoryToDmaAddress(address);
-			from = (uint32)(tag + 1);
+			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		case CHECK_TAG_CALL: {
 			gNextDmaTag = MemoryToDmaAddress(address);
-			int32 calls = gDmaRegisters->m_stackDepth;
+			uint8 calls = gDmaRegisters->m_stackDepth;
 			if(calls == 0){
 				gDmaRegisters->m_stack[0] = (uint32)(tag + (size + 1));
 				gDmaRegisters->m_stackDepth++;
@@ -307,11 +307,10 @@ CheckDmaTag()
 				gNextDmaTag = 0;
 				result |= DmaMessage(60, DEBUG_EXIT, (uint32)tag, "DMA tag of type CALL encountered, but call stack is full!");
 			}
-			from = (uint32)(tag + 1);
+			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		}
 		}
-		gDmaRegisters->m_address = MemoryToDmaAddress(from);
 	}
 	if(gDmaPrintLines)
 		result |= DebugAddLine(gDmaLine);

@@ -110,7 +110,7 @@ AudioDecoderEndPut(sAudioDecoder *ad, int32 size)	// 0x1ec878
 		uint32 rest = sizeof(sSpuHeader) + sizeof(sSpuBody) - ad->m_headerCount;
 		int32 header = rest < size ? rest : size;
 		ad->m_headerCount += header;
-		if((uint32)ad->m_headerCount >= sizeof(sSpuHeader) + sizeof(sSpuBody))
+		if(ad->m_headerCount >= sizeof(sSpuHeader) + sizeof(sSpuBody))
 			ad->m_state = AD_STATE_PRESET;
 		size -= header;
 	}

@@ -62,12 +62,12 @@ CEntity::CEntity()
 	bDontStream = false;
 	bUnderwater = false;
 	bHasPreRenderEffects = false;
-	bUnk48_52 = false;
+	bWaitsForCollision = false;
 	bIsTreeModel = false;
-	bUnk17 = false;
-	bUnk18 = false;
-	bUnk19 = false;
-	bUnk48_51 = false;
+	bIsNetVehicle = false;
+	bIsNetPed = false;
+	bHiddenByCamera = false;
+	bIsHidden = false;
 
 	m_scanCode = 0;
 	m_modelIndex = -1;
@@ -89,7 +89,7 @@ void
 CEntity::SetModelIndex(uint32 id)
 {
 	m_modelIndex = id;
-	unk_58 = id;
+	m_modelIndex2 = id;
 	bIsTreeModel = ::IsTreeModel(m_modelIndex);
 	if(bIsTreeModel == true)
 		bDrawLast = true;
@@ -101,7 +101,7 @@ void
 CEntity::SetModelIndexNoCreate(uint32 id)
 {
 	m_modelIndex = id;
-	unk_58 = id;
+	m_modelIndex2 = id;
 	bIsTreeModel = ::IsTreeModel(m_modelIndex);
 	if(bIsTreeModel == true)
 		bDrawLast = true;
@@ -112,6 +112,8 @@ CEntity::SetModelIndexNoCreate(uint32 id)
 bool
 IsTextureLoaded(int id, CBaseModelInfo *mi)
 {
+	int32 slot = mi->m_texlistSlot;
+	if(slot == 1) slot = 0; else slot = -1;	// a guess: the original reads the slot and compares it with 1, nothing else is left
 	return true;
 }
 
@@ -138,7 +140,7 @@ CEntity::CreateRslObject()
 int32
 CEntity::GetModelIndex2()
 {
-	return unk_58;
+	return m_modelIndex2;
 }
 
 void
@@ -298,7 +300,7 @@ CEntity::Render()
 	if(m_rslObject){
 		if(IsObject() && ((CObject*)this)->bIsPickup && CCutsceneMgr::GetRunning())
 			return;
-		if(bUnk48_52)
+		if(bWaitsForCollision)
 			return;
 		if(RslObjectGetType(m_rslObject) == RSL_ELEMENT)
 			RslElementRender((RslElement*)m_rslObject);
@@ -327,7 +329,7 @@ CEntity::GetIsTouching(const CVector &center, float radius)
 bool
 CEntity::IsVisible()
 {
-	if(m_rslObject && bIsVisible != false && !bUnk48_52)
+	if(m_rslObject && bIsVisible != false && !bWaitsForCollision)
 		return GetIsOnScreen();
 	return false;
 }
@@ -560,13 +562,13 @@ inline bool IsZeroF(float f) { return f > -0.000001f && f <= 0.000001f; }
 
 // Keeps an entity that stands where the collision is not loaded waiting below the map, and puts it on the ground once it is
 CSector*
-CEntity::unk_vt58()
+CEntity::WaitForCollision()
 {
 	if(Is7())
 		return nil;
 	if(CModelInfo::IsBoatModel(GetModelIndex()))
 		return nil;
-	if(unk_vt18())
+	if(IsCutsceneObject())
 		return nil;
 	if(!GetUsesCollision())
 		return nil;
@@ -575,8 +577,8 @@ CEntity::unk_vt58()
 	if(!CColStore::HasCollisionLoaded(this)){
 		if(IsPed() && ((CPed*)this)->CharCreatedBy == RANDOM_CHAR)
 			bRemoveFromWorld = true;
-		if(bUnk48_52 && GetPosition().z < gGroundHeight){
-			bUnk48_52 = false;
+		if(bWaitsForCollision && GetPosition().z < gGroundHeight){
+			bWaitsForCollision = false;
 			CVector up(0.0f, 0.0f, 1.0f);
 			CVector forward = CrossProduct(up, GetRight());
 			CVector right = CrossProduct(forward, up);
@@ -584,15 +586,15 @@ CEntity::unk_vt58()
 			mat.SetAxes(right, forward, up);
 			GetMatrix() = mat;
 		}
-		if(!bUnk48_52){
+		if(!bWaitsForCollision){
 			bIsStatic = false;
-			SetUnk48_52(true);
+			SetWaitsForCollision(true);
 			pos.z = gGroundHeight + 0.5f;
 			pos.z += GetBoundRadius();
 			SetPosition(pos);
 		}
-	}else if(bUnk48_52){
-		bUnk48_52 = false;
+	}else if(bWaitsForCollision){
+		bWaitsForCollision = false;
 		float z2 = 10000.0f;
 		float z1 = 10000.0f;
 		CColPoint point;
@@ -635,7 +637,7 @@ CEntity::unk_vt58()
 				if(CWaterLevel::GetWaterLevel(px, py, 9.6f, &waterZ, false))
 					pz = waterZ;
 				else
-					SetUnk48_52(true);
+					SetWaitsForCollision(true);
 			}
 		}else if(IsClose(z2, 10000.0f)){
 			z = z1;
@@ -662,10 +664,10 @@ CEntity::unk_vt58()
 			mat.SetAxes(forward, normal);
 			GetMatrix() = mat;
 		}
-		unk_vt5C();
+		OnCollisionLoaded();
 	}
 
-	if(bUnk48_52)
+	if(bWaitsForCollision)
 		return CWorld::GetSector(GetSectorIndexX(pos.x), GetSectorIndexY(pos.y));
 	return nil;
 }

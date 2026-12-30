@@ -37,8 +37,7 @@ PushSwimmerBack(CPed *ped)	// 0x1aab38, called by CPed::ProcessControl for the p
 					if(border - gPushDistance < pos.x){
 						float push = border - pos.x;
 						push = (push - gPushDistance) / gPushDistance;
-						push = Clamp(push, -1.0f, 1.0f);
-						ped->ApplyMoveForce(gPushForce * push, 0.0f, 0.0f);
+						ped->ApplyMoveForce(gPushForce * (push = ClampR(push, -1.0f, 1.0f)), 0.0f, 0.0f);
 						gfUnk486520 = -push;
 					}
 				}

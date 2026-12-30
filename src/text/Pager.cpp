@@ -14,7 +14,7 @@ void CPager::Init()
 
 void CPager::Process()
 {
-	if(m_messages[0].m_pText != nil && m_messages[0].m_nCurrentPosition >= (int32)m_messages[0].m_nStringLength){
+	if(m_messages[0].m_pText != nil && m_messages[0].m_nCurrentPosition >= m_messages[0].m_nStringLength){
 		m_messages[0].m_pText = nil;
 		int16 i = 0;
 		while(i < NUMPAGERMESSAGES-1 && m_messages[i + 1].m_pText != nil){

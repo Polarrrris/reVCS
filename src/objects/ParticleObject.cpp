@@ -380,8 +380,7 @@ CParticleObject::UpdateAll(void)
 	}
 }
 
-// a random number from -range to range; name ours
-static inline float RandomPlusMinus(float range) { float low = -range; return low + (range - low) * base::RandomReal(); }
+static inline float RandomInRange(float low, float high) { return CGeneral::GetRandomNumberInRange(low, high); }
 
 void CParticleObject::UpdateClose(void)
 {
@@ -472,9 +471,9 @@ void CParticleObject::UpdateClose(void)
 						float size = m_fSize * 0.2f;
 						CVector veloffset = fireballvel * 0.35f;
 						for(int32 i = 0; i < m_nNumEffectCycles; i++) {
-							fireballvel.x += RandomPlusMinus(veloffset.x);
-							fireballvel.y += RandomPlusMinus(veloffset.y);
-							fireballvel.z += RandomPlusMinus(veloffset.z);
+							fireballvel.x += RandomInRange(-veloffset.x, veloffset.x);
+							fireballvel.y += RandomInRange(-veloffset.y, veloffset.y);
+							fireballvel.z += RandomInRange(-veloffset.z, veloffset.z);
 							CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, nil, size, CRGBA(80, 80, 80, 255));
 						}
 					}
@@ -506,13 +505,13 @@ void CParticleObject::UpdateClose(void)
 						CVector vel = this->m_vecTarget;
 
 						if ( vel.x != 0.0f )
-							vel.x += RandomPlusMinus(this->m_fRandVal);
+							vel.x += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 						
 						if ( vel.y != 0.0f )
-							vel.y += RandomPlusMinus(this->m_fRandVal);
+							vel.y += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 						
 						if ( vel.z != 0.0f )
-							vel.z += RandomPlusMinus(this->m_fRandVal);
+							vel.z += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 						
 						CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, nil, this->m_fSize,
 							CGeneral::GetRandomNumberInRange(-6, 6));
@@ -524,12 +523,12 @@ void CParticleObject::UpdateClose(void)
 				case POBJECT_PED_WATER_SPLASH:
 				{
 					RslRGBA colorsmoke = { 255, 255, 255, 196 };
-					float smokeMin = 0.1f, smokeMax = 0.8f;
-					float velZMin = 0.04f, velZMax = 0.08f;
-					float splashMin = 0.1f, splashMax = 0.5f;
-					float sizeMin = 0.4f, sizeMax = 1.0f;
-					float velXYMin = -0.25f, velXYMax = 0.25f;
-					float upZMin = 0.05f, upZMax = 0.25f;
+					const float smokeMin = 0.1f, smokeMax = 0.8f;
+					const float velZMin = 0.04f, velZMax = 0.08f;
+					const float splashMin = 0.1f, splashMax = 0.5f;
+					const float sizeMin = 0.4f, sizeMax = 1.0f;
+					const float velXYMin = -0.25f, velXYMax = 0.25f;
+					const float upZMin = 0.05f, upZMax = 0.25f;
 					CVector pos = GetPosition();
 					CVector vel = m_vecTarget;
 					float radius = 0.75f;
@@ -621,10 +620,10 @@ void CParticleObject::UpdateClose(void)
 				case POBJECT_CAR_WATER_SPLASH:
 				{
 					RslRGBA colorsmoke = { 255, 255, 255, 196 };
-					float velXYMin = -0.5f, velXYMax = 0.5f;
-					float velZMin = 0.01f, velZMax = 0.03f;
-					float sideMin = -0.1f, sideMax = 0.1f;
-					float upMin = 0.26f, upMax = 0.53f;
+					const float velXYMin = -0.5f, velXYMax = 0.5f;
+					const float velZMin = 0.01f, velZMax = 0.03f;
+					const float sideMin = -0.1f, sideMax = 0.1f;
+					const float upMin = 0.26f, upMax = 0.53f;
 					CVector pos = GetPosition();
 					CVector vel = m_vecTarget;
 					float radius = 2.0f;
@@ -715,8 +714,8 @@ void CParticleObject::UpdateClose(void)
 					{
 						CVector splashpos = pos;
 						
-						splashpos.x += RandomPlusMinus(size);
-						splashpos.y += RandomPlusMinus(size);
+						splashpos.x += RandomInRange(-size, size);
+						splashpos.y += RandomInRange(-size, size);
 
 						if ( CGeneral::GetRandomNumber() & 1 )
 						{
@@ -778,8 +777,8 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_WATER_FOUNTAIN_VERT:
 				{
-					float velZMin = 0.004f, velZMax = 0.008f;
-					float sizeMin = 0.001f, sizeMax = 0.005f;
+					const float velZMin = 0.004f, velZMax = 0.008f;
+					const float sizeMin = 0.001f, sizeMax = 0.005f;
 					CVector pos = GetPosition();
 					CVector vel = m_vecTarget;
 					float radius = 0.015f;
@@ -848,13 +847,13 @@ void CParticleObject::UpdateClose(void)
 							CVector vel = this->m_vecTarget;
 							
 							if ( vel.x != 0.0f )
-								vel.x += RandomPlusMinus(this->m_fRandVal);
+								vel.x += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 							
 							if ( vel.y != 0.0f )
-								vel.y += RandomPlusMinus(this->m_fRandVal);
+								vel.y += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 							
 							if ( vel.z != 0.0f )
-								vel.z += RandomPlusMinus(this->m_fRandVal);
+								vel.z += RandomInRange(-this->m_fRandVal, this->m_fRandVal);
 							
 							CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, nil,
 								this->m_fSize, this->m_Color);

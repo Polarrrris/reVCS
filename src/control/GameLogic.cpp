@@ -130,12 +130,12 @@ CGameLogic::Update()
 			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
 			PassTime(720);
 			CHud::Instance()->bScriptDontDisplayRadar = false;
-			CHud::Instance()->unk_2C24 = 0;
+			CHud::Instance()->m_cameraDontDisplayRadar = 0;
 			CCarCtrl::CarDensityMultiplier = 1.0f;
 			CRubbish::SetVisibility(true);
 			RestorePlayerStuffDuringResurrection(pPlayerInfo->m_pPed, vecRestartPos, fRestartHeading);
 			TheCamera.Process();
-			cEmpireManager::Instance()->unk_2E4428();
+			cEmpireManager::Instance()->UpdateSites();
 			SortOutStreamingAndMemory(pPlayerInfo->m_pPed->GetPosition());
 			AfterDeathArrestSetUpShortCutTaxi();
 			TheCamera.m_fCamShakeForce = 0.0f;
@@ -147,7 +147,7 @@ CGameLogic::Update()
 		if(time >= 0x1200){
 			pPlayerInfo->m_WBState = WBSTATE_PLAYING;
 			if(pPlayerInfo->m_pPed && pPlayerInfo->m_pPed->m_pFight)
-				pPlayerInfo->m_pPed->unk_22FEF0();
+				pPlayerInfo->m_pPed->SetFightStyle();
 			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
 			if(CRestart::bFadeInAfterNextDeath){
 				TheCamera.SetFadeColour(200, 200, 200);
@@ -165,7 +165,7 @@ CGameLogic::Update()
 		}
 		// the names of the files with what the police says are made, but nothing is loaded
 		if(!CTheScripts::IsPlayerOnAMission() && pPlayerInfo->m_nBustedAudioStatus == BUSTEDAUDIO_NONE){
-			if(CGeneral::GetRandomNumberInRange((int32)0, 4) == 0){
+			if(CGeneral::GetRandomNumberInRange(0, 4) == 0){
 				char name[12];
 				pPlayerInfo->m_nBustedAudioStatus = BUSTEDAUDIO_LOADING;
 				if(pPlayerInfo->m_nCurrentBustedAudio < 10)
@@ -213,7 +213,7 @@ CGameLogic::Update()
 			pPlayerInfo->m_pPed->ClearWeapons();
 			AfterDeathArrestSetUpShortCutTaxi();
 			TheCamera.Process();
-			cEmpireManager::Instance()->unk_2E4428();
+			cEmpireManager::Instance()->UpdateSites();
 			SortOutStreamingAndMemory(pPlayerInfo->m_pPed->GetPosition());
 			TheCamera.m_fCamShakeForce = 0.0f;
 			TheCamera.m_mblur.Reset();
@@ -251,7 +251,7 @@ CGameLogic::Update()
 			RestorePlayerStuffDuringResurrection(pPlayerInfo->m_pPed, vecRestartPos, fRestartHeading);
 			RemoveShortCutDropOffPointForMission();
 			TheCamera.Process();
-			cEmpireManager::Instance()->unk_2E4428();
+			cEmpireManager::Instance()->UpdateSites();
 			SortOutStreamingAndMemory(pPlayerInfo->m_pPed->GetPosition());
 			TheCamera.m_fCamShakeForce = 0.0f;
 			TheCamera.m_mblur.Reset();
@@ -288,7 +288,7 @@ CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector
 	pPlayerPed->m_fHealth = 100.0f;
 	pPlayerPed->m_fArmour = 0.0f;
 	pPlayerPed->bIsVisible = true;
-	pPlayerPed->m_nUnk1D8_12 = 0;
+	pPlayerPed->m_nFootprintKind = 0;
 	pPlayerPed->bIsFrozen = false;
 	pPlayerPed->m_bloodyFootprintCountOrDeathTime = 0;
 	pPlayerPed->m_nDrunkenness = 0;
@@ -337,7 +337,7 @@ CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector
 	CWorld::Players[CWorld::PlayerInFocus].m_pPed->Dress();
 	CTimer::Update();
 	CHud::Instance()->ResetWastedText();
-	CHud::Instance()->Set18(0);
+	CHud::Instance()->SetScriptZoneName(0);
 	CUserDisplay::PlaceName.Display();
 	CHud::Instance()->SetLastZoneName(CHud::Instance()->GetZoneName());
 	CHud::Instance()->m_ZoneState = 3;
@@ -356,7 +356,7 @@ CGameLogic::RestoreNetworkPlayerDuringResurrection(CPlayerPed *pPlayerPed, CVect
 	pPlayerPed->m_fHealth = 100.0f;
 	pPlayerPed->m_fArmour = 0.0f;
 	pPlayerPed->bIsVisible = true;
-	pPlayerPed->m_nUnk1D8_12 = 0;
+	pPlayerPed->m_nFootprintKind = 0;
 	pPlayerPed->m_bloodyFootprintCountOrDeathTime = 0;
 	pPlayerPed->ClearAdrenaline();
 	pPlayerPed->m_fCurrentStamina = pPlayerPed->m_fMaxStamina;
@@ -466,7 +466,7 @@ CGameLogic::UpdateShortCut()
 	case SHORTCUT_IDLE:
 		if((FindPlayerPed()->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || FindPlayerPed()->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) &&
 		   FindPlayerPed()->m_carInObjective == pShortCutTaxi){
-			FindPlayerPed()->SetUnk1D0_48(true);
+			FindPlayerPed()->SetOnlySitsInRear(true);
 			FindPlayerPed()->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, pShortCutTaxi);
 			if(FindPlayerPed()->m_nPedState == PED_ENTER_CAR && FindPlayerPed()->m_carInObjective == pShortCutTaxi && pShortCutTaxi->pDriver){
 				ShortCutState = SHORTCUT_GETTING_IN;
@@ -481,7 +481,7 @@ CGameLogic::UpdateShortCut()
 		if((pShortCutTaxi->GetPassenger(0) == FindPlayerPed() ||
 		    pShortCutTaxi->GetPassenger(1) == FindPlayerPed() ||
 		    pShortCutTaxi->GetPassenger(2) == FindPlayerPed()) && pShortCutTaxi->pDriver){
-			if(FindPlayerPed() && pShortCutTaxi->m_fHealth < pShortCutTaxi->unk_278){
+			if(FindPlayerPed() && pShortCutTaxi->m_fHealth < pShortCutTaxi->m_fMaxHealth){
 				FindPlayerPed()->SetObjective(OBJECTIVE_LEAVE_CAR, pShortCutTaxi);
 				AbandonShortCutIfTaxiHasBeenMessedWith();
 			}else{
@@ -523,7 +523,7 @@ CGameLogic::UpdateShortCut()
 			FindPlayerPed()->SetObjective(OBJECTIVE_LEAVE_CAR, pShortCutTaxi);
 			FindPlayerPed()->SetCarInObjective(pShortCutTaxi);
 			ShortCutState = SHORTCUT_GETTING_OUT;
-			FindPlayerPed()->SetUnk1D0_48(false);
+			FindPlayerPed()->SetOnlySitsInRear(false);
 			FindPlayerPed()->m_Wanted.m_bIgnoredByCops = false;
 		}
 		break;
@@ -559,7 +559,7 @@ CGameLogic::AbandonShortCutIfTaxiHasBeenMessedWith()
 	   pShortCutTaxi->pDriver->m_nPedState == PED_DRAG_FROM_CAR ||
 	   pShortCutTaxi->pDriver->m_nPedState == PED_ON_FIRE ||
 	   pShortCutTaxi->pDriver->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE ||
-	   pShortCutTaxi->m_fHealth < pShortCutTaxi->unk_278 ||
+	   pShortCutTaxi->m_fHealth < pShortCutTaxi->m_fMaxHealth ||
 	   pShortCutTaxi->bRenderScorched != 0){
 		if(FindPlayerPed())
 			CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pShortCutTaxi);

@@ -21,7 +21,7 @@ struct sEmpireSite {	// 0x50 bytes, one property on the map
 	int32 m_owner;		// 0x00, gang, -1: nobody; index of cEmpireManager::m_gang
 	int32 m_business;	// 0x04
 	int32 m_size;		// 0x08, 1 to 3
-	int32 unk_0C;		// condition of the building, m_size + 1 at most (GetHealth)
+	int32 m_condition;	// 0x0C, condition of the building, m_size + 1 at most (GetHealth)
 	int32 m_state;		// 0x10; 3: under attack, 5: no business
 	int32 m_model;		// 0x14, model that is wanted now, -1: none
 	bool4 m_bLod;		// 0x18, m_model is the one for the distance
@@ -54,7 +54,7 @@ class cEmpireManager : public base::cSingleton<cEmpireManager> { public:	// size
 	cEmpireManager();	// 0x2E3568
 	virtual ~cEmpireManager();	// 0x2E4278
 	void RemoveAllBuildings();	// 0x2E43C8
-	void unk_2E4428();	// 0x2E4428, Update: chooses and requests the models, puts up and removes the buildings; called by the scripts after each change, after death and arrest and at the end of a failed mission
+	void UpdateSites();	// 0x2E4428, Update: chooses and requests the models, puts up and removes the buildings; called by the scripts after each change, after death and arrest and at the end of a failed mission
 	int32 AddSite(const CVector &pos, float heading);	// 0x2E45A8
 	int32 AddSite(const CVector &pos, float x, float y, float z, float w);	// 0x2E4A60, rotation as a quaternion about the z axis
 	sEmpireSite *GetSite(int32 i);	// 0x2E4AC8

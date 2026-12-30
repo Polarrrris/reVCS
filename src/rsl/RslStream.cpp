@@ -82,9 +82,9 @@ RslfSeek(void *f, long offset, int32 origin)
 	if(origin == 0)
 		file->position = offset;
 	else if(origin == 1)
-		file->position += (int32)offset;
+		file->position += offset;
 	else if(origin == 2)
-		file->position = UmdGetSize(file->file) - (int32)offset;
+		file->position = UmdGetSize(file->file) - offset;
 	int32 size = UmdGetSize(file->file);
 	int32 position = file->position;
 	int32 result = 0;

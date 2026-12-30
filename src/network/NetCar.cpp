@@ -140,16 +140,48 @@ void cNetCarStates::FindNodes()
 
 void CNetCar::Render() {}
 
-inline void AddWheelDirtAndWater(CColPoint &colpoint, int32 drawParticles) {}	// only the state is still fetched for it
+inline bool AddWheelDirtAndWater(CColPoint &colpoint, int32 drawParticles) { return false; }	// inferred: nothing but the fetch of the state is left of it; the block behind it in PreRender is deleted, but it separates the code before and after
 static float speedSq;
-// Wheel particles, as in CAutomobile::PreRender
-inline void CNetCar::AddWheelParticles()
+void CNetCar::PreRender()
 {
-	cNetPedStates &base = *m_pStates;
+	CNetFourWheeler::PreRender();
+
+	cNetCarState *state = (cNetCarState*)GetStates()->FindAt(GetStates()->GetTime() - gNetGame.m_delay);
+	CMatrix mat;
+	CVector pos;
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+
+	if(GetModelIndex() == MI_RHINO){
+		mat.Attach(RslNodeGetMatrix(((cNetCarStates*)GetStates())->m_aNodes[CAR_WINDSCREEN]));
+		pos = mat.GetPosition();
+		mat.SetRotateZ(state->m_fCarGunLR);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+
+	UpdateWheels(state, mi);
+
+	((cNetCarStates*)GetStates())->SetPanelDamage(state, CAR_WING_LF, VEHPANEL_FRONT_LEFT);
+	((cNetCarStates*)GetStates())->SetPanelDamage(state, CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
+	((cNetCarStates*)GetStates())->SetPanelDamage(state, CAR_WING_LR, VEHPANEL_REAR_LEFT);
+	((cNetCarStates*)GetStates())->SetPanelDamage(state, CAR_WING_RR, VEHPANEL_REAR_RIGHT);
+	((cNetCarStates*)GetStates())->SetPanelDamage(state, CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
+	((cNetCarStates*)GetStates())->SetBumperDamage(state, CAR_BUMP_FRONT, VEHBUMPER_FRONT);
+	((cNetCarStates*)GetStates())->SetBumperDamage(state, CAR_BUMP_REAR, VEHBUMPER_REAR);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_BONNET, DOOR_BONNET);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_BOOT, DOOR_BOOT);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_DOOR_LF, DOOR_FRONT_LEFT);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_DOOR_LR, DOOR_REAR_LEFT);
+	((cNetCarStates*)GetStates())->SetDoorDamage(state, CAR_DOOR_RR, DOOR_REAR_RIGHT);
+
+	// Wheel particles, as in CAutomobile::PreRender
+	cNetPedStates &base = *GetStates();
 	cNetCarStates &states = (cNetCarStates&)base;
 	if(GetModelIndex() != MI_DODO){
 		float fwdSpeed = DotProduct(GetMoveSpeed(), GetForward())*179.99986f;
-		int32 drawParticles = Abs(fwdSpeed) < 90.0f;
+		int32 drawParticles = AbsRef(fwdSpeed) < 90.0f;
 		if(((cNetCarState*)states.Get())->m_nStatus == STATUS_PHYSICS || ((cNetCarState*)states.Get())->m_nStatus == STATUS_PLAYER ||
 		   ((cNetCarState*)states.Get())->m_nStatus == STATUS_PLAYER_PLAYBACKFROMBUFFER || ((cNetCarState*)states.Get())->m_nStatus == STATUS_SIMPLE){
 			bool rearSkidding = false;
@@ -162,46 +194,53 @@ inline void CNetCar::AddWheelParticles()
 				if(states.m_aSuspensionSpringRatio[i] < 1.0f && ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetSurfaceB() != SURFACE_WATER)
 				switch((int32)((cNetCarState*)states.Get())->m_aWheelState[i]){
 				case WHEEL_STATE_SPINNING:
-					AddWheelDirtAndWater(((cNetCarState*)states.Get())->m_aWheelColPoints[i], drawParticles);
+					if(AddWheelDirtAndWater(((cNetCarState*)states.Get())->m_aWheelColPoints[i], drawParticles)){
+						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+							((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint() + CVector(0.0f, 0.0f, 0.25f),
+							CVector(0.0f, 0.0f, 0.0f));
+						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+							((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint() + CVector(0.0f, 0.0f, 0.25f),
+							CVector(0.0f, 0.0f, 0.05f));
+					}
 					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						((cNetCarState*)states.Get())->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+						((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint() + CVector(0.0f, 0.0f, 0.25f),
 						CVector(0.0f, 0.0f, 0.0f));
 					if(((cNetCarState*)states.Get())->m_aWheelTimer[i] > 0)
-						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point,
+						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(),
 							GetForward().x, GetForward().y, (eSkidmarkType)((cNetCarState*)states.Get())->m_aWheelSkidmarkType[i], &isBloody);
 					break;
 
 				case WHEEL_STATE_SKIDDING:
 					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding){
-						if(5.0f < Abs(fwdSpeed)){
+						if(5.0f < AbsRef(fwdSpeed)){
 							AddWheelDirtAndWater(((cNetCarState*)states.Get())->m_aWheelColPoints[i], drawParticles);
 							CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-								((cNetCarState*)states.Get())->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+								((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint() + CVector(0.0f, 0.0f, 0.25f),
 								CVector(0.0f, 0.0f, 0.0f));
 						}
 						if(((cNetCarState*)states.Get())->m_aWheelTimer[i] > 0)
-							CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point,
+							CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(),
 								GetForward().x, GetForward().y, (eSkidmarkType)((cNetCarState*)states.Get())->m_aWheelSkidmarkType[i], &isBloody);
 					}
 					break;
 
 				case WHEEL_STATE_FIXED:
-					if(5.0f < Abs(fwdSpeed)){
+					if(5.0f < AbsRef(fwdSpeed)){
 						AddWheelDirtAndWater(((cNetCarState*)states.Get())->m_aWheelColPoints[i], drawParticles);
 						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-							((cNetCarState*)states.Get())->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+							((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint() + CVector(0.0f, 0.0f, 0.25f),
 							CVector(0.0f, 0.0f, 0.0f));
 					}
 					if(((cNetCarState*)states.Get())->m_aWheelTimer[i] > 0)
-						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point,
+						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(),
 							GetForward().x, GetForward().y, (eSkidmarkType)((cNetCarState*)states.Get())->m_aWheelSkidmarkType[i], &isBloody);
 					break;
 
 				default:
-					if(5.0f < Abs(fwdSpeed))
+					if(5.0f < AbsRef(fwdSpeed))
 						AddWheelDirtAndWater(((cNetCarState*)states.Get())->m_aWheelColPoints[i], drawParticles);
 					if((isBloody || ((cNetCarState*)states.Get())->GetSkidmarkFlag(i + 4)) && ((cNetCarState*)states.Get())->m_aWheelTimer[i] > 0)
-						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point,
+						CSkidmarks::RegisterOne((uint32)&states + i, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(),
 							GetForward().x, GetForward().y, (eSkidmarkType)((cNetCarState*)states.Get())->m_aWheelSkidmarkType[i], &isBloody);
 				}
 
@@ -218,8 +257,9 @@ inline void CNetCar::AddWheelParticles()
 					   ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetSurfaceB() != SURFACE_SAND &&
 					   ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetSurfaceB() != SURFACE_SAND_BEACH &&
 					   ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetSurfaceB() != SURFACE_WATER){
-						CVector frictionSpeed = GetMoveSpeed() - DotProduct(((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetNormal(), GetMoveSpeed())*((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetNormal();
-						CVector sparkPos = ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point;
+						float normalSpeed = DotProduct(((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetNormal(), GetMoveSpeed());
+						CVector frictionSpeed = GetMoveSpeed() - normalSpeed*((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetNormal();
+						CVector sparkPos = ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint();
 						if(i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_REAR_LEFT){
 							frictionSpeed -= 0.05f*GetRight();
 							sparkPos -= 0.15f*GetRight();
@@ -227,54 +267,18 @@ inline void CNetCar::AddWheelParticles()
 							frictionSpeed += 0.05f*GetRight();
 							sparkPos += 0.15f*GetRight();
 						}
-						CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point, 0.25f*frictionSpeed);
+						CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(), 0.25f*frictionSpeed);
 						if(speedSq > 0.04f)
-							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point, 0.25f*frictionSpeed);
+							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(), 0.25f*frictionSpeed);
 						if(speedSq > 0.16f){
-							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point, 0.25f*frictionSpeed);
-							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].point, 0.25f*frictionSpeed);
+							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(), 0.25f*frictionSpeed);
+							CParticle::AddParticle(PARTICLE_SPARK_SMALL, ((cNetCarState*)states.Get())->m_aWheelColPoints[i].GetPoint(), 0.25f*frictionSpeed);
 						}
 					}
 				}
 			}
 		}
 	}
-}
-
-void CNetCar::PreRender()
-{
-	CNetFourWheeler::PreRender();
-
-	cNetCarState *state = (cNetCarState*)m_pStates->FindAt(m_pStates->GetTime() - gNetGame.m_delay);
-	CMatrix mat;
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
-	if(GetModelIndex() == MI_RHINO){
-		mat.Attach(RslNodeGetMatrix(((cNetCarStates*)m_pStates)->m_aNodes[CAR_WINDSCREEN]));
-		CVector pos = mat.GetPosition();
-		mat.SetRotateZ(state->m_fCarGunLR);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-	}
-
-	UpdateWheels(state, mi);
-
-	((cNetCarStates*)m_pStates)->SetPanelDamage(state, CAR_WING_LF, VEHPANEL_FRONT_LEFT);
-	((cNetCarStates*)m_pStates)->SetPanelDamage(state, CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
-	((cNetCarStates*)m_pStates)->SetPanelDamage(state, CAR_WING_LR, VEHPANEL_REAR_LEFT);
-	((cNetCarStates*)m_pStates)->SetPanelDamage(state, CAR_WING_RR, VEHPANEL_REAR_RIGHT);
-	((cNetCarStates*)m_pStates)->SetPanelDamage(state, CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
-	((cNetCarStates*)m_pStates)->SetBumperDamage(state, CAR_BUMP_FRONT, VEHBUMPER_FRONT);
-	((cNetCarStates*)m_pStates)->SetBumperDamage(state, CAR_BUMP_REAR, VEHBUMPER_REAR);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_BONNET, DOOR_BONNET);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_BOOT, DOOR_BOOT);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_DOOR_LF, DOOR_FRONT_LEFT);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_DOOR_LR, DOOR_REAR_LEFT);
-	((cNetCarStates*)m_pStates)->SetDoorDamage(state, CAR_DOOR_RR, DOOR_REAR_RIGHT);
-
-	AddWheelParticles();
 	AddDamagedVehicleParticles();
 }
 
@@ -400,7 +404,7 @@ void cNetCarStates::SetDoorDamage(cNetCarState *state, int32 component, int32 do
 }
 
 // records the state of the real car
-void cNetCarStates::unk_vt2C(tNetTime t)
+void cNetCarStates::Record(tNetTime t)
 {
 	if(m_pEntity == nil)
 		delete this;
@@ -548,7 +552,7 @@ bool cNetCarStates::SpawnFlyingComponent(int32 component, uint32 type, int32 unu
 	if(obj == nil)
 		return false;
 
-	obj->unk_130_0 = 0;
+	obj->bCollidesWithEntities = 0;
 	if(component == CAR_WINDSCREEN){
 		obj->SetModelIndexNoCreate(MI_CAR_BONNET);
 	}else switch(type){

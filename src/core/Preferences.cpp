@@ -69,7 +69,7 @@ void cPreferences::SetDefaults()
 	m_bUseVibration = true;
 	m_shownSpots = -1;
 	m_showEmpires = 1;
-	unk_88 = false;
+	m_bLanguageChanged = false;
 	m_bTrails = true;
 }
 
@@ -130,11 +130,11 @@ void cPreferences::Set(int32 id, int32 value)
 	case PREF_WIDESCREEN:
 		SetWidescreen(value != 0);
 		REPLAY(SetSetting(SETTING_WIDE, value != 0);)
-		cMenu::Instance()->unk_3B85A0();
+		cMenu::Instance()->ShowHelpBarOfPage();
 		break;
 	case PREF_LANGUAGE:
 		SetLanguage(value);
-		Set88(true);
+		SetLanguageChanged(true);
 		break;
 	case PREF_7C: SetMono(value != 0); break;
 	case PREF_VIBRATION: SetUseVibration(value != 0); break;
@@ -289,8 +289,8 @@ void cPreferences::SetLanguage(int8 language)
 
 bool cPreferences::GetWidescreen() { return m_bWidescreen; }
 void cPreferences::SetWidescreen(bool on) { m_bWidescreen = on; }
-bool cPreferences::Get88() { return unk_88; }
-void cPreferences::Set88(bool on) { unk_88 = on; }
+bool cPreferences::GetLanguageChanged() { return m_bLanguageChanged; }
+void cPreferences::SetLanguageChanged(bool on) { m_bLanguageChanged = on; }
 bool cPreferences::GetTrails() { return m_bTrails; }
 
 void cPreferences::SetTrails(bool on)

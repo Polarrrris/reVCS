@@ -42,7 +42,7 @@ inline float GetRandomFloat() { return CGeneral::GetRandomNumberInRange(0.0f, 1.
 cMusicManager::cMusicManager()
 {
 	m_bIsInitialised = FALSE;
-	unk_10 = FALSE;
+	m_bHideStationNameAfterFrontend = FALSE;
 	m_bDisabled = FALSE;
 	m_nFrontendTrack = NO_TRACK;
 	m_nPlayingTrack = NO_TRACK;
@@ -58,12 +58,12 @@ cMusicManager::cMusicManager()
 	m_nVolumeLatency = 0;
 	m_nCurrentVolume = 0;
 	m_nMaxVolume = 0;
-	unk_14 = -1;
-	unk_4 = 0;
+	m_nDisplayedUserTrack = -1;
+	m_nCustomTrackMode = 0;
 	m_bInAmbientZone = FALSE;
 	m_ambientZone.track = 0;
 	m_ambientZone.radius = 0;
-	unk_5E0 = 0;
+	m_nAmbienceMuteFrames = 0;
 	unk_618 = 0;
 	m_nAnnouncement = NO_TRACK;
 	m_bAnnouncementInProgress = FALSE;
@@ -71,8 +71,8 @@ cMusicManager::cMusicManager()
 	m_bSavedAnnouncementInProgress = FALSE;
 	m_nAnnouncementPos = 0;
 	m_nRadioStartSet = 0;
-	unk_5E8 = 0;
-	unk_5F0 = 0;
+	m_bClockTickPlaying = 0;
+	m_nStationNameDelay = 0;
 	unk_5F4 = FALSE;
 	m_bFadeInFrontendTrack = FALSE;
 	unk_610 = -1;
@@ -142,8 +142,13 @@ uint8 cMusicManager::Initialise()
 		for(uint8 i = 0; i < TOTAL_STREAMED_SOUNDS; i++){
 			bool8 isRadio = i < NUM_RADIOS;
 			uint32 random = CGeneral::GetRandomNumberInRange(0, 0xFFFF) << 10;
-			m_aTracks[i].m_nLength = isRadio ? SampleManager.GetStreamedFileLength(i) : 100;
-			if(isRadio || i < 33)
+			if(isRadio)
+				m_aTracks[i].m_nLength = SampleManager.GetStreamedFileLength(i);
+			else
+				m_aTracks[i].m_nLength = 100;
+			if(isRadio)
+				m_aTracks[i].m_nPosition = AudioManager.m_anRandomTable[i % 5] * random % m_aTracks[i].m_nLength;
+			else if(i < 33)
 				m_aTracks[i].m_nPosition = AudioManager.m_anRandomTable[i % 5] * random % m_aTracks[i].m_nLength;
 			else
 				m_aTracks[i].m_nPosition = 0;
@@ -289,13 +294,13 @@ void cMusicManager::ChangeMusicMode(uint8 mode)
 			m_bSavedAnnouncementInProgress = m_bAnnouncementInProgress;
 			m_nSavedAnnouncement = m_nAnnouncement;
 		}
-		unk_10 = TRUE;
+		m_bHideStationNameAfterFrontend = TRUE;
 		break;
 	case MUSICMODE_GAME:
 		m_nUpcomingMusicMode = MUSICMODE_GAME;
 		m_bAnnouncementInProgress = m_bSavedAnnouncementInProgress;
 		m_nAnnouncement = m_nSavedAnnouncement;
-		unk_10 = FALSE;
+		m_bHideStationNameAfterFrontend = FALSE;
 		break;
 	case MUSICMODE_CUTSCENE:
 		m_nUpcomingMusicMode = MUSICMODE_CUTSCENE;
@@ -461,7 +466,7 @@ void cMusicManager::ServiceFrontEndMode()
 			}else{
 				uint32 trackStartPos = m_nNextTrack < STREAMED_SOUND_RADIO_POLICE ? GetTrackStartPos(m_nNextTrack) : 0;
 				if(m_nNextTrack != NO_TRACK){
-					cMusicStreamer::PlayFile(unk_4, m_nNextTrack, trackStartPos, false, 1);
+					cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nNextTrack, trackStartPos, false, 1);
 					m_nVolumeLatency = 3;
 					if(m_nNextTrack == STREAMED_SOUND_110)
 						m_nCurrentVolume = 100;
@@ -480,19 +485,19 @@ void cMusicManager::ServiceFrontEndMode()
 			case STREAMED_SOUND_110:
 				if(!AudioManager.m_bIsPaused){
 					ChangeMusicMode(MUSICMODE_GAME);
-					if(unk_5EC)
+					if(m_bRestoreUserTracks)
 						cUserTracks::Instance()->SetActive(true);
-					unk_5EC = FALSE;
+					m_bRestoreUserTracks = FALSE;
 				}
 				break;
 			case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case STREAMED_SOUND_MISSION_COMPLETED:
 				m_aTracks[m_nPlayingTrack].m_nPosition = 0;
 				m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
-				cMusicStreamer::PlayFile(unk_4, m_nPlayingTrack, 0, false, 1);
+				cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nPlayingTrack, 0, false, 1);
 				break;
 			case STREAMED_SOUND_CUSTOM_TRACK:
-				unk_4 = 1;
-				cMusicStreamer::PlayFile(unk_4, m_nPlayingTrack, 0, false, 1);
+				m_nCustomTrackMode = 1;
+				cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nPlayingTrack, 0, false, 1);
 				break;
 			}
 		}else{
@@ -547,13 +552,13 @@ void cMusicManager::ServiceGameMode()
 					gNumRetunePresses++;
 					if(m_nPlayingTrack == STREAMED_SOUND_CUSTOM_TRACK){
 						cUserTracks::Instance()->NextTrack();
-						unk_4 = 1;
+						m_nCustomTrackMode = 1;
 					}
 				}else{
 					gNumRetunePresses += NUM_RADIOS;
 					if(m_nPlayingTrack == STREAMED_SOUND_CUSTOM_TRACK){
 						cUserTracks::Instance()->PreviousTrack();
-						unk_4 = 1;
+						m_nCustomTrackMode = 1;
 					}
 				}
 				if((uint32)gNumRetunePresses >= NUM_RADIOS + 1)
@@ -715,7 +720,7 @@ void cMusicManager::ServiceGameMode()
 			ServiceTrack(nil, ped);
 	}
 	UpdateTrackTimers();
-	unk_5E8 = 0;
+	m_bClockTickPlaying = 0;
 }
 
 void cMusicManager::unk_18A240()
@@ -849,7 +854,7 @@ bool cMusicManager::ServiceAnnouncement(uint32 pos)
 				m_nSavedAnnouncement = NO_TRACK;
 				cMusicStreamer::SetVolumeAndPan(MAX_VOLUME, 63, 30, FALSE, FALSE);
 			}else
-				cMusicStreamer::PlayFile(unk_4, m_nNextTrack, m_nAnnouncementPos != 0 ? m_nAnnouncementPos : pos, false, 1);
+				cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nNextTrack, m_nAnnouncementPos != 0 ? m_nAnnouncementPos : pos, false, 1);
 		}else{
 			m_nPlayingTrack = m_nNextTrack;
 			if(AudioManager.ShouldDuckMissionAudio(0) || AudioManager.ShouldDuckMissionAudio(1) || AudioManager.ShouldDuckMissionAudio(2) || AudioManager.ShouldDuckMissionAudio(3) || AudioManager.ShouldDuckMissionAudio(4))
@@ -870,7 +875,7 @@ bool cMusicManager::ServiceAnnouncement(uint32 pos)
 		g_bAnnouncementReadPosAlready = FALSE;
 		m_nNextTrack = m_nAnnouncement;
 		m_nPlayingTrack = NO_TRACK;
-		cMusicStreamer::PlayFile(unk_4, m_nNextTrack, m_nAnnouncementPos != 0 ? m_nAnnouncementPos : pos, false, 1);
+		cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nNextTrack, m_nAnnouncementPos != 0 ? m_nAnnouncementPos : pos, false, 1);
 		cMusicStreamer::SetVolumeAndPan(MAX_VOLUME, 63, 30, FALSE, FALSE);
 		m_bAnnouncementInProgress = TRUE;
 	}
@@ -931,7 +936,7 @@ void cMusicManager::ServiceTrack(CVehicle *veh, CPed *ped)
 			}else{
 				uint32 pos = GetTrackStartPos(m_nNextTrack);
 				if(m_nNextTrack != NO_TRACK){
-					cMusicStreamer::PlayFile(unk_4, m_nNextTrack, pos, false, 1);
+					cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nNextTrack, pos, false, 1);
 					if((m_nFrontendTrack >= STREAMED_SOUND_CITY_AMBIENT && m_nFrontendTrack <= 30) || m_bInAmbientZone){
 						ComputeAmbienceVol(TRUE, volume);
 						cMusicStreamer::SetVolumeAndPan(volume, 63, 30, TRUE, FALSE);
@@ -952,10 +957,10 @@ void cMusicManager::ServiceTrack(CVehicle *veh, CPed *ped)
 		if(m_nPlayingTrack < 31){
 			m_aTracks[m_nPlayingTrack].m_nPosition = 0;
 			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
-			cMusicStreamer::PlayFile(unk_4, m_nPlayingTrack, 0, false, 1);
+			cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nPlayingTrack, 0, false, 1);
 		}else if(m_nPlayingTrack == STREAMED_SOUND_CUSTOM_TRACK){
-			unk_4 = 1;
-			cMusicStreamer::PlayFile(unk_4, m_nPlayingTrack, 0, false, 1);
+			m_nCustomTrackMode = 1;
+			cMusicStreamer::PlayFile(m_nCustomTrackMode, m_nPlayingTrack, 0, false, 1);
 		}
 	}
 	bool duck = false;
@@ -1059,7 +1064,7 @@ void cMusicManager::PreloadCutSceneMusic(uint8 track)
 			cMusicStreamer::StopFileNow(false);
 			DelayThread(1000);
 		}
-		cMusicStreamer::PlayFile(unk_4, track, 0, true, 1);
+		cMusicStreamer::PlayFile(m_nCustomTrackMode, track, 0, true, 1);
 		cMusicStreamer::SetVolumeAndPan(MAX_VOLUME, 63, 30, TRUE, FALSE);
 		m_nPlayingTrack = track;
 	}
@@ -1101,13 +1106,13 @@ void cMusicManager::PlayFrontEndTrack(uint8 track, uint8 loopFlag, uint8 unk)
 		m_bFadeInFrontendTrack = TRUE;
 	else
 		m_bFadeInFrontendTrack = FALSE;
-	unk_5EC = FALSE;
+	m_bRestoreUserTracks = FALSE;
 	if(cUserTracks::Instance()->IsActive()){
 		if(unk){
 			if(cMusicStreamer::IsFilePlaying())
 				cMusicStreamer::StopFile(false);
 			cUserTracks::Instance()->SetActive(false);
-			unk_5EC = TRUE;
+			m_bRestoreUserTracks = TRUE;
 		}else{
 			track = STREAMED_SOUND_CUSTOM_TRACK;
 			loopFlag = FALSE;
@@ -1257,7 +1262,7 @@ bool cMusicManager::StationsAreSame(const uint16 *station1, const uint16 *statio
 	if(cUserTracks::Instance()->IsActive()){
 		if(station2 != gUserTrackName)
 			return true;
-		return cUserTracks::Instance()->GetCurrentTrack() == unk_14;
+		return cUserTracks::Instance()->GetCurrentTrack() == m_nDisplayedUserTrack;
 	}
 	return station1 == station2;
 }
@@ -1334,7 +1339,7 @@ void cMusicManager::DisplayRadioStationName()
 				return;
 			}
 			if(m_nAnnouncement != NO_TRACK)
-				unk_5F0 = 1;
+				m_nStationNameDelay = 1;
 			if(StationsAreSame(pCurrentStation, name)){
 				if(cDisplay == 0){
 					nNumDisplays = 5;
@@ -1344,16 +1349,16 @@ void cMusicManager::DisplayRadioStationName()
 			}else{
 				pCurrentStation = name;
 				if(track == STREAMED_SOUND_CUSTOM_TRACK)
-					unk_14 = cUserTracks::Instance()->GetCurrentTrack();
+					m_nDisplayedUserTrack = cUserTracks::Instance()->GetCurrentTrack();
 				else
-					unk_14 = -1;
-				if(unk_5F0 != 0){
-					unk_5F0--;
+					m_nDisplayedUserTrack = -1;
+				if(m_nStationNameDelay != 0){
+					m_nStationNameDelay--;
 					return;
 				}
-				if(unk_10){
+				if(m_bHideStationNameAfterFrontend){
 					cDisplay = 0;
-					unk_10 = FALSE;
+					m_bHideStationNameAfterFrontend = FALSE;
 					nNumDisplays = 5;
 					return;
 				}
@@ -1445,9 +1450,9 @@ bool cMusicManager::ComputeZoneAmbienceVol(uint8 reset, uint8 &outVolume)
 			outVolume = maxVolume;
 		return true;
 	}
-	if(unk_5E0 > 0){
+	if(m_nAmbienceMuteFrames > 0){
 		outVolume = 0;
-		unk_5E0--;
+		m_nAmbienceMuteFrames--;
 	}
 	return false;
 }

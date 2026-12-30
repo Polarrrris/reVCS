@@ -43,7 +43,7 @@ void cNetHeliStates::SetOwner(int32 player, int32 number, tNetTime t)
 }
 
 // records the state of the real vehicle
-void cNetHeliStates::unk_vt2C(tNetTime t)
+void cNetHeliStates::Record(tNetTime t)
 {
 	if(m_pEntity == nil)
 		delete this;
@@ -92,13 +92,6 @@ void cNetHeliStates::Read(cNetReader *reader, cNetState *state)
 	uint32 flags = reader->ReadUint32();
 	if(flags & 1)
 		ReadState(reader, (cNetHeliState*)state);
-}
-
-inline void HideNode(RslNode *node)
-{
-	RslObject *object = GetFirstObject(node);
-	if(object)
-		object->flags = 0;
 }
 
 void cNetHeliStates::FindNodes()

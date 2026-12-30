@@ -73,8 +73,8 @@ struct RslElement {
 	int16 modelId;		// 0x28 ok, set by CVisibilityComponents::SetElementModelInfo
 	uint16 visibilityFlags;	// 0x2A ok, ELEMENT_FLAG_*
 	RslTAnimTree *animTree;	// 0x2C ok
-	uint32 unk_30;
-	RslElement() : object(1), unk_30(0) {}
+	uint32 lowered;	// 0x30 ok, name ours
+	RslElement() : object(1), lowered(0) {}
 };	// size 0x34
 enum { rslELEMENT = 1, rslELEMENTGROUP = 2 };
 inline int32 RslObjectGetType(RslObject *obj) { return obj->type; }
@@ -139,7 +139,7 @@ inline int32 RslElementGetModelId(RslElement *element) { return element->modelId
 inline void RslElementSetModelId(RslElement *element, int32 id) { element->modelId = id; }
 inline uint16 RslElementGetVisibilityFlags(RslElement *element) { return element->visibilityFlags; }
 inline void RslElementSetVisibilityFlags(RslElement *element, uint16 flags) { element->visibilityFlags = flags; }
-inline void RslElementSetLowered(RslElement *element, uint32 on) { element->unk_30 = on; }	// name ours: ElementDefaultRenderCallBack draws such an element at z = -200 when it lies below -180
+inline void RslElementSetLowered(RslElement *element, uint32 on) { element->lowered = on; }	// name ours: ElementDefaultRenderCallBack draws such an element at z = -200 when it lies below -180
 inline void RslElementSetTAnimTree(RslElement *element, RslTAnimTree *tree) { element->animTree = tree; }
 inline int32 RslElementGroupGetType(RslElementGroup *group) { return group->object.type; }
 inline RslNode *RslElementGroupGetNode(RslElementGroup *group) { return group->object.parent; }

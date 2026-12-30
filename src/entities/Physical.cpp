@@ -66,7 +66,7 @@ CPhysical::CPhysical()
 	m_fDamageImpulse = 0.0f;
 	m_pDamageEntity = 0;
 	m_vecDamageNormal = CVector(0.0f, 0.0f, 0.0f);
-	unk_130_0 = 1;
+	bCollidesWithEntities = 1;
 	SetUsesCollision(true);
 	m_audioEntityId = -5;
 	m_phys_unused1 = 100.0f;
@@ -84,10 +84,10 @@ CPhysical::CPhysical()
 	m_phy_flagA20 = false;
 	m_nZoneLevel = 0;
 	bIsFrozen = false;
-	bUnkE8_63 = false;
+	bIsGripping = false;
 	bDontLoadCollision = false;
 	bTouchingWater = false;
-	unk_130_1 = 0;
+	bHasWaitedForCollision = 0;
 	unk_154 = 0;
 }
 
@@ -279,7 +279,7 @@ void CPhysical::ApplyTurnForce(float jx, float jy, float jz, float px, float py,
 
 void CPhysical::ApplyMoveSpeed()
 {
-	if(bIsFrozen || bUnkE8_63){
+	if(bIsFrozen || bIsGripping || GetMoveSpeed() != GetMoveSpeed()){
 		SetMoveSpeed(0.0f, 0.0f, 0.0f);
 	}else{
 		Translate(GetMoveSpeed().x * CTimer::GetTimeStep(), GetMoveSpeed().y * CTimer::GetTimeStep(), GetMoveSpeed().z * CTimer::GetTimeStep());
@@ -361,18 +361,18 @@ void CPhysical::ProcessControl()
 	m_pDamageEntity = 0;
 
 	bool checkStatic = true;	// not in the first frame after the entity waited for the collision
-	if(bUnk48_52)
-		unk_130_1 = 1;
+	if(bWaitsForCollision)
+		bHasWaitedForCollision = 1;
 	else{
-		if(unk_130_1)
+		if(bHasWaitedForCollision)
 			checkStatic = false;
-		unk_130_1 = 0;
+		bHasWaitedForCollision = 0;
 	}
 	if(!bIsStuck && checkStatic){
 		if(IsObject() || (IsPed() && !bPedPhysics)){
 			m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + GetMoveSpeed()) / 2.0f;
 			m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed) / 2.0f;
-			if(!bUnk48_52 && m_vecMoveSpeedAvg.MagnitudeSqr() < sq(CTimer::GetTimeStep() * 0.003f) && m_vecTurnSpeedAvg.MagnitudeSqr() < sq(CTimer::GetTimeStep() * 0.003f)){
+			if(!bWaitsForCollision && m_vecMoveSpeedAvg.MagnitudeSqr() < sq(CTimer::GetTimeStep() * 0.003f) && m_vecTurnSpeedAvg.MagnitudeSqr() < sq(CTimer::GetTimeStep() * 0.003f)){
 				m_nStaticFrames++;
 				if(m_nStaticFrames > 10){
 					m_nStaticFrames = 10;
@@ -400,7 +400,7 @@ void CPhysical::ProcessCollision()
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
 
-	if(!bUsesCollision && unk_vt60()){
+	if(!bUsesCollision && MovesWithoutCollision()){
 		GetMoveSpeed().z = 0.0f;
 		ApplyMoveSpeed();
 	}
@@ -425,8 +425,8 @@ void CPhysical::ProcessCollision()
 	}
 
 	// Save current state
-	CVector savedMoveSpeed = GetMoveSpeed();
 	float savedElasticity = m_fElasticity;
+	CVector savedMoveSpeed = GetMoveSpeed();
 	bool tryWholeStep = false;
 	float step = 0.0f;	// divided time step
 	uint8 n = 1;	// The number of steps we divide the time step into
@@ -440,11 +440,11 @@ void CPhysical::ProcessCollision()
 		if(isPlayer){
 			dist *= 2.0f;	// also without a surface (delay slot at 0x348FEC)
 			if(ped->m_pCurrentPhysSurface)
-				n = (int32)Max(NUMSTEPS(dist, 0.3f), 4);
+				n = Max(NUMSTEPS(dist, 0.3f), 4);
 			else
-				n = (int32)Max(NUMSTEPS(dist, 0.3f), 2);
+				n = Max(NUMSTEPS(dist, 0.3f), 2);
 		}else
-			n = (int32)Max(NUMSTEPS(dist, 0.3f), 2);
+			n = Max(NUMSTEPS(dist, 0.3f), 2);
 		if(isPlayer && bHasHitWall)
 			n *= 2;
 		step = savedTimeStep / n;
@@ -455,7 +455,7 @@ void CPhysical::ProcessCollision()
 		float dist = GetMoveSpeed().Magnitude() * CTimer::GetTimeStep();
 		if(IsPlayerStatus())
 			maxStep = 0.3f;
-		n = (int32)ceilf(dist / maxStep);
+		n = ceilf(dist / maxStep);
 		if(n == 0)
 			n = 1;
 		step = savedTimeStep / n;
@@ -484,25 +484,25 @@ void CPhysical::ProcessCollision()
 			speedDown = GetSpeed(speedDown);
 			distSqr = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * CTimer::GetTimeStep() * CTimer::GetTimeStep();
 			if(distSqr >= 0.09f){
-				n = (int32)NUMSTEPS(Sqrt(distSqr), 0.3f);
+				n = NUMSTEPS(Sqrt(distSqr), 0.3f);
 				step = savedTimeStep / n;
 			}
 		}else if(responsecase == COLLRESPONSE_UNKNOWN5){
 			distSqr = GetMoveSpeed().MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep();
 			if(distSqr >= 0.1f * 0.09f){
-				n = (int32)NUMSTEPS(Sqrt(distSqr), 0.09f);
+				n = NUMSTEPS(Sqrt(distSqr), 0.09f);
 				step = savedTimeStep / n;
 			}
 		}else if(responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART){
 			distSqr = GetMoveSpeed().MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep();
 			if(distSqr >= 0.0225f){
-				n = (int32)NUMSTEPS(Sqrt(distSqr), 0.15f);
+				n = NUMSTEPS(Sqrt(distSqr), 0.15f);
 				step = savedTimeStep / n;
 			}
 		}else{
 			distSqr = GetMoveSpeed().MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep();
 			if(distSqr >= 0.09f){
-				n = (int32)NUMSTEPS(Sqrt(distSqr), 0.3f);
+				n = NUMSTEPS(Sqrt(distSqr), 0.3f);
 				step = savedTimeStep / n;
 			}
 		}
@@ -640,11 +640,11 @@ void CPhysical::ProcessShift()
 			bool hadCollision = false;
 			for(node = m_entryInfoList.first; node; node = node->next)
 				if(ProcessCollisionSectorList(node->sector->m_lists)){
-					hadCollision = true;
 					if(!CWorld::bSecondShift){
 						GetMatrix() = matrix;
 						return;
 					}
+					hadCollision = true;
 				}
 			if(hadCollision){
 				GetMatrix() = matrix;
@@ -699,7 +699,7 @@ bool CPhysical::GetHasCollidedWith(CEntity *ent)
 
 void CPhysical::ApplyTurnSpeed()
 {
-	if(bIsFrozen || bUnkE8_63){
+	if(bIsFrozen || bIsGripping){
 		m_vecTurnSpeed.x = m_vecTurnSpeed.y = m_vecTurnSpeed.z = 0.0f;
 	}else if(m_vecTurnSpeed.x != 0.0f || m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f){
 		// moves the axes by their speed; this denormalises the matrix
@@ -758,7 +758,7 @@ bool CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulse
 	CPed *pedB = B->IsPed() ? (CPed*)B : nil;
 	CPed *pedA = A->IsPed() ? (CPed*)A : nil;
 
-	if(A == CWorld::unk_4cd2d8 || B == CWorld::unk_4cd2d8)
+	if(A == CWorld::pIgnoredFightOpponent || B == CWorld::pIgnoredFightOpponent)
 		return false;
 
 	float massFactorA;
@@ -875,7 +875,7 @@ bool CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulse
 						}else if(((int16)model == gpModelIndices->MI_PARKINGMETER || (int16)model == gpModelIndices->MI_PARKINGMETER2) && !Bobj->bHasBeenDamaged){
 							CPickups::CreateSomeMoney(B->GetPosition(), CGeneral::GetRandomNumber() % 100);
 							Bobj->SetHasBeenDamaged(true);
-						}else if(B->IsObject() && !Bobj->unk_vt14() && !IsExplosiveThingModel(B->GetModelIndex()))
+						}else if(B->IsObject() && !Bobj->IsProjectile() && !IsExplosiveThingModel(B->GetModelIndex()))
 							Bobj->SetHasBeenDamaged(true);
 					}else{
 						if(IsGlass(B->GetModelIndex()))
@@ -1083,7 +1083,7 @@ bool CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulse
 
 bool CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
-	if(this == CWorld::unk_4cd2d8 || B == CWorld::unk_4cd2d8)
+	if(this == CWorld::pIgnoredFightOpponent || B == CWorld::pIgnoredFightOpponent)
 		return false;
 
 	if(GetModelIndex() == gpModelIndices->MI_BEACHBALL && B != (CEntity*)FindPlayerPed())
@@ -1411,10 +1411,10 @@ void CPhysical::SendMuliVehicleCollision(CEntity *ent, CColPoint *colpoints, flo
 	if(!ent->Is7())
 		return;
 	cNetPedStates *states = ((CNetPed*)ent)->m_pStates;
-	if(states->unk_0_0)
+	if(states->m_bCollisionSent)
 		return;
-	states->unk_0_0 = 1;
-	if(states->unk_vt24() == 2 || states->unk_vt24() == 3){
+	states->m_bCollisionSent = 1;
+	if(states->GetKind() == 2 || states->GetKind() == 3){
 		tNetCollisionMessage message;
 		message.size = 38;
 		message.type = gNetMsgVehicleImpact.m_number;
@@ -1459,11 +1459,11 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			CPed *Bped = (CPed*)B;
 			node = node->next;
 
-			if(A == CWorld::unk_4cd2d8 || B == CWorld::unk_4cd2d8)
+			if(A == CWorld::pIgnoredFightOpponent || B == CWorld::pIgnoredFightOpponent)
 				continue;
 
 			bool isTouching = true;
-			if(B->bUsesCollision && B->m_scanCode != CWorld::GetCurrentScanCode() && B != A && (isTouching = B->GetIsTouching(center, center.w))){
+			if(B->bUsesCollision && B->GetScanCode() != CWorld::GetCurrentScanCode() && B != A && (isTouching = B->GetIsTouching(center, center.w))){
 				bool skipCollision = false;
 				bool altCollision = false;
 				A->bSkipLineCol = false;
@@ -1478,13 +1478,13 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					skipCollision = true;
 					A->bSkipLineCol = true;
 					Bobj->m_pCollidingEntity = A;
-				}else if(A->IsObject() && Aobj->m_nSpecialCollisionResponseCases == 4 && B->IsObject() && Bobj->m_nSpecialCollisionResponseCases == 4){
+				}else if(A->IsObject() && Aobj->GetSpecialCollisionResponseCases() == 4 && B->IsObject() && Bobj->GetSpecialCollisionResponseCases() == 4){
 					A->bSkipLineCol = true;
 					skipCollision = true;
 				}else if(A->IsObject() && B->IsVehicle()){
 					if(A->GetModelIndex() == MI_CAR_BUMPER)
 						skipCollision = true;
-					else if(Aobj->ObjectCreatedBy == TEMP_OBJECT || Aobj->GetHasBeenDamaged() == true || !A->GetIsStatic()){
+					else if(Aobj->GetObjectCreatedBy() == TEMP_OBJECT || Aobj->GetHasBeenDamaged() == true || !A->GetIsStatic()){
 						if(Aobj->m_pCollidingEntity == B)
 							skipCollision = true;
 						else if(Aobj->GetCollisionDamageEffect() < DAMAGE_EFFECT_SMASH_COMPLETELY){
@@ -1509,7 +1509,7 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}else if(A->IsVehicle() && B->IsObject()){
 					if(B->GetModelIndex() == MI_CAR_BUMPER)
 						skipCollision = true;
-					else if(Bobj->ObjectCreatedBy == TEMP_OBJECT || Bobj->GetHasBeenDamaged() == true || !B->GetIsStatic()){
+					else if(Bobj->GetObjectCreatedBy() == TEMP_OBJECT || Bobj->GetHasBeenDamaged() == true || !B->GetIsStatic()){
 						if(Bobj->m_pCollidingEntity == A)
 							skipCollision = true;
 						else if(Bobj->GetCollisionDamageEffect() < DAMAGE_EFFECT_SMASH_COMPLETELY){
@@ -1535,14 +1535,14 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				else if(B->GetModelIndex() == MI_MISSILE && A->IsPed() && Aped->m_nPedState == PED_DEAD){
 					skipCollision = true;
 					A->bSkipLineCol = true;
-				}else if(A->IsPed() && (Aped->m_pCollidingEntity == B || !A->unk_130_0)){
+				}else if(A->IsPed() && (Aped->m_pCollidingEntity == B || !A->bCollidesWithEntities)){
 					skipCollision = true;
 					if(!Aped->bKnockedUpIntoAir || Aped->bKnockedOffBike)
 						A->bSkipLineCol = true;
 				}else if(A->IsVehicle() && B->Is7()){
 					cNetPedStates *states = ((CNetPed*)B)->m_pStates;
-					if(states->unk_vt24() == 1){
-						if(((cNetPedState*)states->Get())->unk_154 != 0 && ((CVehicle*)A)->m_nLastHitNetPlayer != states->m_nPlayer){
+					if(states->GetKind() == 1){
+						if(((cNetPedState*)states->Get())->GetCollidesWithVehicles() != 0 && ((CVehicle*)A)->GetLastHitNetPlayer() != states->GetPlayerIndex()){
 							const CVector &posA = A->GetPosition();
 							CVector dir = B->GetPosition() - posA;
 							dir.Normalise();
@@ -1552,10 +1552,10 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							forward.Normalise();
 							float dot = DotProduct(dir, forward);
 							float speed = A->GetMoveSpeed().Magnitude2D();
-							float gas = ((CVehicle*)A)->unk_280;
+							float gas = ((CVehicle*)A)->m_fSummedAcceleration;
 							if(((dot > 0.5f || dot < -0.8f) && (speed > 0.3f || gas > 0.04f)) || (dot <= 0.5f && dot >= -0.8f && speed > 0.5f)){
 								skipCollision = true;
-								((CVehicle*)A)->m_nLastHitNetPlayer = states->m_nPlayer;
+								((CVehicle*)A)->m_nLastHitNetPlayer = states->GetPlayerIndex();
 								((CVehicle*)A)->m_nLastHitNetPlayerTimer = 20;
 								A->bSkipLineCol = true;
 							}
@@ -1566,26 +1566,26 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 				}else if(A->Is7()){
 					cNetPedStates *states = ((CNetPed*)A)->m_pStates;
-					if(states->unk_vt24() == 1){
-						bool noCollision = ((cNetPedState*)states->Get())->unk_154 == 0;
+					if(states->GetKind() == 1){
+						bool noCollision = ((cNetPedState*)states->Get())->GetCollidesWithVehicles() == 0;
 						skipCollision = false;
 						if(noCollision)
 							skipCollision = true;
 					}
-				}else if(B->IsPed() && (A == Bped->m_pCollidingEntity || !B->unk_130_0)){
+				}else if(B->IsPed() && (A == Bped->m_pCollidingEntity || !B->bCollidesWithEntities)){
 					skipCollision = true;
 					A->bSkipLineCol = true;
 				}else if(A->IsPed() && B->IsObject() && Bobj->m_fUprootLimit > 0.0f)
 					altCollision = true;
 
 				if(A->IsObject() && !B->IsBuilding()){
-					if(!A->unk_130_0){
+					if(!A->bCollidesWithEntities){
 						skipCollision = true;
 						A->bSkipLineCol = true;
 						Aobj->m_pCollidingEntity = A;	// A, not B, in the original too
 					}
 				}else if(B->IsObject() && !A->IsBuilding()){
-					if(!B->unk_130_0){
+					if(!B->bCollidesWithEntities){
 						skipCollision = true;
 						A->bSkipLineCol = true;
 						Bobj->m_pCollidingEntity = A;
@@ -1608,7 +1608,7 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 					if(A->IsPed() && B->Is7()){
 						cNetVehicleStates *vehicle = GetNetVehicle(B);
-						if(vehicle && vehicle->unk_98 == A){
+						if(vehicle && vehicle->m_pHitPed == A){
 							Aped->KillPedWithNetVehicle(B, 0.0f);
 							return true;
 						}
@@ -1628,19 +1628,19 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							if(A->IsVehicle()){
 								if(B->Is7())
 									A->SendMuliVehicleCollision(B, &aColPoints[i], impulseA);
-								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_BOAT && aColPoints[i].surfaceB.type == SURFACE_WOOD_SOLID))
-									A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_JETSKI && aColPoints[i].surfaceB.type == SURFACE_WOOD_SOLID))
-									A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB.type) == ADHESIVE_SAND)
-									aColPoints[i].surfaceA.type = SURFACE_SAND;
+								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_BOAT && aColPoints[i].GetSurfaceB() == SURFACE_WOOD_SOLID))
+									A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_JETSKI && aColPoints[i].GetSurfaceB() == SURFACE_WOOD_SOLID))
+									A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].GetSurfaceB()) == ADHESIVE_SAND)
+									aColPoints[i].SetSurfaceA(SURFACE_SAND);
 								if(A->uz < -0.6f && Abs(A->GetMoveSpeed().x) < 0.05f && Abs(A->GetMoveSpeed().y) < 0.05f)
-									DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, 0.1f * impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+									DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), 0.1f * impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 								else
-									DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+									DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 							}else{
-								A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-								DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+								A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+								DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 							}
 						}
 					}else{
@@ -1654,22 +1654,22 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							if(A->IsVehicle()){
 								if(B->Is7())
 									A->SendMuliVehicleCollision(B, &aColPoints[i], impulseA);
-								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_BOAT && aColPoints[i].surfaceB.type == SURFACE_WOOD_SOLID))
-									A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
+								if(!(((CVehicle*)A)->m_vehType == VEHICLE_TYPE_BOAT && aColPoints[i].GetSurfaceB() == SURFACE_WOOD_SOLID))
+									A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
 								else	// the original tests the surface here but does the same in both cases
-									A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB.type) == ADHESIVE_SAND)
-									aColPoints[i].surfaceA.type = SURFACE_SAND;
+									A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].GetSurfaceB()) == ADHESIVE_SAND)
+									aColPoints[i].SetSurfaceA(SURFACE_SAND);
 								if(A->uz < -0.6f && Abs(A->GetMoveSpeed().x) < 0.05f && Abs(A->GetMoveSpeed().y) < 0.05f)
-									DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, 0.1f * impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+									DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), 0.1f * impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 								else
-									DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+									DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 								if(A->GetModelIndex() == (uint32)MI_RCBANDIT)
 									adhesion *= 0.2f;
 								else if((((CVehicle*)A)->GetVehicleType() == VEHICLE_TYPE_BOAT || ((CVehicle*)A)->GetVehicleType() == VEHICLE_TYPE_JETSKI)){
 									A->SetPedPhysics(true);
 									if(aColPoints[i].GetNormal().z > 0.6f && aColPoints[i].GetSurfaceB() != SURFACE_WOOD_SOLID){
-										if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB.type) == ADHESIVE_LOOSE || CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB.type) == ADHESIVE_SAND)
+										if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].GetSurfaceB()) == ADHESIVE_LOOSE || CSurfaceTable::GetAdhesionGroup(aColPoints[i].GetSurfaceB()) == ADHESIVE_SAND)
 											adhesion *= 3.0f;
 									}else
 										adhesion = 0.0f;
@@ -1684,8 +1684,8 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 								if(((CVehicle*)A)->GetVehicleType() == VEHICLE_TYPE_BOAT || ((CVehicle*)A)->GetVehicleType() == VEHICLE_TYPE_JETSKI)
 									A->SetPedPhysics(false);
 							}else{
-								A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-								DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
+								A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+								DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max(A->GetMoveSpeed().MagnitudeSqr(), A->m_vecTurnSpeed.MagnitudeSqr()));
 								if(A->ApplyFriction(adhesion, aColPoints[i]))
 									A->SetHasContacted(true);
 							}
@@ -1724,9 +1724,9 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 								maxImpulseA = impulseA;
 							if(impulseB > maxImpulseB)
 								maxImpulseB = impulseB;
-							A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-							B->SetDamagedPieceRecord(aColPoints[i].surfaceB.piece, impulseB, A, aColPoints[i].GetNormal());
-							DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
+							A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+							B->SetDamagedPieceRecord(aColPoints[i].GetPieceB(), impulseB, A, aColPoints[i].GetNormal());
+							DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
 						}
 					}else if(A->bHasContacted){
 						CVector savedMoveFriction = A->m_vecMoveFriction;
@@ -1741,9 +1741,9 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 								maxImpulseA = impulseA;
 							if(impulseB > maxImpulseB)
 								maxImpulseB = impulseB;
-							A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-							B->SetDamagedPieceRecord(aColPoints[i].surfaceB.piece, impulseB, A, aColPoints[i].GetNormal());
-							DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
+							A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+							B->SetDamagedPieceRecord(aColPoints[i].GetPieceB(), impulseB, A, aColPoints[i].GetNormal());
+							DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
 							if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / (float)numCollisions, aColPoints[i])){
 								A->SetHasContacted(true);
 								B->SetHasContacted(true);
@@ -1767,9 +1767,9 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 								maxImpulseA = impulseA;
 							if(impulseB > maxImpulseB)
 								maxImpulseB = impulseB;
-							A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-							B->SetDamagedPieceRecord(aColPoints[i].surfaceB.piece, impulseB, A, aColPoints[i].GetNormal());
-							DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
+							A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+							B->SetDamagedPieceRecord(aColPoints[i].GetPieceB(), impulseB, A, aColPoints[i].GetNormal());
+							DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
 							if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / (float)numCollisions, aColPoints[i])){
 								A->SetHasContacted(true);
 								B->SetHasContacted(true);
@@ -1788,9 +1788,9 @@ bool CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 								maxImpulseA = impulseA;
 							if(impulseB > maxImpulseB)
 								maxImpulseB = impulseB;
-							A->SetDamagedPieceRecord(aColPoints[i].surfaceA.piece, impulseA, B, aColPoints[i].GetNormal());
-							B->SetDamagedPieceRecord(aColPoints[i].surfaceB.piece, impulseB, A, aColPoints[i].GetNormal());
-							DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA.type, aColPoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
+							A->SetDamagedPieceRecord(aColPoints[i].GetPieceA(), impulseA, B, aColPoints[i].GetNormal());
+							B->SetDamagedPieceRecord(aColPoints[i].GetPieceB(), impulseB, A, aColPoints[i].GetNormal());
+							DMAudio.ReportCollision(A, B, aColPoints[i].GetSurfaceA(), aColPoints[i].GetSurfaceB(), impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
 							if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / (float)numCollisions, aColPoints[i])){
 								A->SetHasContacted(true);
 								B->SetHasContacted(true);
@@ -1888,7 +1888,7 @@ bool CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			if(B->Is7() || B->IsBuilding() || (B->IsObject() && B->bInfiniteMass))
 				canshift = true;
-			else if((A->IsPed() && B->IsObject() && B->GetIsStatic() && !((CObject*)B)->bHasBeenDamaged))
+			else if((A->IsPed() && B->IsObject() && B->GetIsStatic() && !((CObject*)B)->GetHasBeenDamaged()))
 				canshift = true;
 			else
 				canshift = false;
@@ -2078,7 +2078,7 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CSector *sector)
 					A->SetDamagedPieceRecord(colpoints[i].surfaceA.piece, impulseA, B, colpoints[i].GetNormal());
 					B->SetDamagedPieceRecord(colpoints[i].surfaceB.piece, impulseB, A, colpoints[i].GetNormal());
 					DMAudio.ReportCollision(A, B, colpoints[i].surfaceA.type, colpoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
-					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / (float)numCollisions, colpoints[i])){
+					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / numCollisions, colpoints[i])){
 						A->SetHasContacted(true);
 						B->SetHasContacted(true);
 					}
@@ -2100,7 +2100,7 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CSector *sector)
 					A->SetDamagedPieceRecord(colpoints[i].surfaceA.piece, impulseA, B, colpoints[i].GetNormal());
 					B->SetDamagedPieceRecord(colpoints[i].surfaceB.piece, impulseB, A, colpoints[i].GetNormal());
 					DMAudio.ReportCollision(A, B, colpoints[i].surfaceA.type, colpoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
-					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / (float)numCollisions, colpoints[i])){
+					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / numCollisions, colpoints[i])){
 						A->SetHasContacted(true);
 						B->SetHasContacted(true);
 					}
@@ -2117,7 +2117,7 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CSector *sector)
 					A->SetDamagedPieceRecord(colpoints[i].surfaceA.piece, impulseA, B, colpoints[i].GetNormal());
 					B->SetDamagedPieceRecord(colpoints[i].surfaceB.piece, impulseB, A, colpoints[i].GetNormal());
 					DMAudio.ReportCollision(A, B, colpoints[i].surfaceA.type, colpoints[i].surfaceB.type, impulseA, Max((B->GetMoveSpeed() - A->GetMoveSpeed()).MagnitudeSqr(), (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr()));
-					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / (float)numCollisions, colpoints[i])){
+					if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colpoints[i]) / numCollisions, colpoints[i])){
 						A->SetHasContacted(true);
 						B->SetHasContacted(true);
 					}
@@ -2191,17 +2191,17 @@ void CPhysical::SetMoveSpeed(const CVector &speed)
 void CPhysical::FreezeWithoutCollision()
 {
 	if(!CColStore::HasCollisionLoaded(this)){
-		if(!bUnk48_52){
-			SetUnk48_52(true);
+		if(!bWaitsForCollision){
+			SetWaitsForCollision(true);
 			bIsFrozen = true;
 		}
-	}else if(bUnk48_52){
-		bUnk48_52 = false;
+	}else if(bWaitsForCollision){
+		bWaitsForCollision = false;
 		bIsFrozen = false;
 	}
 }
 
-CSector *CPhysical::unk_vt58()
+CSector *CPhysical::WaitForCollision()
 {
 	if(GetUnk154_2()){
 		FreezeWithoutCollision();
@@ -2209,9 +2209,9 @@ CSector *CPhysical::unk_vt58()
 	}
 	if(bIsInWater)
 		return nil;
-	if(bUnkE8_55 || bIsFrozen || bUnkE8_63)
+	if(bUnkE8_55 || bIsFrozen || bIsGripping)
 		return nil;
-	return CEntity::unk_vt58();
+	return CEntity::WaitForCollision();
 }
 
 // Where something in the direction dir is, seen from the matrix: the borders lie at 45 degrees (PedFight.cpp)

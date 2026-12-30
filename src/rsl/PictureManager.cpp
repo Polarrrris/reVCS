@@ -131,8 +131,7 @@ SetDisplayRegisters(sScreen *s)	// 0x2D81A8
 	}else{
 		s->m_dispFb1[0].y = 1;
 		s->m_dispFb1[1].y = 1;
-		s->m_dispFb1[0].page = 0;
-		s->m_dispFb1[1].page = 0;
+		s->m_dispFb1[0].page = s->m_dispFb1[1].page = 0;
 		linesLess = 3;
 	}
 	s->m_dispFb1[1].width = s->m_displayWidth >> 6;
@@ -141,27 +140,22 @@ SetDisplayRegisters(sScreen *s)	// 0x2D81A8
 
 	if(s->m_videoMode == VIDEO_NTSC){
 		if(s->m_interlace == 1){
-			int32 scale = (width + 2559) / width;
-			*(uint64*)&s->m_display1 = (uint64)(x * scale + 636 & 0xFFF) | (uint64)(y + 50 & 0xFFF) << 12 | (uint64)(scale - 1) << 23 | (uint64)(scale * width - 1) << 32 |
+			*(uint64*)&s->m_display1 = (uint64)(x * ((width + 2559) / width) + 636 & 0xFFF) | (uint64)(y + 50 & 0xFFF) << 12 | (uint64)(((width + 2559) / width) - 1) << 23 | (uint64)(((width + 2559) / width) * width - 1) << 32 |
 				(uint64)(s->m_frameMode ? height * 2 - linesLess : height - linesLess) << 44;
 		}else{
-			int32 scale = (width + 2559) / width;
-			*(uint64*)&s->m_display1 = (uint64)(x * scale + 636 & 0xFFF) | (uint64)(y + 25 & 0xFFF) << 12 | (uint64)(scale - 1) << 23 | (uint64)(scale * width - 1) << 32 |
+			*(uint64*)&s->m_display1 = (uint64)(x * ((width + 2559) / width) + 636 & 0xFFF) | (uint64)(y + 25 & 0xFFF) << 12 | (uint64)(((width + 2559) / width) - 1) << 23 | (uint64)(((width + 2559) / width) * width - 1) << 32 |
 				(uint64)(height - linesLess) << 44;
 		}
 	}else if(s->m_videoMode == VIDEO_PAL){
 		if(s->m_interlace == 1){
-			int32 scale = (width + 2559) / width;
-			*(uint64*)&s->m_display1 = ((uint64)(x * scale) + 656 & 0xFFF) | (uint64)(y + 72 & 0xFFF) << 12 | (uint64)(scale - 1) << 23 | (uint64)(scale * width - 1) << 32 |
+			*(uint64*)&s->m_display1 = ((uint64)(x * ((width + 2559) / width)) + 656 & 0xFFF) | (uint64)(y + 72 & 0xFFF) << 12 | (uint64)(((width + 2559) / width) - 1) << 23 | (uint64)(((width + 2559) / width) * width - 1) << 32 |
 				(uint64)(s->m_frameMode ? height * 2 - linesLess : height - linesLess) << 44;
 		}else{
-			int32 scale = (width + 2559) / width;
-			*(uint64*)&s->m_display1 = ((uint64)(x * scale) + 656 & 0xFFF) | (uint64)(y + 36 & 0xFFF) << 12 | (uint64)(scale - 1) << 23 | (uint64)(scale * width - 1) << 32 |
+			*(uint64*)&s->m_display1 = ((uint64)(x * ((width + 2559) / width)) + 656 & 0xFFF) | (uint64)(y + 36 & 0xFFF) << 12 | (uint64)(((width + 2559) / width) - 1) << 23 | (uint64)(((width + 2559) / width) * width - 1) << 32 |
 				(uint64)(height - linesLess) << 44;
 		}
 	}else{
-		int32 scale = 1550 / width;
-		*(uint64*)&s->m_display1 = (uint64)(x + 232) | (uint64)(y + 35) << 12 | (uint64)(scale - 1) << 23 | (uint64)(width * scale - 1) << 32 | (uint64)(height - linesLess) << 44;
+		*(uint64*)&s->m_display1 = (uint64)(x + 232) | (uint64)(y + 35) << 12 | (uint64)((1550 / width) - 1) << 23 | (uint64)(width * (1550 / width) - 1) << 32 | (uint64)(height - linesLess) << 44;
 	}
 	if(gScreen->m_firstCircuit)
 		gScreen->m_pmode |= 1;

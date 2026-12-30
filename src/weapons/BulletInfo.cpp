@@ -19,7 +19,6 @@
 #include "pools.h"
 #include "stats.h"
 #include "timer.h"
-static inline void SetLastWeaponToDamage(CEntity *entity, int8 weapon) { entity->m_nLastWeaponToDamage = weapon; }
 
 #define BULLET_LIFETIME 1000
 #define NUM_PED_BLOOD_PARTICLES 8
@@ -71,7 +70,7 @@ bool CBulletInfo::AddBullet(CEntity *pSource, eWeaponType type, CVector vecPosit
 	if(!quadDamage)
 		damage = info->m_nDamage;
 	else
-		damage = MinV(255, (int32)info->m_nDamage * 4);
+		damage = MinV(255, info->m_nDamage * 4);
 	gaBulletInfo[i].m_nDamage = damage;
 	gaBulletInfo[i].m_vecPosition = vecPosition;
 	gaBulletInfo[i].m_vecSpeed = vecSpeed;
@@ -102,8 +101,8 @@ void CBulletInfo::Update()
 			continue;
 		}
 		CWorld::bIncludeDeadPeds = true;
-		CWorld::bIncludeBikers = true;
 		CWorld::bIncludeCarTyres = true;
+		CWorld::bIncludeBikers = true;
 		CWorld::pIgnoreEntity = pBullet->m_pSource;
 		CEntity *pHitEntity;
 		if(CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, false, false, true, false)){
@@ -111,7 +110,7 @@ void CBulletInfo::Update()
 			if(pHitEntity->IsPed()){
 				CPed *pPed = (CPed*)pHitEntity;
 				if(pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD && pPed != pBullet->m_pSource){
-					if(pPed->IsPedInControl() && pPed->bIsDucking == 0 && pPed->unk_2190c8()){
+					if(pPed->IsPedInControl() && pPed->bIsDucking == 0 && pPed->CanBeInterrupted()){
 						pPed->ClearAttackByRemovingAnim();
 						if(!CAnimManager::Instance()->IsAnimPlaying((RslElementGroup*)pPed->m_rslObject, ANIM_STD_HITBYGUN_FRONT)){
 							CAnimBlendAssociation *pAnim = CAnimManager::Instance()->AddAnimation((RslElementGroup*)pPed->m_rslObject, ASSOCGRP_STD, ANIM_STD_HITBYGUN_FRONT);
@@ -190,7 +189,7 @@ void CBulletInfo::Update()
 						}
 					}
 				}
-				if(pHitEntity->IsBuilding() && CWorld::unk_4cd2dc && checkHit == true){
+				if(pHitEntity->IsBuilding() && CWorld::bBuildingsBlockSniperBullets && checkHit == true){
 					if(pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || pBullet->m_eWeaponType == WEAPONTYPE_LASERSCOPE)
 						pBullet->m_bInUse = false;
 				}
@@ -247,16 +246,16 @@ bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, fl
 		float minP = 0.0f;
 		float maxP = 1.0f;
 
-		float minX = Min(PlayerSniperBulletEnd.x, PlayerSniperBulletStart.x);
-		float maxX = Max(PlayerSniperBulletEnd.x, PlayerSniperBulletStart.x);
+		float minX = Min(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
+		float maxX = Max(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
 		if(minX < x2 || maxX > x1){
 			if(minX < x1)
 				minP = Max(minP, (x1 - minX) / (maxX - minX));
 			if(maxX > x2)
 				maxP = Min(maxP, (maxX - x2) / (maxX - minX));
 
-			float minY = Min(PlayerSniperBulletEnd.y, PlayerSniperBulletStart.y);
-			float maxY = Max(PlayerSniperBulletEnd.y, PlayerSniperBulletStart.y);
+			float minY = Min(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
+			float maxY = Max(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
 			if(minY < y2 || maxY > y1){	// no else here, in the original too
 				if(minY < y1)
 					minP = Max(minP, (y1 - minY) / (maxY - minY));
@@ -264,8 +263,8 @@ bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, fl
 					maxP = Min(maxP, (maxY - y2) / (maxY - minY));
 			}
 
-			float minZ = Min(PlayerSniperBulletEnd.z, PlayerSniperBulletStart.z);
-			float maxZ = Max(PlayerSniperBulletEnd.z, PlayerSniperBulletStart.z);
+			float minZ = Min(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
+			float maxZ = Max(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
 			if(minZ < z2 || maxZ > z1){
 				if(minZ < z1)
 					minP = Max(minP, (z1 - minZ) / (maxZ - minZ));

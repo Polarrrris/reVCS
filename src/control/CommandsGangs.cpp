@@ -29,7 +29,7 @@ int32 CRunningScript::CommandSetGangWeapons(int32 command)
 int32 CRunningScript::CommandGang4fc(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CGangs::SetUnk_D(ScriptParams[0], ScriptParams[1]);
+	CGangs::SetAccuracy(ScriptParams[0], ScriptParams[1]);
 	return 0;
 }
 
@@ -45,7 +45,7 @@ int32 CRunningScript::CommandSetGang4fe(int32 command)
 int32 CRunningScript::CommandGang4ff(int32 command)
 {
 	CollectParameters(&m_nIp, 3);
-	CGangs::SetUnk_18(ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+	CGangs::SetMaxNear(ScriptParams[0], ScriptParams[1], ScriptParams[2]);
 	return 0;
 }
 
@@ -54,7 +54,7 @@ int32 CRunningScript::CommandGang4ff(int32 command)
 int32 CRunningScript::CommandSetGangDropWeaponChance(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CGangs::SetUnk_E(ScriptParams[0], GET_FLOAT_PARAM(1));
+	CGangs::SetDropWeaponChance(ScriptParams[0], GET_FLOAT_PARAM(1));
 	return 0;
 }
 

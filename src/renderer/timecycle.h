@@ -25,7 +25,7 @@ class CTimeCycle { public:
 	TABLE(uint8, m_nFluffyCloudsBottomRed); TABLE(uint8, m_nFluffyCloudsBottomGreen); TABLE(uint8, m_nFluffyCloudsBottomBlue);
 	TABLE(uint8, m_fBlurRed); TABLE(uint8, m_fBlurGreen); TABLE(uint8, m_fBlurBlue);	// 0x2740
 	TABLE(uint8, m_fWaterRed); TABLE(uint8, m_fWaterGreen); TABLE(uint8, m_fWaterBlue); TABLE(uint8, m_fWaterAlpha);	// 0x2980
-	TABLE(float, unk_2C80); TABLE(float, unk_2F80);	// 0x2C80, new in VCS
+	TABLE(float, m_fGlowIntensity); TABLE(float, m_fGlowSize);	// 0x2C80, new in VCS
 #undef TABLE
 	float GetAmbientRed() { return m_fCurrentAmbientRed; } float GetAmbientGreen() { return m_fCurrentAmbientGreen; } float GetAmbientBlue() { return m_fCurrentAmbientBlue; }
 	float GetDirectionalRed() { return m_fCurrentDirectionalRed; } float GetDirectionalGreen() { return m_fCurrentDirectionalGreen; } float GetDirectionalBlue() { return m_fCurrentDirectionalBlue; }
@@ -49,7 +49,7 @@ class CTimeCycle { public:
 	int32 m_nCurrentFluffyCloudsBottomRed, m_nCurrentFluffyCloudsBottomGreen, m_nCurrentFluffyCloudsBottomBlue;
 	float m_fCurrentBlurRed, m_fCurrentBlurGreen, m_fCurrentBlurBlue;	// 0x3344
 	float m_fCurrentWaterRed, m_fCurrentWaterGreen, m_fCurrentWaterBlue, m_fCurrentWaterAlpha;	// 0x3350
-	float unk_3360, unk_3364;	// 0x3360, the two arguments of DrawGlow (0x1ACDD0)
+	float m_fCurrentGlowIntensity, m_fCurrentGlowSize;	// 0x3360, the two arguments of DrawGlow (0x1ACDD0)
 	RslRGBA GetSplashColour(float scale, float directional, int32 minAlpha, int32 maxAlpha);	// 0x1CE738, from the ambient light for objects; the name is ours
 	int32 m_CurrentStoredValue, m_FogReduction, m_ExtraColour, m_bExtraColourOn; float m_ExtraColourInter;	// 0x3368
 

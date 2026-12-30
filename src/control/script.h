@@ -271,7 +271,7 @@ class CTheScripts { public:
 	static int32 Init(bool loading);
 	static void Process();
 	static CRunningScript *StartNewScript(int32 ip);
-	static CRunningScript *StartTestScript();
+	static void StartTestScript();
 	static bool IsPlayerOnAMission();
 	static void StoreWeaponsAfterDeath();	// 255de0, new, names ours: the weapons that the player had are kept in 0x740BB8 ..
 	static void RestoreWeaponsAfterDeath();	// 255e70, .. and given back, see script command 0x51D and others

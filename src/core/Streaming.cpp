@@ -56,10 +56,6 @@ extern bool gbLoadingSplash;	// 0x486de4, Main.cpp: cleared by CCamera::Fade
 #else
 #define CHUNK_ADDRESS(p) (uint32)(p)
 #endif
-struct sPointerKey { uintptr address; sPointerKey(void *p) : address((uintptr)p) {} sPointerKey(uintptr a) : address(a) {} operator uintptr() const { return address; } };	// name ours: a class of its own, the lookups make a temporary
-namespace _STL { template<> struct hash<sPointerKey> { uint32 operator()(uintptr x) const { return x; } uint32 operator()(void *p) const { return (uintptr)p; } }; }
-extern _STL::hash_set<sPointerKey> gRegisteredPointers;	// names ours: pointers into the heap that have to follow when a block is moved
-extern int32 gNumRegisteredPointers[];
 RslTexList *RslTexListForAllTextures(const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
 void gpuReleaseReferences();	// name ours: gives up the references of the finished display lists to models and texture lists
 
@@ -74,190 +70,6 @@ CStreamingData *CStreaming::mspInst = nil;
 
 const char *IGnames[]	/* 0x48A048 */ = { "plr", "plr2", "plr3", "plr4", "plr5", "plr6", "plr7", "plr8", "plr9", "plr10", "plr11", "plr12", "plr13", "plr14", "plr15", "plr16", "" };
 const char *CSnames[]	/* 0x48A090 */ = { "csplr", "csplr2", "csplr3", "csplr4", "csplr5", "csplr6", "csplr7", "csplr8", "csplr9", "csplr10", "csplr11", "csplr12", "csplr13", "csplr14", "csplr15", "csplr16", "" };
-
-RslElement *CStreaming::RegisterInstance(RslElement *element, void *data)
-{
-	RegisterPointer(&element->geometry, 2, true);
-	return element;
-}
-
-void CStreaming::RegisterInstance(RslElementGroup *group)
-{
-	RslElementGroupForAllElements(group, RegisterInstance, nil);
-}
-
-RslElement *CStreaming::UnregisterInstance(RslElement *element, void *data)
-{
-	UnregisterPointer(&element->geometry, 2);
-	return element;
-}
-
-void CStreaming::UnregisterInstance(RslElementGroup *group)
-{
-	RslElementGroupForAllElements(group, UnregisterInstance, nil);
-}
-
-void CStreaming::_MoveMemory(int32 size, bool all)
-{
-	if(cSmallHeap::msInstance.GetLargestFreeBlock() >= (uint32)size)
-		return;
-	if(!all && cSmallHeap::msInstance.GetFreeMemory() < 400000)
-		return;
-
-	UmdFinish(true, false);
-	cSmallHeap::msInstance.Defragment(size);
-	if(gNumBlocksMoved == 0){
-		if(!all){
-			UmdFinish(false, false);
-			return;
-		}
-		gpuFlush();
-		cSmallHeap::msInstance.Defragment(size);
-		if(gNumBlocksMoved == 0){
-			UmdFinish(true, true);
-			if(cSmallHeap::msInstance.GetNumFixedBlocks())
-				cSmallHeap::msInstance.GetFirstFixedBlock();
-			cSmallHeap::msInstance.Defragment(size);
-			if(gNumBlocksMoved == 0){
-				UmdFinish(false, false);
-				return;
-			}
-		}
-	}
-	FixupAfterDefrag();
-	UmdFinish(false, false);
-}
-
-// 0x2E58B8, name ours: the first word of a raster has to be 0 when its texture list is moved
-static RslTexture *FixupTexture(RslTexture *texture, void *data)
-{
-	if(((C_Texture*)texture->raster)->unk_0){
-		DebugBreak(((C_Texture*)texture->raster)->unk_0);
-		((C_Texture*)texture->raster)->unk_0 = 0;
-	}
-	return texture;
-}
-
-void CStreaming::FixupAfterDefrag()
-{
-	int32 numBlocks = gNumBlocksMoved;
-	_STL::vector<intptr> moved;
-
-	_STL::hash_set<sPointerKey>::iterator it = gRegisteredPointers.begin();
-	while(it != gRegisteredPointers.end()){
-		intptr pointer = *it;
-		_STL::hash_set<sPointerKey>::iterator next = it;
-		++next;
-
-		intptr newPointer = pointer;
-		cSmallHeap::msInstance.UpdatePointer(&newPointer);
-		if(newPointer != pointer){
-			gRegisteredPointers.erase(it);
-			moved.push_back(newPointer);
-		}
-		cSmallHeap::msInstance.UpdatePointer((void*)newPointer);
-		it = next;
-	}
-	gRegisteredPointers.insert(moved.begin(), moved.end());
-
-	sMovedBlock *block = gMovedBlocks;
-	for(; numBlocks--; block++){
-		base::sChunkHeader *header = (base::sChunkHeader*)block->to;
-		int32 offset = block->to - block->from;
-		bool relocate = true;
-		int32 slot = -1;
-
-		switch(header->ident){
-		case CHUNK_MODEL:
-			break;
-		case CHUNK_TEXLIST:
-			for(int32 i = 0; i < TXDSTORESIZE; i++)
-				if(GetTexList(i) && GetTexList(i)->texList == (RslTexList*)(header + 1)){
-					slot = i;
-					break;
-				}
-			break;
-		case CHUNK_COLLISION:
-			break;
-		case CHUNK_CAM:
-			break;
-		case CHUNK_ANIM:
-			break;
-		default:
-			relocate = false;
-			break;
-		}
-
-		if(relocate){
-			uint32 *relocs = (uint32*)((uint8*)header + header->relocTab);
-			for(uint32 *reloc = relocs; reloc != relocs + header->numRelocs; reloc++)
-				if(*reloc)
-					*(int32*)((uint8*)header + *reloc) += offset;
-			if(slot != -1)
-				RslTexListForAllTextures(GetTexList(slot)->texList, FixupTexture, nil);
-		}
-	}
-}
-
-void CStreaming::RegisterPointer(void *pointer, int32 type, bool onlyInSmallHeap)
-{
-	if(!onlyInSmallHeap || cSmallHeap::msInstance.IsInside(*(void**)pointer))
-		if(gRegisteredPointers.insert((intptr)pointer).second)
-			gNumRegisteredPointers[type]++;
-}
-
-void CStreaming::UnregisterPointer(void *pointer, int32 type)
-{
-	_STL::hash_set<sPointerKey>::iterator it = gRegisteredPointers.find(pointer);
-	if(it != gRegisteredPointers.end()){
-		gRegisteredPointers.erase(it);
-		gNumRegisteredPointers[type]--;
-	}
-}
-
-#ifndef LCS_LIBRW
-RslElement *CStreaming::RegisterElement(RslElement *element, void *data)
-{
-	RslMaterialList *materials = &element->geometry->materials;
-	int32 i;
-
-	for(i = 0; i < materials->num; i++){
-		if(materials->materials[i]->texture)
-			RegisterPointer(&materials->materials[i]->texture, 2, true);
-		if(materials->materials[i]->matfx && materials->materials[i]->matfx->texture)
-			RegisterPointer(&materials->materials[i]->matfx->texture, 2, true);
-	}
-	return element;
-}
-
-RslElement *CStreaming::UnregisterElement(RslElement *element, void *data)
-{
-	RslMaterialList *materials = &element->geometry->materials;
-	int32 i;
-
-	for(i = 0; i < materials->num; i++){
-		if(materials->materials[i]->texture)
-			UnregisterPointer(&materials->materials[i]->texture, 2);
-		if(materials->materials[i]->matfx && materials->materials[i]->matfx->texture)
-			UnregisterPointer(&materials->materials[i]->matfx->texture, 2);
-	}
-	return element;
-}
-#else	// `pc`: materials are not in the heap of the streaming
-RslElement *CStreaming::RegisterElement(RslElement *element, void *data) { return element; }
-RslElement *CStreaming::UnregisterElement(RslElement *element, void *data) { return element; }
-#endif
-
-void CStreaming::RegisterElementGroup(RslElementGroup *group)
-{
-	RslElementGroupForAllElements(group, RegisterElement, nil);
-}
-
-void CStreaming::UnregisterElementGroup(RslElementGroup *group)
-{
-	RslElementGroupForAllElements(group, UnregisterElement, nil);
-}
-
 
 CStreamingRequest::CStreamingRequest(int32 streamId, uint32 size)
 {
@@ -622,7 +434,7 @@ RslElement *
 SetElementModelId(RslElement *element, void *id)	// a callback
 {
 	if(RslElementGetModelId(element) == -1)
-		RslElementSetModelId(element, (int16)(intptr)id);
+		RslElementSetModelId(element, (intptr)id);
 	return element;
 }
 
@@ -1033,19 +845,18 @@ void CStreamingData::LoadInitialVehicles()
 
 bool CStreamingData::AddToLoadedVehiclesList(int32 modelId)
 {
-	int32 i;
-
 	if(ms_numVehiclesLoaded < desiredNumVehiclesLoaded){
 		// still room for vehicles
-		for(i = 0; i < MAXVEHICLESLOADED && ms_vehiclesLoaded[ms_lastVehicleDeleted] != -1; i++){
+		for(int32 i = 0; i < MAXVEHICLESLOADED && ms_vehiclesLoaded[ms_lastVehicleDeleted] != -1; i++){
 			ms_lastVehicleDeleted++;
 			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
 				ms_lastVehicleDeleted = 0;
 		}
+		ms_numVehiclesLoaded++;
 	}else{
 		// find vehicle we can remove
 		int32 id = -1;
-		for(i = 0; i < MAXVEHICLESLOADED; i++){
+		for(int32 i = 0; i < MAXVEHICLESLOADED; i++){
 			int32 model = ms_vehiclesLoaded[ms_lastVehicleDeleted];
 			if(model != -1 && CanRemoveModel(model) && CModelInfo::GetModelInfo(model)->GetNumRefs() == 0){
 				id = model;
@@ -1055,17 +866,18 @@ bool CStreamingData::AddToLoadedVehiclesList(int32 modelId)
 			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
 				ms_lastVehicleDeleted = 0;
 		}
-		if(id != -1)
+		if(id != -1){
 			RemoveModel(id);
-		else{
+			ms_numVehiclesLoaded++;
+		}else{
 			// didn't find anything, try a free slot
 			int32 slot = GetAvailableVehicleSlot();
 			if(slot == -1)
 				return false;	// still no luck
 			ms_lastVehicleDeleted = slot;
+			ms_numVehiclesLoaded++;
 		}
 	}
-	ms_numVehiclesLoaded++;
 
 	ms_vehiclesLoaded[ms_lastVehicleDeleted] = modelId;
 	ms_lastVehicleDeleted++;
@@ -1471,7 +1283,7 @@ bool CStreamingData::RemoveLeastUsedModel(uint32 excludeMask)
 void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 {
 	int32 ix, iy;
-	int32 inc;
+	int32 inc, outer, start, end;
 
 	CStreaming::_MoveMemory(size, false);
 	if(cSmallHeap::msInstance.GetLargestFreeBlock() >= size)
@@ -1484,8 +1296,7 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 
 	if(Abs(forwardX) > Abs(forwardY)){
 		// looking west/east
-		int32 x, y;
-		int32 xmin, xmax, ymin, ymax;
+		int32 y, ymin, ymax;
 
 		ymin = Max(iy - 10, 0);
 		ymax = Min(iy + 10, NUMSECTORS_Y - 1);
@@ -1493,20 +1304,20 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 		// Delete a block of sectors that we know is behind the camera
 		if(forwardX > 0.0f){
 			// looking east
-			xmin = Max(ix - 10, 0);
-			xmax = Max(ix - 2, 0);
+			start = Max(ix - 10, 0);
+			end = Max(ix - 2, 0);
 			inc = 1;
 		}else{
 			// looking west
-			xmax = Min(ix + 2, NUMSECTORS_X - 1);
-			xmin = Min(ix + 10, NUMSECTORS_X - 1);
+			end = Min(ix + 2, NUMSECTORS_X - 1);
+			start = Min(ix + 10, NUMSECTORS_X - 1);
 			inc = -1;
 		}
-		for(x = xmin; x != xmax; x += inc)
+		for(outer = start; outer != end; outer += inc)
 			for(y = ymin; y <= ymax; y++)
-				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 
 		while(RemoveLoadedZoneModel()){
@@ -1518,36 +1329,35 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 		// Now a block that intersects with the camera's frustum
 		if(forwardX > 0.0f){
 			// looking east
-			xmin = Max(ix - 2, 0);
-			xmax = Min(ix + 10, NUMSECTORS_X - 1);
+			start = Max(ix - 2, 0);
+			end = Min(ix + 10, NUMSECTORS_X - 1);
 			inc = 1;
 		}else{
 			// looking west
-			xmin = Min(ix + 2, NUMSECTORS_X - 1);
-			xmax = Max(ix - 10, 0);
+			start = Min(ix + 2, NUMSECTORS_X - 1);
+			end = Max(ix - 10, 0);
 			inc = -1;
 		}
-		for(x = xmax; x != xmin; x -= inc)
+		for(outer = end; outer != start; outer -= inc)
 			for(y = ymin; y <= ymax; y++)
-				if(DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 
 		if(RemoveReferencedTexLists(size))
 			return;
 
 		// As last resort, delete objects from the last step more aggressively
-		for(x = xmax; x != xmin; x -= inc)
+		for(outer = end; outer != start; outer -= inc)
 			for(y = ymin; y <= ymax; y++)
-				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(outer, y)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 	}else{
 		// looking north/south
-		int32 x, y;
-		int32 xmin, xmax, ymin, ymax;
+		int32 x, xmin, xmax;
 
 		xmin = Max(ix - 10, 0);
 		xmax = Min(ix + 10, NUMSECTORS_X - 1);
@@ -1555,20 +1365,20 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 		// Delete a block of sectors that we know is behind the camera
 		if(forwardY > 0.0f){
 			// looking north
-			ymin = Max(iy - 10, 0);
-			ymax = Max(iy - 2, 0);
+			start = Max(iy - 10, 0);
+			end = Max(iy - 2, 0);
 			inc = 1;
 		}else{
 			// looking south
-			ymax = Min(iy + 2, NUMSECTORS_Y - 1);
-			ymin = Min(iy + 10, NUMSECTORS_Y - 1);
+			end = Min(iy + 2, NUMSECTORS_Y - 1);
+			start = Min(iy + 10, NUMSECTORS_Y - 1);
 			inc = -1;
 		}
-		for(y = ymin; y != ymax; y += inc)
+		for(outer = start; outer != end; outer += inc)
 			for(x = xmin; x <= xmax; x++)
-				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 
 		while(RemoveLoadedZoneModel()){
@@ -1580,31 +1390,31 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 		// Now a block that intersects with the camera's frustum
 		if(forwardY > 0.0f){
 			// looking north
-			ymin = Max(iy - 2, 0);
-			ymax = Min(iy + 10, NUMSECTORS_Y - 1);
+			start = Max(iy - 2, 0);
+			end = Min(iy + 10, NUMSECTORS_Y - 1);
 			inc = 1;
 		}else{
 			// looking south
-			ymin = Min(iy + 2, NUMSECTORS_Y - 1);
-			ymax = Max(iy - 10, 0);
+			start = Min(iy + 2, NUMSECTORS_Y - 1);
+			end = Max(iy - 10, 0);
 			inc = -1;
 		}
-		for(y = ymax; y != ymin; y -= inc)
+		for(outer = end; outer != start; outer -= inc)
 			for(x = xmin; x <= xmax; x++)
-				if(DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsNotInFrustumInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 
 		if(RemoveReferencedTexLists(size))
 			return;
 
 		// As last resort, delete objects from the last step more aggressively
-		for(y = ymax; y != ymin; y -= inc)
+		for(outer = end; outer != start; outer -= inc)
 			for(x = xmin; x <= xmax; x++)
-				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES], size) ||
-				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS], size))
+				if(DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_BUILDINGS], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_DUMMIES], size) ||
+				   DeleteRslObjectsBehindCameraInSectorList(CWorld::GetSector(x, outer)->m_lists[ENTITYLIST_OBJECTS], size))
 					return;
 	}
 
@@ -1624,7 +1434,7 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 			CPed *ped = pedPool->GetSlot(i);
 			if(ped && ped->CanBeDeleted()){
 				int32 model = ped->GetModelIndex();
-				if(!CanRemoveModel(model))
+				if(GetInfo(model)->m_flags & STREAMFLAGS_CANT_REMOVE)
 					continue;
 				int32 j;
 				for(j = 0; j < numModels; j++)
@@ -1680,7 +1490,7 @@ void CStreamingData::DeleteRslObjectsBehindCamera(int32 size)
 			int32 minModel = -1;
 			for(int32 j = 0; j < MAXVEHICLESLOADED; j++){
 				int32 model = ms_vehiclesLoaded[j];
-				if(model != -1 && !failed[j] && HasModelLoaded(model) && CanRemoveModel(model)){
+				if(model != -1 && !failed[j] && HasModelLoaded(model) && (GetInfo(model)->m_flags & STREAMFLAGS_CANT_REMOVE) == 0){
 					int32 count = CModelInfo::GetModelInfo(model)->GetNumRefs();
 					for(int32 i = 0; i < vehiclePool->GetSize(); i++){
 						CVehicle *vehicle = vehiclePool->GetSlot(i);
@@ -1789,6 +1599,11 @@ void CStreamingData::DeleteAllRslObjects()
 		}
 }
 
+static inline CPtrList &GetSectorList(int32 x, int32 y, int32 list)
+{
+	return CWorld::GetSector(x, y)->m_lists[list];
+}
+
 void CStreamingData::DeleteRslObjectsAfterDeath(const CVector &pos)
 {
 	int32 ix, iy;
@@ -1803,12 +1618,12 @@ void CStreamingData::DeleteRslObjectsAfterDeath(const CVector &pos)
 				continue;
 			if(Abs((float)(iy - y)) <= 3.0f)
 				continue;
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS]);
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_BUILDINGS_OVERLAP]);
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS]);
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_OBJECTS_OVERLAP]);
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES]);
-			DeleteRslObjectsInSectorList(CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES_OVERLAP]);
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_BUILDINGS));
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_BUILDINGS_OVERLAP));
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_OBJECTS));
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_OBJECTS_OVERLAP));
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_DUMMIES));
+			DeleteRslObjectsInSectorList(GetSectorList(x, y, ENTITYLIST_DUMMIES_OVERLAP));
 		}
 }
 
@@ -1863,7 +1678,7 @@ bool CStreamingData::RemoveReferencedTexLists(int32 size)
 void CStreamingData::MakeSpaceFor(int32 size)
 {
 	gpuReleaseReferences();
-	while(cSmallHeap::msInstance.GetLargestFreeBlock() < (uint32)size){
+	while(cSmallHeap::msInstance.GetLargestFreeBlock() < size){
 		if(!RemoveLeastUsedModel(STREAMFLAGS_CANT_REMOVE)){
 			DeleteRslObjectsBehindCamera(size);
 			break;
@@ -2159,5 +1974,3 @@ void CStreaming::SetScriptOfModel(int32 id, uint16 scriptId)
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 gNumRegisteredPointers[6];	// 0x38E2B0
-_STL::hash_set<sPointerKey> gRegisteredPointers;	// 0x40A1D0

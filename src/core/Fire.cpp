@@ -38,7 +38,7 @@ CFire::CFire()
 	m_fStrength = 0.8f;
 	m_fWaterExtinguishCountdown = 1.0f;
 	m_bExtinguishedWithWater = false;
-	unk_04 = false;
+	m_bNoGroundLight = false;
 }
 
 CFireManager::CFireManager()
@@ -167,7 +167,7 @@ CFire *CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float s
 			return nil;
 	}else if(entityOnFire->Is7()){
 		CNetEntity *net = (CNetEntity*)entityOnFire;
-		switch(net->m_pStates->unk_vt24()){
+		switch(net->m_pStates->GetKind()){
 		case 0:
 		case 1:
 			if(((CNetPed*)net)->m_pFire)
@@ -225,7 +225,7 @@ CFire *CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float s
 				CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE, entityOnFire, (CPed*)fleeFrom, 10000);
 		}else if(entityOnFire->Is7()){
 			CNetEntity *net = (CNetEntity*)entityOnFire;
-			switch(net->m_pStates->unk_vt24()){
+			switch(net->m_pStates->GetKind()){
 			case 0:
 			case 1:
 				((CNetPed*)net)->m_pFire = fire;
@@ -378,7 +378,7 @@ void CFire::ProcessFire()
 		int16 nRandNumber = CGeneral::GetRandomNumber() & 127;
 		lightpos = m_vecPos;
 		lightpos.z += 5.0f;
-		if(!m_pEntity && !unk_04)
+		if(!m_pEntity && !m_bNoGroundLight)
 			CShadows::StoreStaticShadow((uint32)this, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2, nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, false, 0.0f);
 
 		float colour = nRandNumber / 128.0f;
@@ -496,7 +496,7 @@ int16 CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float s
 				ped->SetFlee(from, 10000);
 				ped->SetMoveAnim();
 				ped->SetPedState(PED_ON_FIRE);
-				fire->unk_04 = true;
+				fire->m_bNoGroundLight = true;
 			}
 		}else if(target->IsVehicle())
 			veh->m_pCarFire = fire;

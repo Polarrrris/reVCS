@@ -144,20 +144,20 @@ class CVehicle : public CPhysical { public:
 	uint32 bRestingOnPhysical : 1;	// 13 ok
 	uint32 bParking : 1;		// 14 ok
 	uint32 bCanPark : 1;		// 15 ok
-	uint32 bUnk268_16 : 1;		// bUnk258_30 of LCS
+	uint32 bIsReward : 1;		// bUnk258_30 of LCS
 	uint32 bWaterTight : 1;		// 17 ok, in CAutomobile and CBike in LCS: no damage for non-player peds
 	uint32 bMoreResistantToDamage : 1;	// 18 ok, in CAutomobile in LCS (m_bike_flag02 in CBike)
-	uint32 bUnk268_19 : 1;		// 19 to 29: new, except the siren
+	uint32 bFliesAsRCHeli : 1;	// 19 to 29: new, except the siren
 	uint32 bUnk268_20 : 1;
 	uint32 m_bSirenOrAlarm : 1;	// 21 ok (CCarAI, MakeSirenList), a byte of its own in LCS
 	uint32 bUnk268_22 : 1;
-	uint32 bUnk268_23 : 1;
-	uint32 bUnk268_24 : 1;
-	uint32 bUnk268_25 : 1;
-	uint32 bUnk268_26 : 1;
-	uint32 bUnk268_27 : 1;
+	uint32 bCanFireProjectiles : 1;
+	uint32 bHasFixedMachineGuns : 1;
+	uint32 bHasBeenPhotographed : 1;
+	uint32 bControlSkipped : 1;
+	uint32 bIsInWorld : 1;
 	uint32 bUnk268_28 : 1;
-	uint32 bUnk268_29 : 1;
+	uint32 bTouchesWater : 1;
 	int8 unk_26C;			// ok, -1 when there is no driver
 	uint8 unk_26D;
 	int16 unk_26E;			// set when a plane or helicopter is created: 150, 240, 360
@@ -166,9 +166,9 @@ class CVehicle : public CPhysical { public:
 	uint8 m_nRoadblockType;		// 0x272 ok
 	uint8 m_bGarageTurnedLightsOff;	// 0x273 ok, set while a respray or bomb shop closes
 	float m_fWheelspinShake;	// 0x274 ok, name ours: averaged over the wheels that spin
-	float unk_278;			// 1000.0 like the health, new: the full health, probably (CGarage::Update)
+	float m_fMaxHealth;		// 0x278, 1000.0 like the health, new: the full health, probably (CGarage::Update)
 	float m_fHealth;		// 0x27C ok
-	float unk_280;			// 0.0
+	float m_fSummedAcceleration;	// 0x280, 0.0
 	float m_fChangeGearTime;	// 0x284 ok
 	uint32 m_nSetPieceExtendedRangeTime;	// 0x288 ok
 	uint32 m_nGunFiringTime;	// 0x28C ok
@@ -177,7 +177,7 @@ class CVehicle : public CPhysical { public:
 	float m_fMapObjectHeightAhead;	// 0x298 ok
 	float m_fMapObjectHeightBehind;	// 0x29C ok
 	eCarLock m_nDoorLock;		// 0x2A0 ok
-	int32 unk_2A4;			// 0, new
+	int32 m_nNextShotTime;		// 0x2A4, 0, new
 	CEntity *m_pLastDamageEntity;	// 0x2A8 ok
 	uint16 unk_2AC;
 	uint16 m_nTimeBlocked;		// 0x2AE ok
@@ -188,25 +188,25 @@ class CVehicle : public CPhysical { public:
 	uint8 m_nRadioStation;		// 0x2BA ok
 	uint8 m_bRainAudioCounter;	// 0x2BB ok
 	uint8 m_bRainSamplesCounter;	// 0x2BC ok
-	uint8 unk_2BD;			// 0, new (DoBladeCollision)
+	uint8 m_nBladeCollisionDelay;	// 0x2BD, 0, new (DoBladeCollision)
 	int8 m_nLastHitNetPlayer;	// 0x2BE ok, name ours: number of the other player whose ped it hit last, -1
 	int8 m_nLastHitNetPlayerTimer;	// 0x2BF ok, name ours: a countdown from 20 (CPhysical::ProcessCollisionSectorList)
 	uint8 m_nCarHornPattern;	// 0x2C0 ok
 	uint8 m_nCarHornDelay;		// 0x2C1 ok
 	uint8 unk_2C2 : 2;		// 0x2C2: the constructor clears two bits, no other use found
 	uint8 m_comedyControlState;	// 0x2C3 ok
-	int32 unk_2C4, unk_2C8;		// ok
+	int32 m_nEngineSoundFreq, m_nEngineSoundVolume;	// 0x2C4, ok
 	CWakeTrail *m_pWakeTrail;	// 0x2CC, name ours: boats and amphibious cars; members of CBoat in LCS
 	CStoredCollPoly m_aCollPolys[2];	// 0x2D0 ok, valid at 0x300 and 0x340
 	float m_fSteerInput;		// 0x350 ok
 	int32 m_vehType;		// 0x354 ok
-	int32 unk_358;			// a second type, written with the first: the class the vehicle belongs to (a jetski is 2 above and 1 here)
+	int32 m_vehClassType;		// 0x358, a second type, written with the first: the class the vehicle belongs to (a jetski is 2 above and 1 here)
 	int32 unk_35C;
-	int32 unk_360;			// 0, new
+	int32 m_nRopeType;		// 0x360, 0, new
 	uint8 unk_364[0xC];
-	CVector unk_370;		// 0, new (CAutomobile::ProcessControl)
+	CVector m_vecRopeOffset;	// 0x370, 0, new (CAutomobile::ProcessControl)
 	int8 m_nColourVariation;	// 0x380 ok, name ours: result of ChooseVehicleColour, written by 0x3F3398
-	int8 unk_381;			// 0x381 ok, -1 there, probably the number of the alternate pair
+	int8 m_nScriptColourSet;	// 0x381 ok, -1 there, probably the number of the alternate pair
 	CPed *pDriver;			// 0x384 ok
 	CPed *pPassengers[8];		// 0x388 ok
 
@@ -240,7 +240,7 @@ class CVehicle : public CPhysical { public:
 	virtual void BurstTyre(uint8 tyre, bool applyForces) {}			// 0xB0
 	virtual bool IsRoomForPedToLeaveCar(uint32 component, CVector *forcedDoorPos) { return false; }	// 0xB4
 	virtual bool IsClearToDriveAway();					// 0xB8
-	virtual bool unk_vtBC(int32 *, bool) { return false; }				// 0xBC, new
+	virtual bool ProcessStatus(int32 *, bool) { return false; }			// 0xBC, new
 	virtual AssocGroupId GetAnimGroupId() { return (AssocGroupId)0; }	// 0xC0, new, name ours: m_bikeAnimType of a bike, 0x460 of a boat
 	virtual float GetHeightAboveRoad();					// 0xC4
 	virtual void PlayCarHorn() {}						// 0xC8
@@ -252,6 +252,7 @@ class CVehicle : public CPhysical { public:
 	CAutoPilot *GetAutoPilot() { return &AutoPilot; }
 	CPed *GetDriver() { return pDriver; }	// read before a call on the other side of a comparison (CHeli 0x2E7600)
 	bool IsBikeType() { return GetVehicleType() == VEHICLE_TYPE_BIKE || GetVehicleType() == VEHICLE_TYPE_BICYCLE || GetVehicleType() == VEHICLE_TYPE_QUAD || GetVehicleType() == VEHICLE_TYPE_JETSKI; }	// name ours; must stay in front of GetVehicleType: the original calls the copy of that at 0x47EED8 here (not yet compiled when this body is)
+	int8 GetLastHitNetPlayer() const { return m_nLastHitNetPlayer; }
 	int32 GetVehicleType() { return m_vehType; }	// name ours; two compares joined with || stay two compares through it (CRenderer::RenderBoats)
 	int32 GetVehicleAppearance();
 	int32 GetVehicleType() const { return m_vehType; }	// two comparisons with neighbouring values joined by || are not folded in the original, so they went through a function
@@ -261,10 +262,12 @@ class CVehicle : public CPhysical { public:
 	bool IsTrain() { return m_vehType == VEHICLE_TYPE_TRAIN; }
 	bool IsHeli() { return m_vehType == VEHICLE_TYPE_HELI; }
 	bool IsPlane() { return m_vehType == VEHICLE_TYPE_PLANE; }
+	bool TestModelFlag(uint32 flag) { if(pHandling->ModelFlags & flag) return true; return false; }
 	bool HasNoDoors() { return pHandling->aModelFlags[1] & HANDLING_NO_DOORS >> 8; }	// names ours
 	bool HasNoSwingBoot() { return (pHandling->ModelFlags >> 7) & 1; }
 	uint32 IsAmphibious() { return pHandling->Flags & HANDLING_AMPHIBIOUS; }	// name ours; the condition is not folded with the next one in the original
 	uint32 HasFloats() { return pHandling->Flags & HANDLING_UNK19; }	// name ours
+	bool TestHandlingFlag(uint32 flag) { return !!(pHandling->Flags & flag); }	// name ours
 	uint32 IsRealHeli() { return pHandling->ModelFlags & HANDLING_IS_HELI; }
 	void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
 	void SetHandbrake(bool on);	// 0x3F3718, name ours
@@ -293,7 +296,7 @@ class CVehicle : public CPhysical { public:
 	void RenderWakes();	// 0x3F2990, name ours
 	void ProcessWheelOverPeds(const CVector &wheelPos);	// 0x3F34F0, name ours
 	bool HasOpenSeats();	// 0x3F3300, name ours: bikes, boats and the like; a line can hit the people in it (CWorld::bIncludeBikers)
-	bool TestAndClearUnk268_26();	// 0x3E6BE8, name ours
+	bool TestAndClearControlSkipped();	// 0x3E6BE8, name ours
 	bool CanBeHurtBy(CEntity *damagedBy, eWeaponType weaponType, int8 *result);	// 0x3E7FC0, name ours
 	float GetHeightAboveGroundOrWater();	// 0x3F3410, name ours
 	bool CarHasRoof();
@@ -344,7 +347,7 @@ class CVehicle : public CPhysical { public:
 	void DoFixedMachineGuns();
 	void FireProjectileFromVehicle();		// 0x2CFDF8, name ours
 	void SetColourVariation(int8 n) { m_nColourVariation = n; }	// these two: int8, CCarGenerator::DoInternalProcessing reads them with lb; names ours
-	void SetAlternateColour(int8 n) { unk_381 = n; }
+	void SetAlternateColour(int8 n) { m_nScriptColourSet = n; }
 	CPlayerPed *GetPlayerInVehicle();	// 0x2CEB30, driver or passenger, name ours
 	void FireFixedMachineGuns();
 	void ActivateBomb();
@@ -382,7 +385,7 @@ class CAutomobile : public CVehicle { public:
 	uint8 m_auto_unused2;		// 0x70C ok
 	uint8 m_bombType : 3;		// 0x70D, bits 40 to 42 of the 64-bit word at 0x708
 	uint32 bTaxiLight : 1;		// 43 ok
-	uint32 bUnk708_44 : 1;		// 44 ok
+	uint32 bHadDriver : 1;		// 44 ok
 	uint32 bBigWheels : 1;		// 45 ok
 	uint32 bNotDamagedUpsideDown : 1;	// 46 ok
 	uint32 bTankDetonateCars : 1;	// 47 ok
@@ -413,7 +416,7 @@ class CAutomobile : public CVehicle { public:
 	float m_fHeliOrientation;	// 0x7E4 ok
 	int32 m_nForkObject;		// 0x7E8 ok, new, name ours: pool index of the crate on the fork of the fork lift, or -1 (0x150078)
 	float m_fForkObjectHeight;	// 0x7EC ok, new, name ours: over the fork
-	uint8 unk_7F0;			// ok, new: the fork is moving (for its sound)
+	uint8 m_bForkMoving;		// 0x7F0, ok, new: the fork is moving (for its sound)
 	float m_fPropellerRotation;	// 0x7F4 ok
 	uint8 unk_7F8[4];
 	uint8 m_nWheelsOnGround;	// 0x7FC ok
@@ -449,10 +452,10 @@ class CAutomobile : public CVehicle { public:
 	virtual bool IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset);
 	virtual float GetHeightAboveRoad() { return m_fHeightAboveRoad; }
 	virtual void PlayCarHorn();
-	virtual void unk_vt5C();			// 0x1544E8
+	virtual void OnCollisionLoaded();		// vtable 0x5C, name ours, 0x1544E8
 	virtual void VehicleDamage(float impulse, uint16 damagedPiece, CEntity *culprit = nil, CVector *from = nil, CVector *to = nil, eWeaponType weapon = WEAPONTYPE_RAMMEDBYCAR);
 	virtual void SpawnFlyingComponentAndHide(int32 component);	// vtable 0xD8, new, name ours (0x14D010)
-	virtual void unk_vtDC() {}			// vtable 0xDC, new
+	virtual void ProcessFlight() {}			// vtable 0xDC, new
 
 	void FireTruckControl();
 	void DamageOccupantsInWater();	// 0x139ED8, new, name ours
@@ -501,9 +504,9 @@ class CAutomobile : public CVehicle { public:
 	void PopBootUsingPhysics();
 	void CloseAllDoors();
 	CPed *KnockPedOutCar(eWeaponType weapon, uint16 door, CPed *ped);
-	void unk_152398();	// 0x152398, new, called after Fix in a respray garage
-	void unk_152650();	// 0x152650, new
-	void unk_152908();	// 0x152908, new
+	void CloseBoot();	// 0x152398, new, called after Fix in a respray garage
+	void CloseBonnet();	// 0x152650, new
+	void CloseDoors();	// 0x152908, new
 };	// size 0x820
 enum eBikeNodes { BIKE_CHASSIS = 1, BIKE_FORKS_FRONT, BIKE_FORKS_REAR, BIKE_WHEEL_FRONT, BIKE_WHEEL_REAR, BIKE_MUDGUARD, BIKE_HANDLEBARS, NUM_BIKE_NODES };	// table 0x489A00
 enum eBicycleNodes { BICYCLE_HANDLEBARS = 6, BICYCLE_CRANK, BICYCLE_PEDAL_RIGHT, BICYCLE_PEDAL_LEFT, NUM_BICYCLE_NODES };	// table 0x489AE8, 1 to 5 as in a bike
@@ -558,7 +561,7 @@ class CBike : public CVehicle { public:	// size 0x6C0
 	uint8 m_bike_unused2;		// 0x5EA ok
 	uint8 unk_5EB[3];
 	uint8 m_bombType : 3;		// 0x5EE, bits 48 to 50 of the 64-bit word at 0x5E8 (constructor)
-	uint32 bUnk5E8_51 : 1;		// ok
+	uint32 bHadDriver : 1;		// ok
 	CEntity *m_pBombRigger;		// 0x5F0 ok
 	uint16 m_doingBurnout;		// 0x5F4 ok
 	float m_fTireTemperature;	// 0x5F8 ok
@@ -568,7 +571,7 @@ class CBike : public CVehicle { public:	// size 0x6C0
 	CPhysical *m_aGroundPhysical[4];	// 0x608 ok
 	CVector m_aGroundOffset[4];	// 0x620 ok
 	CEntity *m_pSetOnFireEntity;	// 0x660 ok
-	int32 unk_664;			// ok
+	int32 m_bWaterFallSoundPlayed;	// 0x664, ok
 	uint8 m_nWheelsOnGround;	// 0x668 ok
 	uint8 m_nDriveWheelsOnGround;	// 0x669 ok
 	uint8 m_nDriveWheelsOnGroundPrev;	// 0x66A ok
@@ -642,10 +645,10 @@ class CBoat : public CVehicle { public:	// size 0x4A0 or more: 0x490 is the last
 	float m_fDamage;		// 0x438 ok, how long the boat burns (VehicleDamage)
 	CEntity *m_pSetOnFireEntity;	// 0x43C ok
 	float m_skimmerThingTimer;	// 0x440 ok
-	int32 unk_444;
-	uint8 unk_448;
+	int32 m_nEngineSoundFreq;	// 0x444
+	uint8 m_nEngineSoundVolume;	// 0x448
 	float m_fSinkDepth;		// 0x44C, new, name ours: a boat far from the player is drawn deeper in the water (cBuoyancy::ProcessBuoyancyBoat)
-	float unk_450, unk_454, unk_458, unk_45C;	// (ProcessControl)
+	float m_fLeanUDInput, m_fLeanLRInput, m_fRiderLeanLR, m_fRiderLeanUD;	// 0x450, (ProcessControl)
 	CRideAnimData m_rideAnim;	// 0x460 ok, for the boats that are ridden like a bike
 	float m_fAccelerate;		// 0x47C ok
 	float m_fBrake;			// 0x480 ok
@@ -704,41 +707,8 @@ inline uint8 GetCarDoorFlag(int32 carnode)	// ok
 	}
 }
 
-// Bike.h / Vehicle.h of Vice City
-inline uint8 GetBikeDoorFlag(int32 carnode)	// ok (CPed::QuitEnteringCar)
-{
-	switch(carnode){
-	case CAR_DOOR_LF:
-	case CAR_DOOR_RF: return CAR_DOOR_FLAG_LF | CAR_DOOR_FLAG_RF;
-	case CAR_DOOR_LR:
-	case CAR_DOOR_RR: return CAR_DOOR_FLAG_LR | CAR_DOOR_FLAG_RR;
-	default: return CAR_DOOR_FLAG_UNKNOWN;
-	}
-}
-inline uint8 GetBikeDoorFlagInclJumpInFromFront(int32 carnode)	// ok (CPed::SetBeingDraggedFromCar)
-{
-	switch(carnode){
-	case CAR_DOOR_LF:
-	case CAR_DOOR_RF:
-	case CAR_WINDSCREEN: return CAR_DOOR_FLAG_LF | CAR_DOOR_FLAG_RF;
-	case CAR_DOOR_LR:
-	case CAR_DOOR_RR: return CAR_DOOR_FLAG_LR | CAR_DOOR_FLAG_RR;
-	default: return CAR_DOOR_FLAG_UNKNOWN;
-	}
-}
-inline uint8 GetEnterCarDoorFlag(int32 carnode, uint8 numMaxPassengers)
-{
-	switch(carnode){
-	case CAR_DOOR_RF: return CAR_DOOR_FLAG_RF;
-	case CAR_DOOR_RR: return CAR_DOOR_FLAG_RR;
-	case CAR_DOOR_LF: return numMaxPassengers != 0 ? CAR_DOOR_FLAG_LF : CAR_DOOR_FLAG_LF | CAR_DOOR_FLAG_LR;
-	case CAR_DOOR_LR: return numMaxPassengers != 0 ? CAR_DOOR_FLAG_LR : CAR_DOOR_FLAG_LF | CAR_DOOR_FLAG_LR;
-	default: return CAR_DOOR_FLAG_UNKNOWN;
-	}
-}
 inline bool CVehicle::IsSeaplane() { if(GetVehicleModelInfo()->m_flags & 0x40) return true; return false; }	// in front of GetVehicleModelInfo, as in the original (calls its copy)
 inline CVehicleModelInfo *CVehicle::GetVehicleModelInfo() { return (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()); }
-
 
 // Door of a vehicle, the ped behind it and the flag for m_nGettingInFlags / m_nGettingOutFlags; new in VCS, names ours. Constructor in PedAI.cpp
 class CVehicleDoorInfo { public:	// size 0x10
@@ -751,3 +721,16 @@ class CVehicleDoorInfo { public:	// size 0x10
 	bool IsLeft() { return m_door == DOOR_FRONT_LEFT || m_door == DOOR_REAR_LEFT; }
 };
 void SetRotationFromHeading(CMatrix &matrix, float heading);	// 0x3F2918, Vehicle.cpp
+// name ours: the matrix of a node, without that of end if it is met on the way up
+inline void
+GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
+{
+	*mat = *RslNodeGetMatrix(node);
+	node = RslNodeGetParent(node);
+	while(node){
+		RslMatrixTransform(mat, RslNodeGetMatrix(node), rslCOMBINEPOSTCONCAT);
+		node = RslNodeGetParent(node);
+		if(node == end)
+			node = nil;
+	}
+}

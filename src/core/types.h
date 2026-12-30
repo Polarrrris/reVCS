@@ -60,12 +60,20 @@ inline float MinF(float a, float b) { return b < a ? b : a; }
 inline float MaxF(float a, float b) { return a < b ? b : a; }
 template<class T> inline T MinV(T a, T b) { return a < b ? a : b; }
 template<class T> inline T MaxR(const T &a, const T &b) { return a < b ? b : a; }	// from the vehicles tree
+template<class T> inline T MaxV(T a, T b) { if(a > b) return a; return b; }
 template<class T> inline T Clamp(const T &v, const T &lo, const T &hi) { return v < lo ? lo : MinV(hi, v); }
+template<class T> inline T ClampR(const T &v, const T &lo, const T &hi) { return v < lo ? lo : hi < v ? hi : v; }
+// names ours: these work on a copy
+template<class T> inline T MinRef(const T &a, const T &b) { T m = a; if(b < m) m = b; return m; }
+template<class T> inline T MaxRef(const T &a, const T &b) { T m = a; if(m < b) m = b; return m; }
+template<class T> inline T ClampRef(const T &v, const T &lo, const T &hi) { return MinRef(MaxRef(v, lo), hi); }
 inline float Abs(float x) { return __builtin_fabsf(x); }
 inline float AbsRef(const float &x) { return __builtin_fabsf(x); }	// name ours: some functions have the code of a reference parameter (CPed::SetDirectionToWalkAroundObject, CAutomobile::TankControl, CCarAI::UpdateCarAI)
 inline int32 Abs(int32 x) { return x < 0 ? -x : x; }
+inline double DoubleAbs(double x) { return x < 0.0 ? -x : x; }
 inline float Sin(float x) { return sinf(x); }
 inline float Cos(float x) { return cosf(x); }
+inline float Ceil(float x) { return -floorf(-x); }
 inline float Asin(float x) { return asinf(Clamp(x, -1.0f, 1.0f)); }
 inline float Acos(float x) { return acosf(Clamp(x, -1.0f, 1.0f)); }
 inline float Atan2(float y, float x) { if(y == 0.0f && x == 0.0f) return 0.0f; return atan2f(y, x); }
@@ -74,7 +82,6 @@ inline float Tan(float x) { return tanf(x); }
 inline float Sqrt(float x) { return sqrtf(x); }
 inline float RecipSqrt(float x) { return 1.0f / sqrtf(x); }
 inline float RecipSqrt(float x, float y) { return x / sqrtf(y); }
-template<class T> inline T MinR(const T &a, const T &b) { return a < b ? a : b; }
 inline float Pow(const float &x, const float &y) { return powf(x, y); }
 inline float sq(float x) { return x * x; }
 #define SQR(x) ((x) * (x))

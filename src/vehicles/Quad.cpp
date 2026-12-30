@@ -93,7 +93,7 @@ CQuad::ProcessControl()
 }
 
 bool
-CQuad::unk_vtBC(int32 *, bool)
+CQuad::ProcessStatus(int32 *, bool)
 {
 	GetAutoPilot()->SetSlowedDownBecauseOfCars(false);
 	GetAutoPilot()->SetSlowedDownBecauseOfPeds(false);
@@ -214,7 +214,7 @@ CQuad::PedStartOpeningDoor(CPed *ped, eDoors door)
 	CPed *victim = nil;
 
 	if(GetStatus() == STATUS_ABANDONED){
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			ped->SetVehicleAnim(CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f));
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 		}else if(GetRight().z < 0.5f && GetRight().z > -0.5f && GetUp().z > 0.0f){
@@ -239,7 +239,7 @@ CQuad::PedStartOpeningDoor(CPed *ped, eDoors door)
 			ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
 		}
 	}else{
-		if(ped->m_vehDoor == CAR_WINDSCREEN){
+		if(ped->GetVehDoor() == CAR_WINDSCREEN){
 			if(pDriver){
 				if(pDriver->GetPedState() == PED_DRIVING && !pDriver->bDontDragMeOutCar){
 					ped->m_pVehicleAnim = CAnimManager::Instance()->BlendAnimation((RslElementGroup*)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_KICK, 6.0f);
@@ -309,7 +309,7 @@ CQuad::PedStartOpeningDoor(CPed *ped, eDoors door)
 	}
 
 	if(victim){
-		victim->SetBeingDraggedFromCar(this, ped->m_vehDoor, false);
+		victim->SetBeingDraggedFromCar(this, ped->GetVehDoor(), false);
 		if(victim->IsGangMember())
 			victim->RegisterThreatWithGangPeds(ped);
 		if(ped->m_nPedType == PEDTYPE_COP && victim == FindPlayerPed() && m_vehType == VEHICLE_TYPE_BIKE)

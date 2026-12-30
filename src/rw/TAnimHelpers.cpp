@@ -142,7 +142,7 @@ SkinGetBonePositionsToTable(RslElementGroup *group, RslV3 *table)
 {
 	int32 i, numBones, parent;
 	int32 stack[32];
-	int32 *sp;
+	int32 sp;
 
 	if(table == nil)
 		return;
@@ -155,18 +155,18 @@ SkinGetBonePositionsToTable(RslElementGroup *group, RslV3 *table)
 	table[0].y = 0.0f;
 	table[0].z = 0.0f;
 	numBones = RslSkinGetNumBones(skin);
-	sp = stack;
-	RslV3 *pos = &table[1];
-	for(; i < numBones; i++, pos++){
+	sp = 0;
+	for(; i < numBones; i++){
 		RslMatrix boneToSkin, invParent;
 		SkinGetBoneToSkinMatrix(&boneToSkin, skin, i);
 		SkinGetSkinToBoneMatrix(&invParent, skin, parent);
-		RslV3TransformPoints(pos, (RslV3*)&boneToSkin.pos, 1, &invParent);
+		RslV3TransformPoints(&table[i], (RslV3*)&boneToSkin.pos, 1, &invParent);
 		int32 flags = RslTAnimTreeGetNodeFlags(tree, i);
 		if(flags & 2)	// push
-			*++sp = parent;
-		parent = i;
+			stack[++sp] = parent;
 		if(flags & 1)	// pop
-			parent = *sp--;
+			parent = stack[sp--];
+		else
+			parent = i;
 	}
 }

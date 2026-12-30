@@ -20,7 +20,7 @@ int32 CRunningScript::CommandSwitchWidescreen(int32 command)
 	if(ScriptParams[0] != 0)
 		TheCamera.SetWideScreenOn();
 	else{
-		TheCamera.unk_B05 = true;
+		TheCamera.m_bRestoreVolumeAfterWideScreen = true;
 		TheCamera.SetWideScreenOff();
 	}
 	return 0;

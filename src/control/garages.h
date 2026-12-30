@@ -73,7 +73,7 @@ class CStoredCar { public:
 		FLAG_FIXEDCOLOUR = 0x100,
 		FLAG_NOTDAMAGEDUPSIDEDOWN = 0x200,
 		FLAG_BOMB = 0x1C00,	// the type of the bomb
-		FLAG_UNK268_16 = 0x8000
+		FLAG_IS_REWARD = 0x8000
 	};
 	int32 m_nModelIndex;	// 0x0
 	float m_fPosX, m_fPosY, m_fPosZ;	// 0x4, single numbers: a car is copied with one float load and store each
@@ -133,9 +133,9 @@ class CGarage { public:
 	uint8 m_bCollectedCarsState;	// 0xB0 ok
 	CVehicle *m_pTarget;	// 0xB4 ok
 	uint8 m_bDoorsInitialised;	// 0xB8 ok, name ours
-	bool4 unk_BC;		// 0xBC ok, cleared by CGarages::AddOne
+	bool4 m_bDeliveryDone;	// 0xBC ok, cleared by CGarages::AddOne
 	bool4 m_bLocked;		// 0xC0 ok
-	uint8 unk_C4;		// 0xC4 ok, new
+	uint8 m_nCarrierPlayer;	// 0xC4 ok, new
 	bool4 unk_C8;		// 0xC8 ok, cleared by CGarages::AddOne
 	uint8 unk_CC[4];
 
@@ -220,7 +220,7 @@ class CGarages { public:
 	static int16 AddOne(float X1, float Y1, float Z1, float X2, float Y2, float X3, float Y3, float Z2, uint8 type, uint32 targetId);
 	static int16 CreateGarageAt(const CVector &pos, float fAngle);	// new, names of these three ours
 	static void SetCarrierForThisGarage(uint8 a, int16 garage, CGarage::tCarrier *pCarrier);
-	static bool GetUnkBC(int16 garage);
+	static bool IsDeliveryDone(int16 garage);
 	static uint8 InitDoorGubbins(uint32 garage, uint8 type);
 	static void SetupAnyGaragesForThisIsland();
 	static void ChangeGarageType(int16 garage, uint8 type, uint32 mi);

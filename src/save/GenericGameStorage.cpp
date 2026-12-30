@@ -213,8 +213,8 @@ void SetSaveData(SaveDataType *data)
 	data->m_vecMapTarget.y = cPreferences::Instance()->GetMapTarget()->y;
 	data->m_bUserTracks = cPreferences::Instance()->GetRadioMode() != 0;
 	data->m_bHasPlayerCheated = CPad::bHasPlayerCheated;
-	data->unk_D8 = cPreferences::Instance()->GetShownSpots();
-	data->unk_D9 = cPreferences::Instance()->GetShowEmpires();
+	data->ShownSpots = cPreferences::Instance()->GetShownSpots();
+	data->ShowEmpires = cPreferences::Instance()->GetShowEmpires();
 	data->m_entranceX = CRadar::Instance()->GetEntrance().x;
 	data->m_entranceY = CRadar::Instance()->GetEntrance().y;
 	data->m_entranceZ = CRadar::Instance()->GetEntrance().z;
@@ -278,8 +278,8 @@ void LoadSaveData(const SaveDataType *data)
 	cUserTracks::Instance();
 	CClock::Initialise(data->m_nMillisecondsPerGameMinute);
 	CClock::SetGameClock(data->m_nGameClockHours, data->m_nGameClockMinutes);
-	cPreferences::Instance()->SetShownSpots(data->unk_D8);
-	cPreferences::Instance()->SetShowEmpires(data->unk_D9);
+	cPreferences::Instance()->SetShownSpots(data->ShownSpots);
+	cPreferences::Instance()->SetShowEmpires(data->ShowEmpires);
 	CRadar::Instance()->SetEntrance(CVector(data->m_entranceX, data->m_entranceY, data->m_entranceZ));
 }
 
@@ -446,8 +446,8 @@ bool GenericLoad()
 	file = 0;
 	CheckSum = 0;
 	cLanguage::Instance();
-	size = 0;
 	CPad::ResetCheats();
+	size = 0;
 	if(!OpenSlotFileForLoad(&file, &size)) return false;
 	size = SAVE_BUFFER_SIZE;
 	CStreaming::MakeSpaceFor(SAVE_BUFFER_SIZE);
@@ -456,6 +456,7 @@ bool GenericLoad()
 	if(TheMemoryCard.nError != CMemoryCard::NO_ERR_SUCCESS){
 		TheMemoryCard.CloseMemCardFile(file);
 		ClearLoadBuffer();
+failed:
 		return false;
 	}
 	SaveDataType saveData;
@@ -464,7 +465,7 @@ bool GenericLoad()
 	readDataBlockPart(&saveData, sizeof(saveData));
 	if(!checkDataBlock("SRPT")) { ClearLoadBuffer(); return false; }
 	data = readDataBlockData();
-	if(!CTheScripts::LoadAllScripts(data, readDataBlockSize())) { ClearLoadBuffer(); return false; }
+	if(!CTheScripts::LoadAllScripts(data, readDataBlockSize())) { ClearLoadBuffer(); goto failed; }
 	skipDataBlock();
 	LoadSaveData(&saveData);
 	if(!checkDataBlock("GRGE")) { ClearLoadBuffer(); return false; }

@@ -125,7 +125,7 @@ void cAudioManager::ProcessEntity(int32 id)
 {
 	if(m_asAudioEntities[id].m_bStatus){
 		m_sQueueSample.m_nEntityIndex = id;
-		switch((uint32)m_asAudioEntities[id].m_nType){
+		switch(m_asAudioEntities[id].m_nType){
 		case AUDIOTYPE_PHYSICAL: if(!m_bIsPaused) ProcessPhysical(id); break;
 		case AUDIOTYPE_EXPLOSION: if(!m_bIsPaused) ProcessExplosions(id); break;
 		case AUDIOTYPE_FIRE: if(!m_bIsPaused) ProcessFires(id); break;
@@ -154,7 +154,7 @@ void cAudioManager::ProcessPhysical(int32 id)
 		case ENTITY_TYPE_VEHICLE: ProcessVehicle((CVehicle*)entity); break;
 		case ENTITY_TYPE_PED: ProcessPed(entity); break;
 		case ENTITY_TYPE_7:	// new in VCS
-			if(entity->bUnk17) ProcessNetVehicle(entity);
+			if(entity->bIsNetVehicle) ProcessNetVehicle(entity);
 			else ProcessNetPed(entity);
 			break;
 		}
@@ -389,26 +389,28 @@ void cAudioManager::ProcessWaterCannon(int32)
 {
 	float distSquared;
 	for(uint8 i = 0; i < 3; i++){
-		if(!CWaterCannons::aCannons[i].m_nId) continue;
-		m_sQueueSample.m_vecPos = CWaterCannons::aCannons[i].m_avecPos[CWaterCannons::aCannons[i].m_nCur];
-		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if(distSquared < 60.0f * 60.0f){
-			m_sQueueSample.m_fDistance = Sqrt(distSquared);
-			m_sQueueSample.m_nVolume = ComputeVolume(100, 60.0f, m_sQueueSample.m_fDistance);
-			if(m_sQueueSample.m_nVolume > 0){
-				m_sQueueSample.m_MaxDistance = 60.0f;
-				m_sQueueSample.m_nSampleIndex = 179;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nFrequency = 15591;
-				m_sQueueSample.m_nPriority = 5;
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				m_sQueueSample.m_nCounter = i;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_bReflections = FALSE;
-				m_sQueueSample.m_nFramesToPlay = 8;
-				AudioManager.AddSampleToRequestedQueue();
+		if(CWaterCannons::IsActive(i)){
+			int16 current = CWaterCannons::aCannons[i].m_nCur;
+			m_sQueueSample.m_vecPos = CWaterCannons::aCannons[i].m_avecPos[current];
+			distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+			if(distSquared < 60.0f * 60.0f){
+				m_sQueueSample.m_fDistance = Sqrt(distSquared);
+				m_sQueueSample.m_nVolume = ComputeVolume(100, 60.0f, m_sQueueSample.m_fDistance);
+				if(m_sQueueSample.m_nVolume > 0){
+					m_sQueueSample.m_MaxDistance = 60.0f;
+					m_sQueueSample.m_nSampleIndex = 179;
+					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+					m_sQueueSample.m_nFrequency = 15591;
+					m_sQueueSample.m_nPriority = 5;
+					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+					m_sQueueSample.m_nCounter = i;
+					m_sQueueSample.m_bIs2D = FALSE;
+					m_sQueueSample.m_nLoopCount = 0;
+					m_sQueueSample.m_bStatic = FALSE;
+					m_sQueueSample.m_bReflections = FALSE;
+					m_sQueueSample.m_nFramesToPlay = 8;
+					AudioManager.AddSampleToRequestedQueue();
+				}
 			}
 		}
 	}
@@ -490,9 +492,9 @@ void cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		m_sQueueSample.m_nLoopCount = 1; m_sQueueSample.m_bIs2D = FALSE; m_sQueueSample.m_bStatic = TRUE; m_sQueueSample.m_bReflections = TRUE;
 		break;
 	case 40:
-		if(CTimer::m_snTimeInMilliseconds < unk_14 && unk_20 == m_sQueueSample.m_vecPos) return;	// not twice at the same place within 0.4 seconds
-		unk_14 = CTimer::m_snTimeInMilliseconds + 400;
-		unk_20 = m_sQueueSample.m_vecPos;
+		if(CTimer::m_snTimeInMilliseconds < m_nNextRepeatTime && m_vecLastRepeatPos == m_sQueueSample.m_vecPos) return;	// not twice at the same place within 0.4 seconds
+		m_nNextRepeatTime = CTimer::m_snTimeInMilliseconds + 400;
+		m_vecLastRepeatPos = m_sQueueSample.m_vecPos;
 		m_sQueueSample.m_nSampleIndex = 24; m_sQueueSample.m_nFrequency = 16000; m_sQueueSample.m_nFrequency += RandomDisplacement(300);
 		m_sQueueSample.m_MaxDistance = 50.0f; m_sQueueSample.m_nBankIndex = SFX_BANK_0; m_sQueueSample.m_nPriority = 0; m_sQueueSample.m_fSpeedMultiplier = 0.0f; vol = 75; maxDistSquared = 50.0f * 50.0f;
 		m_sQueueSample.m_nLoopCount = 1; m_sQueueSample.m_bIs2D = FALSE; m_sQueueSample.m_bStatic = TRUE; m_sQueueSample.m_bReflections = TRUE;
@@ -711,7 +713,6 @@ void cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 
 void cAudioManager::ProcessWeather(int32 id)
 {
-	uint8 vol;
 	float x, y, modifier, wind;
 	static uint8 iSound = 0;
 	if(m_asAudioEntities[id].m_AudioEvents > 0 && m_asAudioEntities[id].m_awAudioEvent[0] == SOUND_LIGHTNING){
@@ -821,7 +822,7 @@ void cAudioManager::ProcessFrontEnd()
 			break;
 		case SOUND_CLOCK_TICK:
 			m_sQueueSample.m_nSampleIndex = 276;
-			MusicManager.unk_5E8 = 1;
+			MusicManager.m_bClockTickPlaying = 1;
 			break;
 		case SOUND_GARAGE_BOMB1_SET: case SOUND_GARAGE_BOMB2_SET: case SOUND_GARAGE_BOMB3_SET: case SOUND_PICKUP_WEAPON_BOUGHT: case SOUND_PICKUP_WEAPON:
 			processedPickup = true;
@@ -1109,6 +1110,7 @@ void cAudioManager::ProcessGarages()
 	uint8 state;
 	uint32 sampleIndex;
 	static uint8 iSound = 32;
+	bool8 isStatic = TRUE, reflections = TRUE;	// both set again at the door: inferred from the order of the instructions, no reason seen
 	for(uint8 i = 0; i < CGarages::NumGarages; i++){
 		CGarage &garage = CGarages::aGarages[i];
 		if(garage.m_eGarageType == GARAGE_NONE) continue;
@@ -1179,16 +1181,19 @@ void cAudioManager::ProcessGarages()
 						m_sQueueSample.m_nSampleIndex = 104;
 						m_sQueueSample.m_nFrequency = 18000;
 					}
-					m_sQueueSample.m_bStatic = TRUE;
+					isStatic = TRUE;
+					uint32 priority = 4;
+					m_sQueueSample.m_bStatic = isStatic;
 					m_sQueueSample.m_MaxDistance = 80.0f;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 					m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-					m_sQueueSample.m_nPriority = 4;
+					m_sQueueSample.m_nPriority = priority;
+					reflections = TRUE;
 					m_sQueueSample.m_bIs2D = FALSE;
 					m_sQueueSample.m_nLoopCount = 1;
 					m_sQueueSample.m_nCounter = iSound++;
 					if(iSound < 32) iSound = 32;
-					m_sQueueSample.m_bReflections = TRUE;
+					m_sQueueSample.m_bReflections = reflections;
 					AudioManager.AddSampleToRequestedQueue();
 				}
 				break;
@@ -1426,7 +1431,7 @@ void cAudioManager::StopMissionAudioOfPed(CPed *ped)
 
 bool cAudioManager::ShouldDuckMissionAudio(uint8 slot)
 {
-	if(MusicManager.unk_5E8) return true;
+	if(MusicManager.m_bClockTickPlaying) return true;
 	if(IsMissionAudioSamplePlaying(slot) && IsMissionAudioDucking(slot) && SampleManager.m_nEffectsVolume) return true;
 	return false;
 }
@@ -1624,8 +1629,8 @@ void cAudioManager::ProcessMissionAudioSlot(uint8 slot)
 			if(nCheckPlayingDelay[slot]-- != 0){
 				if(!SampleManager.GetChannelUsedFlag(channel + index)) return;
 				nCheckPlayingDelay[slot] = 0;
-			}
-			m_bIsMissionAudioPlaying[slot] = TRUE;
+				m_bIsMissionAudioPlaying[slot] = TRUE;
+			} else m_bIsMissionAudioPlaying[slot] = TRUE;
 		}
 	}
 }

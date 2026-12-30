@@ -103,7 +103,7 @@ public:
 	bool LookingBehind;			// 0x84
 	bool LookingLeft;			// 0x88
 	bool LookingRight;			// 0x8C
-	CVector unk_90;				// 0x90
+	CVector m_vecLastFreeSource;		// 0x90
 	bool m_bCamLookingAtVector;		// 0xA0
 	bool m_bCollisionChecksOn;		// 0xA4
 	bool m_bFixingBeta;			// 0xA8
@@ -163,8 +163,8 @@ public:
 	CVector m_vecLastAboveWaterCamPosition;	// 0x1E0
 	CVector m_vecBufferedPlayerBodyOffset;	// 0x1F0
 	CVector m_arrPreviousVectors[NUMBER_OF_VECTORS_FOR_AVERAGE];	// 0x200
-	CVector unk_220[4];			// 0x220
-	int32 unk_260[4];			// 0x260
+	CVector m_aTargetHistoryPos[4];		// 0x220
+	int32 m_aTargetHistoryTime[4];		// 0x260
 
 	CCam() { Init(); }
 	void Init();
@@ -310,7 +310,7 @@ public:
 	uint8 ActiveCam;			// 0x50
 	float m_fAvoidTheGeometryProbsTimer;	// 0x54
 	bool m_bCamDirectlyBehind;		// 0x58
-	bool unk_5C;				// 0x5C
+	bool m_bPedZoomSwitchFrozen;		// 0x5C
 	bool m_bCameraJustRestored;		// 0x60
 	float CamFrontXNorm;			// 0x64
 	float CamFrontYNorm;			// 0x68
@@ -436,7 +436,7 @@ public:
 	bool m_vecDoingSpecialInterPolation;	// 0xAFC
 	bool m_bScriptParametersSetForInterPol;	// 0xB00
 	uint8 m_bMusicFading;			// 0xB04
-	uint8 unk_B05;				// 0xB05, set when the script turns the wide screen off
+	uint8 m_bRestoreVolumeAfterWideScreen;	// 0xB05, set when the script turns the wide screen off
 	CMatrix m_viewMatrix __attribute__((aligned(16)));			// 0xB10
 	const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
 	CVector m_vecFrustumNormals[4];		// 0xB60
@@ -478,7 +478,7 @@ public:
 	void RestoreWithJumpCut();	// 0x37C0E8: no parameter in VCS
 	void SetCamPositionForFixedMode(const CVector &source, const CVector &upOffset);
 	void StartTransition(int16 mode);
-	void StartTransitionWhenNotFinishedInter(int16 mode) { m_vecDoingSpecialInterPolation = true; StartTransition(mode); }
+	void StartTransitionWhenNotFinishedInter(const int16 &mode) { m_vecDoingSpecialInterPolation = true; StartTransition(mode); }
 	void StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, float &fov);
 	void SetWideScreenOn();
 	void SetWideScreenOff();

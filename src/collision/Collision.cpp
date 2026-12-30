@@ -328,81 +328,69 @@ bool CCollision::TestLineBox(const CColLine &line, const CBox &box)
 		return true;
 
 	// min x plane
-	{
-		d0 = box.min.x - line.p0.x;
-		d1 = box.min.x - line.p1.x;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float y = (line.p1.y - line.p0.y) * t + line.p0.y;
-			float z = (line.p1.z - line.p0.z) * t + line.p0.z;
-			if(y > box.min.y && y < box.max.y && z > box.min.z && z < box.max.z)
-				return true;
-		}
+	d0 = box.min.x - line.p0.x;
+	d1 = box.min.x - line.p1.x;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float y = (line.p1.y - line.p0.y) * t + line.p0.y;
+		float z = (line.p1.z - line.p0.z) * t + line.p0.z;
+		if(y > box.min.y && y < box.max.y && z > box.min.z && z < box.max.z)
+			return true;
 	}
 
 	// max x plane
-	{
-		d0 = line.p0.x - box.max.x;
-		d1 = line.p1.x - box.max.x;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float y = (line.p1.y - line.p0.y) * t + line.p0.y;
-			float z = (line.p1.z - line.p0.z) * t + line.p0.z;
-			if(y > box.min.y && y < box.max.y && z > box.min.z && z < box.max.z)
-				return true;
-		}
+	d0 = line.p0.x - box.max.x;
+	d1 = line.p1.x - box.max.x;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float y = (line.p1.y - line.p0.y) * t + line.p0.y;
+		float z = (line.p1.z - line.p0.z) * t + line.p0.z;
+		if(y > box.min.y && y < box.max.y && z > box.min.z && z < box.max.z)
+			return true;
 	}
 
 	// min y plane
-	{
-		d0 = box.min.y - line.p0.y;
-		d1 = box.min.y - line.p1.y;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float x = (line.p1.x - line.p0.x) * t + line.p0.x;
-			float z = (line.p1.z - line.p0.z) * t + line.p0.z;
-			if(x > box.min.x && x < box.max.x && z > box.min.z && z < box.max.z)
-				return true;
-		}
+	d0 = box.min.y - line.p0.y;
+	d1 = box.min.y - line.p1.y;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float x = (line.p1.x - line.p0.x) * t + line.p0.x;
+		float z = (line.p1.z - line.p0.z) * t + line.p0.z;
+		if(x > box.min.x && x < box.max.x && z > box.min.z && z < box.max.z)
+			return true;
 	}
 
 	// max y plane
-	{
-		d0 = line.p0.y - box.max.y;
-		d1 = line.p1.y - box.max.y;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float x = (line.p1.x - line.p0.x) * t + line.p0.x;
-			float z = (line.p1.z - line.p0.z) * t + line.p0.z;
-			if(x > box.min.x && x < box.max.x && z > box.min.z && z < box.max.z)
-				return true;
-		}
+	d0 = line.p0.y - box.max.y;
+	d1 = line.p1.y - box.max.y;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float x = (line.p1.x - line.p0.x) * t + line.p0.x;
+		float z = (line.p1.z - line.p0.z) * t + line.p0.z;
+		if(x > box.min.x && x < box.max.x && z > box.min.z && z < box.max.z)
+			return true;
 	}
 
 	// min z plane
-	{
-		d0 = box.min.z - line.p0.z;
-		d1 = box.min.z - line.p1.z;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float x = (line.p1.x - line.p0.x) * t + line.p0.x;
-			float y = (line.p1.y - line.p0.y) * t + line.p0.y;
-			if(x > box.min.x && x < box.max.x && y > box.min.y && y < box.max.y)
-				return true;
-		}
+	d0 = box.min.z - line.p0.z;
+	d1 = box.min.z - line.p1.z;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float x = (line.p1.x - line.p0.x) * t + line.p0.x;
+		float y = (line.p1.y - line.p0.y) * t + line.p0.y;
+		if(x > box.min.x && x < box.max.x && y > box.min.y && y < box.max.y)
+			return true;
 	}
 
 	// max z plane
-	{
-		d0 = line.p0.z - box.max.z;
-		d1 = line.p1.z - box.max.z;
-		if(d0 * d1 < 0.0f){
-			float t = d0 / (d0 - d1);
-			float x = (line.p1.x - line.p0.x) * t + line.p0.x;
-			float y = (line.p1.y - line.p0.y) * t + line.p0.y;
-			if(x > box.min.x && x < box.max.x && y > box.min.y && y < box.max.y)
-				return true;
-		}
+	d0 = line.p0.z - box.max.z;
+	d1 = line.p1.z - box.max.z;
+	if(d0 * d1 < 0.0f){
+		float t = d0 / (d0 - d1);
+		float x = (line.p1.x - line.p0.x) * t + line.p0.x;
+		float y = (line.p1.y - line.p0.y) * t + line.p0.y;
+		if(x > box.min.x && x < box.max.x && y > box.min.y && y < box.max.y)
+			return true;
 	}
 
 	return false;

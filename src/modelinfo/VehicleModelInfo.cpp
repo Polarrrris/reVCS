@@ -328,7 +328,7 @@ CVehicleModelInfo::CVehicleModelInfo()
 	m_pHandling = nil;
 	m_pFlyingHandling = nil;
 	m_pBikeHandling = nil;
-	unk_48 = nil;
+	m_pJetskiHandling = nil;
 	m_pBoatHandling = nil;
 	m_pAmphibiousHandling = nil;
 }

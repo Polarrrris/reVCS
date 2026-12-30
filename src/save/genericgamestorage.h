@@ -44,8 +44,8 @@ struct SaveDataType {	// 0x104: the block SIMP. Names after what is stored
 	bool4 m_bAllTaxisHaveNitro;	// 0xC8
 	uint8 m_bMapTargetSet;	// 0xCC
 	CVector2D m_vecMapTarget;	// 0xD0
-	int8 unk_D8;		// cPreferences 0x6C
-	uint8 unk_D9;		// cPreferences 0x6D
+	int8 ShownSpots;	// 0xD8, cPreferences 0x6C
+	uint8 ShowEmpires;	// 0xD9, cPreferences 0x6D
 	float m_entranceX, m_entranceY, m_entranceZ;	// 0xDC, CRadar
 	uint8 m_bTrails;	// 0xE8
 	CDate m_date;		// 0xEC

@@ -16,7 +16,7 @@ CBaseModelInfo::CBaseModelInfo(ModelInfoType type)
 	m_nameKey = 0;
 	m_nextUsed[0] = nil;
 	m_nextUsed[1] = nil;
-	unk_20 = -1;
+	m_nPointList = -1;
 }
 
 void

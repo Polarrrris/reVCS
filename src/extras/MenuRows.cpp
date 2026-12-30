@@ -55,10 +55,10 @@ CopyLook(cMultiStateMenuItem *to, const cMultiStateMenuItem *from)
 	to->m_labelY = from->m_labelY;
 	to->m_colour = from->m_colour;
 	to->m_focusColour = from->m_focusColour;
-	to->unk_58 = from->unk_58;
+	to->m_fontScaleX = from->m_fontScaleX;
 	to->m_fontScale = from->m_fontScale;
 	to->m_justify = from->m_justify;
-	to->unk_64 = from->unk_64;
+	to->m_justifyVertical = from->m_justifyVertical;
 	to->m_font = from->m_font;
 }
 

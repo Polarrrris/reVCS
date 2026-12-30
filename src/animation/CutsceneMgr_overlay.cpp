@@ -83,6 +83,18 @@ ReadCutsceneLine(char *src, char *dst, int32 size)
 extern const char gLevelName[];	// 4b8038, "PS2", name ours: also used by CStreaming
 enum { SECTION_NONE, SECTION_INFO, SECTION_MODEL, SECTION_TEXT, SECTION_UNCOMPRESS, SECTION_ATTACH, SECTION_REMOVE, SECTION_PEFFECT, SECTION_EXTRACOL };
 
+static inline void
+SetCutsceneModelIndex(CCutsceneMgr *mgr, int32 value)
+{
+	mgr->m_pData->m_iModelIndex[mgr->m_numLoadObjectNames] = value;
+}
+
+static inline void
+SetCutsceneAnimOnly(CCutsceneMgr *mgr, bool value)
+{
+	mgr->m_pData->m_bAnimOnly[mgr->m_numLoadObjectNames] = value;
+}
+
 // 0x426220
 void
 CCutsceneMgr::LoadCutsceneData_preload()
@@ -181,8 +193,8 @@ CCutsceneMgr::LoadCutsceneData_preload()
 				sscanf(line, "%d", &colour);
 				if(colour != 0){
 					colour--;
-					extraColourSet = true;
 					pTimeCycle->StartExtraColour(colour, false);
+					extraColourSet = true;
 				}
 			}
 			break;
@@ -199,8 +211,9 @@ CCutsceneMgr::LoadCutsceneData_preload()
 			char objectName[32], animName[32];
 			bool first = true;
 			sscanf(strtok(line, " ,"), "%d", &id);
-			strcpy(objectName, strtok(nil, " ,"));
 			char *token = strtok(nil, " ,");
+			strcpy(objectName, token);
+			token = strtok(nil, " ,");
 			strlwr(objectName);
 			while(token){
 				animName[0] = '\0';
@@ -210,11 +223,11 @@ CCutsceneMgr::LoadCutsceneData_preload()
 				strcpy(m_pData->m_cLoadAnimName[m_numLoadObjectNames], animName);
 				if(first){
 					first = false;
-					m_pData->m_iModelIndex[m_numLoadObjectNames] = 2;
-					m_pData->m_bAnimOnly[m_numLoadObjectNames] = false;
+					SetCutsceneModelIndex(this, 2);
+					SetCutsceneAnimOnly(this, false);
 				}else{
-					m_pData->m_bAnimOnly[m_numLoadObjectNames] = true;
-					m_pData->m_iModelIndex[m_numLoadObjectNames] = 3;
+					SetCutsceneAnimOnly(this, true);
+					SetCutsceneModelIndex(this, 3);
 				}
 				m_numLoadObjectNames++;
 				token = strtok(nil, " ,");
@@ -564,7 +577,7 @@ CalculateBoundingSphereRadiusCB(RslElement *element, void *data)
 void
 UpdateCutsceneObjectBoundingBox(RslElementGroup *group, int32 modelId)
 {
-	float radius = CUTOBJ_COLMODEL(modelId).boundingSphere.radius;
+	float radius = CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].GetBoundSphere().radius;
 	float limit = radius;
 	RslElementGroupForAllElements(group, CalculateBoundingSphereRadiusCB, &radius);
 	if(limit < 20.0f)
@@ -572,9 +585,9 @@ UpdateCutsceneObjectBoundingBox(RslElementGroup *group, int32 modelId)
 	if(radius > limit){
 		radius = limit;
 	}
-	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].boundingSphere.radius = radius;
-	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].boundingBox.min = CVector(-radius, -radius, -radius);
-	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].boundingBox.max = CVector(radius, radius, radius);
+	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].GetBoundSphere().radius = radius;
+	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].GetBoundBox().min = CVector(-radius, -radius, -radius);
+	CTempColModels::ms_colModelCutObj[modelId - MI_CUTOBJ01].GetBoundBox().max = CVector(radius, radius, radius);
 }
 
 // 0x427F50

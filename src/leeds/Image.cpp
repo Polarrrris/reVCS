@@ -465,8 +465,8 @@ cImage::ChangeFormat(eFormat format, eDitherTypes dither, cColourQuantizer *quan
 			errors[i] = new sColourError[m_width + 4];
 			_STL::fill((int32*)errors[i], (int32*)(errors[i] + m_width + 4), 0);
 		}
-		int32 direction = 1;	// every second row runs backwards
 		int32 turn = -1;
+		int32 direction = 1;	// every second row runs backwards
 		for(uint32 y = 0; y < m_height; y++){
 			for(int32 x = direction == 1 ? 0 : m_width - 1; x < (int32)m_width && x >= 0; x += direction){
 				sImageColour colour = GetPixel(x, y);
@@ -476,11 +476,11 @@ cImage::ChangeFormat(eFormat format, eDitherTypes dither, cColourQuantizer *quan
 						for(int32 j = 0; j < 2; j++){
 							int32 weight = FloydSteinberg[1 - j][i + 1];
 							if(weight > 0){
-								const sColourError &error = errors[j][x + (i * direction + 2)];
-								r += error.r * weight;
-								g += error.g * weight;
-								b += error.b * weight;
-								a += error.a * weight;
+								int32 offset = i * direction + 2;
+								r += errors[j][x + offset].r * weight;
+								g += errors[j][x + offset].g * weight;
+								b += errors[j][x + offset].b * weight;
+								a += errors[j][x + offset].a * weight;
 							}
 						}
 					r /= 160;
@@ -492,11 +492,11 @@ cImage::ChangeFormat(eFormat format, eDitherTypes dither, cColourQuantizer *quan
 						for(int32 j = 0; j < 3; j++){
 							int32 weight = Jarvis[2 - j][i + 2];
 							if(weight > 0){
-								const sColourError &error = errors[j][x + (i * direction + 2)];
-								r += error.r * weight;
-								g += error.g * weight;
-								b += error.b * weight;
-								a += error.a * weight;
+								int32 offset = i * direction + 2;
+								r += errors[j][x + offset].r * weight;
+								g += errors[j][x + offset].g * weight;
+								b += errors[j][x + offset].b * weight;
+								a += errors[j][x + offset].a * weight;
 							}
 						}
 					r /= 480;
@@ -513,10 +513,10 @@ cImage::ChangeFormat(eFormat format, eDitherTypes dither, cColourQuantizer *quan
 				else
 					image.SetPixel(x, y, colour);
 				sImageColour result = image.GetPixel(x, y);
-				errors[0][x + 2].r = (int32)((colour.r - result.r) * ditherAmount);
-				errors[0][x + 2].g = (int32)((colour.g - result.g) * ditherAmount);
-				errors[0][x + 2].b = (int32)((colour.b - result.b) * ditherAmount);
-				errors[0][x + 2].a = (int32)((colour.a - result.a) * ditherAmount);
+				errors[0][x + 2].r = (colour.r - result.r) * ditherAmount;
+				errors[0][x + 2].g = (colour.g - result.g) * ditherAmount;
+				errors[0][x + 2].b = (colour.b - result.b) * ditherAmount;
+				errors[0][x + 2].a = (colour.a - result.a) * ditherAmount;
 			}
 			sColourError *oldest = errors[2];
 			errors[2] = errors[1];

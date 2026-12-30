@@ -70,7 +70,7 @@ void CClouds::Update()
 {
 	CloudRotation += sinf(TheCamera.Orientation - 0.85f) * 0.001f * CWeather::Wind;
 	float timeStep = CTimer::ms_fTimeStep;
-	IndividualRotation = (uint32)(IndividualRotation + (timeStep * CWeather::Wind * 0.5f + 0.3f) * 60.0f);
+	IndividualRotation = IndividualRotation + (timeStep * CWeather::Wind * 0.5f + 0.3f) * 60.0f;
 }
 
 static inline float GetATanOfXY(float x, float y)
@@ -148,10 +148,13 @@ void CClouds::Render()
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 				float recipz = 1.0f / screenpos.z;
 				uint8 intensity = (int32)(starintens * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f));	// twinkle
-				float width = szx * 0.8f;
-				float height = szy * 0.8f;
+				float w = szx * 0.8f;
+				float width = StarSizes[i % 9] * w;
+				float size = StarSizes[i % 9];	// inferred: the index is calculated twice before szy is read
+				float h = szy * 0.8f;
+				float height = size * h;
 				CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-					StarSizes[i % 9] * width, StarSizes[i % 9] * height,
+					width, height,
 					intensity, intensity, intensity, 255, recipz, 255);
 			}
 		}
@@ -172,7 +175,7 @@ void CClouds::Render()
 	}
 
 	// Low clouds
-	float lowcloudintensity = 1.0f - FMax(FMax(CWeather::Foggyness, CWeather::CloudCoverage), CWeather::ExtraSunnyness);
+	float lowcloudintensity = 1.0f - FMax(FMax(CWeather::CloudCoverage, CWeather::Foggyness), CWeather::ExtraSunnyness);
 	uint8 r = (int32)(pTimeCycle->m_nCurrentLowCloudsRed * lowcloudintensity);
 	uint8 g = (int32)(pTimeCycle->m_nCurrentLowCloudsGreen * lowcloudintensity);
 	uint8 b = (int32)(pTimeCycle->m_nCurrentLowCloudsBlue * lowcloudintensity);
@@ -184,9 +187,11 @@ void CClouds::Render()
 			worldpos.y += LowCloudsY[i] * 800.0f;
 			worldpos.z = LowCloudsZ[i] * 60.0f + 40.0f;
 			REPLAY(ReplayKey(0x620 + i);)
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
+			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
+				float recipz = 1.0f / screenpos.z;
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(screenpos.x, screenpos.y, screenpos.z,
-					szx * 320.0f, szy * 40.0f, r, g, b, 255, 1.0f / screenpos.z, ms_cameraRoll, 255);
+					szx * 320.0f, szy * 40.0f, r, g, b, 255, recipz, ms_cameraRoll, 255);
+			}
 		}
 		CSprite::FlushSpriteBuffer();
 	}
@@ -209,6 +214,7 @@ void CClouds::Render()
 			worldpos.z = CoorsOffsetZ[i] * 40.0f + 40.0f;
 			REPLAY(ReplayKey(0x640 + i);)
 
+			bool blocked = false;	// inferred: the original does not share the constant with bCloudOnScreen
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 				sundx = screenpos.x - CCoronas::SunScreenX;
 				sundy = screenpos.y - CCoronas::SunScreenY;
@@ -228,8 +234,10 @@ void CClouds::Render()
 					br = (int32)(br * (1.0f - hilight) + hilight * 255.0f);
 					bg = (int32)(bg * (1.0f - hilight) + hilight * 190.0f);
 					bb = (int32)(bb * (1.0f - hilight) + hilight * 190.0f);
-					if(sundist < 64.0f)
-						CCoronas::SunBlockedByClouds = true;
+					if(sundist < 64.0f){
+						blocked = true;
+						CCoronas::SunBlockedByClouds = blocked;
+					}
 				}else
 					hilight = 0.0f;
 				float recipz = 1.0f / screenpos.z;
@@ -264,6 +272,7 @@ void CClouds::Render()
 			}
 		}
 		CSprite::FlushSpriteBuffer();
+		do{ }while(0);	// inferred: an empty loop at the end of the block, as a macro that is empty in the finished game leaves it
 	}
 
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)false);
@@ -414,8 +423,8 @@ void CClouds::RenderHorizon()
 
 	if(ms_colourBkGrd.a != 0){
 		// never true: the alpha is 0
-		int32 left = (int32)FMax(bottomleft, SCREEN_HEIGHT);
-		int32 right = (int32)FMax(bottomright, SCREEN_HEIGHT);
+		int32 left = FMax(bottomleft, SCREEN_HEIGHT);
+		int32 right = FMax(bottomright, SCREEN_HEIGHT);
 		CSprite2d::DrawAnyRect(0.0f, bottomleft, SCREEN_WIDTH, bottomright, 0.0f, left, SCREEN_WIDTH, right,
 			ms_colourBkGrd, ms_colourBkGrd, ms_colourBkGrd, ms_colourBkGrd);
 	}

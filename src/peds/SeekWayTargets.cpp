@@ -11,13 +11,13 @@ bool CSeekWay::TestShortcut(bool test, CSeekWay *shortcut)
 	if(to == NULL)
 		return false;
 	shortcut->SetEnds(m_from, to);
-	bool notLoaded = false;
 	if(!CColStore::HasCollisionLoaded(m_from->GetPosition()) ||
 	   !CColStore::HasCollisionLoaded(m_to->GetPosition()) ||
 	   !CColStore::HasCollisionLoaded(shortcut->m_to->GetPosition()))
-		notLoaded = true;
-	if(notLoaded)
 		test = false;
+	// unused, inferred from the size of the frame; types and number found by trying: what a call of TestWay takes
+	CVector from, target, dir, side;
+	sSeekWayHit hit1, hit2;
 	if(!test)
 		return false;
 	if(!shortcut->GetHit(shortcut->m_radius)->bFree)
@@ -304,21 +304,21 @@ bool CSeekWay::FindWayTo(CPedSeek *seek)
 	}
 	if(m_from->GetType() == SEEK_TARGET_NONE || m_to->GetType() == SEEK_TARGET_NONE)
 		return AddTargetAtHit(seek);
-	if(!seek->IsNear(this)){
-		int32 goOn;
-		if(seek->IsFar(this)){
-			if(AddNodes(seek, true, &goOn, -1.0f, 0.98f))
-				return true;
-			if(!goOn)
-				return false;
-		}else{
-			if(!GetHit(m_radius)->bFree)
-				goOn = true;
-			else
-				return AddSecondEntity(seek);
-		}
+	if(seek->IsNear(this))
+		return AddTargetAtHit(seek);
+	int32 goOn;
+	if(seek->IsFar(this)){
+		if(AddNodes(seek, true, &goOn, -1.0f, 0.98f))
+			return true;
+		if(!goOn)
+			return false;
+		return AddTargetAtHit(seek);
 	}
-	return AddTargetAtHit(seek);
+	if(!GetHit(m_radius)->bFree){
+		goOn = true;
+		return AddTargetAtHit(seek);
+	}
+	return AddSecondEntity(seek);
 }
 
 bool CSeekWay::ProcessNew(CPedSeek *seek)

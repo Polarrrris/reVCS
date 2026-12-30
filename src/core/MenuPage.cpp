@@ -24,7 +24,7 @@ static inline const char *GetLanguageFolder()	// name ours
 	return "";
 }
 
-cMenuPage::cMenuPage(const char *file) : m_name(""), m_width(0), m_height(0), m_bButtonDown(false), m_firstItem(""), m_focus(nil), unk_44(6)
+cMenuPage::cMenuPage(const char *file) : m_name(""), m_width(0), m_height(0), m_bButtonDown(false), m_firstItem(""), m_focus(nil), m_helpBar(6)
 {
 	char path[1024];
 	const char *language = GetLanguageFolder();
@@ -37,7 +37,7 @@ cMenuPage::cMenuPage(const char *file) : m_name(""), m_width(0), m_height(0), m_
 	Load(path);
 }
 
-cMenuPage::cMenuPage(const char *folder, const char *file) : m_name(""), m_width(0), m_height(0), m_bButtonDown(false), m_firstItem(""), m_focus(nil), unk_44(6)
+cMenuPage::cMenuPage(const char *folder, const char *file) : m_name(""), m_width(0), m_height(0), m_bButtonDown(false), m_firstItem(""), m_focus(nil), m_helpBar(6)
 {
 	char path[1024];
 	const char *language = GetLanguageFolder();
@@ -192,7 +192,7 @@ cMenuPage::Load(const char *file)
 		int32 value = 0;
 		if(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()))
 			value = atoi(child->Attribute(GetMenuTag(MENUTAG_VALUE, 0).c_str()));
-		unk_44 = value;
+		m_helpBar = value;
 	}
 	child = root->FirstChildElement(GetMenuTag(MENUTAG_AC, 0).c_str());
 	if(child){

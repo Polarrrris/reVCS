@@ -27,8 +27,10 @@ float CPathGridGraph::GetEstimate(uint16 cell1, uint16 cell2)
 void CPathGridGraph::GetNeighbours(uint16 cell, int32 *num, tNeighbour *neighbours, bool *stop)
 {
 	CPathGrid *grid = CPathGridPool::GetInstance()->GetGrid(m_grid);
-	grid->GetCell(cell);
+	uint32 links = grid->GetCell(cell);	// not used, as the next two
+	bool inside = grid->IsInside(cell);
 	*stop = false;
+	links = grid->GetCell(cell);
 	*num = 0;
 	for(int32 i = 0; i < 8; i++){
 		uint16 neighbour;
@@ -77,8 +79,8 @@ CVector CPathGrid::GetPosition(int16 cell)
 	int32 x = GetRow(cell);
 	int32 y = GetColumn(cell);
 	CVector pos = m_centre;
-	pos.x += (x - ((int32)m_size - 1) / 2) * cellSize;
-	pos.y += (y - ((int32)m_size - 1) / 2) * cellSize;
+	pos.x += (x - (m_size - 1) / 2) * cellSize;
+	pos.y += (y - (m_size - 1) / 2) * cellSize;
 	return pos;
 }
 

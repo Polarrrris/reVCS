@@ -13,6 +13,8 @@ class cModelPoints : public base::cSingleton<cModelPoints> { public:	// pointer 
 	struct sList { int32 num; sModelPoint *points; sModelPoint *GetPoint(uint8 i) { return &points[i]; } };
 	struct sData { int32 unk_0; sList lists[64]; } *data;	// 0xC
 	sModelPoint *Find(int32 list, int32 nth, int32 type, int32 number, int32 letter);	// 0x1B5158, -1: any
+	int32 Count(int32 list, int32 type, int32 number);	// -1: any
+	int32 Count(int32 list, int32 type, int32 number, const char *letter);
 	cModelPoints();	// 0x1B50F0 (ResourceImage.cpp)
 };
 #ifndef LCS_PC	// the PC program has the template in singleton.h
@@ -43,6 +45,30 @@ sModelPoint *cModelPoints::Find(int32 list, int32 nth, int32 type, int32 number,
 	return nil;
 }
 
+inline int32 cModelPoints::Count(int32 list, int32 type, int32 number)
+{
+	sList *pList = &data->lists[list];
+	int32 n = 0;
+	for(int32 i = 0; i < pList->num; i++){
+		sModelPoint *pPoint = pList->GetPoint(i);
+		if(pPoint->type == type && (pPoint->number == number || number < 0))
+			n++;
+	}
+	return n;
+}
+
+inline int32 cModelPoints::Count(int32 list, int32 type, int32 number, const char *letter)
+{
+	sList *pList = &data->lists[list];
+	int32 n = 0;
+	for(int32 i = 0; i < pList->num; i++){
+		sModelPoint *pPoint = pList->GetPoint(i);
+		if(pPoint->type == type && (pPoint->number == number || number < 0) && ToLower(pPoint->letter) == ToLower(*letter))
+			n++;
+	}
+	return n;
+}
+
 // 0x1E5F78, name ours: a building (bit 24), a building of an empire (bit 23) or an object
 CEntity *GetEntityOfScriptHandle(int32 handle)
 {
@@ -51,7 +77,7 @@ CEntity *GetEntityOfScriptHandle(int32 handle)
 	return CPools::GetObjectPool()->GetSlot(handle >> 8);
 }
 
-static inline int32 GetModelPointList(CEntity *pEntity) { return CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->unk_20; }
+static inline int32 GetModelPointList(CEntity *pEntity) { return CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->m_nPointList; }
 
 // 47C GET_OBJECT_OF_MODEL_NEAR: gives the place in the pool, not a handle
 // name: Sanny Builder library
@@ -85,15 +111,7 @@ int32 CRunningScript::CommandGetCountInteriorElementsByType(int32 command)
 	if(pEntity){
 		int32 list = GetModelPointList(pEntity);
 		if(list >= 0){
-			cModelPoints::sList *pList = &cModelPoints::Instance()->data->lists[list];
-			int32 n = 0;
-			int32 number = -1;
-			for(int32 i = 0; i < pList->num; i++){
-				sModelPoint *pPoint = &pList->points[(uint8)i];
-				if(pPoint->type == type && (pPoint->number == number || number < 0))
-					n++;
-			}
-			ScriptParams[0] = n;
+			ScriptParams[0] = cModelPoints::Instance()->Count(list, type, -1);
 			StoreParameters(&m_nIp, 1);
 			return 0;
 		}
@@ -115,7 +133,7 @@ int32 CRunningScript::CommandGetPositionHeadingInteriorElementByTypedPoolHandle(
 	float heading = 0.0f;
 	CEntity *pEntity = GetEntityOfScriptHandle(handle);
 	if(pEntity){
-		int32 list = CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->unk_20;
+		int32 list = CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->m_nPointList;
 		if(list >= 0){
 			sModelPoint *pPoint = cModelPoints::Instance()->Find(list, nth, type, -1, -1);
 			if(pPoint){
@@ -144,14 +162,7 @@ int32 CRunningScript::CommandGetCountInteriorElementsByFilter(int32 command)
 	if(pEntity){
 		int32 list = GetModelPointList(pEntity);
 		if(list >= 0){
-			cModelPoints::sList *pList = &cModelPoints::Instance()->data->lists[list];
-			int32 n = 0;
-			for(int32 i = 0; i < pList->num; i++){
-				sModelPoint *pPoint = &pList->points[(uint8)i];
-				if(pPoint->type == type && (pPoint->number == number || number < 0) && ToLower(pPoint->letter) == ToLower(*letter))
-					n++;
-			}
-			ScriptParams[0] = n;
+			ScriptParams[0] = cModelPoints::Instance()->Count(list, type, number, letter);
 			StoreParameters(&m_nIp, 1);
 			return 0;
 		}
@@ -175,7 +186,7 @@ int32 CRunningScript::CommandGetPositionHeadingInteriorElement(int32 command)
 	float heading = 0.0f;
 	CEntity *pEntity = GetEntityOfScriptHandle(handle);
 	if(pEntity){
-		int32 list = CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->unk_20;
+		int32 list = CModelInfo::GetModelInfo(pEntity->GetModelIndex2())->m_nPointList;
 		sModelPoint *pPoint = cModelPoints::Instance()->Find(list, nth, type, number, *letter);
 		if(pPoint){
 			pos = pPoint->pos;

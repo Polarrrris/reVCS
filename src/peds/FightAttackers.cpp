@@ -25,7 +25,7 @@ void cPlayerFightAttackers::Add(CEntity *entity)
 {
 	if(!entity->IsPed())
 		return;
-	if(GetFight((CPed*)entity)->bUnk08_9)
+	if(GetFight((CPed*)entity)->bIsHeld)
 		return;
 	for(int32 i = 0; i < NUM_ATTACKERS; i++){
 		if(Get(i) == entity)
@@ -50,7 +50,7 @@ void cPlayerFightAttackers::Update()
 {
 	for(int32 i = 0; i < NUM_ATTACKERS; i++){
 		if(Get(i)){
-			if(!Get(i)->IsPed() || GetFight((CPed*)Get(i))->m_opponent != m_owner || GetFight((CPed*)Get(i))->bUnk08_9)
+			if(!Get(i)->IsPed() || GetFight((CPed*)Get(i))->m_opponent != m_owner || GetFight((CPed*)Get(i))->bIsHeld)
 				Set(i, NULL);
 		}
 	}

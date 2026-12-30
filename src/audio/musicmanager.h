@@ -35,7 +35,7 @@ class cMusicManager { public:	// size 0x61C
 	bool8 unk_1;
 	bool8 m_bDisabled;	// 0x2
 	bool8 m_bSetNextStation;	// 0x3
-	uint8 unk_4;	// 1: next custom track
+	uint8 m_nCustomTrackMode;	// 0x4, 1: next custom track
 	uint8 m_nVolumeLatency;	// 0x5
 	uint8 m_nCurrentVolume;	// 0x6
 	uint8 m_nMaxVolume;	// 0x7
@@ -44,8 +44,8 @@ class cMusicManager { public:	// size 0x61C
 	uint8 m_nSavedAnnouncement;	// 0xA
 	bool8 m_bSavedAnnouncementInProgress;	// 0xB
 	uint32 m_nAnnouncementPos;	// 0xC
-	bool8 unk_10;
-	int32 unk_14;	// OnMemstickChange
+	bool8 m_bHideStationNameAfterFrontend;	// 0x10
+	int32 m_nDisplayedUserTrack;	// 0x14, OnMemstickChange
 	tStreamedSample m_aTracks[NO_TRACK];	// 0x18
 	bool8 m_bResetTimers;	// 0x564
 	uint32 m_nResetTime;	// 0x568
@@ -73,11 +73,11 @@ class cMusicManager { public:	// size 0x61C
 	float m_nLastTrackServiceTime;	// 0x5AC
 	int32 m_bInAmbientZone;	// 0x5B0, names from here to 0x5E0 ours
 	sAmbientZone m_ambientZone;	// 0x5C0, the one the player is in
-	int32 unk_5E0;	// frames without ambience
+	int32 m_nAmbienceMuteFrames;	// 0x5E0, frames without ambience
 	int32 m_nRadioStartSet;	// 0x5E4, name ours: index into aRadioStartPos
-	uint32 unk_5E8;	// 0x5E8, set by the clock tick sound (ProcessFrontEnd): mission audio is ducked
-	bool8 unk_5EC;
-	uint32 unk_5F0;
+	uint32 m_bClockTickPlaying;	// 0x5E8, set by the clock tick sound (ProcessFrontEnd): mission audio is ducked
+	bool8 m_bRestoreUserTracks;	// 0x5EC
+	uint32 m_nStationNameDelay;	// 0x5F0
 	bool8 unk_5F4;
 	_STL::vector<sAmbientZone> m_ambientZones;	// 0x5F8
 	int32 m_nSavedRadioPosition;	// 0x608, position returned by cAudioManager::GetRadioPosition

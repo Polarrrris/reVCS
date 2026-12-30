@@ -18,7 +18,7 @@ void
 CBuilding::ReplaceWithNewModel(int32 id)
 {
 	m_modelIndex = id;
-	unk_58 = id;
+	m_modelIndex2 = id;
 	SetUsesCollision(true);
 	CWorld::Remove(this, 2);
 	CWorld::Add(this);

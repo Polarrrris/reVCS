@@ -46,7 +46,7 @@ inline float SmoothStep(float a, float b, float x)
 inline float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 inline float SmoothNoise(float x)
 {
-	int32 n = (int32)x;
+	int32 n = x;
 	float t = x - floorf(x);
 	return Lerp(Noise(n), Noise(n + 1), SmoothStep(0.0f, 1.0f, t));
 }
@@ -93,7 +93,7 @@ cParametricEvaluator::UpdateValue(float x)
 		break;
 	}
 	case PARAM_NOISE:
-		y = Noise((int32)(x * 10000.0f));
+		y = Noise(x * 10000.0f);
 		break;
 	case PARAM_LINEAR:
 		y = x;

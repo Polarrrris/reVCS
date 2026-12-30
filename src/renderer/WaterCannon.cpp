@@ -358,7 +358,7 @@ CAutomobile::FireTruckControl()
 				m_fCarGunLR -= angleDelta;
 
 			// Go up and down a bit
-			float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)*(6.28f/0x1000));
+			float upDown = Sin((CTimer::GetTimeInMilliseconds() & 0xFFF)*(6.28f/0x1000));
 			m_fCarGunUD = 0.2f + 0.2f*upDown;
 
 			// Spray water every once in a while

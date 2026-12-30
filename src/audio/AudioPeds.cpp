@@ -602,7 +602,7 @@ void cAudioManager::SetPedTalkingStatus(CPed *ped, uint8 status)
 	if(ped) ped->m_speech.m_canTalk = status;
 }
 
-void cAudioManager::unk_1C2028(int32 state) { unk_7910 = state; }
+void cAudioManager::SetPlayerStatusComments(int32 state) { m_bPlayerStatusComments = state; }
 void cAudioManager::KeepMissionAudio(int32 slot) { gMissionAudioKeep[slot] = 1; }
 
 uint32 cAudioManager::GetRadioPosition()
@@ -690,8 +690,8 @@ void cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 			pedComment.m_nVolume = m_sQueueSample.m_nVolume;
 			pedComment.m_nSound = sound;
 			switch(sound){
-			case SOUND_PED_DAMAGE: case SOUND_PED_HIT: case SOUND_PED_LAND: pedComment.unk_26 = 1; break;
-			default: pedComment.unk_26 = 0; break;
+			case SOUND_PED_DAMAGE: case SOUND_PED_HIT: case SOUND_PED_LAND: pedComment.m_bIsPainOrLanding = 1; break;
+			default: pedComment.m_bIsPainOrLanding = 0; break;
 			}
 			m_sPedComments.Add(&pedComment);
 		}
@@ -709,12 +709,10 @@ void cPedComments::Add(tPedComment *com)
 	}
 	*(tPedCommentQuads*)&m_aPedCommentQueue[m_nActiveQueue][index] = *(tPedCommentQuads*)com;
 	uint8 i;
-	{
-		for(i = 0; i < index; i++){
-			if(m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][i]].m_nVolume < m_aPedCommentQueue[m_nActiveQueue][index].m_nVolume){
-				memmove(&m_aPedCommentOrderList[m_nActiveQueue][i + 1], &m_aPedCommentOrderList[m_nActiveQueue][i], NUM_PED_COMMENTS_SLOTS - 1 - i);
-				break;
-			}
+	for(i = 0; i < index; i++){
+		if(m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][i]].m_nVolume < m_aPedCommentQueue[m_nActiveQueue][index].m_nVolume){
+			memmove(&m_aPedCommentOrderList[m_nActiveQueue][i + 1], &m_aPedCommentOrderList[m_nActiveQueue][i], NUM_PED_COMMENTS_SLOTS - 1 - i);
+			break;
 		}
 	}
 	m_aPedCommentOrderList[m_nActiveQueue][i] = index;
@@ -732,7 +730,7 @@ void cPedComments::Process()
 	if(m_nPedCommentCount[m_nActiveQueue]){
 		sampleIndex = FIRST_COMMENT.m_nSampleIndex;
 		uint32 sound = FIRST_COMMENT.m_nSound;
-		if(!FIRST_COMMENT.unk_26){
+		if(!FIRST_COMMENT.m_bIsPainOrLanding){
 			for(i = 0; i < 10; i++){
 				if(prevSamples[(counter + 1 + i) % 10] == sampleIndex){
 					FIRST_COMMENT.m_nLoadingTimeout = -1;
@@ -770,7 +768,7 @@ void cPedComments::Process()
 			AudioManager.m_sQueueSample.m_bIs2D = FALSE;
 			AudioManager.m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(AudioManager.m_sQueueSample.m_nSampleIndex) + AudioManager.RandomDisplacement(750);
 			FIRST_COMMENT.m_nLoadingTimeout = -1;
-			if(!FIRST_COMMENT.unk_26){
+			if(!FIRST_COMMENT.m_bIsPainOrLanding){
 				prevSamples[counter] = sampleIndex;
 				if(++counter == 10) counter = 0;
 			}
@@ -812,7 +810,7 @@ void cAudioManager::ProcessPedOneShots(cPedParams &params)
 		narrowSoundRange = FALSE;
 		stereo = false;
 		m_sQueueSample.m_bReflections = FALSE;
-		float slowness = 1.0f / m_asAudioEntities[m_sQueueSample.m_nEntityIndex].unk_24[i];	// the last argument of PlayOneShot is a factor of the frequency
+		float slowness = 1.0f / m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afFrequencyFactor[i];	// the last argument of PlayOneShot is a factor of the frequency
 		switch(m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i]){
 		case SOUND_FRONTEND_HURRICANE: {
 			if(m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] > 800.0f) m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 800.0f;

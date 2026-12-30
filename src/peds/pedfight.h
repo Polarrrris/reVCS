@@ -20,7 +20,7 @@ struct sFightMoveWeapon {	// size 0x20: what a move does with a set of weapons
 	float m_energy;		// 0x04, needed and used up
 	uint64 m_weapons PC_ONLY(__attribute__((aligned(8))));	// 0x08, bit = weapon type
 	sFightSound *m_sounds;	// 0x10
-	uint8 unk_14;
+	uint8 m_damage;		// 0x14
 	uint8 m_answer, m_answerWeak;	// 0x15, move of the one who is hit, 0xFF = none
 	uint8 m_numPhases;	// 0x17
 	uint8 m_numSounds;	// 0x18
@@ -67,13 +67,13 @@ struct sFightMove {	// size 0x40
 	bool bPush : 1;	// 31
 	bool unk_28_32 : 1;
 	bool bKeepCamera : 1;	// 33
-	bool bUnk28_34 : 1;	// a ped that does such a move does not flee, seek a car or duck (CPed::SetFlee, SetSeekCar, 0x2190C8)
-	bool GetUnk28_34() { return bUnk28_34; }	// name ours
+	bool bCannotBeInterrupted : 1;	// a ped that does such a move does not flee, seek a car or duck (CPed::SetFlee, SetSeekCar, 0x2190C8)
+	bool CannotBeInterrupted() { return bCannotBeInterrupted; }	// name ours
 	bool bBlock : 1;	// 35
 	bool bKeepsCombo : 1;	// 36
 	bool bIsDeath : 1;	// 37
-	uint16 unk_28_38 : 2;
-	bool bUnk28_40 : 1;
+	uint16 m_hitMode : 2;
+	bool bCannotBeHit : 1;
 	bool bUnk28_41 : 1;
 	bool bUnk28_42 : 1;
 	bool bUnk28_43 : 1;
@@ -86,13 +86,13 @@ struct sFightMove {	// size 0x40
 	uint8 m_parent;		// 0x31, its following moves come after the own ones, 0xFF = none
 	uint8 m_walkForce;	// 0x32, 255 = 10.0
 	uint8 unk_33[13];
-	sFightMoveWeapon *unk_120d50(CPed *ped);	// for the weapon in the hand of the ped
+	sFightMoveWeapon *GetWeapon(CPed *ped);		// 0x120D50, name ours, for the weapon in the hand of the ped
 	sFightMoveWeapon *GetWeapon(eWeaponType type);	// 0x120D80
 	sFightNextMove *GetNext(int32 i);	// 0x1244A0
 	int32 GetNumNext();	// 0x1244F8
 	bool GetHold() { return bHold; }
 	bool GetNeedsOpponent() { return bNeedsOpponent; }
-	int32 GetUnk28_38() { return unk_28_38; }	// 2: the hit goes on in front of the ped (FightStrike)
+	int32 GetHitMode() { return m_hitMode; }	// 2: the hit goes on in front of the ped (FightStrike)
 	bool GetPush() { return bPush; }
 	int32 GetStartEffect() { return m_startEffect; }
 	int32 GetHitEffect() { return m_hitEffect; }
@@ -157,8 +157,8 @@ class cPedFight { public:	// size 0x2C, vtable 0x48F6E0
 	CAnimBlendAssociation *m_assoc;	// 0x04
 	uint8 m_move;		// 0x08
 	uint32 bPastHalf : 1;
-	bool bUnk08_9 : 1, bUnk08_10 : 1;
-	uint32 bUnk08_11 : 1; bool bUnk08_12 : 1; uint32 bUnk08_13 : 1, bUnk08_14 : 1;	// 9: is held, 10: holds, 11: loses the opponent after the move, 12: pushed
+	bool bIsHeld : 1, bIsHolding : 1;
+	uint32 bLosesOpponentAfterMove : 1; bool bWasPushed : 1; uint32 bUnk08_13 : 1, bUnk08_14 : 1;
 	uint32 bSoundPlayed : 1;	// 15
 	uint32 bLooking : 1;	// 16
 	uint32 m_combo : 4;	// 17
@@ -214,7 +214,7 @@ class cPedFight { public:	// size 0x2C, vtable 0x48F6E0
 	bool SetKey(sFightKeys *keys, int32 key, bool down);	// 0x124B48
 	bool UpdateKeys(CPed *ped, sFightKeys *keys);	// 0x124C20
 	void AddHit(CEntity *entity);	// 0x1253A8
-	bool unk_125520(CEntity *entity);	// 0x125520: is in m_hits
+	bool HasHit(CEntity *entity);		// 0x125520: is in m_hits
 	void ClearHits();	// 0x125568
 	void PlaySound(CPed *ped, int32 move, eWeaponType weapon, bool hit);	// 0x125578
 	void DoHitEffects(CEntity *victim, int32 move, eWeaponType weapon, const CVector &pos, const CVector &dir, float force);	// 0x125830
@@ -293,7 +293,6 @@ struct sFightStyle {	// size 0x2C
 class cFightStyles { public:
 	sFightStyle *m_styles;	// 0x00
 	uint16 m_numStyles;	// 0x04
-	void Clear();	// 0x179528
 	int32 GetStyle(int32 pedStat);	// 0x179530
 	int32 GetStyle(CPed *ped);	// 0x179578
 };

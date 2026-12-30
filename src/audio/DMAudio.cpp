@@ -144,14 +144,14 @@ uint32 cDMAudio::GetFavouriteRadioStation() { return MusicManager.GetFavouriteRa
 void cDMAudio::SetPedTalkingStatus(CPed *ped, uint8 status) { AudioManager.SetPedTalkingStatus(ped, status); }
 void cDMAudio::SetPlayersMood(uint8 mood, uint32 time) { AudioManager.SetPlayersMood(mood, time); }
 void cDMAudio::ShutUpPlayerTalking(uint8 state) { AudioManager.m_bIsPlayerShutUp = state; }
-void cDMAudio::unk_2FAD50(int32 state) { AudioManager.unk_1C2028(state); }
+void cDMAudio::SetPlayerStatusComments(int32 state) { AudioManager.SetPlayerStatusComments(state); }
 void cDMAudio::KeepMissionAudio(int32 slot) { AudioManager.KeepMissionAudio(slot); }
 uint32 cDMAudio::GetRadioPosition() { return AudioManager.GetRadioPosition(); }
 void cDMAudio::SetPedVoice(int32 pedHandle, int32 voice) { AudioManager.SetPedVoice(pedHandle, voice); }
 int32 cDMAudio::unk_2FADD0(int32 id) { return AudioManager.unk_1C20D8(); }
 void cDMAudio::unk_2FADF0(int32 id) { AudioManager.unk_1C20E0(); }
-void cDMAudio::unk_2FAE10(int32 id, int32 time) { MusicManager.SetTrackPosition(id, time); }
+void cDMAudio::SetTrackPosition(int32 id, int32 time) { MusicManager.SetTrackPosition(id, time); }
 // The scripts count the positions of the tracks in units of the PSP version: 308 of them are 256 milliseconds
-int32 cDMAudio::unk_2FAE30(int32 time) { int64 units = time; return units * 256 / 308; }
+int32 cDMAudio::ScriptTimeToMilliseconds(int32 time) { int64 units = time; return units * 256 / 308; }
 int32 cDMAudio::GetMissionAudioTime(int32 time) { int64 ms = time; return ms * 308 / 256; }
 cDMAudio DMAudio;

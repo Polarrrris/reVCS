@@ -9,6 +9,7 @@ int32 CRunningScript::CommandCreateObject(int32 command)
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
 	int32 mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
+	do{ }while(0);	// inferred: the original has a barrier for the first cse pass here, as an empty statement macro (debug output of another build) leaves it
 	CObject *pObject = new CObject(mi, false);
 	pObject->ObjectCreatedBy = MISSION_OBJECT;
 	x = GET_FLOAT_PARAM(1);
@@ -135,6 +136,7 @@ int32 CRunningScript::CommandCreateObjectNoOffset(int32 command)
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
 	int32 model = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
+	do{ }while(0);	// inferred: the original has a barrier for the first cse pass here, as an empty statement macro (debug output of another build) leaves it
 	CObject *pObject = new CObject(model, false);
 	pObject->ObjectCreatedBy = MISSION_OBJECT;
 	x = GET_FLOAT_PARAM(1);
@@ -423,6 +425,14 @@ int32 CRunningScript::CommandSetVisibilityOfClosestObjectOfType(int32 command)
 	return 0;
 }
 
+static inline void CheckObjectDamaged(CObject *pObject, bool &bResult)
+{
+	if(pObject->bIsVisible == true && pObject->bRenderDamaged == false)
+		bResult = false;
+	else
+		bResult = true;
+}
+
 // 21A HAS_OBJECT_BEEN_DAMAGED
 int32 CRunningScript::CommandHasObjectBeenDamaged(int32 command)
 {
@@ -430,10 +440,8 @@ int32 CRunningScript::CommandHasObjectBeenDamaged(int32 command)
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	bResult = true;
-	if(pObject->bIsVisible == true && pObject->GetRenderDamaged() == false)
-		bResult = false;
-	UpdateCompareFlag(bResult != false);
+	CheckObjectDamaged(pObject, bResult);
+	UpdateCompareFlag(bResult == true);
 	return 0;
 }
 
@@ -634,8 +642,8 @@ int32 CRunningScript::CommandFreezeObjectPosition(int32 command)
 	else{
 		pObject->bIsFrozen = false;
 		if(!CColStore::HasCollisionLoaded(pObject->GetPosition())){
-			pObject->bUnk48_52 = false;
-			pObject->unk_vt58();
+			pObject->bWaitsForCollision = false;
+			pObject->WaitForCollision();
 		}
 		pObject->bInfiniteMass = false;
 	}
@@ -972,7 +980,7 @@ int32 CRunningScript::CommandGetObjectHealth(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = (int8)pObject->m_nHealth;
+	ScriptParams[0] = pObject->m_nHealth;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -1029,7 +1037,7 @@ int32 CRunningScript::CommandIsObjectGone(int32 command)
 	CollectParameters(&m_nIp, 1);
 	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	if(pObject && (uint32)((ScriptParams[0] >> 8) - 1) < 474)	// not a number that belongs to the peds or vehicles
-		bResult = (int8)pObject->m_nHealth == 0;
+		bResult = pObject->m_nHealth == 0;
 	else
 		bResult = true;
 	UpdateCompareFlag(bResult != false);
@@ -1061,12 +1069,12 @@ int32 CRunningScript::CommandFireRocketProjectileFromChar(int32 command)
 	return 0;
 }
 
-// 559 SET_OBJECT_FLAG1E34
-int32 CRunningScript::CommandSetObjectFlag1e34(int32 command)
+// 559 SET_OBJECT_RENDER_WITH_ALPHA
+int32 CRunningScript::CommandSetObjectRenderWithAlpha(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	pObject->bUnk1E3_4 = true;
+	pObject->bRenderWithAlpha = true;
 	return 0;
 }
 

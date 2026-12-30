@@ -155,7 +155,7 @@ int32 CRunningScript::CommandCarGotoCoordinates(int32 command)
 	pVehicle->SetStatus(STATUS_PHYSICS);
 	pVehicle->bEngineOn = true;
 	int32 speed = pVehicle->GetAutoPilot()->m_nCruiseSpeed;
-	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)Max(speed, 1));
+	pVehicle->GetAutoPilot()->SetCruiseSpeed(Max(speed, 1));
 	pVehicle->GetAutoPilot()->m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 	return 0;
 }
@@ -170,7 +170,7 @@ int32 CRunningScript::CommandCarWanderRandomly(int32 command)
 	pVehicle->GetAutoPilot()->SetCarMission(MISSION_CRUISE);
 	pVehicle->bEngineOn = true;
 	int32 speed = pVehicle->GetAutoPilot()->m_nCruiseSpeed;
-	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)Max(speed, 1));
+	pVehicle->GetAutoPilot()->SetCruiseSpeed(Max(speed, 1));
 	pVehicle->GetAutoPilot()->m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 	return 0;
 }
@@ -291,7 +291,7 @@ int32 CRunningScript::CommandSetCarCruiseSpeed(int32 command)
 	CollectParameters(&m_nIp, 2);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)GET_FLOAT_PARAM(1));
-	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)Min((float)pVehicle->GetAutoPilot()->m_nCruiseSpeed, 60.0f * pVehicle->pHandling->Transmission.fMaxCruiseVelocity));
+	pVehicle->GetAutoPilot()->SetCruiseSpeed(Min((float)pVehicle->GetAutoPilot()->m_nCruiseSpeed, 60.0f * pVehicle->pHandling->Transmission.fMaxCruiseVelocity));
 	return 0;
 }
 
@@ -593,7 +593,6 @@ int32 CRunningScript::CommandIsCarUpsidedown(int32 command)
 {
 	CVector pos;
 	CVehicle *pVehicle;
-	float z;
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
@@ -631,7 +630,6 @@ int32 CRunningScript::CommandIsCarUpright(int32 command)
 {
 	CVector pos;
 	CVehicle *pVehicle;
-	float z;
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
@@ -816,7 +814,7 @@ int32 CRunningScript::CommandCarGotoCoordinatesAccurate(int32 command)
 	pVehicle->SetStatus(STATUS_PHYSICS);
 	pVehicle->bEngineOn = true;
 	int32 speed = pVehicle->GetAutoPilot()->m_nCruiseSpeed;
-	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)Max(speed, 1));
+	pVehicle->GetAutoPilot()->SetCruiseSpeed(Max(speed, 1));
 	pVehicle->GetAutoPilot()->m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 	return 0;
 }
@@ -853,7 +851,7 @@ int32 CRunningScript::CommandBoatGotoCoords(int32 command)
 	pVehicle->SetStatus(STATUS_PHYSICS);
 	pVehicle->bEngineOn = true;
 	int32 speed = pVehicle->GetAutoPilot()->m_nCruiseSpeed;
-	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)Max(speed, 1));
+	pVehicle->GetAutoPilot()->SetCruiseSpeed(Max(speed, 1));
 	pVehicle->GetAutoPilot()->m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 	return 0;
 }
@@ -875,7 +873,7 @@ int32 CRunningScript::CommandBoatStop(int32 command)
 int32 CRunningScript::CommandSetBoatCruiseSpeed(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CPools::GetVehiclePool()->GetAt(ScriptParams[0])->GetAutoPilot()->SetCruiseSpeed((int8)GET_FLOAT_PARAM(1));
+	CPools::GetVehiclePool()->GetAt(ScriptParams[0])->GetAutoPilot()->SetCruiseSpeed(GET_FLOAT_PARAM(1));
 	return 0;
 }
 
@@ -897,7 +895,6 @@ int32 CRunningScript::CommandGetCarSpeed(int32 command)
 int32 CRunningScript::CommandGetCarForwardX(int32 command)
 {
 	CVehicle *pVehicle;
-	float x;
 	CollectParameters(&m_nIp, 1);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	float forwardX = pVehicle->GetForward().x / pVehicle->GetForward().Magnitude2D();
@@ -910,7 +907,6 @@ int32 CRunningScript::CommandGetCarForwardX(int32 command)
 int32 CRunningScript::CommandGetCarForwardY(int32 command)
 {
 	CVehicle *pVehicle;
-	float y;
 	CollectParameters(&m_nIp, 1);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	float forwardY = pVehicle->GetForward().y / pVehicle->GetForward().Magnitude2D();
@@ -962,16 +958,26 @@ int32 CRunningScript::CommandGetRandomCarOfTypeInArea(int32 command)
 	int32 i = CPools::GetVehiclePool()->GetSize();
 	while(i-- && handle == -1){
 		pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if(pVehicle && (pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR || pVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) &&
-		   !pVehicle->bIsLawEnforcer && (pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->VehicleCreatedBy == RANDOM_VEHICLE &&
-		   pVehicle->IsWithinArea(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3))){
-			handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-			pVehicle->VehicleCreatedBy = MISSION_VEHICLE;
-			++CCarCtrl::NumMissionCars;
-			--CCarCtrl::NumRandomCars;
-			if(m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR, this);
-		}
+		if(!pVehicle)
+			continue;
+		if(pVehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_CAR && pVehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE)
+			continue;
+		if(pVehicle->bIsLawEnforcer)
+			continue;
+		if(pVehicle->GetModelIndex() != ScriptParams[4] && ScriptParams[4] >= 0)
+			continue;
+		uint8 createdBy = pVehicle->VehicleCreatedBy;
+		if(createdBy != RANDOM_VEHICLE)
+			continue;
+		if(!pVehicle->IsWithinArea(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)))
+			continue;
+		handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
+		createdBy = MISSION_VEHICLE;	// through the local, inferred: the constant is not shared with VEHICLE_APPEARANCE_BIKE in the original
+		pVehicle->VehicleCreatedBy = createdBy;
+		++CCarCtrl::NumMissionCars;
+		--CCarCtrl::NumRandomCars;
+		if(m_bIsMissionScript)
+			CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR, this);
 	}
 	ScriptParams[0] = handle;
 	StoreParameters(&m_nIp, 1);
@@ -1376,7 +1382,7 @@ int32 CRunningScript::CommandSetRadioChannel(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	if(ScriptParams[1] != -1)
-		ScriptParams[1] = DMAudio.unk_2FAE30(ScriptParams[1]);
+		ScriptParams[1] = DMAudio.ScriptTimeToMilliseconds(ScriptParams[1]);
 	cUserTracks::Instance();
 	DMAudio.SetRadioChannel(ScriptParams[0], ScriptParams[1]);
 	return 0;
@@ -1708,8 +1714,8 @@ int32 CRunningScript::CommandCloseAllCarDoors(int32 command)
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	if(pVehicle->IsCar()){
-		((CAutomobile*)pVehicle)->unk_152908();
-		((CAutomobile*)pVehicle)->unk_152398();
+		((CAutomobile*)pVehicle)->CloseDoors();
+		((CAutomobile*)pVehicle)->CloseBoot();
 	}
 	else if(pVehicle->m_vehType == VEHICLE_TYPE_HELI)
 		((CHeli*)pVehicle)->OpenAllDoors();
@@ -1739,8 +1745,8 @@ int32 CRunningScript::CommandFreezeCarPosition(int32 command)
 		pVehicle->bIsFrozen = false;
 		pVehicle->bInfiniteMass = false;
 		if(!CColStore::HasCollisionLoaded(pVehicle->GetPosition())){
-			pVehicle->bUnk48_52 = false;
-			pVehicle->unk_vt58();
+			pVehicle->bWaitsForCollision = false;
+			pVehicle->WaitForCollision();
 		}
 	}
 	return 0;
@@ -1910,8 +1916,8 @@ int32 CRunningScript::CommandFreezeCarPositionAndDontLoadCollision(int32 command
 		pVehicle->bIsFrozen = false;
 		pVehicle->bInfiniteMass = false;
 		if(!CColStore::HasCollisionLoaded(pVehicle->GetPosition())){
-			pVehicle->bUnk48_52 = false;
-			pVehicle->unk_vt58();
+			pVehicle->bWaitsForCollision = false;
+			pVehicle->WaitForCollision();
 		}
 	}
 	return 0;
@@ -1992,7 +1998,7 @@ int32 CRunningScript::CommandIsCarACar(int32 command)
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVeh = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	bResult = false;
-	if((uint32)pVeh->GetModelIndex() >= 170)
+	if(pVeh->GetModelIndex() >= 170)
 		bResult = (uint32)pVeh->GetModelIndex() <= (uint32)-948;
 	UpdateCompareFlag(bResult != false);
 	return 0;
@@ -2255,9 +2261,9 @@ int32 CRunningScript::CommandSetCarIsReward(int32 command)
 	CollectParameters(&m_nIp, 2);
 	CVehicle *car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1] != 0)
-		car->bUnk268_16 = true;
+		car->bIsReward = true;
 	else
-		car->bUnk268_16 = false;
+		car->bIsReward = false;
 	return 0;
 }
 
@@ -2343,7 +2349,7 @@ int32 CRunningScript::CommandSetCarMaxHealth(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	pVehicle->m_fHealth = pVehicle->unk_278 = ScriptParams[1];
+	pVehicle->m_fHealth = pVehicle->m_fMaxHealth = ScriptParams[1];
 	return 0;
 }
 
@@ -2353,20 +2359,20 @@ int32 CRunningScript::CommandGetCarMaxHealth(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = pVehicle->unk_278;
+	ScriptParams[0] = pVehicle->m_fMaxHealth;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 
-// 43A SET_CAR_FLAG26823
-int32 CRunningScript::CommandSetCarFlag26823(int32 command)
+// 43A SET_CAR_CAN_FIRE_PROJECTILES
+int32 CRunningScript::CommandSetCarCanFireProjectiles(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	if(ScriptParams[1])
-		pVehicle->bUnk268_23 = true;
+		pVehicle->bCanFireProjectiles = true;
 	else
-		pVehicle->bUnk268_23 = false;
+		pVehicle->bCanFireProjectiles = false;
 	return 0;
 }
 
@@ -2399,15 +2405,15 @@ int32 CRunningScript::CommandApplyVisibleDamageToCar(int32 command)
 	return 0;
 }
 
-// 46E TEST_AND_CLEAR_CAR_FLAG26825
-int32 CRunningScript::CommandTestAndClearCarFlag26825(int32 command)
+// 46E TEST_AND_CLEAR_CAR_PHOTOGRAPHED
+int32 CRunningScript::CommandTestAndClearCarPhotographed(int32 command)
 {
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	bResult = false;
-	if(pVehicle->bUnk268_25){
-		pVehicle->bUnk268_25 = false;
+	if(pVehicle->bHasBeenPhotographed){
+		pVehicle->bHasBeenPhotographed = false;
 		bResult = true;
 	}
 	UpdateCompareFlag(bResult != false);
@@ -2449,7 +2455,7 @@ int32 CRunningScript::CommandChangeCarColourSet(int32 command)
 	pVehicle->m_currentColour1 = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetColour1(colour);
 	pVehicle->m_currentColour2 = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetColour2(colour);
 	pVehicle->m_nColourVariation = colour;
-	pVehicle->unk_381 = -1;
+	pVehicle->m_nScriptColourSet = -1;
 	return 0;
 }
 
@@ -2464,7 +2470,7 @@ int32 CRunningScript::CommandChangeCarScriptColourSet(int32 command)
 		sprintf(str, "CHANGE_CAR_SCRIPT_COLOUR_SET - There are %d script colours - requested %d", ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_numAlternateColours, colour);
 	pVehicle->m_currentColour1 = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetAlternateColour1(colour);
 	pVehicle->m_currentColour2 = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetAlternateColour2(colour);
-	pVehicle->unk_381 = colour;
+	pVehicle->m_nScriptColourSet = colour;
 	pVehicle->m_nColourVariation = -1;
 	return 0;
 }
@@ -2486,7 +2492,7 @@ int32 CRunningScript::CommandGetCarScriptColourSet(int32 command)
 	char str[256];	// not used, name ours
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = pVehicle->unk_381;
+	ScriptParams[0] = pVehicle->m_nScriptColourSet;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -2533,9 +2539,9 @@ int32 CRunningScript::CommandCreateRopeForCar(int32 command)
 	CollectParameters(&m_nIp, 2);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	int32 type = ScriptParams[1];
-	pVehicle->unk_360 = type;
+	pVehicle->m_nRopeType = type;
 	if(type)
-		CRopes::RegisterRope((uint32)pVehicle, pVehicle->unk_360, *pVehicle * pVehicle->unk_370, pVehicle, false);
+		CRopes::RegisterRope((uint32)pVehicle, pVehicle->m_nRopeType, *pVehicle * pVehicle->m_vecRopeOffset, pVehicle, false);
 	return 0;
 }
 
@@ -2545,7 +2551,7 @@ int32 CRunningScript::CommandDeleteRopeFromCar(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	pVehicle->unk_360 = 0;
+	pVehicle->m_nRopeType = 0;
 	return 0;
 }
 
@@ -2608,9 +2614,9 @@ int32 CRunningScript::CommandSetCarHookedRopeStartOffset(int32 command)
 	float x = GET_FLOAT_PARAM(1);
 	float y = GET_FLOAT_PARAM(2);
 	float z = GET_FLOAT_PARAM(3);
-	pVehicle->unk_370.x = x;
-	pVehicle->unk_370.y = y;
-	pVehicle->unk_370.z = z;
+	pVehicle->m_vecRopeOffset.x = x;
+	pVehicle->m_vecRopeOffset.y = y;
+	pVehicle->m_vecRopeOffset.z = z;
 	return 0;
 }
 
@@ -2652,8 +2658,9 @@ static bool IsBikeOnOneWheel(CVehicle *pVehicle, bool bRear)
 	if(pVehicle && (pVehicle->m_vehType == VEHICLE_TYPE_BIKE || pVehicle->m_vehType == VEHICLE_TYPE_BICYCLE) && pVehicle->GetStatus() != STATUS_WRECKED){
 		CPlayerInfo *pInfo = FindPlayerPed()->GetPlayerInfoForThisPlayerPed();
 		uint32 time = bRear ? pInfo->m_nTimeSpentOnWheelie : pInfo->m_nTimeSpentOnStoppie;
-		uint32 limit = 50;
-		return time > limit;
+		if(time > 50)
+			return true;
+		return false;
 	}
 	return false;
 }

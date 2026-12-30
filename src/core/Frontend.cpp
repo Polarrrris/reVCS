@@ -65,12 +65,13 @@ cMenu *cMenu::Instance()	// 0x471400
 }
 
 // Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this compiler build cannot be made to do that
-cMenu::cMenu() : m_nPage(-1), m_nHelpBar(-1), m_bTabsHaveFocus(true), unk_3C(false), m_bActive(false), m_bCompressedTexturesLoaded(false),
-	m_bTexturesLoaded(false), m_nDrawState(DRAW_NORMAL), m_bCloseWanted(false), unk_54(0), unk_58(false), unk_5C(false), m_bSwitchWanted(false),
+cMenu::cMenu() : m_nPage(-1), m_nHelpBar(-1), m_bTabsHaveFocus(true), m_bDisabled(false), m_bActive(false), m_bCompressedTexturesLoaded(false),
+	m_bTexturesLoaded(false), m_nDrawState(DRAW_NORMAL), m_bCloseWanted(false), unk_54(0), m_bLoadWanted(false), m_bWaitsForSplashScreen(false), m_bSwitchWanted(false),
 	m_openPage(nil), unk_68(false), m_compressedTextures(nil), m_bPausedTimer(false), m_nMusicMode(1), m_nRadioStation(0), m_bRadioChanged(false),
 	m_nEffectsVolume(0)
 {
-	cVolatileRam::msInstance.AddCallback(MakeVolatileCallback2(&cMenu::SuspendHandler, this));
+	cVolatileRam *volatileRam = &cVolatileRam::msInstance;
+	volatileRam->AddCallback(MakeVolatileCallback2(&cMenu::SuspendHandler, this));
 }
 
 cMenu::~cMenu()
@@ -113,7 +114,7 @@ cMenu::SwitchOn(bool sound)
 	MusicManager.unk_18A240();
 	CPad::StopPadsShaking();
 	wanted = unk_54;
-	if(unk_3C || wanted)
+	if(m_bDisabled || wanted)
 		ok = wanted && m_bSwitchWanted;
 	if(ok){
 		m_bPausedTimer = true;
@@ -169,7 +170,7 @@ void
 cMenu::SwitchOff()
 {
 	if(unk_54 == 0){
-		if(cPreferences::Instance()->Get88())
+		if(cPreferences::Instance()->GetLanguageChanged())
 			ChangeLanguage();
 		if(CPad::GetPad(0)->GetTriangleJustUp()){
 			CPad::GetPad(0)->NewState.Clear();
@@ -243,7 +244,7 @@ cMenu::Process()
 		}
 		m_pMaster->Update();
 		uint8 num = m_pages.size();
-		if(num && m_nPage >= 0 && (uint32)m_nPage <= m_pages.size() && m_pages[m_nPage])
+		if(num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Update();
 		if(IsActive() && !unk_68)
 			HandleInput();
@@ -257,7 +258,7 @@ cMenu::HandleInput()
 		m_pMaster->HandleInput();
 	else{
 		uint8 num = m_pages.size();
-		if(num && m_nPage >= 0 && (uint32)m_nPage <= m_pages.size() && m_pages[m_nPage])
+		if(num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->HandleInput();
 	}
 }
@@ -270,9 +271,9 @@ cMenu::Draw()
 	switch(m_nDrawState){
 	case DRAW_ONLY_PAGE: {
 		uint8 num = m_pages.size();
-		if(num && m_nPage >= 0 && (uint32)m_nPage <= m_pages.size() && m_pages[m_nPage])
+		if(num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Draw();
-		if(m_helpBars.size() && m_nHelpBar >= 0 && (uint32)m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
+		if(m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
 			m_helpBars[m_nHelpBar]->Draw();
 		// a black bar behind the menu for the position of the screen
 		if(strcmp(m_pages[m_nPage]->m_name.c_str(), "DISPLAY_PAGE") == 0 || strcmp(m_pages[m_nPage]->m_name.c_str(), "DISPLAY_PAGE_WIDE") == 0){
@@ -283,10 +284,10 @@ cMenu::Draw()
 		break; }
 	case DRAW_NORMAL: {
 		uint8 num = m_pages.size();
-		if(num && m_nPage >= 0 && (uint32)m_nPage <= m_pages.size() && m_pages[m_nPage])
+		if(num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Draw();
 		m_pMaster->Draw();
-		if(m_helpBars.size() && m_nHelpBar >= 0 && (uint32)m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
+		if(m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
 			m_helpBars[m_nHelpBar]->Draw();
 		break; }
 	case DRAW_BLACK:
@@ -332,7 +333,7 @@ cMenu::GetHelpBar(int32 n)
 {
 	if(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()))
 		n += 6;
-	if((uint32)n < m_helpBars.size())
+	if(n < m_helpBars.size())
 		return m_helpBars[n];
 	return nil;
 }
@@ -439,7 +440,7 @@ cMenu::OpenPage(const char *name)
 				page->Reset();
 				page->UpdateValues();
 				if(!m_bTabsHaveFocus)
-					cMenu::Instance()->unk_3B85A0();
+					cMenu::Instance()->ShowHelpBarOfPage();
 			}else
 				m_nPage = -1;
 		}
@@ -451,7 +452,7 @@ void
 cMenu::FocusTabs()
 {
 	m_bTabsHaveFocus = true;
-	unk_3B85D8();
+	ShowHelpBarOfTabs();
 	cMenu::Instance()->SetDrawState(DRAW_NORMAL);
 }
 
@@ -460,7 +461,7 @@ cMenu::FocusPage()
 {
 	m_bTabsHadFocus = false;
 	m_bTabsHaveFocus = false;
-	unk_3B85A0();
+	ShowHelpBarOfPage();
 	if(strcmp(m_pages[m_nPage]->m_name.c_str(), "DISPLAY_PAGE") == 0)
 		m_pages[m_nPage]->Reset();
 	cMenu::Instance()->SetDrawState(DRAW_ONLY_PAGE);
@@ -524,8 +525,8 @@ cMenu::UnloadCompressedTextures(bool)
 }
 
 void cMenu::SetCompressedTextures(void *textures) { m_compressedTextures = textures; }
-bool cMenu::unk_3B6900() { return unk_3C; }
-void cMenu::unk_3B6908(bool on) { unk_3C = on; }
+bool cMenu::IsDisabled() { return m_bDisabled; }
+void cMenu::SetDisabled(bool on) { m_bDisabled = on; }
 void cMenu::SetDrawState(int32 state) { m_nDrawState = state; }
 
 void
@@ -616,12 +617,12 @@ cMenu::ShowErrorPage(int32 message, bool restart)
 void
 cMenu::ProcessRequests()
 {
-	if(unk_58 && IsActive()){
-		if(unk_5C){
+	if(m_bLoadWanted && IsActive()){
+		if(m_bWaitsForSplashScreen){
 			UnloadCompressedTextures(false);
 			SetDrawState(DRAW_BLACK);
 		}else{
-			unk_58 = false;
+			m_bLoadWanted = false;
 			UnloadCompressedTextures(false);
 			EndPause();
 		}
@@ -687,11 +688,11 @@ cMenu::LoadTextures()
 }
 
 void
-cMenu::unk_3B7860()
+cMenu::SplashScreenLoaded()
 {
-	if(unk_58)
+	if(m_bLoadWanted)
 		SetDrawState(DRAW_NOTHING);
-	unk_5C = false;
+	m_bWaitsForSplashScreen = false;
 }
 
 void
@@ -716,7 +717,7 @@ cMenu::ChangeLanguage()
 	setLoadingScreenMsg(1);
 	LoadingScreen(nil, nil, nil, 0);
 	LoadingScreen(nil, nil, nil, 0);
-	cPreferences::Instance()->Set88(false);
+	cPreferences::Instance()->SetLanguageChanged(false);
 	cMenu::Instance()->UnloadPages();
 	cMenu::Instance()->LoadTextures();
 	cMenu::Instance()->OpenPages();
@@ -742,7 +743,7 @@ cMenu::ShowPage(const char *name)
 				page->Reset();
 				page->UpdateValues();
 				if(!m_bTabsHaveFocus)
-					cMenu::Instance()->unk_3B85A0();
+					cMenu::Instance()->ShowHelpBarOfPage();
 				return;
 			}
 		}
@@ -880,7 +881,7 @@ cMenu::DrawPage(const char *name)
 {
 	cMenuPage *wanted = FindPage(name);
 	uint8 num = m_pages.size();
-	if(num && m_nPage >= 0 && (uint32)m_nPage <= m_pages.size()){
+	if(num && m_nPage >= 0 && m_nPage <= m_pages.size()){
 		cMenuPage *current = m_pages[m_nPage];
 		if(current){
 			cMenuPage *page = current;
@@ -952,7 +953,7 @@ bool
 cMenu::LoadGame(uint8 slot)
 {
 	if(CheckSlotDataValid(slot)){
-		cMenu::Instance()->unk_58 = true;
+		cMenu::Instance()->m_bLoadWanted = true;
 		ClearLoadBuffer();
 		b_FoundRecentSavedGameWantToLoad = true;
 	}else{
@@ -971,20 +972,20 @@ cMenu::DeleteSlot(int32)
 }
 
 void
-cMenu::unk_3B85A0()
+cMenu::ShowHelpBarOfPage()
 {
 	cMenuPage *page = m_pages[m_nPage];
 	if(page)
 		ShowHelpBarOf(page);
 }
 
-bool cMenu::unk_3B85D8() { return ShowHelpBarOf(m_pMaster.Get()); }
+bool cMenu::ShowHelpBarOfTabs() { return ShowHelpBarOf(m_pMaster.Get()); }
 
 bool
 cMenu::ShowHelpBarOf(cMenuPage *page)
 {
-	int32 bar = page->unk_44;
-	if(bar < 0 || (uint32)bar >= m_helpBars.size()){
+	int32 bar = page->m_helpBar;
+	if(bar < 0 || bar >= m_helpBars.size()){
 		SetHelpBar(m_helpBars.size());
 		return true;
 	}else{

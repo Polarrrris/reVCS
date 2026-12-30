@@ -42,6 +42,7 @@ struct sDynamic {	// size 0x30 ok: where a movable object of the level stands fo
 	uint16 resource2;	// 0x1E, transparent part
 	int32 unk_20[4];	// 0x20
 };
+float HalfToFloat(uint16 half);	// 0x1459D8, name ours
 struct sInstance {	// size 0x50 ok
 	union {
 		uint16 idBits;	// 0x00
@@ -50,7 +51,8 @@ struct sInstance {	// size 0x50 ok
 	uint16 bound[4];	// 0x04, half floats: centre and radius
 	RslMatrix *matrix;	// 0x0C, nil: the one that follows
 	float ownMatrix[16];	// 0x10, a RslMatrix; the structure is only aligned to 4 bytes (lw/sw for the bits of the first word)
-	uint32 GetId() const { return idBits & 0x7FFF; }
+	uint16 GetId() const { return idBits & 0x7FFF; }
+	float GetBound(int32 i) const { return HalfToFloat(bound[i]); }	// name ours
 };
 struct sBuildingSwap { uint8 type; uint8 state; uint16 id; };	// size 4 ok; type: index of the swap or start hour with SWAP_BY_TIME; id: instance or extra sector
 struct sSector {
@@ -158,7 +160,7 @@ enum { STREAMEVENT_COMPLETE = 1, STREAMEVENT_ERROR = 2, STREAMEVENT_READING = 4 
 class cWorldStream : public base::cSingleton<cWorldStream> { public:
 	cWorldStream();
 	// 0x08 vtable; the destructor is made by the compiler
-	int32 unk_C;		// 0x0C, set by Inflate
+	int32 m_inflatedSize;	// 0x0C, set by Inflate
 	int32 unk_10;		// 0 in the constructor
 	uint32 m_levelSize;	// 0x14
 	int32 m_currentLevel;	// 0x18
@@ -186,7 +188,7 @@ class cWorldStream : public base::cSingleton<cWorldStream> { public:
 	sStreamRequest m_queue[48];	// 0x294
 	int32 m_numQueued;	// 0x414
 	int32 m_swapStates[WORLDSTREAM_NUM_SWAPS];	// 0x418
-	int32 unk_5A8;		// 0 in the constructor, probably the memory of the display lists as in LCS
+	int32 m_memoryUsed;	// 0x5A8, 0 in the constructor, probably the memory of the display lists as in LCS
 	void **m_deleted;	// 0x5AC, ring of the models that are given up when the display lists are through
 	uint32 m_deletedStart, m_deletedEnd, m_deletedLast;	// 0x5B0: the part to free now; what is behind the last one waits for one more frame
 	int32 m_deletedIndex;	// 0x5BC
@@ -220,14 +222,14 @@ class cWorldStream : public base::cSingleton<cWorldStream> { public:
 	void FreeDeletedModels();		// 0x23C5B0
 	void FreeAllDeletedModels();		// 0x23C6B0, waits for the display lists
 	void Update();
-	void unk_23CE30();			// 0x23CE30: gives the models of the level back to gLevelMemory
+	void FreeLevelModels();			// 0x23CE30: gives the models of the level back to gLevelMemory
 	void RemoveOldSectorModels();		// 0x23CED0 (the table calls it sceKernelPollEventFlag)
 	void RemoveOldArea();			// 0x23CFE8
 	bool StreamBuildingSwaps();
 	void CheckForInteriors(int32 swap);
-	uint32 unk_23D158(int32 swap);		// 0x23D158, name ours: index in the pool of buildings, -1 if it is not loaded
-	void unk_23D1F0(int32 swap, CVector *pos, float *radius);	// 0x23D1F0
-	void unk_23D3A0(int32 swap, int32 value);	// 0x23D3A0, script command 482
+	uint32 GetSwapBuildingIndex(int32 swap);	// 0x23D158, name ours: index in the pool of buildings, -1 if it is not loaded
+	void GetSwapBuildingSphere(int32 swap, CVector *pos, float *radius);	// 0x23D1F0
+	void SetSwapBuildingState(int32 swap, int32 value);	// 0x23D3A0, script command 482
 	void ResetSwapBuildings();		// 0x23D4D0
 	bool SwapBuilding(int32 swap, int32 state);
 	void QueueBuildingSwaps();

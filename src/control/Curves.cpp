@@ -57,7 +57,9 @@ void
 CCurves::CalcSplinePoint(const CVector &p0, const CVector &p1, const CVector &p2, const CVector &p3, const CVector &dir1, const CVector &dir2, float between, float length, int32 timeOnCurve, CVector *outPos, CVector *outSpeed)
 {
 	{
-		CVector pos = 2.0f*p1 + between*(p2 + -p0) + between*between*(2.0f*p0 + -5.0f*p1 + 4.0f*p2 + -p3) + between*between*between*(3.0f*p1 + -p0 + -3.0f*p2 + p3);
+		float t2 = between*between;
+		float t3 = t2*between;
+		CVector pos = 2.0f*p1 + between*(p2 + -p0) + t2*(2.0f*p0 + -5.0f*p1 + 4.0f*p2 + -p3) + t3*(3.0f*p1 + -p0 + -3.0f*p2 + p3);
 		pos *= 0.5f;
 		*outPos = pos;
 	}

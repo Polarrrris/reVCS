@@ -276,24 +276,31 @@ ViBufferFlush(sViBuffer *f)	// 0x2742d0
 	SignalSema(f->m_semaphore);
 }
 
+static inline bool
+IsInRegion(int32 pos, int32 start, int32 len, int32 size)
+{
+	return (pos + size - start) % size < len;
+}
+
 // New data overwrite the data that the oldest time stamps belong to
 int32
 ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts)	// 0x274328
 {
 	bool bGoOn = true;
+	int16 noTime = TS_NONE;
 	int32 i = (f->m_putTimeStamp - f->m_countTimeStamps + f->m_numTimeStamps) % f->m_numTimeStamps;
 	int32 size = f->m_num * VI_PIECE_SIZE;
 	if(f->m_countTimeStamps > 0){
 		sTimeStamp *t;
 		while(bGoOn && (t = f->m_timeStamps + i)->len && ts->len){
-			if((t->pos + size - ts->pos) % size < ts->len){
+			if(IsInRegion(t->pos, ts->pos, ts->len, size)){
 				int32 len = MIN(ts->pos + ts->len - t->pos, t->len);
 				t->pos = (t->pos + len) % size;
 				t->len -= len;
 				if(t->len == 0){
 					if(t->pts >= 0){
-						t->pts = TS_NONE;
-						t->dts = TS_NONE;
+						t->pts = noTime;
+						t->dts = noTime;
 						t->pos = 0;
 						t->len = 0;
 					}
@@ -342,12 +349,13 @@ ViBufferGetTimeStamp(sViBuffer *f, sTimeStamp *ts)	// 0x274598
 	madr -= inFifo << 4;
 	WaitSema(f->m_semaphore);
 	madr += bit >> 3;
-	ts->pts = ts->dts = TS_NONE;
+	ts->dts = ts->pts = TS_NONE;
 	int32 pos = (madr + size - (uint32)f->m_data) % size;
 	int32 count = f->m_countTimeStamps;
+	int32 put = f->m_putTimeStamp;
 	for(int32 i = 0; i < count && !bFound; i++){
-		int32 n = (f->m_putTimeStamp - count + f->m_numTimeStamps + i) % f->m_numTimeStamps;
-		if((pos + size - f->m_timeStamps[n].pos) % size < f->m_timeStamps[n].len){
+		int32 n = (put - count + f->m_numTimeStamps + i) % f->m_numTimeStamps;
+		if(IsInRegion(pos, f->m_timeStamps[n].pos, f->m_timeStamps[n].len, size)){
 			bFound = true;
 			ts->pts = f->m_timeStamps[n].pts;
 			ts->dts = f->m_timeStamps[n].dts;

@@ -9,7 +9,7 @@
 #include "preferences.h"
 
 cMenuItem::cMenuItem() : m_option(0), m_optionType(0), m_bLabel(false), m_label(""), m_labelX(0), m_labelY(0), m_colour(255, 255, 255, 255),
-	unk_58(0.5f), m_fontScale(0.7f), m_justify(0), unk_64(1), m_font(1)
+	m_fontScaleX(0.5f), m_fontScale(0.7f), m_justify(0), m_justifyVertical(1), m_font(1)
 {
 }
 
@@ -103,7 +103,7 @@ cMenuItem::Load(TiXmlElement *element)
 			x = atof(child->Attribute("x"));
 		if(child->Attribute("y"))
 			y = atof(child->Attribute("y"));
-		unk_58 = x;
+		m_fontScaleX = x;
 		m_fontScale = y;
 	}
 	child = element->FirstChildElement(GetMenuTag(MENUTAG_FONT, 0).c_str());
@@ -120,7 +120,7 @@ cMenuItem::Load(TiXmlElement *element)
 			m_justify = atoi(text);
 		text = child->Attribute("Vertical");
 		if(text)
-			unk_64 = atoi(text);
+			m_justifyVertical = atoi(text);
 	}
 	return true;
 }

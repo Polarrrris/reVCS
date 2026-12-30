@@ -22,7 +22,7 @@ CGangs::GetWillAttackPlayerWithCops(ePedType type)
 }
 
 CGangInfo::CGangInfo() :
-	m_nVehicleMI(-1), m_nPedModel1MI(-1), m_nPedModel2MI(-1), m_nPedModelOverride(-1), unk_D(60), unk_E(100), m_Weapon1(WEAPONTYPE_UNARMED), m_Weapon2(WEAPONTYPE_UNARMED)
+	m_nVehicleMI(-1), m_nPedModel1MI(-1), m_nPedModel2MI(-1), m_nPedModelOverride(-1), m_nAccuracy(60), m_nDropWeaponChance(100), m_Weapon1(WEAPONTYPE_UNARMED), m_Weapon2(WEAPONTYPE_UNARMED)
 {
 }
 
@@ -71,15 +71,15 @@ CGangs::SetGangWeapons(int16 gang, int32 weapon1, int32 weapon2)
 }
 
 void
-CGangs::SetUnk_D(int16 gang, uint8 value)
+CGangs::SetAccuracy(int16 gang, uint8 value)
 {
-	GetGangInfo(gang)->unk_D = MinV2(value, 100);
+	GetGangInfo(gang)->m_nAccuracy = MinV2(value, 100);
 }
 
 void
-CGangs::SetUnk_E(int16 gang, float value)
+CGangs::SetDropWeaponChance(int16 gang, float value)
 {
-	GetGangInfo(gang)->unk_E = value * 100.0f;
+	GetGangInfo(gang)->m_nDropWeaponChance = value * 100.0f;
 }
 
 int32
@@ -93,9 +93,9 @@ CGangs::ChooseGangPedModel(int16 gang)
 }
 
 void
-CGangs::SetUnk_18(int16 gang, uint16 value1, uint16 value2)
+CGangs::SetMaxNear(int16 gang, uint16 value1, uint16 value2)
 {
 	CGangInfo *info = GetGangInfo(gang);
-	info->unk_18 = value1;
-	info->unk_1A = value2;
+	info->m_nMaxNearRadius = value1;
+	info->m_nMaxNear = value2;
 }

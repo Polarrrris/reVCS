@@ -58,6 +58,7 @@ bool CPedSeek::GetLinkFlags(bool *crossesRoad, bool *trafficLight)
 }
 
 CPedSeek::CPedSeek()
+	: m_first(SEEK_TARGET_NO_INDEX), m_last(SEEK_TARGET_NO_INDEX), m_obstacle(SEEK_TARGET_NO_INDEX), m_nDistance(2), m_nDistance2(200)
 {
 	m_nKind = 0;
 	m_nKind2 = 0;
@@ -71,13 +72,9 @@ CPedSeek::CPedSeek()
 	m_nUnk24_19 = 0;
 	bFinished = false;
 	bReached = false;
-	m_nDistance = 2;
-	m_obstacle = SEEK_TARGET_NO_INDEX;
-	m_nDistance2 = 200;
 	m_search = -1;
+	m_graph.m_grid = -1;
 	m_nDoneDistance = 4;
-	m_first = SEEK_TARGET_NO_INDEX;
-	m_last = SEEK_TARGET_NO_INDEX;
 	m_lastPos.x = 0.0f;
 	m_lastPos.y = 0.0f;
 	m_distance = 0.0f;

@@ -17,7 +17,7 @@ float CDraw::CalculateAspectRatio()
 	ms_fAspectRatio = 0.0f;
 	if(cPreferences::Instance()->GetWidescreen()){
 		if(TheCamera.m_WideScreenOn)
-			ms_fAspectRatio = (float)(5.0 / 3.0);
+			ms_fAspectRatio = 5.0 / 3.0;
 		else
 			ms_fAspectRatio = 16.0f / 9.0f;
 	}else{

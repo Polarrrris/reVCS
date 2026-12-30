@@ -104,10 +104,10 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 				;
 			else{
 				float mult = 1.0f - (dist - drawDist * 0.75f) * (4.0f / drawDist);
-				intensity = (int32)(intensity * mult);
-				r = (int32)(r * mult);
-				g = (int32)(g * mult);
-				b = (int32)(b * mult);
+				intensity = intensity * mult;
+				r = r * mult;
+				g = g * mult;
+				b = b * mult;
 			}
 		}
 
@@ -135,8 +135,8 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 				aStaticShadows[slot].m_fScale = scale;
 				aStaticShadows[slot].m_bTemp = temporary;
 				aStaticShadows[slot].m_nTimeCreated = CTimer::GetTimeInMilliseconds();
-				aStaticShadows[slot].unk_70 = unk1;
-				aStaticShadows[slot].unk_64 = unk2;
+				aStaticShadows[slot].m_bSecondLayer = unk1;
+				aStaticShadows[slot].m_fTextureOffset = unk2;
 				return true;
 			}
 			aStaticShadows[slot].Free();
@@ -164,8 +164,8 @@ bool CShadows::StoreStaticShadow(uint32 id, uint8 type, RslTexture *tex, CVector
 		aStaticShadows[slot].m_bJustCreated = true;
 		aStaticShadows[slot].m_bTemp = temporary;
 		aStaticShadows[slot].m_nTimeCreated = CTimer::GetTimeInMilliseconds();
-		aStaticShadows[slot].unk_70 = unk1;
-		aStaticShadows[slot].unk_64 = unk2;
+		aStaticShadows[slot].m_bSecondLayer = unk1;
+		aStaticShadows[slot].m_fTextureOffset = unk2;
 		GeneratePolysForStaticShadow(slot);
 		if(aStaticShadows[slot].m_pVertices == nil)
 			return false;
@@ -219,19 +219,13 @@ void CShadows::StoreShadowToBeRendered(uint8 type, RslTexture *tex, CVector *pos
 		shadow.bDrawOnWater = drawOnWater;
 		shadow.bDrawOnBuildings = drawOnBuildings;
 		shadow.m_fScale = scale;
-		shadow.unk_37 = unk2;
-		shadow.unk_28 = unk3;
+		shadow.m_bSecondLayer = unk2;
+		shadow.m_fTextureOffset = unk3;
 		ShadowsStoredToBeRendered++;
 	}
 }
 
-static inline float ATan2(float y, float x)
-{
-	if(y == 0.0f && x == 0.0f)
-		return 0.0f;
-	return atan2f(y, x);
-}
-static inline float GetHeading(CPlaceable *placeable) { return ATan2(-placeable->fx, placeable->fy); }
+static inline float GetHeading(CPlaceable *placeable) { return Atan2(-placeable->fx, placeable->fy); }
 
 void CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 {
@@ -422,9 +416,9 @@ void CShadows::StoreCarLightShadow(CVehicle *vehicle, uint32 id, RslTexture *tex
 				;
 			else{
 				float mult = 1.0f - (dist - 18.0f) * (3.0f / 27.0f);
-				r = (int32)(r * mult);
-				g = (int32)(g * mult);
-				b = (int32)(b * mult);
+				r = r * mult;
+				g = g * mult;
+				b = b * mult;
 			}
 			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, tex, pos, frontX, frontY, sideX, sideY, 128, r, g, b, 6.0f, false, scale, vehicle == FindPlayerVehicle(), unk1, unk2);
 		}
@@ -555,7 +549,7 @@ void CShadows::RenderStoredShadows()
 					}
 					REPLAY(ReplayMoves((uintptr)asShadowsStored[j].m_pTexture, &shadowPos.x);)
 					FinishStoringShadowAndRender(asShadowsStored[j].m_nIntensity << 24 | asShadowsStored[j].m_nBlue << 16 | asShadowsStored[j].m_nGreen << 8 | asShadowsStored[j].m_nRed,
-						asShadowsStored[j].m_fScale, asShadowsStored[j].unk_37 != 0, asShadowsStored[j].unk_28);
+						asShadowsStored[j].m_fScale, asShadowsStored[j].m_bSecondLayer != 0, asShadowsStored[j].m_fTextureOffset);
 				}
 			}
 		}
@@ -583,7 +577,7 @@ void CShadows::RenderStaticShadows()
 					REPLAY(ReplayMoves(other->m_nId, &other->m_vecPosn.x);)
 					RenderShadow(&other->m_vecBase, other->m_pVertices, other->m_nNumVertices,
 						other->m_nIntensity << 24 | other->m_nBlue << 16 | other->m_nGreen << 8 | other->m_nRed,
-						(const CSphere&)other->m_BoundingSphere, other->m_fScale, true, other->unk_70, other->unk_64);
+						(const CSphere&)other->m_BoundingSphere, other->m_fScale, true, other->m_bSecondLayer, other->m_fTextureOffset);
 					other->m_bRendered = true;
 				}
 			}
@@ -672,17 +666,17 @@ float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float s
 	outList[n++].y = inList[cur].y * scale + inList[prev].y * rest;
 // clip the polygon at the edge from START to END: in and out swap their places every time
 #define CLIP_POLYGON(START, END) { \
-	inList = List[in]; \
-	inTex = Texture[in]; \
 	outList = List[out]; \
+	inList = List[in]; \
 	outTex = Texture[out]; \
+	inTex = Texture[in]; \
 	numIn = numVerts; \
-	state = 0; \
 	numVerts = 0; \
+	state = 0; \
 	for(int32 j = 0; j < numIn; j++){ \
 		distX = END.x - START.x; \
 		distY = END.y - START.y; \
-		float cp = CROSS(inList[j], START); \
+		cp = CROSS(inList[j], START); \
 		if(cp > 0.0f){ \
 			switch(state){ \
 			case 0: \
@@ -692,8 +686,8 @@ float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float s
 				COPY_VERTEX(numVerts, j) \
 				break; \
 			case 2: { \
-				scale = Abs(cp); float prevcp = Abs(CROSS(inList[j - 1], START)); \
-				scale += prevcp; scale = prevcp / scale; \
+				prevcp = CROSS(inList[j - 1], START); \
+				scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
 				float rest = 1.0f - scale; \
 				SPLIT_EDGE(numVerts, j - 1, j) \
 				COPY_VERTEX(numVerts, j) \
@@ -703,8 +697,8 @@ float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float s
 		}else{ \
 			switch(state){ \
 			case 1: { \
-				scale = Abs(cp); float prevcp = Abs(CROSS(inList[j - 1], START)); \
-				scale += prevcp; scale = prevcp / scale; \
+				prevcp = CROSS(inList[j - 1], START); \
+				scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
 				float rest = 1.0f - scale; \
 				SPLIT_EDGE(numVerts, j - 1, j) \
 				break; } \
@@ -712,14 +706,21 @@ float CShadows::CastPlayerShadowSectorList(CPtrList &list, float startX, float s
 			state = 2; \
 		} \
 	} \
-	float cp1 = CROSS(inList[0], START); \
-	if(cp1 > 0.0f && state == 2 || cp1 <= 0.0f && state == 1){ \
-		scale = Abs(cp1); float cp2 = Abs(CROSS(inList[numIn - 1], START)); \
-		scale += cp2; scale = cp2 / scale; \
+	cp = CROSS(inList[0], START); \
+	if(cp > 0.0f && state == 2 || cp <= 0.0f && state == 1){ \
+		prevcp = CROSS(inList[numIn - 1], START); \
+		scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp)); \
 		float rest = 1.0f - scale; \
-		int32 n = numVerts++; \
-		SPLIT_EDGE(n, numIn - 1, 0) \
+		SPLIT_EDGE(numVerts, numIn - 1, 0) \
 	} \
+}
+
+// The address is worked out as a number, in two steps on one variable: the original multiplies t * 10 twice, so the first product is overwritten.
+static inline CColTrianglePlane *GetTrianglePlane(CColModel *colModel, int32 i)
+{
+	uintptr address = i * sizeof(CColTrianglePlane);
+	address += (uintptr)colModel->trianglePlanes;
+	return (CColTrianglePlane*)address;
 }
 
 float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, float endX, float endY, CVector *pos, float frontX, float frontY, float sideX, float sideY, float z)
@@ -735,12 +736,12 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 	CColModel *colModel = entity->GetColModel();
 	CCollision::CalculateTrianglePlanes(colModel);
 
-	float lengthRight = (pos->x - entity->GetPosition().x) * entity->GetRight().x + (pos->y - entity->GetPosition().y) * entity->GetRight().y;
-	float lengthForward = (pos->x - entity->GetPosition().x) * entity->GetForward().x + (pos->y - entity->GetPosition().y) * entity->GetForward().y;
 	float frontRight = frontX * entity->GetRight().x + frontY * entity->GetRight().y;
 	float frontForward = frontX * entity->GetForward().x + frontY * entity->GetForward().y;
 	float sideRight = sideX * entity->GetRight().x + sideY * entity->GetRight().y;
 	float sideForward = sideX * entity->GetForward().x + sideY * entity->GetForward().y;
+	float lengthRight = (pos->x - entity->GetPosition().x) * entity->GetRight().x + (pos->y - entity->GetPosition().y) * entity->GetRight().y;
+	float lengthForward = (pos->x - entity->GetPosition().x) * entity->GetForward().x + (pos->y - entity->GetPosition().y) * entity->GetForward().y;
 
 	Points[0].x = (lengthRight + frontRight) - sideRight;
 	Points[0].y = (lengthForward + frontForward) - sideForward;
@@ -757,94 +758,94 @@ float CShadows::CastShadowEntityXY(CEntity *entity, float startX, float startY, 
 	float maxY = Max(Max(Points[0].y, Points[1].y), Max(Points[2].y, Points[3].y));
 	float maxZ = pos->z - entity->GetPosition().z;
 
-	int32 numDisks = colModel->numTriangles == 0 ? 0 : colModel->numDisks;
-	for(int32 i = 0; i < numDisks; i++){
-		CColDisk &disk = colModel->disks[i];
-		CVector diskMin = disk.min;
-		CVector diskMax = disk.max;
-		if(minX <= diskMax.x && minY <= diskMax.y && diskMin.x <= maxX && diskMin.y <= maxY){
-			for(int32 t = disk.firstTriangle; t <= disk.lastTriangle; t++){
-				if(Abs(colModel->trianglePlanes[t].normal.z * (1.0f / 4096)) > 0.1f){
-					CVector normal;
-					CompressedVector *vertices = colModel->vertices;
-					CColTriangle &tri = colModel->triangles[t];
-					GetVertex(vertices, tri.a).Get(pointA);
-					GetVertex(vertices, tri.b).Get(pointB);
-					GetVertex(vertices, tri.c).Get(pointC);
-					colModel->trianglePlanes[t].GetNormal(normal);
-					if((pointA.x > minX || pointB.x > minX || pointC.x > minX) &&
-					   (pointA.x < maxX || pointB.x < maxX || pointC.x < maxX) &&
-					   (pointA.y > minY || pointB.y > minY || pointC.y > minY) &&
-					   (pointA.y < maxY || pointB.y < maxY || pointC.y < maxY) &&
-					   (pointA.z < maxZ || pointB.z < maxZ || pointC.z < maxZ) &&
-					   (pointA.z > maxZ - z || pointB.z > maxZ - z || pointC.z > maxZ - z)){
-						distance += pos->z - ((pointA.z + pointB.z + pointC.z) / 3.0f + entity->GetPosition().z);
-						numGroundTriangles++;
-						List[0][0].x = Points[0].x;
-						List[0][0].y = Points[0].y;
-						List[0][1].x = Points[1].x;
-						List[0][1].y = Points[1].y;
-						List[0][2].x = Points[2].x;
-						List[0][2].y = Points[2].y;
-						List[0][3].x = Points[3].x;
-						List[0][3].y = Points[3].y;
-						Texture[0][0].x = 0.0f;
-						Texture[0][0].y = 0.0f;
-						Texture[0][1].x = 1.0f;
-						Texture[0][1].y = 0.0f;
-						Texture[0][2].x = 1.0f;
-						Texture[0][2].y = 1.0f;
-						Texture[0][3].x = 0.0f;
-						Texture[0][3].y = 1.0f;
+	if(colModel->numTriangles){
+		int32 numDisks = colModel->numDisks;
+		for(int32 i = 0; i < numDisks; i++){
+			CColDisk &disk = colModel->disks[i];
+			CVector diskMin = disk.min;
+			CVector diskMax = disk.max;
+			if(minX <= diskMax.x && minY <= diskMax.y && diskMin.x <= maxX && diskMin.y <= maxY){
+				for(int32 t = disk.firstTriangle; t <= disk.lastTriangle; t++){
+					if(Abs(GetTrianglePlane(colModel, t)->normal.z * (1.0f / 4096)) > 0.1f){
+						CVector normal;
+						CompressedVector *vertices = colModel->vertices;
+						CColTriangle &tri = colModel->triangles[t];
+						GetVertex(vertices, tri.a).Get(pointA);
+						GetVertex(vertices, tri.b).Get(pointB);
+						GetVertex(vertices, tri.c).Get(pointC);
+						GetTrianglePlane(colModel, t)->GetNormal(normal);
+						if((pointA.x > minX || pointB.x > minX || pointC.x > minX) &&
+						   (pointA.x < maxX || pointB.x < maxX || pointC.x < maxX) &&
+						   (pointA.y > minY || pointB.y > minY || pointC.y > minY) &&
+						   (pointA.y < maxY || pointB.y < maxY || pointC.y < maxY) &&
+						   (pointA.z < maxZ || pointB.z < maxZ || pointC.z < maxZ) &&
+						   (pointA.z > maxZ - z || pointB.z > maxZ - z || pointC.z > maxZ - z)){
+							distance += pos->z - ((pointA.z + pointB.z + pointC.z) / 3.0f + entity->GetPosition().z);
+							numGroundTriangles++;
+							List[0][0].x = Points[0].x;
+							List[0][0].y = Points[0].y;
+							List[0][1].x = Points[1].x;
+							List[0][1].y = Points[1].y;
+							List[0][2].x = Points[2].x;
+							List[0][2].y = Points[2].y;
+							List[0][3].x = Points[3].x;
+							List[0][3].y = Points[3].y;
+							Texture[0][0].x = 0.0f;
+							Texture[0][0].y = 0.0f;
+							Texture[0][1].x = 1.0f;
+							Texture[0][1].y = 0.0f;
+							Texture[0][2].x = 1.0f;
+							Texture[0][2].y = 1.0f;
+							Texture[0][3].x = 0.0f;
+							Texture[0][3].y = 1.0f;
 
-						int16 numVerts = 4;
-						int16 in = 0, out = 1;
-						CVector *inList, *inTex, *outList, *outTex;
-						int16 numIn;
-						int32 state;
-						float distX, distY, scale;
-						CLIP_POLYGON(pointA, pointB)
-						in = (in + 1) % 2;
-						out = (out + 1) % 2;
-						CLIP_POLYGON(pointB, pointC)
-						in = (in + 1) % 2;
-						out = (out + 1) % 2;
-						CLIP_POLYGON(pointC, pointA)
+							int16 numVerts = 4;
+							int16 in = 0, out = 1;
+							CVector *outList, *inList, *outTex, *inTex;
+							int16 numIn;
+							int32 state;
+							float distX, distY, scale, cp, prevcp;
+							CLIP_POLYGON(pointA, pointB)
+							in = (in + 1) % 2;
+							out = (out + 1) % 2;
+							CLIP_POLYGON(pointB, pointC)
+							in = (in + 1) % 2;
+							out = (out + 1) % 2;
+							CLIP_POLYGON(pointC, pointA)
 
-						if(numVerts >= 3){
-							int32 last = numVerts - 1;
-							float d = normal.x * pointA.x + normal.y * pointA.y + normal.z * pointA.z;
-							for(int32 j = 0; j < numVerts; j++)
-								outList[j].z = (d - (outList[j].x * normal.x + outList[j].y * normal.y)) / normal.z;
-							for(int32 j = 0; j < numVerts; j++){
-								float x = outList[j].x;
-								float y = outList[j].y;
-								float zz = outList[j].z;
-								outList[j].x = x * entity->GetRight().x + y * entity->GetForward().x + entity->GetPosition().x;
-								outList[j].y = x * entity->GetRight().y + y * entity->GetForward().y + entity->GetPosition().y;
-								outList[j].z = zz + entity->GetPosition().z;
-							}
+							if(numVerts >= 3){
+								float d = normal.x * pointA.x + normal.y * pointA.y + normal.z * pointA.z;
+								for(int32 j = 0; j < numVerts; j++)
+									outList[j].z = (d - (outList[j].x * normal.x + outList[j].y * normal.y)) / normal.z;
+								for(int32 j = 0; j < numVerts; j++){
+									float x = outList[j].x;
+									float zz = outList[j].z;
+									outList[j].x = x * entity->GetRight().x + outList[j].y * entity->GetForward().x + entity->GetPosition().x;
+									outList[j].y = x * entity->GetRight().y + outList[j].y * entity->GetForward().y + entity->GetPosition().y;
+									outList[j].z = zz + entity->GetPosition().z;
+								}
 
-							// one strip: joined to the one before with two extra vertices
-							bool join = gpNextStoredVert != gpFirstStoredVert;
-							if(join){
-								*gpNextStoredVert = gpNextStoredVert[-1];
-								gpNextStoredVert++;
-							}
-							StoreShadowVert(outTex[1], outList[1]);
-							if(join){
-								*gpNextStoredVert = gpNextStoredVert[-1];
-								gpNextStoredVert++;
-							}
-							sVertexLong *first = gpNextStoredVert;
-							StoreShadowVert(outTex[0], outList[0]);
-							int32 j;
-							for(j = 2; j < last; j++){
+								// one strip: joined to the one before with two extra vertices
+								bool join = gpNextStoredVert != gpFirstStoredVert;
+								if(join){
+									*gpNextStoredVert = gpNextStoredVert[-1];
+									gpNextStoredVert++;
+								}
+								StoreShadowVert(outTex[1], outList[1]);
+								if(join){
+									*gpNextStoredVert = gpNextStoredVert[-1];
+									gpNextStoredVert++;
+								}
+								int32 last = numVerts - 1;
+								sVertexLong *first = gpNextStoredVert;
+								StoreShadowVert(outTex[0], outList[0]);
+								int32 j;
+								for(j = 2; j < last; j++){
+									StoreShadowVert(outTex[j], outList[j]);
+									*gpNextStoredVert++ = *first;
+								}
 								StoreShadowVert(outTex[j], outList[j]);
-								*gpNextStoredVert = *first;
-								gpNextStoredVert++;
 							}
-							StoreShadowVert(outTex[j], outList[j]);
 						}
 					}
 				}
@@ -884,7 +885,7 @@ void CShadows::UpdatePermanentShadows()
 					float mult = 1.0f - (timePassed - aPermanentShadows[i].m_nLifeTime * 0.75f) / (aPermanentShadows[i].m_nLifeTime * 0.25f);
 					if(!StoreStaticShadow((uint32)&aPermanentShadows[i], aPermanentShadows[i].m_nType, aPermanentShadows[i].m_pTexture, &aPermanentShadows[i].m_vecPos,
 						aPermanentShadows[i].m_vecFront.x, aPermanentShadows[i].m_vecFront.y, aPermanentShadows[i].m_vecSide.x, aPermanentShadows[i].m_vecSide.y,
-						(int32)(aPermanentShadows[i].m_nIntensity * mult), (int32)(aPermanentShadows[i].m_nRed * mult), (int32)(aPermanentShadows[i].m_nGreen * mult), (int32)(aPermanentShadows[i].m_nBlue * mult),
+						aPermanentShadows[i].m_nIntensity * mult, aPermanentShadows[i].m_nRed * mult, aPermanentShadows[i].m_nGreen * mult, aPermanentShadows[i].m_nBlue * mult,
 						aPermanentShadows[i].m_fZDistance, 1.0f, 40.0f, false, 0.0f))
 						aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 				}
@@ -970,11 +971,13 @@ void CShadows::TidyUpShadows()
 		aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 }
 
-static uint8 gIndicatorColour[3] = { 237, 130, 180 };	// 0x4B96D0, name ours
+static const RslRGBA gIndicatorColour = { 237, 130, 180, 255 };	// 0x4B96D0, name ours
 
 void CShadows::RenderIndicatorShadow(uint32 id, uint8 type, RslTexture *tex, CVector *pos, float frontX, float frontY, float sideX, float sideY, int16 intensity)
 {
-	CVector position(*pos), unused;	// the frame has room for a second vector
-	C3dMarkers::PlaceMarkerSet(id, MARKERTYPE_CYLINDER, position, Max(frontX, -sideY), gIndicatorColour[0], gIndicatorColour[1], gIndicatorColour[2], 255, SPHERE_MARKER_PULSE_PERIOD, 0.2f, 0);
+	CVector unused1, unused2, position;
+	CVector &center = position;
+	center = *pos;
+	C3dMarkers::PlaceMarkerSet(id, MARKERTYPE_CYLINDER, position, Max(frontX, -sideY), gIndicatorColour.r, gIndicatorColour.g, gIndicatorColour.b, 255, SPHERE_MARKER_PULSE_PERIOD, 0.2f, 0);
 }
 

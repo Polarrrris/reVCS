@@ -23,7 +23,7 @@ struct tCollective {
 
 class CCollectives { public:
 	enum { MAX_COLLECTIVES = 4, FREE_NODES = MAX_COLLECTIVES, NUM_NODES = 32 };
-	int32 unk_00;						// 0x00 set by command 4FD
+	int32 m_bUpdateNow;					// 0x00 set by command 4FD
 	tCollectiveNode m_aNodes[NUM_NODES];			// 0x04
 	tCollective m_aCollectives[MAX_COLLECTIVES + 1];	// 0x104 the last one holds the free nodes
 

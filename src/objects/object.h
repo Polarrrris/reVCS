@@ -35,15 +35,17 @@ class CObject : public CPhysical { public:
 	bool bIsPickup : 1; uint32 bAmmoCollected : 1; uint32 bPickupObjWithMessage : 1; uint32 bOutOfStock : 1;	// 0x1E2, order as in Vice City; ok
 	bool bGlassCracked : 1; bool bGlassBroken : 1; bool bHasBeenDamaged : 1; bool bUseVehicleColours : 1;
 	uint32 bIsWeapon : 1; bool bIsStreetLight : 1;	// 0x1E3
-	bool bUnk1E3_2 : 1;		// new, a projectile
+	bool bIsProjectile : 1;		// new, a projectile
 	uint8 m_bCameraToAvoidThisObject : 1;	// a byte in LCS
-	bool bUnk1E3_4 : 1;		// new
+	bool bRenderWithAlpha : 1;	// new
 	bool GetHasBeenDamaged() const { return bHasBeenDamaged; }
+	uint8 GetSpecialCollisionResponseCases() const { return m_nSpecialCollisionResponseCases; }
+	uint8 GetObjectCreatedBy() const { return ObjectCreatedBy; }
 	int32 GetCollisionDamageEffect() const { return m_nCollisionDamageEffect; }	// name ours
 	void SetHasBeenDamaged(bool x) { bHasBeenDamaged = x; }	// name ours
 	void SetGlassCracked(bool x) { bGlassCracked = x; }	// name ours
 	void SetGlassBroken(bool x) { bGlassBroken = x; }	// name ours
-	void SetUnk1E3_2(bool x) { bUnk1E3_2 = x; }	// name ours
+	void SetIsProjectile(bool x) { bIsProjectile = x; }	// name ours
 	bool GetIsStreetLight() const { return bIsStreetLight; }	// name ours
 	void SetIsStreetLight(bool x) { bIsStreetLight = x; }	// name ours
 	// the pickup members, names ours: the original clears and sets the bits separately, as for a value that comes through an inline (CPickup::GiveUsAPickUpObject)
@@ -102,7 +104,7 @@ class CCutsceneObject : public CObject { public:	// size 0x220
 	CVector m_vecMoved;	// 0x210, name ours: sum of the movements of the animation
 	CCutsceneObject();
 	virtual ~CCutsceneObject();
-	virtual bool unk_vt18();
+	virtual bool IsCutsceneObject();	// vtable 0x18, name ours
 	virtual void SetModelIndex(uint32 id);
 	virtual void ProcessControl();
 	virtual void PreRender();

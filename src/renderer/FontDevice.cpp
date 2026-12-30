@@ -9,7 +9,6 @@
 
 float floorf(float x);
 void SetScissor(int32 x, int32 y, int32 w, int32 h);	// 0x175408
-inline float Ceil(float x) { return -floorf(-x); }
 
 #ifndef LCS_LIBRW
 struct RslRaster { uint8 *data; uint32 unk_4, unk_8; uint32 log2Width : 6; uint32 log2Height : 6; uint32 rest : 20; };	// as far as needed here
@@ -40,7 +39,7 @@ void cFontFace::ResetTexture() {}
 void cFontFace::SetClip(const cTextRect &rect)
 {
 	cTextRect clip = rect;
-	SetScissor((int32)clip.left, (int32)clip.top, (int32)Ceil(clip.right - clip.left), (int32)Ceil(clip.bottom - clip.top));
+	SetScissor(clip.left, clip.top, Ceil(clip.right - clip.left), Ceil(clip.bottom - clip.top));
 }
 
 void cFontFace::ResetClip() { SetScissor(0, 0, 640, 448); }

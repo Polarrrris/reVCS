@@ -242,7 +242,7 @@ int32 CRunningScript::CommandUnused3ad(int32 command)
 // Sanny Builder library: REGISTER_OUTFIT_CHANGED
 int32 CRunningScript::CommandIncrementStatTmsout(int32 command)
 {
-	CStats::unk_TMSOUT++;
+	CStats::NumberOfClothingChanges++;
 	return 0;
 }
 
@@ -330,7 +330,7 @@ int32 CRunningScript::CommandSetNumberOfEmpireBusinessSitesOwned(int32 command)
 // Sanny Builder library: REGISTER_SHOPLIFTER_APPRENDED
 int32 CRunningScript::CommandIncrementStatFestSh(int32 command)
 {
-	CStats::unk_FEST_SH++;
+	CStats::TotalShopliftersApprehended++;
 	return 0;
 }
 
@@ -348,8 +348,8 @@ int32 CRunningScript::CommandLockTheCostume(int32 command)
 int32 CRunningScript::CommandRegisterStatBsdr(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	CStats::unk_ST_BSDR = Max(CStats::unk_ST_BSDR, ScriptParams[0]);
-	CStats::unk_ST_HDDR = MaxF(GET_FLOAT_PARAM(1), CStats::unk_ST_HDDR);
+	CStats::BestScoreDrivingRange = Max(CStats::BestScoreDrivingRange, ScriptParams[0]);
+	CStats::FurthestDriveOnRange = MaxF(GET_FLOAT_PARAM(1), CStats::FurthestDriveOnRange);
 	return 0;
 }
 
@@ -373,7 +373,7 @@ int32 CRunningScript::CommandRegisterEmpireAttackUnsuccessful(int32 command)
 // name: Sanny Builder library
 int32 CRunningScript::CommandRegisterSiteWasDefendedSuccessfully(int32 command)
 {
-	CStats::DefencesWon++;
+	CStats::TotalSuccessfulDefences++;
 	return 0;
 }
 
@@ -390,7 +390,7 @@ int32 CRunningScript::CommandRegisterSiteWasNotDefendedSuccessfully(int32 comman
 int32 CRunningScript::CommandRegisterStatCra(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_CRA = Max(CStats::unk_ST_CRA, ScriptParams[0]);
+	CStats::MostDamageCausedOnCrash = Max(CStats::MostDamageCausedOnCrash, ScriptParams[0]);
 	return 0;
 }
 
@@ -399,7 +399,7 @@ int32 CRunningScript::CommandRegisterStatCra(int32 command)
 int32 CRunningScript::CommandRegisterStatBmxMal(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_BMX_MAL = Min(CStats::unk_BMX_MAL, ScriptParams[0]);
+	CStats::FastestTimeForMashinUpTheMall = Min(CStats::FastestTimeForMashinUpTheMall, ScriptParams[0]);
 	return 0;
 }
 
@@ -408,7 +408,7 @@ int32 CRunningScript::CommandRegisterStatBmxMal(int32 command)
 int32 CRunningScript::CommandRegisterStatHova(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_HOVA = Min(CStats::unk_ST_HOVA, ScriptParams[0]);
+	CStats::FastestTimesHarborHovercraftRace = Min(CStats::FastestTimesHarborHovercraftRace, ScriptParams[0]);
 	return 0;
 }
 
@@ -417,7 +417,7 @@ int32 CRunningScript::CommandRegisterStatHova(int32 command)
 int32 CRunningScript::CommandRegisterStatHovb(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_HOVB = Min(CStats::unk_ST_HOVB, ScriptParams[0]);
+	CStats::FastestTimesHaitiHovercraftRace = Min(CStats::FastestTimesHaitiHovercraftRace, ScriptParams[0]);
 	return 0;
 }
 
@@ -426,7 +426,7 @@ int32 CRunningScript::CommandRegisterStatHovb(int32 command)
 int32 CRunningScript::CommandRegisterStatSlgs(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_SLGS = Max(CStats::unk_ST_SLGS, ScriptParams[0]);
+	CStats::HighestValueSavedCrimewave = Max(CStats::HighestValueSavedCrimewave, ScriptParams[0]);
 	return 0;
 }
 
@@ -435,7 +435,7 @@ int32 CRunningScript::CommandRegisterStatSlgs(int32 command)
 int32 CRunningScript::CommandRegisterStatSlhl(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_SLHL = Max(CStats::unk_ST_SLHL, ScriptParams[0]);
+	CStats::HighestLevelCrimewave = Max(CStats::HighestLevelCrimewave, ScriptParams[0]);
 	return 0;
 }
 
@@ -444,7 +444,7 @@ int32 CRunningScript::CommandRegisterStatSlhl(int32 command)
 int32 CRunningScript::CommandRegisterStatArhl(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_ARHL = Max(CStats::unk_ST_ARHL, ScriptParams[0]);
+	CStats::HighestLevelAirRescue = Max(CStats::HighestLevelAirRescue, ScriptParams[0]);
 	return 0;
 }
 
@@ -453,7 +453,7 @@ int32 CRunningScript::CommandRegisterStatArhl(int32 command)
 int32 CRunningScript::CommandRegisterStatHthl(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_HTHL = Max(CStats::unk_ST_HTHL, ScriptParams[0]);
+	CStats::HighestLevelHeliSightSeeing = Max(CStats::HighestLevelHeliSightSeeing, ScriptParams[0]);
 	return 0;
 }
 
@@ -462,7 +462,7 @@ int32 CRunningScript::CommandRegisterStatHthl(int32 command)
 int32 CRunningScript::CommandRegisterStatHtsw(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_HTSW = Max(CStats::unk_ST_HTSW, ScriptParams[0]);
+	CStats::NumberOfSightsViewedInViceSights = Max(CStats::NumberOfSightsViewedInViceSights, ScriptParams[0]);
 	return 0;
 }
 
@@ -471,7 +471,7 @@ int32 CRunningScript::CommandRegisterStatHtsw(int32 command)
 int32 CRunningScript::CommandRegisterStatFhhl(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_FHHL = Max(CStats::unk_ST_FHHL, ScriptParams[0]);
+	CStats::HighestLevelFireCopter = Max(CStats::HighestLevelFireCopter, ScriptParams[0]);
 	return 0;
 }
 
@@ -480,7 +480,7 @@ int32 CRunningScript::CommandRegisterStatFhhl(int32 command)
 int32 CRunningScript::CommandRegisterStatBphl(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_BPHL = Max(CStats::unk_ST_BPHL, ScriptParams[0]);
+	CStats::HighestLevelBeachPatrol = Max(CStats::HighestLevelBeachPatrol, ScriptParams[0]);
 	return 0;
 }
 
@@ -489,7 +489,7 @@ int32 CRunningScript::CommandRegisterStatBphl(int32 command)
 int32 CRunningScript::CommandRegisterStatArft(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_ARFT = Min(CStats::unk_ST_ARFT, ScriptParams[0]);
+	CStats::FastestCrimsOnWings = Min(CStats::FastestCrimsOnWings, ScriptParams[0]);
 	return 0;
 }
 
@@ -498,7 +498,7 @@ int32 CRunningScript::CommandRegisterStatArft(int32 command)
 int32 CRunningScript::CommandRegisterStatPcj1(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_PCJ1 = Min(CStats::unk_ST_PCJ1, ScriptParams[0]);
+	CStats::FastestPlaygroundOnTheTown = Min(CStats::FastestPlaygroundOnTheTown, ScriptParams[0]);
 	return 0;
 }
 
@@ -507,7 +507,7 @@ int32 CRunningScript::CommandRegisterStatPcj1(int32 command)
 int32 CRunningScript::CommandRegisterStatPcj2(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_PCJ2 = Min(CStats::unk_ST_PCJ2, ScriptParams[0]);
+	CStats::FastestPlaygroundOnThePoint = Min(CStats::FastestPlaygroundOnThePoint, ScriptParams[0]);
 	return 0;
 }
 
@@ -579,7 +579,7 @@ int32 CRunningScript::CommandRegisterBestRacePosition(int32 command)
 int32 CRunningScript::CommandRegisterStatMFt(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_M_FT = Min(CStats::unk_ST_M_FT, ScriptParams[0]);
+	CStats::FastestLandSeaAndAirAce = Min(CStats::FastestLandSeaAndAirAce, ScriptParams[0]);
 	return 0;
 }
 
@@ -588,7 +588,7 @@ int32 CRunningScript::CommandRegisterStatMFt(int32 command)
 int32 CRunningScript::CommandRegisterStatHFt(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_H_FT = Min(CStats::unk_ST_H_FT, ScriptParams[0]);
+	CStats::FastestSkywolf = Min(CStats::FastestSkywolf, ScriptParams[0]);
 	return 0;
 }
 
@@ -597,7 +597,7 @@ int32 CRunningScript::CommandRegisterStatHFt(int32 command)
 int32 CRunningScript::CommandRegisterSanchezMaxAir(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::SanchezMaxAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::SanchezMaxAir);	// one decimal
+	CStats::SanchezMaximumAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::SanchezMaximumAir);	// one decimal
 	return 0;
 }
 
@@ -606,7 +606,7 @@ int32 CRunningScript::CommandRegisterSanchezMaxAir(int32 command)
 int32 CRunningScript::CommandRegisterBmxMaxAir(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::BmxMaxAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::BmxMaxAir);	// one decimal
+	CStats::BmxMaximumAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::BmxMaximumAir);	// one decimal
 	return 0;
 }
 
@@ -633,7 +633,7 @@ int32 CRunningScript::CommandRegisterFastestBmxLapTime(int32 command)
 int32 CRunningScript::CommandRegisterQuadMaxAir(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::QuadMaxAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::QuadMaxAir);	// one decimal
+	CStats::QuadMaximumAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::QuadMaximumAir);	// one decimal
 	return 0;
 }
 
@@ -660,7 +660,7 @@ int32 CRunningScript::CommandRegisterFastestQuadLapTime(int32 command)
 int32 CRunningScript::CommandRegisterStatBsst(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_BSST = Min(CStats::unk_ST_BSST, ScriptParams[0]);
+	CStats::BestTimeShootingRange = Min(CStats::BestTimeShootingRange, ScriptParams[0]);
 	return 0;
 }
 
@@ -669,7 +669,7 @@ int32 CRunningScript::CommandRegisterStatBsst(int32 command)
 int32 CRunningScript::CommandRegisterStatBssa(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_BSSA = Max(CStats::unk_ST_BSSA, ScriptParams[0]);
+	CStats::BestAccuracyShootingRange = Max(CStats::BestAccuracyShootingRange, ScriptParams[0]);
 	return 0;
 }
 
@@ -678,7 +678,7 @@ int32 CRunningScript::CommandRegisterStatBssa(int32 command)
 int32 CRunningScript::CommandRegisterStatBssr(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_BSSR = Max(CStats::unk_ST_BSSR, ScriptParams[0]);
+	CStats::BestScoreShootingRange = Max(CStats::BestScoreShootingRange, ScriptParams[0]);
 	return 0;
 }
 
@@ -728,7 +728,7 @@ int32 CRunningScript::CommandSetGameProgress(int32 command)
 int32 CRunningScript::CommandAddToStatECd(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_E_CD += ScriptParams[0];
+	CStats::EmpireDevelopmentCosts += ScriptParams[0];
 	return 0;
 }
 
@@ -737,7 +737,7 @@ int32 CRunningScript::CommandAddToStatECd(int32 command)
 int32 CRunningScript::CommandAddToStatECr(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_E_CR += ScriptParams[0];
+	CStats::EmpireRepairCosts += ScriptParams[0];
 	return 0;
 }
 
@@ -746,7 +746,7 @@ int32 CRunningScript::CommandAddToStatECr(int32 command)
 int32 CRunningScript::CommandRegisterStatEBp(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_E_BP = Max(CStats::unk_ST_E_BP, (uint32)ScriptParams[0]);
+	CStats::BiggestPayday = Max(CStats::BiggestPayday, (uint32)ScriptParams[0]);
 	return 0;
 }
 
@@ -755,7 +755,7 @@ int32 CRunningScript::CommandRegisterStatEBp(int32 command)
 int32 CRunningScript::CommandAddToStatETe(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_E_TE += ScriptParams[0];
+	CStats::TotalEmpireEarnings += ScriptParams[0];
 	return 0;
 }
 
@@ -764,10 +764,10 @@ int32 CRunningScript::CommandAddToStatETe(int32 command)
 int32 CRunningScript::CommandSetEmpirePropertyNumbers(int32 command)
 {
 	CollectParameters(&m_nIp, 4);
-	CStats::unk_ST_E_OV = ScriptParams[0];
-	CStats::unk_ST_E_OC = ScriptParams[1];
-	CStats::unk_ST_E_OS = ScriptParams[2];
-	CStats::unk_ST_E_OB = ScriptParams[3];
+	CStats::EmpireSitesOwnedByVance = ScriptParams[0];
+	CStats::EmpireSitesOwnedByCholos = ScriptParams[1];
+	CStats::EmpireSitesOwnedBySharks = ScriptParams[2];
+	CStats::EmpireSitesOwnedByBikers = ScriptParams[3];
 	return 0;
 }
 
@@ -776,7 +776,7 @@ int32 CRunningScript::CommandSetEmpirePropertyNumbers(int32 command)
 int32 CRunningScript::CommandRegisterStatCra2(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_CRA2 = Max(CStats::unk_ST_CRA2, ScriptParams[0]);
+	CStats::MostDamageCausedOnRush = Max(CStats::MostDamageCausedOnRush, ScriptParams[0]);
 	return 0;
 }
 
@@ -785,7 +785,7 @@ int32 CRunningScript::CommandRegisterStatCra2(int32 command)
 int32 CRunningScript::CommandRegisterStatArf2(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_ARF2 = Min(CStats::unk_ST_ARF2, ScriptParams[0]);
+	CStats::FastestCrimsOnWaterWings = Min(CStats::FastestCrimsOnWaterWings, ScriptParams[0]);
 	return 0;
 }
 
@@ -794,7 +794,7 @@ int32 CRunningScript::CommandRegisterStatArf2(int32 command)
 int32 CRunningScript::CommandRegisterStatPcj3(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_PCJ3 = Min(CStats::unk_ST_PCJ3, ScriptParams[0]);
+	CStats::FastestPlaygroundOnTheDock = Min(CStats::FastestPlaygroundOnTheDock, ScriptParams[0]);
 	return 0;
 }
 
@@ -803,7 +803,7 @@ int32 CRunningScript::CommandRegisterStatPcj3(int32 command)
 int32 CRunningScript::CommandRegisterStatPcj4(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_PCJ4 = Min(CStats::unk_ST_PCJ4, ScriptParams[0]);
+	CStats::FastestPlaygroundOnThePark = Min(CStats::FastestPlaygroundOnThePark, ScriptParams[0]);
 	return 0;
 }
 
@@ -812,7 +812,7 @@ int32 CRunningScript::CommandRegisterStatPcj4(int32 command)
 int32 CRunningScript::CommandRegisterStatMF2(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::unk_ST_M_F2 = Min(CStats::unk_ST_M_F2, ScriptParams[0]);
+	CStats::FastestHymanMemorialODT = Min(CStats::FastestHymanMemorialODT, ScriptParams[0]);
 	return 0;
 }
 
@@ -830,7 +830,7 @@ int32 CRunningScript::CommandRegisterFastestGolfLapTime(int32 command)
 int32 CRunningScript::CommandRegisterGolfMaxAir(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CStats::GolfMaxAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::GolfMaxAir);	// one decimal
+	CStats::GolfMaximumAir = MaxF((int32)(GET_FLOAT_PARAM(0) * 10.0f) * 0.1f, CStats::GolfMaximumAir);	// one decimal
 	return 0;
 }
 
