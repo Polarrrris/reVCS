@@ -381,6 +381,7 @@ cMemoryManager::GetFirstFixedBlock()
 	cMemoryBlock *block = (cMemoryBlock *)m_start;
 	while (block != (cMemoryBlock *)m_end) {
 		if (block->flags < 0) {
+			//! GUESS: probably messages of the debug version stood in both branches
 			block = block->GetNext();
 			continue;
 		}

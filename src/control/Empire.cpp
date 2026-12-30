@@ -129,7 +129,8 @@ cEmpireManager::UpdateSites()
 	if (nearest >= 0)
 		CStreaming::RequestModel(nearest, STREAMFLAGS_PRIORITY | STREAMFLAGS_DEPENDENCY, "Empire");
 	for (int32 i = 0; i < numWaiting; i++)
-		if (!waiting[i] == nearest) // an error of the original, waiting[i] != nearest was meant
+		//! @bug waiting[i] != nearest was meant
+		if (!waiting[i] == nearest)
 			CStreaming::RemoveModel(waiting[i]);
 }
 
@@ -158,7 +159,7 @@ cEmpireManager::AddSite(const CVector &pos, float x, float y, float z, float w)
 sEmpireSite *
 cEmpireManager::GetSite(int32 i)
 {
-	// the original reads outside of the table for a job that was started without a site
+	//! @bug reads outside of the table for a job that was started without a site
 	PC_ONLY(static sEmpireSite none; if (i < 0 || i >= m_numSites) return &none;)
 	return &m_sites[i];
 }

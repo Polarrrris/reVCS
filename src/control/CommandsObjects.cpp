@@ -10,8 +10,7 @@ CRunningScript::CommandCreateObject(int32 command)
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
 	int32 mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
-	// inferred: the original has a barrier for the first cse pass here, as an empty statement macro (debug output of
-	// another build) leaves it
+	//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the first cse pass here
 	do {
 	} while (0);
 	CObject *pObject = new CObject(mi, false);
@@ -148,8 +147,7 @@ CRunningScript::CommandCreateObjectNoOffset(int32 command)
 	float x, y, z;
 	CollectParameters(&m_nIp, 4);
 	int32 model = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
-	// inferred: the original has a barrier for the first cse pass here, as an empty statement macro (debug output of
-	// another build) leaves it
+	//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the first cse pass here
 	do {
 	} while (0);
 	CObject *pObject = new CObject(model, false);
@@ -1171,7 +1169,7 @@ CRunningScript::CommandSlideObjectRelative(int32 command)
 	slide.z = slideZ;
 	slide.w = 0.0f;
 	CMatrix rotation;
-	// error of the original: the position is not taken out, so that it is added to the distances
+	//! @bug the position is not taken out, so that it is added to the distances
 	*(RslMatrix *)&rotation = *(RslMatrix *)pObject;
 	slide = rotation * slide;
 	slideX = Abs(slide.x);

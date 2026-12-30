@@ -459,6 +459,7 @@ CRope::SetEnd(CVector pos, CVector *end, float unused)
 	if (length < maxLength) {
 		for (int32 i = 0, last = 0; i < 6; i++) {
 			int32 j;
+			//! MAYBE: the limit is written this way for the match
 			for (j = 31; j > last + 1; j--) {
 				CVector prev = m_pos[j - 1];
 				float distance = (m_pos[j] - m_pos[j - 1]).Magnitude();

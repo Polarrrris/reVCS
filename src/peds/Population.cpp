@@ -233,12 +233,14 @@ CPopulation::ManagePopulation()
 {
 	uint16 frameMod32 = CTimer::m_FrameCounter & 31;
 	int32 i;
+	//! MAYBE: tempDist is used for the dummies as well, so the match needs it
 	float dist, tempDist;
 	CPool<CPed, CPlayerPed> *pedPool = CPools::GetPedPool();
 	CPool<CDummy> *dummyPool = CPools::GetDummyPool();
 	CPool<CObject, CCutsceneObject> *objectPool = CPools::GetObjectPool();
 	CVector playerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-	CVector vecDist, vecDist2, unk_30; // the last one is not used
+	//! GUESS: the last one is unused, inferred from the size of the frame
+	CVector vecDist, vecDist2, unk_30;
 
 	// Delete temporary objects when they are too far away and turn the others into dummies (lamp posts and so on)
 	int32 poolSize = objectPool->GetSize();
@@ -453,7 +455,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	float radius = dummyCol->boundingSphere.radius;
 	int32 minX = Max(CWorld::SectorIndexX(dummy->GetPosition().x - radius), 0);
 	int32 minY = Max(CWorld::SectorIndexY(dummy->GetPosition().y - radius), 0);
-	// one too many, as in Vice City
+	//! @bug one too many, as in Vice City
 	int32 maxX = Min(CWorld::SectorIndexX(dummy->GetPosition().x + radius), NUMSECTORS_X);
 	int32 maxY = Min(CWorld::SectorIndexY(dummy->GetPosition().y + radius), NUMSECTORS_Y);
 	float colRadius = dummy->GetBoundRadius();
@@ -492,6 +494,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 }
 
 // name ours; the same in Camera.cpp
+//! MAYBE: this helper and the next two are ours, whether the original had them is not known
 inline float
 RandomInRange(const float &low, float high)
 {
@@ -525,7 +528,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	int32 pedTypeToAdd;
 	int32 modelToAdd;
 	int32 man = -1, woman = -1;
-	CVector unk_90, unk_A0; // two vectors of the frame that are not used
+	//! GUESS: both are unused, inferred from the size of the frame
+	CVector unk_90, unk_A0;
 	CPed *gangLeader = nil;
 	bool addCop = false;
 	// name ours: set at random when the player sits in a vehicle; then a policeman is always added

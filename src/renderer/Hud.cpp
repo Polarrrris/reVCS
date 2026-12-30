@@ -1130,7 +1130,8 @@ CHud::DrawWeapon()
 		float width = (WIDESCREEN ? (WIDESCREEN ? 45.5f : 59.0f) : (WIDESCREEN ? 40.5f : 54.0f));
 		CRect rect(right - width, 16.0f, right, 60.0f);
 		uint16 sPrint[200];
-		char sDash[1 PC_ONLY(+1)]; // one byte too short for the 0 that sprintf writes behind the dash
+		//! @bug one byte too short for the 0 that sprintf writes behind the dash
+		char sDash[1 PC_ONLY(+1)];
 		if (!SHOWHUD)
 			return;
 		int32 modelId = weaponInfo->m_nModelId;
@@ -1600,6 +1601,7 @@ CHud::DrawRadar()
 		return;
 	if (RADAR_IS_ON) {
 		const int16 flashItem = m_ItemToFlash;
+		//! FAKE: the last test has no effect, ITEM_NONE is not ITEM_RADAR
 		if (flashItem != ITEM_RADAR || (CTimer::GetFrameCounter() & 8) || flashItem == ITEM_NONE) {
 			RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERLINEAR);
 			CRadar::Instance()->DrawMap();

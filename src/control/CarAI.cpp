@@ -874,6 +874,7 @@ CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 								pOther->AutoPilot.SetTempAction(TEMPACT_WAIT);
 								pOther->AutoPilot.SetTimeTempAction(CTimer::GetTimeInMilliseconds() + 2000);
 							}
+							//! FAKE: the same branch as above
 						} else if (otherSpeedX * distX + otherSpeedY * distY < 0.0f &&
 							pOther->AutoPilot.GetTempAction() != TEMPACT_WAIT) {
 							pOther->AutoPilot.SetTempAction(TEMPACT_WAIT);

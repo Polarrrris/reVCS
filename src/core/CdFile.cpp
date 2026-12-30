@@ -342,6 +342,7 @@ cUmdRequest *
 cUmdReadQueue::GetFirst() // 0x2210D0
 {
 	cUmdRequest *request = nil;
+	//! FAKE: a loop that is left at once
 	for (cRing<cUmdRequest>::iterator first = m_pending.begin(); !(first == m_pending.end());
 		first.node = first.node->next) {
 		request = first.node;

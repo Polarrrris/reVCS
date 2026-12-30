@@ -395,7 +395,7 @@ CPlayerInfo::Process()
 						canSteal = false;
 					if (m_pPed->GetPedState() == PED_FALL)
 						canSteal = false;
-					// the second is a model number, an error of the original
+					//! @bug the second is a model number, not a type of vehicle
 					if (netVeh->GetState()->CanBeEntered() &&
 						(netVeh->GetVehicleType() == VEHICLE_TYPE_BOAT || netVeh->GetVehicleType() == 233))
 						canSteal = false;

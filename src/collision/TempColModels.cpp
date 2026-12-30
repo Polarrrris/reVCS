@@ -184,7 +184,8 @@ CTempColModels::Initialise()
 	s_aWheelSpheres[1].radius = 0.35f;
 	s_aWheelSpheres[0].center = CVector(-0.3f, 0.0f, 0.0f);
 	s_aWheelSpheres[1].center = CVector(0.3f, 0.0f, 0.0f);
-	SET_SURFACES(s_aWheelSpheres, 4, SURFACE_WHEELBASE); // two too many, in the original too
+	//! @bug two too many
+	SET_SURFACES(s_aWheelSpheres, 4, SURFACE_WHEELBASE);
 	SET_BOUNDS(
 		ms_colModelWheel1, 1.4f, CVector(0.0f, 0.0f, 0.0f), CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
 	SET_COLMODEL_SPHERES(ms_colModelWheel1, s_aWheelSpheres);

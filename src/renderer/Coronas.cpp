@@ -380,6 +380,7 @@ CCoronas::RenderReflections()
 	}
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void
 SetTempBufferCounts(int32 vertices, int32 indices)
 {
@@ -391,7 +392,8 @@ void
 CCoronas::RenderSunReflection()
 {
 	CVector sunDir;
-	CVector unused; // 16 bytes of the stack frame that no instruction uses
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	CVector sunPos;
 	float sunZDir = pTimeCycle->GetSunDirection().z;
 	if (sunZDir > -0.05f) {

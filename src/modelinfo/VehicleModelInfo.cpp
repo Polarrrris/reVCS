@@ -828,6 +828,7 @@ CVehicleModelInfo::AvoidSameVehicleColour(CRGBA *col1, CRGBA *col2)
 	}
 }
 
+//! MAYBE: this helper and the next one are ours, whether the original had them is not known
 static inline uint32
 HasTandemSeats(CVehicleModelInfo *mi)
 {

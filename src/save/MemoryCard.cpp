@@ -958,7 +958,8 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 	for (slot = 0; slot < MAX_SLOTS; slot++) {
 		Slots[slot] = SLOT_NOTPRESENT;
 		SlotFileName[slot][k] = 0;
-		SlotSaveDate[slot][j] = 0;  // j is still the length of the text before: bug of the original without effect
+		//! @bug j is still the length of the text before; without effect
+		SlotSaveDate[slot][j] = 0;
 		uint16 *text = TheText.Get("DEFDT");
 		j = 0;
 		uint16 c;

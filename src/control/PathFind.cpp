@@ -312,7 +312,8 @@ CPathFind::GenerateCarCreationCoors(float x, float y, float dirX, float dirY, fl
 				}
 				if (d1 * d2 < 0.0f) {
 					// The nodes are on different sides of the spawn distance
-					dist1 = sqrtf(dist1); // the next link then compares a root with squares (as in the original)
+					//! @bug the next link then compares a root with squares
+					dist1 = sqrtf(dist1);
 					dist2 = sqrtf(dist2);
 					if (m_pathNodes[node1].bWaterPath) {
 						d1 = dist1 - spawnDist * 1.5f;
@@ -534,7 +535,7 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 				m_pathNodes[node].GetPosition(diff);
 				diff -= coors;
 				float dist = Abs(diff.x) + Abs(diff.y) + 3.0f * Abs(diff.z);
-				// a mistake of the original: not the position but the distance
+				//! @bug not the position but the distance
 				if (skateable && !CPopulation::IsSkateable(diff))
 					continue;
 				if (dist < closestDist) {
@@ -722,7 +723,7 @@ CPathFind::FindNodePairClosestToCoors(CVector coors, uint8 type, int32 *node1, i
 							continue;
 						if (ignoreBetweenLevels && m_pathNodes[connectedNode].bBetweenLevels)
 							continue;
-						// not the connected node (as in the original)
+						//! @bug tests the node itself, not the connected one
 						if (!(waterPath == 0 && !m_pathNodes[node].bWaterPath ||
 								waterPath == 1 && m_pathNodes[node].bWaterPath || waterPath == 2))
 							continue;
@@ -753,7 +754,8 @@ CPathFind::FindNodePairClosestToCoors(CVector coors, uint8 type, int32 *node1, i
 float
 CPathFind::FindNodeOrientationForCarPlacement(uint32 nodeId)
 {
-	PC_ONLY(if ((int32)nodeId < 0) return 0.0f;) // no node found: the original reads in front of the array
+	//! @bug reads in front of the array if no node was found
+	PC_ONLY(if ((int32)nodeId < 0) return 0.0f;)
 	if (m_pathNodes[nodeId].numLinks == 0)
 		return 0.0f;
 	CVector dir;
@@ -792,7 +794,8 @@ CPathFind::SwitchRoadsInAngledArea(
 	float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 enable)
 {
 	int32 firstNode, lastNode;
-	if (type != PATH_CAR) { // the wrong way round, as in Vice City
+	//! @bug the wrong way round, as in Vice City
+	if (type != PATH_CAR) {
 		firstNode = 0;
 		lastNode = m_numCarPathNodes;
 	} else {

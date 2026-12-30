@@ -728,7 +728,8 @@ cAudioManager::GetRadioPosition()
 		if (!MusicManager.IsChannelPlaying(23))
 			return MusicManager.m_nSavedRadioPosition;
 		MusicManager.m_bHasSavedRadioPosition = FALSE;
-		PC_ONLY(return 0;) // no return value here in the original either
+		//! @bug no value is returned
+		PC_ONLY(return 0;)
 	} else
 		return SampleManager.GetStreamedFilePosition();
 }

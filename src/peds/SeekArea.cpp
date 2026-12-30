@@ -8,6 +8,7 @@ ClampToArea(const CVector &from, const CVector &to, const CVector2D &min, const 
 	CVector pos = to;
 	CVector dir = to - from;
 	float recipLength = 1.0f / dir.Magnitude();
+	//! MAYBE: one variable for all four sides, needed for the match
 	float part, distance;
 	bool outside = false;
 	float dirComponent = dir.y * recipLength;

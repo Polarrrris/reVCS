@@ -104,7 +104,7 @@ CCollision::ProcessLineTriangles(CColModel &model, int32 first, int32 last, bool
 		lasttri = tri;
 		break;
 	}
-	// i is not advanced here: the first triangle is tested twice, in the original too
+	//! @bug i is not advanced here: the first triangle is tested twice
 	for (; i < last; i++) {
 		CColTriangle *tri = &tris[i];
 		if (ignoreSeeThrough && IsSeeThrough(tri->surface))

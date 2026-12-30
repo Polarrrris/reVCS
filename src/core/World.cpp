@@ -525,6 +525,7 @@ CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoin
 		return false;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void *(*GetPedTypeId())() { return PedType; }
 
 bool
@@ -1932,7 +1933,8 @@ CWorld::UseDetonator(CEntity *entity)
 		CAutomobile *car = (CAutomobile *)pool->GetSlot(i);
 		if (car && car->IsCar() && car->m_bombType == CARBOMB_REMOTE && car->m_pBombRigger == entity &&
 			(car->m_nBombTimer == 0 || car->m_nBombTimer > 500)) {
-			CVector unused; // not used, but it has a place in the original frame
+			//! GUESS: unused, inferred from the size of the frame
+			CVector unused;
 			car->m_nBombTimer = 500;
 			car->m_pBlowUpEntity = car->m_pBombRigger;
 			if (car->m_pBlowUpEntity)

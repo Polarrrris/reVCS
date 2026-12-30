@@ -1422,6 +1422,7 @@ cWorldStream::Render(int32 pass)
 	}
 
 	if (pass == 2) {
+		//! MAYBE: MaxV in place of Max is chosen for the match
 		gMaxSorted = MaxV(gMaxSorted, (int32)(m_sortedEnd - m_sorted));
 		_STL::sort(m_sorted, m_sortedEnd);
 		int32 currentPass = -1;

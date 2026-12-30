@@ -16,7 +16,8 @@ CSeekWay::TestShortcut(bool test, CSeekWay *shortcut)
 	if (!CColStore::HasCollisionLoaded(m_from->GetPosition()) || !CColStore::HasCollisionLoaded(m_to->GetPosition()) ||
 		!CColStore::HasCollisionLoaded(shortcut->m_to->GetPosition()))
 		test = false;
-	// unused, inferred from the size of the frame; types and number found by trying: what a call of TestWay takes
+	//! GUESS: unused, inferred from the size of the frame; types and number found by trying: what a call of TestWay
+	//! takes
 	CVector from, target, dir, side;
 	sSeekWayHit hit1, hit2;
 	if (!test)
@@ -271,6 +272,7 @@ CSeekWay::AddNodes(CPedSeek *seek, bool evenBlocked, int32 *goOn, float nearDot,
 		from = &newFrom;
 		num++;
 	}
+	//! MAYBE: the accessor is used in this comparison only, elsewhere the member itself
 	if (from->GetNodeIndex() == to->GetNodeIndex()) {
 		if (num < 2)
 			return false;

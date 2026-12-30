@@ -119,7 +119,7 @@ SetLightsWithTimeOfDayColour()
 			Min(1.0f, AmbientLightColourForFrame_PedsCarsAndObjects.green * f1);
 		AmbientLightColourForFrame_PedsCarsAndObjects.blue =
 			Min(1.0f, AmbientLightColourForFrame_PedsCarsAndObjects.blue * f1);
-		// bug as in Vice City: takes the ambient colour
+		//! @bug takes the ambient colour, as in Vice City
 		DirectionalLightColourForFrame.red = Min(1.0f, AmbientLightColourForFrame.red * f1);
 		DirectionalLightColourForFrame.green = Min(1.0f, AmbientLightColourForFrame.green * f1);
 		DirectionalLightColourForFrame.blue = Min(1.0f, AmbientLightColourForFrame.blue * f1);
@@ -338,7 +338,7 @@ ApplyDirectionalLight(const RslLight *light, uint8 index, bool)
 	RslV3 *ltmAt = &ltm->at;
 	uint32 r, g, b;
 	ColourToBytes(color, r, g, b);
-	RslV3 dir; // bug: not used
+	RslV3 dir; // not used
 	if (pTimeCycle->m_ExtraColourInter > 0.0f) {
 		dir.x = -CWeather::ExtraColourLightDir.x;
 		dir.y = -CWeather::ExtraColourLightDir.y;

@@ -779,7 +779,8 @@ cAudioManager::ProcessActiveQueues()
 	uint8 i, j, index;
 	int64 flag; // 64 bits, inferred from the code
 	uint8 channelOffset = 0;
-	uint32 framesToPlay = 1; // always 1; set again below, inferred
+	//! FAKE: always 1, but set again below
+	uint32 framesToPlay = 1;
 	tSound *sample = nil, *act = nil;
 	int32 emittingVol = 0;
 	uint32 freq = 0;

@@ -62,6 +62,7 @@ extern bool gbDeletingObject; // 0x4873F0, Fluff.cpp
 inline bool
 CPlayerPed::HasTarget()
 {
+	//! MAYBE: the variable is inferred, the compiler removes it
 	bool hasTarget = m_pPointGunAt != nil;
 	return hasTarget || !CGame::nastyGame && m_pLastTarget;
 }
@@ -144,7 +145,7 @@ CPlayerPed::CPlayerPed(int32 model)
 	m_multiplayerFlags = 0;
 	unk_CF4 = 0;
 	m_nAimAgainFrames = 0;
-	// the original sets it only in FindNewAttackPoints: the first time it is what the memory held
+	//! @bug bAttackPointsSearched is set only in FindNewAttackPoints: the first time it is what the memory held
 	PC_ONLY(bAttackPointsSearched = false;)
 	((cFightAttackers *)GetFightAttackers())->SetOwner(this);
 	SetFightStyles();
@@ -1585,6 +1586,7 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 }
 
 // The PS2 game has no multiplayer vehicle lookup.
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline CNetVehicle *
 FindNetVehicle(uint16 number)
 {
@@ -1809,6 +1811,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		} else if (m_pPointGunAt->Is7()) {
 			markPos = m_pPointGunAt->GetPosition();
 			CNetPed *netPed = (CNetPed *)m_pPointGunAt;
+			//! FAKE: `states` and `pedStates` are the same pointer
 			if (netPed->GetStates()->IsA(PedType)) {
 				cNetPedStates *states = netPed->GetStates();
 				cNetPedStates *pedStates = states;
@@ -1844,7 +1847,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				(GetPedState() == PED_FIGHT || GetPedState() == PED_ATTACK)) {
 			CVector dist;
 			dist = m_pPointGunAt->GetPosition() - GetPosition();
-			CVector unused1, unused2, unused3, unused4; // only their place in the frame
+			//! GUESS: unused, inferred from the size of the frame
+			CVector unused1, unused2, unused3, unused4;
 			if (!GetFight(this)->GetFightMove().GetHold() && unk_23ad18())
 				m_fRotationDest = dist.Heading();
 		}
@@ -1941,7 +1945,7 @@ spentAmmoCheck:
 			m_nSelectedWepSlot = m_currentWeapon - 1;
 		}
 
-		// the slot is compared with weapon numbers here, an error of the original
+		//! @bug the slot is compared with weapon numbers
 		for (;; --m_nSelectedWepSlot) {
 			if (m_nSelectedWepSlot < 0) {
 				m_nSelectedWepSlot = 0;
@@ -2371,7 +2375,8 @@ CPlayerPed::FindNewAttackPoints()
 		}
 	}
 
-	CVector unused; // only its place in the frame
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	CPathNode *nodes[32];
 	// the rest beside path nodes, up to three tries at each: first those for peds, then those for cars
 	int32 numTries = 0;
@@ -2436,6 +2441,7 @@ CPlayerPed::UpdateMeleeAttackers()
 	}
 	// 6 directions
 	for (int16 i = 0; i < 6; i++) {
+		//! MAYBE: list and the reference victim are needed for the match
 		CPed **list = m_pFight->m_pMeleeList;
 		CPed *&victim = list[i];
 		if (victim && victim != this) {

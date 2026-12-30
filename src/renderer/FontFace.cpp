@@ -325,6 +325,7 @@ cFontFace::GetLineWidth(uint16 *str, int32 *length, int32 x, const cTextRect &re
 			if (length)
 				*length += wordLength;
 			width += wordWidth;
+			//! @bug can read in front of the text
 			if (PC_ONLY(str - start >= 3 &&) GetToken(str - 3) == 'n')
 				break;
 		} else if (*str == ' ') {
@@ -342,6 +343,7 @@ cFontFace::GetLineWidth(uint16 *str, int32 *length, int32 x, const cTextRect &re
 	}
 	// spaces at the end of the line do not count
 	str--;
+	//! @bug can read in front of the text
 	while (PC_ONLY(str >= start &&) * str == ' ') {
 		sFontGlyph *glyph = GetMetrics()->FindGlyph(*str);
 		if (glyph) {

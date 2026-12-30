@@ -49,6 +49,7 @@ CSprite2d::SetTexture(const char *name, const char *mask)
 		m_pTexture = RslTextureRead(name, mask);
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline uint32
 RslGetNearScreenZ()
 {

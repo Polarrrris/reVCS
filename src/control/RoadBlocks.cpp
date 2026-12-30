@@ -81,6 +81,7 @@ CRoadBlocks::GenerateRoadBlocks()
 	CVehicle *pPlayerVehicle = FindPlayerVehicle();
 	int32 end = (frame + 1) * NUMROADBLOCKS / 16;
 	int32 count = NumRoadBlocks;
+	//! MAYBE: Min(end, count) does not match
 	int32 last;
 	if (end <= count)
 		last = end;

@@ -988,9 +988,9 @@ CRadar::Draw3dMarkers()
 			break;
 		}
 		}
-		// Not drawn. That a block without code stands here is certain: a loop (its note decides two delay slots), nine
-		// vectors and four to seven words whose address is taken (the frame). What it drew is not known; a ring around
-		// the marker is one form that fits.
+		//! GUESS: not drawn. That a block without code stands here is certain: a loop (its note decides two delay
+		//! slots), nine vectors and four to seven words whose address is taken (the frame). What it drew is not known;
+		//! a ring around the marker is one form that fits
 		const bool showRing = false;
 		if (showRing) {
 			CVector pos = ms_RadarTrace[i].m_vecPos;
@@ -1629,7 +1629,8 @@ CRadar::DrawRadarMap()
 	maxX = floorf(maxX);
 	minY = floorf(minY);
 	float y1 = floorf(maxY);
-	maxY = minY; // the lower edge goes through maxY and back: the original keeps both, what stood between is not known
+	//! FAKE: the lower edge goes through maxY and back: the original keeps both, what stood between is not known
+	maxY = minY;
 	minY = y1;
 	minY = maxY;
 	if (minX == maxX && restMinX < restMaxX)
@@ -1935,7 +1936,8 @@ CRadar::DrawBlipsAroundSight(float radius)
 				out += centre;
 				out.z = 12.0f;
 				uint32 alpha = 255;
-				fade = 1.0f; // not used, but the variable is set again here: the original keeps dist apart from it
+				//! FAKE: not used, but the variable is set again here: the original keeps dist apart from it
+				fade = 1.0f;
 				if (dist > 300.0f)
 					alpha = 128;
 				else if (dist > radius + 100.0f) {

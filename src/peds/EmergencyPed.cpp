@@ -114,7 +114,8 @@ SetRevivedPed(CEmergencyPed *medic, CPed *ped)
 void
 CEmergencyPed::MedicAI()
 {
-	CVector unused1, unused2, unused3; // 0x30 bytes of the frame that the code does not touch
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused1, unused2, unused3;
 	CVector revivedPedPos, midPos, headPos;
 	float distToEmergency;
 	if (!InVehicle() && IsPedInControl()) {

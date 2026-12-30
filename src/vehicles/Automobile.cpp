@@ -767,6 +767,7 @@ void
 CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 {
 	eDoors door;
+	//! MAYBE: probably a macro in the original, it is written out for every animation here
 	float openStart, openEnd, closeStart, closeEnd, openDuration, closeDuration, ratio;
 
 	// both rear doors of a van move together
@@ -2259,7 +2260,7 @@ CAutomobile::ProcessControl()
 		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
 
 		if (!bVehicleColProcessed && GetMoveSpeed().x == 0.0f && GetMoveSpeed().y == 0.0f && GetMoveSpeed().z == 0.0f &&
-			// BUG? m_aSuspensionSpringRatioPrev[3] is checked twice in the game. also, why 3?
+			//! @bug probably: m_aSuspensionSpringRatioPrev[3] is checked twice. Also, why 3?
 			m_aSuspensionSpringRatioPrev[3] != 1.0f)
 			makeStatic = true;
 
@@ -2331,7 +2332,7 @@ CAutomobile::ProcessControl()
 	else if (CVehicle::bCheat3 || carHasNitro) {
 		// Make vehicle jump when horn is sounded
 		if (GetStatus() == STATUS_PLAYER && GetMoveSpeed().MagnitudeSqr() > sq(0.2f) &&
-			// BUG: game checks [0] four times, instead of all wheels
+			//! @bug [0] is checked four times, instead of all wheels
 			m_aSuspensionSpringRatio[0] < 1.0f && CPad::GetPad(0)->HornJustDown()) {
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_JUMP, 1.0f);
@@ -2575,6 +2576,7 @@ CAutomobile::ProcessControl()
 			brake = 2000.0f;
 
 		float traction;
+		//! GUESS: a test about here has no effect; which statuses it names and what it sets are not known
 		if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
 			traction = fwdSpeed; // overwritten below
 		if (GetStatus() == STATUS_PHYSICS) {
@@ -3691,8 +3693,7 @@ CAutomobile::PreRender()
 					}
 				}
 			} else {
-				// In front of car
-				// missing LODDistMultiplier probably a BUG
+				//! @bug probably: LODDistMultiplier is missing (in front of the car)
 				if (Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
 					CCoronas::UpdateCoronaCoors((uint32)this + 14, lightL, 50.0f, angle);
 				if (Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
@@ -5206,6 +5207,7 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 				}
 				if (veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
 					int32 i;
+					//! MAYBE: one variable for both places is needed for the match
 					float distSqr;
 					if (car) {
 						for (i = 0; i < 4; i++) {

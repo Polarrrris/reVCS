@@ -213,8 +213,8 @@ FindAxis(sUsedColour **colours, int32 first, int32 count, sQuantColour &axis, sC
 	box.m_mean /= weight;
 	box.m_weight = weight;
 
-	// unused, inferred from the order of the stack: something was summed here that nobody reads; SetBox works it out
-	// anew
+	//! GUESS: something was summed here that nobody reads, inferred from the compiler's tables; what it was is not
+	//! known. SetBox works the variance out anew
 	double variance = 0.0;
 	double covariance[4][4], vectors[4][4];
 	for (i = 0; i < 4; i++)
@@ -337,6 +337,7 @@ Sort(T *base, int32 count)
 		}
 	}
 	T *limit = base + 4 > end ? end : base + 4;
+	//! MAYBE: the same two variables for both loops, needed for the match
 	T *tmp = base, *run;
 	for (run = tmp + 1; run <= limit; run++)
 		if (Less(*run, *tmp))
@@ -369,7 +370,7 @@ SplitBox(sColourBox *boxes, sUsedColour **colours, int32 index, int32 newIndex)
 	int32 count = boxes[index].m_count;
 	int32 first = boxes[index].m_first;
 	if (count >= 2) {
-		// the distance from the axis as if that were a point; the projection on the axis was probably meant
+		//! @bug the distance from the axis as if that were a point; the projection on the axis was probably meant
 		int32 last = first + count;
 		for (i = first; i < last; i++)
 			colours[i]->m_key = colours[i]->m_colour.DistanceSquared(boxes[index].m_axis);
@@ -386,6 +387,7 @@ SplitBox(sColourBox *boxes, sUsedColour **colours, int32 index, int32 newIndex)
 	return false;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline float
 MaxComponent(int32 bits)
 {
@@ -593,8 +595,9 @@ cColourQuantizer::FindNearest(const sQuantColour &colour)
 		double nearest = 1.0;
 		for (int32 n = 0; n < m_numColours; n++) {
 			const sQuantColour &c = m_colours[n].m_colour;
+			//! GUESS: an empty macro, such as an assert of the debug version
 			do {
-			} while (0); // probably an empty macro, such as an assert of the debug version
+			} while (0);
 			middle.a = c.a;
 			double distance = SqrtAsm(middle.DistanceSquared(m_colours[n].m_colour));
 			distances[n] = distance;

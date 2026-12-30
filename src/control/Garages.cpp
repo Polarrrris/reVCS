@@ -210,6 +210,7 @@ CGarages::CreateGarageAt(const CVector &pos, float fAngle)
 	corner2 = mat * corner2;
 	corner3 = mat * corner3;
 	corner1 += pos;
+	//! MAYBE: corner3 before corner2 is needed for the match
 	corner3 += pos;
 	corner2 += pos;
 	int32 garage = AddOne(

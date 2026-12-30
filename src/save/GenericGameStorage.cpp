@@ -72,6 +72,7 @@ char ValidSaveName[32];
 char SaveFileNameJustSaved[32];
 int32 Slots[MAX_SLOTS];
 uint16 SlotFileName[MAX_SLOTS][SLOT_NAME_LENGTH];
+//! @bug too short for the longest path of a save (this array and the next)
 char LoadFileName[32 PC_ONLY(+96)];
 char MostRecentFile[32 PC_ONLY(+96)];
 uint32 RadioStationPosition[9];
@@ -539,6 +540,7 @@ GenericLoad()
 	data = readDataBlockData();
 	if (!CTheScripts::LoadAllScripts(data, readDataBlockSize())) {
 		ClearLoadBuffer();
+		//! FAKE: `return false` as in the other places does not match
 		goto failed;
 	}
 	skipDataBlock();
@@ -782,7 +784,7 @@ RestoreForStartLoad()
 	TheMemoryCard.ReadFromMemCard(file, buffer, sizeof(buffer));
 	if (TheMemoryCard.nError != CMemoryCard::NO_ERR_SUCCESS)
 		return false;
-	// place in the file of Vice City; here these are m_fTimeStep2 and what follows (bug of the original)
+	//! @bug the place in the file of Vice City; here these are m_fTimeStep2 and what follows
 	uint8 *buf = buffer + 0x38;
 	memcpy(&CGame::currLevel, buf, sizeof(CGame::currLevel));
 	buf += 4;

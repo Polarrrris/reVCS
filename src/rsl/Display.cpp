@@ -161,7 +161,7 @@ InitDisplay() // 0x29CF80
 	gDepthNear[1] = gDepthNear[0] = 0.01f;
 	gDepthFar[1] = gDepthFar[0] = 0.99f;
 #ifndef LCS_PC
-	// a mistake of the original: behind the end of the array, where gDepthBits and gBatchMode lie
+	//! @bug behind the end of the array, where gDepthBits and gBatchMode lie
 	gViewportOffset[3] = gViewportOffset[2] = 2048.0f;
 #else
 	// the same without relying on the place of the variables; SetBatchMode below sees a change because of it
@@ -684,6 +684,7 @@ SetTextureInMemory(
 	uint64 tex0;
 	gTextureKeys[context] = 0;
 	if (alpha) {
+		//! FAKE: calculated in both branches
 		uint32 base = address >> 6;
 		tex0 = (uint64)logHeight << 30 | 1ULL << 34 | (uint64)logWidth << 26 | (uint64)format << 20 |
 			(uint64)bufferWidth << 14 | base;
@@ -799,7 +800,8 @@ Log2(float x)
 {
 	int32 bits = *(int32 *)&x;
 	*(int32 *)&x = bits & ~0x3F800000 | 0x3F800000;
-	int32 exponent = (bits >> 23 & 0x7F) - 127; // only 7 bits: wrong for 2.0 and more (its exponent is 128)
+	//! @bug only 7 bits: wrong for 2.0 and more (its exponent is 128)
+	int32 exponent = (bits >> 23 & 0x7F) - 127;
 	CVuVector powers;
 	powers.w = 1.0f;
 	powers.z = x;
@@ -1137,6 +1139,7 @@ DrawStreams(const void *const *streams, uint32 numVertices, int32 format)
 	layout.Create(gStageList->m_pVertexProgram, format, 0);
 	while (first != numVertices) {
 		uint32 end = first + layout.numVertices;
+		//! MAYBE: a variable of its own is needed for the match
 		bool more = end < numVertices;
 		uint32 next = end - 2; // a strip: the last two vertices are used again
 		if (!more)
@@ -1495,7 +1498,8 @@ unk_2A1920()
 void
 RslCameraProjectPoint(float x, float y, float z, float *outX, float *outY, float *outW, float *outZ)
 {
-	CVuVector unused; // the original has room for it on the stack
+	//! GUESS: unused, inferred from the size of the frame
+	CVuVector unused;
 	CVuVector v;
 	v.x = x;
 	v.y = y;

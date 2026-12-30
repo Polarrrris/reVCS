@@ -424,6 +424,7 @@ cPedFight::PlaceOpponent(CPed *ped)
 {
 	sFightMove *move = gpFightMoves->GetMove(m_move);
 	if (m_opponent && move->m_opponentPos != CVector(0.0f, 0.0f, 0.0f)) {
+		//! MAYBE: opponent, offset, force and holding as variables are needed for the match
 		CEntity *opponent = m_opponent;
 		opponent->SetHeading(ped->GetHeading() + PI);
 		CVector offset = Multiply3x3(*m_opponent, move->m_opponentPos);
@@ -460,6 +461,7 @@ cPedFight::FindCameraPos(CPed *ped, const CVector &target)
 	CVector dir = target - pedPos;
 	dir.Normalise();
 	CVector side = CrossProduct(dir, CVector(0.0f, 0.0f, 1.0f));
+	//! MAYBE: a variable of its own is needed for the match
 	float tanHalfFov = 0.577f;
 	float dist = dir.Magnitude() * 1.5f / tanHalfFov;
 	if (DotProduct(TheCamera.GetRight(), target - TheCamera.GetPosition()) > 0.0f)

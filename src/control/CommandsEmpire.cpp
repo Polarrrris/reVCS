@@ -20,7 +20,8 @@ extern bool4 gbEmpiresEnabled; // 0x488060
 int32
 CRunningScript::CommandAddEmpire(int32 command)
 {
-	CollectParameters(&m_nIp, 3); // an error of the original: the heading is the fourth and stays unread
+	//! @bug the heading is the fourth and stays unread
+	CollectParameters(&m_nIp, 3);
 	CVector pos(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2));
 	float heading = GET_FLOAT_PARAM(3);
 	ScriptParams[0] = cEmpireManager::Instance()->AddSite(pos, heading);

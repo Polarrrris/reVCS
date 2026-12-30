@@ -104,7 +104,7 @@ cNetPedStates::Find(tNetTime time, bool *exact)
 				*exact = false;
 			return (*i).second;
 		}
-		// same is always false here; the code shows that a flag is tested, inferred
+		//! GUESS: same is always false here; that a flag is tested is certain, which one is not
 		if (i == m_states.rbegin() || same) {
 			delay = m_startTime - (*i).first;
 			from = m_startTime;

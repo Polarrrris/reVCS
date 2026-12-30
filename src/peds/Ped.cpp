@@ -83,8 +83,8 @@ static float fWindShake1 = 0.2f; // 0x3D4EB4, names of these three ours
 static float fWindShake2 = 0.1f; // 0x3D4EB8
 static float fWindShake3 = 0.2f; // 0x3D4EBC
 
-// FAKE: the compiler's tables show that 24 to 27 more instructions stood in this constructor, all of which it then
-// removed. Setting the 12 flags twice gives that number; what really stood there is not known
+//! FAKE: the compiler's tables show that 24 to 27 more instructions stood in this constructor, all of which it then
+//! removed. Setting the 12 flags twice gives that number; what really stood there is not known
 #define TWICE(x) \
 	x; \
 	x
@@ -1722,6 +1722,7 @@ CPed::UpdateBreath()
 		m_fBreath = Min(1.0f, m_fBreath + CTimer::GetTimeStep() * 0.002f);
 	} else if (!IsPlayer() || !((CPlayerPed *)this)->GetPlayerInfoForThisPlayerPed()->m_bInfiniteOxygen) {
 		float use = m_vecMoveSpeed.Magnitude2D() * 0.005f + 0.00005f;
+		//! MAYBE: a variable of its own is needed for the match
 		float minBreath = 0.0f;
 		if (m_nPedType == PEDTYPE_COP)
 			use *= 3.0f;
@@ -3351,8 +3352,8 @@ CPed::PlayFootSteps()
 
 	CAnimBlendAssociation *walkRunAssoc = NULL;
 	bool footPosRok = false, footPosLok = false;
-	// name ours, nothing sets it; the code behind it is not in the binary, but it kept the two flags above from being
-	// constants
+	//! GUESS: name ours, nothing sets it; the code behind it is not in the binary, but it kept the two flags above from
+	//! being constants
 	bool bothFeet = false;
 	CAnimBlendAssociation *assoc = RslAnimBlendElementGroupGetFirstAssociation((RslElementGroup *)m_rslObject);
 	float walkRunAssocBlend = 0.0f, idleAssocBlend = 0.0f;
@@ -4183,6 +4184,7 @@ CPed::PedGetupCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (ped->GetPedState() == PED_GETUP)
 		RslAnimBlendElementGroupSetBlendDeltas((RslElementGroup *)ped->m_rslObject, ASSOC_PARTIAL, -1000.0f);
 	ped->bFallenDown = false;
+	//! FAKE: twice the same value
 	animAssoc->blendDelta =
 		(animAssoc->GetAnimId() == ANIM_STD_GET_UP || animAssoc->GetAnimId() == ANIM_STD_GET_UP_LEFT ||
 			animAssoc->GetAnimId() == ANIM_STD_GET_UP_RIGHT || animAssoc->GetAnimId() == ANIM_STD_GET_UP_FRONT ||
@@ -6486,7 +6488,8 @@ IsWayClear(const CVector &from, const CVector &to, sSeekWayHit *hit)
 {
 	CVector dir = from - to;
 	dir *= 1.0f / __builtin_sqrtf(dir.MagnitudeSqr()); // not used
-	CVector unused; // not used, but the frame has room for it
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	CSeekTargetPoint start, end;
 	start.SetPosition(from);
 	end.SetPosition(to);
@@ -6565,6 +6568,7 @@ CPed::UsesFollowPathSeek()
 	return result;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline const CVector &
 FollowPathPosition(CEntity *targetEnt, const CVector &dest)
 {
@@ -6715,8 +6719,9 @@ WrapBoxCorner(int32 corner)
 	return (corner + 4) % 4;
 }
 
-// name ours. The two values written back to where they came from leave no instructions, but the original's
-// order and registers need them there; what stood in these places is not known
+// name ours
+//! GUESS: the two values written back to where they came from leave no instructions, but the order and the registers of
+//! the original need them there; what stood in these places is not known
 static inline void
 AddFollowPathNode(CPed *ped, CVector pos)
 {
@@ -6749,7 +6754,7 @@ CPed::SetFollowPathDynamic()
 	int32 i;
 	CVector colBoxMin = CVector(-0.35f, -0.35f, 0.0f) + GetFollowPathWalkAroundEnt()->GetColModel()->boundingBox.min;
 	CVector colBoxMax = CVector(0.35f, 0.35f, 0.0f) + GetFollowPathWalkAroundEnt()->GetColModel()->boundingBox.max;
-	// not used, inferred from the order of the stack slots; names and formulas are ours
+	//! GUESS: not used, inferred from the order of the stack slots; names and formulas are ours
 	float width = colBoxMax.x - colBoxMin.x;
 	float length = colBoxMax.y - colBoxMin.y;
 	float height = colBoxMax.z - colBoxMin.z;
@@ -6772,7 +6777,7 @@ CPed::SetFollowPathDynamic()
 	for (i = 0; i < 4; i++) {
 		colCornerPos[i] = entMat * colCornerOffsets[i];
 		colCornerPos[i].z = GetPosition().z;
-		// not used, inferred like width above
+		//! GUESS: not used, as width above
 		float distToCorner = Sqrt(SQR(colCornerPos[i].x - GetPosition().x) + SQR(colCornerPos[i].y - GetPosition().y));
 	}
 
@@ -7738,7 +7743,8 @@ CPed::SeekCar()
 		GetNearestDoor(vehToSeek, dest);
 	else if (m_vehDoor && GetObjective() != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 		if (IsRoomToBeCarJacked(vehToSeek)) {
-			CVector unused; // the frame has one vector more here
+			//! GUESS: unused, inferred from the size of the frame
+			CVector unused;
 			dest = GetPositionToOpenCarDoor(vehToSeek, m_vehDoor, this);
 		} else if (m_nPedType == PEDTYPE_COP)
 			dest = GetPositionToOpenCarDoor(vehToSeek, CAR_DOOR_RF, this);
@@ -9372,6 +9378,7 @@ CPed::ProcessClimb()
 	case CLIMB_START: {
 		sLedge ledge;
 		FindLedge(&ledge);
+		//! MAYBE: a variable of its own is needed for the match
 		float offset = 0.05f;
 		if (ledge.found) {
 			ledge.pos.z += offset;

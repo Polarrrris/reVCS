@@ -1697,6 +1697,7 @@ CStreamingData::DeleteAllRslObjects()
 		}
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline CPtrList &
 GetSectorList(int32 x, int32 y, int32 list)
 {

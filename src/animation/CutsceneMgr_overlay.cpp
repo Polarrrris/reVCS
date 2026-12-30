@@ -108,6 +108,7 @@ enum {
 	SECTION_EXTRACOL
 };
 
+//! MAYBE: this helper and the next one are ours, whether the original had them is not known
 static inline void
 SetCutsceneModelIndex(CCutsceneMgr *mgr, int32 value)
 {
@@ -413,7 +414,8 @@ CCutsceneMgr::LoadCutsceneData_postload()
 		CStreaming::MakeSpaceFor(size << 11);
 		RslStreamSkip(stream, offset << 11);
 	}
-	if (size != 0) { // without a value if there is no such file, as in the original
+	//! @bug size has no value if there is no such file
+	if (size != 0) {
 		uint32 bytes = size << 11;
 		CStreaming::MakeSpaceFor(bytes);
 		void *buffer = cSmallHeap::msInstance.Allocate(bytes);
@@ -467,7 +469,8 @@ CCutsceneMgr::LoadCutsceneData_loading()
 			return;
 
 	LoadCutsceneData_postload();
-	CCutsceneObject *object PC_ONLY(= nil); // no value in the original if the first entry has only an animation
+	//! @bug no value if the first entry has only an animation
+	CCutsceneObject *object PC_ONLY(= nil);
 	for (i = 0; i < m_numLoadObjectNames; i++) {
 		if (!m_pData->m_bAnimOnly[i])
 			object = CreateCutsceneObject(m_pData->m_iModelIndex[i]);

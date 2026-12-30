@@ -119,7 +119,8 @@ RslSkinInitialize(RslSkin *skin, uint32 numBones, const RslMatrix *matrices)
 static RslSkin *
 RslSkinCreate(uint32 numBones, const RslMatrix *matrices)
 {
-	char text[256]; // never used, but the original has room for it on the stack
+	//! GUESS: unused, inferred from the size of the frame
+	char text[256];
 	RslSkin *skin = new RslSkin;
 	memset(skin, 0, sizeof(RslSkin));
 	if (!RslSkinInitialize(skin, numBones, matrices)) {

@@ -98,9 +98,9 @@ bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos,
 	uint32 lifetime, uint8 makeSound, bool, bool doubled)
 {
-	CVector pPosn, unused; // unused, inferred from the size of the frame; number and place found by trying
-	// inferred: the original has a barrier for the scheduler here, as an empty statement macro (debug output of another
-	// build) leaves it
+	//! GUESS: the second one is unused, inferred from the size of the frame; number and place found by trying
+	CVector pPosn, unused;
+	//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the scheduler here
 	do {
 	} while (0);
 	bool bDontExplode = false;

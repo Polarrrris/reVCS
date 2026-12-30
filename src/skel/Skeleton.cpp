@@ -52,6 +52,7 @@ RslEventHandler(int32 event, void *param)
 	if (event == rsQUITAPP)
 		RslGlobal.quit = true;
 	if (es != rsEVENTNOTPROCESSED)
+		//! FAKE: surely an else in the original
 		goto useAppStatus;
 
 	switch (event) {
@@ -59,9 +60,8 @@ RslEventHandler(int32 event, void *param)
 	case rsPREINITCOMMANDLINE:
 		result = rsPreInitCommandLine((const char *)param) ? rsEVENTPROCESSED : rsEVENTERROR;
 		break;
-	case rsINITDEBUG: // no result is set: the original returns what the register holds
-		PC_ONLY(result = rsEVENTPROCESSED;)
-		break;
+	//! @bug no result is set: returns what the register holds
+	case rsINITDEBUG: PC_ONLY(result = rsEVENTPROCESSED;) break;
 	case rsRSLTERMINATE:
 		RslTerminate();
 		// fall through

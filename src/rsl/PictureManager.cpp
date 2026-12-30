@@ -298,6 +298,7 @@ SetCopyLists(sScreen *s) // 0x2D88C0
 	strips->xy0[0] = 0x3F800000;
 	strips->xy0[1] = 0;
 	// the numbers are added in the last bits of 1.0; the program of the vector unit uses the difference
+	//! MAYBE: volatile is needed for the match
 	volatile union {
 		int32 i;
 		float f;

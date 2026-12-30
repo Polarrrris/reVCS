@@ -26,6 +26,7 @@ StrcpyInline(uint16 *dst, const uint16 *src)
 	return dst;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 inline void
 AppendString(const uint16 *src, uint16 *p)
 {

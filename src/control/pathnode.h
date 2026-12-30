@@ -5,6 +5,7 @@ extern uint8 aSpawnRates[]; // 0x487498: 0, 4, 7, 15; name ours
 struct CPathNode { // size 0xA ok
 	void SetPosition(CVector pos)
 	{
+		//! MAYBE: the three copies are needed for the match, no reason seen
 		float px = pos.x, py = pos.y, pz = pos.z;
 		x = (int16)(px * 8.0f);
 		y = (int16)(py * 8.0f);

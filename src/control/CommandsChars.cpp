@@ -3066,7 +3066,7 @@ CRunningScript::CommandSetCharCanBeTargettedByLeader(int32 command)
 	CPed *pPed;
 	CollectParameters(&m_nIp, 2);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	// error of the original: only two parameters are read, the third is an older value
+	//! @bug only two parameters are read, the third is an older value
 	if (ScriptParams[2] != 0)
 		pPed->bCanBeTargetedByLeader = ScriptParams[2];
 	else
@@ -3317,7 +3317,8 @@ CRunningScript::CommandGetRandomCharOfSpecifiedModelInArea3d(int32 command)
 	float supY = GET_FLOAT_PARAM(4);
 	float supZ = GET_FLOAT_PARAM(5);
 	CPed *pPed;
-	CVector unused; // not used: the frame of the original has 16 bytes more
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	while (i-- && !bFound) {
 		pPed = CPools::GetPedPool()->GetSlot(i);
 		if (pPed && pPed->CharCreatedBy == RANDOM_CHAR && pPed->IsPedInControl() && pPed->bRemoveFromWorld == false &&

@@ -112,6 +112,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround)
 						if (!deadPed)
 							deadPed = ped;
 					} else {
+						//! FAKE: `!= false` and `: false` are needed for the match
 						bool headAbove = ped->IsPed() ? ped->IsPedHeadAbovePos(-0.6f) != false : false;
 						if (!headAbove) {
 							foundOnTheFloor = true;
@@ -1694,7 +1695,7 @@ CPed::Attack()
 			} else {
 				ClearAimFlag();
 
-				// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
+				//! @bug the echoes of bullets at the end of the attack don't play while reloading
 				if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep < animLoopEnd)
 					DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_AK47_BULLET_ECHO, GetWeapon()->m_eWeaponType);
 
@@ -2322,8 +2323,8 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 	if (!CGame::nastyGame && damagedBy && damagedBy->IsPed() && hitPos) {
 		CVector pos;
 		CVector dir = damagedBy->GetPosition() - GetPosition();
-		// never true here, the compiler removes it: inferred from the room in the frame and from the chainsaw in
-		// FightHitPed
+		//! GUESS: never true here, the compiler removes it: inferred from the room in the frame and from the chainsaw
+		//! in FightHitPed
 		if (CGame::nastyGame && method == WEAPONTYPE_CHAINSAW) {
 			pos = *hitPos + 0.5f * dir;
 			dir *= 1.0f / (dir.Magnitude() * 20.0f);

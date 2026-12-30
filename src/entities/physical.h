@@ -93,6 +93,7 @@ public:
 		return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, CVector(0.0f, 0.0f, 0.0f)) + m_vecMoveSpeed +
 			m_vecMoveFriction;
 	}
+	//! MAYBE: that this form takes three numbers is inferred from CPed::UpdatePosition
 	CVector GetSpeed(float x, float y, float z)
 	{
 		return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, CVector(x, y, z)) + m_vecMoveSpeed + m_vecMoveFriction;

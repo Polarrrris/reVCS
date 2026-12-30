@@ -230,8 +230,9 @@ CCam::GetVectorsReadyForRsl()
 			RotateVector(&Rot, &BoatUp);
 			Up = BoatUp;
 		}
+		//! GUESS: debug code was here, inferred from the order of the instructions
 		do {
-		} while (0); // debug code was here, inferred from the order of the instructions
+		} while (0);
 	} else if (CSpecialFX::DrunkLevel) {
 		right = CrossProduct(Front, Up);
 		right.Normalise();
@@ -744,6 +745,7 @@ CCam::Process_1stPerson(const CVector &cameraTarget, float targetOrientation, fl
 {
 	float MaxAlpha = DEGTORAD(60.0f);
 	float MinAlpha = DEGTORAD(89.5f);
+	//! MAYBE: the three as variables are needed for the match
 	float HeadOffset = 0.1f, SeatForward = 0.08f, SeatHeight = 0.62f;
 	float BackOffset = 0.3f;
 	static float DontLookThroughWorldFixer = 0.0f;
@@ -1895,16 +1897,19 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		BetaOffset = Atan(offset * Tan(HalfFOV));
 		offset = (0.5f - TheCamera.m_f3rdPersonCHairMultY) * 2.0f;
 #ifndef LCS_PC
+		//! GUESS: written back to where it came from: leaves no instruction, only their order, from which it is
+		//! inferred
 		{
 			float fov = FOV;
 			FOV = fov;
-		} // leaves no instruction, only their order; inferred from it
+		}
 #endif
 		float aspect = CDraw::GetAspectRatio();
 		float tangent = Tan(HalfFOV);
 		float invAspect = 1.0f / aspect;
+		//! GUESS: an empty macro, inferred from the order of the instructions
 		do {
-		} while (0); // probably an empty macro, inferred from the order of the instructions
+		} while (0);
 		AlphaOffset = Atan(offset * invAspect * tangent);
 		gAimWeaponMeleeZ = 0.0f;
 	}
@@ -2129,10 +2134,11 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 	Tan(DEGTORAD(FOV * 0.5f));
 	cPreferences::Instance()->GetWidescreen(); // not used, neither is the tangent
 #ifndef LCS_PC
+	//! GUESS: as above
 	{
 		float fov = FOV;
 		FOV = fov;
-	} // as above
+	}
 #endif
 	TheCamera.m_bCamDirectlyBehind = false;
 	TheCamera.m_bCamDirectlyInFront = false;
@@ -2568,7 +2574,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 	SourceDist = (TargetCoors - Source).Magnitude();
 	float MaxChange = CTimer::GetTimeStep() * 0.01f;
 	if (SourceDist > gFollowPedSourceDist + Dist * MaxChange) {
-		// something without code in the finished game stood here, inferred from the comparison
+		//! GUESS: something without code in the finished game stood here, inferred from the comparison
 	} else
 		gFollowPedSourceDist = SourceDist;
 	TheCamera.m_bCamDirectlyBehind = false;
@@ -3310,6 +3316,7 @@ CCam::GetLookOverShoulderPos(CEntity *target, CPed *cop, CVector &targetCoors, C
 
 	CVector CopCoors = cop->GetPosition();
 	CVector CopToTarget = targetCoors - CopCoors;
+	//! MAYBE: where the shared zero comes from is not known
 	float horizontal = 0.0f;
 	CVector Side = CrossProduct(CopToTarget, CVector(horizontal, horizontal, 1.0f));
 	Side.Normalise();
@@ -3424,7 +3431,8 @@ CCam::ShrinkCamUntilItFits(float minNear)
 		nearClip = RslCameraGetNearClipPlane(Scene.camera);
 		if (nearClip < minNear)
 			break;
-		// the offset is copied once more through its RslV3 part (seen in the frame), how it was written is not known
+		//! GUESS: the offset is copied once more through its RslV3 part (seen in the frame), how it was written is not
+		//! known
 		if (!CWorld::TestSphereAgainstWorld(Source + (const RslV3 &)(nearClip * Front),
 				(nearClip * t) * CamSphereRadiusMult, CamTargetEntity, true, false, false, false, false, false, false,
 				false))

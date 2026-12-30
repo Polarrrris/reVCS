@@ -354,6 +354,7 @@ FindFile(int32 function, int32 result, int32 status)
 	}
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void
 GetDirectoryPath(char *path, const sCardRequest &request)
 {

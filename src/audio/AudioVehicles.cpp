@@ -1489,6 +1489,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 					engineSoundType, 64, TRUE, params);
 			}
 		} else {
+			//! MAYBE: how the tests for it are nested is chosen for the match
 			bool stuckInSand;
 			if (params.m_VehicleType == VEHICLE_TYPE_CAR) {
 				if (((CAutomobile *)params.m_pVehicle)->bStuckInSand)

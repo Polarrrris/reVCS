@@ -245,6 +245,7 @@ NodeUpdateCallBackWithVelocityExtractionSkinned(AnimBlendNodeData *node, void *a
 		pos.x -= trans.x;
 		pos.y -= trans.y;
 		xform->t = pos;
+		//! FAKE: an empty branch in place of a condition the other way round
 		if (xform->t.z < -0.8f) {
 		} else {
 			if (xform->t.z < -0.4f)

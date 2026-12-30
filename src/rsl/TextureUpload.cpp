@@ -72,6 +72,7 @@ void
 UploadTexture(
 	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address)
 {
+	//! MAYBE: that these values are calculated this early is needed for the match
 	uint32 logBufferWidth = logWidth - 6;
 	if (logWidth <= 5)
 		logBufferWidth = 0;

@@ -150,6 +150,7 @@ RslStreamClose(RslStream *stream, void *data)
 		int32 type = stream->type;
 		if (type == rslSTREAMFILE)
 			RslfClose(stream->file);
+		//! FAKE: the type is tested for rslSTREAMFILE a second time
 		if (type != rslSTREAMFILE && type != rslSTREAMMEMORY)
 			return false;
 		delete stream;

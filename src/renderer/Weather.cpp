@@ -146,6 +146,7 @@ CWeather::Update()
 	}
 
 	// Rain
+	//! MAYBE: a variable up to the end of the calculation is needed for the match
 	float newRain;
 	if (NewWeatherType == WEATHER_RAINY || NewWeatherType == WEATHER_HURRICANE) {
 		newRain = ((CTimer::m_snTimeInMilliseconds >> 14) & 1) * 0.33f;
@@ -176,7 +177,8 @@ CWeather::Update()
 		Foggyness = 0.0f;
 	else
 		Foggyness = 1.0f - InterpolationValue;
-	if (OldWeatherType == WEATHER_FOGGY) // not NewWeatherType: an error of the original
+	//! @bug not NewWeatherType
+	if (OldWeatherType == WEATHER_FOGGY)
 		Foggyness += InterpolationValue;
 
 	// Extra sunnyness

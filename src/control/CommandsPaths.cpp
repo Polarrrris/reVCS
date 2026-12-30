@@ -135,7 +135,7 @@ CRunningScript::CommandGetClosestCharNode(int32 command)
 	z = GetGroundZ(x, y, z);
 	int32 node = gpThePaths->FindNodeClosestToCoors(CVector(x, y, z), 1, 800.0f, true, false, false, false);
 	CVector pos = gpThePaths->m_pathNodes[node].GetPosition();
-	// as FindNodeCoorsForScript; element -1 lies in front of the array
+	//! @bug without a node element -1 is read, in front of the array, as in FindNodeCoorsForScript
 	PC_ONLY(if (node < 0) pos = CVector(0.0f, 0.0f, 0.0f);)
 	ScriptParams[0] = *(int32 *)&pos.x;
 	ScriptParams[1] = *(int32 *)&pos.y;

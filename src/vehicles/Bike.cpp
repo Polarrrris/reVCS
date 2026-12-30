@@ -148,7 +148,7 @@ CBike::CBike(int32 id, uint8 CreatedBy) : CVehicle(CreatedBy)
 		colModel->numLines = 4;
 		colModel->lines = new CColLine[4];
 	}
-	// BUG? this would make more sense in the if above
+	//! @bug probably: this would make more sense in the if above
 	colModel->lines[0].p0.z = FAKESUSPENSION;
 
 	SetupSuspensionLines();
@@ -190,6 +190,7 @@ CBike::SetupModelNodes()
 	CElementGroupModelInfo::FillNodeArray((RslElementGroup *)m_rslObject, m_aBikeNodes);
 }
 
+//! MAYBE: this helper and the next two are ours, whether the original had them is not known
 static inline RslNode *
 GetSuspensionNode(CBike *bike, CVehicleModelInfo *mi, int16 i, RslNode *node, float &suspOffset)
 {
@@ -343,7 +344,8 @@ CBike::SetComponentRotation(int32 component, CVector rotation)
 	CMatrix mat(RslNodeGetMatrix(m_aBikeNodes[component]), false);
 	CVector pos = mat.GetPosition();
 	mat.SetRotateX(DEGTORAD(rotation.x));
-	mat.SetRotateY(DEGTORAD(rotation.y)); // BUG: every one of them replaces the one before
+	//! @bug every one of them replaces the one before
+	mat.SetRotateY(DEGTORAD(rotation.y));
 	mat.SetRotateZ(DEGTORAD(rotation.z));
 	mat.Translate(pos);
 	mat.UpdateRW();
@@ -592,8 +594,8 @@ CBike::ProcessControl()
 
 	GetAutoPilot()->SetSlowedDownBecauseOfCars(false);
 	GetAutoPilot()->SetSlowedDownBecauseOfPeds(false);
-	// a guess: between the two flags above and the call the original reads something through a pointer and writes the
-	// same value back (only the order of the instructions shows it); which member it is cannot be told
+	//! GUESS: between the two flags above and the call the original reads something through a pointer and writes the
+	//! same value back (only the order of the instructions shows it); which member it is cannot be told
 	pHandling->Flags = pHandling->Flags;
 
 	int32 unkValue = 0;
@@ -774,6 +776,7 @@ CBike::ProcessControl()
 			} else if (m_aWheelTimer[BIKESUSP_R1] == 0.0f && m_aWheelTimer[BIKESUSP_R2] == 0.0f) {
 				fDx = fDAxisXExtra;
 				if (GetForward().z < 0.0f) {
+					//! GUESS: an empty macro, inferred from the order of the instructions
 					do {
 					} while (0);
 					res.x *= MinF(0.3f * Abs(pBikeHandling->fStoppieAng - GetForward().z), 0.1f) + 0.9f;
@@ -811,7 +814,7 @@ CBike::ProcessControl()
 		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
 
 		if (!bVehicleColProcessed && GetMoveSpeed().x == 0.0f && GetMoveSpeed().y == 0.0f && GetMoveSpeed().z == 0.0f &&
-			// BUG? m_aSuspensionSpringRatioPrev[3] is checked twice in the game. also, why 3?
+			//! @bug probably: m_aSuspensionSpringRatioPrev[3] is checked twice. Also, why 3?
 			m_aSuspensionSpringRatioPrev[3] != 1.0f)
 			makeStatic = true;
 
@@ -888,7 +891,7 @@ CBike::ProcessControl()
 		m_pDamageEntity = nil;
 		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
 		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		// missing. BUG?
+		//! @bug probably: this is missing
 		//		m_fTireTemperature = 1.0f;
 
 		if (bIsStanding && m_rideAnim.m_fWheelAngle < DEGTORAD(20.0f))
@@ -1079,8 +1082,8 @@ CBike::ProcessControl()
 				springDirections[3] = -normal;
 		}
 
-		// the game has code here that never runs. Vice City has some as well, for speeds below 0.01f; what it does is a
-		// guess, its size is right
+		//! GUESS: the game has code here that never runs. Vice City has some as well, for speeds below 0.01f; what it
+		//! does is a guess, its size is right
 		if (strongGrip1)
 			for (int32 i = 0; i < 4; i++) {
 				contactSpeeds[i] = GetSpeed(contactPoints[i]);
@@ -1453,11 +1456,11 @@ CBike::ProcessControl()
 			m_fBrakePedal - m_fGasPedal > 0.9f && fwdSpeed > 0.02f && !bIsHandbrakeOn) {
 			m_fBrakeDestabilization += CGeneral::GetRandomNumberInRange(0.5f, 1.0f) * 0.2f * CTimer::GetTimeStep();
 			if (m_aSuspensionSpringRatio[BIKESUSP_R1] < 1.0f || m_aSuspensionSpringRatio[BIKESUSP_R2] < 1.0f) {
-				// BUG: this clamp makes no sense and the arguments seem swapped too
+				//! @bug this clamp makes no sense and the arguments seem swapped too
 				ApplyTurnForce(contactPoints[BIKESUSP_R1],
 					MinF(MaxF(fwdSpeed, 0.5f), 0.2f) * Sin(m_fBrakeDestabilization) * m_fTurnMass * 0.03f * GetRight());
 			} else {
-				// BUG: this clamp makes no sense and the arguments seem swapped too
+				//! @bug this clamp makes no sense and the arguments seem swapped too
 				ApplyTurnForce(contactPoints[BIKESUSP_R1],
 					MinF(MaxF(fwdSpeed, 0.5f), 0.2f) * Sin(m_fBrakeDestabilization) * m_fTurnMass * 0.007f *
 						GetRight());
@@ -2882,7 +2885,7 @@ CBike::BurstTyre(uint8 wheel, bool applyForces)
 		}
 	}
 
-	// BUG: wheel is no longer one of these after the switch above
+	//! @bug wheel is no longer one of these after the switch above
 	CPed *driver = pDriver;
 	if (driver) {
 		if (wheel == CAR_PIECE_WHEEL_LF &&

@@ -80,7 +80,7 @@ cTextureListMaker::Make(const sTextureDescription *texture, uint64 *tex0) // 0x2
 			UploadTexture(
 				list, texture->m_clutFormat, 3, 1, clutBits << 1, texture->m_clut, m_clutSpace[texture->m_context]);
 		current += 0x80;
-		// the format of the texture instead of the format of the colours: a mistake of the original
+		//! @bug the format of the texture instead of the format of the colours
 		*tex0 = (uint64)(m_clutSpace[texture->m_context] >> 6) << 37 | (uint64)texture->m_format << 51 | 1ULL << 61;
 	}
 	if (texture->m_data) {
@@ -135,6 +135,7 @@ cTextureListMaker::Make(const sTextureDescription *texture, uint64 *tex0) // 0x2
 		packet->regs[3].value = 0x42; // any value
 
 		space = m_textureSpace[texture->m_context];
+		//! MAYBE: set before the branch, needed for the match
 		uint64 useAlpha = 1ULL << 34; // TCC, set before the branch as in LoadTexture (Display.cpp)
 		if (texture->m_alpha)
 			*tex0 |= PackTexture(space >> 6, 1 << bufferWidth[0], texture->m_format, texture->m_logWidth,

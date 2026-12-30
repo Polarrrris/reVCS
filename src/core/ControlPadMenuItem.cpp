@@ -187,7 +187,8 @@ cControlPadMenuItem::Load(TiXmlElement *element)
 			line.y = atoi(text);
 		text = child->Attribute(GetMenuTag(MENUTAG_PAD_TEXT_KEY, 0).c_str());
 		if (text) {
-			if (strlen(text) > 8) // one too many: the end of the text needs a place too
+			//! @bug one too many: the end of the text needs a place too
+			if (strlen(text) > 8)
 				return false;
 			strcpy(line.key, text);
 		}

@@ -106,6 +106,7 @@ unk_199bb8() // 0x199BB8
 	return TheCamera.m_WideScreenOn;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline cPedFight *
 GetFightIfPed(CEntity *ped)
 {

@@ -131,6 +131,7 @@ CMissionTextOffsets::Load(uint32 table_size, size_t file, uint32 *bytes_read, in
 	uint32 num = table_size / sizeof(Entry);
 	uint16 i = 0;
 	if (i < table_size / sizeof(Entry))
+		//! MAYBE: a for loop does not match
 		do {
 			char offset[4];
 			for (uint16 j = 0; j < 8; j++) {
@@ -226,7 +227,8 @@ UnicodeToAnsi(uint16 *src)
 	return aStr;
 }
 
-// 0x3325B0. 256 characters and the end are one byte more than the buffer holds: a bug of the original
+// 0x3325B0
+//! @bug 256 characters and the end are one byte more than the buffer holds
 char *
 UnicodeToAsciiForSaveLoad(uint16 *src)
 {

@@ -131,6 +131,7 @@ CPathSearch::Step(tPathRequest *request)
 				continue;
 			}
 			m_open.Remove(list, found, prev, m_pool);
+			//! FAKE: the parent is set separately in all three branches, the last lines of the first two are the same
 			uint16 parent = best - m_pool;
 			node->parent = parent;
 			node->estimate = found->estimate;
@@ -232,7 +233,7 @@ CPathGraph::GetNeighbours(uint16 node, int32 *num, tNeighbour *neighbours, bool 
 			continue;
 		if (gpThePaths->m_pathNodes[neighbours[*num].id].bDisabled && (m_flags & 1) == 0)
 			continue;
-		// i and not *num: a mistake of the original, wrong after a skipped link
+		//! @bug i and not *num, wrong after a skipped link
 		neighbours[*num].dist = GetDistance(node, neighbours[i].id);
 		(*num)++;
 	}

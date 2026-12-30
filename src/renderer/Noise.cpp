@@ -33,6 +33,7 @@ CNoise::Get(float x, float y)
 	tNoise values[2];
 	tNoise current[4];
 	tNoise next[4];
+	//! FAKE: a second counter with the value of i
 	uint32 octave = 0;
 	tNoise *p = current, *q = next;
 	for (uint32 i = 0; i < 3; i++, p++, q++)
@@ -90,7 +91,8 @@ CNoise::GetOctave(tNoise *current, tNoise *next, uint32 octave, float x, float y
 	tNoise corners[4];
 	weights.x = (1.0f - u) * (1.0f - v);
 	weights.y = u * (1.0f - v);
-	weights.z = u * v; // should be (1 - u) * v: a mistake of the original
+	//! @bug should be (1 - u) * v
+	weights.z = u * v;
 	weights.w = u * v;
 	tNoise **field = m_fields[0];
 	corners[0] = field[ix][iy];

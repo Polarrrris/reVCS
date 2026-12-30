@@ -942,7 +942,8 @@ CCamera::Process()
 	float deltaBeta = 0.0f;
 	bool lookLRBVehicle = false;
 	CVector CamLeft, CamSource, CamFront, CamUp;
-	CVector unused1, unused2, unused3; // the frame has 0x30 bytes here that no instruction touches
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused1, unused2, unused3;
 	CVector CamRight, Target;
 
 	m_bJust_Switched = false;
@@ -1146,7 +1147,7 @@ CCamera::Process()
 				CamUp = CrossProduct(CamFront, CamRight);
 				CamUp.Normalise();
 			}
-			// BUG: FOV was already interpolated but m_fFOVWhenInterPol was not
+			//! @bug FOV was already interpolated but m_fFOVWhenInterPol was not
 			if (m_fFOVWhenInterPol != 0.0f)
 				FOV = m_fFOVWhenInterPol;
 			else
@@ -2916,6 +2917,7 @@ CCamera::CamControl()
 		m_bCullZoneChecksOn = true;
 	else
 		m_bCullZoneChecksOn = false;
+	//! MAYBE: read before the first test, needed for the match
 	bool restoreByJumpCut = m_bRestoreByJumpCut;
 	if (m_bCullZoneChecksOn == true || restoreByJumpCut) {
 		if (CCullZones::CamCloseInForPlayer())
@@ -3489,7 +3491,7 @@ CCamera::CamControl()
 						deadPedDist = 2.25f;
 					if (FindPlayerPed()->m_pPointGunAt || FindPlayerPed()->bForcedFreeAim) {
 						CPed *target = (CPed *)FindPlayerPed()->m_pPointGunAt;
-						// BUG: this need not be a ped!
+						//! @bug this need not be a ped
 						if (target && (target->GetPedState() == PED_DEAD || target->GetPedState() == PED_DIE)) {
 							targetDead = true;
 							pedDist = deadPedDist;
@@ -4090,6 +4092,7 @@ CCam::CacheLastSettingsDWCineyCam()
 }
 
 // name ours
+//! MAYBE: a helper of ours, whether the original had one is not known
 inline float
 RandomInRange(const float &low, float high)
 {
@@ -4410,8 +4413,8 @@ CCam::Process_DW_HeliChaseCam(bool bCheckOnly)
 		camPos = SmoothedPos + gDWHeliChaseSmoothing * delta;
 	}
 
-	// inferred from the registers of fraction: the original has a test about here that sets something nobody reads
-	// afterwards. What it tests and sets is not known (several forms give the same code)
+	//! GUESS: inferred from the registers of fraction: the original has a test about here that sets something nobody
+	//! reads afterwards. What it tests and sets is not known (several forms give the same code)
 	if (heli.m_bSmooth)
 		closer = 0.0f;
 
@@ -4569,6 +4572,7 @@ CCam::Process_DW_CamManCam(bool bCheckOnly)
 	if (fraction < gDWCamManZoomFraction) {
 		float zoom;
 		if (fraction / gDWCamManZoomFraction >= 0.0f) {
+			//! MAYBE: a second division for the same value, needed for the match
 			zoom = fraction / gDWCamManZoomFraction;
 			zoom = MinF(zoom, 1.0f);
 		} else
@@ -4674,6 +4678,7 @@ CCam::Process_DW_BirdyCam(bool bCheckOnly)
 				top1.z -= CGeneral::GetRandomNumberInRange(1.0f, maxZ - 0.5f * minZ);
 				sight = top1 - targetPos;
 				sight.Normalise();
+				//! MAYBE: a variable of its own is needed for the match
 				float minSightDist = 0.0f;
 				sight += targetPos;
 				if (gDWBirdySightDist > minSightDist) {

@@ -164,8 +164,8 @@ CPed::SetObjective(eObjective newObj)
 				bStartWanderPathOnFoot = true;
 				return;
 			}
-			// fall through
-		// a third case value above 38 must exist here (shape of the tree), which one is a guess
+		// fall through
+		//! GUESS: a third case value above 38 must exist here (shape of the tree), which one is a guess
 		case OBJECTIVE_FLEE_CAR:
 		default:
 			m_objective = newObj;
@@ -321,7 +321,8 @@ CPed::SetObjective(eObjective newObj, void *entity)
 			if (!InVehicle())
 				return;
 			break;
-		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT: // a third case value below 16, which one is a guess
+		//! GUESS: a third case value below 16, which one is a guess
+		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
 		default: break;
 		}
 	}
@@ -912,6 +913,7 @@ CPed::RestorePreviousObjective()
 }
 
 // name ours
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline float
 GetShotRange(const CWeaponInfo *info)
 {
@@ -3505,7 +3507,7 @@ CPed::ProcessBeingJacked()
 		AdjustFrontSeatPosition(pos);
 		pos.x = -pos.x;
 		offset = Multiply3x3(matrix, pos);
-		// unused, inferred from the size of the frame; number and place found by trying
+		//! GUESS: unused, inferred from the size of the frame; number and place found by trying
 		CVector unused1, unused2, unused3;
 		matrix.Translate(offset);
 		unused.SetUnity();
@@ -3718,7 +3720,7 @@ CPed::EnterCar()
 	}
 	CVector posForDoor;
 	posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor, this);
-	// inferred from SetEnterCar_AllClear; the clamped height is no longer used
+	//! GUESS: inferred from SetEnterCar_AllClear; the clamped height is no longer used
 	float zDiff = posForDoor.z - GetPosition().z;
 	if (zDiff < 0.0f)
 		zDiff = 0.0f;
@@ -4819,6 +4821,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 	}
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline CVector
 GetNodeOffset(const CVector &point, const CVector &origin)
 {
@@ -4917,7 +4920,8 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 	}
 	if (HasNextPathNode()) {
 		CVector2D dist;
-		GetNextPathNodePos(dist); // the position itself, not the distance to it: a mistake of the original
+		//! @bug the position itself, not the distance to it
+		GetNextPathNodePos(dist);
 		if (dist.MagnitudeSqr() < seekPosDist.MagnitudeSqr()) {
 			GetNextPathNodePos(*bestCoords);
 			return true;
@@ -5148,7 +5152,7 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 			if (!local)
 				result = bike->GetMatrix() * result;
 		} else {
-			// the original does not assign it: vehDoorOffset is read uninitialised
+			//! @bug vehDoorOffset is read without a value
 			PedAnimInfo->GetOffset(veh->GetAnimGroupId(), veh->GetJumpOnAnim(true));
 			vehDoorOffset.x += seatPosMult * veh->pHandling->fSeatOffsetDistance;
 			if (component == CAR_DOOR_LR || component == CAR_DOOR_RR)

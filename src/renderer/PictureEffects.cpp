@@ -346,6 +346,7 @@ SoftenPicture(CRGBA colour) // 0x2BA280
 	uint32 numStrips = width >> 5;
 	uint32 num = (numStrips + 1) * 6;
 	sGsList *list = (sGsList *)gDisplayList.Alloc(num * 16 + 0x20);
+	//! MAYBE: calculated before the list is written, needed for the match
 	uint32 direct = (num + 1) | 0x51000000;
 	list->dma = (num + 1) | 0x10000000;
 	list->vif0 = 0;
@@ -855,6 +856,7 @@ NextStrip(uint32 end, int32 *atEnd, float x) // 0x2E7E78
 inline uint64
 HalfColour(const CRGBA &c)
 {
+	//! MAYBE: only blue has a variable of its own, needed for the match
 	uint64 b = c.b;
 	return (uint64)(c.a >> 1) << 24 | (b >> 1) << 16 | (uint64)(c.g >> 1) << 8 | (uint64)(c.r >> 1);
 }
@@ -921,6 +923,7 @@ MakeTexturedRectangle(const sDisplayRect *source, const sDisplayRect *dest, uint
 	p += 6;
 	while (!sourceEnd) {
 		s = NextStrip(source->x + source->w, &sourceEnd, s);
+		//! MAYBE: a variable of its own is needed for the match
 		float mapped = toDest.scale * s + toDest.offset;
 		if (d <= mapped) {
 			left = d;

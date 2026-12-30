@@ -148,7 +148,8 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	bCreatedAsPoliceVehicle = false;
 	bRestingOnPhysical = false;
 	bParking = false;
-	bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f; // never true
+	//! @bug never true
+	bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f;
 	bIsVan = false;
 	bIsBig = false;
 	bIsBus = false;
@@ -1461,8 +1462,8 @@ CVehicle::FlyingControl(
 	if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
 		pad = CPad::GetPad(0);
 
-	// name ours, nothing sets it: the code behind it is not in the binary, but it was still there when the common
-	// expressions were moved
+	//! GUESS: name ours, nothing sets it: the code behind it is not in the binary, but it was still there when the
+	//! common expressions were moved
 	bool bNoControl = false;
 
 	// the speed through the air
@@ -3041,7 +3042,8 @@ CVehicle::AddBowSplashes(const RslRGBA &jetColor, const RslRGBA &splashColor, fl
 
 		// more on the outer side of a bend
 		CVector turnSpeed = GetTurnSpeed();
-		CVector unused;  // a hole in the original's stack frame
+		//! GUESS: unused, inferred from the size of the frame
+		CVector unused;
 		float turn = turnSpeed.z * 70.0f;
 		if (turn > 0.0f)
 			dirRight += turn * dirRight;

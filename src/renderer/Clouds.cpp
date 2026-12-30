@@ -157,7 +157,8 @@ CClouds::Render()
 				uint8 intensity = (int32)(starintens * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f)); // twinkle
 				float w = szx * 0.8f;
 				float width = StarSizes[i % 9] * w;
-				float size = StarSizes[i % 9]; // inferred: the index is calculated twice before szy is read
+				//! FAKE: the index is calculated twice, before szy is read
+				float size = StarSizes[i % 9];
 				float h = szy * 0.8f;
 				float height = size * h;
 				CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z, width, height, intensity,
@@ -220,7 +221,8 @@ CClouds::Render()
 			worldpos.z = CoorsOffsetZ[i] * 40.0f + 40.0f;
 			REPLAY(ReplayKey(0x640 + i);)
 
-			bool blocked = false; // inferred: the original does not share the constant with bCloudOnScreen
+			//! FAKE: a variable of its own: the original does not share the constant with bCloudOnScreen
+			bool blocked = false;
 			if (CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)) {
 				sundx = screenpos.x - CCoronas::SunScreenX;
 				sundy = screenpos.y - CCoronas::SunScreenY;
@@ -279,7 +281,7 @@ CClouds::Render()
 			}
 		}
 		CSprite::FlushSpriteBuffer();
-		// inferred: an empty loop at the end of the block, as a macro that is empty in the finished game leaves it
+		//! GUESS: an empty loop, as a macro that is empty in the finished game leaves it
 		do {
 		} while (0);
 	}

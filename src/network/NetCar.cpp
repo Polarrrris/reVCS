@@ -144,8 +144,8 @@ CNetCar::Render()
 {
 }
 
-// inferred: nothing but the fetch of the state is left of it; the block behind it in PreRender is deleted, but it
-// separates the code before and after
+//! GUESS: nothing but the fetch of the state is left of it; the block behind it in PreRender is deleted, but it
+//! separates the code before and after
 inline bool
 AddWheelDirtAndWater(CColPoint &colpoint, int32 drawParticles)
 {

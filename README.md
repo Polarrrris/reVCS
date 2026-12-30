@@ -2,7 +2,7 @@
 
 GTA: Vice City Stories, decompiled from the PlayStation 2 version to C++, running natively on Windows and Linux (x86-64, and ARM64 handhelds) with a Vulkan renderer.
 
-This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **all 8,123 functions compile to the same instructions as the original** (795,348 instructions). In some places more than one way to write the code gives the same instructions, so the form here need not be the one of the original source. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
+This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **all 8,123 functions in this source that were compared compile to the same instructions as the original** (795,348 instructions). Not included: the libraries in the executable (Sony's, the C library, Lua, zlib), about 430 functions that nothing in the game calls, most of them left over from multiplayer, and the functions the compiler makes to set up global variables, of which some still differ. In some places more than one way to write the code gives the same instructions, so the form here need not be the one of the original source. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
 
 - **Vulkan** through [librw](https://github.com/aap/librw), with the Vulkan backend of [librw-vulkan](https://github.com/Polarrrris/librw-vulkan)
 - **The game at its original 30 Hz, the picture at the rate of the screen**: camera, people, vehicles and moving parts are interpolated
@@ -86,6 +86,17 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `vendor/` | librw and glslang |
 
 `package/` builds the downloads. `cmake/game_files.txt` lists the decompiled files; the others were written for this port. Addresses in comments are those of the original executable. Flags are called `LCS_...` because the port shares its platform layer with one for Liberty City Stories.
+
+Every function gives the same instructions as the original, but the same instructions can come from different source. Where the source is in doubt, a mark says how much:
+
+| Mark | Meaning |
+|---|---|
+| `//! FAKE:` | not natural, only there to get the same instructions; the original surely or probably looked different |
+| `//! GUESS:` | something certainly stood here, but what it was is guessed |
+| `//! MAYBE:` | plausible, but not proved, for example a small helper function of ours |
+| `//! @bug` | a mistake of the original game, kept as it is ("probably" where that is not certain) |
+
+"name ours" in a comment means that only the name is not known.
 
 The form of the source is set in `.clang-format`. `./format.sh` applies it, and GitHub checks it after every change.
 

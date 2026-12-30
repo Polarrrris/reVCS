@@ -1034,13 +1034,14 @@ CRunningScript::CommandGetRandomCarOfTypeInArea(int32 command)
 			continue;
 		if (pVehicle->GetModelIndex() != ScriptParams[4] && ScriptParams[4] >= 0)
 			continue;
+		//! MAYBE: the variable is used for the new value as well, needed for the match
 		uint8 createdBy = pVehicle->VehicleCreatedBy;
 		if (createdBy != RANDOM_VEHICLE)
 			continue;
 		if (!pVehicle->IsWithinArea(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)))
 			continue;
 		handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-		// through the local, inferred: the constant is not shared with VEHICLE_APPEARANCE_BIKE in the original
+		//! FAKE: through a variable: the constant is not shared with VEHICLE_APPEARANCE_BIKE in the original
 		createdBy = MISSION_VEHICLE;
 		pVehicle->VehicleCreatedBy = createdBy;
 		++CCarCtrl::NumMissionCars;
@@ -2521,7 +2522,7 @@ CRunningScript::CommandSetCarStayInFastLane(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	// the wrong way round in the original
+	//! @bug the wrong way round
 	if (ScriptParams[1])
 		pVehicle->GetAutoPilot()->SetStayInFastLane(false);
 	else

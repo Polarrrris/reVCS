@@ -233,8 +233,8 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 					}
 				}
 				if (params.m_pTransmission->fMaxVelocity > 0.0f) {
-					// inferred: the original has a barrier for the first cse pass here, as an empty statement macro
-					// (debug output of another build) leaves it
+					//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the first
+					//! cse pass here
 					do {
 					} while (0);
 					if (isMoped || isGolfCart)
@@ -612,8 +612,8 @@ cAudioManager::ProcessNetEngineDamage(cNetVehicleParams &params)
 	return false;
 }
 
-// 0x378 lies behind the end of the state of a car (0x370): the original reads the status of the doors where the state
-// has none
+//! @bug 0x378 lies behind the end of the state of a car (0x370): the status of the doors is read where the state has
+//! none
 struct tNetDoorStatus {
 	uint8 unk_0[0x378];
 	uint8 m_status[6];

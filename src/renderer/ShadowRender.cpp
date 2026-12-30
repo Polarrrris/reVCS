@@ -106,8 +106,10 @@ RenderShadow(CVector *base, sVertexLong *vertices, uint32 numVertices, uint32 co
 	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)FALSE);
 	if (numVertices >= 1024)
 		return;
-	CVector offset3D; // unused, inferred from the size of the frame; type, number and place found by trying
-	CRGBA full; // unused, inferred from the size of the frame; type, number and place found by trying
+	//! GUESS: unused, inferred from the size of the frame; type, number and place found by trying
+	CVector offset3D;
+	//! GUESS: unused, inferred from the size of the frame; type, number and place found by trying
+	CRGBA full;
 	CRGBA quarter;
 	quarter.r = (uint8)colour >> 2;
 	quarter.g = (uint8)(colour >> 8) >> 2;

@@ -145,6 +145,7 @@ ViBufferAddDma(sViBuffer *f) // 0x273be8
 	int32 done = (piece + f->m_num - f->m_dmaStart) % f->m_num;
 	f->m_dmaStart = (f->m_dmaStart + done) % f->m_num;
 	f->m_dmaNum -= done;
+	//! MAYBE: start and first apart from each other are needed for the match
 	int32 start = (f->m_dmaStart + f->m_dmaNum) % f->m_num;
 	int32 num = f->m_readBytes / VI_PIECE_SIZE;
 	f->m_readBytes -= num * VI_PIECE_SIZE;
@@ -288,6 +289,7 @@ ViBufferFlush(sViBuffer *f) // 0x2742d0
 	SignalSema(f->m_semaphore);
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline bool
 IsInRegion(int32 pos, int32 start, int32 len, int32 size)
 {
@@ -299,6 +301,7 @@ int32
 ViBufferModifyTimeStamps(sViBuffer *f, sTimeStamp *ts) // 0x274328
 {
 	bool bGoOn = true;
+	//! MAYBE: a variable of 16 bits is needed for the match
 	int16 noTime = TS_NONE;
 	int32 i = (f->m_putTimeStamp - f->m_countTimeStamps + f->m_numTimeStamps) % f->m_numTimeStamps;
 	int32 size = f->m_num * VI_PIECE_SIZE;

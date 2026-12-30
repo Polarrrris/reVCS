@@ -712,8 +712,7 @@ CTheScripts::Init(bool loading)
 		UsedObjectArray[i].index = 0;
 	}
 	NumberOfUsedObjects = 0;
-	// inferred: the original has a barrier for the scheduler here, as an empty statement macro (debug output of another
-	// build) leaves it
+	//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the scheduler here
 	do {
 	} while (0);
 	if (ScriptSpace)
@@ -1027,6 +1026,7 @@ CTheScripts::GetNewUniqueScriptSphereIndex(int32 index)
 int32
 CTheScripts::GetActualScriptSphereIndex(int32 index, CRunningScript *script)
 {
+	//! MAYBE: taken before the test for -1, needed for the match
 	uint16 i = index;
 	if (index != -1) {
 		if ((uint32)index >> 16 == ScriptSphereArray[i].m_Index)
@@ -2209,7 +2209,8 @@ CRunningScript::LocateCollectiveCarCommand(int32 command, uint32 *pIp)
 	result = true;
 	CCollectives *pCollectives = CCollectives::GetInstance();
 	int32 numPeds = pCollectives->GetNumPeds(ScriptParams[0]);
-	for (uint16 i = 0; i < numPeds && result; i += 2) { // every second ped is left out: an error of the original
+	//! @bug every second ped is left out
+	for (uint16 i = 0; i < numPeds && result; i += 2) {
 		CEntity *pEntity = pCollectives->GetPed(ScriptParams[0], i);
 		if (pEntity->IsPed()) {
 			CPed *pPed = (CPed *)pEntity;
@@ -2305,7 +2306,8 @@ CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32 *pIp)
 	result = true;
 	CCollectives *pCollectives = CCollectives::GetInstance();
 	int32 numPeds = pCollectives->GetNumPeds(ScriptParams[0]);
-	for (uint16 i = 0; i < numPeds && result; i += 2) { // every second ped is left out: an error of the original
+	//! @bug every second ped is left out
+	for (uint16 i = 0; i < numPeds && result; i += 2) {
 		CEntity *pEntity = pCollectives->GetPed(ScriptParams[0], i);
 		if (pEntity->IsPed()) {
 			CPed *pPed = (CPed *)pEntity;

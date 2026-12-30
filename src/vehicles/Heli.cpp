@@ -676,7 +676,8 @@ CHeli::UpdateHelis()
 	int32 numHelisRequired = FindPlayerPed()->m_Wanted.NumOfHelisRequired();
 	for (int32 i = 0; i < NUM_HELIS; i++)
 		if (pHelis[i]) {
-			heli = pHelis[i]; // not used, but it keeps the branch of the original
+			//! FAKE: not used, but it keeps the branch of the original
+			heli = pHelis[i];
 			numHelis++;
 		}
 	if (CCullZones::PlayerNoRain() || CGame::currArea != 0)

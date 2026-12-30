@@ -219,6 +219,7 @@ CPedSeek::StartAgain()
 	way.m_to->SetDone(true);
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void
 SetPosition2D(CVector2D &dst, const CVector &pos)
 {

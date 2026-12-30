@@ -117,7 +117,8 @@ CSeekTargetPool::Get(uint16 index)
 	return &m_nodes[index];
 }
 
-// Are there num targets in the free list? The size of CSeekTarget is wrong for all kinds
+// Are there num targets in the free list?
+//! @bug the size of CSeekTarget is wrong for all kinds
 bool
 CSeekTargetPool::HasFree(CSeekTarget *targets, uint16 first, int32 num)
 {

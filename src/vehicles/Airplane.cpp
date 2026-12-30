@@ -259,7 +259,8 @@ CAirplane::ProcessFlight()
 	if (CTimer::GetTimeStep() <= 0.0f)
 		return;
 
-	CVector unused; // unused, inferred from the size of the frame
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	uint32 time = CTimer::GetTimeStep() * 20.0f;
 	m_nDamageWave += (uint32)(time *
 		CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR, 1.0f + PLANE_DAMAGE_WAVE_COUNTER_VAR));
@@ -524,9 +525,9 @@ CAirplane::PreRender()
 			staticProp = 0;
 	}
 
-	// inferred: a block that never runs, found to be dead only by the global passes of the compiler. No instruction of
-	// it is left, but the original has room for three more vectors in the frame, sets forward without using it, and has
-	// more expressions when gcse numbers its registers
+	//! GUESS: a block that never runs, found to be dead only by the global passes of the compiler. No instruction of it
+	//! is left, but the original has room for three more vectors in the frame, sets forward without using it, and has
+	//! more expressions when gcse numbers its registers
 	if (bShowDirections) {
 		right = GetRight();
 		up = GetUp();
@@ -818,7 +819,8 @@ CAirplane::FindPlaneCreationCoors(CVector *pos, CVector *dest, float *heading, f
 
 		CVector end = *dest + (*dest - *pos);
 		CWorld::AdvanceCurrentScanCode();
-		CColBox box; // not used; the stack frame has 48 bytes for it, the type is a guess
+		//! GUESS: unused, the frame has 48 bytes for it, the type is a guess
+		CColBox box;
 		CColSphere sphere;
 		sphere.Set(15.0f, *pos, 0, 0);
 		if (CWorld::GetIsLineOfSightClear(*pos, end, true, false, false, false, false, false, false, false))
@@ -868,6 +870,7 @@ CAirplane::AreWeInNoBigPlaneZone()
 	return false;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline bool
 PlaneGenerationIdle()
 {

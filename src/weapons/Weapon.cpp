@@ -1141,7 +1141,8 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource, CVehicle *vehicle
 		if (CHeli::TestBulletCollision(&source, &target, &bulletPos, 4)) {
 			for (int32 i = 0; i < 16; i++) {
 				CVector velocity(0.0f, 0.0f, 0.0f);
-				CVector unused; // unused, inferred from the size of the frame; number and place found by trying
+				//! GUESS: unused, inferred from the size of the frame; number and place found by trying
+				CVector unused;
 				CParticle::AddParticle(PARTICLE_SPARK, bulletPos, velocity, NULL, 0.0f, rotSpeed);
 			}
 		}
@@ -1943,7 +1944,7 @@ CWeapon::DoShotgunFire(eWeaponType weaponType, float shooterAngle, CEntity *shoo
 
 			CVector heliSource = fireSource;
 			CVector heliTarget = (target - fireSource) * 4.0f + fireSource;
-			// unused, inferred from the size of the frame; number and place found by trying
+			//! GUESS: unused, inferred from the size of the frame; number and place found by trying
 			CVector unused1, unused2, unused3, unused4;
 			CHeli::TestBulletCollision(&heliSource, &heliTarget, &aimPos, info->m_nDamage / 8, 1);
 
@@ -2341,7 +2342,7 @@ CWeapon::FireAreaEffect(CEntity *shooter, CVector *fireSource)
 				dir -= shooter->GetPosition();
 			} else
 				dir = aimAt->GetPosition() - shooter->GetPosition();
-			// unused, inferred from the size of the frame; number and place found by trying
+			//! GUESS: unused, inferred from the size of the frame; number and place found by trying
 			CVector unused1, unused2, unused3, unused4, unused5;
 			dir.Normalise();
 			dir *= 0.5f;
@@ -2416,6 +2417,7 @@ CWeapon::FireSniper(CEntity *shooter)
 	}
 
 	CVector dir, source;
+	//! MAYBE: two equal branches, needed for the match
 	if (isPlayer) // both cases are the same in the original
 	{
 		source = TheCamera.Cams[TheCamera.ActiveCam].Source;
@@ -2445,8 +2447,9 @@ CWeapon::FireSniper(CEntity *shooter)
 	else if (shooter->IsVehicle() && ((CVehicle *)shooter)->GetDriver())
 		CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_VEHICLE, shooter, ((CVehicle *)shooter)->pDriver, 1000);
 	else
+		//! GUESS: a macro that is empty in the finished game
 		do {
-		} while (0); // a macro that is empty in the finished game stood here
+		} while (0);
 
 	return true;
 }
@@ -2559,6 +2562,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 	CWorld::bIncludeBikers = true;
 	CWorld::pIgnoreEntity = shooter;
 	bool hit = false;
+	//! MAYBE: a variable for this one call, needed for the match
 	eWeaponType type = m_eWeaponType;
 	if (ProcessLineOfSight(
 			source, target, point, victim, type, shooter, true, true, true, true, true, true, false, true)) {
@@ -2610,7 +2614,8 @@ bool
 CWeapon::FireInstantHitFromCar(CVehicle *shooter, bool left, bool right)
 {
 	CVector target, source;
-	CVector gunflashPos; // not set for a bike without driver, as in the original
+	//! @bug not set for a bike without driver
+	CVector gunflashPos;
 	CColPoint point;
 	CEntity *victim = nil;
 	CPed *victimPed = nil;

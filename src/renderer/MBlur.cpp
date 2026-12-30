@@ -437,7 +437,8 @@ CMBlur::AddRenderFx(RslCamera *cam, RslRect *rect, float z, FxType type)
 bool
 CMBlur::MotionBlurOpen(RslCamera *cam)
 {
-	RslRect rect; // never used, but the original has room for it on the stack
+	//! GUESS: unused, inferred from the size of the frame
+	RslRect rect;
 	return false;
 }
 

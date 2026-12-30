@@ -1717,7 +1717,7 @@ cAudioManager::ProcessGarages()
 	uint8 state;
 	uint32 sampleIndex;
 	static uint8 iSound = 32;
-	// both set again at the door: inferred from the order of the instructions, no reason seen
+	//! FAKE: both are set again at the door, no reason seen
 	bool8 isStatic = TRUE, reflections = TRUE;
 	for (uint8 i = 0; i < CGarages::NumGarages; i++) {
 		CGarage &garage = CGarages::aGarages[i];

@@ -945,6 +945,7 @@ CPickups::RemoveUnnecessaryPickups(const CVector &center, float radius)
 {
 	for (int i = 0; i < NUMPICKUPS; i++) {
 		uint8 type = aPickUps[i].m_eType;
+		//! MAYBE: three times continue, needed for the match
 		if (type == PICKUP_ONCE_TIMEOUT) {
 			if (!IsWithinDistance(aPickUps[i].m_vecPos, center, radius))
 				continue;
@@ -962,7 +963,8 @@ CPickups::RemoveUnnecessaryPickups(const CVector &center, float radius)
 void
 CPed::CreateDeadPedMoney()
 {
-	CVector pos; // not used, but the original has room for it
+	//! GUESS: unused, inferred from the size of the frame
+	CVector pos;
 	if (!CGame::nastyGame)
 		return;
 	int mi = GetModelIndex();
@@ -1296,6 +1298,7 @@ CPickups::GetNewUniquePickupIndex(int32 slot)
 int32
 CPickups::GetActualPickupIndex(int32 index)
 {
+	//! MAYBE: taken before the test for -1, needed for the match
 	uint16 slot = index & 0xFFFF;
 	if (index != -1) {
 		if ((uint32)index >> 16 == aPickUps[slot].m_nIndex)

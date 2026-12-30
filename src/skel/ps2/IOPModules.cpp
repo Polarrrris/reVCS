@@ -102,6 +102,7 @@ bool
 FindIOPModule(const char *name, char *path)
 {
 	const char *directory = sDirectories;
+	//! MAYBE: a variable for the character is needed for the match
 	char delimiter = '\0';
 	do {
 		char *d;

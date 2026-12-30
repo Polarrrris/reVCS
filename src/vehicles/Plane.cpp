@@ -243,7 +243,7 @@ CPlane::ProcessControl()
 	// Explosion
 	uint32 frm;
 	if (m_bHasBeenHit) {
-		// BUG: since this is all based on frames, you can skip the explosion processing when you go into the menu
+		//! @bug since this is all based on frames, you can skip the explosion processing when you go into the menu
 		if (CEntity::GetModelIndex() == MI_AIRTRAIN) {
 			frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
 			if (frm == 20) {

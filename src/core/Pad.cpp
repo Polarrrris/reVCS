@@ -1821,8 +1821,8 @@ CPad::LookAroundUpDown()
 	return GetPad(0)->NewState.RightStickY;
 }
 // 286b78, new, name ours: whether m_nCrossPressTime is a time that lies more than 320 ms back; used by the map of the
-// menu. Out of the menu the original forgets the brackets behind the name of the function and takes its address as the
-// time
+// menu
+//! @bug out of the menu the brackets behind the name of the function are missing, so its address is taken as the time
 bool
 CPad::IsCrossHeld()
 {

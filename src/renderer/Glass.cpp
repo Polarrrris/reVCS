@@ -421,6 +421,7 @@ CGlass::RenderEntityInGlass(CEntity *entity)
 	fwdNorm.Normalise();
 	uint8 alpha = CalcAlphaWithNormal(&fwdNorm); // not used here, as in Vice City
 
+	//! MAYBE: a variable for the table is needed for the match
 	CBaseModelInfo **models = CModelInfo::ms_modelInfoPtrs;
 	CColModel *col = models[object->GetModelIndex()]->GetColModel();
 	if (col->numTriangles >= 2) {

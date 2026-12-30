@@ -586,6 +586,7 @@ public:
 	bool IsTrain() { return m_vehType == VEHICLE_TYPE_TRAIN; }
 	bool IsHeli() { return m_vehType == VEHICLE_TYPE_HELI; }
 	bool IsPlane() { return m_vehType == VEHICLE_TYPE_PLANE; }
+	//! MAYBE: a helper of ours, whether the original had one is not known
 	bool TestModelFlag(uint32 flag)
 	{
 		if (pHandling->ModelFlags & flag)

@@ -50,6 +50,7 @@ static inline int32
 GetLocalPlayerId()
 {
 	int32 id = -1;
+	//! GUESS: an empty macro, inferred from the order of the instructions
 	do {
 	} while (0);
 	return id;
@@ -459,7 +460,7 @@ CProjectileInfo::Update()
 					RemoveProjectile(info, projectile, true);
 				CWorld::bIncludeDeadPeds = includeDeadPeds;
 				CWorld::pIgnoreEntity = nil;
-				// after the delete, in the original too
+				//! @bug used after RemoveProjectile may have deleted it
 				projectile->SetMoveSpeed(CVector(projectile->GetMoveSpeed().x * 1.07f,
 					projectile->GetMoveSpeed().y * 1.07f, projectile->GetMoveSpeed().z * 1.07f));
 			} else if (info->m_eWeaponType == WEAPONTYPE_MOLOTOV) {

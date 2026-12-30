@@ -1361,7 +1361,7 @@ CBoat::BlowUpCar(CEntity *culprit, bool unk)
 	CParticleObject::AddObject(POBJECT_CAR_WATER_SPLASH, pos - right, splashDir, 0.0f, 75, splashColor, true);
 	DMAudio.PlayOneShot(m_audioEntityId, SOUND_WATER_FALL, 0.0f);
 
-	// BUG: the times are never reached here
+	//! @bug the times are never reached here
 	if (nGenerateWaterCircles && CTimer::GetTimeInMilliseconds() >= nGenerateWaterCircles) {
 		CVector circlePos = GetPosition();
 		float waterZ = 0.0f;

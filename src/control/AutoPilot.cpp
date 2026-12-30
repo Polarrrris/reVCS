@@ -85,6 +85,7 @@ CAutoPilot::GetRoutePoint(int32 n, CVector *point)
 	CVector pos2 = nodes.node2->GetPosition();
 	*point = (pos1 + pos2) * 0.5f;
 	CVector side;
+	//! MAYBE: y before x is needed for the match
 	side.y = pos2.x - pos1.x;
 	side.x = pos1.y - pos2.y;
 	side.z = 0.0f;

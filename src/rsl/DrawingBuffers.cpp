@@ -42,6 +42,7 @@ struct sListTag {
 		vif0 = vif0_;
 		vif1 = vif1_;
 	}
+	//! MAYBE: a helper of ours, whether the original had one is not known
 	void SetCall(sGsList *next, uint32 count, uint32 vif0_, uint32 vif1_)
 	{
 		uint32 tag = DMA_CALL_TAG | count;
@@ -263,6 +264,7 @@ cDrawingBuffers::Init(const sDrawingFormat &desc, bool reset) // 0x3316E0
 		0, m_page << 11, m_psm, m_desc.m_width, m_desc.m_height, 0, m_depthPage << 11, m_depthPsm, 1, test, 0);
 	m_clearList = CreateRectangleList(
 		m_desc.m_width, m_desc.m_height, 0, 0, 0, 0, m_clearTarget.GetOffsetX(), m_clearTarget.GetOffsetY());
+	//! FAKE: SetCall for a list that is empty; it gives the number of instructions the compiler's tables need
 	m_callClear.SetCall(m_clearList, 0, 0, 0);
 	uint32 i;
 	test = TEST_DEPTH(2);

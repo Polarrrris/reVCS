@@ -56,7 +56,8 @@ sDisplayState::sDisplayState()
 	((cShader *)skinShader)->End();
 }
 
-sDisplayState::~sDisplayState() // environment and environmentShader are forgotten
+//! @bug environment and environmentShader are not released
+sDisplayState::~sDisplayState()
 {
 	if (skinShader)
 		delete (cShader *)skinShader;

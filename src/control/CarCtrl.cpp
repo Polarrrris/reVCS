@@ -86,7 +86,7 @@ bool
 MayUseDisabledRoads(CVehicle *pVehicle)
 {
 	bool result = false;
-	// BUG: compares the type with traffic classes
+	//! @bug compares the type with traffic classes
 	if (((pVehicle->m_vehType == COPS || pVehicle->m_vehType == COPS_BIKE) &&
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel > 0) ||
 		pVehicle->bUnk268_28)
@@ -129,6 +129,7 @@ GetPositionAlongCurrentCurve(CVehicle *pVehicle)
 		pVehicle->GetAutoPilot()->m_nTimeToSpendOnCurrentCurve;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void
 GetPointOnCurrentCurve(CVehicle *pVehicle, CVector *pos, CVector *dir)
 {
@@ -158,10 +159,9 @@ CCarCtrl::GenerateOneRandomCar()
 	vecPlayerSpeed = FindPlayerSpeed();
 	gpTheZones->GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
 	pPlayer->m_nTrafficMultiplier = zone.carDensity * pPlayer->m_fRoadDensity;
-	// inferred: the original has a test here that only the later passes of the compiler find to be always false, and an
-	// empty loop note behind it;
+	//! GUESS: the original has a test here that only the later passes of the compiler find to be always false, with an
+	//! empty loop behind it. No instruction of it is left, so what it did is not known (debug code of another build?)
 	if (Max(numDebugCars, 0) > 0)
-		// no instruction of it is left, so what it did is not known (debug code of another build?)
 		do {
 			numDebugCars = 0;
 		} while (0);
@@ -782,8 +782,7 @@ CCarCtrl::ChooseModel(CZoneInfo *pZone, int32 *pClass)
 {
 	int32 model;
 	int32 i = 10;
-	// inferred: the original has a barrier for the scheduler here, as an empty statement macro (debug output of another
-	// build) leaves it
+	//! GUESS: an empty macro (debug output of another build?): the original has a barrier for the scheduler here
 	do {
 	} while (0);
 	int32 rnd = CGeneral::GetRandomNumberInRange(0, 1000); // once for all attempts
@@ -813,6 +812,7 @@ CCarCtrl::ChooseModel(CZoneInfo *pZone, int32 *pClass)
 		return -1;
 	CBaseModelInfo *mi = CModelInfo::GetModelInfo(model);
 	if (mi == nil || mi->GetColModel() == nil || mi->GetColModel()->boundingSphere.radius > 20.0f)
+		//! FAKE: `return -1` as above does not match
 		goto noModel;
 	return model;
 noModel:
@@ -939,8 +939,8 @@ CCarCtrl::RemoveDistantCars()
 	}
 }
 
-// inferred: in PossiblyRemoveVehicle the branches to the removals take their delay slots from the target, as after the
-// block of its own of such a macro; name ours
+//! FAKE: in PossiblyRemoveVehicle the branches to the removals take their delay slots from the target, as after the
+//! block of its own of such a macro; name ours
 #define REMOVE_VEHICLE(vehicle) \
 	do { \
 		CWorld::Remove(vehicle); \
@@ -958,6 +958,7 @@ CCarCtrl::RemoveCarsIfThePoolGetsFull()
 	int32 i = pool->GetSize();
 	float md = 10000000.0f;
 	CVehicle *pClosestVehicle = nil;
+	//! MAYBE: while (i--) does not match
 	if (i--) {
 		const CMatrix &matrix = TheCamera.GetMatrix();
 		do {
@@ -983,7 +984,8 @@ CCarCtrl::RemoveCarsIfThePoolGetsFull()
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
-	CVector vecPlayerPos, pos; // vecPlayerPos is set in the block below only, but used outside of it
+	//! @bug vecPlayerPos is set in the block below only, but used outside of it
+	CVector vecPlayerPos, pos;
 	if (!IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked && pVehicle->CanBeDeleted() &&
 		!CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle)) {
 		if (pVehicle->bFadeOut &&
@@ -1514,8 +1516,7 @@ CCarCtrl::FindAngleToWeaveThroughTraffic(
 		CWorld::ms_nCurrentScanCode++;
 	else {
 		CWorld::ClearScanCodes();
-		// inferred: the original has a barrier here, as an empty statement macro (debug output of another build) leaves
-		// it
+		//! GUESS: an empty macro (debug output of another build?): the original has a barrier here
 		do {
 		} while (0);
 		CWorld::ms_nCurrentScanCode = 1;
@@ -1544,6 +1545,7 @@ CCarCtrl::FindAngleToWeaveThroughTraffic(
 					WeaveThroughObjectsSectorList(s->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pVehicle, left, top, right,
 						bottom, &angleToWeaveLeft, &angleToWeaveRight);
 				}
+				//! FAKE: only one of the two is copied before the comparison
 			}
 			float newRight = angleToWeaveRight;
 			if (angleToWeaveLeftLastIteration == angleToWeaveLeft && angleToWeaveRightLastIteration == newRight)
@@ -1562,6 +1564,7 @@ CCarCtrl::FindAngleToWeaveThroughTraffic(
 	return absLeft < absRight ? angleToWeaveLeft : angleToWeaveRight;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline float
 VerticalDistance(const CVector &a, const CVector &b)
 {
@@ -2118,6 +2121,7 @@ CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pPoint)
 	midPos.y = posTarget.y + (behindY - posTarget.y) * scale;
 	posTarget.z = pVehicle->GetPosition().z - 3.0f;
 	testPoint = posTarget;
+	//! MAYBE: what follows a hit is written out in both branches, needed for the match
 	testPoint.z = pVehicle->GetPosition().z + 3.0f;
 	if (!CCollision::IsStoredPolyStillValidVerticalLine(testPoint, posTarget.z, point, &pVehicle->m_aCollPolys[0])) {
 		posTarget.z = pVehicle->GetPosition().z - 2.0f;
@@ -2337,7 +2341,7 @@ CCarCtrl::SteerAICarWithPhysics_OnlyMission(
 					pVehicle->GetAutoPilot()->m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
 				}
 			} else {
-				// BUG: the random part is lost and -128 has become unsigned
+				//! @bug the random part is lost and -128 has become unsigned
 				targetPos.x += FindPlayerVehicle()->GetRight().x * 0.00625f * (uint32)-128;
 				targetPos.y += FindPlayerVehicle()->GetRight().y * 0.00625f * (uint32)-128;
 			}
@@ -2516,7 +2520,7 @@ CCarCtrl::SteerAICarWithPhysicsFollowPath(
 					pVehicle->AutoPilot.m_vecDestinationCoors.y, pSwerve, pAccel, pBrake, pHandbrake);
 				return;
 			}
-			// BUG: the route has advanced in the other case too
+			//! @bug the route has advanced in the other case too
 			current = pVehicle->GetAutoPilot()->m_aRoute[ROUTE_CURRENT];
 			next = pVehicle->GetAutoPilot()->m_aRoute[ROUTE_NEXT];
 		}
@@ -3103,7 +3107,7 @@ CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 	gpThePaths->m_pathNodes[nodeId].GetPosition2D(posNode);
 	for (int16 i = 0; i < numLinks; i++) {
 		int32 candidateId = gpThePaths->ConnectedNode(gpThePaths->m_pathNodes[nodeId].firstLink + i);
-		// BUG: overwrites the position of the closest node and compares with a position that is not set yet
+		//! @bug overwrites the position of the closest node and compares with a position that is not set yet
 		gpThePaths->m_pathNodes[candidateId].GetPosition2D(posNode);
 		float distance = (posOther - posNode).Magnitude();
 		if (distance < minDistance) {
@@ -3420,7 +3424,8 @@ CCarCtrl::MapCouldMoveInThisArea(float x, float y)
 bool
 CanGenerateRandomCar(const CVector &position)
 {
-	CVector unused; // 16 bytes of the stack frame that no instruction uses
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
 	return true;
 }
 
@@ -3707,8 +3712,8 @@ CCarCtrl::SteerAIHeliToHeading(CAutomobile *pVehicle, bool bGoToDestination, flo
 			hoverDistance = pHeli->GetAutoPilot()->m_nHoverDistance;
 			pHeli->m_fPitchInput = distanceLeft * -0.8f / (30.0f - hoverDistance);
 		}
-		// inferred: no instruction of this is left in the original, and the result was not used; but hoverDistance has
-		// a register of its own, which it only gets when something still reads it after the if
+		//! GUESS: no instruction of this is left in the original, and the result was not used; but hoverDistance has a
+		//! register of its own, which it only gets when something still reads it after the if
 		if (distance < hoverDistance)
 			hoverDistance = distance;
 	}

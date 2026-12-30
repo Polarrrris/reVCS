@@ -259,7 +259,8 @@ CParticle::Initialise()
 	gpFlame1Tex = RslTextureRead("flame1", nil);
 	gpFlame1Raster = RslTextureGetRaster(gpFlame1Tex);
 	gpFlame5Tex = RslTextureRead("flame5", nil);
-	gpFlame5Raster = RslTextureGetRaster(gpFlame1Tex); // the bug of the original: the raster of flame1
+	//! @bug the raster of flame 1, should be that of flame 5
+	gpFlame5Raster = RslTextureGetRaster(gpFlame1Tex);
 	gpRainDropSmallTex = RslTextureRead("rainsmall", nil);
 	gpRainDropSmallRaster = RslTextureGetRaster(gpRainDropSmallTex);
 	gpBloodTex = RslTextureRead("blood", nil);
@@ -1303,7 +1304,7 @@ CParticle::Render()
 
 									float width = w;
 									fNewTrailLength = fNewTrailLength * width * 2.0f;
-									// inferred: the original sets the copy of w a second time, the value is not used
+									//! GUESS: width is set a second time and not used; where and to what is not known
 									width = 0.0f;
 
 									if (fTrailLength > fNewTrailLength)

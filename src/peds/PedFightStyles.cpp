@@ -44,6 +44,7 @@ sFightStyle::FindMove(sFightNextMove *next)
 	return 0xFF;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline float
 Weighted(sFightRange &r, float value)
 {

@@ -363,6 +363,7 @@ cPedFightPlayer::ClearStates(int32 next, CPed *ped)
 	m_times[next - 1] = 0xFF;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline bool
 WantsHeld(uint8 state)
 {

@@ -315,7 +315,8 @@ TiXmlDocument::LoadFile(const char *filename, TiXmlEncoding encoding)
 		data.reserve(length + 2);
 		char *buf = new char[length + 2];
 		UmdRead(file, buf, length);
-		buf[length + 1] = 0; // one too far: the byte behind the text stays as it was
+		//! @bug one too far: the byte behind the text stays as it was
+		buf[length + 1] = 0;
 		data += buf;
 		delete[] buf;
 		UmdClose(file);

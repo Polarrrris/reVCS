@@ -75,7 +75,8 @@ CWeaponEffects::MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint
 		gCrossHair.m_fRotationLimit = 0.0f;
 		gCrossHair.m_fHealth = 1.0f;
 		float health = 1.0f;
-		CVector unused; // unused, inferred from the size of the frame (12 to 16 bytes); LCS has a cHSV here
+		//! GUESS: unused, inferred from the size of the frame (12 to 16 bytes); LCS has a cHSV here
+		CVector unused;
 		if (entity->IsPed()) {
 			gCrossHair.m_colour.r = 0;
 			gCrossHair.m_colour.g = 255;

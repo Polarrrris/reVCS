@@ -108,7 +108,8 @@ CPlayerTargets::Update(int32 kind)
 				if (max.z - min.z < 0.2f)
 					continue;
 				float distance = Sqrt(distSq);
-				// place in the sorted list; behind the last one it comes one too early
+				// place in the sorted list
+				//! @bug behind the last one it comes one too early
 				int32 low = 0;
 				int32 high = m_lists[kind].m_count;
 				while (low != high) {

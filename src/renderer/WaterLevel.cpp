@@ -297,7 +297,7 @@ CWaterLevel::GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool
 
 		if (!bDontCheckZ) {
 			bool bNoWater = *pfOutLevel - fZ > 50.0f;
-			// sic: never true, the two limits are exchanged
+			//! @bug never true, the two limits of y are exchanged
 			if (fZ >= 2.457f && fX >= -212.0f && fX <= -110.0f && fY >= -1330.0f && fY <= -1451.0f)
 				bNoWater = true;
 			if (!bNoWater)
@@ -318,7 +318,7 @@ CWaterLevel::GetWaterLevelNoWaves(float fX, float fY, float fZ, float *pfOutLeve
 	}
 	int32 x = WATER_TO_SMALL_SECTOR(fX + WATER_OFFSET + WATER_OFFSET_X);
 	int32 y = WATER_TO_SMALL_SECTOR(fY + WATER_OFFSET);
-	// ships outside of the map: the original reads behind the table
+	//! @bug reads behind the table for ships outside of the map
 	PC_ONLY(if (x < 0 || x >= MAX_SMALL_SECTORS || y < 0 || y >= MAX_SMALL_SECTORS) {
 		*pfOutLevel = 6.0f;
 		return true;

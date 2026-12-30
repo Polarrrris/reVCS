@@ -526,6 +526,7 @@ DoFade()
 		colour.g = 0;
 		colour.r = 0;
 	} else {
+		//! MAYBE: divisor and opacity as variables are needed for the match
 		int32 divisor = sum - brightness;
 		int32 alpha = 255 - (int32)(full - fade) * brightness / 256;
 		int32 opacity = 0;
@@ -784,6 +785,7 @@ setLoadingScreenMsg(int32 msg)
 	gLoadingScreenMsg = msg;
 }
 
+//! MAYBE: a helper of ours, whether the original had one is not known
 static inline void
 SetBounds(CRect &rect, float left, float top, float right, float bottom)
 {
@@ -798,7 +800,8 @@ SetBounds(CRect &rect, float left, float top, float right, float bottom)
 void
 LoadingScreen(const char *text1, const char *text2, const char *splash, int32 final)
 {
-	uint8 unused[0xA0]; // takes room in the original
+	//! GUESS: unused, inferred from the size of the frame
+	uint8 unused[0xA0];
 	CSprite2d *splashSprite = LoadSplash(splash);
 	if (RslGlobal.quit)
 		return;

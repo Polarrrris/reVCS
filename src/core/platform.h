@@ -19,6 +19,7 @@ typedef unsigned int uint128 __attribute__((mode(TI))); // one register, copied 
 #define MaxOp(a, b) ((a) >? (b))
 // asm form: the compiler never writes the constant first with the result in the register of the variable.
 // CCamera::CamShake, names ours
+//! MAYBE: that the original had such assembler forms is supported by their use in several files
 inline float
 MinA(float x, float limit)
 {

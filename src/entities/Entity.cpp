@@ -118,7 +118,7 @@ bool
 IsTextureLoaded(int id, CBaseModelInfo *mi)
 {
 	int32 slot = mi->m_texlistSlot;
-	// a guess: the original reads the slot and compares it with 1, nothing else is left
+	//! GUESS: the original reads the slot and compares it with 1, nothing else is left
 	if (slot == 1)
 		slot = 0;
 	else

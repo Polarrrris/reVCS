@@ -104,6 +104,7 @@ cFlyingDollars::Add(int32 n, CVector pos, CVector dir, float spread)
 void
 cFlyingDollars::Update()
 {
+	//! MAYBE: MaxV in place of Max is chosen for the match
 	uint8 last = MaxV<int32>(m_next, NUM_FLYING_DOLLARS) - 1;
 	bool found = false;
 	float ground;

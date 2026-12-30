@@ -19,6 +19,7 @@ public: // size 0x1A0 ok
 	int32 GetRow(int16 cell) { return cell / m_size; }
 	int32 GetColumn(int16 cell) { return cell % m_size; }
 	uint32 GetCell(int16 cell) { return m_cells[cell / 3] >> cell % 3 * 10; }
+	//! MAYBE: a helper of ours, whether the original had one is not known
 	bool IsInside(int16 cell)
 	{
 		if (cell < 0 || cell >= m_size * m_size)
