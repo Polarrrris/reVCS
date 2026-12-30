@@ -21,7 +21,8 @@ newest=$(readelf -V $B/reVCS | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -n 1)
 [ "$(printf '%s\n' "$newest" GLIBC_2.38 | sort -V | tail -n 1)" = GLIBC_2.38 ] || { echo "reVCS needs $newest"; exit 1; }
 
 name=reVCS${1:+-$1}-linux-x86_64; W=$(mktemp -d); O=$W/reVCS; mkdir -p $O/licenses
-strip -o $O/reVCS $B/reVCS
+strip --strip-debug -o $O/reVCS $B/reVCS	# the names of the functions stay, for reports (src/skel/CrashReport.cpp)
+echo "reVCS ${1:-build $(git log -1 --format='%h of %cs')}" > $O/version.txt	# for reports: package/play.sh, play.cpp
 CXX=g++ "$PORTS/disc/add.sh" $O
 cp package/play.sh package/README.txt $O/
 cp vendor/SDL2/LICENSE.txt $O/licenses/SDL2.txt; cp vendor/librw/LICENSE $O/licenses/librw.txt; cp vendor/glslang/LICENSE.txt $O/licenses/glslang.txt
