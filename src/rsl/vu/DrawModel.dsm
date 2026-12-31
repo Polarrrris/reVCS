@@ -10,7 +10,10 @@
 	.global vuPart1, vuPart2, vuPart3, StageDraw2, StageDraw, vuProgramEnd
 
 	.vudata
-	.space 80					; MAYBE: it could belong to another file, nothing uses it
+	; MAYBE: these 80 bytes belong to another file, nothing uses them. In Liberty City Stories nothing stands here. If
+	; it has them too, they are between vuReflectionData and vu0Planes; of all files only FadeStage.cpp, Credits.cpp
+	; and zlib's inflate.c stand at such a place in both games, and FadeStage.cpp is right before this file here
+	.space 80
 	.global vuData, vuDataEnd, vuDataView, vuDataProjection, vuDataViewport, vuDataCamera, vuDataStages, vuDataShader
 	.global vuDataTextureMatrix, vuDataVertexFormat, vuDataConstants, vuDataPlanes, vuDataGuardBand
 	.include "vudata.inc"

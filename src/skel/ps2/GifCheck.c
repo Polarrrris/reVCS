@@ -295,6 +295,10 @@ const char *gPrimFlagNames[] = { "IIP", "TME", "FGE", "ABE", "AA1", "FST", "CTXT
 // 0x485A78
 const char *gPrimFlagTexts[] = { "Gouraud", "Textured", "Fog", "Alpha Blending", "AntiAliasing", "UV is used",
 	"Context 2", "Fragment control fixed" };
+// The registers of a GIFTAG. Not in the program, only its texts are: the functions that used it are gone too (the end
+// of this file). The name is a guess
+static const char *gGifTagRegisters[] = { "PRIM", "RGBAQ", "ST", "UV", "XYZF2", "XYZ2", "TEX0_1", "TEX0_2", "CLAMP_1",
+	"CLAMP_2", "FOG", ALARM("*RESERVED*"), "XYZF3", "XYZ3", "A+D", "NOP" };
 uint32 gGifAddress; // 0x4CD170, of the data that is written
 static char gPrimText[240]; // 0x4E1A40, the size is not known
 
@@ -306,6 +310,18 @@ GifFixedToFloat(uint32 value, int32 hasSign, int32 whole, int32 fraction)
 	if (hasSign && value >> (whole + fraction) & 1)
 		result = -result;
 	return result;
+}
+
+// Not in the program: nothing calls it and the linker removed it, only its text is still there (0x4A2EC8). Name and
+// body are guesses
+void
+InitGifCheck(int32 argc, char **argv)
+{
+	int32 i;
+
+	for (i = 1; i < argc; i++)
+		if (strcmp(argv[i], "-nogifverbose") == 0)
+			gGifVerbose = 0;
 }
 
 int32
@@ -779,6 +795,12 @@ disassembleRegister(uint32 id, uint32 *data, char *line)
 		break;
 	}
 	case 0x54: DEBUG_addField(FIELD_VALUE, line, "DATA=" GREEN("%08x.%08x"), data[1], data[0]); break;
+	case 0x60:
+	case 0x62:
+		DEBUG_addField(FIELD_VALUE, line, HEX8_FIELD, names[0], values[0]);
+		DEBUG_addField(FIELD_VALUE, line, HEX8_FIELD, names[1], values[1]);
+		DEBUG_addField(FIELD_VALUE, line, "(ID & IDMSK)=" GREEN("0x%08x"), values[0] & values[1]);
+		break;
 	case 0x80:
 		DEBUG_addField(FIELD_VALUE, line, NUMBER_TEXT_FIELD, names[0], values[0], values[0] ? "ON" : "OFF");
 		DEBUG_addField(FIELD_VALUE, line, NUMBER_TEXT_FIELD, names[1], values[1], values[1] ? "ON" : "OFF");
@@ -874,8 +896,6 @@ disassembleRegister(uint32 id, uint32 *data, char *line)
 		DEBUG_addField(
 			FIELD_VALUE, line, NUMBER_TEXT_FIELD, names[0], values[0], values[0] ? "Local -> Host" : "Host->Local");
 		break;
-	case 0x60:
-	case 0x62:
 	case 0xC8:
 		DEBUG_addField(FIELD_VALUE, line, HEX8_FIELD, names[0], values[0]);
 		DEBUG_addField(FIELD_VALUE, line, HEX8_FIELD, names[1], values[1]);
@@ -910,6 +930,22 @@ GetGsRegister(int32 reg, uint32 *data, int32 packed)
 	if (reg == 15)
 		return 0xFF;
 	return 11;
+}
+
+// A register in the REGLIST format. Not in the program: the linker removed it, only its texts are still there
+// (0x4A4A10); the second one is also that of the next function. Name and body are guesses
+int32
+DisassembleReglist(uint32 reg, uint32 *data, char *line)
+{
+	int32 result = 0;
+	uint32 id = GetGsRegister(reg, data, false);
+
+	if (reg == 14)
+		result = GifMessage(
+			709, DEBUG_FATAL, "REGLIST mode GIF tag has a A+D setting in the REGS field. Treating as a NOP.");
+	else if (reg == 11)
+		result = GifMessage(710, DEBUG_FATAL, "Encountered *Reserved* (0xb) in GIFTAG REGS field. Treating as a NOP.");
+	return result | disassembleRegister(id, data, line);
 }
 
 // A register in the PACKED format
@@ -971,3 +1007,7 @@ DisassemblePacked(uint32 reg, uint32 *data, char *line)
 	}
 	return result;
 }
+
+// Behind this stood the functions that write a GIFTAG and go through a whole list of the DMA controller. The linker
+// removed them; their texts are still at 0x4A4B30 to 0x4A4F00, and this table, the FLG field of a GIFTAG. Name ours
+const char *gGifModes[] = { "PACKED", "REGLIST", "IMAGE  ", "Disable" }; // 0x485A98
