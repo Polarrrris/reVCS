@@ -4908,8 +4908,8 @@ address,instructions,file,name
 2f5cd8,26,Display,SetShader__FP7cShader
 2f5d40,10,Display,SetVertexFormat__Fi
 2f5d68,10,Display,SetBatchMode__Fi
-2f5d90,28,Display,EnableAlphaTest__Fb
-2f5e00,12,Display,SetAlphaScale__Ff
+2f5d90,28,Display,EnableBackFaceCulling__Fb
+2f5e00,12,Display,SetFacing__Ff
 2f5e30,28,Display,SetClipping__Fb
 2f5ea0,23,Display,SetMaterialColour__FUi
 2f5f10,42,Display,EnableFog__Fib

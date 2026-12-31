@@ -30,14 +30,15 @@ extern uint8 vuDataView, vuDataProjection, vuDataViewport, vuDataCamera, vuDataT
 // 2FA800, 2FA810, 2FA8E8, 2FA8F8, 2FAA30, 2FAA98, 2FAAB8, 2FABB0
 extern uint8 vu0TestSphere, vu0TestSphere2, vu0TestBox, vu0TestBox2, vu0SetPlanes, vu0SetView, vu0SetWorld, vu0End;
 
-extern uint8 StagePosition, StageUV; // 0x24BC70, 0x24CB50
+extern uint8 StagePosition, StageDraw; // 0x24BC70, 0x24CB50
 // each end has a label of its own, at the address of the next start (loaded twice in InitDisplay)
-extern uint8 vu2D4790End, vu2D4BC0End, vu22F3B0End, vu22F790End, vu146690End, vu146930End;
-// programs for the kinds of primitives, three parts each: names are addresses
-extern uint8 vu2D4790, vu2D4BC0, vu2D4FC0, vu2D5110, vu22F3B0, vu22F790, vu22FB40, vu22FC70, vu146690, vu146930,
-	vu146BF0, vu146D20;
-void EnableAlphaTest(bool on);
-void SetAlphaScale(float alpha);
+extern uint8 vuPackedPart1End, vuPackedPart2End, vuFloatPositionPart1End, vuFloatPositionPart2End, vuFloatPart1End,
+	vuFloatPart2End;
+// programs for the formats of the vertices, three parts each
+extern uint8 vuPackedPart1, vuPackedPart2, vuPackedPart3, vuPackedPart3End, vuFloatPositionPart1, vuFloatPositionPart2,
+	vuFloatPositionPart3, vuFloatPositionPart3End, vuFloatPart1, vuFloatPart2, vuFloatPart3, vuFloatPart3End;
+void EnableBackFaceCulling(bool on);
+void SetFacing(float facing); // which triangles show their back: 1 or -1
 void ScaleV4(RslV4 *v, float f); // 0x2BB658
 void VuSetData(uint32 address); // 0x2E3E88: address of the planes in the memory of vector unit 0
 void VuTestSphere(uint32 program, const CVuVector *sphere, int32 *outside, int32 *inside); // 0x2E3DB8
@@ -66,9 +67,9 @@ struct sConstants { // size 0x50
 	sGifTag primitives[2]; // 0x00, for each context
 	uint32 colour[4]; // 0x20
 	uint32 clipRoutine; // 0x30
-	uint32 flags; // 0x34: 1 alpha test (?), 2 fog
+	uint32 flags; // 0x34: 1 back-face culling, 2 fog
 	uint32 unk_38;
-	float alpha; // 0x3C
+	float facing; // 0x3C: 1 or -1
 	float unk_40, unk_44;
 	float fogOffset, fogScale; // 0x48
 };
@@ -135,14 +136,14 @@ InitDisplay() // 0x29CF80
 	cDisplay::ms_defaultShader = new cShader(gDefaultStages);
 	cDisplay::ms_defaultShader->Begin();
 	cDisplay::ms_defaultShader->AddStage(&StagePosition);
-	cDisplay::ms_defaultShader->AddStage(&StageUV);
+	cDisplay::ms_defaultShader->AddStage(&StageDraw);
 	cDisplay::ms_defaultShader->End();
-	cDisplay::ms_batchPrograms[0] =
-		new cBatchProgram(&vu2D4790, &vu2D4790End, &vu2D4BC0, &vu2D4BC0End, &vu2D4FC0, &vu2D5110);
-	cDisplay::ms_batchPrograms[1] =
-		new cBatchProgram(&vu22F3B0, &vu22F3B0End, &vu22F790, &vu22F790End, &vu22FB40, &vu22FC70);
-	cDisplay::ms_batchPrograms[3] =
-		new cBatchProgram(&vu146690, &vu146690End, &vu146930, &vu146930End, &vu146BF0, &vu146D20);
+	cDisplay::ms_batchPrograms[0] = new cBatchProgram(
+		&vuPackedPart1, &vuPackedPart1End, &vuPackedPart2, &vuPackedPart2End, &vuPackedPart3, &vuPackedPart3End);
+	cDisplay::ms_batchPrograms[1] = new cBatchProgram(&vuFloatPositionPart1, &vuFloatPositionPart1End,
+		&vuFloatPositionPart2, &vuFloatPositionPart2End, &vuFloatPositionPart3, &vuFloatPositionPart3End);
+	cDisplay::ms_batchPrograms[3] = new cBatchProgram(
+		&vuFloatPart1, &vuFloatPart1End, &vuFloatPart2, &vuFloatPart2End, &vuFloatPart3, &vuFloatPart3End);
 	gCullingProgram = new cVu0Program(&vu0TestSphere, &vu0End, 0x180);
 	gWorldMatrix.SetIdentity();
 	gCameraMatrix[0] = CVuVector(1.0f, 0.0f, 0.0f, 0.0f);
@@ -174,8 +175,8 @@ InitDisplay() // 0x29CF80
 	SetPrimitive(0, 8 | 4);
 	SetPrimitive(1, 8 | 4);
 	SetClipping(true);
-	EnableAlphaTest(false);
-	SetAlphaScale(1.0f);
+	EnableBackFaceCulling(false);
+	SetFacing(1.0f);
 	EnableFog(0, false);
 	EnableFog(1, false);
 	SetMaterialColour(0x80808080);
@@ -393,7 +394,8 @@ SetBatchMode(int32 mode)
 }
 
 void
-EnableAlphaTest(bool on) // 0x29DD48, name ours: bit 0 of the flags for the vertex program, never set
+EnableBackFaceCulling(bool
+		on) // 0x29DD48, name ours: bit 0 of the flags for the vertex program (vu/DrawModel.dsm: vuCullFaces), never set
 {
 	if (on) {
 		if (!(cDisplay::ms_constants.flags & 1)) {
@@ -409,11 +411,11 @@ EnableAlphaTest(bool on) // 0x29DD48, name ours: bit 0 of the flags for the vert
 }
 
 void
-SetAlphaScale(float alpha) // 0x29DDB0, name ours
+SetFacing(float facing) // 0x29DDB0, name ours
 {
-	if (cDisplay::ms_constants.alpha != alpha)
+	if (cDisplay::ms_constants.facing != facing)
 		gDirty |= DIRTY_CONSTANTS;
-	cDisplay::ms_constants.alpha = alpha;
+	cDisplay::ms_constants.facing = facing;
 }
 
 #define VU_PROGRAM(label) ((uint32)((uint8 *)(label) - (uint8 *)&vuProgram) >> 3)

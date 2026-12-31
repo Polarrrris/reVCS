@@ -4,11 +4,11 @@
 #include "display.h"
 
 extern uint8 vuReflectionCode, vuReflectionCodeEnd; // 0x2E2AA0, 0x2E2E20
-extern uint8 vuReflectionCode2, vuReflectionCode2End; // 0x2E2E20, 0x2E3150: without colours (?)
+extern uint8 vuReflectionFloatCode, vuReflectionFloatCodeEnd; // 0x2E2E20, 0x2E3150: for normals as floats
 // first instruction of the programs; the original has two labels there
-extern uint32 vuReflectionStart, vuReflectionStart2;
+extern uint32 vuReflectionStart, vuReflectionFloatStart;
 extern uint8 vuReflectionData, vuReflectionDataEnd; // 0x3A4720, 0x3A47A0
-extern void *gReflectionFunctions[], *gReflectionFunctions2[]; // 0x398950, 0x398968
+extern void *gReflectionFunctions[], *gReflectionFloatFunctions[]; // 0x398950, 0x398968
 
 cLightingStage::cLightingStage(int32 fromMemory)
 {
@@ -176,21 +176,21 @@ static int32 SendReflection(uint32 data, cLightingStage *stage); // 0x2EA870
 static int32 SendChangedReflection(uint32 data, cLightingStage *stage); // 0x2EAAF8
 
 void
-cLightingStage::Attach(cStageList *stages, int32 second)
+cLightingStage::Attach(cStageList *stages, int32 floatNormals)
 {
 	sStageRoutines routines;
 	sStageFunctions functions;
 	functions.setConstants = (tStageFunction)SendReflection;
 	functions.setLights = (tStageFunction)SendChangedReflection;
 	functions.arg1 = (intptr)this;
-	if (!second) {
+	if (!floatNormals) {
 		routines.routine[0] = &vuReflectionStart;
 		stages->Add(&vuReflectionCode, &vuReflectionCodeEnd, &vuReflectionData, &vuReflectionDataEnd,
 			gReflectionFunctions, &routines, &functions);
 	} else {
-		routines.routine[0] = &vuReflectionStart2;
-		stages->Add(&vuReflectionCode2, &vuReflectionCode2End, &vuReflectionData, &vuReflectionDataEnd,
-			gReflectionFunctions2, &routines, &functions);
+		routines.routine[0] = &vuReflectionFloatStart;
+		stages->Add(&vuReflectionFloatCode, &vuReflectionFloatCodeEnd, &vuReflectionData, &vuReflectionDataEnd,
+			gReflectionFloatFunctions, &routines, &functions);
 	}
 }
 

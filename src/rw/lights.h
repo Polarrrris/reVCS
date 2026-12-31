@@ -141,7 +141,7 @@ public: // size 0xA0
 	void SetColour(int32 i, uint8 r, uint8 g, uint8 b); // 0x355F08
 	void SetAmbient(uint8 r, uint8 g, uint8 b); // 0x355F80
 	void SetMaterial(uint8 r, uint8 g, uint8 b); // 0x355FF0
-	void Attach(class cStageList *stages, int32 oneLight); // 0x356030
+	void Attach(class cStageList *stages, int32 floatNormals); // 0x356030
 };
 class cShader;
 class cStageList;

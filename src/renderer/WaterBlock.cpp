@@ -10,7 +10,8 @@ void *operator new[](size_t size);
 #include "display.h"
 #include "vertexlist.h"
 
-extern uint8 StageLitPosition, StagePosition, StageUV, StageLit1, StageLit2, StageLit3, StageLit4;
+extern uint8 StageReflectionFloatTexture, StagePosition, StageDraw, StageReflectionFloatTexture2, StageFade,
+	StageReflectionFloat, StageDraw2;
 
 WaterBlock::WaterBlock(uint32 numX, uint32 numY, uint32 maxInstances, bool lit)
 {
@@ -37,14 +38,14 @@ WaterBlock::WaterBlock(uint32 numX, uint32 numY, uint32 maxInstances, bool lit)
 	m_pShader = new cShader(m_pStages);
 	m_pShader->Begin();
 	if (m_bLit)
-		m_pShader->AddStage(&StageLitPosition);
+		m_pShader->AddStage(&StageReflectionFloatTexture);
 	m_pShader->AddStage(&StagePosition);
-	m_pShader->AddStage(&StageUV);
+	m_pShader->AddStage(&StageDraw);
 	if (m_bLit) {
-		m_pShader->AddStage(&StageLit1);
-		m_pShader->AddStage(&StageLit2);
-		m_pShader->AddStage(&StageLit3);
-		m_pShader->AddStage(&StageLit4);
+		m_pShader->AddStage(&StageReflectionFloatTexture2);
+		m_pShader->AddStage(&StageFade);
+		m_pShader->AddStage(&StageReflectionFloat);
+		m_pShader->AddStage(&StageDraw2);
 	}
 	m_pShader->End();
 

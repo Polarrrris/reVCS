@@ -4,9 +4,9 @@
 #include "lights.h"
 
 // Functions of the vector unit
-extern uint8 StagePosition, StageColour, StageUV;  // 0x24BC70, 0x2074C0, 0x24CB50
-extern uint8 StageLights, StageOneLight; // 0x272838, 0x272D28
-extern uint8 StageReflection, StageEnd; // 0x2E2C38, 0x24CB30
+extern uint8 StagePosition, StageColour, StageDraw;  // 0x24BC70, 0x2074C0, 0x24CB50
+extern uint8 StageLights, StageLightsFloat; // 0x272838, 0x272D28
+extern uint8 StageReflection, StageDraw2; // 0x2E2C38, 0x24CB30
 extern uint8 StageSkin;    // 0x1532E8
 
 sDisplayState::sDisplayState()
@@ -19,7 +19,7 @@ sDisplayState::sDisplayState()
 	((cShader *)shader)->Begin();
 	((cShader *)shader)->AddStage(&StagePosition);
 	((cShader *)shader)->AddStage(&StageColour);
-	((cShader *)shader)->AddStage(&StageUV);
+	((cShader *)shader)->AddStage(&StageDraw);
 	((cShader *)shader)->End();
 	lights = new cLightState;
 	environment = new cLightingStage(1);
@@ -32,15 +32,15 @@ sDisplayState::sDisplayState()
 	((cShader *)litShader)->Begin();
 	((cShader *)litShader)->AddStage(&StagePosition);
 	((cShader *)litShader)->AddStage(&StageLights);
-	((cShader *)litShader)->AddStage(&StageUV);
+	((cShader *)litShader)->AddStage(&StageDraw);
 	((cShader *)litShader)->End();
 	environmentShader = new cShader(litStages);
 	((cShader *)environmentShader)->Begin();
 	((cShader *)environmentShader)->AddStage(&StagePosition);
 	((cShader *)environmentShader)->AddStage(&StageLights);
-	((cShader *)environmentShader)->AddStage(&StageUV);
+	((cShader *)environmentShader)->AddStage(&StageDraw);
 	((cShader *)environmentShader)->AddStage(&StageReflection);
-	((cShader *)environmentShader)->AddStage(&StageEnd);
+	((cShader *)environmentShader)->AddStage(&StageDraw2);
 	((cShader *)environmentShader)->End();
 	skin = new sSkinState(64);
 	skinStages = new cStageList;
@@ -51,8 +51,8 @@ sDisplayState::sDisplayState()
 	((cShader *)skinShader)->Begin();
 	((cShader *)skinShader)->AddStage(&StageSkin);
 	((cShader *)skinShader)->AddStage(&StagePosition);
-	((cShader *)skinShader)->AddStage(&StageOneLight);
-	((cShader *)skinShader)->AddStage(&StageUV);
+	((cShader *)skinShader)->AddStage(&StageLightsFloat);
+	((cShader *)skinShader)->AddStage(&StageDraw);
 	((cShader *)skinShader)->End();
 }
 

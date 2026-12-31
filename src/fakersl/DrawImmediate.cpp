@@ -15,15 +15,15 @@ GetIndex(const uint16 *indices, uint32 i)
 	return indices ? indices[i] : i;
 }
 void InitDisplay(); // 0x29CF80
-extern uint8 StagePosition, StageUV; // 0x24BC70, 0x24CB50
-extern uint8 Stage3D, Stage3DEnd; // 0x11B820, 0x11B8B0
+extern uint8 StagePosition, StageDraw; // 0x24BC70, 0x24CB50
+extern uint8 StageColourCopy, vuColourCopyCodeEnd; // 0x11B820, 0x11B8B0
 
 int32 gHalfColours2D = 1; // 0x3D71C0: the colours for the GS go to 128; CClouds::RenderBackground switches it off
 static cVertex3D *gVertices3D = nil; // 0x3D71D0
 static uint32 gNumVertices3D = 0; // 0x3D71D4
 static cStageList *gStages3D = nil; // 0x3D71D8
 static cShader *gShader3D = nil; // 0x3D71DC
-static void *gFunctions3D[2] = { &Stage3D, (void *)-1 }; // 0x3D71E0
+static void *gFunctions3D[2] = { &StageColourCopy, (void *)-1 }; // 0x3D71E0
 // set by CParticle::Render for the smoke types: the GS cannot draw far outside of the picture. No limit here
 int32 gClipping2D = false;
 int32 gFans2D = false;   // 0x3D71F0, set by CParticle::Render: draw two triangles as a fan
@@ -43,13 +43,13 @@ static void
 Init3D() // 0x2B0C70
 {
 	gStages3D = new cStageList;
-	gStages3D->Add(&Stage3D, &Stage3DEnd, 0, gFunctions3D, nil, nil);
+	gStages3D->Add(&StageColourCopy, &vuColourCopyCodeEnd, 0, gFunctions3D, nil, nil);
 	gStages3D->SetLit(true);
 	gShader3D = new cShader(gStages3D);
 	gShader3D->Begin();
 	gShader3D->AddStage(&StagePosition);
-	gShader3D->AddStage(&Stage3D);
-	gShader3D->AddStage(&StageUV);
+	gShader3D->AddStage(&StageColourCopy);
+	gShader3D->AddStage(&StageDraw);
 	gShader3D->End();
 }
 

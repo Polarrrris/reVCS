@@ -13,6 +13,7 @@ import collections
 import concurrent.futures
 import csv
 import hashlib
+import itertools
 import os
 import struct
 import sys
@@ -20,6 +21,7 @@ import tempfile
 
 import compare
 import elf
+import vuas
 
 # the linker of the original made the upper half of this address too large by 1, see ODD in compare.py
 ODD = {0x18BD44: 1}
@@ -37,6 +39,33 @@ def compiled(source, folders, count):
 def read_table(path, *numbers):
     with open(path) as f:
         return [{k: int(v, 16) if k in numbers else v for k, v in r.items()} for r in csv.DictReader(f)]
+
+
+class VectorPrograms:
+    """The files for the assembler of the vector units (.dsm) and the places of their sections"""
+
+    def __init__(self, layout):
+        with open(compare.HERE + "/not_built.txt") as f:
+            paths = [compare.ROOT + "/src/" + l.strip() for l in f if l.strip().endswith(".dsm")]
+        self.files = {os.path.splitext(os.path.basename(p))[0]: vuas.assemble(p) for p in paths}
+        self.pieces = [r for r in layout if r["file"] in self.files]
+        self.addresses = {n: self.place(f, *o.labels[n]) for f, o in self.files.items() for n in o.exported}
+
+    def place(self, file, section, offset):
+        pieces = [r for r in self.pieces if (r["file"], r["section"]) == (file, section) and r["offset"] <= offset]
+        if pieces:
+            r = max(pieces, key=lambda r: r["offset"])
+            return r["address"] + offset - r["offset"]
+        sys.exit("%s.dsm: no place for %s + %x in layout.csv" % (file, section, offset))
+
+    def parts(self):
+        for r in self.pieces:
+            o = self.files[r["file"]]
+            data = bytearray(o.sections[r["section"]])
+            for section, offset, name in o.words:
+                if section == r["section"]:
+                    struct.pack_into("<I", data, offset, self.place(r["file"], *o.labels[name]))
+            yield r["address"], bytes(data[r["offset"] : r["offset"] + r["size"]]), r["file"]
 
 
 class Linker:
@@ -201,12 +230,14 @@ def main():
         objects = {n: j.result() for n, j in zip(names, jobs)}
     layout = read_table(LAYOUT, "address", "size", "offset")
     symbols = {r["name"]: r["address"] for r in read_table(SYMBOLS, "address")}
-    linker = Linker(objects, tables, layout, symbols)
+    vector = VectorPrograms(layout)
+    symbols.update(vector.addresses)
+    linker = Linker(objects, tables, [r for r in layout if r["file"] in objects], symbols)
 
     program = elf.Program(a.program)
     joined, ours = bytearray(original), bytearray(len(original))
     different = collections.Counter()
-    for address, data, file in linker.parts():
+    for address, data, file in itertools.chain(linker.parts(), vector.parts()):
         o = program.offset(address)
         for k in range(0, len(data), 4):
             if data[k : k + 4] != original[o + k : o + min(k + 4, len(data))]:

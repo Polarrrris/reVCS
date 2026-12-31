@@ -11,37 +11,36 @@
 	extern uint8 name; \
 	uint8 name = 0
 LABEL(StagePosition);
-LABEL(StageUV);
+LABEL(StageDraw);
 LABEL(StageColour);
 LABEL(StageLights);
-LABEL(StageOneLight);
+LABEL(StageLightsFloat);
 LABEL(StageReflection);
-LABEL(StageEnd);
+LABEL(StageDraw2);
 LABEL(StageSkin);
-LABEL(Stage3D);
-LABEL(Stage3DEnd);
-LABEL(StageLitPosition);
-LABEL(StageLit1);
-LABEL(StageLit2);
-LABEL(StageLit3);
-LABEL(StageLit4);
+LABEL(StageReflectionFloatTexture);
+LABEL(StageReflectionFloatTexture2);
+LABEL(StageFade);
+LABEL(StageReflectionFloat);
+LABEL(StageColourCopy);
+LABEL(vuColourCopyCodeEnd);
 LABEL(vuColourCode);
 LABEL(vuColourCodeEnd);
 LABEL(vuColourData);
 LABEL(vuColourDataEnd);
 LABEL(vuLightCode);
 LABEL(vuLightCodeEnd);
-LABEL(vuOneLightCode);
-LABEL(vuOneLightCodeEnd);
+LABEL(vuLightFloatCode);
+LABEL(vuLightFloatCodeEnd);
 LABEL(vuLightData);
 LABEL(vuLightDataEnd);
 LABEL(vuSkinCode);
 LABEL(vuSkinCodeEnd);
-LABEL(vuSkinLoad2);
+LABEL(vuSkinMultiply);
 LABEL(vuReflectionCode);
 LABEL(vuReflectionCodeEnd);
-LABEL(vuReflectionCode2);
-LABEL(vuReflectionCode2End);
+LABEL(vuReflectionFloatCode);
+LABEL(vuReflectionFloatCodeEnd);
 LABEL(vuReflectionData);
 LABEL(vuReflectionDataEnd);
 LABEL(vuFadeCode);
@@ -50,11 +49,11 @@ LABEL(vuFadeData);
 LABEL(vuFadeDataEnd);
 // only their addresses are used
 LABEL(vuLightStart);
-LABEL(vuOneLightStart);
+LABEL(vuLightFloatStart);
 LABEL(vuReflectionStart);
-LABEL(vuReflectionStart2);
-void *gColourFunctions[1], *gLightFunctions[1], *gOneLightFunctions[1], *gSkinFunctions[1], *gReflectionFunctions[1],
-	*gReflectionFunctions2[1], *gFadeFunctions[1];
+LABEL(vuReflectionFloatStart);
+void *gColourFunctions[1], *gLightFunctions[1], *gLightFloatFunctions[1], *gSkinFunctions[1], *gReflectionFunctions[1],
+	*gReflectionFloatFunctions[1], *gFadeFunctions[1];
 
 static const struct {
 	uint8 *function, *code;
@@ -62,11 +61,11 @@ static const struct {
 } gStageNames[] = {
 	{ &StageColour, &vuColourCode, gfx::STAGE_COLOUR },
 	{ &StageLights, &vuLightCode, gfx::STAGE_LIGHTS },
-	{ &StageOneLight, &vuOneLightCode, gfx::STAGE_LIGHTS },
+	{ &StageLightsFloat, &vuLightFloatCode, gfx::STAGE_LIGHTS },
 	{ &StageReflection, &vuReflectionCode, gfx::STAGE_REFLECTION },
 	{ &StageSkin, &vuSkinCode, gfx::STAGE_SKIN },
-	{ &StageLit1, &vuReflectionCode2, gfx::STAGE_REFLECTION }, // water
-	{ &StageLit2, &vuFadeCode, gfx::STAGE_FADE },
+	{ &StageReflectionFloat, &vuReflectionFloatCode, gfx::STAGE_REFLECTION }, // water
+	{ &StageFade, &vuFadeCode, gfx::STAGE_FADE },
 };
 
 cShader::cShader(cStageList *stages)

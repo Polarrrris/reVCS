@@ -199,7 +199,7 @@ public: // size 0x38: coordinates of a texture from the normals (reflection)
 	// 0x2EA4A0
 	void MakeTexture(uint32 source, uint32 sourceFormat, uint32 sourceWidth, uint32 sourceHeight, uint32 zAddress,
 		uint32 zFormat, uint32 address, uint32 logWidth, uint32 logHeight, uint32 format);
-	void Attach(cStageList *stages, int32 noColours); // 0x2EA790
+	void Attach(cStageList *stages, int32 floatNormals); // 0x2EA790
 };
 class cFadeStage {
 public: // size 0x34: the water

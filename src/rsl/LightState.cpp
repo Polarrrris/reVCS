@@ -5,12 +5,12 @@
 
 static int32 SendLights(uint32 data, cLightState *lights);
 static int32 SendChangedLights(uint32 data, cLightState *lights);
-extern uint8 vuLightCode, vuLightCodeEnd;  // 0x272740, 0x272C30: four lights
-extern uint32 vuLightStart, vuOneLightStart; // first instruction of the programs; the original has two labels there
-// 0x272C30, 0x273080: names ours, the difference between the two programs is not clear
-extern uint8 vuOneLightCode, vuOneLightCodeEnd;
+extern uint8 vuLightCode, vuLightCodeEnd;  // 0x272740, 0x272C30: normals of three bytes
+extern uint32 vuLightStart, vuLightFloatStart; // first instruction of the programs; the original has two labels there
+// 0x272C30, 0x273080: names ours; normals as floats, behind the program for bones
+extern uint8 vuLightFloatCode, vuLightFloatCodeEnd;
 extern uint8 vuLightData, vuLightDataEnd; // 0x3A2900, 0x3A29C0
-extern void *gLightFunctions[], *gOneLightFunctions[]; // 0x39A7A8, 0x39A7B8
+extern void *gLightFunctions[], *gLightFloatFunctions[]; // 0x39A7A8, 0x39A7B8
 
 cLightState::cLightState()
 {
@@ -69,21 +69,21 @@ cLightState::SetMaterial(uint8 r, uint8 g, uint8 b)
 }
 
 void
-cLightState::Attach(cStageList *stages, int32 oneLight)
+cLightState::Attach(cStageList *stages, int32 floatNormals)
 {
 	sStageRoutines routines;
 	sStageFunctions functions;
 	functions.setConstants = (tStageFunction)SendLights;
 	functions.setLights = (tStageFunction)SendChangedLights;
 	functions.arg1 = (intptr)this;
-	if (!oneLight) {
+	if (!floatNormals) {
 		routines.routine[0] = &vuLightStart;
 		stages->Add(
 			&vuLightCode, &vuLightCodeEnd, &vuLightData, &vuLightDataEnd, gLightFunctions, &routines, &functions);
 	} else {
-		routines.routine[0] = &vuOneLightStart;
-		stages->Add(&vuOneLightCode, &vuOneLightCodeEnd, &vuLightData, &vuLightDataEnd, gOneLightFunctions, &routines,
-			&functions);
+		routines.routine[0] = &vuLightFloatStart;
+		stages->Add(&vuLightFloatCode, &vuLightFloatCodeEnd, &vuLightData, &vuLightDataEnd, gLightFloatFunctions,
+			&routines, &functions);
 	}
 }
 

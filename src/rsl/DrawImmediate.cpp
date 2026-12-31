@@ -36,9 +36,9 @@ GsPrimitive(uint64 type, uint64 smooth, uint64 textured, uint64 blended, uint64 
 }
 
 void InitDisplay(); // 0x29CF80
-extern uint8 StagePosition, StageUV; // 0x24BC70, 0x24CB50
-extern uint8 vu3DCode, Stage3DEnd; // 0x11B820, 0x11B8B0
-extern uint8 Stage3D; // the only function of this program, at its start (as StageColour and vuColourCode)
+extern uint8 StagePosition, StageDraw; // 0x24BC70, 0x24CB50
+extern uint8 vuColourCopyCode, vuColourCopyCodeEnd; // 0x11B820, 0x11B8B0
+extern uint8 StageColourCopy; // the only function of this program, at its start (as StageColour and vuColourCode)
 
 int32 gHalfColours2D = 1; // 0x3D71C0: the colours for the GS go to 128; CClouds::RenderBackground switches it off
 int32 unk_488374 = 0; // not used
@@ -48,7 +48,7 @@ static cVertex3D *gVertices3D = nil; // 0x3D71D0
 static uint32 gNumVertices3D = 0; // 0x3D71D4
 static cStageList *gStages3D = nil; // 0x3D71D8
 static cShader *gShader3D = nil; // 0x3D71DC
-static void *gFunctions3D[2] = { &Stage3D, (void *)-1 }; // 0x3D71E0
+static void *gFunctions3D[2] = { &StageColourCopy, (void *)-1 }; // 0x3D71E0
 static int32 gNoDrawing2D = false; // 0x3D71E8, never set
 int32 gClipping2D = false;  // 0x3D71EC, set by CParticle::Render for the smoke types
 int32 gFans2D = false;   // 0x3D71F0, set by CParticle::Render: draw two triangles as a fan
@@ -70,13 +70,13 @@ static void
 Init3D() // 0x2B0C70
 {
 	gStages3D = new cStageList;
-	gStages3D->Add(&vu3DCode, &Stage3DEnd, 0, gFunctions3D, nil, nil);
+	gStages3D->Add(&vuColourCopyCode, &vuColourCopyCodeEnd, 0, gFunctions3D, nil, nil);
 	gStages3D->SetLit(true);
 	gShader3D = new cShader(gStages3D);
 	gShader3D->Begin();
 	gShader3D->AddStage(&StagePosition);
-	gShader3D->AddStage(&Stage3D);
-	gShader3D->AddStage(&StageUV);
+	gShader3D->AddStage(&StageColourCopy);
+	gShader3D->AddStage(&StageDraw);
 	gShader3D->End();
 }
 

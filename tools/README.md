@@ -61,17 +61,23 @@ Variables stand in the order of the original too, file by file. The compiler wri
 
 | Part | Bytes | From the source |
 |---|---|---|
-| `.text`, code | 3,671,368 | 93.9 % |
-| `.vutext`, `.vudata`, programs of the vector units and their data | 33,376 | 0 % |
-| `.data`, variables with a first value | 67,448 | 71.5 % |
+| `.text`, code | 3,671,368 | 94.6 % |
+| `.vutext`, `.vudata`, programs of the vector units and their data | 33,376 | 100 % |
+| `.data`, variables with a first value | 67,448 | 71.7 % |
 | `.rodata`, constants and strings | 213,160 | 77.3 % |
-| together | 3,985,352 | 91.8 % |
+| together | 3,985,352 | 93.3 % |
 
-What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings of about 170 files of which the linker kept nothing else.
+What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the remains of functions that the linker removed (their last instruction and their strings), and the strings of about 170 files of which the linker kept nothing else.
 
 Many files of `src/` include `tostring.h`, `formats.h`, `notext.h` or `tinyxml.h` without using them. That is what the original did: the compiler writes the strings of inline functions into every file that includes them, in the order of the headers, so they show which of these headers a file had. They are included only where the bytes prove it. `bad_alloc` stands at the start of every C++ file, also those of Lua: `compare.py` includes `src/leeds/badalloc.h` everywhere, the build doesn't need it. `-v` lists each place, `-o FILE` writes the joined file.
 
-`layout.csv` says where each piece of the variables and constants stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
+`layout.csv` says where each piece of the variables and constants, and of the programs for the vector units, stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
+
+## The programs of the vector units
+
+Beside its main processor the PS2 has two vector units with instructions of their own. The game has 13 files of programs for them: `src/rsl/vu/*.dsm` transform, light and clip the vertices of everything that is drawn and test what can be seen, `src/math/VuCollision.dsm` tests lines and spheres against triangles. Such programs were written in assembly language, two instructions for each step, so unlike the rest of the source these files follow the original instruction by instruction. The names, the comments and the division into files are ours; the borders of the files follow from their data areas, which fill `.vudata` without a gap. The build doesn't use them: it has shaders and C++ code that do the same.
+
+`vuas.py` is a small assembler for them. The syntax is that of `dvp-as`, the assembler of the development tools and of ps2dev, and both give the same bytes. One thing is added: the name of a place in `.vudata` stands for its address in the memory of the vector unit. `src/rsl/vu/vudata.inc` describes that memory.
 
 ## The compiler
 

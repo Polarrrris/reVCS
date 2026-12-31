@@ -7,7 +7,7 @@
 extern "C" void *memcpy(void *, const void *, size_t);
 
 extern uint8 vuSkinCode, vuSkinCodeEnd; // 0x153110, 0x153AF0
-extern uint8 vuSkinLoad2;   // 0x1531A8
+extern uint8 vuSkinMultiply;   // 0x1531A8
 extern void *gSkinFunctions[];   // 0x392740
 
 sSkinState::sSkinState(uint32 max)
@@ -60,7 +60,7 @@ GetSkinRoutines(cStageList *stages, sSkinState *skin)
 {
 	void *data;
 	skin->routines[0] = stages->Find(&vuSkinCode, &data);
-	skin->routines[1] = stages->Find(&vuSkinLoad2, &data);
+	skin->routines[1] = stages->Find(&vuSkinMultiply, &data);
 	PC_ONLY(return 0;)
 }
 

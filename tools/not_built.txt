@@ -83,5 +83,20 @@ zlib/zconf.h
 zlib/zlib.h
 zlib/zutil.c
 zlib/zutil.h
+# The programs of the vector units (tools/vuas.py); the build has shaders and C++ code for them:
+math/VuCollision.dsm
+rsl/vu/CullingTests.dsm
+rsl/vu/DrawColour.dsm
+rsl/vu/DrawColourCopy.dsm
+rsl/vu/DrawColourOld.dsm
+rsl/vu/DrawFade.dsm
+rsl/vu/DrawLights.dsm
+rsl/vu/DrawModel.dsm
+rsl/vu/DrawModelFloat.dsm
+rsl/vu/DrawModelFloatPosition.dsm
+rsl/vu/DrawModelPacked.dsm
+rsl/vu/DrawReflection.dsm
+rsl/vu/DrawSkin.dsm
+rsl/vu/vudata.inc
 # In every C++ file, but only for the comparison:
 leeds/badalloc.h
