@@ -25,6 +25,7 @@
 
 #ifdef LCS_LIBRW
 #include "worldmodels.h" // fakersl: native objects in sResource::allocation instead of display lists
+#include "wholecity.h" // fakersl: the near models of the whole island
 #undef FLT_MAX
 inline void
 FreeModel(void *model)
@@ -347,6 +348,7 @@ cWorldStream::LoadLevel(eLevelName level, bool reload)
 	for (int32 i = 0; i < m_level->numResources; i++, resource++)
 		CheckResource(resource);
 	m_file = UmdOpen(img);
+	REPLAY(WholeCityLevel(this);)
 	FindSwapBuildings();
 
 	bool hadCurrent = false;
@@ -1293,7 +1295,50 @@ cWorldStream::Render(int32 pass)
 	CVector oldOffset = -GetSectorPosition(m_next->x, m_next->y);
 	m_current->numLists = 3;
 	m_currentArea->numLists = 3;
-	if (mFade > 0 && m_next->x > 0) {
+#ifdef LCS_LIBRW
+	sResource *levelResources = nil;
+	if (IsWholeCityDrawn(this)) {
+		if (pass == 0)
+			UpdateWholeCity(this);
+		// the streaming waits for the sector that is faded out, as if it were drawn
+		if (mFade > 0 && m_next->x > 0) {
+			m_next->numLists = 3;
+			if (m_nextArea->active)
+				m_nextArea->numLists = 3;
+		}
+		levelResources = SetWholeCityResources(this, nil);
+		currentOffset = CVector(0.0f, 0.0f, 0.0f);
+		SetCurrentViewOffset(currentOffset);
+		for (int32 i = firstPass; i < lastPass; i++) {
+			if (i < 6)
+				SetupPass(i);
+			int32 next = -1;
+			RslV4 bound;
+			while (sInstance *inst = NextOfWholeCity(i, &next, &bound)) {
+				if (i < 6)
+					RenderInstance(inst);
+				else if (m_sortedEnd != m_sorted + WORLDSTREAM_NUM_SORTED) {
+					sSortedInstance *sorted = m_sortedEnd++;
+					sorted->instance = inst;
+					sorted->pass = i;
+					sorted->alpha = 255;
+					sorted->old = false;
+					sorted->dynamic = false;
+					sorted->dist = (CVector(bound.x, bound.y, bound.z) - TheCamera.GetPosition()).MagnitudeSqr();
+					sorted->visible = GetCurrentVisibility();
+					// Pass 6 is light and comes first, so that plants behind it cover it. Those from which the original
+					// has nothing yet come before it.
+					if (i == 7 && sorted->dist > SQR(150.0f))
+						sorted->pass = WHOLECITY_FAR_PASS;
+				}
+			}
+			RenderDynamics(i);
+			FinishPass(i);
+		}
+		ResetPassState();
+	} else
+#endif
+		if (mFade > 0 && m_next->x > 0) {
 		m_next->numLists = 3;
 		if (m_nextArea->active)
 			m_nextArea->numLists = 3;
@@ -1444,7 +1489,7 @@ cWorldStream::Render(int32 pass)
 					FinishPass(currentPass);
 				currentPass = sorted->pass;
 				SetupPass(currentPass);
-				if (currentPass == 7)
+				if (currentPass == 7 REPLAY(|| currentPass == WHOLECITY_FAR_PASS))
 					PS2AlphaFunc(GU_GEQUAL, alphaRef, 255, true);
 			}
 			if (sorted->dynamic)
@@ -1453,6 +1498,12 @@ cWorldStream::Render(int32 pass)
 				RenderInstance(sorted->instance);
 		}
 	}
+#ifdef LCS_LIBRW
+	if (levelResources) {
+		SetWholeCityResources(this, levelResources);
+		currentOffset = -GetSectorPosition(m_current->x, m_current->y);
+	}
+#endif
 	PS2AlphaFunc(GU_GREATER, 16, 255, false);
 	PS2WorldStreamDepthMask(false);
 	PS2SetDepthOffset(m_depthOffset = 0.0f);

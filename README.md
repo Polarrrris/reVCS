@@ -56,13 +56,17 @@ VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves RW_VK_CACHE_DIR=~/reVCS/cache build
 
 Controllers work through SDL2; keyboard and mouse are laid out as in the PC version of Vice City. Alt + Enter switches to full screen.
 
-The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, the frame rate, the scaling and the shaders. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
+The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, the frame rate, the scaling, the shaders, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
 | Entry | Variable | |
 |---|---|---|
 | `widescreen` | `VCS_WIDE` | the picture fills the window; off: 4:3 |
 | `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2), 40, 60, 90, 120, or 0: as many as the screen shows. `highrate` of older versions is taken over |
 | `scale` | `VCS_SCALE` | the size at which the picture is drawn: 0: half, 1: three quarters, 2: all pixels that are shown |
+| `wholecity` | `VCS_WHOLECITY` | on: houses and cars keep their full models at every distance, and nothing changes while one drives past. Off: simple models from about 150 m on, as on the PS2; the default on handhelds |
+| `drawdistance` | `VCS_DRAWDISTANCE` | percent, 50 to 200: up to where objects, people and cars are drawn |
+| `pedestrians` | `VCS_PEDESTRIANS` | percent, 50 to 200: how many people are in the streets |
+| `traffic` | `VCS_TRAFFIC` | percent, 50 to 200: how many cars are on the roads |
 | `ps2graphics` | `VCS_PS2GRAPHICS` | off: none of the five below, and no trails |
 | `ps2resolution` | `VCS_PS2RESOLUTION` | drawn with 640 x 448 pixels |
 | `glow` | `VCS_GLOW` | bright parts shine; the most expensive effect on handhelds |

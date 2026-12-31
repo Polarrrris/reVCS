@@ -100,6 +100,13 @@ MayUseDisabledRoads(CVehicle *pVehicle)
 	return result;
 }
 
+#ifdef LCS_LIBRW
+extern int32 gMoreCars; // extras/World.cpp: SETTING_TRAFFIC over 100 %
+// The original makes cars at two distances only, 40 m where nobody sees it and 110 m in front, and there is not always
+// room. The additional ones come at any distance around these. -1: the original
+static float gCarPlace = -1.0f;
+#endif
+
 void
 CCarCtrl::GenerateRandomCars()
 {
@@ -121,6 +128,13 @@ CCarCtrl::GenerateRandomCars()
 			GenerateOneRandomCar();
 			for (int32 i = 0; i < 5; i++)
 				GenerateOneRandomCar();
+#ifdef LCS_LIBRW
+			for (int32 i = 0; i < 6 * gMoreCars; i++) {
+				gCarPlace = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+				GenerateOneRandomCar();
+			}
+			gCarPlace = -1.0f;
+#endif
 		}
 	}
 	// about once in four seconds
@@ -312,6 +326,10 @@ CCarCtrl::GenerateOneRandomCar()
 			}
 		}
 	}
+#ifdef LCS_LIBRW
+	if (gCarPlace >= 0.0f && !bTopDownCamera)
+		preferredDistance *= preferredDistance == 40.0f ? 0.75f + 0.65f * gCarPlace : 1.0f + 0.35f * gCarPlace;
+#endif
 	// boats only when the node closest to the player is one of the water
 	int32 playerNodeId = gpThePaths->FindNodeClosestToCoors(FindPlayerCoors(), 0,
 		TheCamera.GenerationDistMultiplier * REQUEST_ONSCREEN_DISTANCE, false, false, false, 2, false);
@@ -644,8 +662,9 @@ CCarCtrl::GenerateOneRandomCar()
 	}
 	if (testForCollision) {
 		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(),
-			CModelInfo::ms_modelInfoPtrs[pVehicle->GetModelIndex()]->GetColModel()->boundingSphere.radius + 20.0f, true,
-			&colliding, 2, 0, false, true, false, false, false);
+			CModelInfo::ms_modelInfoPtrs[pVehicle->GetModelIndex()]->GetColModel()->boundingSphere.radius +
+				20.0f REPLAY(/ (1 + gMoreCars)),
+			true, &colliding, 2, 0, false, true, false, false, false);
 		if (colliding != 0) {
 			delete pVehicle;
 			return;

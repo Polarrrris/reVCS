@@ -190,6 +190,17 @@ CPopulation::Update(bool addPeds)
 				TheCamera.GenerationDistMultiplier * GetMaxCreationDist(),
 				PedCreationDistMultiplier() * OFFSCREEN_CREATION_DIST - CREATION_RANGE,
 				PedCreationDistMultiplier() * OFFSCREEN_CREATION_DIST);
+#ifdef LCS_LIBRW
+		extern int32 gMorePeople; // extras/World.cpp
+		for (int32 i = 0; i < gMorePeople && !CCutsceneMgr::GetProcessing() && addPeds; i++) {
+			ms_nTotalPeds = ms_nNumCivMale + ms_nNumCivFemale + ms_nTotalGangPeds + ms_nNumCop + ms_nNumEmergency +
+				ms_nNumDummy - ms_nTotalCarPassengerPeds;
+			AddToPopulation(TheCamera.GenerationDistMultiplier * GetMinCreationDist(),
+				TheCamera.GenerationDistMultiplier * GetMaxCreationDist(),
+				PedCreationDistMultiplier() * OFFSCREEN_CREATION_DIST - CREATION_RANGE,
+				PedCreationDistMultiplier() * OFFSCREEN_CREATION_DIST);
+		}
+#endif
 	}
 }
 
