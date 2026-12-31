@@ -1,4 +1,7 @@
 // CExplosion (0x162418-0x164568)
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "types.h"
 #include "ped.h"
 #include "vehicle.h"

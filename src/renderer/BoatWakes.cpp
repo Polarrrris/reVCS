@@ -1,5 +1,6 @@
 // The wakes of boats and amphibious cars (0x359BC0..0x35ABD8; in LCS in WaterLevel.cpp). A file of its own in VCS;
 // name of the file ours
+#include "formats.h"
 #include "waterlevel.h"
 #include "camera.h"
 #include "render.h"

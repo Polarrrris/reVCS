@@ -1,3 +1,4 @@
+#include "formats.h"
 #include "collision.h"
 // the VU0 part of CCollision: lines and spheres against triangles run as VU0 micro programs, started while the CPU
 // unpacks the next triangle

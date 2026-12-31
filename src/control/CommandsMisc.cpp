@@ -1,4 +1,5 @@
 // Commands of the scripts: Misc. See Script.cpp for the table
+#include "tostring.h"
 #include "commands.h"
 
 extern bool gPlayerWasted; // 0x487424, name ours, read at 0x3B5160

@@ -1,4 +1,5 @@
 // The object that stands on the site of an empire (new in VCS), a CPhysical of ENTITY_TYPE_5 with a pool of its own
+#include "tostring.h"
 #include "empire.h"
 #include "pools.h"
 

@@ -1,4 +1,5 @@
 // Commands of the scripts: Garages. See Script.cpp for the table
+#include "tostring.h"
 #include "commands.h"
 
 // 145 SET_GARAGE

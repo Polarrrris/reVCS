@@ -1,4 +1,6 @@
 // Commands of the scripts: Blips. See Script.cpp for the table
+#include "formats.h"
+#include "tinyxml.h"
 #include "commands.h"
 
 // BB REMOVE_BLIP

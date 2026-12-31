@@ -1,4 +1,5 @@
 // CPointLights
+#include "formats.h"
 #include "pointlights.h"
 #include "lights.h"
 #include "render.h"

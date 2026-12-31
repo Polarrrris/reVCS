@@ -1,4 +1,5 @@
 // CRope, CRopes (0x146fc0-0x147950)
+#include "tostring.h"
 #include "types.h"
 #include "ropes.h"
 #include "object.h"

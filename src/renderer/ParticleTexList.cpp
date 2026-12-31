@@ -1,4 +1,5 @@
 // cParticleTexList: part of cMultiplayer (0x178898-0x1789a0). Names ours
+#include "formats.h"
 #include "multiplayer.h"
 #include "entity.h"
 #include "streaming.h"

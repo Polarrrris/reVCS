@@ -1,4 +1,5 @@
 // CVehicleModelInfo
+#include "formats.h"
 #include "animblend.h"
 #include "visibility.h"
 #include "general.h"

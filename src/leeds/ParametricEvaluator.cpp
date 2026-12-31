@@ -1,4 +1,5 @@
 // base::cParametricEvaluator (0x1d1388): curves for animated values
+#include "tostring.h"
 #include "types.h"
 
 float floorf(float);

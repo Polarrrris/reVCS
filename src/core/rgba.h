@@ -45,7 +45,7 @@ public:
 	}
 	operator RslRGBA &() { return *(RslRGBA *)this; }
 	operator CRGBAValue &() { return *(CRGBAValue *)this; }
-	// packed, red in the highest byte: CRadar::Draw3dMarkers, DrawBlipsAroundSight, the colours of PedFightMoves.cpp
+	// packed, red in the highest byte: CRadar::Draw3dMarkers, DrawBlipsAroundSight, the colours of ComboState.cpp
 	explicit CRGBA(uint32 rgba)
 	{
 		r = rgba >> 24;

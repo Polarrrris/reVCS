@@ -1,4 +1,5 @@
 // cBuoyancy (0x2d53f0-0x2d6570)
+#include "formats.h"
 #include "types.h"
 #include "buoyancy.h"
 #include "vehicle.h"

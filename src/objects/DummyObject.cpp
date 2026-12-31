@@ -1,4 +1,5 @@
 // DummyObject.cpp
+#include "tostring.h"
 #include "object.h"
 #include "chunkclassinfo.h"
 

@@ -1,4 +1,5 @@
 // Points of the models, from the resource image. Names ours
+#include "tostring.h"
 #include "general.h"
 #include "modelpoints.h"
 

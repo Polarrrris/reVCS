@@ -1,5 +1,9 @@
 // Roads, areas and the vehicles in them, for the network game (new in VCS, a remainder of the PSP version): two
 // messages and the Lua functions; see netlua.h
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netlua.h"
 #include "netmessages.h"
 #include "world.h"

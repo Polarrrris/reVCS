@@ -1,4 +1,5 @@
 // Dollar bills that fly away and lie on the ground for a while (new in VCS). No name of the original is known
+#include "formats.h"
 #include "flyingdollars.h"
 #include "general.h"
 #include "render.h"

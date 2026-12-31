@@ -1,4 +1,5 @@
 // The table of the functions of the script commands, a file of its own in the original; name of the file ours
+#include "formats.h"
 #include "types.h"
 #include "script.h"
 

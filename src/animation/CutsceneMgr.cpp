@@ -1,4 +1,6 @@
 // CutsceneMgr.cpp: the part of CCutsceneMgr that is always in memory in LCS
+#include "formats.h"
+#include "tinyxml.h"
 #include "cutscenemgr.h"
 #include "camera.h"
 #include "colstore.h"

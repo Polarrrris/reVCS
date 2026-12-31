@@ -1,4 +1,5 @@
 // CRoadBlocks (0x3506f0-0x352158)
+#include "formats.h"
 #include "types.h"
 #include "roadblocks.h"
 #include "ped.h"

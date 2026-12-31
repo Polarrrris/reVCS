@@ -1,3 +1,5 @@
+#include "formats.h"
+#include "tinyxml.h"
 #include "timecycle.h"
 #include "timer.h"
 #include "clock.h"

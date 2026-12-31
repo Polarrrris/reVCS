@@ -1,4 +1,5 @@
 // CShotInfo: the flame thrower's area of effect (0x179650-0x179FD8)
+#include "tostring.h"
 #include "types.h"
 #include "ped.h"
 #include "shotinfo.h"

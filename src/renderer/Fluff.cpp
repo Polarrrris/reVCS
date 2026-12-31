@@ -1,4 +1,5 @@
 // Fluff.cpp: things that turn (fans, radar, light beam, blimp), scrolling signs, trails and banners of planes
+#include "formats.h"
 #include "fluff.h"
 #include "camera.h"
 #include "clock.h"

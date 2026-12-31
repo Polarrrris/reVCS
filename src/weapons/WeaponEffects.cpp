@@ -1,5 +1,7 @@
 // CWeaponEffects (0x318ce0-0x31a148): the mark on the target; new in VCS: the flash of a gun of the player seen from
 // close
+#include "formats.h"
+#include "tinyxml.h"
 #include "types.h"
 #include "weaponeffects.h"
 #include "netped.h"

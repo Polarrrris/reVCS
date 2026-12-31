@@ -1,4 +1,5 @@
 // Files and streams of the renderer library (0x2da938-0x2daf28). The files are read through a buffer of 32 kB
+#include "tostring.h"
 #include "rsllib.h"
 #include "cdfile.h"
 #include "basestring.h"

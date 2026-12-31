@@ -1,4 +1,6 @@
 // Commands of the scripts: Audio. See Script.cpp for the table
+#include "formats.h"
+#include "notext.h"
 #include "commands.h"
 
 // D9 ADD_ONE_OFF_SOUND

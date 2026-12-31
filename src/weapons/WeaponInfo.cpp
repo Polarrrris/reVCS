@@ -1,4 +1,5 @@
 // The table of the weapons
+#include "formats.h"
 #include "weapon.h"
 
 extern CWeaponTables *gpWeaponTables;

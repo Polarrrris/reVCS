@@ -1,5 +1,9 @@
 // The blips on the radar that all players of a network game see, and the messages for the markers over vehicles (new in
 // VCS, a remainder of the PSP version). Names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netblips.h"
 #include "netmessages.h"
 

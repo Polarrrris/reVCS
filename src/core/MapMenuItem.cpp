@@ -1,4 +1,6 @@
 // CUSTOM_ITEM_MAP (0x26b678-0x26e998): the map of the menu. In LCS a part of CMenuManager (Process and PrintMap)
+#include "tinyxml.h"
+#include "formats.h"
 #include "custommenuitems.h"
 #include "menu.h"
 #include "render.h"

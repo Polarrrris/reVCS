@@ -1,4 +1,6 @@
 // CObject: things that are not vehicles or pedestrians but have physics (Object.o, 0x21F9B8)
+#include "formats.h"
+#include "tinyxml.h"
 #include "object.h"
 #include "pools.h"
 #include "radar.h"

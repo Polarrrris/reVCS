@@ -1,4 +1,6 @@
 // Commands of the scripts: Cars. See Script.cpp for the table
+#include "formats.h"
+#include "tinyxml.h"
 #include "palette.h"
 #include "commands.h"
 #include "ropes.h"

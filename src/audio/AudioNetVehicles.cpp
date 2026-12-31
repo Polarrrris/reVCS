@@ -2,6 +2,9 @@
 // version has no network game). Name of the file ours; the code stands between CPhysical and CRenderer in the
 // executable. Copies of the functions in AudioLogic.cpp that take everything from the received state: what the state
 // does not have (engine on or off, alarm, bombs, one-shots) is missing here
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "audiomanager.h"
 #include "audiosamples.h"
 #include "sampman.h"

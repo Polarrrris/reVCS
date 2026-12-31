@@ -1,5 +1,6 @@
 // The choice of the target the player aims at, new in VCS (0x2D61F8 to 0x2D784B); names ours.
 // Replaces FindWeaponLockOnTarget, FindNextWeaponLockOnTarget, EvaluateTarget and IsThisPedAnAimingPriority of LCS
+#include "formats.h"
 #include "stl.h"
 #include "ped.h"
 #include "playerinfo.h"

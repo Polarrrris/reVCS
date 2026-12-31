@@ -1,5 +1,7 @@
 // The other players of a network game (0x31B6A0 to 0x31BCC7, new in VCS, a remainder of the PSP version). All names
 // ours
+#include "tostring.h"
+#include "notext.h"
 #include "netplayers.h"
 #include "multiplayer.h"
 

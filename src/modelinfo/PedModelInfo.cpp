@@ -1,4 +1,6 @@
 // CPedModelInfo. A resource chunk holds the hit collision model in LCS, so CreateHitColModelSkinned is only a fallback
+#include "tostring.h"
+#include "tinyxml.h"
 #include "animblend.h"
 #include "ped.h"
 #include "surface.h"

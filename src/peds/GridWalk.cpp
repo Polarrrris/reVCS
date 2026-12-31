@@ -1,4 +1,5 @@
 // The way of a ped around something that does not move, new in VCS (0x1C8EB8 to 0x1CA07C); all names ours
+#include "tostring.h"
 #include "gridwalk.h"
 
 // 0x4A9628, row and column

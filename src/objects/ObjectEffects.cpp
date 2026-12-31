@@ -1,5 +1,6 @@
 // The particles and sounds that an object shows when it is damaged or destroyed (CObject::BreakEffect). In LCS a part
 // of CObject::ObjectDamage; names of the file and the functions ours
+#include "formats.h"
 #include "object.h"
 #include "particle.h"
 #include "general.h"

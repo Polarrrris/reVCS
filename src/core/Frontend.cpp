@@ -1,5 +1,7 @@
 // The menu (0x3b4580-0x3b89c8). VCS replaced CMenuManager of Liberty City Stories; the pages are read from XML files.
 // The names in this file are ours unless a comment says something else
+#include "tinyxml.h"
+#include "formats.h"
 #include "menu.h"
 
 #ifdef LCS_LIBRW

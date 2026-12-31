@@ -1,4 +1,6 @@
 // What a result of the Lua library means (0x265288). Name ours; nothing in the released game calls it
+#include "formats.h"
+#include "notext.h"
 #include "basestring.h"
 
 enum { LUA_OK = 0, LUA_ERRRUN, LUA_ERRFILE, LUA_ERRSYNTAX, LUA_ERRMEM, LUA_ERRERR };

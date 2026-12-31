@@ -1,4 +1,5 @@
 // CSeekWay: is the straight way between two targets of a ped free, new in VCS (0x396BC0 to 0x3993EF); names ours
+#include "formats.h"
 #include "seekway.h"
 #include "playertargets.h"
 #include "world.h"

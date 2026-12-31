@@ -1,6 +1,9 @@
 // The messages of the network game about shots and hits (0x2BF588, new in VCS, a remainder of the PSP version). CWeapon
 // and CPed::FightHitPed fill them in, the functions that would send and read them are not in the game any more. All
 // names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "netmessages.h"
 #include "stl.h"
 

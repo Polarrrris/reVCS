@@ -1,4 +1,5 @@
 // Commands of the scripts: Objects. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 #include "projectileinfo.h"
 #include "vumath.h"

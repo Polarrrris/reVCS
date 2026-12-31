@@ -1,4 +1,6 @@
 // CEventList (0x22B4D0-0x22BD98)
+#include "formats.h"
+#include "notext.h"
 #include "ped.h"
 #include "eventlist.h"
 #include "pools.h"

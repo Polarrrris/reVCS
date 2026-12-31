@@ -1,4 +1,6 @@
 // CPlane, LCS (PS2)
+#include "formats.h"
+#include "notext.h"
 #include "vehicle.h"
 #include "plane.h"
 #include "handling.h"

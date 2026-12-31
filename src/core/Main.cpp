@@ -1,4 +1,7 @@
 // main.cpp (0x21c238-0x21fb38): the loop of the game and what is drawn in each frame
+#include "tostring.h"
+#include "tinyxml.h"
+#include "formats.h"
 #include "game.h"
 #include "camera.h"
 #include "clouds.h"

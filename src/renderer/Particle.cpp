@@ -1,4 +1,5 @@
 // CParticle; CParticle::HandleShootableBirdsStuff is in Weapon.cpp
+#include "formats.h"
 #include "types.h"
 #include "particle.h"
 #include "coronas.h"

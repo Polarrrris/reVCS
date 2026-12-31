@@ -1,4 +1,5 @@
 // Peds that follow a leader
+#include "tostring.h"
 #include "ped.h"
 #include "general.h"
 #include "pools.h"

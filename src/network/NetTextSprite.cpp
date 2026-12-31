@@ -1,5 +1,6 @@
 // The texts that the Lua scripts put on the screens of all players in a network game (0x24B130 to 0x24C3FB,
 // "textsprite", new in VCS, a remainder of the PSP version). All names ours
+#include "tostring.h"
 #include "net2d.h"
 
 cNetTextSpriteState::cNetTextSpriteState() {}

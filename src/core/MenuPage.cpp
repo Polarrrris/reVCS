@@ -1,7 +1,7 @@
 // The pages of the menu (0x3cd978-0x3cf618)
+#include "tinyxml.h"
 #include "menupage.h"
 #include "custommenuitems.h"
-#include "tinyxml.h"
 #include "menu.h"
 #include "cdfile.h"
 #include "preferences.h"

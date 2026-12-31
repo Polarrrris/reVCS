@@ -1,5 +1,8 @@
 // The meters that the Lua scripts put on the screens of all players in a network game (0x406570 to 0x406E17,
 // "net2dMeter", new in VCS, a remainder of the PSP version). All names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "net2d.h"
 
 cNetMeterState::cNetMeterState() : m_bTitle(false), m_title(" ") {}

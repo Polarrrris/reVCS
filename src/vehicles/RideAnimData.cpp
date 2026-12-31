@@ -1,3 +1,4 @@
+#include "tostring.h"
 #include "vehicle.h"
 
 CRideAnimData::CRideAnimData()

@@ -1,4 +1,5 @@
 // PlayerTargets.cpp (name ours, new in VCS): what stands around the player, see playertargets.h
+#include "tostring.h"
 #include "ped.h"
 #include "playertargets.h"
 #include "world.h"

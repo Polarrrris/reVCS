@@ -1,4 +1,5 @@
 // CPedIK: head, torso and arm movement of peds
+#include "formats.h"
 #include "ped.h"
 #include "camera.h"
 #include "pedmisc.h"

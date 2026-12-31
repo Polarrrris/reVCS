@@ -1,5 +1,7 @@
 // Credits.cpp: the credits come from the texts CRxx_yy of the mission text tables CREDxx. VCS measures all lines at the
 // start
+#include "formats.h"
+#include "tinyxml.h"
 #include "stl.h"
 #include "credits.h"
 #include "camera.h"

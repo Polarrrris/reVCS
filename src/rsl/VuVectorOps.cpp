@@ -1,4 +1,5 @@
 // CVuVector: operators and products (0x32E388). Names ours
+#include "tostring.h"
 #include "vufunction.h"
 
 #ifndef LCS_PC

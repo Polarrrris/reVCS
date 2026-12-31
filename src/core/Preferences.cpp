@@ -1,4 +1,6 @@
 // Preferences.cpp: the settings of the player. New in VCS, the original file name is not known
+#include "tinyxml.h"
+#include "formats.h"
 #include "preferences.h"
 #include "custommenuitems.h"
 #include "text.h"

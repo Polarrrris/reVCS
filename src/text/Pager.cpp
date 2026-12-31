@@ -1,4 +1,5 @@
 // CPager: messages of the pager. Names after Vice City
+#include "formats.h"
 #include "onscreentimer.h"
 #include "messages.h"
 #include "hud.h"

@@ -1,11 +1,11 @@
 // MULTISTATE_MENU_ITEM (0x2f0768-0x2f13b8)
+#include "tinyxml.h"
 #include "menuitem.h"
 #include "menu.h"
 #include "font.h"
 #include "fontface.h"
 #include "text.h"
 #include "preferences.h"
-#include "tinyxml.h"
 extern "C" int atoi(const char *s);
 extern "C" int sprintf(char *s, const char *format, ...);
 

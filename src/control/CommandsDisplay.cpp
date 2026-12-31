@@ -1,4 +1,6 @@
 // Commands of the scripts: Display. See Script.cpp for the table
+#include "formats.h"
+#include "tinyxml.h"
 #include "commands.h"
 #include "menu.h"
 

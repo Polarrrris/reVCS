@@ -1,4 +1,7 @@
 // Commands of the scripts: Multiplayer. See Script.cpp for the table
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "commands.h"
 #include "netped.h"
 #include "multiplayer.h"

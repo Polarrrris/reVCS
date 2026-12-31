@@ -1,5 +1,6 @@
 // CMloModelInfo (0x2b9c28-0x2b9ce8): name from the string of the relocatable chunk class; nothing else of the class is
 // in the executable
+#include "formats.h"
 #include "modelinfo.h"
 #include "chunkclassinfo.h"
 

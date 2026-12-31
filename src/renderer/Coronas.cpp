@@ -1,3 +1,4 @@
+#include "formats.h"
 #include "coronas.h"
 #include "timer.h"
 #include "general.h"

@@ -1,4 +1,5 @@
 // Places for a ped outside of a vehicle and near the leader
+#include "formats.h"
 #include "world.h"
 #include "camera.h"
 #include "pathfind.h"

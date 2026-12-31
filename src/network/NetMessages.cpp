@@ -1,5 +1,9 @@
 // The messages of the network game (0x328978 to 0x328CD7, new in VCS, a remainder of the PSP version). Only the one
 // that the pickups use
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netmessages.h"
 
 const char *cNetMessageType::ms_names[66]; // 0x72A590, other files with messages of their own fill it too

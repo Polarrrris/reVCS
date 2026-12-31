@@ -1,4 +1,7 @@
 // CGarage: one garage
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "garages.h"
 #include "camera.h"
 #include "streaming.h"

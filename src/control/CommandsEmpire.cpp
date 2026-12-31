@@ -1,4 +1,5 @@
 // Commands of the scripts: Empire. See Script.cpp for the table
+#include "tostring.h"
 #include "commands.h"
 #include "empire.h"
 #include "basestring.h"

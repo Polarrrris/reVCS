@@ -1,3 +1,4 @@
+#include "formats.h"
 #include "netmessages.h"
 #include "effects.h"
 #include "particle.h"

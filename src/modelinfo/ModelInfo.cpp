@@ -1,3 +1,4 @@
+#include "tostring.h"
 #include "modelinfo.h"
 #include "streaming.h"
 CBaseModelInfo **CModelInfo::ms_modelInfoPtrs = nil;

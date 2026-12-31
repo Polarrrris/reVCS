@@ -1,4 +1,5 @@
 // CPhoneInfo (0x271220-0x272060)
+#include "formats.h"
 #include "types.h"
 #include "phones.h"
 #include "ped.h"

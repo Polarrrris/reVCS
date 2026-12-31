@@ -1,9 +1,9 @@
 // CCutsceneMgr, the part that is needed only around a cutscene: loading, playing and removing it. The rest is
 // CutsceneMgr.cpp
 #define ISLOWER_FUNCTION
-#include "cutscenemgr.h"
 #include "formats.h"
 #include "tinyxml.h"
+#include "cutscenemgr.h"
 #include "animation.h"
 #include "animblend.h"
 #include "camera.h"

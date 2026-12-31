@@ -1,5 +1,8 @@
 // Police radio, part of cAudioManager. The radio messages themselves are no longer played on the PS2:
 // ServicePoliceRadio and SetMissionScriptPoliceAudio are gone, SetupCrimeReport has no caller
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "audiomanager.h"
 #include "musicmanager.h"
 #include "sampman.h"

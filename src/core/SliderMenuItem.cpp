@@ -1,6 +1,6 @@
 // SLIDER_MENU_ITEM (0x2ab508-0x2abcf0)
-#include "menuitem.h"
 #include "tinyxml.h"
+#include "menuitem.h"
 #include "rsl.h"
 extern "C" int atoi(const char *s);
 extern int32 gHalfColours2D; // DrawImmediate.cpp

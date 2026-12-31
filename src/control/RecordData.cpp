@@ -1,5 +1,6 @@
 // The recording of games and chases (0x327078-0x3270A8). Both exist in the PS2 version as empty functions only; the
 // states are always "off"
+#include "tostring.h"
 #include "game.h"
 
 int16 CRecordDataForGame::RecordingState; // 0x3D9CEC

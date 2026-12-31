@@ -1,4 +1,5 @@
 // Lua functions for garages (new in VCS, a remainder of the PSP version); see netlua.h
+#include "tostring.h"
 #include "netlua.h"
 #include "garages.h"
 #include "netmessages.h"

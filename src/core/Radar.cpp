@@ -1,4 +1,6 @@
 // Radar.cpp: CRadar
+#include "formats.h"
+#include "tinyxml.h"
 #include "radar.h"
 #include "sprite2d.h"
 #include "render.h"

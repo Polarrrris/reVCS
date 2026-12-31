@@ -1,7 +1,8 @@
 // Lua functions for the blips on the radar (new in VCS, a remainder of the PSP version); see netlua.h
+#include "formats.h"
+#include "tinyxml.h"
 #include "netlua.h"
 #include "netblips.h"
-#include "formats.h"
 #include "hud.h"
 #include "modelindices.h"
 #include "pickups.h"

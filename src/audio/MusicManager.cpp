@@ -1,4 +1,8 @@
 // cMusicManager: radio, ambience, cutscene and front end music
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "musicmanager.h"
 #include "audiomanager.h"
 #include "sampman.h"

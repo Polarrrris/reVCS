@@ -1,4 +1,5 @@
 // RouteNode.cpp: points of the routes that scripts give to peds
+#include "tostring.h"
 #include "routenode.h"
 
 #define NUM_ROUTE_POINTS 200

@@ -1,4 +1,5 @@
 // Start and render states of the renderer library (0x1449c0-0x144dc0)
+#include "formats.h"
 #include "rsllib.h"
 #include "render.h"
 #include "display.h"

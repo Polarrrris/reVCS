@@ -1,4 +1,6 @@
 // Pad.cpp: cheats, CControllerState, CPad
+#include "formats.h"
+#include "tinyxml.h"
 #include "pad.h"
 #include "credits.h"
 #include "devicemanager.h"

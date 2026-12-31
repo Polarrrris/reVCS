@@ -1,5 +1,7 @@
 // The mission scripts: the interpreter, the lists of cleanup and checks, the helpers of the commands. The commands
 // themselves are in Commands*.cpp, one method each; the table that leads to them is in ScriptTable.cpp
+#include "formats.h"
+#include "tinyxml.h"
 #include "commands.h"
 #include "script.h"
 #include "world.h"

@@ -1,4 +1,5 @@
 // CPedPlacement. Functions in the order of the original
+#include "tostring.h"
 #include "ped.h"
 #include "animation.h"
 #include "modelinfo.h"

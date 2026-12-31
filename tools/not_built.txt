@@ -83,3 +83,5 @@ zlib/zconf.h
 zlib/zlib.h
 zlib/zutil.c
 zlib/zutil.h
+# In every C++ file, but only for the comparison:
+leeds/badalloc.h

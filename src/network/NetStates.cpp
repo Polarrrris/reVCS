@@ -1,6 +1,7 @@
 // The queue of the states of one thing in a network game (0x38E168 to 0x3905EB, new in VCS, a remainder of the PSP
 // version). The things of the other players are shown a little later than they are received, so that there usually are
 // two states to interpolate between. All names ours
+#include "tostring.h"
 #include "netped.h"
 #include "world.h"
 

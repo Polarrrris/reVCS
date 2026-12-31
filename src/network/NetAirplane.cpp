@@ -1,5 +1,8 @@
 // The airplanes of the other players in a network game: state, queue of the states, and what stands in the world for it
 // (0x11D5B0 to 0x12075F, new in VCS, a remainder of the PSP version). All names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "netped.h"
 #include "plane.h"
 #include "handling.h"

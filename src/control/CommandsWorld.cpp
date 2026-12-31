@@ -1,4 +1,5 @@
 // Commands of the scripts: World. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 #include "shadows.h"
 #include "coronas.h"

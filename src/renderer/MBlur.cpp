@@ -1,3 +1,5 @@
+#include "formats.h"
+#include "tinyxml.h"
 #include "camera.h"
 #include "render.h"
 #include "rgba.h"

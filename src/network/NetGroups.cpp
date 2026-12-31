@@ -1,5 +1,6 @@
 // The groups of the network game by their numbers (0x21BF50 to 0x21C1DB, new in VCS, a remainder of the PSP version).
 // All names ours
+#include "tostring.h"
 #include "netped.h"
 
 cNetGroup *

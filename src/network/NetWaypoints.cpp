@@ -1,4 +1,5 @@
 // The waypoints of the Lua scripts (0x3590A8 to 0x359B9F, new in VCS, a remainder of the PSP version). Names ours
+#include "tostring.h"
 #include "netmessages.h"
 #include "navarrow.h"
 #include "world.h"

@@ -1,5 +1,8 @@
 // The cars of the other players in a network game: state, queue of the states, and what stands in the world for it
 // (0x361A50 to 0x3657BB, new in VCS, a remainder of the PSP version); see NetAirplane.cpp. All names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "netped.h"
 #include "vehicle.h"
 #include "modelinfo.h"

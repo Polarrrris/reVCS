@@ -1,4 +1,5 @@
 // Holds the player back when it swims too far to the east (0x1aaa90-0x1aad80). Names ours
+#include "formats.h"
 #include "ped.h"
 
 #define NUM_BORDER_POINTS 7

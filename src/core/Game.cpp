@@ -1,4 +1,8 @@
 // Game.cpp: start, restart and the frame of the game
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "game.h"
 #include "accident.h"
 #include "colstore.h"

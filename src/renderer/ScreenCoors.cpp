@@ -1,4 +1,5 @@
 // ScreenCoors.cpp: positions on the screen, used by COcclusion (in the original in front of its code)
+#include "tostring.h"
 #include "occlusion.h"
 #include "camera.h"
 #include "render.h"

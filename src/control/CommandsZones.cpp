@@ -1,4 +1,5 @@
 // Commands of the scripts: Zones. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 // AF SET_ZONE_CAR_INFO

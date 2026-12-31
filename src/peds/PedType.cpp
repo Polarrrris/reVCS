@@ -1,4 +1,5 @@
 // The tables of the ped types and their statistics; the names of the two functions are ours
+#include "tostring.h"
 #include "ped.h"
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)

@@ -1,4 +1,6 @@
 // Commands of the scripts: Player. See Script.cpp for the table
+#include "formats.h"
+#include "tinyxml.h"
 #include "commands.h"
 
 void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp

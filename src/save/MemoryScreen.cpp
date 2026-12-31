@@ -1,5 +1,6 @@
 // Debug screen for a full heap: what was asked for, how full the heaps are and which blocks of the streaming memory
 // cannot be moved (0x106918-0x106EE0). Nothing in the released game calls it. All names ours
+#include "formats.h"
 #include "types.h"
 #include "heap.h"
 #include "volatileram.h"

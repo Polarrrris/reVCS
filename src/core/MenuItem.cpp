@@ -1,7 +1,7 @@
 // The base class of the menu items (0x410380-0x4120d4)
-#include "menuitem.h"
 #include "tinyxml.h"
 #include "tostring.h"
+#include "menuitem.h"
 #include "menu.h"
 #include "font.h"
 #include "fontface.h"

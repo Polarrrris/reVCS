@@ -1,3 +1,7 @@
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "garages.h"
 #include "world.h"
 #include "pools.h"

@@ -1,4 +1,6 @@
 // Commands of the scripts: Chars. See Script.cpp for the table
+#include "formats.h"
+#include "notext.h"
 #include "commands.h"
 
 // Called for every ped that a script creates: marks the members of five of the gangs, name ours

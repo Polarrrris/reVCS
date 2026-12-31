@@ -1,4 +1,6 @@
 // What the buttons do in the menu (0x3156a0-0x3164ec); names ours
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "menupage.h"
 #include "menu.h"

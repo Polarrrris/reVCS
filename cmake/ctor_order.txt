@@ -116,7 +116,7 @@ SpecialFX.cpp
 Automobile.cpp
 Glass.cpp
 NetCameraState.cpp
-PedFightMoves.cpp
+ComboState.cpp
 Radar.cpp
 SampMan.cpp
 ColStore.cpp

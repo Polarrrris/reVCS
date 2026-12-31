@@ -1,4 +1,5 @@
 // Commands of the scripts: CharStates. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 #include "pedfight.h"

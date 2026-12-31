@@ -1,3 +1,4 @@
+#include "tostring.h"
 #include "heap.h"
 #include "varargs.h"
 

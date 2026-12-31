@@ -1,4 +1,5 @@
 // FontDevice.cpp: the part of cFontFace that draws, on CSprite2d. New in VCS, file name and names ours
+#include "tostring.h"
 #include "font.h"
 #include "display.h"
 #include "inflate.h"

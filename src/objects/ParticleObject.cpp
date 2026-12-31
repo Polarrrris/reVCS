@@ -1,4 +1,5 @@
 // CParticleObject and CAudioHydrant (0x1f8ae8-0x1fbe78)
+#include "formats.h"
 #include "types.h"
 #include "particleobject.h"
 #include "camera.h"

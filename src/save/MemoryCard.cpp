@@ -1,8 +1,8 @@
 // CMemoryCard: memory card access and the slots of the saved games. Names from Vice City (save/MemoryCard.cpp, PS2
 // branches)
-#include "types.h"
 #include "formats.h"
 #include "tinyxml.h"
+#include "types.h"
 #include "memorycard.h"
 #include "genericgamestorage.h"
 #include "text.h"

@@ -1,6 +1,7 @@
 // CAnimManager (0x224D90-0x225AF0). Shape after animation/AnimManager.cpp of reVC, code from VCS.
 // The tables of LCS (names of the animations, their ids and flags, the groups) are in the resource image now:
 // CAnimManager::Data. The loader of the .ifp format (LoadAnimFile, RemoveLastAnimFile) is gone.
+#include "tostring.h"
 #include "animblend.h"
 #include "modelinfo.h"
 #include "modelindices.h"

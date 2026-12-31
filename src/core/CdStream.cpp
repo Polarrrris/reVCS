@@ -1,4 +1,5 @@
 // CdStream (0x1f6a08-0x1f6f64): requests for the module of the IOP that reads the disc
+#include "formats.h"
 #include "types.h"
 #include "cdstream.h"
 #include "cdfile.h"

@@ -1,4 +1,5 @@
 // CBulletInfo (0x302FC8-0x304068)
+#include "formats.h"
 #include "general.h"
 #include "types.h"
 #include "ped.h"

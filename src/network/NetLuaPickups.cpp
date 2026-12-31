@@ -1,4 +1,6 @@
 // Lua functions for pickups (new in VCS, a remainder of the PSP version); see netlua.h
+#include "tostring.h"
+#include "notext.h"
 #include "netlua.h"
 #include "netpickup.h"
 #include "modelindices.h"

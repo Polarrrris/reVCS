@@ -1,5 +1,7 @@
 // What the Lua functions of the network game have in common, and the functions for teams and events (new in VCS, a
 // remainder of the PSP version); see netlua.h
+#include "tostring.h"
+#include "notext.h"
 #include "netlua.h"
 #include "netmessages.h"
 #include "preferences.h"

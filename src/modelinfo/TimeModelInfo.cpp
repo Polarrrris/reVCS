@@ -1,4 +1,5 @@
 // CTimeModelInfo (0x146510-0x1465CC): only the instance for the chunks and the destructor of the base class stand here
+#include "formats.h"
 #include "modelinfo.h"
 #include "animblend.h"
 #include "chunkclassinfo.h"

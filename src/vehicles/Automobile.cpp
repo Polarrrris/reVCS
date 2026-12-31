@@ -1,4 +1,6 @@
 // Automobile.cpp: CAutomobile. Functions in address order (0x122170 ... 0x13C9F0)
+#include "formats.h"
+#include "notext.h"
 #include "vehicle.h"
 #include "waterwake.h"
 #include "netped.h"

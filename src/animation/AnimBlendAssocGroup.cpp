@@ -1,4 +1,5 @@
 // CAnimBlendAssocGroup (0x1B9818-0x1B9FF0). Shape after animation/AnimBlendAssocGroup.cpp of reVC, code from LCS
+#include "tostring.h"
 #include "animblend.h"
 #include "general.h"
 #include "modelinfo.h"

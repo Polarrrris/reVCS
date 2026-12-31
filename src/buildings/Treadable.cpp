@@ -1,4 +1,5 @@
 // Treadable.cpp (0x2b7110-0x2b7298)
+#include "tostring.h"
 #include "pools.h"
 #include "chunkclassinfo.h"
 

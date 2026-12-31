@@ -1,4 +1,5 @@
 // CEntryInfoNode, CEntryInfoList (0x21F800-0x21F9B8)
+#include "tostring.h"
 #include "pools.h"
 #include "ptrlist.h"
 

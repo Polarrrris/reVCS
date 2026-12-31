@@ -1,9 +1,9 @@
 // IMAGE_MENU_ITEM (0x1aad80-0x1ab6a0)
+#include "tinyxml.h"
 #include "menuitem.h"
 #include "render.h"
 #include "display.h"
 #include "texlist.h"
-#include "tinyxml.h"
 
 cImageMenuItem::cImageMenuItem() : m_image(nil), m_dictionary(""), m_texture("") {}
 

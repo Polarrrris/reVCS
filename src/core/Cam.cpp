@@ -1,4 +1,6 @@
 // Cam.cpp: CCam
+#include "formats.h"
+#include "tinyxml.h"
 #include "camera.h"
 #include "world.h"
 #include "ped.h"

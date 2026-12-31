@@ -1,4 +1,6 @@
 // CHud: health, money, clock, weapon, radar frame, help text, subtitles and big messages. Names after Vice City
+#include "formats.h"
+#include "tinyxml.h"
 #include "hud.h"
 #include "net2d.h"
 #include "font.h"

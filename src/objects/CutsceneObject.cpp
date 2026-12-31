@@ -1,4 +1,5 @@
 // CutsceneObject.cpp (SetupLighting and RemoveLighting stand in Renderer.cpp)
+#include "tostring.h"
 #include "object.h"
 #include "animation.h"
 #include "timer.h"

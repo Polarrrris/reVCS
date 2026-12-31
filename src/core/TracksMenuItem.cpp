@@ -1,5 +1,7 @@
 // CUSTOM_ITEM_TRACKS (0x43f988-0x440e78): the list of the player's own tracks, left over from the PSP. The functions
 // that draw it are empty
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "menu.h"
 #include "preferences.h"

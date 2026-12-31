@@ -1,4 +1,6 @@
 // CUSTOM_ITEM_SAVESLOT1 to 8, CUSTOM_ITEM_UPDATE_SAVE, _LOAD and _DELETE (0x1073f8-0x108d58)
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "menupage.h"
 #include "menu.h"

@@ -1,4 +1,8 @@
 // cAudioManager: entities, sample queues, volume and pan. The sounds of the single things are in AudioLogic.cpp
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "audiomanager.h"
 #include "audioscriptobject.h"
 #include "musicmanager.h"

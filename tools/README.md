@@ -13,7 +13,7 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 
 ## What is compared
 
-- **Instructions** of the 9,187 functions in `functions.csv` (8,608 of the game, 579 of Lua and zlib) and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
+- **Instructions** of the 9,186 functions in `functions.csv` (8,607 of the game, 579 of Lua and zlib) and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
 - **Addresses.** A call has to go to the right function, and a name has to stand for the same address in all files.
 - **Data that these functions use**: constants, strings, tables of `switch`, first values of variables.
 
@@ -46,10 +46,12 @@ Variables stand in the order of the original too, file by file. The compiler wri
 | `.text`, code | 3,671,368 | 93.9 % |
 | `.vutext`, `.vudata`, programs of the vector units and their data | 33,376 | 0 % |
 | `.data`, variables with a first value | 67,448 | 71.5 % |
-| `.rodata`, constants and strings | 213,160 | 67.8 % |
-| together | 3,985,352 | 91.3 % |
+| `.rodata`, constants and strings | 213,160 | 77.3 % |
+| together | 3,985,352 | 91.8 % |
 
-What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings that the headers of the original left in nearly every file, `bad_alloc` for example. `-v` lists each place, `-o FILE` writes the joined file.
+What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings of about 170 files of which the linker kept nothing else.
+
+Many files of `src/` include `tostring.h`, `formats.h`, `notext.h` or `tinyxml.h` without using them. That is what the original did: the compiler writes the strings of inline functions into every file that includes them, in the order of the headers, so they show which of these headers a file had. They are included only where the bytes prove it. `bad_alloc` stands at the start of every C++ file, also those of Lua: `compare.py` includes `src/leeds/badalloc.h` everywhere, the build doesn't need it. `-v` lists each place, `-o FILE` writes the joined file.
 
 `layout.csv` says where each piece of the variables and constants stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
 

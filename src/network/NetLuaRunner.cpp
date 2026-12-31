@@ -1,5 +1,6 @@
 // The Lua machine of the network game (new in VCS, a remainder of the PSP version); see netlua.h. Message and Report
 // are functions of Lua's own lua.c with another place for the text. Names ours
+#include "tostring.h"
 #include "netlua.h"
 
 cLuaRunner::cLuaRunner() : m_state(nil) {}

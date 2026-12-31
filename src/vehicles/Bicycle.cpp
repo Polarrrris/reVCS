@@ -1,5 +1,7 @@
 // Bicycle.cpp: CBicycle, the BMX. The class is new in VCS; all names are ours. Functions in address order (0x24EBC8 ...
 // 0x25397F)
+#include "formats.h"
+#include "notext.h"
 #include "newvehicles.h"
 #include "ped.h"
 #include "world.h"

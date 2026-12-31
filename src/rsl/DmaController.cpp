@@ -1,4 +1,5 @@
 // DMA controller (0x212680-0x212930) and the channel to vector unit 0 (0x18A100-0x18A210). All names ours
+#include "tostring.h"
 #include "types.h"
 
 #define REG(address) (*(volatile uint32 *)IOREG(address))

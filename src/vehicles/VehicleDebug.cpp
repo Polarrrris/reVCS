@@ -1,6 +1,7 @@
 // Debug view of the vehicle of the player: shows points of the handling data and the parts of the floater
 // (0x1AA090-0x1AA89C). Nothing in the released game calls it, and the function that draws a point is empty. All names
 // ours
+#include "tostring.h"
 #include "types.h"
 #include "vehicle.h"
 #include "ped.h"

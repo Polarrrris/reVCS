@@ -1,5 +1,9 @@
 // cAudioManager: what the single things of the game sound like: start and end, entities, vehicles, pedestrians and
 // what they say, player, explosions, fires, script objects, weather, front end, garages, escalators, mission audio
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "audiomanager.h"
 #include "audioscriptobject.h"
 #include "musicmanager.h"

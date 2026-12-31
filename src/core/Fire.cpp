@@ -1,4 +1,5 @@
 // CFire, CFireManager (0x2BD340-0x2BF1A8)
+#include "tostring.h"
 #include "types.h"
 #include "netped.h"
 #include "ped.h"

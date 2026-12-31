@@ -1,3 +1,4 @@
+#include "formats.h"
 #include "pools.h"
 #include "world.h"
 #include "heap.h"

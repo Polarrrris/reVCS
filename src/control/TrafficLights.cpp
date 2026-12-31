@@ -1,4 +1,5 @@
 // CTrafficLights (0x23c0c8-0x23e2e8)
+#include "formats.h"
 #include "types.h"
 #include "ped.h"
 #include "vehicle.h"

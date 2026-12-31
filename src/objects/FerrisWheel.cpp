@@ -1,4 +1,5 @@
 // FerrisWheel.cpp: the wheel of the amusement park, new in VCS (0x1755E8). It takes the place of the lift bridge of LCS
+#include "formats.h"
 #include "ferriswheel.h"
 #include "camera.h"
 #include "modelindices.h"

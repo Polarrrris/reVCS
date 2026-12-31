@@ -1,5 +1,7 @@
 // CPopulation. Follows Vice City; new in LCS: snow, bigger crowds during gang wars (groups of gang members in formation
 // or in a circle), placing couples
+#include "formats.h"
+#include "notext.h"
 #include "population.h"
 #include "world.h"
 #include "pools.h"

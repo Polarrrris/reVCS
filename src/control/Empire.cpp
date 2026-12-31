@@ -1,6 +1,7 @@
 // The buildings of the empires on the map (new in VCS): 30 sites, for each the model of its business, size and
 // condition, one building for the distance and the construction site while there is no business. No name of the
 // original is known
+#include "formats.h"
 #include "empire.h"
 #include "modelinfo.h"
 #include "streaming.h"

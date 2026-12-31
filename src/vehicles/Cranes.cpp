@@ -1,4 +1,5 @@
 // CCranes, CCrane (0x25ea40-0x260ef0)
+#include "formats.h"
 #include "types.h"
 #include "garages.h"
 #include "ped.h"

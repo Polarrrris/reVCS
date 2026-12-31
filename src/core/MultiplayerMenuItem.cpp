@@ -1,4 +1,6 @@
 // CUSTOM_ITEM_MULTIPLAYER (0x42d508-0x42d670): left over from the PSP, shows nothing
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "multiplayer.h"
 

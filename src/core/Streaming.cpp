@@ -1,4 +1,6 @@
 // CStreaming
+#include "formats.h"
+#include "tinyxml.h"
 #include "stl.h"
 #include "streaming.h"
 #include "vcsmodels.h"

@@ -1,6 +1,8 @@
 // The things of the network game in the Lua scripts (new in VCS, a remainder of the PSP version); see netlua.h. A
 // script holds a number that is made of the player and the number of the states; a table of the registry,
 // "EntityTrack", leads from it to the number that is valid now, if the thing has got another owner
+#include "tostring.h"
+#include "notext.h"
 #include "netlua.h"
 #define ENTITY_TRACK "EntityTrack"
 #define STATES_TAG 0xA8000000

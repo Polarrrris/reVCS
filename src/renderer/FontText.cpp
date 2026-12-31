@@ -1,4 +1,5 @@
 // FontText.cpp: CFont of VCS, the state of the text output and the four fonts. File name and most names ours
+#include "tostring.h"
 #include "font.h"
 #include "volatileram.h"
 

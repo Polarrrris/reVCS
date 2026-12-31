@@ -1,5 +1,8 @@
 // Pickups of the network game (new in VCS, a remainder of the PSP version): their states and the messages about them.
 // Names ours, except for those of the messages
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "netpickup.h"
 #include "netmessages.h"
 #include "netlua.h"

@@ -1,4 +1,5 @@
 // MultiplayerCars.cpp: which cars a multiplayer game may use (left over from the PSP version)
+#include "formats.h"
 #include "modelindices.h"
 #include "vehicle.h"
 #include "stats.h"

@@ -1,5 +1,6 @@
 // CSeekTargetNode: a node of the pedestrian paths as target of a ped's way, new in VCS (0x126FC0 to 0x12780C); the game
 // never makes one. Names ours
+#include "formats.h"
 #include "seeknodes.h"
 #include "seekway.h"
 

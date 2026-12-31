@@ -1,8 +1,8 @@
 // CUSTOM_ITEM_CONTROLPAD (0x42db68-0x4300e0): the picture of the pad with the texts for the buttons
+#include "tinyxml.h"
 #include "custommenuitems.h"
 #include "menu.h"
 #include "menunames.h"
-#include "tinyxml.h"
 #include "preferences.h"
 #include "render.h"
 #include "texlist.h"

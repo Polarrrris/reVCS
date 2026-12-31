@@ -1,4 +1,5 @@
 // CWaterLevel (Vice City: renderer/WaterLevel.cpp)
+#include "formats.h"
 #include "stl.h"
 #include "waterlevel.h"
 #include "camera.h"

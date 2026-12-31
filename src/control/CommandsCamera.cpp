@@ -1,4 +1,5 @@
 // Commands of the scripts: Camera. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 // 3 SHAKE_CAM

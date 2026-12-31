@@ -1,4 +1,6 @@
 // The common part of the states in a network game (0x367340, new in VCS). Names ours
+#include "tostring.h"
+#include "notext.h"
 #include "netped.h"
 
 cNetObjectState::cNetObjectState()

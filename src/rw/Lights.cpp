@@ -1,5 +1,8 @@
 // The lights of the scene (0x1841d8-0x185200) and what the display library keeps of them (0x355d58-0x356030).
 // Names after Vice City; PSPLightsForElement and Apply... are new in LCS (names from the tables).
+#include "tostring.h"
+#include "tinyxml.h"
+#include "formats.h"
 #include "lights.h"
 #include "types.h"
 #include "timecycle.h"

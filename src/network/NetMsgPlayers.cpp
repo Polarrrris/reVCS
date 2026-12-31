@@ -1,6 +1,9 @@
 // The players of the network game (new in VCS, a remainder of the PSP version): three messages and the Lua functions;
 // see netlua.h. Most of what concerned the other players is gone: the functions only read their parameters
+#include "tostring.h"
+#include "notext.h"
 #include "formats.h"
+#include "tinyxml.h"
 #include "netlua.h"
 #include "netmessages.h"
 #include "netplayers.h"

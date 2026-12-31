@@ -1,4 +1,5 @@
 // 0x3E0D98 to 0x3E15B8, between Sprite2d and Weather: new in VCS, see pedvehicleanims.h
+#include "formats.h"
 #include "camera.h"
 #include "pedvehicleanims.h"
 #include "pedmisc.h"

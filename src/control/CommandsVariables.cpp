@@ -1,4 +1,5 @@
 // Commands of the scripts: Variables. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 // 0 NOP

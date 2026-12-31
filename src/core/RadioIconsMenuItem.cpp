@@ -1,5 +1,7 @@
 // CUSTOM_ITEM_RADIO_ICONS (0x1a8268-0x1a98f0): the signs of the radio stations in two rows, the chosen one in the
 // colour of the focus
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "menu.h"
 #include "render.h"

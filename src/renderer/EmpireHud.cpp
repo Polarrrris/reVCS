@@ -1,5 +1,6 @@
 // cEmpireHud: panels with texts, numbers and sprites that the scripts put on the screen (0x104720-0x106918). New in
 // VCS, names ours
+#include "formats.h"
 #include "types.h"
 #include "empirehud.h"
 #include "font.h"

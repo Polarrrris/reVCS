@@ -1,4 +1,5 @@
 // The objectives of the peds. Follows Vice City
+#include "formats.h"
 #include "world.h"
 #include "camera.h"
 #include "weather.h"

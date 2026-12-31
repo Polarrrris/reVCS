@@ -1,4 +1,7 @@
 // Lua functions for the meters (new in VCS, a remainder of the PSP version); see netlua.h
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "netlua.h"
 #include "net2d.h"
 

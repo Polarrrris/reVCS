@@ -1,4 +1,5 @@
 // Commands of the scripts: Records. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 #include "empire.h"
 #include "modelpoints.h"

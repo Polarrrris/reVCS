@@ -1,4 +1,5 @@
 // Building.cpp
+#include "formats.h"
 #include "pools.h"
 #include "modelinfo.h"
 #include "streaming.h"

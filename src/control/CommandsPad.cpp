@@ -1,4 +1,5 @@
 // Commands of the scripts: Pad. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 // 7F IS_BUTTON_PRESSED

@@ -1,4 +1,8 @@
 // Darkel.cpp: rampages (kill frenzies)
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "darkel.h"
 #include "ped.h"
 #include "vehicle.h"

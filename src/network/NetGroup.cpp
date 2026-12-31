@@ -1,5 +1,9 @@
 // The groups of a network game: a set of players and the things that these see (0x1AD900 to 0x1B0567, new in VCS, a
 // remainder of the PSP version). All names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netmessages.h"
 #include "netplayerstates.h"
 #include "netblips.h"

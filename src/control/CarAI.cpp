@@ -1,4 +1,5 @@
 // CarAI.cpp: CCarAI. Functions in address order (0x29A1C0 ... 0x29CB64)
+#include "formats.h"
 #include "carai.h"
 #include "carctrl.h"
 #include "vehicle.h"

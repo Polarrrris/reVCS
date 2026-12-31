@@ -1,4 +1,5 @@
 // Rubbish.cpp: leaves and newspapers on the ground
+#include "formats.h"
 #include "types.h"
 #include "camera.h"
 #include "general.h"

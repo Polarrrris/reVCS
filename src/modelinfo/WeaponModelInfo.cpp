@@ -1,4 +1,5 @@
 // CWeaponModelInfo (0x333868-0x3339f0)
+#include "formats.h"
 #include "modelinfo.h"
 #include "animblend.h"
 #include "chunkclassinfo.h"

@@ -1,3 +1,6 @@
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "pickups.h"
 #include "world.h"
 #include "pools.h"

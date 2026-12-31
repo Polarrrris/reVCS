@@ -1,4 +1,5 @@
 // Commands of the scripts: Debug. See Script.cpp for the table
+#include "formats.h"
 #include "commands.h"
 
 extern bool gbUnk48A660;

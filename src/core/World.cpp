@@ -1,4 +1,5 @@
 // CWorld
+#include "formats.h"
 #include "world.h"
 #include "pools.h"
 #include "modelinfo.h"

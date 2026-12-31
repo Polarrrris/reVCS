@@ -1,9 +1,12 @@
 // The vehicles, the texts and the messages of the network game (new in VCS, a remainder of the PSP version): the Lua
 // functions; see netlua.h
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netlua.h"
 #include "netmessages.h"
 #include "net2d.h"
-#include "formats.h"
 #include "general.h"
 #include "hud.h"
 #include "modelinfo.h"

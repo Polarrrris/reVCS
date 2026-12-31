@@ -1,3 +1,5 @@
+#include "formats.h"
+#include "tinyxml.h"
 #include "specialfx.h"
 #include "3dmarkers.h"
 #include "camera.h"

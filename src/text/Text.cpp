@@ -1,4 +1,5 @@
 // Text.cpp: CText and its parts
+#include "tostring.h"
 #include "text.h"
 #include "filemgr.h"
 #include "messages.h"

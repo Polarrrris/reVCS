@@ -1,4 +1,6 @@
 // FontFace.cpp: the glyphs of one font and the layout of a text. New in VCS, file name and all names ours
+#include "tostring.h"
+#include "tinyxml.h"
 #include "fontface.h"
 #include "preferences.h"
 

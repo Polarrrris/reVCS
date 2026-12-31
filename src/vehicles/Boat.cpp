@@ -1,4 +1,6 @@
 // Boat.cpp: CBoat. Functions in address order (0x17CED0 ... 0x1837E0)
+#include "formats.h"
+#include "notext.h"
 #include "vehicle.h"
 #include "handling.h"
 #include "ped.h"

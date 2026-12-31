@@ -1,4 +1,7 @@
 // What peds do when somebody aims at them or attacks them
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
 #include "world.h"
 #include "camera.h"
 #include "pickups.h"

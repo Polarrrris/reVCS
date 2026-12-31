@@ -1,4 +1,5 @@
 // CSkidmarks (0x34f318-0x34fcc0)
+#include "formats.h"
 #include "types.h"
 #include "skidmarks.h"
 #include "render.h"

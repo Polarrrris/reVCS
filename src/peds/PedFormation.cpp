@@ -1,4 +1,5 @@
 // The places of the peds that follow in a formation
+#include "tostring.h"
 #include "ped.h"
 #include "general.h"
 #include "pools.h"

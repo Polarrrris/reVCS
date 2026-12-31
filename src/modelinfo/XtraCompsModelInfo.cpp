@@ -1,5 +1,6 @@
 // CXtraCompsModelInfo (0x29CE90-0x29CF7C), as in Vice City: parts for changed vehicles, not used by the game. Only the
 // instance for the chunks and the virtual functions exist
+#include "tostring.h"
 #include "modelinfo.h"
 #include "animblend.h"
 #include "chunkclassinfo.h"

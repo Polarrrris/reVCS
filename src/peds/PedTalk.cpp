@@ -1,5 +1,6 @@
 // cPedTalk: comments of the pedestrians, one function for each model or character. The numbers are samples: first one
 // and count
+#include "tostring.h"
 #include "audiomanager.h"
 #include "ped.h"
 #include "pedtalk.h"

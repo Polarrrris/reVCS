@@ -1,4 +1,6 @@
 // Bike.cpp: CBike. Functions in address order (0x154A88 ... 0x1623F0)
+#include "formats.h"
+#include "notext.h"
 #include "vehicle.h"
 #include "ped.h"
 #include "world.h"

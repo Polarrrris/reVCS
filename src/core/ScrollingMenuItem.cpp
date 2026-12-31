@@ -1,4 +1,6 @@
 // SCROLLING_ITEM (0x1568f8-0x157fc0): the statistics or the last texts of the mission, running over the screen
+#include "tinyxml.h"
+#include "tostring.h"
 #include "custommenuitems.h"
 #include "menu.h"
 #include "font.h"
@@ -6,7 +8,6 @@
 #include "statlines.h"
 #include "messages.h"
 #include "menunames.h"
-#include "tinyxml.h"
 #include "pad.h"
 
 extern bool gbControllerMessageShown;

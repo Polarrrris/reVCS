@@ -1,3 +1,4 @@
+#include "tostring.h"
 #include "wanted.h"
 #include "timer.h"
 #include "general.h"

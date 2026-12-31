@@ -288,6 +288,7 @@ leeds/chunk.h
 leeds/colourquantizer.h
 leeds/devicemanager.h
 leeds/formats.h
+leeds/notext.h
 leeds/heap.h
 leeds/image.h
 leeds/inflate.h
@@ -402,10 +403,8 @@ peds/PedAttractor.cpp
 peds/PedChat.cpp
 peds/PedFight.cpp
 peds/PedFightAI.cpp
-peds/PedFightDraw.cpp
-peds/PedFightMoves.cpp
 peds/PedFightNames.cpp
-peds/PedFightState.cpp
+peds/ComboState.cpp
 peds/PedFightStyles.cpp
 peds/PedFormation.cpp
 peds/PedIK.cpp

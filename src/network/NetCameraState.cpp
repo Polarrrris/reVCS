@@ -1,5 +1,9 @@
 // The state of a player for the others: position, camera and keys, new in VCS (0x127810 to 0x128D87), a remainder of
 // the PSP version; the network game never runs. Names ours
+#include "tostring.h"
+#include "notext.h"
+#include "formats.h"
+#include "tinyxml.h"
 #include "netmessages.h"
 #include "netplayerstates.h"
 #include "playerinfo.h"

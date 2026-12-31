@@ -1,6 +1,6 @@
 // What all items of the menu pages have (0x279ab8-0x27a4d0); names ours
-#include "menuitem.h"
 #include "tinyxml.h"
+#include "menuitem.h"
 #include "math_vu.h"
 extern "C" int atoi(const char *s);
 extern "C" double atof(const char *s);

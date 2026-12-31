@@ -1,4 +1,5 @@
 // CSetPieces, CSetPiece (0x42c0d0-0x42d470)
+#include "formats.h"
 #include "types.h"
 #include "ped.h"
 #include "vehicle.h"

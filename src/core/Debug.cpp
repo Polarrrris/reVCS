@@ -1,4 +1,5 @@
 // Output for the developers, empty in the game
+#include "tostring.h"
 #include "types.h"
 
 class CDebug { // as in Vice City

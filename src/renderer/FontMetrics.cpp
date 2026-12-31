@@ -1,4 +1,5 @@
 // FontMetrics.cpp: sizes and places of the glyphs of a font. New in VCS, file name and all names ours
+#include "formats.h"
 #include "fontface.h"
 
 uint16

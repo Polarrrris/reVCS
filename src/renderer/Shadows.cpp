@@ -1,4 +1,5 @@
 // CShadows
+#include "formats.h"
 #include "shadows.h"
 #include "render.h"
 #include "camera.h"
