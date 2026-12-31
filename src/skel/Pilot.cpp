@@ -123,7 +123,7 @@ GetIn(CPlayerPed *player, uint32 time, sPadState *s, bool goal = false)
 	if (goal) {
 		const sRadarTrace *b = CRadar::Instance()->ms_RadarTrace;
 		for (int32 i = 0; i < 75; i++)
-			if (b[i].m_bInUse && b[i].m_eBlipType == BLIP_CAR)
+			if (b[i].m_flags.m_bInUse && b[i].m_eBlipType == BLIP_CAR)
 				car = CPools::GetVehiclePool()->GetAt(b[i].m_nEntityHandle);
 	}
 	if (car == nil || state == PED_ENTER_CAR || state == PED_CARJACK || state == PED_SEEK_CAR)
@@ -247,7 +247,7 @@ Nearest(bool vehicles, CPlayerPed *player)
 		float dist = 200.0f;
 		const sRadarTrace *b = CRadar::Instance()->ms_RadarTrace;
 		for (int32 i = 0; i < 75; i++)
-			if (b[i].m_bInUse && b[i].m_eBlipType == BLIP_CHAR)
+			if (b[i].m_flags.m_bInUse && b[i].m_eBlipType == BLIP_CHAR)
 				if (CPed *p = CPools::GetPedPool()->GetAt(b[i].m_nEntityHandle)) {
 					float d = (p->GetPosition() - player->GetPosition()).Magnitude();
 					if (!p->DyingOrDead() && d < dist) {
@@ -424,7 +424,7 @@ PilotPad(sPadState *s) // Input.cpp, once for each picture
 		if (Is(t, "hunt")) {
 			bool any = false;
 			for (int32 i = 0; i < 75; i++)
-				if (CRadar::Instance()->ms_RadarTrace[i].m_bInUse &&
+				if (CRadar::Instance()->ms_RadarTrace[i].m_flags.m_bInUse &&
 					CRadar::Instance()->ms_RadarTrace[i].m_eBlipType == BLIP_CHAR)
 					any = true;
 			if (!any) {

@@ -2983,7 +2983,7 @@ CPed::ProcessControl()
 	case PED_LOOK_ENTITY:
 	case PED_LOOK_HEADING: TurnBody(); break;
 	case PED_FALL: Fall(); break;
-	case PED_UNK_68: Drown(); break;
+	case PED_DROWNING: Drown(); break;
 	case PED_UNK_67: ProcessBeingJacked(); return;
 	case PED_PAUSE: Pause(); break;
 	case PED_WANDER_PATH: WanderPath(); break;
@@ -5258,12 +5258,6 @@ CPed::Idle()
 }
 
 void
-CPed::ClearPause()
-{
-	RestorePreviousState();
-}
-
-void
 CPed::Pause()
 {
 	m_moved = CVector2D(0.0f, 0.0f);
@@ -5279,7 +5273,7 @@ CPed::SetDrowning()
 	ClearLookFlag();
 	ClearAimFlag();
 	SetStoredState();
-	SetPedState(PED_UNK_68);
+	SetPedState(PED_DROWNING);
 	CAnimBlendAssociation *assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_FALL_COLLAPSE);
 	if (assoc)
 		assoc->blendDelta = 4.0f;
@@ -5347,7 +5341,7 @@ CPed::ClearFall()
 	SetGetUp();
 }
 
-// Called in PED_UNK_68 for a ped without breath: he collapses and loses health
+// Called in PED_DROWNING for a ped without breath: he collapses and loses health
 void
 CPed::Drown()
 {

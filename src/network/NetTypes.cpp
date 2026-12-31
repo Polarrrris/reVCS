@@ -2,6 +2,7 @@
 // GetType() and IsA() use
 #include "netped.h"
 #include "net2d.h"
+#include "netblips.h"
 
 void *
 ObjectType()
@@ -49,6 +50,11 @@ Net2dType()
 	return (void *)Net2dType;
 }
 void *
+BlipType()
+{
+	return (void *)BlipType;
+}
+void *
 AutomobileType()
 {
 	return (void *)AutomobileType;
@@ -72,4 +78,9 @@ void *
 FourWheelerType()
 {
 	return (void *)FourWheelerType;
+}
+void *
+MeterType()
+{
+	return (void *)MeterType;
 }

@@ -97,7 +97,7 @@ CPlayerInfo::Clear()
 	m_fMediaAttention = 0.0f;
 	m_nCurrentBustedAudio = 20;
 	m_nBustedAudioStatus = 0;
-	unk_160 = 0;
+	m_nMultiplayerMissionCash = 0;
 }
 
 static inline bool
@@ -396,7 +396,7 @@ CPlayerInfo::Process()
 					if (m_pPed->GetPedState() == PED_FALL)
 						canSteal = false;
 					//! @bug the second is a model number, not a type of vehicle
-					if (netVeh->GetState()->CanBeEntered() &&
+					if (netVeh->GetState()->IsDrivenByPlayer() &&
 						(netVeh->GetVehicleType() == VEHICLE_TYPE_BOAT || netVeh->GetVehicleType() == 233))
 						canSteal = false;
 					if (canSteal)
@@ -611,7 +611,7 @@ CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 {
 	cNetVehicleStates *states = (cNetVehicleStates *)veh->GetStates();
 #define NETSTATE ((cNetVehicleState *)states->Get())
-	if (NETSTATE->CanBeEntered()) {
+	if (NETSTATE->IsDrivenByPlayer()) {
 		CVector doorPos;
 		if (veh->GetModelIndex() == 246 || veh->GetModelIndex() == MI_HUNTER)
 			return;
@@ -632,7 +632,7 @@ CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 			if (team == 2 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 8)
 				return;
 		}
-	} else if (NETSTATE->unk_CE >= 0)
+	} else if (NETSTATE->m_nLastDriver >= 0)
 		return;
 	if (NETSTATE->unk_C1)
 		return;

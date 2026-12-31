@@ -25,18 +25,22 @@ enum eBlipDisplay {
 	BLIP_DISPLAY_CROSSHAIR
 };
 enum { BLIP_MODE_TRIANGULAR_UP, BLIP_MODE_TRIANGULAR_DOWN, BLIP_MODE_SQUARE };
+enum { NUMRADARBLIPS = 75 };
 enum { RADAR_SPRITE_ENTITY_BLIP = -2, RADAR_SPRITE_COORD_BLIP = -1 };
-struct sRadarTrace { // 0x30 bytes, offsets from CRadar::SetCoordBlip
-	uint32 m_nColor;
-	int32 m_eBlipType; // 0x04
-	int32 m_nEntityHandle; // 0x08
-	CVector m_vecPos; // 0x10
-	uint8 m_bHidden : 1; // 0x20, not 0: not drawn
+struct tBlipFlags { // name ours; a struct of its own, because the flags are copied in one
+	uint8 m_bHidden : 1; // not drawn
 	uint8 m_bDim : 1;
 	uint8 m_bInUse : 1;
 	uint8 m_bShortRange : 1;
 	uint8 m_bInterior : 1; // name ours: keeps its place on the map while the player is inside, see unk_1AF0
 	uint8 m_eBlipDisplay : 3;
+};
+struct sRadarTrace { // 0x30 bytes, offsets from CRadar::SetCoordBlip
+	uint32 m_nColor;
+	int32 m_eBlipType; // 0x04
+	int32 m_nEntityHandle; // 0x08
+	CVector m_vecPos; // 0x10
+	tBlipFlags m_flags; // 0x20
 	float m_Radius;  // 0x24
 	uint8 m_wScale;  // 0x28
 	uint8 m_eRadarSprite; // 0x29
@@ -54,7 +58,7 @@ public: // size 0x1b20, pointer 0x48f548, CreateInstance 0x471a48
 	uint8 bLegendRed, bLegendGreen, bLegendBlue; // 0x264, names ours: already in the legend
 	uint16 MapLegendCounter; // 0x268
 	CRGBA ArrowBlipColour1, ArrowBlipColour2; // 0x26C, 0x270
-	sRadarTrace ms_RadarTrace[75]; // 0x280
+	sRadarTrace ms_RadarTrace[NUMRADARBLIPS]; // 0x280
 	CVector2D m_paths[3][100]; // 0x1090, name ours: ends with FLT_MAX
 	// 0x19F0
 	CSprite2d CentreSprite, MapHereSprite, NorthSprite, GunSprite, HardwareSprite, SaveSprite, PropertySprite,
@@ -94,7 +98,7 @@ public: // size 0x1b20, pointer 0x48f548, CreateInstance 0x471a48
 	void DrawBlipsAroundSight(float radius); // 119918, name ours: the blips outside of the sight, at its edge
 	void ClearAllBlips(); // 115430, name ours
 	void SetInteriorBlips(float radius); // 1156a0, name ours
-	int32 unk_117E28(int32, int32, int32); // 117e28
+	int32 unk_117E28(int32 area, uint32 id); // 117e28
 	int32 RemoveObjects(int32 area, uint32 id); // 117e38, name ours
 	void DrawPath(int32 path, uint32 sprite); // 117f80, name ours
 	void AddPathPoint(int32 path, const CVector2D *point); // 1180a0, name ours
@@ -109,6 +113,7 @@ public: // size 0x1b20, pointer 0x48f548, CreateInstance 0x471a48
 	void LoadTextures();
 	int32 GetNewUniqueBlipIndex(int32 i);
 	int32 GetActualBlipArrayIndex(int32 i);
+	void SetBlipHidden(int32 index, bool hidden) { ms_RadarTrace[index].m_flags.m_bHidden = hidden; } // name ours
 	void DrawMap();
 	void InitFrontEndMap();
 	// names of both ours, inline in the item of the map

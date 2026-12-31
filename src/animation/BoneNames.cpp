@@ -6,6 +6,7 @@ const char *
 ConvertBoneTag2BoneName(int32 tag)
 {
 	switch (tag) {
+	case BONE_jaw: return "jaw";
 	case BONE_head: return "Head";
 	case BONE_neck: return "Neck";
 	case BONE_spine1: return "Spine1";

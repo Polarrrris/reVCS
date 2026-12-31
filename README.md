@@ -2,7 +2,7 @@
 
 GTA: Vice City Stories, decompiled from the PlayStation 2 version to C++, running natively on Windows and Linux (x86-64, and ARM64 handhelds) with a Vulkan renderer.
 
-This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **all 8,125 functions in this source that were compared compile to the same instructions as the original** (795,868 instructions), and so do the 124 functions that the compiler makes to set up global variables. You can check this with your own copy of the game: [tools/README.md](tools/README.md) says how, and what had to be changed in the compiler, because the exact build used for the game isn't known. Not included: the libraries in the executable (Sony's, the C library, Lua, zlib) and about 430 functions that nothing in the game calls, most of them left over from multiplayer. In some places more than one way to write the code gives the same instructions, so the form here need not be the one of the original source. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
+This is a decompilation of the original executable, not a modification of reVC. The code was written from the machine code of the American version (SLUS-21590) and compared with it: **8,579 of 8,584 functions compile to the same instructions as the original** (99.8 % of 825,176 instructions), and so do all 124 functions that the compiler makes to set up global variables. The five others belong to the multiplayer mode, which nothing in the game starts. You can check this with your own copy of the game: [tools/README.md](tools/README.md) says how, and what had to be changed in the compiler, because the exact build used for the game isn't known. Not included: the libraries in the executable (Sony's, the C library, Lua, zlib). In some places more than one way to write the code gives the same instructions, so the form here need not be the one of the original source. Names of functions and variables that the executable doesn't contain follow reVC where the game has the same thing.
 
 - **Vulkan** through [librw](https://github.com/aap/librw), with the Vulkan backend of [librw-vulkan](https://github.com/Polarrrris/librw-vulkan)
 - **The game at its original 30 Hz, the picture at the rate of the screen**: camera, people, vehicles and moving parts are interpolated
@@ -87,7 +87,7 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 
 `package/` builds the downloads. `cmake/game_files.txt` lists the decompiled files; the others were written for this port. Addresses in comments are those of the original executable. Flags are called `LCS_...` because the port shares its platform layer with one for Liberty City Stories.
 
-Every function gives the same instructions as the original, but the same instructions can come from different source. Where the source is in doubt, a mark says how much:
+Nearly every function gives the same instructions as the original, but the same instructions can come from different source. Where the source is in doubt, a mark says how much:
 
 | Mark | Meaning |
 |---|---|

@@ -11,6 +11,7 @@
 #include "cutscenemgr.h"
 #include "multiplayer.h"
 #ifndef LCS_PC
+#include "netlua.h"
 namespace base {
 template<class T> void
 cSingleton<T>::CreateInstance()
@@ -25,6 +26,7 @@ template void cSingleton<cEmpireHud>::CreateInstance();  // 0x470CB0
 template void cSingleton<CHud>::CreateInstance();  // 0x470CF8
 template void cSingleton<CRadar>::CreateInstance();  // 0x471A48
 template void cSingleton<CCutsceneMgr>::CreateInstance(); // 0x472CF8
+template void cSingleton<cLuaRunner>::CreateInstance(); // 0x473B68
 template void cSingleton<cMultiplayer>::CreateInstance(); // 0x473BC0
 }
 #endif

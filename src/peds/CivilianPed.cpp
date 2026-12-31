@@ -469,7 +469,7 @@ CCivilianPed::EnterVacantNearbyCars()
 static inline bool
 IsDrowning(CPed *ped)
 {
-	return ped->GetPedState() == PED_UNK_68;
+	return ped->GetPedState() == PED_DROWNING;
 }
 
 // 0x79C of a ped: one bit for each gang, in the order of the ped types

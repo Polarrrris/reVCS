@@ -386,7 +386,7 @@ Friend(CEntity *e) // has a marker on the radar that is not red, or goes with th
 	}
 	for (int32 i = 0; i < 75; i++) {
 		const sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-		if (b.m_bInUse && b.m_eBlipType == BLIP_CHAR && b.m_nColor != 0 &&
+		if (b.m_flags.m_bInUse && b.m_eBlipType == BLIP_CHAR && b.m_nColor != 0 &&
 			CPools::GetPedPool()->GetAt(b.m_nEntityHandle) == p)
 			return true;
 	}
@@ -506,7 +506,7 @@ Auto(CPlayerPed *player)
 	for (n = 0; n < 75; n++) {
 		i = (next + n) % 75;
 		// 0: the script has switched it off (Lance is with him)
-		if (!BlipPosition(b[i], pos) || pos.Magnitude() <= 1.0f || b[i].m_eBlipDisplay == 0)
+		if (!BlipPosition(b[i], pos) || pos.Magnitude() <= 1.0f || b[i].m_flags.m_eBlipDisplay == 0)
 			continue;
 		if (player->InVehicle() && b[i].m_eBlipType == BLIP_CAR && b[i].m_nColor != 0 &&
 			CPools::GetVehiclePool()->GetAt(b[i].m_nEntityHandle) == player->m_pMyVehicle)
@@ -800,7 +800,7 @@ Red(CEntity *e) // has a red marker on the radar
 {
 	for (int32 i = 0; i < 75; i++) {
 		const sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-		if (!b.m_bInUse || b.m_nColor != 0)
+		if (!b.m_flags.m_bInUse || b.m_nColor != 0)
 			continue;
 		if (b.m_eBlipType == BLIP_CHAR && (CEntity *)CPools::GetPedPool()->GetAt(b.m_nEntityHandle) == e)
 			return true;
@@ -852,7 +852,7 @@ Hover(CPlayerPed *player)
 	if (gHoverModel == 0) {
 		for (int32 i = 0; i < 75 && e == nil; i++) {
 			sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-			if (b.m_bInUse && b.m_eBlipType == BLIP_OBJECT)
+			if (b.m_flags.m_bInUse && b.m_eBlipType == BLIP_OBJECT)
 				e = CPools::GetObjectPool()->GetAt(b.m_nEntityHandle);
 		}
 	} else
@@ -909,7 +909,7 @@ Tail(CPlayerPed *player)
 	CVehicle *mine = player->InVehicle() ? player->m_pMyVehicle : nil, *other = nil;
 	for (int32 i = 0; i < 75 && (other == nil || !Red(other)); i++) {
 		sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-		if (!b.m_bInUse || b.m_eBlipType != BLIP_CAR)
+		if (!b.m_flags.m_bInUse || b.m_eBlipType != BLIP_CAR)
 			continue;
 		CVehicle *v = CPools::GetVehiclePool()->GetAt(b.m_nEntityHandle);
 		if (v && v != mine && (other == nil || Red(v)))
@@ -952,7 +952,7 @@ Block(CPlayerPed *player)
 	CVehicle *mine = player->InVehicle() ? player->m_pMyVehicle : nil, *other = nil;
 	for (int32 i = 0; i < 75 && other == nil; i++) {
 		sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-		if (b.m_bInUse && b.m_eBlipType == BLIP_CAR && b.m_nColor == 0)
+		if (b.m_flags.m_bInUse && b.m_eBlipType == BLIP_CAR && b.m_nColor == 0)
 			other = CPools::GetVehiclePool()->GetAt(b.m_nEntityHandle);
 	}
 	if (mine == nil || other == nil) {
@@ -1268,7 +1268,7 @@ Run(const sTest &t)
 	else if (Is(t, "smash")) {
 		for (int32 i = 0; i < 75; i++) {
 			sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-			if (!b.m_bInUse || b.m_eBlipType != BLIP_OBJECT)
+			if (!b.m_flags.m_bInUse || b.m_eBlipType != BLIP_OBJECT)
 				continue;
 			CObject *o = CPools::GetObjectPool()->GetAt(b.m_nEntityHandle);
 			if (o && (o->GetPosition() - player->GetPosition()).Magnitude() < t.a[0]) {

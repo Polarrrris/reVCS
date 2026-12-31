@@ -4,6 +4,17 @@
 #include "netped.h"
 #include "world.h"
 
+bool
+cNetZones::IsInside(CVector pos)
+{
+	tZone *zone = m_zones;
+	for (int32 i = 0; i < m_count; i++, zone++) {
+		if (pos.x >= zone->m_minX && pos.x <= zone->m_maxX && pos.y >= zone->m_minY && pos.y <= zone->m_maxY)
+			return true;
+	}
+	return false;
+}
+
 cNetPedStates::cNetPedStates()
 	: unk_1(0), m_nLastPlayer(-1), m_nPlayer(gNetGame.GetLocalPlayer()->GetNumber()), m_bExact(false),
 	  m_nLastNumber(0xFFFF), m_nNumber(0), m_time(gNetGame.GetLocalPlayer()->GetTime()),
@@ -19,7 +30,7 @@ cNetPedStates::unk_vt50()
 }
 
 void
-cNetPedStates::SetPlayerAndNumber(int32 player, int32 number)
+cNetPedStates::SetPlayerAndNumber(uint16 player, uint16 number)
 {
 	m_nPlayer = player;
 	m_nNumber = number;

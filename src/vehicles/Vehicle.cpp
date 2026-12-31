@@ -64,7 +64,7 @@ CVehicle::operator delete(void *p)
 
 CVehicle::CVehicle(uint8 CreatedBy)
 	: m_pWaterWakeLeft(nil), m_pWaterWakeRight(nil), m_fWheelspinShake(0.0f), m_fChangeGearTime(0.0f), unk_2AC(0),
-	  unk_2B8(0), m_nCurrentGear(1), m_nBladeCollisionDelay(0), m_nLastHitNetPlayer(-1), m_pWakeTrail(nil)
+	  m_nLastDamagePlayer(0), m_nCurrentGear(1), m_nBladeCollisionDelay(0), m_nLastHitNetPlayer(-1), m_pWakeTrail(nil)
 {
 	int i;
 

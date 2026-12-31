@@ -30,6 +30,11 @@ max(const T &a, const T &b)
 {
 	return a < b ? b : a;
 }
+template<class T> inline const T &
+min(const T &a, const T &b)
+{
+	return b < a ? b : a;
+}
 template<class T, class U> inline void
 _Construct(T *p, const U &val)
 {
@@ -372,6 +377,7 @@ public:
 	T &operator[](uint32 n) { return *(begin() + n); }
 	const T &operator[](uint32 n) const { return *(begin() + n); }
 	T &front() { return *begin(); }
+	T &back() { return *(end() - 1); }
 	// VCS: cMusicManager 0x18C430
 	void _M_range_check(uint32 n) const
 	{
@@ -537,6 +543,7 @@ operator==(const vector<T> &x, const vector<T> &y)
 template<class A, class B> struct pair {
 	A first;
 	B second;
+	pair() : first(A()), second(B()) {}
 	pair(const A &a, const B &b) : first(a), second(b) {}
 	template<class U, class V> pair(const pair<U, V> &p) : first(p.first), second(p.second) {}
 	// written out as in STLport: member by member, not one block

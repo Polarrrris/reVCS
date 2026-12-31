@@ -29,7 +29,6 @@
 #include "entityext.h"
 #include "netped.h"
 
-#define NUMRADARBLIPS 75
 #define NUM_MAP_LEGENDS 75
 #define RADAR_NUM_TILES 8
 #define RADAR_TILE_SIZE 500.0f
@@ -162,13 +161,13 @@ CRadar::Initialise()
 	for (i = 0; i < NUMRADARBLIPS; i++) {
 		ms_RadarTrace[i].m_BlipIndex = 1;
 		SetRadarMarkerState(i, false);
-		ms_RadarTrace[i].m_bInUse = false;
-		ms_RadarTrace[i].m_bHidden = 0;
-		ms_RadarTrace[i].m_bShortRange = false;
+		ms_RadarTrace[i].m_flags.m_bInUse = false;
+		ms_RadarTrace[i].m_flags.m_bHidden = 0;
+		ms_RadarTrace[i].m_flags.m_bShortRange = false;
 		ms_RadarTrace[i].m_eBlipType = BLIP_NONE;
-		ms_RadarTrace[i].m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
+		ms_RadarTrace[i].m_flags.m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
 		ms_RadarTrace[i].m_eRadarSprite = 0;
-		ms_RadarTrace[i].m_bInterior = false;
+		ms_RadarTrace[i].m_flags.m_bInterior = false;
 		ms_RadarTrace[i].unk_2C = 255;
 	}
 	m_fixedRange = 0.0f;
@@ -326,9 +325,9 @@ CRadar::DrawCoordBlip(int32 blipId)
 	CVector2D in, out;
 	if (ms_RadarTrace[blipId].m_eBlipType == BLIP_CONTACT_POINT && CTheScripts::IsPlayerOnAMission())
 		return;
-	uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-	if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-		ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+	uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_flags.m_bDim);
+	if (ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+		ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 		if (CTheScripts::DbgFlag) {
 			ShowRadarMarker(ms_RadarTrace[blipId].m_vecPos, color, ms_RadarTrace[blipId].m_Radius);
 			ms_RadarTrace[blipId].m_Radius -= 0.1f;
@@ -336,14 +335,14 @@ CRadar::DrawCoordBlip(int32 blipId)
 				ms_RadarTrace[blipId].m_Radius = 5.0f;
 		}
 	}
-	if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY ||
-		ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH) {
+	if (ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY ||
+		ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH) {
 		CVector pos = ms_RadarTrace[blipId].m_vecPos;
 		CVector centre = FindPlayerCentreOfWorld_NoSniperShift();
 		// the player is inside of a building: the map shows the place of its door
 		if (GetEntrance() != CVector(0.0f, 0.0f, 0.0f) && FindPlayerPed()) {
 			if (m_bMenuMap) {
-				if (!ms_RadarTrace[blipId].m_bInterior) {
+				if (!ms_RadarTrace[blipId].m_flags.m_bInterior) {
 					CVector d;
 					if (m_interiorOrigin.x == 0.0f && m_interiorOrigin.y == 0.0f && m_interiorOrigin.z == 0.0f)
 						d = GetEntrance() - centre;
@@ -353,7 +352,7 @@ CRadar::DrawCoordBlip(int32 blipId)
 					pos.y += d.y;
 					pos.z -= d.z;
 				}
-			} else if (ms_RadarTrace[blipId].m_bInterior) {
+			} else if (ms_RadarTrace[blipId].m_flags.m_bInterior) {
 				CVector d = GetEntrance() - centre;
 				pos.x -= d.x;
 				pos.y -= d.y;
@@ -369,7 +368,7 @@ CRadar::DrawCoordBlip(int32 blipId)
 		else
 			a = CalculateBlipAlpha(dist);
 		TransformRadarPointToScreenSpace(out, in);
-		if (!ms_RadarTrace[blipId].m_bShortRange || dist <= 1.0f || m_bMenuMap)
+		if (!ms_RadarTrace[blipId].m_flags.m_bShortRange || dist <= 1.0f || m_bMenuMap)
 			;
 		else
 			return;
@@ -391,7 +390,9 @@ CRadar::DrawCoordBlip(int32 blipId)
 					// the same colour with the other brightness is no new entry
 					if (MapLegendList[i].sprite == RADAR_SPRITE_COORD_BLIP &&
 						((color >> 8) == ColourToRGB(MapLegendList[i].colour) ||
-							GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, !ms_RadarTrace[blipId].m_bDim) >> 8 ==
+							GetRadarTraceColour(
+								ms_RadarTrace[blipId].m_nColor, !ms_RadarTrace[blipId].m_flags.m_bDim) >>
+									8 ==
 								ColourToRGB(MapLegendList[i].colour)))
 						found = true;
 				}
@@ -488,7 +489,7 @@ CRadar::DrawEntityBlip(int32 blipId)
 				blipPos.x += d.x;
 				blipPos.y += d.y;
 				blipPos.z -= d.z;
-			} else if (ms_RadarTrace[blipId].m_bInterior) {
+			} else if (ms_RadarTrace[blipId].m_flags.m_bInterior) {
 				CVector d = GetEntrance() - FindPlayerCentreOfWorld_NoSniperShift();
 				blipPos.x -= d.x;
 				blipPos.y -= d.y;
@@ -502,9 +503,9 @@ CRadar::DrawEntityBlip(int32 blipId)
 	if (ms_RadarTrace[blipId].m_eBlipType == BLIP_6)
 		color = (gNetGame.m_flags >> 1) & 1 ? 0 : CRGBA(0).r << 24;
 	else
-		color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-	if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-		ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+		color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_flags.m_bDim);
+	if (ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+		ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 		if (CTheScripts::DbgFlag) {
 			ShowRadarMarker(blipPos, color, ms_RadarTrace[blipId].m_Radius);
 			ms_RadarTrace[blipId].m_Radius -= 0.1f;
@@ -512,13 +513,13 @@ CRadar::DrawEntityBlip(int32 blipId)
 				ms_RadarTrace[blipId].m_Radius = 5.0f;
 		}
 	}
-	if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY ||
-		ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH) {
+	if (ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY ||
+		ms_RadarTrace[blipId].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH) {
 		TransformRealWorldPointToRadarSpace(in, CVector2D(blipPos), 1.0f);
 		float dist = LimitRadarPoint(in);
 		uint8 a = CalculateBlipAlpha(dist);
 		TransformRadarPointToScreenSpace(out, in);
-		if (ms_RadarTrace[blipId].m_bShortRange && dist > 1.0f && !m_bMenuMap)
+		if (ms_RadarTrace[blipId].m_flags.m_bShortRange && dist > 1.0f && !m_bMenuMap)
 			return;
 		if (ms_RadarTrace[blipId].m_eRadarSprite == 0) {
 			CVector pos = blipPos;
@@ -540,7 +541,9 @@ CRadar::DrawEntityBlip(int32 blipId)
 				for (uint16 i = 0; i < NUM_MAP_LEGENDS; i++) {
 					if (MapLegendList[i].sprite == RADAR_SPRITE_ENTITY_BLIP &&
 						((color >> 8) == ColourToRGB(MapLegendList[i].colour) ||
-							GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, !ms_RadarTrace[blipId].m_bDim) >> 8 ==
+							GetRadarTraceColour(
+								ms_RadarTrace[blipId].m_nColor, !ms_RadarTrace[blipId].m_flags.m_bDim) >>
+									8 ==
 								ColourToRGB(MapLegendList[i].colour)))
 						found = true;
 				}
@@ -694,7 +697,7 @@ CRadar::DrawBlips()
 	float angle = FindPlayerHeading();
 	if (!m_bMenuMap) {
 		CRGBA col(255, 255, 255, m_RadarAlpha);
-		if (FindPlayerPed()->unk_D18) {
+		if (FindPlayerPed()->m_bCentreBlipVisible) {
 			if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
 				DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle + PI, m_RadarAlpha, col.r, col.g, col.b);
 			else
@@ -712,9 +715,9 @@ CRadar::DrawBlips()
 	}
 	int32 blipId;
 	for (blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-		if (!ms_RadarTrace[blipId].m_bInUse)
+		if (!ms_RadarTrace[blipId].m_flags.m_bInUse)
 			continue;
-		if (ms_RadarTrace[blipId].m_bHidden)
+		if (ms_RadarTrace[blipId].m_flags.m_bHidden)
 			continue;
 		switch (ms_RadarTrace[blipId].m_eBlipType) {
 		case BLIP_COORD:
@@ -736,9 +739,9 @@ CRadar::DrawBlips()
 		}
 	}
 	for (blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-		if (!ms_RadarTrace[blipId].m_bInUse)
+		if (!ms_RadarTrace[blipId].m_flags.m_bInUse)
 			continue;
-		if (ms_RadarTrace[blipId].m_bHidden)
+		if (ms_RadarTrace[blipId].m_flags.m_bHidden)
 			continue;
 		if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_HARDWARE &&
 			ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_SAVE &&
@@ -762,9 +765,9 @@ CRadar::DrawBlips()
 		}
 	}
 	for (blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-		if (!ms_RadarTrace[blipId].m_bInUse)
+		if (!ms_RadarTrace[blipId].m_flags.m_bInUse)
 			continue;
-		if (ms_RadarTrace[blipId].m_bHidden)
+		if (ms_RadarTrace[blipId].m_flags.m_bHidden)
 			continue;
 		switch (ms_RadarTrace[blipId].m_eBlipType) {
 		case BLIP_COORD:
@@ -787,9 +790,9 @@ CRadar::DrawBlips()
 		}
 	}
 	for (blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-		if (!ms_RadarTrace[blipId].m_bInUse)
+		if (!ms_RadarTrace[blipId].m_flags.m_bInUse)
 			continue;
-		if (ms_RadarTrace[blipId].m_bHidden)
+		if (ms_RadarTrace[blipId].m_flags.m_bHidden)
 			continue;
 		switch (ms_RadarTrace[blipId].m_eBlipType) {
 		case BLIP_COORD:
@@ -852,15 +855,15 @@ CRadar::Draw3dMarkers()
 {
 	for (int32 i = 0; i < NUMRADARBLIPS; i++) {
 		CEntity *entity;
-		if (!ms_RadarTrace[i].m_bInUse)
+		if (!ms_RadarTrace[i].m_flags.m_bInUse)
 			continue;
-		if (ms_RadarTrace[i].m_bHidden)
+		if (ms_RadarTrace[i].m_flags.m_bHidden)
 			continue;
 		switch (ms_RadarTrace[i].m_eBlipType) {
 		case BLIP_CONTACT_POINT:
 			if (!CTheScripts::IsPlayerOnAMission()) {
-				if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-					ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY)
+				if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+					ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY)
 					C3dMarkers::PlaceMarkerSet(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_CYLINDER,
 						ms_RadarTrace[i].m_vecPos, 2.0f, gCylinderMarkerColour.r, gCylinderMarkerColour.g,
 						gCylinderMarkerColour.b, (int32)(m_RadarAlpha * (228.0f / 255.0f)), SPHERE_MARKER_PULSE_PERIOD,
@@ -872,8 +875,8 @@ CRadar::Draw3dMarkers()
 			if (vehicle == nil)
 				break;
 			entity = vehicle;
-			if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-				ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+				ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 				float height =
 					1.2f * CModelInfo::ms_modelInfoPtrs[entity->GetModelIndex()]->GetColModel()->boundingBox.max.z +
 					2.5f;
@@ -905,8 +908,8 @@ CRadar::Draw3dMarkers()
 					entity = ped;
 			} else
 				entity = nil;
-			if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-				ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+				ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 				float size = 0.5f;
 				if (CGame::currArea == 0)
 					size = 1.5f;
@@ -945,7 +948,7 @@ CRadar::Draw3dMarkers()
 		case BLIP_6: break;
 		case BLIP_OBJECT: {
 			entity = CPools::GetObjectPool()->GetAt(ms_RadarTrace[i].m_nEntityHandle);
-			if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_CROSSHAIR) {
+			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_CROSSHAIR) {
 				CVector pos = entity->GetPosition();
 				CVector out;
 				float w = 0.0f, h = 0.0f;
@@ -956,7 +959,7 @@ CRadar::Draw3dMarkers()
 					RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
 					RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 					RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(gpCrossHairTexFirstPerson));
-					CRGBA color(GetRadarTraceColour(ms_RadarTrace[i].m_nColor, ms_RadarTrace[i].m_bDim));
+					CRGBA color(GetRadarTraceColour(ms_RadarTrace[i].m_nColor, ms_RadarTrace[i].m_flags.m_bDim));
 					CSprite::RenderOneXLUSprite(
 						out.x, out.y, out.z, 10.0f, 10.0f, color.r, color.g, color.b, 255, 1.0f / out.z, 255);
 					RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
@@ -964,8 +967,8 @@ CRadar::Draw3dMarkers()
 					RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)TRUE);
 				}
 			}
-			if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
-				ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
+				ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 				float size = 0.5f;
 				if (CGame::currArea == 0)
 					size = 1.0f;
@@ -1136,7 +1139,7 @@ int32
 CRadar::SetCoordBlip(eBlipType type, CVector pos, uint32 color, eBlipDisplay display)
 {
 	uint32 nextBlip;
-	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
+	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_flags.m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
 		;
 	int32 r;
 	if (nextBlip >= NUMRADARBLIPS)
@@ -1144,16 +1147,16 @@ CRadar::SetCoordBlip(eBlipType type, CVector pos, uint32 color, eBlipDisplay dis
 	else {
 		ms_RadarTrace[nextBlip].m_eBlipType = type;
 		ms_RadarTrace[nextBlip].m_nColor = color;
-		ms_RadarTrace[nextBlip].m_bDim = true;
-		ms_RadarTrace[nextBlip].m_bInUse = true;
-		ms_RadarTrace[nextBlip].m_bHidden = 0;
-		ms_RadarTrace[nextBlip].m_bShortRange = false;
-		ms_RadarTrace[nextBlip].m_bInterior = false;
+		ms_RadarTrace[nextBlip].m_flags.m_bDim = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bInUse = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bHidden = 0;
+		ms_RadarTrace[nextBlip].m_flags.m_bShortRange = false;
+		ms_RadarTrace[nextBlip].m_flags.m_bInterior = false;
 		ms_RadarTrace[nextBlip].m_Radius = 1.0f;
 		ms_RadarTrace[nextBlip].m_vecPos = pos;
 		ms_RadarTrace[nextBlip].m_nEntityHandle = 0;
 		ms_RadarTrace[nextBlip].m_wScale = 1;
-		ms_RadarTrace[nextBlip].m_eBlipDisplay = display;
+		ms_RadarTrace[nextBlip].m_flags.m_eBlipDisplay = display;
 		ms_RadarTrace[nextBlip].m_eRadarSprite = 0;
 		r = GetNewUniqueBlipIndex(nextBlip);
 	}
@@ -1163,7 +1166,7 @@ int32
 CRadar::SetTargetBlip(CVector pos)
 {
 	uint32 nextBlip;
-	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
+	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_flags.m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
 		;
 	int32 r;
 	if (nextBlip >= NUMRADARBLIPS)
@@ -1171,16 +1174,16 @@ CRadar::SetTargetBlip(CVector pos)
 	else {
 		ms_RadarTrace[nextBlip].m_eBlipType = BLIP_COORD;
 		ms_RadarTrace[nextBlip].m_nColor = 0;
-		ms_RadarTrace[nextBlip].m_bDim = true;
-		ms_RadarTrace[nextBlip].m_bInUse = true;
-		ms_RadarTrace[nextBlip].m_bHidden = 0;
-		ms_RadarTrace[nextBlip].m_bShortRange = false;
-		ms_RadarTrace[nextBlip].m_bInterior = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bDim = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bInUse = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bHidden = 0;
+		ms_RadarTrace[nextBlip].m_flags.m_bShortRange = false;
+		ms_RadarTrace[nextBlip].m_flags.m_bInterior = true;
 		ms_RadarTrace[nextBlip].m_Radius = 1.0f;
 		ms_RadarTrace[nextBlip].m_vecPos = pos;
 		ms_RadarTrace[nextBlip].m_nEntityHandle = 0;
 		ms_RadarTrace[nextBlip].m_wScale = 1;
-		ms_RadarTrace[nextBlip].m_eBlipDisplay = BLIP_DISPLAY_BLIP_ONLY;
+		ms_RadarTrace[nextBlip].m_flags.m_eBlipDisplay = BLIP_DISPLAY_BLIP_ONLY;
 		ms_RadarTrace[nextBlip].m_eRadarSprite = RADAR_SPRITE_MP_OBJECTIVE;
 		r = GetNewUniqueBlipIndex(nextBlip);
 	}
@@ -1192,14 +1195,14 @@ CRadar::SetShortRangeCoordBlip(eBlipType type, CVector pos, uint32 color, eBlipD
 	int32 index = SetCoordBlip(type, pos, color, display);
 	if (index == -1)
 		return -1;
-	ms_RadarTrace[GetActualBlipArrayIndex(index)].m_bShortRange = true;
+	ms_RadarTrace[GetActualBlipArrayIndex(index)].m_flags.m_bShortRange = true;
 	return index;
 }
 int32
 CRadar::SetEntityBlip(eBlipType type, int32 handle, uint32 color, eBlipDisplay display)
 {
 	uint32 nextBlip;
-	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
+	for (nextBlip = 0; ms_RadarTrace[nextBlip].m_flags.m_bInUse && nextBlip < NUMRADARBLIPS; nextBlip++)
 		;
 	int32 r;
 	if (nextBlip >= NUMRADARBLIPS)
@@ -1207,15 +1210,15 @@ CRadar::SetEntityBlip(eBlipType type, int32 handle, uint32 color, eBlipDisplay d
 	else {
 		ms_RadarTrace[nextBlip].m_eBlipType = type;
 		ms_RadarTrace[nextBlip].m_nColor = color;
-		ms_RadarTrace[nextBlip].m_bDim = true;
-		ms_RadarTrace[nextBlip].m_bInUse = true;
-		ms_RadarTrace[nextBlip].m_bHidden = 0;
-		ms_RadarTrace[nextBlip].m_bShortRange = false;
-		ms_RadarTrace[nextBlip].m_bInterior = false;
+		ms_RadarTrace[nextBlip].m_flags.m_bDim = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bInUse = true;
+		ms_RadarTrace[nextBlip].m_flags.m_bHidden = 0;
+		ms_RadarTrace[nextBlip].m_flags.m_bShortRange = false;
+		ms_RadarTrace[nextBlip].m_flags.m_bInterior = false;
 		ms_RadarTrace[nextBlip].m_Radius = 1.0f;
 		ms_RadarTrace[nextBlip].m_nEntityHandle = handle;
 		ms_RadarTrace[nextBlip].m_wScale = 1;
-		ms_RadarTrace[nextBlip].m_eBlipDisplay = display;
+		ms_RadarTrace[nextBlip].m_flags.m_eBlipDisplay = display;
 		ms_RadarTrace[nextBlip].m_eRadarSprite = 0;
 		r = GetNewUniqueBlipIndex(nextBlip);
 	}
@@ -1227,10 +1230,10 @@ CRadar::ClearBlipForEntity(eBlipType type, int32 id)
 	for (uint32 i = 0; i < NUMRADARBLIPS; i++) {
 		if (ms_RadarTrace[i].m_eBlipType == type && ms_RadarTrace[i].m_nEntityHandle == id) {
 			SetRadarMarkerState(i, false);
-			ms_RadarTrace[i].m_bInUse = false;
+			ms_RadarTrace[i].m_flags.m_bInUse = false;
 			ms_RadarTrace[i].m_eBlipType = BLIP_NONE;
-			ms_RadarTrace[i].m_bInterior = false;
-			ms_RadarTrace[i].m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
+			ms_RadarTrace[i].m_flags.m_bInterior = false;
+			ms_RadarTrace[i].m_flags.m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
 			ms_RadarTrace[i].m_eRadarSprite = 0;
 		}
 	}
@@ -1241,10 +1244,10 @@ CRadar::ClearBlip(int32 i)
 	int32 index = GetActualBlipArrayIndex(i);
 	if (index != -1) {
 		SetRadarMarkerState(index, false);
-		ms_RadarTrace[index].m_bInUse = false;
+		ms_RadarTrace[index].m_flags.m_bInUse = false;
 		ms_RadarTrace[index].m_eBlipType = BLIP_NONE;
-		ms_RadarTrace[index].m_bInterior = false;
-		ms_RadarTrace[index].m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
+		ms_RadarTrace[index].m_flags.m_bInterior = false;
+		ms_RadarTrace[index].m_flags.m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
 		ms_RadarTrace[index].m_eRadarSprite = 0;
 	}
 }
@@ -1253,10 +1256,10 @@ CRadar::ClearAllBlips()
 {
 	for (int32 i = 0; i < NUMRADARBLIPS; i++) {
 		SetRadarMarkerState(i, false);
-		ms_RadarTrace[i].m_bInUse = false;
+		ms_RadarTrace[i].m_flags.m_bInUse = false;
 		ms_RadarTrace[i].m_eBlipType = BLIP_NONE;
-		ms_RadarTrace[i].m_bInterior = false;
-		ms_RadarTrace[i].m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
+		ms_RadarTrace[i].m_flags.m_bInterior = false;
+		ms_RadarTrace[i].m_flags.m_eBlipDisplay = BLIP_DISPLAY_NEITHER;
 		ms_RadarTrace[i].m_eRadarSprite = 0;
 	}
 }
@@ -1273,9 +1276,9 @@ CRadar::ChangeBlipBrightness(int32 i, int32 bright)
 	int32 index = GetActualBlipArrayIndex(i);
 	if (index != -1) {
 		if (bright == 1)
-			ms_RadarTrace[index].m_bDim = false;
+			ms_RadarTrace[index].m_flags.m_bDim = false;
 		else
-			ms_RadarTrace[index].m_bDim = true;
+			ms_RadarTrace[index].m_flags.m_bDim = true;
 	}
 }
 void
@@ -1292,7 +1295,7 @@ CRadar::ChangeBlipDisplay(int32 i, eBlipDisplay display)
 {
 	int32 index = GetActualBlipArrayIndex(i);
 	if (index != -1)
-		ms_RadarTrace[index].m_eBlipDisplay = display;
+		ms_RadarTrace[index].m_flags.m_eBlipDisplay = display;
 }
 void
 CRadar::SetBlipSprite(int32 i, int32 icon)
@@ -1312,7 +1315,7 @@ CRadar::SetInteriorBlips(float radius)
 				if (dist < radius * radius)
 					continue;
 			}
-			trace.m_bInterior = true;
+			trace.m_flags.m_bInterior = true;
 		}
 	}
 }
@@ -1666,7 +1669,7 @@ CRadar::DrawRadarMap()
 	gGSDevice.SetWrap(1, 1);
 }
 int32
-CRadar::unk_117E28(int32, int32, int32)
+CRadar::unk_117E28(int32, uint32)
 {
 	CVector2D in, out; // not used: what is left of a function like DrawPath
 	return 0;
@@ -1892,9 +1895,9 @@ CRadar::DrawBlipsAroundSight(float radius)
 	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
 	for (int32 i = 0; i < NUMRADARBLIPS; i++) {
 		sRadarTrace *trace = &ms_RadarTrace[i];
-		if (!trace->m_bInUse)
+		if (!trace->m_flags.m_bInUse)
 			continue;
-		if (trace->m_eBlipType == BLIP_NONE || trace->m_eBlipDisplay == BLIP_DISPLAY_NEITHER)
+		if (trace->m_eBlipType == BLIP_NONE || trace->m_flags.m_eBlipDisplay == BLIP_DISPLAY_NEITHER)
 			continue;
 		CVector pos;
 		bool havePos = false;
@@ -1945,7 +1948,7 @@ CRadar::DrawBlipsAroundSight(float radius)
 					fade = 1.0f - fade / (300.0f - (radius + 100.0f));
 					alpha = fade * 127.0f + 128.0f;
 				}
-				CRGBA color(GetRadarTraceColour(trace->m_nColor, trace->m_bDim));
+				CRGBA color(GetRadarTraceColour(trace->m_nColor, trace->m_flags.m_bDim));
 				CSprite::RenderOneXLUSprite_Rotate_Aspect(out.x, out.y, out.z, 8.0f, 8.0f, color.r, color.g, color.b,
 					alpha, 1.0f / out.z, angle, alpha, false);
 			}

@@ -100,10 +100,7 @@ public:
 	CEntity *m_pDoor1; // 0x0 ok
 	CEntity *m_pDoor2; // 0x4 ok
 	CEntity *m_pDelivered; // 0x8 ok, new, name ours (type GARAGE_60SECONDS)
-	struct tCarrier {
-		uint8 unk_0[0x80];
-		CEntity *m_pCarried;
-	} *m_pCarrier; // 0xC, new, names ours: what brings it
+	class cNetPedStates *m_pCarrier; // 0xC, new, name ours: what brings it
 	float m_fInfX;  // 0x10 ok
 	float m_fSupX;  // 0x14 ok
 	float m_fInfY;  // 0x18 ok
@@ -228,8 +225,8 @@ public:
 	static void Update();
 	static int16 AddOne(
 		float X1, float Y1, float Z1, float X2, float Y2, float X3, float Y3, float Z2, uint8 type, uint32 targetId);
-	static int16 CreateGarageAt(const CVector &pos, float fAngle); // new, names of these three ours
-	static void SetCarrierForThisGarage(uint8 a, int16 garage, CGarage::tCarrier *pCarrier);
+	static int16 CreateGarageAt(CVector pos, float fAngle); // new, names of these three ours
+	static void SetCarrierForThisGarage(uint8 a, int16 garage, cNetPedStates *pCarrier);
 	static bool IsDeliveryDone(int16 garage);
 	static uint8 InitDoorGubbins(uint32 garage, uint8 type);
 	static void SetupAnyGaragesForThisIsland();

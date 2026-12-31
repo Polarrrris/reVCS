@@ -1,4 +1,4 @@
-# files of game/ that the PC program does without (pc/order.py leaves them out): the movie player and the loading of the programs of the second processor. What the rest needs of them: pc/stubs.txt
+# files of game/ that the PC program does without (pc/order.py leaves them out): the movie player, the loading of the programs of the second processor and the files of Lua. What the rest needs of them: pc/stubs.txt
 MovieCallbacks
 MovieDisplay
 MovieMemory
@@ -9,3 +9,4 @@ ViBuffer
 VoBuffer
 StrFile
 IOPModules
+LuaFile

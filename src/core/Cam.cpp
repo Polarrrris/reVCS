@@ -312,7 +312,7 @@ CCam::IsTargetInWater()
 		if (ped->bIsInWater && ped->DyingOrDead())
 			inWater = true;
 		else
-			inWater = ped->GetPedState() == PED_UNK_68;
+			inWater = ped->GetPedState() == PED_DROWNING;
 	} else if (CamTargetEntity->IsVehicle())
 		inWater = ((CVehicle *)CamTargetEntity)->bIsDrowning;
 	return inWater;

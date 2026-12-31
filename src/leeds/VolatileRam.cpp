@@ -32,7 +32,7 @@ cVolatileRam::Unlock(bool resume) // 0x2AACB8
 			(*it->m_callback)(VOLATILE_UNK1);
 	}
 	m_locked = false;
-	Reset();
+	Shutdown();
 	void *memory = m_memory;
 	cMainMemoryManager::Instance()->Free(memory);
 	m_memory = nil;

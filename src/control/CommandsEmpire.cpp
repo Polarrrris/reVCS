@@ -194,7 +194,7 @@ CRunningScript::CommandGetEmpireBuildingTypedPoolHandle(int32 command)
 	CPhysical *pBuilding = cEmpireManager::Instance()->GetSite(ScriptParams[0])->GetBuilding();
 	int32 handle = -1;
 	if (pBuilding)
-		handle = CPools::ms_pEmpirePool->GetEntryIndex((CEmpireObject *)pBuilding);
+		handle = CPools::ms_pEmpirePool->GetJustIndex_NoFreeAssert((CEmpireObject *)pBuilding);
 	if (handle >= 0)
 		handle |= SCRIPT_HANDLE_EMPIRE;
 	ScriptParams[0] = handle;

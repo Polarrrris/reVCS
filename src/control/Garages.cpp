@@ -152,7 +152,7 @@ CGarages::Update()
 // New in VCS, names ours. The model indices are the frame and the two door posts of a garage that a multiplayer script
 // puts anywhere
 int16
-CGarages::CreateGarageAt(const CVector &pos, float fAngle)
+CGarages::CreateGarageAt(CVector pos, float fAngle)
 {
 	CMatrix mat;
 	mat.SetScale(1.0f);
@@ -1018,10 +1018,10 @@ CGarage::Update60Seconds()
 	switch (m_eGarageState) {
 	case GS_OPENED:
 		if (m_pCarrier) {
-			if (m_pCarrier->m_pCarried && IsEntityEntirelyInside3D(m_pCarrier->m_pCarried, 0.0f)) {
+			if (m_pCarrier->m_pEntity && IsEntityEntirelyInside3D(m_pCarrier->m_pEntity, 0.0f)) {
 				if (m_pDelivered)
 					m_pDelivered->CleanUpOldReference(&m_pDelivered);
-				m_pDelivered = m_pCarrier->m_pCarried;
+				m_pDelivered = m_pCarrier->m_pEntity;
 				if (m_pDelivered)
 					m_pDelivered->RegisterReference(&m_pDelivered);
 			} else {
@@ -1029,7 +1029,7 @@ CGarage::Update60Seconds()
 					m_pDelivered->CleanUpOldReference(&m_pDelivered);
 				m_pDelivered = nil;
 			}
-			if (m_pDelivered && !FindPlayerVehicle() && m_pDelivered == m_pCarrier->m_pCarried &&
+			if (m_pDelivered && !FindPlayerVehicle() && m_pDelivered == m_pCarrier->m_pEntity &&
 				IsEntityEntirelyOutside(FindPlayerPed(), 6.0f) && FindPlayerPed()->m_fHealth > 0.0f) {
 				if (m_pDelivered)
 					m_pDelivered->CleanUpOldReference(&m_pDelivered);
@@ -1047,8 +1047,8 @@ CGarage::Update60Seconds()
 			m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep(),
 			0.0f);
 		if (m_fDoorPos == 0.0f) {
-			if (gNetGame.GetLocalPlayer()->GetNumber() == m_nCarrierPlayer && m_pDelivered && m_pCarrier->m_pCarried &&
-				IsEntityEntirelyInside3D(m_pCarrier->m_pCarried, 0.0f)) {
+			if (gNetGame.GetLocalPlayer()->GetNumber() == m_nCarrierPlayer && m_pDelivered && m_pCarrier->m_pEntity &&
+				IsEntityEntirelyInside3D(m_pCarrier->m_pEntity, 0.0f)) {
 				if (m_pDelivered)
 					m_pDelivered->CleanUpOldReference(&m_pDelivered);
 				CWorld::Remove(m_pDelivered, true);
@@ -1884,7 +1884,7 @@ CGarages::SetTargetCarForMissionGarage(int16 garage, CAutomobile *pVehicle)
 }
 
 void
-CGarages::SetCarrierForThisGarage(uint8 a, int16 garage, CGarage::tCarrier *pCarrier) // new, names ours
+CGarages::SetCarrierForThisGarage(uint8 a, int16 garage, cNetPedStates *pCarrier) // new, names ours
 {
 	CGarage *pGarage = &aGarages[garage];
 	pGarage->m_nCarrierPlayer = a;

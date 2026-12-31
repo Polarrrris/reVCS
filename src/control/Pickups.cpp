@@ -259,7 +259,28 @@ CPickups::RemovePickUp(int32 pickupIndex)
 	}
 	aPickUps[index].m_eType = PICKUP_NONE;
 	aPickUps[index].m_bRemoved = true;
-	aPickUps[index].unk_28 = nil;
+	aPickUps[index].m_pNetStates = nil;
+}
+
+// The briefcases of the network game: this player's stop being shown to the others. True if there was one. Only the
+// Lua scripts call it, name ours
+bool
+CPickups::RemoveNetBriefcases()
+{
+	bool found = false;
+	for (int i = 0; i < NUMPICKUPS; i++) {
+		if (aPickUps[i].m_eModelIndex == gpModelIndices->MI_BRIEFCASE) {
+			if (aPickUps[i].m_pNetStates) {
+				if (gNetGame.IsLocalPlayer(aPickUps[i].m_pNetStates->m_nPlayer)) {
+					aPickUps[i].m_pNetStates->m_pEntity = nil;
+					delete aPickUps[i].m_pNetStates;
+				}
+				aPickUps[i].m_pNetStates = nil;
+			}
+			found = true;
+		}
+	}
+	return found;
 }
 
 bool

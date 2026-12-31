@@ -61,6 +61,7 @@ uint32 CCarCtrl::LastTimeAmbulanceCreated = 0;
 uint32 CCarCtrl::LastTimeFireTruckCreated = 0;
 uint32 CCarCtrl::LastTimeLawEnforcerCreated = 0;
 uint8 CCarCtrl::CountDownToCarsAtStart = 0;
+uint32 CCarCtrl::MsBeforeNextCreateCar = 0;
 int32 *CCarCtrl::TotalNumOfCarsOfRating = nil;
 bool CCarCtrl::bCarsGeneratedAroundCamera = false;
 int32 CCarCtrl::MaxNumberOfCarsInUse = 16;

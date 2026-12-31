@@ -14,17 +14,17 @@ cNet2dStates::DrawAll()
 }
 
 cNet2dState::cNet2dState()
-	: m_colour(255, 255, 255, 255), m_pos(0.0f, 0.0f), m_fWidth(0.0f), m_fHeight(0.0f), unk_1C(0.0f)
+	: m_colour(255, 255, 255, 255), m_pos(0.0f, 0.0f), m_fWidth(0.0f), m_fHeight(0.0f), m_fOrder(0.0f)
 {
 }
 
 cNet2dState::cNet2dState(float x, float y, float width, float height)
-	: m_colour(255, 255, 255, 255), m_pos(x, y), m_fWidth(width), m_fHeight(height), unk_1C(0.0f)
+	: m_colour(255, 255, 255, 255), m_pos(x, y), m_fWidth(width), m_fHeight(height), m_fOrder(0.0f)
 {
 }
 
 cNet2dState::cNet2dState(const cNet2dState &s)
-	: m_colour(s.m_colour), m_pos(s.m_pos), m_fWidth(s.m_fWidth), m_fHeight(s.m_fHeight), unk_1C(s.unk_1C)
+	: m_colour(s.m_colour), m_pos(s.m_pos), m_fWidth(s.m_fWidth), m_fHeight(s.m_fHeight), m_fOrder(s.m_fOrder)
 {
 }
 
@@ -46,7 +46,7 @@ cNet2dStates::Compare(cNet2dState *state, cNet2dState *old, uint16 *changes)
 		*changes |= 4;
 	if (*(uint32 *)&old->m_colour != *(uint32 *)&state->m_colour)
 		*changes |= 8;
-	if (old->unk_1C != state->unk_1C)
+	if (old->m_fOrder != state->m_fOrder)
 		*changes |= 16;
 }
 
@@ -63,7 +63,7 @@ cNet2dStates::WriteState(cNetWriter *writer, cNet2dState *state, uint32 changes)
 	if (changes & 8)
 		writer->Write(state->m_colour);
 	if (changes & 16)
-		writer->WriteFloat(state->unk_1C);
+		writer->WriteFloat(state->m_fOrder);
 }
 
 void
@@ -80,5 +80,29 @@ cNet2dStates::Read(cNetReader *reader, cNetState *s)
 	if (changes & 8)
 		reader->Read(state->m_colour);
 	if (changes & 16)
-		state->unk_1C = reader->ReadFloat();
+		state->m_fOrder = reader->ReadFloat();
+}
+
+void
+cNet2dStates::SetColour(const CRGBA &colour)
+{
+	GetState()->m_colour = colour;
+}
+
+const CRGBA &
+cNet2dStates::GetColour()
+{
+	return GetState()->m_colour;
+}
+
+void
+cNet2dStates::SetOrder(float order)
+{
+	GetState()->m_fOrder = order;
+}
+
+float
+cNet2dStates::GetOrder()
+{
+	return GetState()->m_fOrder;
 }

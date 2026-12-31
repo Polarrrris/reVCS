@@ -94,7 +94,8 @@ HasDriveByWeapon(CPed *ped) // name ours
 CPlayerPed::CPlayerPed(int32 model)
 	: CPed(PEDTYPE_PLAYER1), m_fMoveSpeed(0.0f), m_fAttachedCamMaxAlpha(0.0f), m_fAttachedCamMinAlpha(0.0f),
 	  bUnkCCD_6(true), bCannotSprint(false), bUnkCCE_2(false), bDriveByAimsAhead(false), bForcedFreeAim(false),
-	  bIsDeactivated(false), m_vecLastVehiclePos(0.0f, 0.0f, 0.0f), m_pLastTarget(NULL), unk_D18(1), unk_D1C(0)
+	  bIsDeactivated(false), m_vecLastVehiclePos(0.0f, 0.0f, 0.0f), m_pLastTarget(NULL), m_bCentreBlipVisible(1),
+	  unk_D1C(0)
 {
 	m_pFight = new CPlayerFight;
 	m_pFight->m_targets.SetOwner(this);

@@ -61,6 +61,12 @@ template<class T> struct _Deque_iterator : public _Deque_iterator_base<T> {
 		this->_M_increment();
 		return *this;
 	}
+	_Deque_iterator operator++(int)
+	{
+		_Deque_iterator tmp = *this;
+		this->_M_increment();
+		return tmp;
+	}
 	_Deque_iterator &operator--()
 	{
 		this->_M_decrement();
@@ -114,11 +120,18 @@ public:
 		--current;
 		return *this;
 	}
+	reverse_iterator operator++(int)
+	{
+		reverse_iterator tmp = *this;
+		--current;
+		return tmp;
+	}
 	reverse_iterator &operator--()
 	{
 		++current;
 		return *this;
 	}
+	reverse_iterator operator+(int32 n) const { return reverse_iterator(current - n); }
 };
 template<class I, class T> inline bool
 operator==(const reverse_iterator<I, T> &x, const reverse_iterator<I, T> &y)
@@ -146,6 +159,16 @@ template<class T> inline void
 _Destroy(_Deque_iterator<T> first, _Deque_iterator<T> last)
 {
 	__destroy(first, last, (T *)0);
+}
+
+template<class I, class R> inline R
+__uninitialized_copy(I first, I last, R result, const __false_type &)
+{
+	int32 unused[8]; //! FAKE: 0x20 bytes of the stack that the original leaves free here
+	R cur = result;
+	for (; first != last; ++first, ++cur)
+		_Construct(&*cur, *first);
+	return cur;
 }
 
 template<class T> inline _Deque_iterator<T>
@@ -282,6 +305,10 @@ public:
 	typedef _Deque_iterator<T> iterator;
 	typedef _STL::reverse_iterator<iterator, T> reverse_iterator;
 	deque(const allocator<T> &a = allocator<T>()) : _Deque_base<T>(a, 0) {}
+	deque(const deque &x) : _Deque_base<T>(allocator<T>(), x.size())
+	{
+		__uninitialized_copy(x._M_start, x._M_finish, _M_start, __false_type());
+	}
 	~deque() { _Destroy(_M_start, _M_finish); }
 	iterator begin() { return _M_start; }
 	iterator end() { return _M_finish; }

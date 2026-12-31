@@ -214,7 +214,7 @@ enum PedState {
 	PED_ARRESTED,
 	PED_DEPLOY_STINGER,
 	PED_UNK_67,
-	PED_UNK_68,
+	PED_DROWNING,
 	PED_UNK_69
 	// numbers checked against LCS in the comparisons of the whole game: 1 to 36, 41, 43, 45, 46, 52 to 63 and 65; most
 	// of them again from the constants given to SetPedState (0x219340). PED_PASSENGER is ok (0x213368). New: 38, 39
@@ -1052,7 +1052,7 @@ public: // size 0x900 ok
 	void SetIdleAndResetAnim();
 	void SetIdle();
 	void Idle();
-	void ClearPause();
+	void ClearPause() { RestorePreviousState(); }
 	void Pause();
 	void SetFall(int32, AnimationId, uint8);
 	void ClearFall();
@@ -1379,7 +1379,7 @@ public: // size 0x900 ok
 	bool OnGroundOrGettingUp() { return OnGround() || GetPedState() == PED_GETUP; }
 	bool Fleeing() { return GetPedState() == PED_FLEE_ENTITY || GetPedState() == PED_FLEE_POS; } // name ours
 	bool Jumping() { return GetPedState() == PED_JUMP || GetPedState() == PED_UNK_44; } // name ours
-	bool IsInState68() { return GetPedState() == PED_UNK_68; } // name ours
+	bool IsInState68() { return GetPedState() == PED_DROWNING; } // name ours
 	bool Driving() { return GetPedState() == PED_DRIVING; }
 	bool EnteringCar() { return GetPedState() == PED_ENTER_CAR || GetPedState() == PED_CARJACK; }
 	void UpdateBreath(); // 0x1F3060, name ours, called for the driver of a boat
@@ -1394,7 +1394,7 @@ public: // size 0x900 ok
 	void ClearStepBack(); // 0x2045B0, name ours
 	bool UsesUnk1C8_33(); // 0x2048F0, name ours
 	void FindSeekNodes(); // 0x204A10, name ours
-	void SetDrowning(); // 0x202208, name ours: PED_UNK_68
+	void SetDrowning(); // 0x202208, name ours: PED_DROWNING
 	CAnimBlendAssociation *GetWalkAnim(); // 0x1EFE90, name ours
 	bool IsOffBalance(); // 0x1FA830, name ours
 	void SetScriptTarget(CEntity *entity); // 0x1FA430, sets the entity at 0x824 (threat) with the references
@@ -1509,7 +1509,7 @@ public:
 	// 0xD12: 1 quad damage, 2, 4, 0x10 and 0x20 other bonuses of a network game (0x239420 to 0x239450, 0x23ADA0)
 	uint8 m_multiplayerFlags;
 	CEntity *m_pLastTarget; // 0xD14, a reference: the last target
-	int32 unk_D18; // 1
+	int32 m_bCentreBlipVisible; // 0xD18, name of the Lua function that sets it
 	int32 unk_D1C; // 0
 	static bool bDontAllowWeaponChange; // 0x3D9034
 	CPlayerPed(int32 model); // 0x22F708; the parameter is new

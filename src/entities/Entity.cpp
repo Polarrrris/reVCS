@@ -9,6 +9,7 @@
 #include "waterlevel.h"
 #include "ped.h"
 #include "world.h"
+#include "netped.h"
 
 // until collective.h of the scripts group is here
 class CCollectives {
@@ -344,6 +345,16 @@ CEntity::GetIsOnScreen()
 	if (IsTree() && center.z < -150.0f && center.x > 0.0f)
 		center.z = -190.0f;
 	return TheCamera.IsSphereVisible(center, GetBoundRadius(), &TheCamera.m_cameraMatrix);
+}
+
+// The player ped of another player of the network game: it is the first thing of its owner. Only the Lua scripts call
+// it
+bool
+CEntity::IsNetPlayer()
+{
+	if (!Is7())
+		return false;
+	return ((CNetEntity *)this)->GetStates()->m_nNumber == 1;
 }
 
 void

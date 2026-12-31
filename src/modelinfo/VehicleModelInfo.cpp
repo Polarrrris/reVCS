@@ -617,6 +617,21 @@ CVehicleModelInfo::GetWheelPosn(int32 n, CVector &pos, bool unused)
 	pos.z = m->pos.z;
 }
 
+// The same with the number of the node, false if the model has none; the network vehicles use it. Name ours
+bool
+CVehicleModelInfo::GetNodePosn(CVector &pos, int32 id)
+{
+	RslNode *node = GetNodeFromId(m_group, id);
+	if (node) {
+		RslMatrix *m = RslNodeGetMatrix(node);
+		pos.x = m->pos.x;
+		pos.y = m->pos.y;
+		pos.z = m->pos.z;
+		return true;
+	}
+	return false;
+}
+
 #define COMPRULE_RULE(comprule) (((comprule) & 0xF000) >> 12)
 #define COMPRULE_COMPS(comprule) ((comprule) & 0xFFF)
 #define COMPRULE_COMPN(comps, n) (((comps) >> 4 * (n)) & 0xF)

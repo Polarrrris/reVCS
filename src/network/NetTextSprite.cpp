@@ -4,24 +4,24 @@
 
 cNetTextSpriteState::cNetTextSpriteState() {}
 
-cNetTextSpriteState::cNetTextSpriteState(int32 font, float x, float y)
-	: cNet2dState(x, y, 0.0f, 0.0f), unk_28(0), m_scale(0.7f, 0.8f), m_nWrapX(480), m_nFont(font), m_speed(0.0f, 0.0f),
-	  m_target(x, y), unk_4C(0), unk_50(1)
+cNetTextSpriteState::cNetTextSpriteState(int32 align, float x, float y)
+	: cNet2dState(x, y, 0.0f, 0.0f), m_nStyle(0), m_scale(0.7f, 0.8f), m_nWrapX(480), m_nAlign(align),
+	  m_speed(0.0f, 0.0f), m_target(x, y), m_nFlash(0), unk_50(1)
 {
 }
 
 bool
 cNetTextSpriteState::operator==(const cNetTextSpriteState &other) const
 {
-	return unk_28 == other.unk_28 && m_scale == other.m_scale && m_nWrapX == other.m_nWrapX &&
-		m_nFont == other.m_nFont && m_speed == other.m_speed && m_target == other.m_target && m_text == other.m_text &&
-		unk_4C == other.unk_4C;
+	return m_nStyle == other.m_nStyle && m_scale == other.m_scale && m_nWrapX == other.m_nWrapX &&
+		m_nAlign == other.m_nAlign && m_speed == other.m_speed && m_target == other.m_target &&
+		m_text == other.m_text && m_nFlash == other.m_nFlash;
 }
 
-cNetTextSpriteStates::cNetTextSpriteStates(int32 group, int32 font, float x, float y)
+cNetTextSpriteStates::cNetTextSpriteStates(int32 group, int32 align, float x, float y)
 {
 	unk_vt50();
-	AddState(m_time, new cNetTextSpriteState(font, x, y));
+	AddState(m_time, new cNetTextSpriteState(align, x, y));
 	gNetGame.FindGroup(group)->Add(this);
 }
 
@@ -57,11 +57,11 @@ cNetTextSpriteStates::Compare(cNetTextSpriteState *state, cNetTextSpriteState *o
 		changes->flags |= 0x20;
 	if (old->m_target != state->m_target)
 		changes->flags |= 0x40;
-	if (old->m_nFont != state->m_nFont)
+	if (old->m_nAlign != state->m_nAlign)
 		changes->flags |= 0x80;
-	if (old->unk_28 != state->unk_28)
+	if (old->m_nStyle != state->m_nStyle)
 		changes->flags |= 4;
-	if (old->unk_4C != state->unk_4C)
+	if (old->m_nFlash != state->m_nFlash)
 		changes->flags |= 0x100;
 }
 
@@ -95,11 +95,11 @@ cNetTextSpriteStates::WriteState(cNetWriter *writer, cNetTextSpriteState *state,
 	if (flags & 0x40)
 		writer->Write(state->m_target);
 	if (flags & 0x80)
-		writer->WriteUint8(state->m_nFont);
+		writer->WriteUint8(state->m_nAlign);
 	if (flags & 4)
-		writer->WriteUint8(state->unk_28);
+		writer->WriteUint8(state->m_nStyle);
 	if (flags & 0x100)
-		writer->WriteUint32(state->unk_4C);
+		writer->WriteUint32(state->m_nFlash);
 }
 
 void
@@ -119,11 +119,11 @@ cNetTextSpriteStates::Read(cNetReader *reader, cNetState *s)
 	if (flags & 0x40)
 		reader->Read(state->m_target);
 	if (flags & 0x80)
-		state->m_nFont = reader->ReadUint8();
+		state->m_nAlign = reader->ReadUint8();
 	if (flags & 4)
-		state->unk_28 = reader->ReadUint8();
+		state->m_nStyle = reader->ReadUint8();
 	if (flags & 0x100)
-		state->unk_4C = reader->ReadUint32();
+		state->m_nFlash = reader->ReadUint32();
 }
 
 void
@@ -183,24 +183,24 @@ cNetTextSpriteStates::GetScale()
 	return GetState()->m_scale;
 }
 void
-cNetTextSpriteStates::SetUnk28(int32 value)
+cNetTextSpriteStates::SetStyle(int32 value)
 {
-	GetState()->unk_28 = value;
+	GetState()->m_nStyle = value;
 }
 uint8
-cNetTextSpriteStates::GetUnk28()
+cNetTextSpriteStates::GetStyle()
 {
-	return GetState()->unk_28;
+	return GetState()->m_nStyle;
 }
 void
-cNetTextSpriteStates::SetFont(int32 font)
+cNetTextSpriteStates::SetAlign(int32 align)
 {
-	GetState()->m_nFont = font;
+	GetState()->m_nAlign = align;
 }
 uint8
-cNetTextSpriteStates::GetFont()
+cNetTextSpriteStates::GetAlign()
 {
-	return GetState()->m_nFont;
+	return GetState()->m_nAlign;
 }
 void
 cNetTextSpriteStates::SetWrapX(int32 x)
@@ -216,4 +216,16 @@ void
 cNetTextSpriteStates::Draw()
 {
 	char text[16];
+}
+
+void
+cNetTextSpriteStates::SetFlash(int32 flash)
+{
+	GetState()->m_nFlash = flash;
+}
+
+int32
+cNetTextSpriteStates::GetFlash()
+{
+	return GetState()->m_nFlash;
 }

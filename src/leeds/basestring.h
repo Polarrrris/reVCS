@@ -37,8 +37,28 @@ public:
 	void resize(uint32 length, T fill); // 0x46F958
 	void operator=(const T *s) { SetImpl(s, s ? strlen(s) : 0); }
 	void operator+=(const T *s); // 0x470D40
+	void operator+=(const cStringT &s); // 0x477490
 	static uint32 GetSize(uint32 length) { return (length + 33) & ~31; }
 };
+template<class T> inline cStringT<T>
+operator+(const T *a, const cStringT<T> &b)
+{
+	return cStringT<T>(a, strlen(a), b.m_data, b.m_length);
+}
+template<class T> void
+cStringT<T>::operator+=(const cStringT &s)
+{
+	uint32 length = m_length + s.m_length;
+	if (m_data != msEmptyString) {
+		if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
+			m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+	} else {
+		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+		*m_data = 0;
+	}
+	memcpy(m_data + m_length, s.m_data, s.m_length + 1);
+	m_length += s.m_length;
+}
 template<class T> void
 cStringT<T>::resize(uint32 length, T fill)
 {

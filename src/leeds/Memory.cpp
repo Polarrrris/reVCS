@@ -790,16 +790,6 @@ cMemoryManager::UpdatePointer(void *pointer)
 }
 
 void
-cMemoryManager::Reset()
-{
-	m_tree = nil;
-	m_start = nil;
-	m_end = nil;
-	m_poolsEnd = nil;
-	m_freePages = nil;
-}
-
-void
 cMemoryManager::ReservePool(uint32 blockSize, uint32 size)
 {
 	cMemoryPool *pool = m_pools[(blockSize + 3) / 4 - 1];

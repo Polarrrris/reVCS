@@ -5,6 +5,7 @@
 #include "stlstring.h"
 #include "netped.h"
 #include "net2d.h"
+#include "netlua.h"
 #include "ped.h"
 #include "train.h"
 #include "multiplayer.h"
@@ -177,18 +178,16 @@ CTrain::GetNearestTrainNode(CVector pos)
 	return nil;
 } // 0x3A6868, there are no trains
 
-// ---- only in the network game
-#define PENDING(name) \
-	{ \
-		PlatformPending(name); \
-	}
-cNetGroup *
-cNetGroups::Find(int32 id)
-{
-	PENDING("cNetGroups::Find") return nil;
-} // 0x21BF50
+// ---- only in the network game: src/network/NetLuaRunner.cpp and NetLuaEntities.cpp have them, which need the Lua
+// library
+cLuaRunner::cLuaRunner() { PlatformPending("cLuaRunner"); }
 void
-CNetHeli::PreRender() PENDING("CNetHeli::PreRender") void CNetBoat::PreRender()
-	PENDING("CNetBoat::PreRender") void CNetBicycle::PreRender()
-		PENDING("CNetBicycle::PreRender") void CNetAirplane::PreRender()
-			PENDING("CNetAirplane::PreRender") void CNetBike::PreRender() PENDING("CNetBike::PreRender") // 0x399FA0
+cLuaRunner::Run(const base::cStringT<char> &script)
+{
+	PlatformPending("cLuaRunner::Run");
+}
+void
+LuaRenameStates(int32 player, int32 number, int32 newPlayer, int32 newNumber)
+{
+	PlatformPending("LuaRenameStates");
+} // 0x42BEB8

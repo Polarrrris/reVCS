@@ -556,7 +556,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 			nearPed = (CPed *)((cNetObjectStates *)netPed)->m_pNetEntity;
 		}
 
-		int32 victimType = victimPed ? victimPed->m_nPedType : GetNetPedState(netPed)->unk_B5[1];
+		int32 victimType = victimPed ? victimPed->m_nPedType : GetNetPedState(netPed)->m_nPedType;
 		if (victimPed &&
 			!((victimType != shooterPed->m_nPedType || victimPed == shooterPed->GetSeekTarget()) &&
 				victimPed != shooterPed->m_leader) &&
@@ -623,7 +623,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		if (victimPed)
 			localDir = victimPed->GetLocalDirection(posOffset);
 		else
-			localDir = CPed::GetLocalDirection(*(float *)&GetNetPedState(netPed)->unk_B5[3], posOffset);
+			localDir = CPed::GetLocalDirection(GetNetPedState(netPed)->m_fRotationCur, posOffset);
 
 		bool isHeavy;
 		if (GetWeaponType() == WEAPONTYPE_BASEBALLBAT || GetWeaponType() == WEAPONTYPE_NIGHTSTICK ||
@@ -1285,82 +1285,11 @@ FireInstantHitParticles(int32 weaponType, const CVector &source, const CVector &
 	}
 }
 
+// 0x2C5AA8: empty here, so the command of the scripts does nothing. In Vice City it is the fire at the muzzles of the
+// big guns
 void
 CWeapon::AddGunFlashBigGuns(CVector start, CVector end)
 {
-	CPointLights::AddLight(CPointLights::LIGHT_POINT, start, CVector(0.0f, 0.0f, 0.0f), 5.0f, 1.0f, 0.8f, 0.0f,
-		CPointLights::FOG_NONE, false);
-
-	CVector gunflashPos = start;
-	CVector shootVec = end - start;
-	shootVec.Normalise();
-	CVector2D ahead(shootVec.x, shootVec.y);
-	ahead.Normalise();
-
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.08f);
-	gunflashPos.x += ahead.x * 0.06f;
-	gunflashPos.y += ahead.y * 0.06f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.06f);
-	gunflashPos.x += ahead.x * 0.06f;
-	gunflashPos.y += ahead.y * 0.06f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.06f);
-	gunflashPos.x += ahead.x * 0.06f;
-	gunflashPos.y += ahead.y * 0.06f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.06f);
-
-	CVector behind(ahead.x * -0.1f, ahead.y * -0.1f, 0.0f);
-
-	gunflashPos = start;
-	gunflashPos += behind;
-	gunflashPos.z += 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
-	gunflashPos.z += 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-	gunflashPos.z += 0.03f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-
-	gunflashPos = start;
-	gunflashPos += behind;
-	gunflashPos.z -= 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
-	gunflashPos.z -= 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-	gunflashPos.z -= 0.03f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-
-	CVector ahead3D(ahead.x, ahead.y, 0.0f);
-	CVector up(0.0f, 0.0f, 5.0f);
-	CVector side = CrossProduct(ahead3D, up);
-	CVector2D offset(side.x, side.y);
-	offset.Normalise();
-
-	gunflashPos = start;
-	gunflashPos += behind;
-	gunflashPos.x += offset.x * 0.06f;
-	gunflashPos.y += offset.y * 0.06f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
-	gunflashPos.x += offset.x * 0.04f;
-	gunflashPos.y += offset.y * 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.03f);
-	gunflashPos.x += offset.x * 0.03f;
-	gunflashPos.y += offset.y * 0.03f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-
-	gunflashPos = start;
-	gunflashPos += behind;
-	gunflashPos.x -= offset.x * 0.06f;
-	gunflashPos.y -= offset.y * 0.06f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
-	gunflashPos.x -= offset.x * 0.04f;
-	gunflashPos.y -= offset.y * 0.04f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.03f);
-	gunflashPos.x -= offset.x * 0.03f;
-	gunflashPos.y -= offset.y * 0.03f;
-	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-
-	CVector gunsmokePos = start;
-	float rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
-	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x * rnd, ahead.y * rnd, 0.0f));
 }
 
 void
@@ -1558,7 +1487,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVec
 		bool isPed = victim->IsPed() || netPed;
 		uint32 victimType = PEDTYPE_PLAYER1;
 		if (netPed)
-			victimType = ((cNetPedState *)netPed->Get())->unk_B5[1];
+			victimType = ((cNetPedState *)netPed->Get())->m_nPedType;
 		else if (victim->IsPed())
 			victimType = ((CPed *)victim)->m_nPedType;
 
@@ -1581,8 +1510,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVec
 				if (victimPed)
 					localDir = victimPed->GetLocalDirection(posOffset);
 				else
-					localDir =
-						CPed::GetLocalDirection(*(float *)&((cNetPedState *)netPed->Get())->unk_B5[3], posOffset);
+					localDir = CPed::GetLocalDirection(((cNetPedState *)netPed->Get())->m_fRotationCur, posOffset);
 
 				if (victimPed) {
 					uint32 byPlayer = 0;
@@ -2731,7 +2659,7 @@ CWeapon::FireInstantHitFromCar(CVehicle *shooter, bool left, bool right)
 				CVector pos = victim->GetPosition();
 				CVector2D posOffset(source.x - pos.x, source.y - pos.y);
 				int32 localDir = CPed::GetLocalDirection(
-					victimPed ? victimPed->m_fRotationCur : *(float *)&GetNetPedState(netPed)->unk_B5[3], posOffset);
+					victimPed ? victimPed->m_fRotationCur : GetNetPedState(netPed)->m_fRotationCur, posOffset);
 
 				if (victimPed) {
 					victimPed->ReactToAttack(FindPlayerPed());

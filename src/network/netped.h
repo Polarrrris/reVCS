@@ -39,6 +39,12 @@ operator-(tNetTime a, tNetTime b)
 {
 	return a.time - b.time;
 }
+//! MAYBE: a function of ours
+inline tNetTime
+GetTimeBefore(tNetTime t)
+{
+	return tNetTime(t.time - 1);
+}
 struct tNetReceivers { // size 0x38, a set of players that messages can be sent to
 	int32 m_id;
 	uint8 unk_4[2];
@@ -54,7 +60,8 @@ public: // a player of the network game
 	uint16 m_number; // 0x3C
 	uint8 unk_3E[0x2A];
 	tNetTime m_time; // 0x68
-	uint8 unk_6C[0x1C];
+	uint8 unk_6C[0xC];
+	_STL::vector<class cNetPlayer *> m_others; // 0x78, name ours, only their number is asked
 	_STL::vector<tNetReceivers> m_receivers; // 0x88
 	tNetReceivers *FindReceivers(int32 id); // 0x366008
 	bool HasReceivers(int32 id); // 0x366058
@@ -65,6 +72,7 @@ public: // a player of the network game
 	uint16 GetNumber() { return m_number; }
 	tNetTime GetTime() { return m_time; }
 	bool IsActive() { return unk_C >= 0; }
+	uint32 GetNumPlayers() const { return Max(uint32(m_number + 1), m_others.size()); } // name ours
 };
 template<class T> class cNetList {
 public: // name ours
@@ -75,26 +83,86 @@ template<class T> cNetList<T>::cNetList() {} // 0x47AE48 for the groups, a funct
 class cNetGroups : public cNetList<class cNetGroup> {
 public: // name ours
 	cNetGroup *Find(int32 id); // 0x21BF50, makes it if there is none
+	void Remove(uint32 id); // 0x21C048
 };
-// Two lists that the Lua scripts of the network game fill. Names ours; their functions are not written (only the
-// scripts call them)
-struct cNetWaypoint {
-	int32 unk_0, unk_4;
+// Two lists that the Lua scripts of the network game fill (only the scripts call their functions). Names ours
+class cNetWaypointMarker { // what the player drives through
+public: // size 0x60
+	uint16 m_player, m_id;
+	CVector m_pos; // 0x10
+	CVector m_next; // 0x20
+	CVector m_scale; // 0x30
+	float m_radius; // 0x40
+	uint8 m_red, m_green, m_blue, m_alpha; // 0x44
+	float unk_48;
+	int32 unk_4C, unk_50;
+	cNetWaypointMarker(int32 player, int32 id, const CVector &pos, const CVector &next, const CVector &scale,
+		float radius, uint32 colour, float f, int32 b, int32 i); // 0x359A08
 };
+struct tNetSetWaypointMessage;
+struct tNetWaypointMessage;
 class cNetWaypoints {
 public: // size 0x28
 	uint16 m_nextId;
-	_STL::map<int32, cNetWaypoint> m_waypoints; // 0x4
-	_STL::vector<int32> m_order; // 0x14
-	int32 unk_24;
+	_STL::map<int32, _STL::pair<int32, uint32> > m_waypoints; // 0x4, the player and whether it has been hit
+	_STL::vector<cNetWaypointMarker *> m_markers; // 0x14, those of the local player
+	int32 m_bArrowVisible; // 0x24
 	cNetWaypoints(); // 0x3590A8
+	// 0x359128
+	int32 Set(int32 player, const CVector &pos, const CVector &next, const CVector &scale, float radius, uint32 colour,
+		float f, bool b, int32 i);
+	void SetHit(int32 id); // 0x359380
+	void Remove(int32 id); // 0x359450
+	void RemoveMarker(int32 player, int32 id); // 0x3596E0
+	void ProcessHit(const tNetWaypointMessage &message, int32 player, const tNetTime &time, bool b); // 0x359788
+	void ProcessClear(const tNetWaypointMessage &message, int32 player, const tNetTime &time, bool b); // 0x3597A8
+	void ProcessSet(const tNetSetWaypointMessage &message, int32 player, const tNetTime &time, bool b); // 0x3597D0
+	void SetArrowVisible(bool visible); // 0x359A00
+	int32 IsHit(int32 id) { return m_waypoints.find(id)->second.second; }
 };
-struct cNetHalo;
+class cNetHalo { // a coloured light at a place
+public: // size 0x40
+	uint16 m_id;
+	CVector m_pos; // 0x10
+	CVector m_scale; // 0x20
+	float m_radius; // 0x30
+	uint8 m_red, m_green, m_blue; // 0x34
+	cNetHalo(int32 id, const CVector &pos, const CVector &scale, float radius, uint32 colour); // 0x228648
+};
 class cNetHalos {
 public: // size 0x14
 	uint16 m_nextId;
 	_STL::vector<cNetHalo *> m_halos; // 0x4
 	cNetHalos();  // 0x2283A8
+	int32 Add(const CVector &pos, const CVector &scale, float radius, uint32 colour); // 0x2283C8
+	void Remove(int32 id); // 0x2285A8
+};
+class cNetZones { // 0x38E168, name ours: the areas of the present mode
+public:
+	struct tZone {
+		float m_minX, m_maxX, m_minY, m_maxY;
+	} *m_zones;
+	int32 m_count;
+	bool IsInside(CVector pos);
+};
+class tNetEventStack { // name ours; a class of the PSP version for any type?
+public:
+	uint32 *m_items;
+	uint32 m_count, m_max;
+	~tNetEventStack() { delete[] m_items; }
+	bool IsEmpty() const { return m_count == 0; }
+	void Push(uint32 item)
+	{
+		if (m_count + 1 < m_max)
+			m_items[m_count++] = item;
+	}
+	uint32 Pop()
+	{
+		uint32 item = m_items[m_count - 1];
+		if (m_count > 0)
+			m_count--;
+		return item;
+	}
 };
 extern struct cNetGame { // 0x6EDEC0, name ours
 	uint8 unk_0[0x14];
@@ -110,21 +178,40 @@ extern struct cNetGame { // 0x6EDEC0, name ours
 	// 0x78, name ours: the things of this player that the others see
 	_STL::map<CEntity *, class cNetPedStates *> m_states;
 	cNetGroups m_groups; // 0x88, name ours
-	uint8 unk_98[0x2C];
+	uint8 unk_98[0x18];
+	CVector m_flagballPos; // 0xB0
+	uint8 unk_C0[4];
 	_STL::map<int32, void *> unk_C4;
 	cNetWaypoints m_waypoints; // 0xD4
 	cNetHalos m_halos; // 0xFC
+	uint8 unk_110[0xC];
+	int32 unk_11C; // nothing is sent without it
+	uint8 unk_120[0xC];
+	int32 m_teamScores[2]; // 0x12C
+	tNetEventStack *m_events; // 0x134, of the scripts
+	int32 m_teamTimers[2]; // 0x138
+	int32 m_teamTimersCounting[2]; // 0x140
+	uint8 unk_148[0x10];
+	cNetZones *m_activityZones; // 0x158
+	uint8 unk_15C[0x14];
+	int32 m_bPlayerCreationQueued; // 0x170
 	cNetGame() {} // inline in the initialiser 0x324840
 	cNetGroup *FindGroup(int32 id) { return m_groups.Find(id); }
+	void RemoveGroup(int32 id) { m_groups.Remove(id); }
 	class cNetPedStates *FindStates(CEntity *entity) const // name ours
 	{
 		_STL::map<CEntity *, cNetPedStates *>::const_iterator i = m_states.find(entity);
 		return i == m_states.end() ? nil : i->second;
 	}
 	cNetPlayer *GetLocalPlayer() { return m_pLocalPlayer; }
+	bool HasPowerups() const { return m_flags & 1; } // name ours
 	bool IsLocalPlayer(int32 number) { return number == m_pLocalPlayer->m_number; }
+	void SetTeamTimer(int32 team, int32 time) { m_teamTimers[team] = time; }
+	int32 GetTeamTimer(int32 team) { return m_teamTimers[team]; }
+	void SetTeamTimerCounting(int32 team, bool on) { m_teamTimersCounting[team] = on; }
 	bool IsActive() { return m_pLocalPlayer && m_pLocalPlayer->IsActive(); }
 } gNetGame;
+class cNetVehicleStates *CreateNetVehicle(int32 model, CVector pos, float heading); // 0x324388, name ours
 // One received (or recorded) state; Find of the queue interpolates between two of them
 class cNetState {
 public: // vtable 0x48F298, at 0x4
@@ -141,19 +228,35 @@ public: // vtable 0x48F288; constructor 0x367340
 	CVector unk_80, unk_90;
 	uint8 unk_A0;
 	cNetObjectState();
+	const CVector &GetMoveSpeed() const { return m_vecMoveSpeed; }
 	bool operator==(const cNetObjectState &other) const { return false; } // vehicles are not compared
 };
+//! GUESS: the compiler makes the destructor (0x475ED0). Ours calls that of cNetObjectState, the original contains it
 class cNetPedState : public cNetObjectState {
 public:
 	uint16 m_nVehicle; // 0xFFFF: not in a vehicle
 	uint16 m_nHealth; // 0xB2, name ours
 	uint8 m_nPedState; // 0xB4, PedState
-	uint8 unk_B5[0x9F];
+	uint8 unk_B5;
+	uint8 m_nPedType; // 0xB6, ePedType
+	uint8 unk_B7;
+	float m_fRotationCur; // 0xB8
+	float unk_BC;
+	struct {
+		uint16 unk_0[11];
+	} unk_C0;
+	uint8 unk_D6;
+	struct {
+		uint32 unk_0[6];
+	} unk_D8[5];
+	uint8 unk_150, unk_151;
+	uint16 unk_152;
 	uint8 GetCollidesWithVehicles() const { return m_bCollidesWithVehicles; }
 	uint8 m_bCollidesWithVehicles; // 0x154, 0: no collision with vehicles (CPhysical::ProcessCollisionSectorList)
 	uint8 unk_155;
 	uint16 m_nSurfaceTouched; // 0x156
 	uint8 m_nMoveState; // 0x158, eMoveState
+	uint8 unk_159, unk_15A;
 	bool InVehicle() { return m_nVehicle != 0xFFFF; } // name ours
 };
 struct tNetVehicleData {
@@ -172,10 +275,10 @@ public: // vtable 0x48F200, size 0x294
 	uint8 m_nCurrentGear; // 0xC4
 	float unk_C8;
 	// 0xCC, names ours; bit 1: a player outside may take the vehicle
-	uint8 bHasDriver : 1, bCanBeEntered : 1, unk_CC_2 : 1, bIsDrowning : 1;
-	// 0xCE negative: the vehicle can be taken without the tests of the doors
-	uint8 unk_CD;
-	int8 unk_CE;
+	uint8 bHasDriver : 1, bDrivenByPlayer : 1, unk_CC_2 : 1, bIsDrowning : 1;
+	// 0xCE m_nLastDriver negative: the vehicle can be taken without the tests of the doors
+	int8 m_nDriver; // number of the player
+	int8 m_nLastDriver;
 	uint8 unk_CF, unk_D0;
 	uint8 m_aWheelTimer[4]; // 0xD1; the names of the arrays: the members of CAutomobile they come from
 	uint32 m_aWheelState[4]; // 0xD8
@@ -187,8 +290,8 @@ public: // vtable 0x48F200, size 0x294
 	uint32 m_aWheelSkidmarkType[4]; // 0x230
 	uint8 m_wheelSkidmarkFlags; // 0x240: bits 0-3 bloody, 4-7 the other flag of the wheels
 	int32 unk_244;
-	float m_fHealth, unk_24C;
-	uint8 unk_250;
+	float m_fHealth, m_fLastDamage; // 0x248
+	int8 m_nLastDamagePlayer; // 0x250
 	tNetVehicleData unk_254;
 	uint8 m_nCreatedBy; // 0x28C, VehicleCreatedBy
 	int32 m_nObjectType; // 0x290, 7 and 8 belong to the two teams
@@ -202,7 +305,9 @@ public: // vtable 0x48F200, size 0x294
 	}
 	uint8 GetCreatedBy() { return m_nCreatedBy; }
 	bool IsDrowning() { return bIsDrowning; }
-	bool CanBeEntered() { return bCanBeEntered; }
+	bool IsWrecked() { return m_nStatus == STATUS_WRECKED; }
+	bool HasDriver() { return bHasDriver; }
+	bool IsDrivenByPlayer() { return bDrivenByPlayer; }
 	bool GetSkidmarkFlag(int32 bit) { return (m_wheelSkidmarkFlags >> bit) & 1; }
 };
 void *StatesType(); // 0x47E1C0
@@ -252,7 +357,7 @@ public: // queue of the received states
 	virtual int32 unk_vt48(); // 0x3905D8
 	virtual void unk_vt4C(); // 0x3905E0
 	virtual void unk_vt50(); // 0x38E350
-	virtual void SetPlayerAndNumber(int32 player, int32 number); // vtable 0x54, name ours, 0x38E358
+	virtual void SetPlayerAndNumber(uint16 player, uint16 number); // vtable 0x54, name ours, 0x38E358
 	tNetTime GetTime() { return m_time; }
 	CEntity *GetEntity() { return m_pEntity; }
 	uint16 GetNumber() { return m_nNumber; }
@@ -284,31 +389,67 @@ template<> struct __type_traits<pair<tNetTime, int32> > {
 	typedef __false_type is_trivial;
 };
 }
+struct tNetGroupAck { // a message to confirm
+	uint8 m_player;
+	tNetTime m_time;
+	tNetGroupAck(uint8 player, tNetTime time) : m_player(player), m_time(time) {}
+};
+namespace _STL {
+template<> struct __type_traits<tNetGroupAck> {
+	typedef __false_type is_trivial;
+};
+}
 struct tNetGroupPlayer {
 	uint8 m_number;
-	uint8 unk_1[0x43];
+	_STL::deque<tNetTime> m_times; // 0x4, of the messages that have arrived
+	tNetTime m_time; // 0x34, of the message whose parts are arriving
+	tNetTime m_lastTime; // 0x38, of the last complete one
+	uint32 m_parts; // 0x3C, one bit for each part that has arrived
+	uint32 m_allParts; // 0x40, known when the last part has arrived
+	tNetGroupPlayer();
 }; // size 0x44
+namespace _STL {
+template<> struct __type_traits<tNetGroupPlayer> {
+	typedef __false_type is_trivial;
+};
+}
 class cNetGroup {
-public:
-	uint8 unk_0[0x10];
+public: // vtable 0x48FEB8, size 0x54
+	int16 m_id;
+	int32 m_numBytes; // 0x4, sent lately; nothing new is sent until the line has caught up
+	int32 unk_8;
+	tNetTime m_time; // 0xC, of the last state that all have
 	_STL::vector<tNetGroupPlayer> m_players; // 0x10
 	_STL::vector<cNetPedStates *> m_things; // 0x20
 	_STL::vector<_STL::pair<tNetTime, int32> > m_removed; // 0x30, when and which
+	_STL::vector<tNetGroupAck> m_acks; // 0x40
+	cNetGroup(int32 id); // 0x1AD900
+	virtual ~cNetGroup(); // 0x1AD960
+	virtual void Update(int32 active); // 0x1AE390
+	virtual void Receive(int32 player, tNetTime time, class cNetReader *reader); // 0x1AF678
+	virtual bool unk_vt14() = 0;
+	virtual void AddPlayers() = 0;
+	void RemoveThings(bool all); // 0x1ADBA8
 	void Add(cNetPedStates *thing); // 0x1ADC18
 	void Remove(cNetPedStates *thing); // 0x1ADDA8
 	bool HasPlayer(int32 number);  // 0x1AE0B8
+	void AddPlayer(int32 number); // 0x1AE128
+};
+class cNetGroupOfAll : public cNetGroup { // the group with every other player
+public: // vtable 0x491650
+	cNetGroupOfAll(int32 id); // 0x3AA3D8
+	virtual ~cNetGroupOfAll(); // 0x3AA410
+	virtual void Update(int32 active); // 0x3AA598
+	virtual void Receive(int32 player, tNetTime time, class cNetReader *reader); // 0x3AA5B8
+	virtual bool unk_vt14() { return false; } // 0x47E958
+	virtual void AddPlayers(); // 0x3AA438
+	void AddMissingPlayers(); // 0x3AA4C8
 };
 void *ObjectType(); // 0x470B98
 class cNetObjectStates : public cNetPedStates {
 public: // vtable 0x48F310
 	class CNetEntity *m_pNetEntity; // 0x88, what stands in the world for it
 	uint64 unk_90;
-	CEntity *m_pHitPed; // 0x98, the ped it has hit? (ProcessCollisionSectorList)
-	uint8 unk_9C[4];
-	CRGBA m_currentColour1, m_currentColour2; // 0xA0
-	float m_aSuspensionLineLength[4]; // 0xA8, set by the vehicles
-	float m_aSuspensionSpringLength[4]; // 0xB8
-	float m_fTraction;  // 0xC8
 	cNetObjectStates() { unk_90 = 0; }
 	virtual void *GetType() { return (void *)ObjectType; }
 	virtual bool IsA(void *(*type)()) { return type == ObjectType || cNetPedStates::IsA(type); }
@@ -323,6 +464,14 @@ public: // vtable 0x48F310
 void *VehicleType(); // 0x470C20: the entity stands for a vehicle
 class cNetVehicleStates : public cNetObjectStates {
 public: // IsA(VehicleType); its vtable is not in the program
+	CEntity *m_pHitPed; // 0x98, the ped it has hit? (ProcessCollisionSectorList)
+	uint8 unk_9C[4];
+	CRGBA m_currentColour1, m_currentColour2; // 0xA0
+	float m_aSuspensionLineLength[4]; // 0xA8, set by the vehicles
+	float m_aSuspensionSpringLength[4]; // 0xB8
+	void SetCurrentColour1(CRGBA colour) { m_currentColour1 = colour; }
+	void SetCurrentColour2(CRGBA colour) { m_currentColour2 = colour; }
+	float m_fTraction;  // 0xC8
 	virtual void *GetType() { return (void *)VehicleType; }
 	virtual bool IsA(void *(*type)()) { return type == VehicleType || cNetObjectStates::IsA(type); }
 	virtual void SetTime(tNetTime t) {}
@@ -396,6 +545,11 @@ IsSame(float a, float b, float e = NET_EPSILON)
 	float d = a - b;
 	return d > -e && d <= e;
 }
+inline bool
+IsDifferent(const CVector &a, const CVector &b, float e)
+{
+	return (a - b).MagnitudeSqr() > e * e;
+}
 class cNetFourWheelerState;
 class CVehicleModelInfo;
 class CNetFourWheeler : public CNetVehicle {
@@ -427,10 +581,16 @@ public:
 	void Write(const CRGBA &colour); // 0x1B1D70
 	void Write(const base::cStringT<char> &s); // 0x1B1DE8
 };
+struct tNetPart { // which part of a message it is
+	uint8 m_number : 7;
+	uint8 m_bLast : 1;
+};
 class cNetReader {
 public:
-	void *unk_0;
+	tNetPart m_part;
 	uint8 *m_ptr; // 0x4
+	uint8 *m_end; // 0x8
+	bool IsAtEnd() { return m_ptr == m_end; }
 	uint8 ReadUint8() { return *m_ptr++; }
 	uint16 ReadUint16()
 	{
@@ -548,7 +708,6 @@ template<int32 N> struct tNetChanges { // one bit for each member that is sent; 
 // vtable 0x48F5F0; its base 0x48F668
 class cNetAirplaneStates : public tNetStates<cNetFourWheelerStates, cNetAirplaneState, 9, AirplaneType> {
 public:
-	uint8 unk_1A4[4];
 	cNetAirplaneStates(); // 0x11D690
 	cNetAirplaneStates(CAirplane *plane); // 0x11D6E0
 	virtual void SetTime(tNetTime t); // 0x11D7A0
@@ -637,6 +796,7 @@ public:
 	float m_fFrontForkY; // 0x114
 	float m_fFrontForkZ; // 0x118
 	float m_fFrontForkSlope; // 0x11C
+	void Fix(); // 0x39CC18, empty
 	NET_VEHICLE_STATES(Bike, CBike, tNetBikeChanges);
 	virtual void FindNodes(); // 0x399A98
 };
@@ -656,7 +816,6 @@ public: // vtable 0x4907C8, size 0x370
 // vtable 0x490760; its base 0x4907D8
 class cNetQuadStates : public tNetStates<cNetFourWheelerStates, cNetQuadState, 11, QuadType> {
 public:
-	uint8 unk_1A4[4];
 	cNetQuadStates(); // 0x2B5E40
 	cNetQuadStates(CQuad *vehicle); // 0x2B5E90
 	virtual void SetTime(tNetTime t); // 0x2B5F50
@@ -680,7 +839,6 @@ public: // vtable 0x491CA0, size 0x370
 // vtable 0x491C38; its base 0x491CB0
 class cNetHeliStates : public tNetStates<cNetFourWheelerStates, cNetHeliState, 4, HeliType> {
 public:
-	uint8 unk_1A4[4];
 	cNetHeliStates(); // 0x403930
 	cNetHeliStates(CHeli *vehicle); // 0x403980
 	virtual void SetTime(tNetTime t); // 0x403A40
@@ -768,11 +926,12 @@ public: // vtable 0x491070
 };
 class CNetAirplane : public CNetFourWheeler {
 public: // vtable 0x48F578
-	int32 unk_180;
+	float m_fPropAngle; // 0x180
 	CNetAirplane(cNetPedStates *states); // 0x11E7D0
 	virtual ~CNetAirplane(); // 0x11E810
 	virtual void PreRender(); // 0x11E858
 	virtual void Render(); // 0x11E838
+	void DoHoverSuspensionRatios(); // 0x120348
 };
 class CNetQuad : public CNetFourWheeler {
 public: // vtable 0x4906E8
@@ -783,7 +942,7 @@ public: // vtable 0x4906E8
 };
 class CNetHeli : public CNetFourWheeler {
 public: // vtable 0x491BC0
-	int32 unk_180, unk_184;
+	float m_fRotorAngle, m_fRearRotorAngle; // 0x180
 	CNetHeli(cNetPedStates *states); // 0x404008
 	virtual ~CNetHeli(); // 0x404050
 	virtual void PreRender(); // 0x404170

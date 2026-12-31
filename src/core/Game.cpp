@@ -617,6 +617,7 @@ bool CGame::playingIntro; // 0x3D8444
 int32 unk_489F08; // a load buffer is left, name of the variable unknown
 int32 gbHideHud; // name ours: nothing of the HUD is drawn while it is set
 int32 unk_48A640, unk_48A648;
+bool gbNoAmbients; // 0x48A64C, name ours, set by the Lua function GenerateAmbients; nothing reads it
 bool gbGameRestarted; // name ours: was CMenuManager::m_bGameRestarted
 bool gbWantToRestart; // name ours: was CMenuManager::m_bWantToRestart, one byte for the audio
 bool gbClockStopped; // name ours: CGame::Process does not update the clock

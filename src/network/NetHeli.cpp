@@ -1,10 +1,17 @@
 // The helicopters of the other players in a network game: state, queue of the states, and what stands in the world for
-// it (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. PreRender is not written yet. All names ours
+// it (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. All names ours
 #include "netped.h"
 #include "heli.h"
 #include "rsl.h"
+#include "general.h"
+#include "timer.h"
+#include "vehicle.h"
+#include "playerinfo.h"
+#include "world.h"
 
 RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
+
+float gNetHeliRotorSpeedMult = 1.66f; // 0x48A4BC, name ours
 
 cNetHeliState::cNetHeliState() {}
 
@@ -121,8 +128,8 @@ cNetHeliStates::FindNodes()
 CNetHeli::CNetHeli(cNetPedStates *states) : CNetFourWheeler(states)
 {
 	m_vehicleType = VEHICLE_TYPE_HELI;
-	unk_180 = 0;
-	unk_184 = 0;
+	m_fRotorAngle = 0.0f;
+	m_fRearRotorAngle = 0.0f;
 }
 CNetHeli::~CNetHeli() {}
 
@@ -148,4 +155,73 @@ CNetHeli::Render()
 	object = nil;
 	FindObject(states->m_aNodes[15], &object);
 	CNetFourWheeler::Render();
+}
+
+//! MAYBE: a function of ours
+inline bool
+IsRCHeli(uint32 model)
+{
+	return model == MI_RCRAIDER || model == MI_RCGOBLIN;
+}
+
+// after CHeli::PreRender: the dust under the rotor and the rotors, which turn with the speed of the state
+void
+CNetHeli::PreRender()
+{
+	CNetFourWheeler::PreRender();
+	CMatrix mat;
+	CVector pos;
+	cNetFourWheelerStates *states = (cNetFourWheelerStates *)GetStates();
+	cNetHeliState *state = (cNetHeliState *)states->FindAt(states->GetTime() - gNetGame.m_delay);
+
+	if (!IsRCHeli(GetModelIndex()) && state->m_aWheelSpeed[1] > 0.05f) {
+		float radius = 10.0f;
+		radius += (GetPosition().z - FindPlayerCoors().z - 1.0f - 10.0f) * 0.3f;
+		CVehicle::HeliDustGenerate(this, radius, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
+	}
+
+	if ((uint32)GetModelIndex() == MI_SPARROW || (uint32)GetModelIndex() == MI_SEASPAR ||
+		(uint32)GetModelIndex() == MI_HELI_964 || (uint32)GetModelIndex() == MI_HELI_260 ||
+		(uint32)GetModelIndex() == MI_CHOPPER)
+		m_fRotorAngle -= state->m_aWheelSpeed[1] * gNetHeliRotorSpeedMult * CTimer::GetTimeStep();
+	else
+		m_fRotorAngle -= state->m_aWheelSpeed[1] * CTimer::GetTimeStep();
+	while (m_fRotorAngle < -TWOPI)
+		m_fRotorAngle += TWOPI;
+
+	if ((uint32)GetModelIndex() == MI_HELI_978)
+		m_fRearRotorAngle -= 2.0f * state->m_aWheelSpeed[1] * CTimer::GetTimeStep();
+	else
+		m_fRearRotorAngle -= 2.3f * state->m_aWheelSpeed[1] * CTimer::GetTimeStep();
+	while (m_fRearRotorAngle > TWOPI)
+		m_fRearRotorAngle -= TWOPI;
+
+	if (states->m_aNodes[12]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[12]));
+		pos = mat.GetPosition();
+		mat.SetRotateZ(m_fRotorAngle);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+	if (states->m_aNodes[13]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[13]));
+		pos = mat.GetPosition();
+		mat.SetRotateZ(m_fRotorAngle);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+	if (states->m_aNodes[14]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[14]));
+		pos = mat.GetPosition();
+		mat.SetRotateX(m_fRearRotorAngle);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+	if (states->m_aNodes[15]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[15]));
+		pos = mat.GetPosition();
+		mat.SetRotateX(m_fRearRotorAngle);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
 }

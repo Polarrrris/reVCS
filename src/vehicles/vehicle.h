@@ -487,7 +487,7 @@ public:
 	uint16 m_nTimeBlocked;  // 0x2AE ok
 	uint16 m_nBombTimer;  // 0x2B0 ok
 	uint32 m_nCarHornTimer;  // 0x2B4 ok
-	uint8 unk_2B8;
+	int8 m_nLastDamagePlayer; // 0x2B8, name of the Lua functions
 	uint8 m_nCurrentGear;  // 0x2B9 ok
 	uint8 m_nRadioStation;  // 0x2BA ok
 	uint8 m_bRainAudioCounter; // 0x2BB ok

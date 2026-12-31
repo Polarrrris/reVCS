@@ -157,7 +157,7 @@ bool
 BlipPosition(const sRadarTrace &b, CVector &pos) // also for TestScript.cpp
 {
 	CEntity *e = nil;
-	if (!b.m_bInUse || b.m_bShortRange)
+	if (!b.m_flags.m_bInUse || b.m_flags.m_bShortRange)
 		return false;
 	if (b.m_eBlipType == BLIP_CAR)
 		e = CPools::GetVehiclePool()->GetAt(b.m_nEntityHandle);
@@ -225,7 +225,7 @@ LogGame()
 	}
 	for (int32 i = 0; i < 75; i++) {
 		const sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
-		uint32 now = b.m_bInUse && !b.m_bShortRange ? b.m_BlipIndex | b.m_eBlipType << 16 | 1 << 24 : 0;
+		uint32 now = b.m_flags.m_bInUse && !b.m_flags.m_bShortRange ? b.m_BlipIndex | b.m_eBlipType << 16 | 1 << 24 : 0;
 		if (now == blips[i])
 			continue;
 		blips[i] = now;

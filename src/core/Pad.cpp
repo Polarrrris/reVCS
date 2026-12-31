@@ -1510,6 +1510,11 @@ CPad::GetExitVehicle()
 	return NewState.Triangle != 0;
 }
 bool
+CPad::GetExitVehicleForScript()
+{
+	return NewState.Triangle != 0;
+}
+bool
 CPad::ExitVehicleJustDown()
 {
 	if (ArePlayerControlsDisabled())

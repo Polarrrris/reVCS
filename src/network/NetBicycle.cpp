@@ -1,5 +1,5 @@
 // The bicycles of the other players in a network game: state, queue of the states, and what stands in the world for it
-// (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. PreRender is not written yet. All names ours
+// (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. All names ours
 #include "netped.h"
 #include "vehicle.h"
 #include "newvehicles.h"
@@ -158,4 +158,79 @@ CNetBicycle::~CNetBicycle() {}
 void
 CNetBicycle::Render()
 {
+}
+
+// The parts of CBicycle::PreRender that need no physics
+void
+CNetBicycle::PreRender()
+{
+	cNetBicycleState *state = (cNetBicycleState *)GetStates()->FindAt(GetStates()->GetTime() - gNetGame.m_delay);
+	cNetBicycleStates *states = (cNetBicycleStates *)GetStates();
+	CColModel *colModel = GetColModel();
+	CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+	CVector pos;
+	CMatrix mat;
+	CVector contactPoint, contactSpeed;
+
+	// Height of the wheels
+	float ratio = 1.0f - states->m_aSuspensionSpringLength[BIKESUSP_F1] / states->m_aSuspensionLineLength[BIKESUSP_F1];
+	if (state->m_aSuspensionSpringRatio[BIKESUSP_F2] < state->m_aSuspensionSpringRatio[BIKESUSP_F1])
+		ratio = (state->m_aSuspensionSpringRatio[BIKESUSP_F2] - ratio) / (1.0f - ratio);
+	else
+		ratio = (state->m_aSuspensionSpringRatio[BIKESUSP_F1] - ratio) / (1.0f - ratio);
+	float height = colModel->lines[BIKESUSP_F1].p0.z;
+	if (ratio > 0.0f)
+		height -= ratio * states->m_aSuspensionSpringLength[BIKESUSP_F1];
+	state->m_aWheelPosition[BIKEWHEEL_FRONT] += (height - state->m_aWheelPosition[BIKEWHEEL_FRONT]) * 0.75f;
+
+	ratio = 1.0f - states->m_aSuspensionSpringLength[BIKESUSP_R1] / states->m_aSuspensionLineLength[BIKESUSP_R1];
+	if (state->m_aSuspensionSpringRatio[BIKESUSP_R2] < state->m_aSuspensionSpringRatio[BIKESUSP_R1])
+		ratio = (state->m_aSuspensionSpringRatio[BIKESUSP_R2] - ratio) / (1.0f - ratio);
+	else
+		ratio = (state->m_aSuspensionSpringRatio[BIKESUSP_R1] - ratio) / (1.0f - ratio);
+	height = colModel->lines[BIKESUSP_R1].p0.z;
+	if (ratio > 0.0f)
+		height -= ratio * states->m_aSuspensionSpringLength[BIKESUSP_R1];
+	state->m_aWheelPosition[BIKEWHEEL_REAR] += (height - state->m_aWheelPosition[BIKEWHEEL_REAR]) * 0.75f;
+
+	// Wheel rotation
+	float s = Sin(state->m_fSteerAngle);
+	float c = Cos(state->m_fSteerAngle);
+	CVector frontWheelFwd = Multiply3x3(GetMatrix(), CVector(-s, c, 0.0f));
+	CVector rearWheelFwd = GetForward();
+	if (state->m_aWheelTimer[BIKESUSP_F1] > 0.0f || state->m_aWheelTimer[BIKESUSP_F2] > 0.0f) {
+		contactPoint.x = 0.0f;
+		contactPoint.y = (colModel->lines[BIKESUSP_F1].p0.y + colModel->lines[BIKESUSP_F2].p0.y) * 0.5f;
+		contactPoint.z = colModel->lines[BIKESUSP_F1].p0.z -
+			MinF(states->m_aSuspensionSpringRatio[BIKESUSP_F2], states->m_aSuspensionSpringRatio[BIKESUSP_F1]) *
+				states->m_aSuspensionSpringLength[BIKESUSP_F1] -
+			0.5f * mi->m_wheelScale;
+		contactSpeed = GetSpeed(contactPoint);
+		state->m_aWheelSpeed[BIKEWHEEL_FRONT] =
+			CVehicle::ProcessWheelRotation(WHEEL_STATE_NORMAL, frontWheelFwd, contactSpeed, 0.5f * mi->m_wheelScale);
+		state->m_aWheelRotation[BIKEWHEEL_FRONT] += state->m_aWheelSpeed[BIKEWHEEL_FRONT] * CTimer::GetTimeStep();
+	}
+
+	// Crank and pedals
+	if (states->m_aNodes[BICYCLE_CRANK]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BICYCLE_CRANK]));
+		pos = mat.GetPosition();
+		mat.SetRotate(state->m_fCrankAngle, 0.0f, 0.0f);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+	if (states->m_aNodes[BICYCLE_PEDAL_RIGHT]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BICYCLE_PEDAL_RIGHT]));
+		pos = mat.GetPosition();
+		mat.SetRotate(state->m_fRightPedalAngle, 0.0f, 0.0f);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+	if (states->m_aNodes[BICYCLE_PEDAL_LEFT]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BICYCLE_PEDAL_LEFT]));
+		pos = mat.GetPosition();
+		mat.SetRotate(state->m_fLeftPedalAngle, 0.0f, 0.0f);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
 }

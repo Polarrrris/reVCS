@@ -32,8 +32,7 @@ public:
 	uint8 unk_10[0x10];
 	CObject *m_pObject; // 0x20
 	CObject *m_pExtraObject; // 0x24
-	// 0x28, an object of its own for the pickup of model index 0x84 of gpModelIndices, deleted in unk_1DE190
-	class CPlaceable *unk_28;
+	class cNetPedStates *m_pNetStates; // 0x28, name ours: the briefcase of the network game, seen by the others
 	uint32 m_nQuantity; // 0x2C
 	uint32 m_nTimer; // 0x30
 	uint16 m_eModelIndex; // 0x34
@@ -89,6 +88,7 @@ public:
 	static eWeaponType WeaponForModel(int32);
 	static bool IsPickUpPickedUp(int32);
 	static void RemovePickUp(int32);
+	static bool RemoveNetBriefcases(); // 0x1DE198, name ours
 	static void DoPickUpEffects(CEntity *);
 	static void DoCollectableEffects(CEntity *);
 	static void DoMoneyEffects(CEntity *);

@@ -98,7 +98,7 @@ public:
 	uint32 GetLargestFreeBlock(); // 0x14F788, name ours (the table calls it CStreaming::_MoveMemory, which is 0x1916A8)
 	uint32 GetFreeMemory(); // 0x14FE30, name ours (the table calls it lglIsRenderQueueBound)
 	void Init(void *memory, uint32 size, uint32 maxPoolSize); // 0x14F3C8, name ours (the table calls it inflateInit_)
-	void Shutdown(); // 0x2BB8D8, name ours
+	void Shutdown(); // 0x2BB8D8, name ours: forgets the memory
 	static cMemoryBlock *MakeHeap(uint8 *memory, uint32 size, cMemoryBlock *&tree); // 0x14F600
 	uint32 GetUsableSize(void *p); // 0x14F598
 	typedef void *(*tFailureHandler)(cMemoryManager *manager, uint32 size);
@@ -124,7 +124,6 @@ public:
 	bool IsOutside(void *p) { return m_size < (uintptr)((uint8 *)p - m_start); } // name ours
 	bool UpdatePointer(void *p); // 0x150DA8, name ours: adjusts the pointer at p if its block was moved
 	void SetMovable(void *p, bool movable); // 0x2BCF88, name ours
-	void Reset(); // 0x2BB8D8, name ours: forgets the memory
 	// 0x2BD0C8, name ours: gives the pool for blocks of this size at least size bytes
 	void ReservePool(uint32 blockSize, uint32 size);
 	void Defragment(uint32 size); // 0x1509B8, name ours: moves blocks until there is room for size

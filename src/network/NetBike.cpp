@@ -1,5 +1,5 @@
 // The bikes of the other players in a network game: state, queue of the states, and what stands in the world for it
-// (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. PreRender is not written yet. All names ours
+// (new in VCS, a remainder of the PSP version); see NetAirplane.cpp. All names ours
 #include "netped.h"
 #include "vehicle.h"
 #include "modelinfo.h"
@@ -7,6 +7,12 @@
 #include "stl.h"
 #include "rsl.h"
 #include "collision.h"
+#include "general.h"
+#include "timer.h"
+#include "surface.h"
+#include "particle.h"
+#include "skidmarks.h"
+#include "damagemanager.h"
 
 cNetBikeState::cNetBikeState() {}
 
@@ -166,6 +172,225 @@ cNetBikeStates::FindNodes()
 		colModel->boundingSphere.radius = radius;
 }
 
+// after CBike::PreRender: the parts of the bike, the smoke and the marks of the rear wheel, the exhaust
+void
+CNetBike::PreRender()
+{
+	if (GetStates()->m_nPlayer == gNetGame.m_pLocalPlayer->m_number)
+		GetStates()->GetEntity()->PreRender();
+	cNetBikeState *state = (cNetBikeState *)GetStates()->FindAt(GetStates()->GetTime() - gNetGame.m_delay);
+	cNetBikeStates *myStates = (cNetBikeStates *)GetStates();
+	//! MAYBE: as in CAutomobile::PreRender; drawParticles is not used and speed is computed again below, but the
+	//! registers show that a condition stood between the two reads of the states
+	float speed = DotProduct(state->GetMoveSpeed(), GetForward()) * 179.99986f;
+	int32 drawParticles = AbsRef(speed) < 90.0f;
+	cNetBikeStates *states = (cNetBikeStates *)GetStates();
+
+	if (states->m_nPlayer != gNetGame.m_pLocalPlayer->m_number &&
+		(((cNetBikeState *)states->Get())->m_nStatus == STATUS_PHYSICS ||
+			((cNetBikeState *)states->Get())->m_nStatus == STATUS_PLAYER ||
+			((cNetBikeState *)states->Get())->m_nStatus == STATUS_PLAYER_PLAYBACKFROMBUFFER ||
+			((cNetBikeState *)states->Get())->m_nStatus == STATUS_SIMPLE)) {
+		bool bloody = ((cNetBikeState *)myStates->Get())->GetSkidmarkFlag(BIKEWHEEL_REAR);
+
+		// Wheel particles
+
+		if (state->m_aWheelState[BIKEWHEEL_REAR] != WHEEL_STATE_NORMAL &&
+			state->m_aWheelColPoints[BIKESUSP_R2].GetSurfaceB() != SURFACE_WATER) {
+			if (state->m_aWheelTimer[BIKESUSP_R2] > 0) {
+				static float smokeSize = 0.2f;
+				const CVector &boxMin = GetColModel()->boundingBox.min;
+				float s = 0.8f * Sin(state->m_fLeanLRAngle);
+				float leanOffset = boxMin.z * s;
+				CVector groundPos = state->m_aWheelColPoints[BIKESUSP_R2].GetPoint();
+				if (myStates->m_aSuspensionSpringRatio[BIKESUSP_R1] < 1.0f)
+					groundPos = (groundPos + state->m_aWheelColPoints[BIKESUSP_R1].GetPoint()) / 2.0f;
+				groundPos += leanOffset * GetRight();
+				CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, groundPos + CVector(0.0f, 0.0f, 0.25f),
+					CVector(0.0f, 0.0f, 0.0f), nil, smokeSize);
+
+				CSkidmarks::RegisterOne((uint32)this, groundPos, GetForward().x, GetForward().y,
+					(eSkidmarkType)state->m_aWheelSkidmarkType[BIKEWHEEL_REAR], &bloody);
+
+				if (state->m_aWheelState[BIKEWHEEL_REAR] == WHEEL_STATE_SPINNING &&
+					(CSurfaceTable::GetAdhesionGroup(state->m_aWheelColPoints[BIKESUSP_R2].GetSurfaceB()) ==
+							ADHESIVE_HARD ||
+						CSurfaceTable::GetAdhesionGroup(state->m_aWheelColPoints[BIKESUSP_R2].GetSurfaceB()) ==
+							ADHESIVE_ROAD)) {
+					CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE, groundPos + CVector(0.0f, 0.0f, 0.25f),
+						CVector(0.0f, 0.0f, 0.0f));
+					CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE, groundPos + CVector(0.0f, 0.0f, 0.25f),
+						CVector(0.0f, 0.0f, 0.05f));
+				}
+			}
+		} else if (state->GetSkidmarkFlag(BIKEWHEEL_REAR) || state->GetSkidmarkFlag(BIKEWHEEL_REAR + 4)) {
+			const CVector &boxMin = GetColModel()->boundingBox.min;
+			float s = 0.8f * Sin(state->m_fLeanLRAngle);
+			float leanOffset = boxMin.z * s;
+			CVector groundPos = state->m_aWheelColPoints[BIKESUSP_R2].point + leanOffset * GetRight();
+
+			CSkidmarks::RegisterOne((uint32)this, groundPos, GetForward().x, GetForward().y,
+				(eSkidmarkType)state->m_aWheelSkidmarkType[BIKEWHEEL_REAR], &bloody);
+		}
+	}
+
+	CMatrix mat;
+	CVector pos;
+	CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+	CColModel *colModel = mi->GetColModel();
+
+	// Wheel rotation
+	float s = Sin(state->m_fSteerAngle);
+	float c = Cos(state->m_fSteerAngle);
+	CVector frontWheelFwd = Multiply3x3(GetMatrix(), CVector(-s, c, 0.0f));
+	CVector rearWheelFwd = state->m_matrix.GetForward();
+
+	// Front fork
+	if (states->m_aNodes[BIKE_FORKS_FRONT]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_FORKS_FRONT]));
+		pos = mat.GetPosition();
+
+		CMatrix rot;
+		RslMatrix rslRot;
+		CQuaternion quat;
+		CVector forkAxis;
+		rot.m_attachment = &rslRot;
+		rot.SetUnity();
+		rot.UpdateRW();
+
+		// Make rotation matrix with front fork as axis
+		float s = Sin(DEGTORAD(mi->m_bikeSteerAngle));
+		float c = Cos(DEGTORAD(mi->m_bikeSteerAngle));
+		forkAxis.x = 0.0f;
+		forkAxis.y = s;
+		forkAxis.z = -c;
+		forkAxis.Normalise();
+		quat.Set(&forkAxis, -state->m_fWheelAngle);
+		quat.Get(rot.m_attachment);
+		rot.Update();
+
+		// Transform fork
+		mat.SetUnity();
+		mat *= rot;
+		mat.Translate(pos);
+		mat.UpdateRW();
+
+		if (states->m_aNodes[BIKE_HANDLEBARS]) {
+			// Transform handle
+			mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_HANDLEBARS]));
+			pos = mat.GetPosition();
+			if (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED) {
+				mat.SetUnity();
+				mat *= rot;
+				mat.Translate(pos);
+			} else
+				mat.SetTranslate(pos.x, pos.y, pos.z);
+			mat.UpdateRW();
+		}
+	}
+
+	// Rear fork
+	if (states->m_aNodes[BIKE_FORKS_REAR]) {
+		float angle = -Asin(
+			(state->m_aWheelPosition[BIKEWHEEL_REAR] - states->m_aWheelZ[BIKEWHEEL_REAR]) / states->m_fRearForkLength);
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_FORKS_REAR]));
+		pos = mat.GetPosition();
+		mat.SetRotate(angle, 0.0f, 0.0f);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+
+	// Front wheel
+	mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_WHEEL_FRONT]));
+	pos = mat.GetPosition();
+	pos.z = state->m_aWheelPosition[BIKEWHEEL_FRONT] - states->m_fFrontForkZ;
+	pos.y = (colModel->lines[BIKESUSP_F1].p0.y + colModel->lines[BIKESUSP_F2].p0.y) * 0.5f - states->m_fFrontForkY;
+	pos.y -=
+		(state->m_aWheelPosition[BIKEWHEEL_FRONT] - states->m_aWheelZ[BIKEWHEEL_FRONT]) * states->m_fFrontForkSlope;
+	if (state->m_wheelStatus[BIKEWHEEL_FRONT] == WHEEL_STATUS_BURST)
+		mat.SetRotate(
+			state->m_aWheelRotation[BIKEWHEEL_FRONT], 0.0f, 0.05f * Sin(state->m_aWheelRotation[BIKEWHEEL_FRONT]));
+	else
+		mat.SetRotateX(state->m_aWheelRotation[BIKEWHEEL_FRONT]);
+	mat.Translate(pos);
+	mat.UpdateRW();
+
+	// and mudguard
+	mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_MUDGUARD]));
+	mat.px = pos.x;
+	mat.py = pos.y;
+	mat.pz = pos.z;
+	mat.UpdateRW();
+
+	// Rear wheel
+	mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_WHEEL_REAR]));
+	pos = mat.GetPosition();
+	if (state->m_wheelStatus[BIKEWHEEL_REAR] == WHEEL_STATUS_BURST)
+		mat.SetRotate(
+			state->m_aWheelRotation[BIKEWHEEL_REAR], 0.0f, 0.07f * Sin(state->m_aWheelRotation[BIKEWHEEL_REAR]));
+	else
+		mat.SetRotateX(state->m_aWheelRotation[BIKEWHEEL_REAR]);
+	mat.Translate(pos);
+	mat.UpdateRW();
+
+	// Chassis
+	if (states->m_aNodes[BIKE_CHASSIS]) {
+		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_CHASSIS]));
+		pos = mat.GetPosition();
+		const CVector &boxMin = colModel->boundingBox.min;
+		float lift = 0.9f * (1.0f - Cos(state->m_fLeanLRAngle));
+		pos.z = boxMin.z * lift;
+		mat.SetRotateX(-0.05f * Abs(state->m_fLeanLRAngle));
+		mat.RotateY(state->m_fLeanLRAngle);
+		mat.Translate(pos);
+		mat.UpdateRW();
+	}
+
+	// Exhaust smoke
+	tHandlingData *handling = mi->m_pHandling;
+	if (state->unk_CC_2 && !(handling->ModelFlags & HANDLING_NO_EXHAUST)) {
+		speed = DotProduct(state->GetMoveSpeed(), GetForward()) * 179.99986f;
+		if (speed < 130.0f) {
+			CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
+
+			if (exhaustPos != CVector(0.0f, 0.0f, 0.0f)) {
+				CVector dir;
+				dir.z = 0.0f;
+				if (speed < 10.0f) {
+					float s = Sin(state->m_fSteerAngle);
+					float c = Cos(state->m_fSteerAngle);
+					CVector steerFwd = Multiply3x3(GetMatrix(), CVector(-s, c, 0.0f));
+					float r = CGeneral::GetRandomNumberInRange(-0.06f, -0.03f);
+					dir.x = r * steerFwd.x;
+					dir.y = r * steerFwd.y;
+				} else {
+					dir.x = state->GetMoveSpeed().x;
+					dir.y = state->GetMoveSpeed().y;
+				}
+
+				CVector pos1, pos2;
+				bool dblExhaust = false;
+				pos1 = GetMatrix() * exhaustPos;
+				if (handling->ModelFlags & HANDLING_DBL_EXHAUST) {
+					CVector otherPos = exhaustPos;
+					otherPos.x = -otherPos.x;
+					pos2 = GetMatrix() * otherPos;
+					dblExhaust = true;
+				}
+
+				static float fumesLimit = 2.0f;
+				float gas = state->m_fGasPedal;
+				float fumes = (gas + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f);
+				if (fumes > fumesLimit) {
+					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+					if (dblExhaust)
+						CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
+				}
+			}
+		}
+	}
+}
+
 // The vehicle belongs to another player now. If that is this one, it becomes a real vehicle
 void
 cNetBikeStates::SetOwner(int32 player, int32 number, tNetTime t)
@@ -279,4 +504,9 @@ cNetBikeStates::Read(cNetReader *reader, cNetState *s)
 		state->m_wheelStatus[1] = reader->ReadUint8();
 	if (flags & 0x10)
 		state->m_fLeanLRAngle = reader->ReadFloat();
+}
+
+void
+cNetBikeStates::Fix()
+{
 }

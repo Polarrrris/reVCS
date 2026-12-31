@@ -2398,7 +2398,7 @@ CRunningScript::CommandIsCharDrowningInWater(int32 command)
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	bResult = pPed && pPed->GetPedState() == PED_UNK_68;
+	bResult = pPed && pPed->GetPedState() == PED_DROWNING;
 	UpdateCompareFlag(bResult != false);
 	return 0;
 }

@@ -1,0 +1,14 @@
+# files of src/ that tools/compare.py compares but the build does not contain: the Lua functions of the network game.
+# Nothing calls them, and they need the Lua library
+network/NetLuaCommon.cpp
+network/NetLuaEntities.cpp
+network/NetLuaRunner.cpp
+network/NetLuaGarages.cpp
+network/NetLuaPickups.cpp
+network/NetMsgCamera.cpp
+network/NetMsgRoads.cpp
+network/NetMsgPlayers.cpp
+network/NetMsgText.cpp
+network/NetLuaBlips.cpp
+network/NetLuaWaypoints.cpp
+network/NetLuaMeters.cpp

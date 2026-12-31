@@ -35,7 +35,10 @@ cNetOtherPlayer::unk_31B868()
 	return unk_30 == 0;
 }
 
-cNetOtherPlayers::cNetOtherPlayers() : unk_C(0), m_deletePlayer(nil), unk_24(-99), unk_28(-99) { m_players.clear(); }
+cNetOtherPlayers::cNetOtherPlayers() : unk_C(0), m_deletePlayer(nil), m_nPeerGroup(-99), unk_28(-99)
+{
+	m_players.clear();
+}
 
 cNetOtherPlayers::~cNetOtherPlayers() { RemoveAll(); }
 
@@ -90,7 +93,7 @@ cNetOtherPlayers::Get(uint8 n)
 }
 
 bool
-cNetOtherPlayers::unk_31BC00(uint8 number)
+cNetOtherPlayers::unk_31BC00(int32 number)
 {
 	cNetOtherPlayer *player = Find(number);
 	if (!player)

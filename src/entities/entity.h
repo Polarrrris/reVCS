@@ -195,6 +195,7 @@ public:
 	bool GetIsTouching(const CVector &center, float radius);
 	bool IsVisible();
 	bool GetIsOnScreen();
+	bool IsNetPlayer(); // 0x3C44A8, name ours
 	bool IsEntityOccluded();
 	bool IsEmpireObject() { return m_type == ENTITY_TYPE_5 ? true : false; } // name ours, VCS
 	void AlignToGround(const CColPoint &colPoint); // 0x3C61E0, name ours: turns the matrix by the normal of the ground

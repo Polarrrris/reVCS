@@ -7,6 +7,7 @@ enum BoneTag {
 	BONE_spine1,
 	BONE_neck,
 	BONE_head,
+	BONE_jaw, // name from ConvertBoneTag2BoneName
 	BONE_r_clavicle = 21,
 	BONE_r_upperarm,
 	BONE_r_forearm,

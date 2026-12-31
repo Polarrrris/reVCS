@@ -630,6 +630,12 @@ VU_FUNCTION(VuSetData__FUi,
 	"ctc2.i $4,vi15\n"
 	"jr $31\n"
 	"nop\n")
+
+// float to unsigned: the compiler of the game has no instruction for it
+VU_FUNCTION(fptoui,
+	"cvt.w.s $f0,$f12\n"
+	"jr $31\n"
+	"mfc1 $2,$f0\n")
 #else
 enum {
 	VU0_TEST_SPHERE = 0x180,

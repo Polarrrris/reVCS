@@ -12,6 +12,7 @@ public: // 0x3D56A0
 		NumAmbulancesOnDuty, NumFiretrucksOnDuty;
 	static uint32 LastTimeAmbulanceCreated, LastTimeFireTruckCreated, LastTimeLawEnforcerCreated; // C0 ok, C4 ok, C8
 	static uint8 CountDownToCarsAtStart; // CC
+	static uint32 MsBeforeNextCreateCar; // D4, 0x48A99C, name of the Lua function that sets it; nothing reads it
 	static int32 *TotalNumOfCarsOfRating; // D8, allocated
 	static bool bCarsGeneratedAroundCamera; // DC
 	static int32 MaxNumberOfCarsInUse, MiamiViceCycle; // E0, E4 ok

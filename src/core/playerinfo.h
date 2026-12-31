@@ -51,7 +51,7 @@ public: // size 0x190
 	int32 m_nHavocLevel;  // 0x154 ok
 	float m_fMediaAttention; // 0x158 ok
 	uint8 m_nCarTransferTimer; // 0x15C ok, name ours: frames in which leaving and entering a car is forced
-	int32 unk_160;
+	int32 m_nMultiplayerMissionCash; // 0x160, name of the Lua function that sets it
 	int32 m_bInfiniteOxygen; // 0x164 ok, new, 0 in Clear
 	bool4 m_bInfiniteSprint;  // 0x168 ok (CPlayerPed::UseSprintEnergy)
 	bool4 m_bFastReload;  // 0x16C ok

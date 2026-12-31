@@ -298,6 +298,18 @@ class File:
             and not any(offset <= r < end for r in relocated)
         ):
             return offset + len(text) + 1
+        # a string of no or one character: the next one stands at the next multiple of 8
+        after = (offset | 7) + 1
+        following = section.data[after:end].split(b"\0")[0]
+        if (
+            width == 1
+            and all(9 <= c < 127 for c in text)
+            and not any(section.data[offset + len(text) : after])
+            and len(following) > 1
+            and all(9 <= c < 127 for c in following)
+            and not any(offset <= r < end for r in relocated)
+        ):
+            return offset + len(text) + 1
         while end > offset + width and section.data[end - 1] == 0 and not any(r < end <= r + 4 for r in relocated):
             end -= 1  # may be padding
         return end
@@ -436,6 +448,8 @@ def over_all(results, program, table):
                     "%s: %s: %s is at %x here, at %x in %s (%s)"
                     % (r.file, function, name, address, before[0], before[2], before[1])
                 )
+    for name in sorted({n for r in results for n in r.others} & set(where)):
+        problems.append("%s is used at %x, but functions.csv lacks it, so nothing compares it" % (name, where[name][0]))
     for r in results:
         for name, (data, pointers) in r.definitions.items():
             if name not in where:
@@ -478,8 +492,10 @@ def main():
     if hashlib.sha256(open(a.program, "rb").read()).hexdigest() != PROGRAM_SHA256:
         sys.exit("%s is not SLUS_215.90 of the American version" % a.program)
 
-    with open(ROOT + "/cmake/game_files.txt") as f:
-        listed = [ROOT + "/src/" + l.strip() for l in f if l.strip() and l[0] != "#"]
+    listed = []
+    for name in ("/cmake/game_files.txt", "/tools/not_built.txt"):
+        with open(ROOT + name) as f:
+            listed += [ROOT + "/src/" + l.strip() for l in f if l.strip() and l[0] != "#"]
     folders = sorted({os.path.dirname(f) for f in listed})
     sources = {os.path.basename(f)[:-4]: f for f in listed if f.endswith(".cpp")}
     with open(HERE + "/register_count_64.txt") as f:

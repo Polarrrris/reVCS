@@ -308,6 +308,7 @@ public: // size at least 0x280
 	void SetVehicleColour(const CRGBA &col1, const CRGBA &col2);
 	// 0x394BA0: every caller gives a third parameter (true: planes), the function ignores it
 	void GetWheelPosn(int32 n, CVector &pos, bool unused);
+	bool GetNodePosn(CVector &pos, int32 id); // 0x394BF8, name ours
 	static RslElement *HideAllComponentsElementCB(RslElement *element, void *data);
 	static RslObject *SetElementFlagCB(RslObject *object, void *data);
 	static RslObject *ClearElementFlagCB(RslObject *object, void *data);

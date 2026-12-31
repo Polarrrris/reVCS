@@ -51,3 +51,10 @@ public: // size 0x1F8
 	void unk_17C420();
 	void unk_17C428();
 };
+// Name ours: what is left of a class of the multiplayer game, both functions return nothing useful
+class cUnk48F520 : public base::cSingleton<cUnk48F520> {
+public: // pointer at 0x48F520, CreateInstance 0x471860
+	int32 unk_C;
+	cUnk48F520() { unk_C = -1; }
+	bool unk_31BC60(); // 0x31BC60, always false
+};

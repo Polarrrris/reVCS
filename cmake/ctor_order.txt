@@ -115,7 +115,7 @@ ShotInfo.cpp
 SpecialFX.cpp
 Automobile.cpp
 Glass.cpp
-NetMsgBlips.cpp
+NetCameraState.cpp
 PedFightMoves.cpp
 Radar.cpp
 SampMan.cpp
