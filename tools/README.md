@@ -7,6 +7,7 @@ tools/setup.py                               # once: downloads compilers, assemb
 tools/compare.py path/to/SLUS_215.90         # everything, well under a minute
 tools/compare.py path/to/SLUS_215.90 Ped -v  # one file, with the instructions that differ
 tools/join.py path/to/SLUS_215.90            # the whole executable, byte by byte
+tools/join.py                                # without the game: with checksums
 ```
 
 With the Python package `capstone`, `-v` shows the instructions as text and not only as numbers. The exit code is 0 only if nothing differs.
@@ -70,6 +71,10 @@ Variables stand in the order of the original too, file by file. The compiler wri
 What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the remains of functions that the linker removed (their last instruction and their strings), and the strings of about 170 files of which the linker kept nothing else.
 
 Many files of `src/` include `tostring.h`, `formats.h`, `notext.h` or `tinyxml.h` without using them. That is what the original did: the compiler writes the strings of inline functions into every file that includes them, in the order of the headers, so they show which of these headers a file had. They are included only where the bytes prove it. `bad_alloc` stands at the start of every C++ file, also those of Lua: `compare.py` includes `src/leeds/badalloc.h` everywhere, the build doesn't need it. `-v` lists each place, `-o FILE` writes the joined file.
+
+### Without the game
+
+`join.py` without a program compares every piece, a function or a part of the variables and constants, with its checksum in `pieces.csv`. That finds the same mistakes, but it can only say which piece differs and not how. GitHub does this after every change of the source ([`matching.yml`](../.github/workflows/matching.yml)). `NEW PIECE` and `MISSING` together at one address mean that its length has changed. When more of the executable comes from the source, `join.py path/to/SLUS_215.90 --record` writes the table again; it does so only if the joined file is identical.
 
 `layout.csv` says where each piece of the variables and constants, and of the programs for the vector units, stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
 

@@ -478,10 +478,14 @@ def over_all(results, program, table):
     return problems
 
 
-def read_program(path):
-    """The bytes of the executable, if it is the right one"""
+def need_compiler():
     if not os.path.exists(LOCAL + "/wibo"):
         sys.exit("first: tools/setup.py")
+
+
+def read_program(path):
+    """The bytes of the executable, if it is the right one"""
+    need_compiler()
     with open(path, "rb") as f:
         data = f.read()
     if hashlib.sha256(data).hexdigest() != PROGRAM_SHA256:

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""join.py PROGRAM [-o FILE] [-v]
+"""join.py [PROGRAM] [-o FILE] [-v]
 
 Compiles the decompiled files of the game, puts every piece at its place in the executable of the American version
 (SLUS_215.90) as the linker did, and compares each byte with PROGRAM. What the source does not contain yet is taken from
 PROGRAM and counted. See README.md.
+
+Without PROGRAM, each piece is compared with its checksum in pieces.csv; for this nobody needs the game. --record writes
+that table, only if the joined file is identical.
 
 Exit code: 0 if the joined file is identical, 1 if something differs."""
 
@@ -27,6 +30,7 @@ import vuas
 ODD = {0x18BD44: 1}
 LAYOUT = compare.HERE + "/layout.csv"
 SYMBOLS = compare.HERE + "/symbols.csv"
+PIECES = compare.HERE + "/pieces.csv"
 
 Piece = collections.namedtuple("Piece", "offset size address")
 
@@ -214,14 +218,51 @@ class Linker:
             yield piece.address, bytes(data), file
 
 
+def checksum(data):
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
+def record(parts):
+    with open(PIECES, "w") as f:
+        f.write("address,size,sha256\n")
+        for address, size, value in sorted({(address, len(data), checksum(data)) for address, data, _ in parts}):
+            f.write("%x,%x,%s\n" % (address, size, value))
+
+
+def check(parts, tables):
+    """Compares with pieces.csv, returns the number of differences"""
+    names = {address: name for t in tables.values() for name, (address, _) in t.items()}
+    expected = {(r["address"], r["size"]): r["sha256"] for r in read_table(PIECES, "address", "size")}
+    found, wrong = set(), 0
+    for address, data, file in sorted(parts):
+        found.add((address, len(data)))
+        value = expected.get((address, len(data)))
+        if value != checksum(data):
+            wrong += 1
+            what = "DIFFERENT" if value else "NEW PIECE"  # new: also when only the length is another one
+            print("%s %06x %s (%s)" % (what, address, names.get(address, "data"), file))
+    for address, size in sorted(set(expected) - found):
+        wrong += 1
+        print("MISSING   %06x %s, %d bytes" % (address, names.get(address, "data"), size))
+    size = sum(size for _, size in expected)
+    print("%d pieces, %d bytes; %d differences from the original" % (len(expected), size, wrong))
+    return wrong
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("program")
+    p.add_argument("program", nargs="?")
     p.add_argument("-o", metavar="FILE", help="write the joined file")
     p.add_argument("-j", type=int, default=os.cpu_count() or 1, help="files at the same time")
     p.add_argument("-v", action="store_true", help="list what was taken from PROGRAM")
+    p.add_argument("--record", action="store_true", help="write pieces.csv")
     a = p.parse_args()
-    original = compare.read_program(a.program)
+    if a.program:
+        original = compare.read_program(a.program)
+    elif a.o or a.v or a.record:
+        p.error("-o, -v and --record need PROGRAM")
+    else:
+        compare.need_compiler()
     sources, folders, count_64, tables = compare.read_lists()
 
     with concurrent.futures.ProcessPoolExecutor(a.j) as pool:
@@ -234,10 +275,17 @@ def main():
     symbols.update(vector.addresses)
     linker = Linker(objects, tables, [r for r in layout if r["file"] in objects], symbols)
 
+    parts = list(itertools.chain(linker.parts(), vector.parts()))
+    if not a.program:
+        wrong = check(parts, tables)
+        for x in linker.problems:
+            print("PROBLEM  ", x)
+        sys.exit(bool(wrong or linker.problems))
+
     program = elf.Program(a.program)
     joined, ours = bytearray(original), bytearray(len(original))
     different = collections.Counter()
-    for address, data, file in itertools.chain(linker.parts(), vector.parts()):
+    for address, data, file in parts:
         o = program.offset(address)
         for k in range(0, len(data), 4):
             if data[k : k + 4] != original[o + k : o + min(k + 4, len(data))]:
@@ -272,6 +320,8 @@ def main():
             f.write(joined)
     same = hashlib.sha256(joined).hexdigest() == compare.PROGRAM_SHA256
     print("the joined file is %s the original" % ("identical to" if same else "NOT the same as"))
+    if a.record and same and not different and not linker.problems:
+        record(parts)
     sys.exit(not same or bool(linker.problems))
 
 
