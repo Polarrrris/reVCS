@@ -846,8 +846,8 @@ SetOpponentOf(CEntity *e)
 			cPedFight *fight = (cPedFight *)((CPed *)e)->GetFightObject();
 			sFightMove &move = fight->GetFightMove();
 			sFightMove &move2 = fight2->GetFightMove();
-			if (fight2->bIsHolding || fight2->bIsHeld || fight2->unk_125F78() || fight2->bWasPushed || move.bUnk28_42 ||
-				move2.bUnk28_42)
+			if (fight2->bIsHolding || fight2->bIsHeld || fight2->IsInShovedFall() || fight2->bWasPushed ||
+				move.bOnFloor || move2.bOnFloor)
 				CWorld::pIgnoredFightOpponent = opponent;
 		}
 	}
@@ -1903,7 +1903,7 @@ CWorld::RemoveFallenCars()
 	while (i--) {
 		CVehicle *vehicle = pool->GetSlot(i);
 		if (vehicle && vehicle->GetPosition().z < MAP_Z_LOW_LIMIT) {
-			if (vehicle->GetUnk154_2()) // the collision is not loaded there
+			if (vehicle->FreezesWithoutCollision()) // the collision is not loaded there
 				vehicle->Teleport(vehicle->GetPosition() + CVector(0.0f, 0.0f, 1.0f));
 			else if ((vehicle->VehicleCreatedBy == MISSION_VEHICLE && vehicle->bRenderScorched == false) ||
 				vehicle == FindPlayerVehicle() || (vehicle->pDriver && vehicle->pDriver->IsPlayer())) {
@@ -2073,7 +2073,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 							sphereMat, OurColModel, e->GetMatrix(), *eCol, gaTempSphereColPoints, nil, nil);
 						float maxDist = radius + eCol->boundingBox.max.x;
 						if (collidedSpheres == 0 && e->IsVehicle() && ((CVehicle *)e)->m_vehType == VEHICLE_TYPE_CAR &&
-							e->GetModelIndex() != (uint32)-950 && maxDist > distance)
+							e->GetModelIndex() != (uint32)MI_DODO && maxDist > distance)
 							collidedSpheres = 1;
 						if (collidedSpheres != 0)
 							return e;
@@ -2125,7 +2125,7 @@ CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, uint8 remov
 		if (vehicle) {
 			entityPos = vehicle->GetPosition();
 			distSqr = SQR(entityPos.x - pos.x) + SQR(entityPos.y - pos.y);
-			if (distSqr < SQR(radius) && (vehicle->bIsLocked == false || vehicle->GetModelIndex() == 207) &&
+			if (distSqr < SQR(radius) && (vehicle->bIsLocked == false || vehicle->GetModelIndex() == MI_POLICE) &&
 				vehicle->CanBeDeleted()) {
 				if (vehicle->pDriver) {
 					CPed *driver = vehicle->pDriver;
@@ -2410,36 +2410,36 @@ unk_199b68(CPed *ped) // 0x199B68, a ped of a mission with one of certain models
 	if (ped->CharCreatedBy != MISSION_CHAR)
 		return false;
 	switch (ped->GetModelIndex()) {
-	case 120:
-	case 121:
-	case 122:
-	case 123:
-	case 124:
-	case 125:
-	case 127:
-	case 128:
-	case 129:
-	case 130:
-	case 131:
-	case 132:
-	case 134:
-	case 135:
-	case 136:
-	case 137:
-	case 138:
-	case 139:
-	case 140:
-	case 141:
-	case 142:
-	case 143:
-	case 144:
-	case 145:
-	case 146:
-	case 147:
-	case 148:
-	case 149:
-	case 151:
-	case 153: return true;
+	case MI_ALBERTO:
+	case MI_ARMAN:
+	case MI_BARRY:
+	case MI_BURGER:
+	case MI_BRY:
+	case MI_BRYB:
+	case MI_COKHED:
+	case MI_DIAZ:
+	case MI_DIEGO:
+	case MI_FLMCRW:
+	case MI_GTR1:
+	case MI_GONZ:
+	case MI_GTR2:
+	case MI_JERRY:
+	case MI_LANSM:
+	case MI_LANST:
+	case MI_LOU:
+	case MI_PHCOL2:
+	case MI_LOUB:
+	case MI_LOUM:
+	case MI_MARTY:
+	case MI_SHPKPR3:
+	case MI_GAYBIA:
+	case MI_GAYBIB:
+	case MI_PHCOL:
+	case MI_PHIL:
+	case MI_RENI:
+	case MI_RENOP:
+	case MI_SARGE:
+	case MI_UMBER: return true;
 	}
 	return false;
 }

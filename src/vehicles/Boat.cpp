@@ -277,8 +277,8 @@ CBoat::PreRender()
 				SetComponentElementAlpha(element, MaxR(150 - alpha, 0));
 		}
 		CShadows::StoreShadowForVehicle(this, VEH_SHD_TYPE_SEAPLANE);
-	} else if (GetModelIndex() == MI_DINGHY || GetModelIndex() == MI_COASTG || GetModelIndex() == MI_RIO ||
-		GetModelIndex() == MI_SQUALO || GetModelIndex() == MI_BOAT_225 || GetModelIndex() == MI_MARQUIS) {
+	} else if (GetModelIndex() == MI_DINGHY_VC || GetModelIndex() == MI_COASTG || GetModelIndex() == MI_RIO ||
+		GetModelIndex() == MI_SQUALO || GetModelIndex() == MI_YOLA || GetModelIndex() == MI_MARQUIS) {
 		if (m_aBoatNodes[BOAT_RUDDER]) {
 			matrix.Attach(RslNodeGetMatrix(m_aBoatNodes[BOAT_RUDDER]), false);
 			pos = matrix.GetPosition();
@@ -429,7 +429,7 @@ CBoat::RenderWaterOutPolys()
 		KeepWaterOutVertices[2].SetPos(-1.45f, -3.75f, 0.96f);
 		KeepWaterOutVertices[3].SetPos(1.45f, -3.75f, 0.96f);
 		break;
-	case MI_DINGHY:
+	case MI_DINGHY_VC:
 		KeepWaterOutVertices[0].SetPos(-0.797f, 1.641f, 0.573f);
 		KeepWaterOutVertices[1].SetPos(0.797f, 1.641f, 0.573f);
 		KeepWaterOutVertices[2].SetPos(-0.865f, -1.444f, 0.509f);
@@ -475,7 +475,7 @@ CBoat::RenderWaterOutPolys()
 		KeepWaterOutVertices[2].SetPos(-1.886f, -4.67f, -0.2f);
 		KeepWaterOutVertices[3].SetPos(1.886f, -4.67f, -0.2f);
 		break;
-	case MI_BOAT_185:
+	case MI_SPEEDER2:
 		x1 = 1.222f;
 		y1 = 3.7f;
 		z1 = 1.0f;
@@ -486,7 +486,7 @@ CBoat::RenderWaterOutPolys()
 		KeepWaterOutVertices[2].SetPos(-x2, -1.3f, z2);
 		KeepWaterOutVertices[3].SetPos(x2, -1.3f, z2);
 		break;
-	case MI_BOAT_247:
+	case MI_DINGHY:
 		x1 = 0.8f;
 		y1 = 1.5f;
 		z1 = 0.8f;
@@ -508,7 +508,7 @@ CBoat::RenderWaterOutPolys()
 		KeepWaterOutVertices[2].SetPos(-x2, -2.0f, z2);
 		KeepWaterOutVertices[3].SetPos(x2, -2.0f, z2);
 		break;
-	case MI_BOAT_264:
+	case MI_SCARAB:
 		x1 = 1.4f;
 		y1 = 0.0f;
 		z1 = 0.7f;
@@ -519,7 +519,7 @@ CBoat::RenderWaterOutPolys()
 		KeepWaterOutVertices[2].SetPos(-x2, -3.8f, z2);
 		KeepWaterOutVertices[3].SetPos(x2, -3.8f, z2);
 		break;
-	case MI_BOAT_225:
+	case MI_YOLA:
 		x1 = 1.4f;
 		y1 = -5.7f;
 		z1 = 0.6f;
@@ -604,7 +604,7 @@ CBoat::ProcessControlInputs(uint8 pad)
 	m_fSteerAngle = angle * pHandling->fSteeringLock;
 	m_fGasPedal = m_fAccelerate;
 
-	if (CPad::GetPad(0)->DisablePlayerControls || CPad::GetPad(0)->unk_98 || unk_35C) {
+	if (CPad::GetPad(0)->DisablePlayerControls || CPad::GetPad(0)->bHoldVehicle || m_nHoldStill) {
 		m_fBrakePedal = 1.0f;
 		SetHandbrake(true);
 		m_fGasPedal = 0.0f;
@@ -1402,7 +1402,7 @@ CBoat::BlowUpCar(CEntity *culprit, bool unk)
 	if (obj == 0)
 		return;
 
-	obj->SetModelIndexNoCreate(MI_CAR_BOOT + 1);
+	obj->SetModelIndexNoCreate(MI_CAR_WHEEL);
 	obj->RefModelInfo(CEntity::GetModelIndex());
 
 	matrix = RslNodeGetLTM(m_aBoatNodes[BOAT_MOVING]);
@@ -1492,7 +1492,7 @@ CBoat::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = pDriver;
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else {
 					ped->QuitEnteringCar();
 				}
@@ -1516,7 +1516,7 @@ CBoat::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = GetPassenger(0);
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else {
 					ped->QuitEnteringCar();
 				}
@@ -1774,7 +1774,7 @@ CBoat::VehicleDamage(float impulse, uint16 damagedPiece, CEntity *, CVector *, C
 			smokePos = CVector(0.0f, 1.1f, 0.5f);
 			smokeDir -= 0.08f * GetRight();
 			break;
-		case MI_BOAT_264:
+		case MI_SCARAB:
 			smokePos = CVector(0.0f, -3.5f, 0.5f);
 			smokeDir += 0.05f * GetRight();
 			smokeDir.z += 0.2f * GetMoveSpeed().z;

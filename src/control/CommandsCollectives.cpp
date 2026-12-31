@@ -340,7 +340,7 @@ int32
 CRunningScript::CommandSetCollObj186(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
-	CCollectives::GetInstance()->SetObjective(ScriptParams[0], (eObjective)32);
+	CCollectives::GetInstance()->SetObjective(ScriptParams[0], OBJECTIVE_HAIL_TAXI);
 	return 0;
 }
 

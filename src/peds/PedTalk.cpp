@@ -9,88 +9,88 @@ uint32
 cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)
 {
 	switch (ped->GetModelIndex()) {
-	case 120: return GetModel120TalkSfx(ped, sound);
-	case 121: return GetModel121TalkSfx(ped, sound);
-	case 97: return GetModel97TalkSfx(ped, sound);
-	case 98: return GetModel98TalkSfx(ped, sound);
-	case 122: return GetModel122TalkSfx(ped, sound);
-	case 47: return GetModel47TalkSfx(ped, sound);
-	case 43: return GetModel43TalkSfx(ped, sound);
-	case 39: return GetModel39TalkSfx(ped, sound);
-	case 51: return GetModel51TalkSfx(ped, sound);
-	case 45: return GetModel45TalkSfx(ped, sound);
-	case 50: return GetModel50TalkSfx(ped, sound);
-	case 42: return GetModel42TalkSfx(ped, sound);
-	case 38: return GetModel38TalkSfx(ped, sound);
-	case 101: return GetModel101TalkSfx(ped, sound);
-	case 119: return GetModel119TalkSfx(ped, sound);
-	case 48: return GetModel48TalkSfx(ped, sound);
-	case 36: return GetModel36TalkSfx(ped, sound);
-	case 41: return GetModel41TalkSfx(ped, sound);
-	case 52: return GetModel52TalkSfx(ped, sound);
-	case 54: return GetModel54TalkSfx(ped, sound);
-	case 46: return GetModel46TalkSfx(ped, sound);
-	case 49: return GetModel49TalkSfx(ped, sound);
-	case 37: return GetModel37TalkSfx(ped, sound);
-	case 53: return GetModel53TalkSfx(ped, sound);
-	case 44: return GetModel44TalkSfx(ped, sound);
-	case 40: return GetModel40TalkSfx(ped, sound);
-	case 93: return GetModel93TalkSfx(ped, sound);
-	case 94: return GetModel94TalkSfx(ped, sound);
-	case 91: return GetModel91TalkSfx(ped, sound);
-	case 92: return GetModel92TalkSfx(ped, sound);
-	case 128: return GetModel128TalkSfx(ped, sound);
-	case 109: return GetModel109TalkSfx(ped, sound);
-	case 110: return GetModel110TalkSfx(ped, sound);
-	case 13: return GetModel13TalkSfx(ped, sound);
-	case 124: return GetModel124TalkSfx(ped, sound);
-	case 111: return GetModel111TalkSfx(ped, sound);
-	case 112: return GetModel112TalkSfx(ped, sound);
-	case 25: return GetModel25TalkSfx(ped, sound);
-	case 21: return GetModel21TalkSfx(ped, sound);
-	case 17: return GetModel17TalkSfx(ped, sound);
-	case 32: return GetModel32TalkSfx(ped, sound);
-	case 24: return GetModel24TalkSfx(ped, sound);
-	case 28: return GetModel28TalkSfx(ped, sound);
-	case 30: return GetModel30TalkSfx(ped, sound);
-	case 29: return GetModel29TalkSfx(ped, sound);
-	case 31: return GetModel31TalkSfx(ped, sound);
-	case 20: return GetModel20TalkSfx(ped, sound);
-	case 16: return GetModel16TalkSfx(ped, sound);
-	case 107: return GetModel107TalkSfx(ped, sound);
-	case 108: return GetModel108TalkSfx(ped, sound);
-	case 27: return GetModel27TalkSfx(ped, sound);
-	case 35: return GetModel35TalkSfx(ped, sound);
-	case 23: return GetModel23TalkSfx(ped, sound);
-	case 19: return GetModel19TalkSfx(ped, sound);
-	case 33: return GetModel33TalkSfx(ped, sound);
-	case 34: return GetModel34TalkSfx(ped, sound);
-	case 26: return GetModel26TalkSfx(ped, sound);
-	case 22: return GetModel22TalkSfx(ped, sound);
-	case 18: return GetModel18TalkSfx(ped, sound);
-	case 135: return GetModel135TalkSfx(ped, sound);
-	case 87: return GetModel87TalkSfx(ped, sound);
-	case 88: return GetModel88TalkSfx(ped, sound);
-	case 138: return GetModel138TalkSfx(ped, sound);
-	case 89: return GetModel89TalkSfx(ped, sound);
-	case 90: return GetModel90TalkSfx(ped, sound);
-	case 142: return GetModel142TalkSfx(ped, sound);
-	case 103: return GetModel103TalkSfx(ped, sound);
-	case 104: return GetModel104TalkSfx(ped, sound);
-	case 143: return GetModel143TalkSfx(ped, sound);
-	case 113: return GetModel113TalkSfx(ped, sound);
-	case 114: return GetModel114TalkSfx(ped, sound);
-	case 147: return GetModel147TalkSfx(ped, sound);
-	case 146: return GetModel146TalkSfx(ped, sound);
-	case 149: return GetModel149TalkSfx(ped, sound);
-	case 148: return GetModel148TalkSfx(ped, sound);
-	case 99: return GetModel99TalkSfx(ped, sound);
-	case 100: return GetModel100TalkSfx(ped, sound);
+	case MI_ALBERTO: return GetAlbertoTalkSfx(ped, sound);
+	case MI_ARMAN: return GetArmanTalkSfx(ped, sound);
+	case MI_GANG4A: return GetGang4ATalkSfx(ped, sound);
+	case MI_GANG4B: return GetGang4BTalkSfx(ped, sound);
+	case MI_BARRY: return GetBarryTalkSfx(ped, sound);
+	case MI_BFOBE: return GetBFOBETalkSfx(ped, sound);
+	case MI_BFORI: return GetBFORITalkSfx(ped, sound);
+	case MI_BFOST: return GetBFOSTTalkSfx(ped, sound);
+	case MI_BFOTR: return GetBFOTRTalkSfx(ped, sound);
+	case MI_BFYBE: return GetBFYBETalkSfx(ped, sound);
+	case MI_BFYPR: return GetBFYPRTalkSfx(ped, sound);
+	case MI_BFYRI: return GetBFYRITalkSfx(ped, sound);
+	case MI_BFYST: return GetBFYSTTalkSfx(ped, sound);
+	case MI_GANG6A: return GetGang6ATalkSfx(ped, sound);
+	case MI_BCOP: return GetBCOPTalkSfx(ped, sound);
+	case MI_BMOBE: return GetBMOBETalkSfx(ped, sound);
+	case MI_BMODK: return GetBMODKTalkSfx(ped, sound);
+	case MI_BMOST: return GetBMOSTTalkSfx(ped, sound);
+	case MI_BMOTR: return GetBMOTRTalkSfx(ped, sound);
+	case MI_BMYBB: return GetBMYBBTalkSfx(ped, sound);
+	case MI_BMYBE: return GetBMYBETalkSfx(ped, sound);
+	case MI_BMYBU: return GetBMYBUTalkSfx(ped, sound);
+	case MI_BMYCR: return GetBMYCRTalkSfx(ped, sound);
+	case MI_BMYPI: return GetBMYPITalkSfx(ped, sound);
+	case MI_BMYRI: return GetBMYRITalkSfx(ped, sound);
+	case MI_BMYST: return GetBMYSTTalkSfx(ped, sound);
+	case MI_GANG2A: return GetGang2ATalkSfx(ped, sound);
+	case MI_GANG2B: return GetGang2BTalkSfx(ped, sound);
+	case MI_GANG1A: return GetGang1ATalkSfx(ped, sound);
+	case MI_GANG1B: return GetGang1BTalkSfx(ped, sound);
+	case MI_DIAZ: return GetDiazTalkSfx(ped, sound);
+	case MI_DIAGGA: return GetDiaggATalkSfx(ped, sound);
+	case MI_DIAGGB: return GetDiaggBTalkSfx(ped, sound);
+	case MI_FIREMAN: return GetFiremanTalkSfx(ped, sound);
+	case MI_BRY: return GetBryTalkSfx(ped, sound);
+	case MI_GONGGA: return GetGonggATalkSfx(ped, sound);
+	case MI_GONGGB: return GetGonggBTalkSfx(ped, sound);
+	case MI_HFOBE: return GetHFOBETalkSfx(ped, sound);
+	case MI_HFORI: return GetHFORITalkSfx(ped, sound);
+	case MI_HFOST: return GetHFOSTTalkSfx(ped, sound);
+	case MI_HFOTR: return GetHFOTRTalkSfx(ped, sound);
+	case MI_HFYBE: return GetHFYBETalkSfx(ped, sound);
+	case MI_HFYBU: return GetHFYBUTalkSfx(ped, sound);
+	case MI_HFYCG: return GetHFYCGTalkSfx(ped, sound);
+	case MI_HFYMD: return GetHFYMDTalkSfx(ped, sound);
+	case MI_HFYPR: return GetHFYPRTalkSfx(ped, sound);
+	case MI_HFYRI: return GetHFYRITalkSfx(ped, sound);
+	case MI_HFYST: return GetHFYSTTalkSfx(ped, sound);
+	case MI_GANG9A: return GetGang9ATalkSfx(ped, sound);
+	case MI_GANG9B: return GetGang9BTalkSfx(ped, sound);
+	case MI_HMOBE: return GetHMOBETalkSfx(ped, sound);
+	case MI_HMOCA: return GetHMOCATalkSfx(ped, sound);
+	case MI_HMORI: return GetHMORITalkSfx(ped, sound);
+	case MI_HMOST: return GetHMOSTTalkSfx(ped, sound);
+	case MI_HMOTR: return GetHMOTRTalkSfx(ped, sound);
+	case MI_HMYAP: return GetHMYAPTalkSfx(ped, sound);
+	case MI_HMYBE: return GetHMYBETalkSfx(ped, sound);
+	case MI_HMYRI: return GetHMYRITalkSfx(ped, sound);
+	case MI_HMYST: return GetHMYSTTalkSfx(ped, sound);
+	case MI_JERRY: return GetJerryTalkSfx(ped, sound);
+	case MI_JFOTO: return GetJFOTOTalkSfx(ped, sound);
+	case MI_JMOTO: return GetJMOTOTalkSfx(ped, sound);
+	case MI_LOU: return GetLouTalkSfx(ped, sound);
+	case MI_PGANG7A: return GetPGang7ATalkSfx(ped, sound);
+	case MI_PGANG7B: return GetPGang7BTalkSfx(ped, sound);
+	case MI_MARTY: return GetMartyTalkSfx(ped, sound);
+	case MI_GANG7A: return GetGang7ATalkSfx(ped, sound);
+	case MI_GANG7B: return GetGang7BTalkSfx(ped, sound);
+	case MI_SHPKPR3: return GetShpkpr3TalkSfx(ped, sound);
+	case MI_MENGGA: return GetMenggATalkSfx(ped, sound);
+	case MI_MENGGB: return GetMenggBTalkSfx(ped, sound);
+	case MI_PHIL: return GetPhilTalkSfx(ped, sound);
+	case MI_PHCOL: return GetPhcolTalkSfx(ped, sound);
+	case MI_RENOP: return GetRenopTalkSfx(ped, sound);
+	case MI_RENI: return GetReniTalkSfx(ped, sound);
+	case MI_GANG5A: return GetGang5ATalkSfx(ped, sound);
+	case MI_GANG5B: return GetGang5BTalkSfx(ped, sound);
 	case 10012: return GetCharacter19TalkSfx(ped, sound);
 	case 10013: return GetCharacter20TalkSfx(ped, sound);
 	case 10014: return GetCharacter21TalkSfx(ped, sound);
 	case 10015: return GetCharacter22TalkSfx(ped, sound);
-	case 153: return GetModel153TalkSfx(ped, sound);
+	case MI_UMBER: return GetUmberTalkSfx(ped, sound);
 	case 10008: return GetPlayerAngry0TalkSfx(ped, sound);
 	case 10009: return GetPlayerCalm0TalkSfx(ped, sound);
 	case 10010: return GetPlayerPissedOff0TalkSfx(ped, sound);
@@ -103,45 +103,45 @@ cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)
 	case 10001: return GetPlayerCalm1TalkSfx(ped, sound);
 	case 10002: return GetPlayerPissedOff1TalkSfx(ped, sound);
 	case 10003: return GetPlayerWisecracking1TalkSfx(ped, sound);
-	case 66: return GetModel66TalkSfx(ped, sound);
-	case 69: return GetModel69TalkSfx(ped, sound);
-	case 61: return GetModel61TalkSfx(ped, sound);
-	case 86: return GetModel86TalkSfx(ped, sound);
-	case 57: return GetModel57TalkSfx(ped, sound);
-	case 77: return GetModel77TalkSfx(ped, sound);
-	case 64: return GetModel64TalkSfx(ped, sound);
-	case 73: return GetModel73TalkSfx(ped, sound);
-	case 81: return GetModel81TalkSfx(ped, sound);
-	case 71: return GetModel71TalkSfx(ped, sound);
-	case 60: return GetModel60TalkSfx(ped, sound);
-	case 85: return GetModel85TalkSfx(ped, sound);
-	case 83: return GetModel83TalkSfx(ped, sound);
-	case 56: return GetModel56TalkSfx(ped, sound);
-	case 14: return GetModel14TalkSfx(ped, sound);
-	case 67: return GetModel67TalkSfx(ped, sound);
-	case 75: return GetModel75TalkSfx(ped, sound);
-	case 80: return GetModel80TalkSfx(ped, sound);
-	case 70: return GetModel70TalkSfx(ped, sound);
-	case 63: return GetModel63TalkSfx(ped, sound);
-	case 59: return GetModel59TalkSfx(ped, sound);
-	case 78: return GetModel78TalkSfx(ped, sound);
-	case 65: return GetModel65TalkSfx(ped, sound);
-	case 74: return GetModel74TalkSfx(ped, sound);
-	case 55: return GetModel55TalkSfx(ped, sound);
-	case 68: return GetModel68TalkSfx(ped, sound);
-	case 82: return GetModel82TalkSfx(ped, sound);
-	case 72: return GetModel72TalkSfx(ped, sound);
-	case 79: return GetModel79TalkSfx(ped, sound);
-	case 62: return GetModel62TalkSfx(ped, sound);
-	case 84: return GetModel84TalkSfx(ped, sound);
-	case 58: return GetModel58TalkSfx(ped, sound);
+	case MI_WFOBE: return GetWFOBETalkSfx(ped, sound);
+	case MI_WFOGO: return GetWFOGOTalkSfx(ped, sound);
+	case MI_WFORI: return GetWFORITalkSfx(ped, sound);
+	case MI_WFOSH: return GetWFOSHTalkSfx(ped, sound);
+	case MI_WFOST: return GetWFOSTTalkSfx(ped, sound);
+	case MI_WFOTR: return GetWFOTRTalkSfx(ped, sound);
+	case MI_WFYBE: return GetWFYBETalkSfx(ped, sound);
+	case MI_WFYBU: return GetWFYBUTalkSfx(ped, sound);
+	case MI_WFYJG: return GetWFYJGTalkSfx(ped, sound);
+	case MI_WFYLG: return GetWFYLGTalkSfx(ped, sound);
+	case MI_WFYRI: return GetWFYRITalkSfx(ped, sound);
+	case MI_WFYSH: return GetWFYSHTalkSfx(ped, sound);
+	case MI_WFYSK: return GetWFYSKTalkSfx(ped, sound);
+	case MI_WFYST: return GetWFYSTTalkSfx(ped, sound);
+	case MI_MALE01: return GetMale01TalkSfx(ped, sound);
+	case MI_WMOBE: return GetWMOBETalkSfx(ped, sound);
+	case MI_WMOBU: return GetWMOBUTalkSfx(ped, sound);
+	case MI_WMOCA: return GetWMOCATalkSfx(ped, sound);
+	case MI_WMOGO: return GetWMOGOTalkSfx(ped, sound);
+	case MI_WMORI: return GetWMORITalkSfx(ped, sound);
+	case MI_WMOST: return GetWMOSTTalkSfx(ped, sound);
+	case MI_WMOTR: return GetWMOTRTalkSfx(ped, sound);
+	case MI_WMYBE: return GetWMYBETalkSfx(ped, sound);
+	case MI_WMYBU: return GetWMYBUTalkSfx(ped, sound);
+	case MI_WMYCR: return GetWMYCRTalkSfx(ped, sound);
+	case MI_WMYCW: return GetWMYCWTalkSfx(ped, sound);
+	case MI_WMYJG: return GetWMYJGTalkSfx(ped, sound);
+	case MI_WMYLG: return GetWMYLGTalkSfx(ped, sound);
+	case MI_WMYPI: return GetWMYPITalkSfx(ped, sound);
+	case MI_WMYRI: return GetWMYRITalkSfx(ped, sound);
+	case MI_WMYSK: return GetWMYSKTalkSfx(ped, sound);
+	case MI_WMYST: return GetWMYSTTalkSfx(ped, sound);
 	case 10016: return GetCharacter29TalkSfx(ped, sound);
 	default: return NO_SAMPLE;
 	}
 }
 
 uint32
-cPedTalk::GetModel120TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetAlbertoTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -155,7 +155,7 @@ cPedTalk::GetModel120TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel121TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetArmanTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -185,7 +185,7 @@ cPedTalk::unk_158F68(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel97TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang4ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -205,7 +205,7 @@ cPedTalk::GetModel97TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel98TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang4BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -225,7 +225,7 @@ cPedTalk::GetModel98TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel122TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBarryTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -239,7 +239,7 @@ cPedTalk::GetModel122TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel47TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -259,7 +259,7 @@ cPedTalk::GetModel47TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel43TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFORITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -279,7 +279,7 @@ cPedTalk::GetModel43TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel39TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -299,7 +299,7 @@ cPedTalk::GetModel39TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel51TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -319,7 +319,7 @@ cPedTalk::GetModel51TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel45TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -339,7 +339,7 @@ cPedTalk::GetModel45TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel50TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFYPRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -359,7 +359,7 @@ cPedTalk::GetModel50TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel42TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -379,7 +379,7 @@ cPedTalk::GetModel42TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel38TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBFYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -399,7 +399,7 @@ cPedTalk::GetModel38TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel101TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang6ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -458,7 +458,7 @@ cPedTalk::unk_15A2F0(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel119TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBCOPTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -475,7 +475,7 @@ cPedTalk::GetModel119TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel48TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -495,7 +495,7 @@ cPedTalk::GetModel48TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel36TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMODKTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -515,7 +515,7 @@ cPedTalk::GetModel36TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel41TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -535,7 +535,7 @@ cPedTalk::GetModel41TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel52TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -555,7 +555,7 @@ cPedTalk::GetModel52TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel54TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYBBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -575,7 +575,7 @@ cPedTalk::GetModel54TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel46TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -595,7 +595,7 @@ cPedTalk::GetModel46TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel49TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYBUTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -615,7 +615,7 @@ cPedTalk::GetModel49TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel37TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYCRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -635,7 +635,7 @@ cPedTalk::GetModel37TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel53TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYPITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -655,7 +655,7 @@ cPedTalk::GetModel53TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel44TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -675,7 +675,7 @@ cPedTalk::GetModel44TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel40TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBMYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -709,7 +709,7 @@ cPedTalk::GetCharacter2TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel93TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang2ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -729,7 +729,7 @@ cPedTalk::GetModel93TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel94TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang2BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -763,7 +763,7 @@ cPedTalk::GetCharacter3TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel8ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetCopATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -797,7 +797,7 @@ cPedTalk::unk_15BB68(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel8BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetCopBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -814,7 +814,7 @@ cPedTalk::GetModel8BTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel8CTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetCopCTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -831,7 +831,7 @@ cPedTalk::GetModel8CTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel8DTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetCopDTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -848,7 +848,7 @@ cPedTalk::GetModel8DTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel8ETalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetCopETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -865,7 +865,7 @@ cPedTalk::GetModel8ETalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel91TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang1ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -885,7 +885,7 @@ cPedTalk::GetModel91TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel92TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang1BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -933,7 +933,7 @@ cPedTalk::GetCharacter5TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel128TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetDiazTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -947,7 +947,7 @@ cPedTalk::GetModel128TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel109TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetDiaggATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -967,7 +967,7 @@ cPedTalk::GetModel109TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel110TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetDiaggBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1040,7 +1040,7 @@ cPedTalk::GetCharacter9TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel13TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetFiremanTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1059,7 +1059,7 @@ cPedTalk::GetModel13TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel124TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetBryTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1073,7 +1073,7 @@ cPedTalk::GetModel124TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel111TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGonggATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1093,7 +1093,7 @@ cPedTalk::GetModel111TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel112TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGonggBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1170,7 +1170,7 @@ cPedTalk::GetCharacter12TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel25TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1190,7 +1190,7 @@ cPedTalk::GetModel25TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel21TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFORITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1209,7 +1209,7 @@ cPedTalk::GetModel21TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel17TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1229,7 +1229,7 @@ cPedTalk::GetModel17TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel32TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1249,7 +1249,7 @@ cPedTalk::GetModel32TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel24TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1269,7 +1269,7 @@ cPedTalk::GetModel24TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel28TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYBUTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1289,7 +1289,7 @@ cPedTalk::GetModel28TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel30TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYCGTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1309,7 +1309,7 @@ cPedTalk::GetModel30TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel29TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYMDTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1329,7 +1329,7 @@ cPedTalk::GetModel29TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel31TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYPRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1349,7 +1349,7 @@ cPedTalk::GetModel31TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel20TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1369,7 +1369,7 @@ cPedTalk::GetModel20TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel16TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHFYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1389,7 +1389,7 @@ cPedTalk::GetModel16TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel107TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang9ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1409,7 +1409,7 @@ cPedTalk::GetModel107TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel108TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang9BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1442,7 +1442,7 @@ cPedTalk::GetCharacter13TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel133ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHitmanATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1456,7 +1456,7 @@ cPedTalk::GetModel133ATalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel133BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHitmanBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1470,7 +1470,7 @@ cPedTalk::GetModel133BTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel27TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1490,7 +1490,7 @@ cPedTalk::GetModel27TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel35TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMOCATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1510,7 +1510,7 @@ cPedTalk::GetModel35TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel23TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMORITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1530,7 +1530,7 @@ cPedTalk::GetModel23TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel19TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1549,7 +1549,7 @@ cPedTalk::GetModel19TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel33TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1569,7 +1569,7 @@ cPedTalk::GetModel33TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel34TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMYAPTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1589,7 +1589,7 @@ cPedTalk::GetModel34TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel26TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1609,7 +1609,7 @@ cPedTalk::GetModel26TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel22TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1629,7 +1629,7 @@ cPedTalk::GetModel22TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel18TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetHMYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1663,7 +1663,7 @@ cPedTalk::GetCharacter14TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel135TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetJerryTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1705,7 +1705,7 @@ cPedTalk::GetCharacter16TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel87TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetJFOTOTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1725,7 +1725,7 @@ cPedTalk::GetModel87TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel88TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetJMOTOTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1745,7 +1745,7 @@ cPedTalk::GetModel88TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel138TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetLouTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1759,7 +1759,7 @@ cPedTalk::GetModel138TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel89TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetPGang7ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1779,7 +1779,7 @@ cPedTalk::GetModel89TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel90TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetPGang7BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1799,7 +1799,7 @@ cPedTalk::GetModel90TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel142TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMartyTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1813,7 +1813,7 @@ cPedTalk::GetModel142TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel103TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang7ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1833,7 +1833,7 @@ cPedTalk::GetModel103TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel104TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang7BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1852,7 +1852,7 @@ cPedTalk::GetModel104TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel143TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetShpkpr3TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1866,7 +1866,7 @@ cPedTalk::GetModel143TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel113TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMenggATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1886,7 +1886,7 @@ cPedTalk::GetModel113TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel114TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMenggBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1906,7 +1906,7 @@ cPedTalk::GetModel114TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel12ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMedicATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1919,7 +1919,7 @@ cPedTalk::GetModel12ATalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel12BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMedicBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1945,7 +1945,7 @@ cPedTalk::GetCharacter17TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel147TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetPhilTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1959,7 +1959,7 @@ cPedTalk::GetModel147TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel146TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetPhcolTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1973,7 +1973,7 @@ cPedTalk::GetModel146TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel149TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetRenopTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -1987,7 +1987,7 @@ cPedTalk::GetModel149TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel148TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetReniTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2015,7 +2015,7 @@ cPedTalk::GetCharacter18TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel99TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang5ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2035,7 +2035,7 @@ cPedTalk::GetModel99TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel100TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang5BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2099,7 +2099,7 @@ cPedTalk::GetCharacter22TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel95TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang3ATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2113,7 +2113,7 @@ cPedTalk::GetModel95TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel96TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGang3BTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2127,7 +2127,7 @@ cPedTalk::GetModel96TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel152ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetShopkprATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2141,7 +2141,7 @@ cPedTalk::GetModel152ATalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel152BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetShopkprBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2155,7 +2155,7 @@ cPedTalk::GetModel152BTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel152CTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetShopkprCTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2169,7 +2169,7 @@ cPedTalk::GetModel152CTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel152DTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetShopkprDTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2183,7 +2183,7 @@ cPedTalk::GetModel152DTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel144TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGaybiaTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2197,7 +2197,7 @@ cPedTalk::GetModel144TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel145TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetGaybibTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2279,7 +2279,7 @@ cPedTalk::GetCharacter24TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel9ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetSwatATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2292,7 +2292,7 @@ cPedTalk::GetModel9ATalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel9BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetSwatBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2305,7 +2305,7 @@ cPedTalk::GetModel9BTalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel150ATalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetRobberATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2319,7 +2319,7 @@ cPedTalk::GetModel150ATalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel150BTalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetRobberBTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2361,7 +2361,7 @@ cPedTalk::GetCharacter26TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel153TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetUmberTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2629,7 +2629,7 @@ cPedTalk::GetCharacter27TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel66TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2649,7 +2649,7 @@ cPedTalk::GetModel66TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel69TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFOGOTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2669,7 +2669,7 @@ cPedTalk::GetModel69TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel61TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFORITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2689,7 +2689,7 @@ cPedTalk::GetModel61TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel86TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFOSHTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2709,7 +2709,7 @@ cPedTalk::GetModel86TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel57TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2729,7 +2729,7 @@ cPedTalk::GetModel57TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel77TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2749,7 +2749,7 @@ cPedTalk::GetModel77TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel64TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2769,7 +2769,7 @@ cPedTalk::GetModel64TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel73TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYBUTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2789,7 +2789,7 @@ cPedTalk::GetModel73TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel81TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYJGTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2809,7 +2809,7 @@ cPedTalk::GetModel81TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel71TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYLGTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2849,7 +2849,7 @@ cPedTalk::unk_164630(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel60TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2869,7 +2869,7 @@ cPedTalk::GetModel60TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel85TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYSHTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2889,7 +2889,7 @@ cPedTalk::GetModel85TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel83TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYSKTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2909,7 +2909,7 @@ cPedTalk::GetModel83TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel56TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWFYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2929,7 +2929,7 @@ cPedTalk::GetModel56TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel14TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetMale01TalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2949,7 +2949,7 @@ cPedTalk::GetModel14TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel67TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2969,7 +2969,7 @@ cPedTalk::GetModel67TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel75TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOBUTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -2989,7 +2989,7 @@ cPedTalk::GetModel75TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel80TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOCATalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3008,7 +3008,7 @@ cPedTalk::GetModel80TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel70TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOGOTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3028,7 +3028,7 @@ cPedTalk::GetModel70TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel63TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMORITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3048,7 +3048,7 @@ cPedTalk::GetModel63TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel59TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3068,7 +3068,7 @@ cPedTalk::GetModel59TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel78TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMOTRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3088,7 +3088,7 @@ cPedTalk::GetModel78TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel65TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYBETalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3108,7 +3108,7 @@ cPedTalk::GetModel65TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel74TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYBUTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3128,7 +3128,7 @@ cPedTalk::GetModel74TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel55TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYCRTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3148,7 +3148,7 @@ cPedTalk::GetModel55TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel68TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYCWTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3188,7 +3188,7 @@ cPedTalk::unk_165EF0(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel82TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYJGTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3208,7 +3208,7 @@ cPedTalk::GetModel82TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel72TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYLGTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3228,7 +3228,7 @@ cPedTalk::GetModel72TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel79TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYPITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3248,7 +3248,7 @@ cPedTalk::GetModel79TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel62TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYRITalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3268,7 +3268,7 @@ cPedTalk::GetModel62TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel84TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYSKTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {
@@ -3288,7 +3288,7 @@ cPedTalk::GetModel84TalkSfx(CPed *ped, uint16 sound)
 }
 
 uint32
-cPedTalk::GetModel58TalkSfx(CPed *ped, uint16 sound)
+cPedTalk::GetWMYSTTalkSfx(CPed *ped, uint16 sound)
 {
 	uint32 sfx;
 	switch (sound) {

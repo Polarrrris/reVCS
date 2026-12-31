@@ -43,24 +43,6 @@
 #define ASPECT(x) (WIDESCREEN ? (x) : (x) * (4.0f / 3.0f)) // a width that looks the same on both screens
 
 // Sprites with an index of their own in the code
-enum {
-	RADAR_SPRITE_NONE,
-	RADAR_SPRITE_CENTRE,
-	RADAR_SPRITE_MAP_HERE,
-	RADAR_SPRITE_NORTH,
-	RADAR_SPRITE_GUN,
-	RADAR_SPRITE_HARDWARE,
-	RADAR_SPRITE_SAVE,
-	RADAR_SPRITE_PROPERTY,
-	RADAR_SPRITE_SPRAY,
-	RADAR_SPRITE_PHONE,
-	RADAR_SPRITE_MP_OBJECTIVE = 16,
-	RADAR_SPRITE_ARROW_00 = 21,
-	RADAR_SPRITE_EMPIRE = 29,
-	RADAR_SPRITE_EMPIRE_DAM,
-	RADAR_SPRITE_EMPIRE_CON,
-	RADAR_SPRITE_EMPIRE_ATTACK_01
-};
 
 #ifdef LCS_LIBRW
 #include "native.h"
@@ -430,11 +412,11 @@ CRadar::DrawCoordBlip(int32 blipId)
 				}
 				if (i >= 0) {
 					col = cEmpireManager::Instance()->GetSite(i)->GetColour();
-					if (cEmpireManager::Instance()->GetSite(i)->m_state != 5)
+					if (cEmpireManager::Instance()->GetSite(i)->m_state != EMPIRE_SITE_NO_BUSINESS)
 						cEmpireManager::Instance()->GetSite(i); // the result is not used
 				}
 				DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, a, col.r, col.g, col.b);
-				if (i >= 0 && cEmpireManager::Instance()->GetSite(i)->m_state == 3) {
+				if (i >= 0 && cEmpireManager::Instance()->GetSite(i)->m_state == EMPIRE_SITE_UNDER_ATTACK) {
 					DrawAttackSprite(CVector2D(out), CRGBA(255, 255, 255, 255));
 				}
 			}
@@ -579,7 +561,7 @@ CRadar::DrawLegend(int32 x, int32 y, sLegend legend)
 {
 	uint32 argb = 0;
 	CRGBA color;
-	if (legend.sprite >= 0) {
+	if (legend.sprite >= RADAR_SPRITE_NONE) {
 		if (legend.sprite == RADAR_SPRITE_MP_OBJECTIVE)
 			color = CRGBA(255, 0, 0, m_RadarAlpha);
 		else
@@ -625,47 +607,47 @@ CRadar::DrawLegend(int32 x, int32 y, sLegend legend)
 	}
 	uint16 *text = nil;
 	switch (legend.sprite) {
-	case 2: text = TheText.Get("LG_02"); break;
-	case 4: text = TheText.Get("LG_04"); break;
-	case 5: text = TheText.Get("LG_05"); break;
-	case 6: text = TheText.Get("LG_06"); break;
-	case 7: text = TheText.Get("LG_07"); break;
-	case 8: text = TheText.Get("LG_08"); break;
-	case 9: text = TheText.Get("LG_09"); break;
-	case 10: text = TheText.Get("LG_10"); break;
-	case 11: text = TheText.Get("LG_11"); break;
-	case 12: text = TheText.Get("LG_12"); break;
-	case 16: text = TheText.Get("LG_16"); break;
-	case 21: text = TheText.Get("LG_02"); break;
-	case 22: text = TheText.Get("LG_02"); break;
-	case 23: text = TheText.Get("LG_02"); break;
-	case 24: text = TheText.Get("LG_02"); break;
-	case 25: text = TheText.Get("LG_02"); break;
-	case 26: text = TheText.Get("LG_02"); break;
-	case 27: text = TheText.Get("LG_02"); break;
-	case 28: text = TheText.Get("LG_02"); break;
-	case 29: text = TheText.Get("LG_29"); break;
-	case 30: text = TheText.Get("LG_54"); break;
-	case 31: text = TheText.Get("LG_55"); break;
-	case 32: text = TheText.Get("LG_29"); break;
-	case 33: text = TheText.Get("LG_29"); break;
-	case 34: text = TheText.Get("LG_29"); break;
-	case 35: text = TheText.Get("LG_34"); break;
-	case 36: text = TheText.Get("LG_35"); break;
-	case 37: text = TheText.Get("LG_36"); break;
-	case 38: text = TheText.Get("LG_37"); break;
-	case 39: text = TheText.Get("LG_38"); break;
-	case 40: text = TheText.Get("LG_39"); break;
-	case 41: text = TheText.Get("LG_40"); break;
-	case 42: text = TheText.Get("LG_41"); break;
-	case 43: text = TheText.Get("LG_42"); break;
-	case 44: text = TheText.Get("LG_43"); break;
-	case 45: text = TheText.Get("LG_44"); break;
-	case 46: text = TheText.Get("LG_45"); break;
-	case 47: text = TheText.Get("LG_46"); break;
-	case 48: text = TheText.Get("MO_USJ"); break;
-	case 49: text = TheText.Get("MO_RAMP"); break;
-	case 50: text = TheText.Get("MO_HP"); break;
+	case RADAR_SPRITE_ARROW: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_GUN: text = TheText.Get("LG_04"); break;
+	case RADAR_SPRITE_HARDWARE: text = TheText.Get("LG_05"); break;
+	case RADAR_SPRITE_SAVE: text = TheText.Get("LG_06"); break;
+	case RADAR_SPRITE_PROPERTY: text = TheText.Get("LG_07"); break;
+	case RADAR_SPRITE_SPRAY: text = TheText.Get("LG_08"); break;
+	case RADAR_SPRITE_PHONE: text = TheText.Get("LG_09"); break;
+	case RADAR_SPRITE_BOMB: text = TheText.Get("LG_10"); break;
+	case RADAR_SPRITE_CLOTHES_SHOP: text = TheText.Get("LG_11"); break;
+	case RADAR_SPRITE_POWERUP: text = TheText.Get("LG_12"); break;
+	case RADAR_SPRITE_MP_OBJECTIVE: text = TheText.Get("LG_16"); break;
+	case RADAR_SPRITE_ARROW_00: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_01: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_02: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_03: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_04: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_05: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_06: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_ARROW_07: text = TheText.Get("LG_02"); break;
+	case RADAR_SPRITE_EMPIRE: text = TheText.Get("LG_29"); break;
+	case RADAR_SPRITE_EMPIRE_DAM: text = TheText.Get("LG_54"); break;
+	case RADAR_SPRITE_EMPIRE_CON: text = TheText.Get("LG_55"); break;
+	case RADAR_SPRITE_EMPIRE_ATTACK_01: text = TheText.Get("LG_29"); break;
+	case RADAR_SPRITE_EMPIRE_ATTACK_02: text = TheText.Get("LG_29"); break;
+	case RADAR_SPRITE_EMPIRE_ATTACK_03: text = TheText.Get("LG_29"); break;
+	case RADAR_SPRITE_BRYAN: text = TheText.Get("LG_34"); break;
+	case RADAR_SPRITE_GONZ: text = TheText.Get("LG_35"); break;
+	case RADAR_SPRITE_LANCE: text = TheText.Get("LG_36"); break;
+	case RADAR_SPRITE_LOUISE: text = TheText.Get("LG_37"); break;
+	case RADAR_SPRITE_MARTY: text = TheText.Get("LG_38"); break;
+	case RADAR_SPRITE_PHIL: text = TheText.Get("LG_39"); break;
+	case RADAR_SPRITE_RENI: text = TheText.Get("LG_40"); break;
+	case RADAR_SPRITE_DIAZ: text = TheText.Get("LG_41"); break;
+	case RADAR_SPRITE_JERRY: text = TheText.Get("LG_42"); break;
+	case RADAR_SPRITE_MENDEZ: text = TheText.Get("LG_43"); break;
+	case RADAR_SPRITE_UMBERTO: text = TheText.Get("LG_44"); break;
+	case RADAR_SPRITE_PLANE: text = TheText.Get("LG_45"); break;
+	case RADAR_SPRITE_GUNSHOP: text = TheText.Get("LG_46"); break;
+	case RADAR_SPRITE_USJ: text = TheText.Get("MO_USJ"); break;
+	case RADAR_SPRITE_RAMPAGE: text = TheText.Get("MO_RAMP"); break;
+	case RADAR_SPRITE_BALLOON: text = TheText.Get("MO_HP"); break;
 	case RADAR_SPRITE_COORD_BLIP:
 		text = TheText.Get("LG_50");
 		if (argb == 0x484DFFFF || argb == 0x7FFF) {
@@ -901,8 +883,8 @@ CRadar::Draw3dMarkers()
 				else
 					col = gCarBlipMarkerColour2;
 				C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16),
-					CGame::currArea == 0 ? MARKERTYPE_ARROW : 2, pos, 2.5f, col.r, col.g, col.b, m_RadarAlpha, 1024,
-					0.2f, 5, nil, 0.0f, false, false);
+					CGame::currArea == AREA_MAIN_MAP ? MARKERTYPE_ARROW : 2, pos, 2.5f, col.r, col.g, col.b,
+					m_RadarAlpha, 1024, 0.2f, 5, nil, 0.0f, false, false);
 			}
 			break;
 		}
@@ -924,11 +906,11 @@ CRadar::Draw3dMarkers()
 			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
 				ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 				float size = 0.5f;
-				if (CGame::currArea == 0)
+				if (CGame::currArea == AREA_MAIN_MAP)
 					size = 1.5f;
 				CVector pos = entity->GetPosition();
 				pos.z += size;
-				pos.z += CGame::currArea == 0 ? 1.0f : 0.8f;
+				pos.z += CGame::currArea == AREA_MAIN_MAP ? 1.0f : 0.8f;
 				RslRGBA col;
 				if (ms_RadarTrace[i].m_nColor == 0)
 					col = gCarBlipMarkerColour;
@@ -952,8 +934,8 @@ CRadar::Draw3dMarkers()
 									->boundingBox.max.z +
 							size);
 				C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16),
-					CGame::currArea == 0 ? MARKERTYPE_ARROW : 2, pos, size, col.r, col.g, col.b, m_RadarAlpha, 1024,
-					0.2f, 5, nil, 0.0f, false, false);
+					CGame::currArea == AREA_MAIN_MAP ? MARKERTYPE_ARROW : 2, pos, size, col.r, col.g, col.b,
+					m_RadarAlpha, 1024, 0.2f, 5, nil, 0.0f, false, false);
 			}
 			break;
 		}
@@ -983,13 +965,13 @@ CRadar::Draw3dMarkers()
 			if (ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_BOTH ||
 				ms_RadarTrace[i].m_flags.m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 				float size = 0.5f;
-				if (CGame::currArea == 0)
+				if (CGame::currArea == AREA_MAIN_MAP)
 					size = 1.0f;
 				float height =
 					CModelInfo::ms_modelInfoPtrs[entity->GetModelIndex()]->GetColModel()->boundingBox.max.z + size;
 				CVector pos = entity->GetPosition();
 				pos.z += height;
-				pos.z = CGame::currArea == 0 ? pos.z + 0.5f : pos.z;
+				pos.z = CGame::currArea == AREA_MAIN_MAP ? pos.z + 0.5f : pos.z;
 				RslRGBA col;
 				if (ms_RadarTrace[i].m_nColor == 0)
 					col = gCarBlipMarkerColour;
@@ -998,8 +980,8 @@ CRadar::Draw3dMarkers()
 				else
 					col = gObjectBlipMarkerColour;
 				C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16),
-					CGame::currArea == 0 ? MARKERTYPE_ARROW : 2, pos, size, col.r, col.g, col.b, m_RadarAlpha, 1024,
-					0.2f, 5, nil, 0.0f, false, false);
+					CGame::currArea == AREA_MAIN_MAP ? MARKERTYPE_ARROW : 2, pos, size, col.r, col.g, col.b,
+					m_RadarAlpha, 1024, 0.2f, 5, nil, 0.0f, false, false);
 			}
 			break;
 		}
@@ -1663,8 +1645,8 @@ CRadar::DrawRadarMap()
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)TRUE);
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)TRUE);
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-	RslRenderStateSet((RslRenderState)2, (void *)1);
-	RslRenderStateSet((RslRenderState)3, (void *)0);
+	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)1);
+	RslRenderStateSet(rslRENDERSTATETEXTUREPERSPECTIVE, (void *)0);
 	CVector2D corners[2];
 	TransformRadarPointToScreenSpace(corners[0], CVector2D(-1.0f, -1.0f));
 	TransformRadarPointToScreenSpace(corners[1], CVector2D(1.0f, 1.0f));
@@ -1763,7 +1745,7 @@ CRadar::DrawEmpireMap(
 		TransformRealWorldPointToRadarSpace(in, CVector2D(site->m_pos), 1.0f);
 		TransformRadarPointToScreenSpace(out, in);
 		CRGBA col = site->GetColour();
-		if (site->m_state == 5)
+		if (site->m_state == EMPIRE_SITE_NO_BUSINESS)
 			DrawRadarSprite(RADAR_SPRITE_EMPIRE_CON, out.x, out.y, col.a, col.r, col.g, col.b);
 		else if (site->m_bDamaged)
 			DrawRadarSprite(RADAR_SPRITE_EMPIRE_DAM, out.x, out.y, col.a, col.r, col.g, col.b);
@@ -1780,7 +1762,7 @@ CRadar::DrawEmpireMap(
 		CSprite2d::DrawRect(CRect(barX, out.y + -2.0f - 8.0f, barX + ASPECT(3.0f),
 								out.y + -2.0f - 8.0f + (1.0f - site->GetHealth()) * 17.0f),
 			CRGBA(70, 30, 30, 180), true);
-		if (site->m_state == 3)
+		if (site->m_state == EMPIRE_SITE_UNDER_ATTACK)
 			DrawAttackSprite(CVector2D(out), CRGBA(255, 255, 255, 255));
 		if (info) {
 			if (out.x >= cx - ASPECT(12.0f) && out.x <= cx + ASPECT(12.0f) && out.y >= cy - 12.0f &&
@@ -1848,13 +1830,13 @@ CRadar::DrawEmpireMap(
 	else
 		CSprite2d::Draw2DPolygon(tip.x, tip.y, p1.x, p0.y, p0.x, p0.y, p0.x, p0.y, frame);
 
-	CFont::SetFontStyle(1);
+	CFont::SetFontStyle(FONT_STANDARD);
 	CFont::Reset();
 	CFont::SetScale(textScale);
 	CFont::SetColour(cColour(colour.r, colour.b, colour.g, colour.a));
 	uint8 gang = cEmpireManager::Instance()->m_gang[cEmpireManager::Instance()->GetSite(sel)->m_owner];
 	int32 business = cEmpireManager::Instance()->GetSite(sel)->m_business;
-	bool none = cEmpireManager::Instance()->GetSite(sel)->m_state == 5;
+	bool none = cEmpireManager::Instance()->GetSite(sel)->m_state == EMPIRE_SITE_NO_BUSINESS;
 	char ownerKey[16], typeKey[16], sizeKey[16];
 	if (gang >= 10) {
 		sprintf(ownerKey, "PROPST2");

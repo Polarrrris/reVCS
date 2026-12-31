@@ -52,8 +52,8 @@ CreateVehicle(lua_State *L)
 		states->SetCurrentColour2(colour2);
 	}
 	if (lua_isboolean(L, 6) && lua_toboolean(L, 6)) {
-		states->m_pNetEntity->unk_154 |= 4;
-		((CPhysical *)states->m_pEntity)->unk_154 |= 4;
+		states->m_pNetEntity->m_nNetFlags |= NETFLAG_FREEZES_WITHOUT_COLLISION;
+		((CPhysical *)states->m_pEntity)->m_nNetFlags |= NETFLAG_FREEZES_WITHOUT_COLLISION;
 	}
 	return 1;
 }

@@ -73,9 +73,9 @@ CCivilianPed::CCivilianPed(ePedType pedtype, uint32 mi) : CPed(pedtype)
 			m_nStealWishList[i] = -960;
 	}
 	if (base::RandomReal() < CPedAttractorManager::ms_fAttractorPopulation)
-		m_bAttractorUnk = true;
+		m_bLikesAttractors = true;
 	else
-		m_bAttractorUnk = false;
+		m_bLikesAttractors = false;
 	m_nAttractorCycleState = 0;
 }
 
@@ -311,7 +311,7 @@ CanHaveAttractor(CEntity *entity)
 void
 CCivilianPed::UseNearbyAttractors()
 {
-	if (CWeather::Rain < 0.2f && !m_bAttractorUnk)
+	if (CWeather::Rain < 0.2f && !m_bLikesAttractors)
 		return;
 	if (HasAttractor())
 		return;
@@ -645,7 +645,7 @@ CCivilianPed::CivilianAI()
 					}
 				}
 			} else {
-				SetObjective((eObjective)0x16, GetThreatEntity());
+				SetObjective(OBJECTIVE_DESTROY_CAR, GetThreatEntity());
 			}
 			break;
 		}

@@ -93,9 +93,9 @@ void
 CDamageManager::SetDoorStatus(int32 door, uint32 status)
 {
 	m_doorStatus[door] = status;
-	if (unk_4 &&
-		((unk_4 & 1) && door == 0 && status == DOOR_STATUS_SMASHED ||
-			(unk_4 & 2) && door == 1 && status == DOOR_STATUS_SWINGING))
+	if (m_weakDoors &&
+		((m_weakDoors & 1) && door == DOOR_BONNET && status == DOOR_STATUS_SMASHED ||
+			(m_weakDoors & 2) && door == DOOR_BOOT && status == DOOR_STATUS_SWINGING))
 		m_doorStatus[door]++;
 }
 

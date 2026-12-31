@@ -646,7 +646,7 @@ CCoronas::DoSunAndMoon()
 			pTimeCycle->m_nCurrentSunCoreBlue, 255, sunCoors, 10.64f * pTimeCycle->m_fCurrentSunSize, 999999.88f,
 			TYPE_STAR, FLARE_NONE, REFLECTION_OFF, LOSCHECK_OFF, STREAK_OFF, 0.0f);
 
-		if (pTimeCycle->GetSunDirection().z > 0.0f && CGame::currArea == 0)
+		if (pTimeCycle->GetSunDirection().z > 0.0f && CGame::currArea == AREA_MAIN_MAP)
 			RegisterCorona(SUN_CORONA, pTimeCycle->m_nCurrentSunCoronaRed, pTimeCycle->m_nCurrentSunCoronaGreen,
 				pTimeCycle->m_nCurrentSunCoronaBlue, 255, sunCoors, SunCoronaSize * pTimeCycle->m_fCurrentSunSize,
 				999999.88f, TYPE_STAR, FLARE_SUN, REFLECTION_OFF, LOSCHECK_ON, STREAK_OFF, 0.0f, false, 1.5f, true);

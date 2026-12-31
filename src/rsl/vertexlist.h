@@ -1,10 +1,21 @@
 // Vertices of a model as chains for the DMA controller, one chain per batch. Names of the classes and functions ours
 #pragma once
+#include "vertexformats.h"
 #include "types.h"
+// tags for the DMA controller and the vector unit
+enum { DMA_CNT = 0x10000000, DMA_REF = 0x30000000, DMA_RET = 0x60000000 };
+enum {
+	VIF_FLUSHE = 0x10000000,
+	VIF_MSCAL = 0x14000000,
+	VIF_STMASK = 0x20000000,
+	VIF_STROW = 0x30000000,
+	VIF_UNPACK_V4_32 = 0x6C000000,
+	VIF_UNPACK_V4_32_MASK = 0x7C000000
+};
 class CMatrix;
 struct cVertexFormat;
 struct tVertexStreams {
-	void *positions, *normals, *unk_8, *uvs, *unk_10, *unk_14;
+	void *positions, *normals, *colours, *uvs, *weights, *unk_14;
 }; // 16 bytes per vertex each
 class cVertexList {
 public: // size 0xC
@@ -15,7 +26,6 @@ public: // size 0xC
 	uint32 GetNumParts();  // 0x17CE98
 	void *GetPart(uint32 n); // 0x17CEA0
 };
-// bit 0: positions, 1: normals, 2: texture coordinates, 3: unk_8, 4: unk_10, 5: unk_14
 // 0x17C9E0
 cVertexList *CreateVertexList(tVertexStreams *streams, uint32 numVertices, int32 format, cVertexFormat *layout);
 class cMatrixState {

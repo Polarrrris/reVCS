@@ -110,37 +110,37 @@ CPed::Say(uint16 audio)
 		return;
 	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
 		switch (audio) {
-		case 103:
-		case 104:
-		case 105:
-		case 158: break;
+		case SOUND_PED_DAMAGE:
+		case SOUND_PED_HIT:
+		case SOUND_PED_LAND:
+		case SOUND_PED_158: break;
 		default: return;
 		}
 	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
 		switch (audio) {
-		case 102:
-		case 103:
-		case 104:
-		case 105:
-		case 136:
-		case 141:
-		case 158: break;
+		case SOUND_PED_DEATH:
+		case SOUND_PED_DAMAGE:
+		case SOUND_PED_HIT:
+		case SOUND_PED_LAND:
+		case SOUND_PED_TAXI_WAIT:
+		case SOUND_PED_EVADE:
+		case SOUND_PED_158: break;
 		default: return;
 		}
 	} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {
 		switch (audio) {
-		case 102:
-		case 103:
-		case 104:
-		case 105:
-		case 107:
-		case 119:
-		case 136:
-		case 141:
-		case 143:
-		case 144:
-		case 145:
-		case 158: break;
+		case SOUND_PED_DEATH:
+		case SOUND_PED_DAMAGE:
+		case SOUND_PED_HIT:
+		case SOUND_PED_LAND:
+		case SOUND_PED_BURNING:
+		case SOUND_PED_FLEE_SPRINT:
+		case SOUND_PED_TAXI_WAIT:
+		case SOUND_PED_EVADE:
+		case SOUND_PED_CRASH_VEHICLE:
+		case SOUND_PED_CRASH_CAR:
+		case SOUND_PED_ANNOYED_DRIVER:
+		case SOUND_PED_158: break;
 		default: return;
 		}
 	}

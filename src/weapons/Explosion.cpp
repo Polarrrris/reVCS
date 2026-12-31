@@ -352,7 +352,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 				case EXPLOSION_GRENADE: weaponType = WEAPONTYPE_GRENADE; break;
 				case EXPLOSION_ROCKET: weaponType = WEAPONTYPE_ROCKETLAUNCHER; break;
 				case EXPLOSION_MOLOTOV: weaponType = WEAPONTYPE_MOLOTOV; break;
-				case EXPLOSION_MINE: weaponType = WEAPONTYPE_UNK_15; break;
+				case EXPLOSION_MINE: weaponType = WEAPONTYPE_NAVALMINE; break;
 				default: weaponType = WEAPONTYPE_EXPLOSION; break;
 				}
 				CWorld::TriggerExplosion(

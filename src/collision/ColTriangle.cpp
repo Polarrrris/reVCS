@@ -1,5 +1,4 @@
 #include "collision.h"
-enum { DIR_X_POS, DIR_X_NEG, DIR_Y_POS, DIR_Y_NEG, DIR_Z_POS, DIR_Z_NEG };
 CVector CrossProduct(const CVector &a, const CVector &b);
 
 void

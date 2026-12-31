@@ -1,7 +1,7 @@
 // Projectile.cpp
 #include "projectile.h"
 
-CProjectile::CProjectile(int32 model, bool unk) : m_unk_1F0(unk)
+CProjectile::CProjectile(int32 model, bool unk) : m_bNoExplosion(unk)
 {
 	m_fMass = 1.0f;
 	m_fTurnMass = 1.0f;

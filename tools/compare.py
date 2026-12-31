@@ -559,7 +559,8 @@ def main():
     for r in results:
         if r.error:
             bad = True
-            print("NOT COMPILED %s\n%s" % (r.file, "\n".join(r.error.split("\n")[:8])))
+            lines = [l for l in r.error.split("\n") if "warning:" not in l and not l.endswith("':")]
+            print("NOT COMPILED %s\n%s" % (r.file, "\n".join(lines[:8])))
             continue
         found = {f[0] for f in r.functions}
         for name, (address, length) in tables[r.file].items():

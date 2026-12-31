@@ -274,9 +274,10 @@ CEntity::HasPreRenderEffects()
 	if (GetModelIndex() == gpModelIndices->MI_COLLECTABLE1 || GetModelIndex() == gpModelIndices->MI_MONEY ||
 		GetModelIndex() == gpModelIndices->MI_CARMINE || GetModelIndex() == gpModelIndices->MI_NAUTICALMINE ||
 		GetModelIndex() == gpModelIndices->MI_BRIEFCASE || GetModelIndex() == MI_MISSILE ||
-		GetModelIndex() == MI_GRENADE || GetModelIndex() == MI_MOLOTOV || GetModelIndex() == gpModelIndices->unk_130 ||
-		GetModelIndex() == gpModelIndices->MI_BEACHBALL || IsGlass(GetModelIndex()) ||
-		IsObject() && ((CObject *)this)->bIsPickup || GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS ||
+		GetModelIndex() == MI_GRENADE || GetModelIndex() == MI_MOLOTOV ||
+		GetModelIndex() == gpModelIndices->MI_GOLFBALL || GetModelIndex() == gpModelIndices->MI_BEACHBALL ||
+		IsGlass(GetModelIndex()) || IsObject() && ((CObject *)this)->bIsPickup ||
+		GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS ||
 		GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_VERTICAL ||
 		GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI ||
 		GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL ||
@@ -354,7 +355,7 @@ CEntity::PreRender()
 			left = GetPosition() - 0.07f * TheCamera.GetRight();
 			right = GetPosition() + 0.07f * TheCamera.GetRight();
 			CMotionBlurStreaks::RegisterStreak((uint32)this, 100, 100, 100, 255, left, right);
-		} else if (GetModelIndex() == gpModelIndices->unk_130) {
+		} else if (GetModelIndex() == gpModelIndices->MI_GOLFBALL) {
 			CVector left, right;
 			left = GetPosition() - 0.07f * TheCamera.GetRight();
 			right = GetPosition() + 0.07f * TheCamera.GetRight();

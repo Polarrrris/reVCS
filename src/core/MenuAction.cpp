@@ -68,7 +68,7 @@ cMenuAction::HighlightElementByName()
 	if (!page->SetFocus(m_target))
 		return false;
 	page->m_focus->HandleInput(TRIGGER_ON_HIGHLIGHT);
-	DMAudio.PlayFrontEndSound(0xC5, 0);
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_ENTER_OR_ADJUST, 0);
 	return true;
 }
 
@@ -79,7 +79,7 @@ cMenuAction::NextMenuState()
 	if (element) {
 		cMenuItem *item = MenuCast<cMenuItem>(element);
 		if (item) {
-			DMAudio.PlayFrontEndSound(0xC6, 0);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_BACK, 0);
 			item->Next();
 			return true;
 		}
@@ -94,7 +94,7 @@ cMenuAction::PrevMenuState()
 	if (element) {
 		cMenuItem *item = MenuCast<cMenuItem>(element);
 		if (item) {
-			DMAudio.PlayFrontEndSound(0xC6, 0);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_BACK, 0);
 			item->Previous();
 			return true;
 		}
@@ -119,7 +119,7 @@ cMenuAction::ClearActivePage()
 bool
 cMenuAction::FocusToActivePage()
 {
-	DMAudio.PlayFrontEndSound(0xC4, 0);
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 	cMenu::Instance()->FocusPage();
 	CPad::GetPad(0)->OldState = CPad::GetPad(0)->NewState;
 	return true;
@@ -128,7 +128,7 @@ cMenuAction::FocusToActivePage()
 bool
 cMenuAction::FocusToMasterPage()
 {
-	DMAudio.PlayFrontEndSound(0xC6, 0);
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_BACK, 0);
 	cMenu::Instance()->FocusTabs();
 	if (cPreferences::Instance()->GetLanguageChanged())
 		cMenu::Instance()->ChangeLanguage();

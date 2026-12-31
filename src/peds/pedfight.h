@@ -45,13 +45,27 @@ struct sFightMoveWeapon { // size 0x20: what a move does with a set of weapons
 	int32 GetGlassChance() { return (m_effects >> 10) & 3; }
 	sFightPhase *ChoosePhase(uint8 dir, int32 *index); // 0x121960
 };
+// what a key has done, names ours
+enum { FIGHTKEY_HELD = 1, FIGHTKEY_RELEASED = 2, FIGHTKEY_PRESSED = 4 };
+// what a move wants of a key, names ours
+enum eFightKeyWish {
+	WISH_HELD,
+	WISH_HELD_AND_RELEASED,
+	WISH_PRESSED,
+	WISH_TAPPED, // pressed and released
+	WISH_DOWN, // pressed or held
+	WISH_UP,
+	WISH_NOT_PRESSED,
+	WISH_PRESSED_OR_TAPPED
+};
+enum { FIGHTCAM_NONE, FIGHTCAM_SHAKE, FIGHTCAM_SHAKE_STRONG, FIGHTCAM_OPPONENT, FIGHTCAM_PED }; // names ours
 struct sFightKey { // one key of a move, pressed or held within a time (254 = the whole move)
 	uint8 m_key; // bit of sFightKeys
 	uint8 m_state; // what has to be done with it: cPedFightAI::CheckKeys
 	uint8 m_from, m_to;
-	bool WantsHeld() { return m_state < 2 || m_state == 4 || m_state == 5; }
-	bool WantsPressed() { return m_state == 4 || m_state == 2 || m_state == 7; }
-	bool WantsReleased() { return m_state == 1 || m_state == 3; }
+	bool WantsHeld() { return m_state < WISH_PRESSED || m_state == WISH_DOWN || m_state == WISH_UP; }
+	bool WantsPressed() { return m_state == WISH_DOWN || m_state == WISH_PRESSED || m_state == WISH_PRESSED_OR_TAPPED; }
+	bool WantsReleased() { return m_state == WISH_HELD_AND_RELEASED || m_state == WISH_TAPPED; }
 };
 struct sFightNextMove { // size 0x18: a move that can follow
 	uint64 m_weapons PC_ONLY(__attribute__((aligned(8)))); // 0x00
@@ -60,8 +74,10 @@ struct sFightNextMove { // size 0x18: a move that can follow
 	uint8 m_numKeys; // 0x0D
 	uint8 m_opponentMove; // 0x0E, 0xFF any, from 0xF0 on a group of moves
 	uint8 m_dir : 3; // 0x0F, eFightDir: where the ped stands seen from the opponent
-	// bOtherMove turns the condition of m_opponentMove round
-	uint8 bUnk0F_3 : 1, bUnk0F_4 : 1, bUnk0F_5 : 1, bOtherMove : 1;
+	// names ours. bAtOnce: begins as soon as its keys are done, not at the end of the move before; bTimesOfMove: the
+	// times of the keys count from the beginning of the move, otherwise from the first key; bKeysInOrder: one key
+	// after the other, without times; bOtherMove turns the condition of m_opponentMove round
+	uint8 bAtOnce : 1, bTimesOfMove : 1, bKeysInOrder : 1, bOtherMove : 1;
 	uint8 m_combo : 4; // 0x10
 	bool CheckOpponent(class cPedFight *fight); // 0x1240D8
 	bool IsOpponentGroup(int32 group); // 0x124198
@@ -88,14 +104,15 @@ struct sFightMove { // size 0x40
 	bool bIsDeath : 1; // 37
 	uint16 m_hitMode : 2;
 	bool bCannotBeHit : 1;
-	bool bUnk28_41 : 1;
-	bool bUnk28_42 : 1;
-	bool bUnk28_43 : 1;
+	// names ours, after the moves that have them
+	bool bIsShovedFall : 1; // flies back after a push
+	bool bOnFloor : 1;
+	bool bCanBeSlowed : 1; // held from behind; much slower with gbSlowFights
 	// 1: the attack timer of the player runs until the end of the animation, 2: the ped is off balance
 	// (CPed::IsOffBalance)
-	uint16 m_unk28_44 : 2;
+	uint16 m_downFlags : 2;
 	uint16 unk_28_46 : 2;
-	int32 GetUnk28_45() { return m_unk28_44 & 2; }
+	int32 LosesBalance() { return m_downFlags & 2; }
 	uint8 m_opponentMove; // 0x2E, the move of the other one, 0xFF = none
 	uint8 m_numNext; // 0x2F
 	uint8 m_numWeapons; // 0x30
@@ -113,21 +130,21 @@ struct sFightMove { // size 0x40
 	int32 GetStartEffect() { return m_startEffect; }
 	int32 GetHitEffect() { return m_hitEffect; }
 	int32 GetLookMode() { return m_lookMode; }
-	bool GetUnk28_44() { return m_unk28_44 & 1; }
+	bool DelaysAttack() { return m_downFlags & 1; }
 	bool GetHold_(); // 0x4726E8, the same as GetHold, not inline at the player
 	bool GetBlock(); // 0x4726D0
 };
 enum eSpecialFightMove { // index of sFightMoves::m_special
 	SPECIALMOVE_IDLE,
 	SPECIALMOVE_IDLE2,
-	SPECIALMOVE_2,
+	SPECIALMOVE_ROUNDHOUSE,
 	SPECIALMOVE_FLEE,
 	SPECIALMOVE_DEAD,
 	SPECIALMOVE_DIE,
-	SPECIALMOVE_6,
-	SPECIALMOVE_7,
-	SPECIALMOVE_8,
-	SPECIALMOVE_9,
+	SPECIALMOVE_FORWARD,
+	SPECIALMOVE_BACKWARD,
+	SPECIALMOVE_LEFT,
+	SPECIALMOVE_RIGHT,
 	SPECIALMOVE_BLOCKED,
 	SPECIALMOVE_FALL
 };
@@ -260,7 +277,7 @@ public: // size 0x2C, vtable 0x48F6E0
 	// 0x125830
 	void DoHitEffects(
 		CEntity *victim, int32 move, eWeaponType weapon, const CVector &pos, const CVector &dir, float force);
-	bool unk_125F78();
+	bool IsInShovedFall();
 	bool IsBusy(CPed *ped); // 0x125FC0
 	void LimitSpeed(CPed *ped, CVector2D &speed); // 0x126060
 	bool IsBlocking(); // name ours

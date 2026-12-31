@@ -325,13 +325,13 @@ CRunningScript::CommandSetCarCruiseSpeed(int32 command)
 	return 0;
 }
 
-// 4FA SET_CAR_FLAG26828
+// 4FA SET_CAR_MAY_USE_DISABLED_ROADS
 int32
-CRunningScript::CommandSetCarFlag26828(int32 command)
+CRunningScript::CommandSetCarMayUseDisabledRoads(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	pVehicle->bUnk268_28 = (uint8)ScriptParams[1];
+	pVehicle->bMayUseDisabledRoads = (uint8)ScriptParams[1];
 	return 0;
 }
 
@@ -1299,112 +1299,112 @@ CRunningScript::CommandCreateRandomCarForCarPark(int32 command)
 					// Every number that the original names, read out of its comparisons; the negative ones are cars
 					// that are not in this game (names not known)
 					switch (model) {
-					case -960:
-					case 172:
-					case 175:
-					case 176:
-					case 180:
-					case 192:
-					case 195:
-					case 196:
-					case 199:
-					case 201:
-					case 203:
+					case MI_CAR_960:
+					case MI_CHEETAH:
+					case MI_BANSHEE:
+					case MI_PEREN:
+					case MI_BOBCAT:
+					case MI_ESPERANT:
+					case MI_GLENDALE:
+					case MI_GREENWOO:
+					case MI_IDAHO:
+					case MI_MANANA:
+					case MI_OCEANIC:
 					case MI_STALLION:
-					case 210:
-					case 211:
+					case MI_PONY:
+					case MI_SENTINEL:
 					case MI_PCJ600:
-					case 223:
-					case 224:
+					case MI_MOONBEAM:
+					case MI_RUMPO:
 					case MI_TAXI:
-					case 229:
-					case 253:
-					case 254:
-					case 270:
-					case 271:
-					case 272:
-					case 276: break;
-					case -1000:
-					case -999:
-					case -998:
-					case -997:
-					case -996:
-					case -995:
-					case -994:
-					case -993:
-					case -992:
-					case -991:
-					case -990:
-					case -989:
-					case -988:
-					case -987:
-					case -986:
-					case -985:
-					case -984:
-					case -973:
-					case -972:
-					case -971:
-					case -969:
-					case -968:
-					case -967:
-					case -966:
-					case -965:
-					case -964:
-					case -962:
-					case -961:
-					case -959:
-					case -958:
-					case -957:
-					case -956:
-					case -955:
-					case -943:
-					case -937:
-					case 174:
-					case 182:
-					case 183:
-					case 185:
-					case 187:
-					case 193:
-					case 194:
-					case 197:
-					case 200:
-					case 204:
-					case 207:
-					case 209:
-					case 214:
-					case 215:
-					case 216:
-					case 218:
-					case 219:
-					case 220:
-					case 227:
-					case 228:
-					case 232:
-					case 234:
-					case 235:
-					case 236:
-					case 237:
-					case 238:
-					case 239:
-					case 241:
-					case 243:
-					case 244:
-					case 245:
-					case 246:
-					case 248:
-					case 249:
-					case 250:
-					case 257:
-					case 258:
-					case 259:
-					case 261:
-					case 266:
-					case 269:
-					case 273:
-					case 275:
-					case 277:
-					case 278:
-					case 280: model = -1; break;
+					case MI_FAGGIO:
+					case MI_VIRGO:
+					case MI_STINGER:
+					case MI_INFERNUS:
+					case MI_REGINA:
+					case MI_SABRE:
+					case MI_WASHING: break;
+					case MI_CADDY_VC:
+					case MI_TRUCK_999:
+					case MI_CAR_998:
+					case MI_DINGHY_VC:
+					case MI_SEASPAR_VC:
+					case MI_SPARROW_VC:
+					case MI_VOODOO_VC:
+					case MI_CAR_993:
+					case MI_SIREN_992:
+					case MI_PHEONIX_VC:
+					case MI_CAR_990:
+					case MI_LOVEFIST:
+					case MI_CAR_988:
+					case MI_CAR_987:
+					case MI_CAR_986:
+					case MI_CAR_985:
+					case MI_RCBARON:
+					case MI_VCNMAV_VC:
+					case MI_RCRAIDER:
+					case MI_RCGOBLIN:
+					case MI_SCOOTER_969:
+					case MI_SCOOTER_968:
+					case MI_BFINJECT_VC:
+					case MI_BUS:
+					case MI_HEARSE:
+					case MI_MAVERICK_VC:
+					case MI_DEADDODO:
+					case MI_CAR_961:
+					case MI_BORGNINE:
+					case MI_SECURICA_VC:
+					case MI_TOPFUN_VC:
+					case MI_CAR_956:
+					case MI_CAR_955:
+					case MI_RCBANDIT:
+					case MI_KAUFMAN:
+					case MI_BAGGAGE:
+					case MI_BURRITO:
+					case MI_CABBIE:
+					case MI_SPEEDER2:
+					case MI_DELUXO:
+					case MI_FBICAR:
+					case MI_FIRETRUCK:
+					case MI_HERMES:
+					case MI_LANDSTAL:
+					case MI_VICECHEE:
+					case MI_POLICE:
+					case MI_PATRIOT:
+					case MI_REEFER:
+					case MI_SPEEDER:
+					case MI_LINERUN:
+					case MI_BARRACKS:
+					case MI_PREDATOR:
+					case MI_FLATBED:
+					case MI_AMBULAN:
+					case MI_STRETCH:
+					case MI_FREEWAY:
+					case MI_ENFORCER:
+					case MI_BOXVIL:
+					case MI_BENSON:
+					case MI_COACH:
+					case MI_MULE:
+					case MI_VOODOO:
+					case MI_TRASH:
+					case MI_YANKEE:
+					case MI_MRWHOOP:
+					case MI_SANDKING:
+					case MI_RHINO:
+					case MI_MARQUIS:
+					case MI_RIO:
+					case MI_TROPIC:
+					case MI_SQUALO:
+					case MI_JETMAX:
+					case MI_MESA:
+					case MI_POLMAV:
+					case MI_COMET:
+					case MI_GANGBUR:
+					case MI_SABRETB:
+					case MI_HUNTER:
+					case MI_COASTG:
+					case MI_SKIMMER:
+					case MI_AIRTRAIN: model = -1; break;
 					default: model = -1; break;
 					}
 				} else
@@ -2243,7 +2243,7 @@ CRunningScript::CommandIsCarACar(int32 command)
 	CollectParameters(&m_nIp, 1);
 	CVehicle *pVeh = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	bResult = false;
-	if (pVeh->GetModelIndex() >= 170)
+	if (pVeh->GetModelIndex() >= MI_6ATV)
 		bResult = (uint32)pVeh->GetModelIndex() <= (uint32)-948;
 	UpdateCompareFlag(bResult != false);
 	return 0;
@@ -2316,7 +2316,7 @@ CRunningScript::CommandPushCarByChar(int32 command)
 	pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	pVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * pPed->m_fMass,
 		pPed->GetPosition().x - pVehicle->GetPosition().x, pPed->GetPosition().y - pVehicle->GetPosition().y, 0.0f);
-	DMAudio.PlayOneShot(pVehicle->m_audioEntityId, 23, 0.0f);
+	DMAudio.PlayOneShot(pVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
 	return 0;
 }
 
@@ -2368,7 +2368,7 @@ CRunningScript::CommandWreckCar(int32 command)
 	car->m_fHealth = 0.0f;
 	if (car->IsCar()) {
 		car->Damage.FuckCarCompletely();
-		if (car->m_modelIndex != -943) { // the RC car
+		if (car->m_modelIndex != MI_RCBANDIT) { // the RC car
 			car->SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
 			car->SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
 			car->SetDoorDamage(CAR_BONNET, DOOR_BONNET);

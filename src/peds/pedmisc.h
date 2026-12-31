@@ -37,7 +37,6 @@ void RemoveAnimsFromAnimationBlock(RslElementGroup *group, const char *block);
 bool IsEntityPointerValid(CEntity *entity);
 bool IsPedPointerValid(CPed *ped);
 bool IsPedPointerValid_NotInWorld(CPed *ped);
-enum { MI_PGA = 91, MI_PGB = 92, MI_MOBILE = 330, MI_MINIGUN = 362, MI_MINIGUN2 = 366 }; // ok
 void PlayRandomAnimationsFromAnimBlock(CPed *ped, AssocGroupId group, uint32 firstAnim, int32 numAnims);
 #define MYRAND_MAX 0x7FFFFFFF
 #ifndef SQR
@@ -77,7 +76,6 @@ extern RslTexture *gpBloodPoolTex;
 #define GAME_SPEED_TO_CARAI_SPEED 60.0f
 #define DOOMAUTOAIMING_MAXDIST 9000.0f
 #define CAR_DRIVEBYAUTOAIMING_MAXDIST 2.5f
-enum { MI_VICE1 = 97, MI_VICE2, MI_VICE3, MI_VICE4, MI_VICE5, MI_VICE6, MI_VICE7, MI_VICE8 }; // LCS numbers
 // not the numbers of Vice City. 1, 2, 3..8, 12..18 from the code (3..8 play the reaction 51..56 = ANIM_STD_HIT_LHOOK..)
 enum PedFightMoves {
 	FIGHTMOVE_NULL,
@@ -119,12 +117,10 @@ extern const uint16 aHitSounds[][10]; // 0x3B3E80, name ours: sound of a fight m
 #define INT32_MAX 0x7FFFFFFF
 #define NUMPEDROUTES 200
 #define ENTER_CAR_MAX_DIST 50.0f // 30 in Vice City and LCS
-enum { MI_FIRST_VEHICLE = 130, MI_LAST_VEHICLE = 217 }; // 87 vehicle models (CCivilianPed::CCivilianPed)
 #define FLT_MAX 3.402823466e+38f
 #define AEHANDLE_IS_OK(h) ((h) >= 0)
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 448
-enum { AREA_MALL = 4 };
 void Error(const char *format, ...);
 extern const int32 gFrequencyOfAttractorAttempt; // 0x3D8AEC
 extern const float gDistanceToSeekAttractors, gMaxDistanceToAttract; // 0x3D8ADC, 0x3D8AE0
@@ -155,7 +151,7 @@ faststrcmp(const char *str1, const char *str2)
 }
 // ok (CPed::Fight, ChooseAttackAI)
 const int32 FIGHTMOVE_MELEE1 = 9, FIGHTMOVE_MELEE2 = 10, FIGHTMOVE_MELEE3 = 11, FIGHTMOVE_IDLE2NORM = 19;
-#define NUM_STD_ANIMS ((AnimationId)169)
+#define NUM_STD_ANIMS (ANIM_STD_KO_SKID_FRONT)
 int32 GetPedState(CPhysical *ped); // 0x1BA200
 extern int32 idleAnimBlockIndex; // 0x3D902C
 

@@ -22,6 +22,8 @@ enum eItems {
 	NUM_HUD_ITEMS
 };
 enum DRAW_FADE_STATE { HUD_WANTED_FADING = 0, HUD_ENERGY_FADING, HUD_SCORE_FADING, HUD_WEAPON_FADING };
+// the names of zones and vehicles and the help messages; names ours
+enum eTextState { TEXT_HIDDEN, TEXT_SHOWN, TEXT_FADING_IN, TEXT_FADING_OUT, TEXT_CHANGING };
 enum FadeState { FADED_OUT = 0, START_FADE_OUT, FADING_IN, FADING_OUT, FADE_DISABLED = 5 };
 enum eSprites {
 	HUD_FIST = 0,
@@ -60,7 +62,7 @@ public:
 	uint16 m_PagerMessage[256]; // 0x221E
 	int32 m_ZoneNameTimer; // 0x2420
 	int32 m_ZoneFadeTimer; // 0x2424
-	int32 m_ZoneState; // 0x2428
+	int32 m_ZoneState; // 0x2428, eTextState
 	int32 m_Wants_To_Draw_Hud; // 0x242C
 	int32 mAlwaysAllowHelpText; // 0x2430
 	int32 m_Wants_To_Draw_3dMarkers; // 0x2434
@@ -71,7 +73,7 @@ public:
 	uint16 m_HelpMessageToPrint[HELP_MSG_LENGTH]; // 0x2870
 	int32 m_HelpMessageTimer; // 0x2A70
 	int32 m_HelpMessageFadeTimer; // 0x2A74
-	int32 m_HelpMessageState; // 0x2A78
+	int32 m_HelpMessageState; // 0x2A78, eTextState
 	int32 m_HelpMessageQuick; // 0x2A7C
 	int32 m_HelpMessageDisplayForever; // 0x2A80
 	float m_HelpMessageDisplayTime; // 0x2A84
@@ -79,7 +81,7 @@ public:
 	uint16 *m_pLastVehicleName; // 0x2A8C
 	int32 m_VehicleNameTimer; // 0x2A90
 	int32 m_VehicleFadeTimer; // 0x2A94
-	int32 m_VehicleState; // 0x2A98
+	int32 m_VehicleState; // 0x2A98, eTextState
 	uint16 *m_pVehicleNameToPrint; // 0x2A9C
 	uint32 m_LastTimeEnergyLost; // 0x2AA0
 	int32 m_EnergyLostTimer; // 0x2AA4

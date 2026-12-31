@@ -873,18 +873,18 @@ CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 id)
 		return 1;
 	if (id == MI_TRAIN)
 		n = 3;
-	else if (id == 194)
+	else if (id == MI_FIRETRUCK)
 		n = 2;
-	else if (id == 275)
+	else if (id == MI_HUNTER)
 		n = 1;
 	else
 		n = (uint8)mi->m_numDoors; // read unsigned here, signed everywhere else
 	if (n == 0) {
-		if (id == -943 || id == 174)
+		if (id == -943 || id == MI_BAGGAGE)
 			return 0;
 		return 1;
 	}
-	if (id == 237)
+	if (id == MI_COACH)
 		return 8;
 	return n - 1;
 }

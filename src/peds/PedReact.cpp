@@ -28,7 +28,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		GetPedState() != PED_FLEE_ENTITY && GetPedState() != PED_AIM_GUN) {
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
-		Say(118, 1500);
+		Say(SOUND_PED_HANDS_COWER, 1500);
 		m_pLookTarget = pedWithGun;
 		m_pLookTarget->RegisterReference((CEntity **)&m_pLookTarget);
 		SetMoveState(PEDMOVE_NONE);
@@ -50,7 +50,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		GetPedState() != PED_AIM_GUN && GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 		SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
-		Say(118);
+		Say(SOUND_PED_HANDS_COWER);
 		m_pLookTarget = pedWithGun;
 		m_pLookTarget->RegisterReference((CEntity **)&m_pLookTarget);
 		SetMoveState(PEDMOVE_NONE);

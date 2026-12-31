@@ -156,7 +156,7 @@ IsAimTargetAttackingPlayer(tAimTarget *target)
 		CEntity *pointGunAt = ped->m_pPointGunAt;
 		if (pointGunAt == FindPlayerPed())
 			return true;
-		if (ped->m_nPedState == 41)
+		if (ped->m_nPedState == PED_ABSEIL)
 			return true;
 		switch (ped->m_objective) {
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
@@ -299,7 +299,7 @@ FindAimTarget(CPlayerPed *player)
 			CPlayerPed::bDontAllowWeaponChange = true;
 			player->SetPointGunAt(target, true);
 			if (target->IsPed() && !((CPed *)target)->bNeverEverTargetThisPed)
-				player->Say(116);
+				player->Say(SOUND_PED_AIMING);
 		}
 	} else {
 		int32 priority;
@@ -378,7 +378,7 @@ FindNextAimTarget(CPlayerPed *player, int32 left)
 {
 	CollectAimTargets(player);
 	if (HasAimTargetForSkipping(player)) {
-		if (player->m_nPedState == 17)
+		if (player->m_nPedState == PED_FIGHT)
 			SkipAimTargets(player);
 		else
 			SkipAimTargets2(player);
@@ -484,7 +484,8 @@ CollectAimTargets(CPlayerPed *player)
 					CGame::nastyGame && ped == player->m_pPointGunAt ||
 					!CGame::nastyGame && ped == player->m_pLastTarget) &&
 				(CGame::nastyGame ||
-					ped->GetPedState() != 45 && ped->GetPedState() != 48 && ped->GetPedState() != 46)) {
+					ped->GetPedState() != PED_FALL && ped->GetPedState() != PED_DIVE_AWAY &&
+						ped->GetPedState() != PED_GETUP)) {
 				if ((!ped->InVehicle() == true ||
 						ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) &&
 					(ped->m_leader != player || ped->bCanBeTargetedByLeader) && !ped->bNeverEverTargetThisPed)
@@ -503,7 +504,8 @@ CollectAimTargets(CPlayerPed *player)
 						CGame::nastyGame && ped == player->m_pPointGunAt ||
 						!CGame::nastyGame && ped == player->m_pLastTarget) &&
 					(CGame::nastyGame ||
-						ped->GetPedState() != 45 && ped->GetPedState() != 48 && ped->GetPedState() != 46)) {
+						ped->GetPedState() != PED_FALL && ped->GetPedState() != PED_DIVE_AWAY &&
+							ped->GetPedState() != PED_GETUP)) {
 					if ((!ped->InVehicle() || ped->m_pMyVehicle && ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE) &&
 						(ped->m_leader != player || ped->bCanBeTargetedByLeader) && !ped->bNeverEverTargetThisPed)
 						AddAimTarget(player, ped, range);

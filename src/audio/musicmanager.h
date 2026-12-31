@@ -1,17 +1,32 @@
 // cMusicManager: radio stations, ambience, cutscene and front end music
 #pragma once
+#include "radiostations.h"
 #include "audio_enums.h"
 #include "vector.h"
 #include "stl.h"
 enum eStreamedSounds { // 0 to 8: radio stations, 9 to 30: ambience
-	STREAMED_SOUND_RADIO_0 = 0,
-	STREAMED_SOUND_CITY_AMBIENT = 9,
-	STREAMED_SOUND_WATER_AMBIENT = 10,
-	STREAMED_SOUND_HAVANA_CITY_AMBIENT = 12,
-	STREAMED_SOUND_HAVANA_WATER_AMBIENT = 13,
-	STREAMED_SOUND_HAVANA_BEACH_AMBIENT = 14,
-	STREAMED_SOUND_STRIPCLUB_AMBIENT = 16,
-	STREAMED_SOUND_MALIBU_AMBIENT = 17,
+	STREAMED_SOUND_RADIO_FLASH_FM,
+	STREAMED_SOUND_RADIO_VROCK,
+	STREAMED_SOUND_RADIO_PARADISE_FM,
+	STREAMED_SOUND_RADIO_VCPR,
+	STREAMED_SOUND_RADIO_VCFL,
+	STREAMED_SOUND_RADIO_WAVE_103,
+	STREAMED_SOUND_RADIO_FRESH_105,
+	STREAMED_SOUND_RADIO_ESPANTOSO,
+	STREAMED_SOUND_RADIO_EMOTION,
+	// ambience, as in Vice City
+	STREAMED_SOUND_CITY_AMBIENT,
+	STREAMED_SOUND_WATER_AMBIENT,
+	STREAMED_SOUND_BEACH_AMBIENT,
+	STREAMED_SOUND_HAVANA_CITY_AMBIENT,
+	STREAMED_SOUND_HAVANA_WATER_AMBIENT,
+	STREAMED_SOUND_HAVANA_BEACH_AMBIENT,
+	STREAMED_SOUND_MALL_AMBIENT,
+	STREAMED_SOUND_STRIPCLUB_AMBIENT,
+	STREAMED_SOUND_MALIBU_AMBIENT,
+	STREAMED_SOUND_HOTEL_AMBIENT,
+	STREAMED_SOUND_DIRTRING_AMBIENT,
+	STREAMED_SOUND_LAW4RIOT_AMBIENT,
 	STREAMED_SOUND_RADIO_POLICE = 32,
 	STREAMED_SOUND_MISSION_COMPLETED = 109,
 	STREAMED_SOUND_110 = 110,
@@ -19,7 +34,6 @@ enum eStreamedSounds { // 0 to 8: radio stations, 9 to 30: ambience
 	TOTAL_STREAMED_SOUNDS = 112,
 	NO_TRACK = 113
 };
-enum { NUM_RADIOS = 9, RADIO_OFF = 9 };
 struct sAmbientZone { // size 0x20, new in VCS, name ours: a round area with its own ambience track
 	CVector position; // 0x0
 	int32 radius; // 0x10
@@ -38,10 +52,10 @@ public: // size 0xC
 };
 class cMusicStreamer {
 public: // static functions around the stream part of SampleManager
-	static void Initialise(); // 18CC48, empty, name ours
+	static void Init(); // 18CC48, empty
 	static bool IsFilePlaying(); // 18CB18, no argument is passed (later tables: bool)
-	static void StopFile(bool unk); // 18CB40
-	static void StopFileNow(bool unk); // 18CB60, name ours: the same as StopFile
+	static void StopPlayFile(bool unk); // 18CB40
+	static void StopFileNow(bool unk); // 18CB60the same as StopPlayFile
 	static void SetVolumeAndPan(uint8 volume, uint8 pan, uint8 unk, uint8 effect, uint8 secondStream); // 18CB80
 	static void PlayFile(uint8 &unk1, int32 file, uint32 pos, bool preload, int32 unk2); // 18CBE8
 	static void PlayPreLoadedFile(); // 18CC28
@@ -97,7 +111,7 @@ public: // size 0x61C
 	uint32 m_bClockTickPlaying; // 0x5E8, set by the clock tick sound (ProcessFrontEnd): mission audio is ducked
 	bool8 m_bRestoreUserTracks; // 0x5EC
 	uint32 m_nStationNameDelay; // 0x5F0
-	bool8 unk_5F4;
+	bool8 m_bTrackServiced;
 	_STL::vector<sAmbientZone> m_ambientZones; // 0x5F8
 	int32 m_nSavedRadioPosition; // 0x608, position returned by cAudioManager::GetRadioPosition
 	bool8 m_bHasSavedRadioPosition; // 0x60C

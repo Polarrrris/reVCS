@@ -1,6 +1,7 @@
 // A texture with its colours and smaller pictures as a list for the DMA controller that can be called again and again.
 // Nothing in the game calls it; names ours. The same steps as LoadTexture and LoadClut in Display.cpp
 #include "display.h"
+#include "pixelformats.h"
 
 // 0x266608
 void UploadTexture(
@@ -69,11 +70,11 @@ cTextureListMaker::Make(const sTextureDescription *texture, uint64 *tex0) // 0x2
 	if (texture->m_clut) {
 		uint32 clutBits;
 		switch (texture->m_clutFormat) {
-		case 0: clutBits = 32; break;
-		case 2:
-		case 10: clutBits = 16; break;
+		case PSM_CT32: clutBits = 32; break;
+		case PSM_CT16:
+		case PSM_CT16S: clutBits = 16; break;
 		}
-		if (texture->m_format == 0x13)
+		if (texture->m_format == PSM_T8)
 			UploadTexture(
 				list, texture->m_clutFormat, 4, 4, clutBits << 5, texture->m_clut, m_clutSpace[texture->m_context]);
 		else
@@ -87,15 +88,15 @@ cTextureListMaker::Make(const sTextureDescription *texture, uint64 *tex0) // 0x2
 		const uint8 *data = texture->m_data;
 		uint32 bitsPerPixel;
 		switch (texture->m_format) {
-		case 0: bitsPerPixel = 32; break;
-		case 1: bitsPerPixel = 24; break;
-		case 2:
-		case 10: bitsPerPixel = 16; break;
-		case 0x13:
-		case 0x1B: bitsPerPixel = 8; break;
-		case 0x14:
-		case 0x24:
-		case 0x2C: bitsPerPixel = 4; break;
+		case PSM_CT32: bitsPerPixel = 32; break;
+		case PSM_CT24: bitsPerPixel = 24; break;
+		case PSM_CT16:
+		case PSM_CT16S: bitsPerPixel = 16; break;
+		case PSM_T8:
+		case PSM_T8H: bitsPerPixel = 8; break;
+		case PSM_T4:
+		case PSM_T4HL:
+		case PSM_T4HH: bitsPerPixel = 4; break;
 		}
 		uint32 w = texture->m_logWidth, h = texture->m_logHeight;
 		uint32 space = m_textureSpace[texture->m_context];

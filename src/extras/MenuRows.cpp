@@ -32,7 +32,7 @@ public:
 	{
 		if (m_option == OWN_ORIGINAL && input == TRIGGER_OK_PRESSED) {
 			LikeTheOriginal();
-			DMAudio.PlayFrontEndSound(0xC4, 0);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 			cMenu::Instance()->GetPageWithFocus()->UpdateValues();
 			return;
 		}

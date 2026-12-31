@@ -185,7 +185,7 @@ extern struct cNetGame { // 0x6EDEC0, name ours
 	cNetWaypoints m_waypoints; // 0xD4
 	cNetHalos m_halos; // 0xFC
 	uint8 unk_110[0xC];
-	int32 unk_11C; // nothing is sent without it
+	int32 m_nIsOnline; // nothing is sent without it
 	uint8 unk_120[0xC];
 	int32 m_teamScores[2]; // 0x12C
 	tNetEventStack *m_events; // 0x134, of the scripts
@@ -268,13 +268,13 @@ public: // vtable 0x48F200, size 0x294
 	float m_fGasPedal; // 0xB8
 	float unk_BC;
 	bool8 bIsHandbrakeOn; // 0xC0
-	uint8 unk_C1;
+	uint8 m_bCannotBeEntered;
 	uint8 m_nStatus; // 0xC2, eEntityStatus
 	uint8 m_nCarHornTimer; // 0xC3
 	uint8 m_nCurrentGear; // 0xC4
 	float unk_C8;
 	// 0xCC, names ours; bit 1: a player outside may take the vehicle
-	uint8 bHasDriver : 1, bDrivenByPlayer : 1, unk_CC_2 : 1, bIsDrowning : 1;
+	uint8 bHasDriver : 1, bDrivenByPlayer : 1, bEngineOn : 1, bIsDrowning : 1;
 	// 0xCE m_nLastDriver negative: the vehicle can be taken without the tests of the doors
 	int8 m_nDriver; // number of the player
 	int8 m_nLastDriver;
@@ -310,6 +310,21 @@ public: // vtable 0x48F200, size 0x294
 	bool GetSkidmarkFlag(int32 bit) { return (m_wheelSkidmarkFlags >> bit) & 1; }
 };
 void *StatesType();
+enum eNetKind { // cNetPedStates::GetKind; names ours, after the classes
+	NETKIND_PLAYER,
+	NETKIND_PED,
+	NETKIND_CAR,
+	NETKIND_BIKE,
+	NETKIND_HELI,
+	NETKIND_BLIP,
+	NETKIND_TEXT_SPRITE,
+	NETKIND_PICKUP,
+	NETKIND_BOAT,
+	NETKIND_AIRPLANE,
+	NETKIND_BICYCLE,
+	NETKIND_QUAD,
+	NETKIND_METER
+};
 class cNetPedStates {
 public: // queue of the received states
 	typedef _STL::pair<tNetTime, cNetState *> tEntry;
@@ -323,7 +338,7 @@ public: // queue of the received states
 	uint16 m_nNumber; // 0x8, of the thing among those of its owner
 	tNetTime m_time; // 0xA
 	tNetTime m_startTime; // 0xE, when the owner got it; older states are not taken any more
-	tNetTime unk_12;
+	tNetTime m_sentTime;
 	tQueue m_states; // 0x18, the received states
 	tQueue m_shown;  // 0x48, states made from them for the times between
 	cNetState *m_pCurrent; // 0x78, result of Find for m_time or nil
@@ -343,8 +358,8 @@ public: // queue of the received states
 	uint16 GetLastNumber() const { return m_nLastNumber; }
 	uint8 GetUnk1() const { return unk_1; }
 	tNetTime GetFirstTime() { return m_states.front().first; }
-	tNetTime GetSentTime() const { return unk_12; }
-	void SetSentTime(tNetTime t) { unk_12 = t; }
+	tNetTime GetSentTime() const { return m_sentTime; }
+	void SetSentTime(tNetTime t) { m_sentTime = t; }
 	bool IsOwnedFromStart() const { return m_nLastPlayer == -1; }
 	void ForgetLastOwner() { m_nLastPlayer = -1; }
 	void SetLastPlayer(int32 player) { m_nLastPlayer = player; }
@@ -655,7 +670,7 @@ End(T (&a)[N])
 class CAutomobile;
 class cNetFourWheelerState : public cNetVehicleState {
 public: // vtable 0x48F6D0, size 0x370
-	uint16 unk_2A0;
+	uint16 m_hydraulicState;
 	tNetDoorState m_doors[6]; // 0x2B0, eDoors
 	cNetFourWheelerState();  // 0x3A30C0
 	cNetFourWheelerState(CAutomobile *car); // 0x3A3330
@@ -728,7 +743,7 @@ template<int32 N> struct tNetChanges { // one bit for each member that is sent; 
 	operator uint32 *() { return flags; }
 };
 // vtable 0x48F5F0; its base 0x48F668
-class cNetAirplaneStates : public tNetStates<cNetFourWheelerStates, cNetAirplaneState, 9, AirplaneType> {
+class cNetAirplaneStates : public tNetStates<cNetFourWheelerStates, cNetAirplaneState, NETKIND_AIRPLANE, AirplaneType> {
 public:
 	cNetAirplaneStates(); // 0x11D690
 	cNetAirplaneStates(CAirplane *plane); // 0x11D6E0
@@ -794,13 +809,13 @@ public: // vtable 0x4913E0, size 0x2B0
 	void Compare(cNet##kind##State *state, cNet##kind##State *old, int32 dt, changes *c); \
 	void WriteState(cNetWriter *writer, cNet##kind##State *state, changes *c)
 // vtable 0x48FA90, 0x176908 to 0x176E4F
-class cNetBoatStates : public tNetStates<cNetVehicleStates, cNetBoatState, 8, BoatType> {
+class cNetBoatStates : public tNetStates<cNetVehicleStates, cNetBoatState, NETKIND_BOAT, BoatType> {
 public:
 	NET_VEHICLE_STATES(Boat, CBoat, tNetBoatChanges);
 	virtual void FindNodes() {} // 0x4739B8
 };
 // vtable 0x48F188, 0x103150 to 0x103BD7
-class cNetBicycleStates : public tNetStates<cNetVehicleStates, cNetBicycleState, 10, BicycleType> {
+class cNetBicycleStates : public tNetStates<cNetVehicleStates, cNetBicycleState, NETKIND_BICYCLE, BicycleType> {
 public:
 	RslNode *m_aNodes[10]; // 0xD0
 	float m_aSuspensionSpringRatio[4]; // 0xF8, of the state shown last
@@ -809,7 +824,7 @@ public:
 	virtual void FindNodes(); // 0x103B90
 };
 // vtable 0x491378, 0x399830 to 0x39CC17, size 0x120
-class cNetBikeStates : public tNetStates<cNetVehicleStates, cNetBikeState, 3, BikeType> {
+class cNetBikeStates : public tNetStates<cNetVehicleStates, cNetBikeState, NETKIND_BIKE, BikeType> {
 public:
 	float m_aSuspensionSpringRatio[4]; // 0xD0, of the state shown last
 	RslNode *m_aNodes[10]; // 0xE0
@@ -836,7 +851,7 @@ public: // vtable 0x4907C8, size 0x370
 	cNetQuadState(CQuad *vehicle); // 0x2B5DC0
 };
 // vtable 0x490760; its base 0x4907D8
-class cNetQuadStates : public tNetStates<cNetFourWheelerStates, cNetQuadState, 11, QuadType> {
+class cNetQuadStates : public tNetStates<cNetFourWheelerStates, cNetQuadState, NETKIND_QUAD, QuadType> {
 public:
 	cNetQuadStates(); // 0x2B5E40
 	cNetQuadStates(CQuad *vehicle); // 0x2B5E90
@@ -859,7 +874,7 @@ public: // vtable 0x491CA0, size 0x370
 	cNetHeliState(CHeli *vehicle); // 0x4038B0
 };
 // vtable 0x491C38; its base 0x491CB0
-class cNetHeliStates : public tNetStates<cNetFourWheelerStates, cNetHeliState, 4, HeliType> {
+class cNetHeliStates : public tNetStates<cNetFourWheelerStates, cNetHeliState, NETKIND_HELI, HeliType> {
 public:
 	cNetHeliStates(); // 0x403930
 	cNetHeliStates(CHeli *vehicle); // 0x403980
@@ -915,7 +930,7 @@ struct tNetCarChanges {
 	tNetCarChanges(uint32 value) { memset(this, value, sizeof(*this)); }
 };
 // vtable 0x4910E8; its base 0x491160; size 0x1D8
-class cNetCarStates : public tNetStates<cNetFourWheelerStates, cNetCarState, 2, AutomobileType> {
+class cNetCarStates : public tNetStates<cNetFourWheelerStates, cNetCarState, NETKIND_CAR, AutomobileType> {
 public:
 	tNetDamage m_damage; // 0x1A8, what is shown now
 	float m_aSuspensionSpringRatio[4]; // 0x1C0, of the state shown last

@@ -114,7 +114,7 @@ CRunningScript CTheScripts::ScriptsArray[MAX_NUM_SCRIPTS];
 int32 CTheScripts::MultiScriptArray[MAX_NUM_MISSION_SCRIPTS];
 tBuildingSwap CTheScripts::BuildingSwapArray[MAX_NUM_BUILDING_SWAPS];
 CEntity *CTheScripts::InvisibilitySettingArray[MAX_NUM_INVISIBILITY_SETTINGS];
-int32 CTheScripts::unk_740C08; // 0x740C08, behind CTheScripts::StoredWeapons, name ours
+int32 CTheScripts::NumberOfWeaponsToReturn; // 0x740C08, behind CTheScripts::StoredWeapons, name ours
 
 CMissionCleanup::CMissionCleanup() { Init(); }
 
@@ -286,7 +286,7 @@ CMissionCleanup::Process(CRunningScript *script, bool bKeepExtraColour)
 	TheCamera.SetWideScreenOff();
 	CHud::Instance()->SetFreezeDuration(0);
 	CHud::Instance()->SetFreezeState(0);
-	if (CGame::currArea == 0 || bKeepExtraColour)
+	if (CGame::currArea == AREA_MAIN_MAP || bKeepExtraColour)
 		pTimeCycle->StopExtraColour(false);
 	for (i = 0; i < MISSION_AUDIO_SLOTS; i++)
 		DMAudio.ClearMissionAudio(i);
@@ -1973,8 +1973,8 @@ CRunningScript::CheckDamagedWeaponType(int32 actual, int32 type)
 		case WEAPONTYPE_CHAINSAW:
 		case WEAPONTYPE_GRENADE:
 		case WEAPONTYPE_DETONATOR_GRENADE:
-		case WEAPONTYPE_UNK_14:
-		case WEAPONTYPE_UNK_15:
+		case WEAPONTYPE_LANDMINE:
+		case WEAPONTYPE_NAVALMINE:
 		case WEAPONTYPE_TEARGAS:
 		case WEAPONTYPE_MOLOTOV:
 		case WEAPONTYPE_ROCKET:
@@ -1997,7 +1997,7 @@ CRunningScript::CheckDamagedWeaponType(int32 actual, int32 type)
 		case WEAPONTYPE_MINIGUN:
 		case WEAPONTYPE_DETONATOR:
 		case WEAPONTYPE_HELICANNON:
-		case WEAPONTYPE_UNK_38:
+		case WEAPONTYPE_BINOCULARS:
 		case WEAPONTYPE_CAMERA:
 		case WEAPONTYPE_EXPLOSION:
 		case WEAPONTYPE_UZI_DRIVEBY: return true;

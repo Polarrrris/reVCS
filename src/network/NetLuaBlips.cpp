@@ -179,24 +179,24 @@ DrawPickups(lua_State *L)
 						colour = 0xFFDFDFFF;
 					else if (pickup.m_eModelIndex == gpModelIndices->MI_PICKUP_BODYARMOUR)
 						colour = 0xBFFFBFFF;
-					else if (pickup.m_eModelIndex >= 331 && pickup.m_eModelIndex <= 341)
+					else if (pickup.m_eModelIndex >= MI_BRASS_KNUCKLES && pickup.m_eModelIndex <= MI_CHAINSAW)
 						colour = 0xCFCFFFFF;
-					else if (pickup.m_eModelIndex >= 342 && pickup.m_eModelIndex <= 344)
+					else if (pickup.m_eModelIndex >= MI_GRENADE && pickup.m_eModelIndex <= MI_MOLOTOV)
 						colour = 0x9F9FFFFF;
-					else if (pickup.m_eModelIndex >= 346 && pickup.m_eModelIndex <= 347)
+					else if (pickup.m_eModelIndex >= MI_COLT45 && pickup.m_eModelIndex <= MI_PYTHON)
 						colour = 0xCFFF00FF;
-					else if (pickup.m_eModelIndex >= 349 && pickup.m_eModelIndex <= 351)
+					else if (pickup.m_eModelIndex >= MI_SHOTGUN && pickup.m_eModelIndex <= MI_STUBBY_SHOTGUN)
 						colour = 0x7FFF7FFF;
-					else if (pickup.m_eModelIndex >= 353 && pickup.m_eModelIndex <= 356)
+					else if (pickup.m_eModelIndex >= MI_TEC9 && pickup.m_eModelIndex <= MI_MP5)
 						colour = 0xFFFF7FFF;
-					else if (pickup.m_eModelIndex == 352 || pickup.m_eModelIndex == 348)
+					else if (pickup.m_eModelIndex == MI_M4 || pickup.m_eModelIndex == MI_RUGER)
 						colour = 0xFFCF7FFF;
-					else if (pickup.m_eModelIndex >= 359 && pickup.m_eModelIndex <= 362)
+					else if (pickup.m_eModelIndex >= MI_ROCKETLAUNCHER && pickup.m_eModelIndex <= MI_MINIGUN)
 						colour = 0xFF9FFFFF;
-					else if (pickup.m_eModelIndex >= 357 && pickup.m_eModelIndex <= 358)
+					else if (pickup.m_eModelIndex >= MI_SNIPERRIFLE && pickup.m_eModelIndex <= MI_LASERSCOPE)
 						colour = 0xFF7FCFFF;
-					else if (pickup.m_eModelIndex == gpModelIndices->MI_PICKUP_RACE[3] ||
-						pickup.m_eModelIndex == gpModelIndices->MI_PICKUP_RACE[4]) {
+					else if (pickup.m_eModelIndex == gpModelIndices->MI_PICKUP_GOOD_CAR ||
+						pickup.m_eModelIndex == gpModelIndices->MI_PICKUP_BAD_CAR) {
 						colour = 0xB5FC00FF;
 						scale = 3;
 					} else

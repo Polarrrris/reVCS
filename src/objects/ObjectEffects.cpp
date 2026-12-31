@@ -4,6 +4,7 @@
 #include "object.h"
 #include "particle.h"
 #include "general.h"
+#include "audio_enums.h"
 #include "audioscriptobject.h"
 #include "camera.h"
 
@@ -26,7 +27,7 @@ BreakEffect9(CVector pos, CObject *object, float amount)
 		const RslRGBA &colour = nFrameGen & 1 ? colours[0] : colours[1];
 		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(80, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_LIGHT_BREAK, pos, (uint32)object);
 }
 
 // glass, 10
@@ -46,7 +47,7 @@ BreakEffect10(CVector pos, CObject *object, float amount)
 		const RslRGBA &colour = nFrameGen & 1 ? colours[0] : colours[1];
 		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(80, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_LIGHT_BREAK, pos, (uint32)object);
 }
 
 // red and white pieces, like the traffic cone of LCS
@@ -72,7 +73,7 @@ void
 BreakEffect1(CVector pos, CObject *object, float amount)
 {
 	RedWhiteDebris(pos, object, amount);
-	PlayOneShotScriptObject(84, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, pos, (uint32)object);
 }
 
 void
@@ -95,7 +96,7 @@ BreakEffect2(CVector pos, CObject *object, float amount)
 		colour.b *= factor;
 		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(81, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, pos, (uint32)object);
 }
 
 void
@@ -118,7 +119,7 @@ BreakEffect3(CVector pos, CObject *object, float amount)
 		colour.b *= factor;
 		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(81, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, pos, (uint32)object);
 }
 
 // newspaper stand
@@ -144,7 +145,7 @@ BreakEffect5(CVector pos, CObject *object, float amount)
 				PARTICLE_DEBRIS, pos, dir * 0.5f, nil, 0.1f, colours2[nFrameGen & 3], rotationSpeed, 0, 1, 0);
 		}
 	}
-	PlayOneShotScriptObject(83, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, pos, (uint32)object);
 }
 
 void
@@ -163,7 +164,7 @@ BreakEffect4(CVector pos, CObject *object, float amount)
 		const RslRGBA &colour = nFrameGen & 1 ? colours[0] : colours[1];
 		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(83, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, pos, (uint32)object);
 }
 
 // a cloud that sinks slowly
@@ -186,7 +187,7 @@ BreakEffect7(CVector pos, CObject *object, float amount)
 		colour.b *= factor;
 		CParticle::AddParticle(PARTICLE_DRY_ICE, pos, dir, nil, size, colour, rotationSpeed, 0, frame, 0);
 	}
-	PlayOneShotScriptObject(40, pos, (uint32)object);
+	PlayOneShotScriptObject(SCRIPT_SOUND_OBJECT_DUST, pos, (uint32)object);
 }
 
 // a ring of heat haze, seen from the front
@@ -207,5 +208,5 @@ BreakEffect8(CVector pos)
 		const RslRGBA colour = { 0, 0, 0, 0 };
 		CParticle::AddParticle(PARTICLE_79, pos, dir, nil, size, colour, 0, 0, 0, 1000);
 	}
-	PlayOneShotScriptObject(39, pos);
+	PlayOneShotScriptObject(SCRIPT_SOUND_39, pos);
 }

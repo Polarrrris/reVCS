@@ -67,7 +67,7 @@ cMenu::cMenu()
 	: m_nPage(-1), m_nHelpBar(-1), m_bTabsHaveFocus(true), m_bDisabled(false), m_bActive(false),
 	  m_bCompressedTexturesLoaded(false), m_bTexturesLoaded(false), m_nDrawState(DRAW_NORMAL), m_bCloseWanted(false),
 	  unk_54(0), m_bLoadWanted(false), m_bWaitsForSplashScreen(false), m_bSwitchWanted(false), m_openPage(nil),
-	  unk_68(false), m_compressedTextures(nil), m_bPausedTimer(false), m_nMusicMode(1), m_nRadioStation(0),
+	  m_bInputBlocked(false), m_compressedTextures(nil), m_bPausedTimer(false), m_nMusicMode(1), m_nRadioStation(0),
 	  m_bRadioChanged(false), m_nEffectsVolume(0)
 {
 	cVolatileRam *volatileRam = &cVolatileRam::msInstance;
@@ -116,7 +116,7 @@ cMenu::SwitchOn(bool sound)
 		ok = wanted && m_bSwitchWanted;
 	if (ok) {
 		m_bPausedTimer = true;
-		unk_3B6B28(false);
+		SetInputBlocked(false);
 		CStreaming::Disable();
 		CTimer::StartUserPause();
 		cMenu::Instance()->SetDrawState(DRAW_NORMAL);
@@ -135,7 +135,7 @@ cMenu::SwitchOn(bool sound)
 					cPreferences::Instance()->SetRadioStation(0);
 			}
 		}
-		DMAudio.PlayFrontEndSound(0xAA, 0);
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
 		DMAudio.ChangeMusicMode(0);
 		DMAudio.Service();
 		m_nEffectsVolume = SampleManager.m_nEffectsFadeVolume;
@@ -225,7 +225,7 @@ void
 cMenu::Process()
 {
 	ProcessRequests();
-	if ((!TheCamera.m_WideScreenOn || gPlayerWasted) && !unk_68 && !gbControllerMessageShown &&
+	if ((!TheCamera.m_WideScreenOn || gPlayerWasted) && !m_bInputBlocked && !gbControllerMessageShown &&
 		((!(CPad::GetPad(0)->DisablePlayerControls & 0x200) && CPad::GetPad(0)->GetStartJustDown()) ||
 			(CPad::GetPad(0)->GetTriangleJustUp() && m_bTabsHaveFocus && IsActive()) || gbOpenSaveMenu ||
 			m_bControllerMessage)) {
@@ -240,7 +240,7 @@ cMenu::Process()
 		m_bCloseWanted = false;
 		SwitchOff();
 	}
-	if (IsActive() && !unk_68) {
+	if (IsActive() && !m_bInputBlocked) {
 		if (TabsHaveFocus()) {
 			if (cMultiplayer::Instance()->unk_1F0)
 				cMultiplayer::Instance()->unk_17C350(false);
@@ -249,7 +249,7 @@ cMenu::Process()
 		uint8 num = m_pages.size();
 		if (num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Update();
-		if (IsActive() && !unk_68)
+		if (IsActive() && !m_bInputBlocked)
 			HandleInput();
 	}
 }
@@ -312,13 +312,13 @@ cMenu::GetInput(int32 *input)
 		*input = TRIGGER_NONE;
 		return false;
 	}
-	if (CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown())
+	if (CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->DPadDownJustDown())
 		*input = TRIGGER_DOWN_PRESSED;
 	else if (CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->DPadUpJustDown())
 		*input = TRIGGER_UP_PRESSED;
-	else if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown())
+	else if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->DPadLeftJustDown())
 		*input = TRIGGER_LEFT_PRESSED;
-	else if (CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown_())
+	else if (CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->DPadRightJustDown())
 		*input = TRIGGER_RIGHT_PRESSED;
 	else if (CPad::GetPad(0)->GetTriangleJustUp())
 		*input = TRIGGER_CANCEL_PRESSED;
@@ -568,7 +568,7 @@ cMenu::DrawLoadingText(const char *text, bool black)
 	CRGBA white(255, 255, 255, 255);
 	if (black)
 		CSprite2d::DrawRect(CRect(0.0f, 0.0f, 640.0f, 448.0f), CRGBA(0, 0, 0, 255), true);
-	CFont::SetFontStyle(1);
+	CFont::SetFontStyle(FONT_STANDARD);
 	CFont::Reset();
 	CFont::SetRect(cTextRect(20.0f, 20.0f, 458.0f, 250.0f));
 	CFont::SetJustify(TEXT_CENTRE | TEXT_MIDDLE);
@@ -589,9 +589,9 @@ cMenu::unk_3B6B20(int32 value)
 	unk_54 = value;
 }
 void
-cMenu::unk_3B6B28(bool on)
+cMenu::SetInputBlocked(bool on)
 {
-	unk_68 = on;
+	m_bInputBlocked = on;
 }
 
 void

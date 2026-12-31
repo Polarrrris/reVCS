@@ -58,11 +58,11 @@ CMemoryCard::FindFile(int32 cardID, const char *name)
 }
 
 int32
-CMemoryCard::CompareDates(const CDate *date1, const CDate *date2)
+CMemoryCard::CompareMemoryCardDates(const CDate &date1, const CDate &date2)
 {
-	if (*date1 > *date2)
+	if (date1 > date2)
 		return 1;
-	if (*date1 < *date2)
+	if (date1 < date2)
 		return 2;
 	return 0;
 }
@@ -739,16 +739,16 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		date = Cards[cardID].dates[i];
 		if (date.IsValid()) {
 			found = true;
-			if (CompareDates(&date, &mostRecent) == 1) {
+			if (CompareMemoryCardDates(date, mostRecent) == 1) {
 				mostRecent = date;
 				strncpy(filename, UnicodeToAsciiForSaveLoad(SlotFileName[i]), 28);
-			} else if (CompareDates(&date, &mostRecent) == 0) {
+			} else if (CompareMemoryCardDates(date, mostRecent) == 0) {
 				mostRecent = date;
 				strncpy(filename, UnicodeToAsciiForSaveLoad(SlotFileName[i]), 28);
 			}
 		}
 	}
-	if (mostRecent.IsClear())
+	if (mostRecent.IsZero())
 		return false;
 	return found;
 }

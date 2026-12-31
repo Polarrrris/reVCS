@@ -3,7 +3,7 @@
 #include "tinyxml.h"
 #include "stl.h"
 #include "streaming.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "world.h"
 #include "pools.h"
 #include "modelinfo.h"
@@ -505,7 +505,7 @@ CStreamingData::ConvertModelBufferChunk(uint8 *buf, int32 id)
 			*ptr < CHUNK_ADDRESS(buf + sizeof(base::sChunkHeader)) || *ptr >= CHUNK_ADDRESS(buf + header->dataSize))
 			*reloc = 0;
 	}
-	cSmallHeap::msInstance.Reallocate(buf, header->fileSize, false);
+	cSmallHeap::msInstance.Realloc(buf, header->fileSize, false);
 	cSmallHeap::msInstance.SetMovable(buf, true);
 	return true;
 }
@@ -521,7 +521,7 @@ CStreamingData::ConvertTextureBufferChunk(uint8 *buf, int32 id)
 {
 	base::sChunkHeader *header = (base::sChunkHeader *)buf;
 
-	cSmallHeap::msInstance.Reallocate(buf, header->fileSize, false);
+	cSmallHeap::msInstance.Realloc(buf, header->fileSize, false);
 	CTexListStore::LoadChunk(buf, StreamIdToTexList(id));
 	return true;
 }
@@ -550,7 +550,7 @@ CStreamingData::ConvertCollisionBufferChunk(uint8 *buf, int32 id)
 #endif
 	chunk.m_data = data;
 	CColStore::LoadColCHK(StreamIdToCol(id), data, buf);
-	cSmallHeap::msInstance.Reallocate(buf, header->fileSize, false);
+	cSmallHeap::msInstance.Realloc(buf, header->fileSize, false);
 	cSmallHeap::msInstance.SetMovable(buf, true);
 	return true;
 }
@@ -581,7 +581,7 @@ CStreamingData::ConvertAnimBufferChunk(uint8 *buf, int32 id)
 #endif
 	chunk.m_data = data;
 	CAnimManager::Instance()->LoadAnimBlock(StreamIdToAnim(id), data, buf);
-	cSmallHeap::msInstance.Reallocate(buf, header->fileSize, false);
+	cSmallHeap::msInstance.Realloc(buf, header->fileSize, false);
 	cSmallHeap::msInstance.SetMovable(buf, true);
 	return true;
 }
@@ -825,7 +825,7 @@ CStreamingData::RemoveAllUnusedModels()
 	for (i = 0; i < MAXVEHICLESLOADED; i++)
 		CStreaming::RemoveLoadedVehicle();
 
-	for (i = VCS_NUM_DEFAULT_MODELS; i < m_firstTexList; i++)
+	for (i = NUM_DEFAULT_MODELS; i < m_firstTexList; i++)
 		if (HasModelLoaded(i) && CModelInfo::GetModelInfo(i)->GetNumRefs() == 0) {
 			RemoveModel(i);
 			GetInfo(i)->m_flags = 0;
@@ -889,7 +889,7 @@ CStreamingData::LoadInitialVehicles()
 {
 	ms_numVehiclesLoaded = 0;
 	ms_lastVehicleDeleted = 0;
-	RequestModel(VCS_MI_POLICE, STREAMFLAGS_DONT_REMOVE, nil);
+	RequestModel(MI_POLICE, STREAMFLAGS_DONT_REMOVE, nil);
 }
 
 bool
@@ -994,61 +994,61 @@ CStreamingData::StreamVehiclesAndPeds()
 	if (CRecordDataForGame::RecordingState == RECORDSTATE_1 || CRecordDataForGame::RecordingState == RECORDSTATE_2)
 		return;
 
-	RequestModel(VCS_MI_PCJ_POLICE, STREAMFLAGS_DONT_REMOVE, "PoliceBike");
-	RequestModel(VCS_MI_BIKECOP, STREAMFLAGS_DONT_REMOVE, "BikeCop");
+	RequestModel(MI_ELECTRAP, STREAMFLAGS_DONT_REMOVE, "PoliceBike");
+	RequestModel(MI_BCOP, STREAMFLAGS_DONT_REMOVE, "BikeCop");
 
 	if (FindPlayerPed() && FindPlayerPed()->m_Wanted.AreSwatRequired()) {
-		RequestModel(VCS_MI_ENFORCER, STREAMFLAGS_DONT_REMOVE, "Enforcer");
-		RequestModel(VCS_MI_SWAT, STREAMFLAGS_DONT_REMOVE, "Swat");
+		RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE, "Enforcer");
+		RequestModel(MI_SWAT, STREAMFLAGS_DONT_REMOVE, "Swat");
 	} else {
-		SetModelIsDeletable(VCS_MI_ENFORCER);
-		if (!HasModelLoaded(VCS_MI_ENFORCER))
-			SetModelIsDeletable(VCS_MI_SWAT);
+		SetModelIsDeletable(MI_ENFORCER);
+		if (!HasModelLoaded(MI_ENFORCER))
+			SetModelIsDeletable(MI_SWAT);
 	}
 
 	if (FindPlayerPed() && FindPlayerPed()->m_Wanted.AreFbiRequired()) {
-		RequestModel(VCS_MI_FBICAR, STREAMFLAGS_DONT_REMOVE, "FbiCar");
-		RequestModel(VCS_MI_FBI, STREAMFLAGS_DONT_REMOVE, "FbiPed");
+		RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE, "FbiCar");
+		RequestModel(MI_FBI, STREAMFLAGS_DONT_REMOVE, "FbiPed");
 	} else {
-		SetModelIsDeletable(VCS_MI_FBICAR);
-		if (!HasModelLoaded(VCS_MI_FBICAR))
-			SetModelIsDeletable(VCS_MI_FBI);
+		SetModelIsDeletable(MI_FBICAR);
+		if (!HasModelLoaded(MI_FBICAR))
+			SetModelIsDeletable(MI_FBI);
 	}
 
 	if (FindPlayerPed() && FindPlayerPed()->m_Wanted.AreArmyRequired()) {
-		RequestModel(VCS_MI_RHINO, STREAMFLAGS_DONT_REMOVE, "Rhino");
-		RequestModel(VCS_MI_BARRACKS, STREAMFLAGS_DONT_REMOVE, "Barracks");
-		RequestModel(VCS_MI_ARMY, STREAMFLAGS_DONT_REMOVE, "ArmyPed");
+		RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE, "Rhino");
+		RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE, "Barracks");
+		RequestModel(MI_ARMY, STREAMFLAGS_DONT_REMOVE, "ArmyPed");
 	} else {
-		SetModelIsDeletable(VCS_MI_BARRACKS);
-		SetModelIsDeletable(VCS_MI_RHINO);
-		if (!HasModelLoaded(VCS_MI_BARRACKS) && !HasModelLoaded(VCS_MI_RHINO))
-			SetModelIsDeletable(VCS_MI_ARMY);
+		SetModelIsDeletable(MI_BARRACKS);
+		SetModelIsDeletable(MI_RHINO);
+		if (!HasModelLoaded(MI_BARRACKS) && !HasModelLoaded(MI_RHINO))
+			SetModelIsDeletable(MI_ARMY);
 	}
 
 	if (FindPlayerPed() && FindPlayerPed()->m_Wanted.NumOfHelisRequired() > 0)
-		RequestModel(VCS_MI_CHOPPER, STREAMFLAGS_DONT_REMOVE, "PoliceHeli");
+		RequestModel(MI_POLMAV, STREAMFLAGS_DONT_REMOVE, "PoliceHeli");
 	else
-		SetModelIsDeletable(VCS_MI_CHOPPER);
+		SetModelIsDeletable(MI_POLMAV);
 
 	if (FindPlayerPed() && FindPlayerPed()->m_Wanted.AreMiamiViceRequired()) {
-		SetModelIsDeletable(VCS_MI_VICE1);
-		SetModelIsDeletable(VCS_MI_VICE2);
-		RequestModel(VCS_MI_VICECAR, STREAMFLAGS_DONT_REMOVE, nil);
+		SetModelIsDeletable(MI_VICE1);
+		SetModelIsDeletable(MI_VICE2);
+		RequestModel(MI_VICECHEE, STREAMFLAGS_DONT_REMOVE, nil);
 		if (CPopulation::NumMiamiViceCops == 0)
 			switch (CCarCtrl::MiamiViceCycle) {
 			case 0:
 			case 1:
 			case 2:
 			case 3:
-				RequestModel(VCS_MI_VICE1, STREAMFLAGS_DONT_REMOVE, "Vice");
-				RequestModel(VCS_MI_VICE2, STREAMFLAGS_DONT_REMOVE, "Vice");
+				RequestModel(MI_VICE1, STREAMFLAGS_DONT_REMOVE, "Vice");
+				RequestModel(MI_VICE2, STREAMFLAGS_DONT_REMOVE, "Vice");
 				break;
 			}
 	} else {
-		SetModelIsDeletable(VCS_MI_VICECAR);
-		SetModelIsDeletable(VCS_MI_VICE1);
-		SetModelIsDeletable(VCS_MI_VICE2);
+		SetModelIsDeletable(MI_VICECHEE);
+		SetModelIsDeletable(MI_VICE1);
+		SetModelIsDeletable(MI_VICE2);
 	}
 
 	if (timeBeforeNextLoad < 0) {
@@ -1152,10 +1152,10 @@ CStreamingData::StreamZoneModels(const CVector &pos)
 	} else
 		timeBeforeNextLoad--;
 
-	if (!CStreaming::HasModelLoaded(VCS_MI_MALE01))
-		RequestModel(VCS_MI_MALE01, STREAMFLAGS_DONT_REMOVE, "DefaultPed");
-	if (!CStreaming::HasModelLoaded(VCS_MI_TAXI_D))
-		RequestModel(VCS_MI_TAXI_D, STREAMFLAGS_DONT_REMOVE, "PedCabbie");
+	if (!CStreaming::HasModelLoaded(MI_MALE01))
+		RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE, "DefaultPed");
+	if (!CStreaming::HasModelLoaded(MI_HMOCA))
+		RequestModel(MI_HMOCA, STREAMFLAGS_DONT_REMOVE, "PedCabbie");
 
 	gangsToLoad = 0;
 	gangCarsToLoad = 0;
@@ -1218,8 +1218,8 @@ CStreamingData::RemoveCurrentZonesModels()
 			}
 		}
 
-	RequestModel(VCS_MI_MALE01, STREAMFLAGS_DONT_REMOVE, "DefaultPed");
-	RequestModel(VCS_MI_TAXI_D, STREAMFLAGS_DONT_REMOVE, "PedCabbie");
+	RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE, "DefaultPed");
+	RequestModel(MI_HMOCA, STREAMFLAGS_DONT_REMOVE, "PedCabbie");
 
 	for (i = 0; i < NUM_GANGS; i++) {
 		if (CGangs::GetGangPedModel1(i) != -1) {
@@ -1802,9 +1802,9 @@ CStreaming::ReInit()
 void
 CStreaming::LoadInitialPeds()
 {
-	RequestModel(VCS_MI_MALE01, STREAMFLAGS_DONT_REMOVE, "InitialPed");
-	RequestModel(VCS_MI_COP, STREAMFLAGS_DONT_REMOVE, "InitialPed");
-	RequestModel(VCS_MI_TAXI_D, STREAMFLAGS_DONT_REMOVE, "InitialPed");
+	RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE, "InitialPed");
+	RequestModel(MI_COP, STREAMFLAGS_DONT_REMOVE, "InitialPed");
+	RequestModel(MI_HMOCA, STREAMFLAGS_DONT_REMOVE, "InitialPed");
 }
 
 void
@@ -1816,9 +1816,9 @@ CStreaming::LoadInitialVehicles()
 void
 CStreaming::LoadInitialWeapons()
 {
-	RequestModel(VCS_MI_NIGHTSTICK, STREAMFLAGS_DONT_REMOVE, "InitialWep");
-	RequestModel(VCS_MI_WEAPON_364, STREAMFLAGS_DONT_REMOVE, "InitialWep");
-	RequestModel(VCS_MI_MISSILE, STREAMFLAGS_DONT_REMOVE, "InitialWep");
+	RequestModel(MI_NIGHTSTICK, STREAMFLAGS_DONT_REMOVE, "InitialWep");
+	RequestModel(MI_CAMERA, STREAMFLAGS_DONT_REMOVE, "InitialWep");
+	RequestModel(MI_MISSILE, STREAMFLAGS_DONT_REMOVE, "InitialWep");
 }
 
 void
@@ -1842,7 +1842,7 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 void
 CStreaming::RequestSpecialChar(int32 charId, const char *modelName, int32 flags)
 {
-	mspInst->RequestSpecialModel(VCS_MI_SPECIAL01 + charId, modelName, flags);
+	mspInst->RequestSpecialModel(MI_SPECIAL01 + charId, modelName, flags);
 }
 
 void
@@ -1884,7 +1884,7 @@ CStreaming::HasAnimLoaded(int32 slot)
 bool
 CStreaming::HasSpecialCharLoaded(int32 id)
 {
-	return mspInst->HasModelLoaded(VCS_MI_SPECIAL01 + id);
+	return mspInst->HasModelLoaded(MI_SPECIAL01 + id);
 }
 
 uint8
@@ -2034,7 +2034,7 @@ CStreaming::SetMissionDoesntRequireAnim(int32 slot)
 void
 CStreaming::SetMissionDoesntRequireSpecialChar(int32 id)
 {
-	mspInst->SetMissionDoesntRequireModel(VCS_MI_SPECIAL01 + id);
+	mspInst->SetMissionDoesntRequireModel(MI_SPECIAL01 + id);
 }
 
 void
@@ -2052,7 +2052,7 @@ CStreaming::SetAmbientMissionDoesntRequireAnim(int32 slot)
 void
 CStreaming::SetAmbientMissionDoesntRequireSpecialChar(int32 id)
 {
-	mspInst->SetAmbientMissionDoesntRequireModel(VCS_MI_SPECIAL01 + id);
+	mspInst->SetAmbientMissionDoesntRequireModel(MI_SPECIAL01 + id);
 }
 
 bool

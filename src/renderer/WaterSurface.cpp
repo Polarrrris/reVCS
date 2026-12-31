@@ -88,9 +88,9 @@ CWaterSurface::CalcWaves(float wind)
 	float fTime = CTimer::GetTimeStep() * 0.02f;
 	gpWaterNoise->SetPersistence(fNoisePersistence);
 	gpWaterNoise->Update(fTime);
-	CWaterLevel::msWavyWaterModel->SetAmbient(0x7F7F7F);
-	CWaterLevel::msWavyWaterModel->SetLight(fWaterLightA, fWaterLightB, fWaterLightC);
-	CWaterLevel::msWavyWaterModel->BeginVertices();
+	CWaterLevel::msWavyWaterModel->SetEnvMapColour(0x7F7F7F);
+	CWaterLevel::msWavyWaterModel->SetEnvMapFade(fWaterLightA, fWaterLightB, fWaterLightC);
+	CWaterLevel::msWavyWaterModel->Open();
 
 	tSurfaceVertex *vertex = m_vertices[m_current];
 	int32 n = 0;
@@ -108,7 +108,7 @@ CWaterSurface::CalcWaves(float wind)
 			z += ripple[d];
 			vertex->z = z;
 			vertex++;
-			CWaterLevel::msWavyWaterModel->SelectVertex(i, j);
+			CWaterLevel::msWavyWaterModel->SetVertex(i, j);
 			CWaterLevel::msWavyWaterModel->SetPositionComponent(z, 2);
 		}
 
@@ -151,7 +151,7 @@ CWaterSurface::CalcWaves(float wind)
 			norm.y = cur->normal.y;
 			norm.z = cur->normal.z;
 			norm.w = 1.0f;
-			CWaterLevel::msWavyWaterModel->SelectVertex(i, j);
+			CWaterLevel::msWavyWaterModel->SetVertex(i, j);
 			tNoise noise = gpWaterNoise->Get(fx, fy);
 			norm.x += fNoiseNormalScale * noise.x;
 			norm.y += fNoiseNormalScale * noise.y;
@@ -162,7 +162,7 @@ CWaterSurface::CalcWaves(float wind)
 		}
 		fx += fStep;
 	}
-	CWaterLevel::msWavyWaterModel->EndVertices();
+	CWaterLevel::msWavyWaterModel->Close();
 }
 
 inline int32

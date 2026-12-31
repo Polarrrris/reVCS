@@ -2,6 +2,8 @@
 #pragma once
 #include "matrix.h"
 #include "linklist.h"
+enum { DIR_X_POS, DIR_X_NEG, DIR_Y_POS, DIR_Y_NEG, DIR_Z_POS, DIR_Z_NEG };
+enum { MAX_COLLISION_POINTS = 32 };
 struct CColSurface {
 	uint8 type, piece;
 }; // copied as one 2-byte struct

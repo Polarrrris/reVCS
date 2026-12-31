@@ -441,8 +441,8 @@ CBike::VehicleDamage(float damageImpulse, uint16 damagedPiece, CEntity *, CVecto
 			fwd = 0.6f;
 		float up = 0.05f;
 
-		if (CEntity::GetModelIndex() == MI_BIKE_205 || CEntity::GetModelIndex() == MI_BIKE_232 ||
-			CEntity::GetModelIndex() == MI_BIKE_231) {
+		if (CEntity::GetModelIndex() == MI_SANCHEZ || CEntity::GetModelIndex() == MI_FREEWAY ||
+			CEntity::GetModelIndex() == MI_ANGEL) {
 			fwd *= 0.65f;
 			up *= 0.75f;
 		}
@@ -608,7 +608,7 @@ CBike::ProcessControl()
 			if (m_rideAnim.m_fLeanInput < 0.0f) {
 				m_vecCentreOfMass.y = pHandling->CentreOfMass.y + m_rideAnim.m_fLeanInput * pBikeHandling->fLeanBakCOM;
 				if (m_fBrakePedal == 0.0f && !bIsHandbrakeOn || m_nWheelsOnGround == 0) {
-					if (GetModelIndex() == MI_BIKE_205)
+					if (GetModelIndex() == MI_SANCHEZ)
 						force = (0.7f * m_fGasPedal + 0.3f) * m_rideAnim.m_fLeanInput * m_fTurnMass *
 							pBikeHandling->fLeanBackForce * MinF(GetMoveSpeed().Magnitude(), 0.1f);
 					else
@@ -702,7 +702,7 @@ CBike::ProcessControl()
 		m_fGasPedal = 0.0f;
 		m_nCarHornTimer = 0;
 
-		if ((pDriver || m_nNumMaxPassengers != 0 && GetPassenger(0) || bIsBeingCarJacked || unk_26C >= 0) &&
+		if ((pDriver || m_nNumMaxPassengers != 0 && GetPassenger(0) || bIsBeingCarJacked || m_nNetDriver >= 0) &&
 			!bIsStanding)
 			bBalancedByRider = true;
 		else
@@ -1292,7 +1292,7 @@ CBike::ProcessControl()
 			} else if (m_doingBurnout) {
 				rearBrake = 0.0f;
 				rearTraction = 0.0f;
-				if (GetModelIndex() != 179 && GetModelIndex() != 178)
+				if (GetModelIndex() != MI_BMXGIRL && GetModelIndex() != MI_BMXBOY)
 					ApplyTurnForce(contactPoints[BIKESUSP_R1], m_fSteerAngle * m_fTurnMass * -0.003f * GetRight());
 			} else if (m_fTireTemperature < 1.0f && m_fGasPedal > 0.75f) {
 				rearTraction *= m_fTireTemperature;
@@ -2155,7 +2155,8 @@ CBike::PreRender()
 		headLightPos =
 			((CVehicleModelInfo *)CModelInfo::GetModelInfo(CEntity::GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 		CMatrix mat;
-		if (CEntity::GetModelIndex() == MI_KURUMA) { // 152, a scooter with a light on the handlebars in Vice City
+		if (CEntity::GetModelIndex() ==
+			MI_SHOPKPR) { // a bike in LCS or Vice City; here the number of a character, so this never happens
 			mat.SetUnity();
 			mat.RotateZ(m_rideAnim.m_fWheelAngle);
 			mat = m_leanMatrix * mat;
@@ -2285,7 +2286,7 @@ CBike::PreRender()
 			}
 		}
 	} else if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && m_bGarageTurnedLightsOff == 0 ||
-		m_bSirenOrAlarm && CEntity::GetModelIndex() == MI_COPBIKE) {
+		m_bSirenOrAlarm && CEntity::GetModelIndex() == MI_ELECTRAP) {
 		// Lights off
 		CalculateLeanMatrix();
 
@@ -2552,7 +2553,7 @@ CBike::PreRender()
 	}
 
 	// Lights of the police bike
-	if (CEntity::GetModelIndex() == MI_COPBIKE)
+	if (CEntity::GetModelIndex() == MI_ELECTRAP)
 		if (m_bSirenOrAlarm) {
 			uint8 r, g, b;
 			uint8 r1, g1, b1;
@@ -2776,7 +2777,7 @@ CBike::ProcessControlInputs(uint8 pad)
 	}
 
 	// brake if the player isn't in control
-	if (CPad::GetPad(0)->DisablePlayerControls || CPad::GetPad(0)->unk_98 || unk_35C) {
+	if (CPad::GetPad(0)->DisablePlayerControls || CPad::GetPad(0)->bHoldVehicle || m_nHoldStill) {
 		m_fBrakePedal = 1.0f;
 		SetHandbrake(true);
 		m_fGasPedal = 0.0f;
@@ -3107,7 +3108,7 @@ CBike::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = pDriver;
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {
@@ -3138,7 +3139,7 @@ CBike::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = GetPassenger(0);
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {
@@ -3188,7 +3189,7 @@ CBike::PedStartGettingInAfterPullOut(CPed *ped)
 			(RslElementGroup *)ped->m_rslObject, m_rideAnim.m_animGroup, GetJumpOnAnim(false)));
 	ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 	bIsBeingCarJacked = true;
-	unk_26C = -1;
+	m_nNetDriver = -1;
 }
 
 // The animation with which a ped gets on a bike or a jet ski
@@ -3197,8 +3198,8 @@ CVehicle::GetJumpOnAnim(bool left)
 {
 	if (m_vehType == VEHICLE_TYPE_JETSKI && GetIsInWater()) {
 		if (left)
-			return ANIM_208;
-		return ANIM_209;
+			return ANIM_JETSKI_ON_LHS;
+		return ANIM_JETSKI_ON_RHS;
 	}
 	if (left)
 		return ANIM_BIKE_JUMPON_LHS;
@@ -3208,13 +3209,13 @@ CVehicle::GetJumpOnAnim(bool left)
 AnimationId
 CVehicle::GetWalkBackAnim()
 {
-	return m_vehType != VEHICLE_TYPE_JETSKI ? ANIM_BIKE_WALKBACK : ANIM_210;
+	return m_vehType != VEHICLE_TYPE_JETSKI ? ANIM_BIKE_WALKBACK : ANIM_JETSKI_BACK;
 }
 
 AnimationId
 CVehicle::GetReadyAnim()
 {
-	return m_vehType != VEHICLE_TYPE_JETSKI ? ANIM_BIKE_READY : ANIM_211;
+	return m_vehType != VEHICLE_TYPE_JETSKI ? ANIM_BIKE_READY : ANIM_JETSKI_READY;
 }
 
 bool

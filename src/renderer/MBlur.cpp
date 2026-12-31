@@ -234,7 +234,7 @@ CMBlur::OverlayRenderFx(RslCamera *cam, RslPixelData *frontBuf)
 		}
 
 		case FXTYPE_HEATHAZE:
-			if (TheCamera.GetScreenFadeStatus() == 0) {
+			if (TheCamera.GetScreenFadeStatus() == FADE_0) {
 				if (cPreferences::Instance()->GetBrightness() > 255)
 					bright = cPreferences::Instance()->GetBrightness() - 90;
 				else
@@ -380,7 +380,8 @@ CMBlur::CheckWithinHudArea(RslRect *rect)
 		PosInside(rect, SCREEN_WIDTH / 2, 350.0f, SCREEN_WIDTH, SCREEN_HEIGHT))
 		return true;
 	// zone name
-	if (CHud::Instance()->m_ZoneState != 0 && PosInside(rect, SCREEN_WIDTH / 2, 350.0f, SCREEN_WIDTH, SCREEN_HEIGHT))
+	if (CHud::Instance()->m_ZoneState != TEXT_HIDDEN &&
+		PosInside(rect, SCREEN_WIDTH / 2, 350.0f, SCREEN_WIDTH, SCREEN_HEIGHT))
 		return true;
 	return false;
 }

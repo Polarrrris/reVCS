@@ -3,10 +3,11 @@
 #include "display.h"
 #include "rgba.h"
 #include "drawtarget.h"
+#include "pixelformats.h"
 
 extern "C" void sceGsResetPath(void); // 0x447548
 extern "C" void sceGsResetGraph(int16 mode, int16 interlace, int16 videoMode, int16 fieldMode); // 0x447670
-enum { GS_CONTEXT_PRMODECONT = 0x1A, PSM_CT32 = 0, PSM_CT24 = 1, PSM_CT16S = 10 };
+enum { GS_CONTEXT_PRMODECONT = 0x1A };
 #define TEST_DEPTH(test) ((test) << 17 | 1 << 16 | 2) // ZTST: 1 always, 2 not farther away
 
 // Registers for the picture on the screen

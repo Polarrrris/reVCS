@@ -19,6 +19,7 @@
 #include "inflate.h"
 #include "menu.h"
 #include "general.h"
+#include "vertexformats.h"
 
 #ifdef LCS_LIBRW
 #include "worldmodels.h" // fakersl: native objects in sResource::allocation instead of display lists
@@ -121,7 +122,7 @@ cWorldStream::cWorldStream()
 	m_deletedSize = WORLDSTREAM_NUM_DELETED;
 	_STL::fill(m_swapStates, m_swapStates + WORLDSTREAM_NUM_SWAPS, 0);
 	m_numQueued = 0;
-	ClearForFrame();
+	ClearDynamics();
 	m_current = &m_sectors[0];
 	m_next = &m_sectors[1];
 	m_stream = &m_sectors[2];
@@ -339,9 +340,9 @@ cWorldStream::LoadLevel(eLevelName level, bool reload)
 	}
 
 	cUmdFile *file = UmdOpen(lvz);
-	uint8 *buffer = m_levelBuffer + m_levelSize - (UmdGetSize(file) + 15 & ~15);
-	UmdGetSize(file); // sic
-	UmdRead(file, buffer, UmdGetSize(file));
+	uint8 *buffer = m_levelBuffer + m_levelSize - (UmdLength(file) + 15 & ~15);
+	UmdLength(file); // sic
+	UmdRead(file, buffer, UmdLength(file));
 	UmdClose(file);
 	Inflate(m_levelBuffer, buffer, m_levelSize, (uint32 *)&m_inflatedSize);
 	uint8 *data = m_levelBuffer;
@@ -864,7 +865,7 @@ cWorldStream::SwapToStreamedSector()
 		_STL::swap(m_currentArea, m_nextArea);
 		m_currentArea->Clear();
 	}
-	if (m_next->x > 0 && m_next->active && !m_swapsRequested && TheCamera.GetScreenFadeStatus() != 2 &&
+	if (m_next->x > 0 && m_next->active && !m_swapsRequested && TheCamera.GetScreenFadeStatus() != FADE_2 &&
 		!TheCamera.Get_Just_Switched_Status()) {
 		if (mFade > 0)
 			mFade = 510 - mFade;
@@ -1292,7 +1293,7 @@ cWorldStream::Render(int32 pass)
 	SetAmbient(gWorldAmbient >> 16, gWorldAmbient >> 8, gWorldAmbient, 1, 1);
 	SetDiffuse(gWorldDiffuse >> 16, gWorldDiffuse >> 8, gWorldDiffuse);
 	EnableTextureMapping(1);
-	SetVertexFormat(13);
+	SetVertexFormat(VERTEXFORMAT_PRELIT);
 	SetMaterialColour(0x80FFFFFF);
 	SetShader(GetDisplayState()->shader);
 	SetClipping(false);
@@ -2039,7 +2040,7 @@ cWorldStream::RenderDynamic(sDynamicItem *item)
 }
 
 void
-cWorldStream::ClearForFrame()
+cWorldStream::ClearDynamics()
 {
 	_STL::fill(m_dynamicLists, m_dynamicLists + WORLDSTREAM_NUM_PASSES, -1);
 	m_numDynamics = 0;

@@ -1226,7 +1226,7 @@ const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandDrawRingCheckpoint, // 4BF
 	&CRunningScript::CommandAttachObjectToChar, // 4C0
 	&CRunningScript::CommandDetachObjectFromChar, // 4C1
-	&CRunningScript::CommandSetCharFlag1d811, // 4C2
+	&CRunningScript::CommandSetCharNotKnockedDownByShots, // 4C2
 	&CRunningScript::CommandClearAllThreatsForPedType, // 4C3
 	&CRunningScript::CommandGetClosestWaterNode, // 4C4
 	&CRunningScript::CommandTogglePlayerLongDistanceSwimming, // 4C5
@@ -1260,7 +1260,7 @@ const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandDoesGameWantToDrawHud, // 4E1
 	&CRunningScript::CommandSetPlayerStatusComments, // 4E2
 	&CRunningScript::CommandFireRocketProjectileFromChar, // 4E3
-	&CRunningScript::CommandSetCharFlag1c833, // 4E4
+	&CRunningScript::CommandSetCharStopsBeforeDrops, // 4E4
 	&CRunningScript::CommandSetNumberOfEmpireBusinessSitesOwned, // 4E5
 	&CRunningScript::CommandSetCharRenderInCarFromAnyDistance, // 4E6
 	&CRunningScript::CommandHasCollisionLoadedAtCoords, // 4E7
@@ -1282,7 +1282,7 @@ const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandDisplayTextBeforeFade, // 4F7
 	&CRunningScript::CommandIsCharHeld, // 4F8
 	&CRunningScript::CommandIsCharHoldingPed, // 4F9
-	&CRunningScript::CommandSetCarFlag26828, // 4FA
+	&CRunningScript::CommandSetCarMayUseDisabledRoads, // 4FA
 	&CRunningScript::CommandGetStreamedTrackPositionSampleCount, // 4FB
 	&CRunningScript::CommandGang4fc, // 4FC
 	&CRunningScript::CommandResetAllColls, // 4FD
@@ -1355,7 +1355,7 @@ const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetStreamedTrackPositionSampleCount, // 540
 	&CRunningScript::CommandGetCarPathNodePosition, // 541
 	&CRunningScript::CommandSetCharIsFreeToAttack, // 542
-	&CRunningScript::CommandSetCharFlag1d836, // 543
+	&CRunningScript::CommandSetCharDucksLikeRandomChar, // 543
 	&CRunningScript::CommandSetBlockSniperBulletByBuildings, // 544
 	&CRunningScript::CommandSetCameraFov, // 545
 	&CRunningScript::CommandRegisterEmpireJobCompleted, // 546
@@ -1375,7 +1375,7 @@ const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandSetEmpirePropertyNumbers, // 554
 	&CRunningScript::CommandIsLineOfSightBlocked, // 555
 	&CRunningScript::CommandSetNearclipZLimit, // 556
-	&CRunningScript::CommandSetCharFlag1d841, // 557
+	&CRunningScript::CommandSetCharFindsNodesToTarget, // 557
 	&CRunningScript::CommandSetCharNoPathSearchDistance, // 558
 	&CRunningScript::CommandSetObjectRenderWithAlpha, // 559
 	&CRunningScript::CommandIsStreamingBusy, // 55A

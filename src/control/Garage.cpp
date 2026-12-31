@@ -41,8 +41,6 @@
 #define RESPRAY_CENTERING_COEFFICIENT 0.4f
 #define KGS_OF_EXPLOSIVES_IN_BOMB 10
 #define ENGINE_STATUS_ON_FIRE 225
-#define MI_BOMB 363
-#define MI_MRWHOOP 244
 #define AEHANDLE_NONE_GARAGE (-5)
 #define GARAGE_CENTER_X ((m_fInfX + m_fSupX) / 2)
 #define GARAGE_CENTER_Y ((m_fInfY + m_fSupY) / 2)
@@ -54,10 +52,14 @@ extern int32 hGarages;
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 // negative: models that VCS does not have
 int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS] = {
-	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
-	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
-	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
-	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
+	{ MI_HEARSE, MI_FAGGIO, MI_FREEWAY, MI_SPIDER, MI_MANANA, MI_SHELBY, MI_PONTIAC, MI_ESPRIT, MI_HOTROD, MI_PCJ600,
+		MI_SENTINEL, MI_INFERNUS, MI_BANSHEE, MI_PATRIOT, MI_BFINJECT_VC, MI_LANDSTAL },
+	{ MI_HEARSE, MI_FAGGIO, MI_FREEWAY, MI_SPIDER, MI_MANANA, MI_SHELBY, MI_PONTIAC, MI_ESPRIT, MI_HOTROD, MI_PCJ600,
+		MI_SENTINEL, MI_INFERNUS, MI_BANSHEE, MI_PATRIOT, MI_BFINJECT_VC, MI_LANDSTAL },
+	{ MI_HEARSE, MI_FAGGIO, MI_FREEWAY, MI_SPIDER, MI_MANANA, MI_SHELBY, MI_PONTIAC, MI_ESPRIT, MI_HOTROD, MI_PCJ600,
+		MI_SENTINEL, MI_INFERNUS, MI_BANSHEE, MI_PATRIOT, MI_BFINJECT_VC, MI_LANDSTAL },
+	{ MI_HEARSE, MI_FAGGIO, MI_FREEWAY, MI_SPIDER, MI_MANANA, MI_SHELBY, MI_PONTIAC, MI_ESPRIT, MI_HOTROD, MI_PCJ600,
+		MI_SENTINEL, MI_INFERNUS, MI_BANSHEE, MI_PATRIOT, MI_BFINJECT_VC, MI_LANDSTAL },
 }; // 0x48A688
 
 static inline void
@@ -119,7 +121,7 @@ CGarage::CGarage()
 	m_bDeliveryDone = false;
 	m_bLocked = false;
 	m_nCarrierPlayer = 0;
-	unk_C8 = false;
+	m_bStateChanging = false;
 }
 
 void
@@ -781,7 +783,7 @@ CGarage::Update60Seconds()
 				m_pDelivered = nil;
 				m_pCarrier = nil;
 				m_bDeliveryDone = true;
-				unk_C8 = true;
+				m_bStateChanging = true;
 			}
 		}
 		break;
@@ -818,7 +820,7 @@ CGarage::Update60Seconds()
 			m_fDoorHeight);
 		if (m_fDoorPos == m_fDoorHeight) {
 			m_eGarageState = GS_OPENED;
-			unk_C8 = false;
+			m_bStateChanging = false;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
 		}
 		UpdateDoorsHeight();
@@ -903,7 +905,7 @@ CGarage::UpdateCrusher()
 		if (FindPlayerCoors().x > m_fInfX && FindPlayerCoors().x < m_fSupX && FindPlayerCoors().y > m_fInfY &&
 			FindPlayerCoors().y < m_fSupY && FindPlayerCoors().z > m_vecCorner1.z - 1.0f &&
 			FindPlayerCoors().z < m_fSupZ)
-			FindPlayerPed()->InflictDamage(nil, (eWeaponType)42, 300.0f, PEDPIECE_TORSO, 0);
+			FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, PEDPIECE_TORSO, 0);
 	}
 }
 

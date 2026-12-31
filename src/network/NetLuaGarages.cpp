@@ -99,7 +99,7 @@ IsSSGarageStateChanging(lua_State *L)
 	int32 n;
 	if (lua_isnumber(L, 1)) {
 		CGarage &garage = CGarages::aGarages[(int32)lua_tonumber(L, 1)];
-		lua_pushboolean(L, garage.unk_C8);
+		lua_pushboolean(L, garage.m_bStateChanging);
 		n = 1;
 	} else
 		n = 0;

@@ -4,7 +4,6 @@
 #include "streaming.h"
 #include "heap.h"
 #include "colstore.h"
-enum { DIR_X_POS, DIR_X_NEG, DIR_Y_POS, DIR_Y_NEG, DIR_Z_POS, DIR_Z_NEG };
 
 void
 CCollision::CalculateTrianglePlanes(CColModel *model)

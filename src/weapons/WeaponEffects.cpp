@@ -152,7 +152,7 @@ CWeaponEffects::Render()
 				} else if (entity->Is7()) {
 					CNetEntity *net = (CNetEntity *)entity;
 					cNetPedStates *states = net->m_pStates;
-					if (states->GetKind() == 1)
+					if (states->GetKind() == NETKIND_PED)
 						health = FMax(((cNetPedState *)states->Get())->m_nHealth * 0.01f, 0.0f);
 				} else if (entity->IsObject()) {
 					CRect rect = entity->GetBoundRect();
@@ -312,7 +312,7 @@ CWeaponEffects::RenderGunFlash() // 0x3199A8
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, gpFlame5Raster);
 	if (TempBufferIndicesStored != 0) {
 		if (Draw3DBegin(TempVertexBuffer, TempBufferVerticesStored, nil, 1)) {
-			Draw3DIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+			Draw3DIndexedPrimitive(rslPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
 			Draw3DEnd();
 		}
 	}

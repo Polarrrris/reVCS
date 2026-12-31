@@ -36,7 +36,6 @@
 #define GAME_SPEED_TO_CARAI_SPEED 60.0f
 #define DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE 35000
 #define DAMAGE_HEALTH_TO_CATCH_FIRE 250.0f
-enum { NUM_RADIOS = 9, RADIO_OFF = 9 };
 RslGeometry *RslGeometryForAllMaterials(
 	RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
 
@@ -76,7 +75,7 @@ CVehicle::CVehicle(uint8 CreatedBy)
 {
 	int i;
 
-	unk_35C = 0;
+	m_nHoldStill = 0;
 	CVector &v = m_vecRopeOffset;
 	v.x = 0.0f;
 	v.y = 0.0f;
@@ -89,14 +88,14 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	bWaterTight = false;
 	bMoreResistantToDamage = false;
 	bFliesAsRCHeli = false;
-	bUnk268_20 = false;
+	bNeverUseSmallerRemovalRange = false;
 	bCanFireProjectiles = false;
 	bHasFixedMachineGuns = false;
 	bIsInWorld = false;
 	bTouchesWater = false;
 	bHasBeenPhotographed = false;
 	bControlSkipped = false;
-	bUnk268_28 = false;
+	bMayUseDisabledRoads = false;
 	m_type = ENTITY_TYPE_VEHICLE;
 	VehicleCreatedBy = CreatedBy;
 	m_nRouteSeed = 0;
@@ -117,7 +116,7 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	m_nNumMaxPassengers = 8;
 	for (i = 0; i < m_nNumMaxPassengers; i++)
 		pPassengers[i] = nil;
-	unk_26C = -1;
+	m_nNetDriver = -1;
 	m_nBombTimer = 0;
 	m_pBlowUpEntity = nil;
 	bComedyControls = false;
@@ -162,11 +161,11 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	bIsBig = false;
 	bIsBus = false;
 	bLowVehicle = false;
-	bUnk268_1 = false;
+	bPlayerIsEntering = false;
 	bIsReward = false;
-	bUnk268_22 = false;
+	bEngineBroken = false;
 	m_fSummedAcceleration = 0.0f;
-	unk_220 = 0;
+	m_nHandlingFlags = 0;
 	m_nEngineSoundFreq = 0;
 	m_nEngineSoundVolume = 0;
 	m_nSetPieceExtendedRangeTime = 0;
@@ -567,7 +566,7 @@ CVehicle::ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &whee
 	if (adhesion * adhesion < speedSq) {
 		if (*wheelState != WHEEL_STATE_FIXED) {
 			if (bDriving && contactSpeedFwd < 0.2f) {
-				if (GetModelIndex() != 179 && GetModelIndex() != 178)
+				if (GetModelIndex() != MI_BMXGIRL && GetModelIndex() != MI_BMXBOY)
 					*wheelState = WHEEL_STATE_SPINNING;
 			} else
 				*wheelState = WHEEL_STATE_SKIDDING;
@@ -642,7 +641,9 @@ CVehicle::CanBeHurtBy(CEntity *damagedBy, eWeaponType weaponType, int8 *result)
 {
 	if (!bCanBeDamaged)
 		return false;
-	if (GetStatus() != STATUS_PLAYER && bUnkE8_53 && damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle())
+	//! @bug nothing sets this flag, bOnlyDamagedByPlayer was meant, as in InflictDamage
+	if (GetStatus() != STATUS_PLAYER && bPhysInvulnerable && damagedBy != FindPlayerPed() &&
+		damagedBy != FindPlayerVehicle())
 		return false;
 	if (FindPlayerPed() && damagedBy == FindPlayerPed() && FindPlayerPed()->m_attachedTo == this)
 		return false;
@@ -794,7 +795,7 @@ CVehicle::InflictDamage(CEntity *damagedBy, eWeaponType weaponType, float damage
 			m_fHealth = 0.0f;
 			if (weaponType == WEAPONTYPE_EXPLOSION || weaponType == WEAPONTYPE_ROCKETLAUNCHER ||
 				weaponType == WEAPONTYPE_ROCKET || weaponType == WEAPONTYPE_GRENADE ||
-				weaponType == WEAPONTYPE_MOLOTOV || weaponType == WEAPONTYPE_UNK_15) {
+				weaponType == WEAPONTYPE_MOLOTOV || weaponType == WEAPONTYPE_NAVALMINE) {
 				// between 1000 and 3047
 				m_nBombTimer = 1000 + (CGeneral::GetRandomNumber() & 0x7FF);
 				m_pBlowUpEntity = damagedBy;
@@ -907,7 +908,7 @@ CVehicle::RemovePassenger(CPed *p)
 void
 CVehicle::SetDriver(CPed *driver)
 {
-	bUnk268_1 = false;
+	bPlayerIsEntering = false;
 	bCraneMessageDone = false;
 	SetDriverPointer(driver);
 	if (driver == nil)
@@ -917,7 +918,7 @@ CVehicle::SetDriver(CPed *driver)
 		bFreebies = false;
 		switch (m_modelIndex) {
 		case MI_POLICE:
-			CStreaming::RequestModel(MI_SHOTGUN, 1, "VehWeapon");
+			CStreaming::RequestModel(MI_SHOTGUN, STREAMFLAGS_DONT_REMOVE, "VehWeapon");
 			bFreebies = true;
 			break;
 		case MI_TAXI:
@@ -928,9 +929,9 @@ CVehicle::SetDriver(CPed *driver)
 				(uint8)MinF(FindPlayerPed()->m_fHealth + 20.0f, CWorld::Players[0].m_nMaxHealth);
 			break;
 		case MI_ENFORCER: driver->m_fArmour = (uint8)MaxF(driver->m_fArmour, CWorld::Players[0].m_nMaxArmour); break;
-		case MI_CADDY:
+		case MI_CADDY_VC:
 			if (!driver->IsPlayer() || ((CPlayerPed *)driver)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
-				CStreaming::RequestModel(MI_GOLFCLUB, 1, "VehWeapon");
+				CStreaming::RequestModel(MI_GOLFCLUB, STREAMFLAGS_DONT_REMOVE, "VehWeapon");
 			break;
 		}
 	}
@@ -945,7 +946,7 @@ CVehicle::SetDriver(CPed *driver)
 void
 CVehicle::RemoveDriver()
 {
-	unk_26C = -1;
+	m_nNetDriver = -1;
 	SetStatus(STATUS_ABANDONED);
 	CPed *driver = pDriver;
 	if (driver == FindPlayerPed()) {
@@ -958,7 +959,7 @@ CVehicle::RemoveDriver()
 				bFreebies = false;
 			}
 			CStreaming::SetModelIsDeletable(MI_SHOTGUN);
-		} else if (m_modelIndex == MI_CADDY && CStreaming::HasModelLoaded(MI_GOLFCLUB)) {
+		} else if (m_modelIndex == MI_CADDY_VC && CStreaming::HasModelLoaded(MI_GOLFCLUB)) {
 			if (((CPlayerPed *)pDriver)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
 				pDriver->GiveWeapon(WEAPONTYPE_GOLFCLUB, 1, true);
 			CStreaming::SetModelIsDeletable(MI_GOLFCLUB);
@@ -1125,12 +1126,12 @@ CVehicle::UsesSiren()
 	case MI_POLICE:
 	case MI_ENFORCER:
 	case MI_PREDATOR:
-	case MI_POLICEBIKE:
+	case MI_ELECTRAP:
 	case MI_VICECHEE:
-	case 268:
-	case -992:
-	case -935:
-	case -934: return true;
+	case MI_FBIRANCH:
+	case MI_SIREN_992:
+	case MI_SIREN_935:
+	case MI_SIREN_934: return true;
 	}
 	return false;
 }
@@ -1333,8 +1334,8 @@ CVehicle::IsLawEnforcementVehicle()
 	case MI_BARRACKS:
 	case MI_PREDATOR:
 	case MI_VICECHEE:
-	case MI_POLICEBIKE:
-	case 268: return true;
+	case MI_ELECTRAP:
+	case MI_FBIRANCH: return true;
 	}
 	return false;
 }
@@ -2396,7 +2397,7 @@ CVehicle::OccupantsReactToDamage(CEntity *damagedBy)
 	if (GetStatus() != STATUS_SIMPLE && GetStatus() != STATUS_PHYSICS)
 		return;
 
-	if ((bIsLawEnforcer || GetModelIndex() == MI_CHOPPER || GetModelIndex() == MI_PREDATOR ||
+	if ((bIsLawEnforcer || GetModelIndex() == MI_POLMAV || GetModelIndex() == MI_PREDATOR ||
 			GetModelIndex() == MI_POLICE || GetModelIndex() == MI_ENFORCER) &&
 		damagedBy == FindPlayerPed()) {
 		FindPlayerPed()->SetWantedLevelNoDrop(1);
@@ -2453,7 +2454,7 @@ CVehicle::OccupantsReactToDamage(CEntity *damagedBy)
 
 // The get-in animations 78 and 79
 bool
-CVehicle::UsesGetInAnim78()
+CVehicle::UsesJumpInAnims()
 {
 	bool result = false;
 	if (pHandling->ModelFlags & HANDLING_MODEL_UNK14) {
@@ -2552,9 +2553,9 @@ CVehicle::PedStartOpeningDoor(CPed *ped, eDoors door)
 				else if (bLowVehicle)
 					ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
 						ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS));
-				else if (UsesGetInAnim78())
-					ped->SetVehicleAnim(
-						CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_78));
+				else if (UsesJumpInAnims())
+					ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
+						ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_LHS));
 				else
 					ped->SetVehicleAnim(
 						CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS));
@@ -2569,9 +2570,9 @@ CVehicle::PedStartOpeningDoor(CPed *ped, eDoors door)
 				else if (bLowVehicle)
 					ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
 						ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_RHS));
-				else if (UsesGetInAnim78())
-					ped->SetVehicleAnim(
-						CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_79));
+				else if (UsesJumpInAnims())
+					ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
+						ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_RHS));
 				else
 					ped->SetVehicleAnim(
 						CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_RHS));
@@ -2642,15 +2643,17 @@ CVehicle::PedStartGettingIn(CPed *ped)
 void
 CVehicle::PedStartGettingInAfterPullOut(CPed *ped)
 {
-	if (UsesGetInAnim78()) {
+	if (UsesJumpInAnims()) {
 		if (ped->GetVehDoor() == CAR_DOOR_LF || ped->GetVehDoor() == CAR_DOOR_LR)
-			ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_78));
+			ped->SetVehicleAnim(
+				CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_LHS));
 		else
-			ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_79));
+			ped->SetVehicleAnim(
+				CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_RHS));
 	} else if (ped->GetVehDoor() == CAR_DOOR_LF || ped->GetVehDoor() == CAR_DOOR_LR) {
 		if (m_vehType == VEHICLE_TYPE_JETSKI)
 			ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
-				(RslElementGroup *)ped->m_rslObject, GetAnimGroupId(), ANIM_208));
+				(RslElementGroup *)ped->m_rslObject, GetAnimGroupId(), ANIM_JETSKI_ON_LHS));
 		else if (bLowVehicle)
 			ped->SetVehicleAnim(
 				CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS));
@@ -2660,7 +2663,7 @@ CVehicle::PedStartGettingInAfterPullOut(CPed *ped)
 	} else {
 		if (m_vehType == VEHICLE_TYPE_JETSKI)
 			ped->SetVehicleAnim(CAnimManager::Instance()->AddAnimation(
-				(RslElementGroup *)ped->m_rslObject, GetAnimGroupId(), ANIM_209));
+				(RslElementGroup *)ped->m_rslObject, GetAnimGroupId(), ANIM_JETSKI_ON_RHS));
 		else if (bLowVehicle)
 			ped->SetVehicleAnim(
 				CAnimManager::Instance()->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_RHS));
@@ -2739,10 +2742,10 @@ CVehicle::KnockOffRider(eWeaponType weapon, uint8 direction, CPed *ped, bool bGe
 				CGeneral::GetRandomNumberInRange(3.0f, 7.0f));
 			ped->m_pCollidingEntity = this;
 			switch (direction) {
-			case 0: anim = ANIM_STD_HIGHIMPACT_BACK; break;
-			case 1: anim = ANIM_STD_SPINFORWARD_RIGHT; break;
-			case 2: anim = ANIM_STD_BIKE_FALLBACK; break;
-			case 3: anim = ANIM_STD_SPINFORWARD_LEFT; break;
+			case CPed::LOCALDIR_FRONT: anim = ANIM_STD_HIGHIMPACT_BACK; break;
+			case CPed::LOCALDIR_LEFT: anim = ANIM_STD_SPINFORWARD_RIGHT; break;
+			case CPed::LOCALDIR_BACK: anim = ANIM_STD_BIKE_FALLBACK; break;
+			case CPed::LOCALDIR_RIGHT: anim = ANIM_STD_SPINFORWARD_LEFT; break;
 			}
 			if ((m_vehType == VEHICLE_TYPE_BIKE || m_vehType == VEHICLE_TYPE_BICYCLE) &&
 				((CBike *)this)->m_nWheelsOnGround == 0)
@@ -2761,10 +2764,10 @@ CVehicle::KnockOffRider(eWeaponType weapon, uint8 direction, CPed *ped, bool bGe
 				CGeneral::GetRandomNumberInRange(minForceZ, maxForceZ));
 			ped->m_pCollidingEntity = this;
 			switch (direction) {
-			case 0: anim = ANIM_STD_HIGHIMPACT_BACK; break;
-			case 1: anim = ANIM_STD_SPINFORWARD_RIGHT; break;
-			case 2: anim = ANIM_STD_HIGHIMPACT_FRONT; break;
-			case 3: anim = ANIM_STD_SPINFORWARD_LEFT; break;
+			case CPed::LOCALDIR_FRONT: anim = ANIM_STD_HIGHIMPACT_BACK; break;
+			case CPed::LOCALDIR_LEFT: anim = ANIM_STD_SPINFORWARD_RIGHT; break;
+			case CPed::LOCALDIR_BACK: anim = ANIM_STD_HIGHIMPACT_FRONT; break;
+			case CPed::LOCALDIR_RIGHT: anim = ANIM_STD_SPINFORWARD_LEFT; break;
 			}
 			ped->bKnockedOffBike = true;
 			if (ped->IsPlayer())
@@ -2807,15 +2810,15 @@ CVehicle::KnockOffRider(eWeaponType weapon, uint8 direction, CPed *ped, bool bGe
 
 		default:
 			switch (direction) {
-			case 0:
+			case CPed::LOCALDIR_FRONT:
 				ped->SetMoveSpeed(0.0f, 0.0f, 0.1f);
 				anim = ANIM_STD_BIKE_FALLBACK;
 				if (GetMoveSpeed().MagnitudeSqr() < SQR(0.3f))
 					ped->ApplyMoveForce(-6.0f * GetForward() + 5.0f * GetUp());
 				ped->m_pCollidingEntity = this;
 				break;
-			case 1:
-			case 2:
+			case CPed::LOCALDIR_LEFT:
+			case CPed::LOCALDIR_BACK:
 				if (GetMoveSpeed().MagnitudeSqr() > SQR(0.3f)) {
 					anim = ANIM_STD_HIGHIMPACT_LEFT;
 					ped->SetMoveSpeed(0.3f * GetMoveSpeed());
@@ -2826,7 +2829,7 @@ CVehicle::KnockOffRider(eWeaponType weapon, uint8 direction, CPed *ped, bool bGe
 					ped->ApplyMoveForce(8.0f * GetRight() + 4.0f * GetUp());
 				}
 				break;
-			case 3:
+			case CPed::LOCALDIR_RIGHT:
 				if (GetMoveSpeed().MagnitudeSqr() > SQR(0.3f)) {
 					anim = ANIM_STD_HIGHIMPACT_RIGHT;
 					ped->SetMoveSpeed(0.3f * GetMoveSpeed());
@@ -3098,7 +3101,7 @@ CVehicle::HasOpenSeats()
 	if (m_vehType == VEHICLE_TYPE_BIKE || m_vehType == VEHICLE_TYPE_BOAT || m_vehType == VEHICLE_TYPE_JETSKI ||
 		m_vehType == VEHICLE_TYPE_QUAD || m_vehType == VEHICLE_TYPE_BICYCLE)
 		return true;
-	if (m_modelIndex == 170)
+	if (m_modelIndex == MI_6ATV)
 		return true;
 	return false;
 }
@@ -3190,14 +3193,14 @@ CVehicle::ChooseRadioStation()
 	switch (m_modelIndex) {
 	case MI_RCGOBLIN:
 	case MI_RCRAIDER: m_nRadioStation = RADIO_OFF; break;
-	case 231:
-	case 232:
+	case MI_ANGEL:
+	case MI_FREEWAY:
 	case MI_HUNTER: m_nRadioStation = 4; break;
-	case MI_CADDY:
-	case -984:
-	case -957:
+	case MI_CADDY_VC:
+	case MI_RCBARON:
+	case MI_TOPFUN_VC:
 	case MI_RCBANDIT:
-	case 174: m_nRadioStation = RADIO_OFF; break;
+	case MI_BAGGAGE: m_nRadioStation = RADIO_OFF; break;
 	default: m_nRadioStation = CGeneral::GetRandomNumber() % NUM_RADIOS; break;
 	}
 	if (m_modelIndex >= 0 && GetModelInfo()->m_nRadioStation >= 0)

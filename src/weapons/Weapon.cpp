@@ -280,7 +280,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			}
 			break;
 		}
-		case WEAPONTYPE_UNK_14: {
+		case WEAPONTYPE_LANDMINE: {
 			fired = FireProjectile(shooter, fireSource, 0.1f);
 			break;
 		}
@@ -295,7 +295,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			fired = true;
 			break;
 		}
-		case WEAPONTYPE_UNK_38: {
+		case WEAPONTYPE_BINOCULARS: {
 			fired = TakePhotograph(shooter);
 			((CPed *)shooter)->ClearAttack();
 			break;
@@ -305,14 +305,14 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			bool isPlayer = false;
 			if (shooter->IsPed()) {
 				CPed *shooterPed = (CPed *)shooter;
-				if (m_eWeaponType != WEAPONTYPE_UNK_38) {
+				if (m_eWeaponType != WEAPONTYPE_BINOCULARS) {
 					shooterPed->bIsShooting = true;
 					isPlayer = shooterPed->IsPlayer() != 0;
 				}
 				DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
 				if (isPlayer) {
 					if (shooterPed->GetSeekTarget() && shooterPed->GetSeekTarget()->IsPed())
-						shooterPed->Say(115);
+						shooterPed->Say(SOUND_PED_ON_FIRE);
 				}
 			}
 			switch (m_eWeaponType) {
@@ -336,8 +336,8 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 				break;
 			case WEAPONTYPE_GRENADE:
 			case WEAPONTYPE_DETONATOR_GRENADE:
-			case WEAPONTYPE_UNK_14:
-			case WEAPONTYPE_UNK_15:
+			case WEAPONTYPE_LANDMINE:
+			case WEAPONTYPE_NAVALMINE:
 			case WEAPONTYPE_MOLOTOV:
 			case WEAPONTYPE_ROCKET:
 			case WEAPONTYPE_ROCKETLAUNCHER:
@@ -530,7 +530,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 	bool collided;
 	bool anim2Playing = false;
 
-	if (CPed::GetFireAnimGround(info, false) != (AnimationId)0) {
+	if (CPed::GetFireAnimGround(info, false) != ANIM_NONE) {
 		if (RslAnimBlendElementGroupGetAssociation(
 				(RslElementGroup *)shooter->m_rslObject, CPed::GetFireAnimGround(info, false)))
 			anim2Playing = true;
@@ -710,7 +710,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 				CParticle::AddParticle(PARTICLE_DEBRIS2, bloodPos, CVector(0.0f, 0.0f, 0.01f));
 
 				if (shooterPed->IsPed() && m_nCommentCounter < 0) {
-					DMAudio.PlayOneShot(shooterPed->m_audioEntityId, 205, 1.0f);
+					DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_PED_CRUNCH, 1.0f);
 					m_nCommentCounter = CGeneral::GetRandomNumberInRange(0, 3);
 				} else
 					m_nCommentCounter--;
@@ -1083,7 +1083,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource, CVehicle *vehicle
 			CWorld::bIncludeBikers = false;
 		}
 	} else if (shooter->GetModelIndex() == MI_HUNTER || shooter->GetModelIndex() == MI_SEASPAR ||
-		shooter->GetModelIndex() == MI_HELI_173) {
+		shooter->GetModelIndex() == MI_AUTOGYRO) {
 		target = shooter->GetForward();
 		float inaccuracy = 0.6f;
 		if (shooter->GetStatus() == STATUS_PLAYER) {
@@ -1094,7 +1094,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource, CVehicle *vehicle
 			target.Normalise();
 			if (shooter->GetModelIndex() == MI_SEASPAR)
 				inaccuracy = 0.1f;
-			else if (shooter->GetModelIndex() == MI_HELI_173)
+			else if (shooter->GetModelIndex() == MI_AUTOGYRO)
 				inaccuracy = 0.075f;
 			else
 				inaccuracy = 0.3f;
@@ -1401,8 +1401,7 @@ BulletHitEffects(CColPoint &point, const CVector &source)
 		colour.g = 57;
 		colour.b = 19;
 		colour.a = 255;
-		CParticle::AddParticle(
-			(tParticleType)89, point.point, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour, 0, 0, 0, 0);
+		CParticle::AddParticle(PARTICLE_89, point.point, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour, 0, 0, 0, 0);
 
 		smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 		smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
@@ -1414,9 +1413,8 @@ BulletHitEffects(CColPoint &point, const CVector &source)
 		colour.g = 140;
 		colour.b = 203;
 		colour.a = 255;
-		CParticle::AddParticle(
-			(tParticleType)89, point.point, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour, 0, 0, 0, 0);
-		CParticle::AddParticle((tParticleType)36, point.point, CVector(0.0f, 0.0f, 0.0f));
+		CParticle::AddParticle(PARTICLE_89, point.point, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour, 0, 0, 0, 0);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH, point.point, CVector(0.0f, 0.0f, 0.0f));
 		break;
 	default:
 		for (uint32 i = 0; i < 10; i++)
@@ -1528,7 +1526,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVec
 					if (shooter && victimPed->OnlyReactsToHit((CPed *)shooter, &byPlayer))
 						victimPed->ReactToAttack(shooter);
 
-					if (!victimPed->IsPedInControl() || victimPed->bIsDucking || victimPed->bUnk1D8_11) {
+					if (!victimPed->IsPedInControl() || victimPed->bIsDucking || victimPed->bNotKnockedDownByShots) {
 						victimPed->InflictDamage(shooter, (eWeaponType)GetWeaponType(),
 							GetBulletDamage(info, quadDamage), (ePedPieceTypes)point->surfaceB.piece, localDir);
 					} else if (victimPed->bCanBeShotInVehicle &&
@@ -2757,7 +2755,7 @@ CWeapon::FireInstantHitFromCar(CVehicle *shooter, bool left, bool right)
 			if (shooter && shooter->pDriver && shooter->GetDriver() == FindPlayerPed())
 				CStats::BulletsThatHit++;
 			DMAudio.PlayOneShot(victimPed->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-			((CPed *)victim)->Say(106);
+			((CPed *)victim)->Say(SOUND_PED_BULLET_HIT);
 			break;
 		case ENTITY_TYPE_OBJECT:
 			if (shooter && shooter->pDriver && shooter->GetDriver() == FindPlayerPed()) {
@@ -2922,7 +2920,7 @@ CWeapon::DoDriveByAutoAiming(CEntity *driver, CVehicle *vehicle, CVector *source
 		if (driver != victim && state != PED_DIE && state != PED_DEAD &&
 			(!victim->IsPed() || victim->m_attachedTo != vehicle)) {
 			float pedDist = CCollision::DistToLine(source, target, &victim->GetPosition());
-			if (vehicle->GetModelIndex() == MI_HUNTER || (int16)vehicle->GetModelIndex() == -996) {
+			if (vehicle->GetModelIndex() == MI_HUNTER || (int16)vehicle->GetModelIndex() == MI_SEASPAR_VC) {
 				float vehicleDist = MaxOp(Distance(peds[i]->GetPosition(), vehicle->GetPosition()), 5.0f);
 				pedDist /= vehicleDist;
 			} else
@@ -2940,7 +2938,7 @@ CWeapon::DoDriveByAutoAiming(CEntity *driver, CVehicle *vehicle, CVector *source
 	float maxAimDistance = 2.5f;
 	if (vehicle->GetModelIndex() == MI_HUNTER)
 		maxAimDistance = tanf(DEGTORAD(fHunterAimingAngle));
-	else if ((int16)vehicle->GetModelIndex() == -996)
+	else if ((int16)vehicle->GetModelIndex() == MI_SEASPAR_VC)
 		maxAimDistance = tanf(DEGTORAD(fSeaSparrowAimingAngle));
 
 	if (closestEntityDist < maxAimDistance) {
@@ -3106,7 +3104,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 			break;
 		case ENTITY_TYPE_PED:
 			DMAudio.PlayOneShot(victimPed->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-			((CPed *)victim)->Say(106);
+			((CPed *)victim)->Say(SOUND_PED_BULLET_HIT);
 			break;
 		case ENTITY_TYPE_OBJECT: PlayOneShotScriptObject(73, point.GetPoint()); break;
 		case ENTITY_TYPE_DUMMY: PlayOneShotScriptObject(74, point.GetPoint()); break;
@@ -3163,8 +3161,8 @@ bool CWeapon::bPhotographHasBeenTaken; // 0x3D9CFC
 bool
 CWeapon::IsTypeGun()
 {
-	if (m_eWeaponType < 36)
-		if (m_eWeaponType >= 19)
+	if (m_eWeaponType < WEAPONTYPE_DETONATOR)
+		if (m_eWeaponType >= WEAPONTYPE_COLT45)
 			return true;
 	return false;
 }
@@ -3507,7 +3505,7 @@ void
 CVehicle::FireProjectileFromVehicle()
 {
 	if (pDriver) {
-		CWeapon weapon(WEAPONTYPE_UNK_15, 100);
+		CWeapon weapon(WEAPONTYPE_NAVALMINE, 100);
 		CVector source = GetPosition() - GetForward() + GetUp();
 		weapon.FireProjectile(this, &source, fVehicleProjectilePower);
 	}
@@ -3570,18 +3568,18 @@ CWeapon::HasWeaponAmmoToBeUsed()
 {
 	switch (m_eWeaponType) {
 	// fists and melee weapons
-	case 0:
-	case 1:
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11: return true;
+	case WEAPONTYPE_UNARMED:
+	case WEAPONTYPE_BRASSKNUCKLE:
+	case WEAPONTYPE_SCREWDRIVER:
+	case WEAPONTYPE_GOLFCLUB:
+	case WEAPONTYPE_NIGHTSTICK:
+	case WEAPONTYPE_KNIFE:
+	case WEAPONTYPE_BASEBALLBAT:
+	case WEAPONTYPE_HAMMER:
+	case WEAPONTYPE_CLEAVER:
+	case WEAPONTYPE_MACHETE:
+	case WEAPONTYPE_KATANA:
+	case WEAPONTYPE_CHAINSAW: return true;
 	default: return m_nAmmoTotal != 0;
 	}
 }
@@ -3636,10 +3634,10 @@ CWeapon::CheckForShootingVehicleOccupant(
 		if (colModel->numTriangles != 0) {
 			if (CCollision::TestLineOfSightSurface(shootLine, veh->GetMatrix(), *colModel, SURFACE_GLASS)) {
 				CAutomobile *car = (CAutomobile *)veh;
-				if (car->Damage.ProgressPanelDamage((ePanels)4)) {
-					if (car->Damage.GetPanelStatus((ePanels)4) == PANEL_STATUS_SMASHED2)
-						car->Damage.ProgressPanelDamage((ePanels)4);
-					car->SetPanelDamage(CAR_WINDSCREEN, (ePanels)4, true);
+				if (car->Damage.ProgressPanelDamage(VEHPANEL_WINDSCREEN)) {
+					if (car->Damage.GetPanelStatus(VEHPANEL_WINDSCREEN) == PANEL_STATUS_SMASHED2)
+						car->Damage.ProgressPanelDamage(VEHPANEL_WINDSCREEN);
+					car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN, true);
 					DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_CAR_WINDSHIELD_CRACK, 0.0f);
 				}
 			}

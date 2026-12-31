@@ -11,6 +11,7 @@
 #include "display.h"
 #include "modelinfo.h"
 #include "cutscenemgr.h"
+#include "vertexformats.h"
 
 // The geometry as the converter wrote it, from the bounding sphere on. Names ours
 struct sGeometryMesh { // size 0x30
@@ -210,7 +211,7 @@ SetEnvironmentVectors() // 0x2E8248, name ours; once for each frame
 	waterUp.z = -1.0f;
 	waterUp.w = 1.0f;
 	if (!gbInitialisingLanguage)
-		CWaterLevel::msWavyWaterModel->SetEnvironment(*(CVuVector *)&waterRight, *(CVuVector *)&waterUp);
+		CWaterLevel::msWavyWaterModel->SetEnvMapUVVectors(*(CVuVector *)&waterRight, *(CVuVector *)&waterUp);
 }
 
 void
@@ -249,7 +250,7 @@ ElementRenderEnvironmentGeometry(RslElement *element) // 0x2E8418, name ours
 	cShader *shader = state->litShader; // read before the call (delay slot, 2e8468)
 	PSPLightsForElement(element, true);
 	sGeometryData *data = (sGeometryData *)geometry->boundingSphere;
-	SetVertexFormat(0x47);
+	SetVertexFormat(VERTEXFORMAT_ENVIRONMENT);
 	uint8 *lists = (uint8 *)data + data->listsOffset;
 	SetShader(shader);
 
@@ -363,14 +364,14 @@ ElementDefaultRenderCallBack(RslElement *element)
 	uint32 format = data->vertexFormat;
 	cShader *shader;
 	switch (format) {
-	case 0x0D: shader = state->shader; break;
-	case 0x07: shader = state->litShader; break;
-	case 0x17: shader = state->skinShader; break;
-	case 0x27:
-		format = 7;
+	case VERTEXFORMAT_PRELIT: shader = state->shader; break;
+	case VERTEXFORMAT_LIT: shader = state->litShader; break;
+	case VERTEXFORMAT_SKINNED: shader = state->skinShader; break;
+	case VERTEXFORMAT_LIT_27:
+		format = VERTEXFORMAT_LIT;
 		shader = state->litShader;
 		break;
-	case 0x47: return ElementRenderEnvironmentGeometry(element);
+	case VERTEXFORMAT_ENVIRONMENT: return ElementRenderEnvironmentGeometry(element);
 	default: return element;
 	}
 	if (gbUseDepthOffset)

@@ -113,7 +113,7 @@ BeginMemoryScreen(uint8 red, uint8 green, uint8 blue, const char *title)
 	DoRslStuffBeginFrame(red, green, blue, red, green, blue, 255);
 	CSprite2d::InitPerFrame();
 	DefinedState();
-	CFont::SetFontStyle(1);
+	CFont::SetFontStyle(FONT_STANDARD);
 	CFont::Reset();
 	CFont::SetScale(0.75f);
 	AsciiToUnicode(title, text);

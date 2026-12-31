@@ -94,7 +94,7 @@ void
 CPed::SetObjective(eObjective newObj)
 {
 	if (m_carInObjective)
-		m_carInObjective->bUnk268_1 = false;
+		m_carInObjective->bPlayerIsEntering = false;
 	if (GetPedState() == PED_DIE || GetPedState() == PED_DEAD)
 		return;
 	if (m_attachedTo)
@@ -198,7 +198,7 @@ CPed::SetObjective(eObjective newObj)
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
-	if (entity == NULL || GetPedState() == PED_DIE || GetPedState() == PED_DEAD || GetPedState() == (PedState)32 ||
+	if (entity == NULL || GetPedState() == PED_DIE || GetPedState() == PED_DEAD || GetPedState() == PED_ON_FIRE ||
 		GetFight(this)->bIsHeld)
 		return;
 	if (m_prevObjective == newObj && newObj != OBJECTIVE_NONE)

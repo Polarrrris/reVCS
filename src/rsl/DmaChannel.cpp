@@ -1,12 +1,12 @@
 // Waiting for the DMA controller, and the channel to vector unit 0. Names ours
 #include "types.h"
+#include "dmaregisters.h"
 
 #define REG(address) (*(volatile uint32 *)IOREG(address))
 #define D_CTRL REG(0x1000E000)
 #define D_STAT REG(0x1000E010)
 #define D_PCR REG(0x1000E020)
 
-enum { CHCR_MODE = 0xC, CHCR_CHAIN = 4, CHCR_ASP = 0x30, CHCR_TTE = 0x40, CHCR_TIE = 0x80, CHCR_STR = 0x100 };
 static void EnableChannel(int32 channel);
 static int32 WaitForChannel(volatile uint32 *chcr);
 

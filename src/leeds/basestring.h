@@ -22,7 +22,7 @@ public:
 		if (m_data != msEmptyString)
 			cMainMemoryManager::Instance()->Free(m_data);
 	}
-	void Init(const T *s, uint32 length); // 0x46F8C0, for the constructors; name ours
+	void Init(const T *s, uint32 length); // 0x46F8C0, for the constructors
 	void SetImpl(const T *s, uint32 length); // 0x46FE48
 	void operator=(const cStringT &s) { SetImpl(s.m_data, s.m_length); }
 	bool operator==(const cStringT &s) const
@@ -51,7 +51,7 @@ cStringT<T>::operator+=(const cStringT &s)
 	uint32 length = m_length + s.m_length;
 	if (m_data != msEmptyString) {
 		if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
-			m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+			m_data = (T *)cMainMemoryManager::Instance()->Realloc(m_data, (length + 32) & ~31, true);
 	} else {
 		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
 		*m_data = 0;
@@ -64,7 +64,7 @@ cStringT<T>::resize(uint32 length, T fill)
 {
 	if (m_data != msEmptyString) {
 		if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
-			m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+			m_data = (T *)cMainMemoryManager::Instance()->Realloc(m_data, (length + 32) & ~31, true);
 	} else {
 		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
 		*m_data = 0;
@@ -93,7 +93,7 @@ cStringT<T>::SetImpl(const T *s, uint32 length)
 	if (length != 0) {
 		if (m_data != msEmptyString) {
 			if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
-				m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+				m_data = (T *)cMainMemoryManager::Instance()->Realloc(m_data, (length + 32) & ~31, true);
 		} else {
 			m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
 			m_data[0] = 0;
@@ -129,7 +129,7 @@ cStringT<T>::operator+=(const T *s)
 	uint32 length = m_length + add;
 	if (m_data != msEmptyString) {
 		if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
-			m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+			m_data = (T *)cMainMemoryManager::Instance()->Realloc(m_data, (length + 32) & ~31, true);
 	} else {
 		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
 		m_data[0] = 0;

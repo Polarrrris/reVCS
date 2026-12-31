@@ -22,12 +22,12 @@ public: // size 0xC ok, vtable 0x491E78
 	uint16 m_prev;  // 0x2
 	bool bUnk4_0 : 1; // 0x4: Leave of the entity only works with it
 	uint8 bDone : 1; // 0x2
-	uint8 bUnk4_2 : 1; // 0x4
+	uint8 bHasObstacle : 1; // 0x4: the straight way to the next target is not free
 	uint8 bUnk4_3 : 1; // 0x8
 	uint8 bChanged : 1; // 0x10
-	uint8 bUnk4_5 : 1; // 0x20
+	uint8 bTestLoops : 1; // 0x20, never set, so the ways are never searched for loops
 	uint8 m_type : 2; // 0xC0
-	uint8 bUnk4_8 : 1; // 0x100
+	uint8 bAlwaysFar : 1; // 0x100, never set
 
 	CSeekTarget(uint32 type)
 	{
@@ -35,12 +35,12 @@ public: // size 0xC ok, vtable 0x491E78
 		m_prev = SEEK_TARGET_NO_INDEX;
 		bUnk4_0 = false;
 		bDone = false;
-		bUnk4_2 = false;
+		bHasObstacle = false;
 		bUnk4_3 = false;
 		bChanged = false;
-		bUnk4_5 = false;
+		bTestLoops = false;
 		m_type = type;
-		bUnk4_8 = false;
+		bAlwaysFar = false;
 	}
 	virtual ~CSeekTarget() {} // 0x47FA08
 	virtual CVector GetPosition() = 0; // 0x0C
@@ -62,10 +62,10 @@ public: // size 0xC ok, vtable 0x491E78
 	CSeekTarget *GetPrev(); // 0x40D648
 	uint32 GetType() const { return m_type; }
 	bool IsDone() const { return bDone; }
-	bool IsUnk4_2() const { return bUnk4_2; }
+	bool HasObstacle() const { return bHasObstacle; }
 	bool IsChanged() const { return bChanged; }
-	bool IsUnk4_5() const { return bUnk4_5; }
-	bool IsUnk4_8() const { return bUnk4_8; }
+	bool TestsLoops() const { return bTestLoops; }
+	bool IsAlwaysFar() const { return bAlwaysFar; }
 	void SetDone(bool on) { bDone = on; }
 	bool IsUnk4_0Off() const { return bUnk4_0 == false; }
 	void SetChanged()
@@ -105,9 +105,9 @@ public: // size 0x14 ok, vtable 0x48F710
 	float m_height;  // 0xC, z of the node moved by AdjustHeight
 	uint16 GetNodeIndex() const { return m_node; }
 	uint16 m_node;  // 0x10, path node, 0xFFFF: none (0x1270C8)
-	uint8 bUnk10_16 : 1; // 0x12: on one side of the road, see GetPosition
+	uint8 bOnLane : 1; // 0x12: on one side of the road, see GetPosition
 	uint8 m_nLane : 3;
-	uint8 bUnk10_20 : 1;
+	uint8 bHasLaneOffset : 1;
 	CSeekTargetNode(); // 0x1270C8
 	virtual ~CSeekTargetNode() {} // 0x472700
 	virtual CVector GetPosition(); // 0x127158 to 0x1277E0
@@ -128,8 +128,8 @@ public: // size 0x60 ok, vtable 0x491718
 	CVector2D m_offset; // 0x0C, in the space of the entity, with bHasOffset
 	CEntity *m_entity; // 0x14
 	int32 unk_18;  // handed to AdjustHeight, never written here
-	CEntity *unk_1C; // a second entity, with its value in unk_20
-	float unk_20;  // 90000000: none
+	CEntity *m_secondEntity; // name ours: where the way goes on after this one
+	float m_secondValue;  // 90000000: none
 	CVector m_pos;  // 0x30
 	CVector m_entityPos; // 0x40, position of the entity when it was set; with bLocalPos in the space of the entity
 	float m_radius;  // 0x50
@@ -140,7 +140,7 @@ public: // size 0x60 ok, vtable 0x491718
 	uint32 bAhead : 1; // position in two time steps
 	uint32 bUnk54_5 : 1;
 	uint32 bUnk54_6 : 1;
-	uint32 bUnk54_7 : 1; // unk_1C is set
+	uint32 bHasSecondEntity : 1; // m_secondEntity is set
 	uint32 bLocalPos : 1;
 
 	CSeekTargetEntity(); // 0x3CF618
@@ -159,7 +159,7 @@ public: // size 0x60 ok, vtable 0x491718
 	virtual int32 Compare(CSeekTarget *other); // 0x3D0258
 	virtual void Clear(); // 0x3CF850
 	virtual CVector2D GetOffset(); // 0x3C, 0x3CFCD0
-	bool IsUnk54_7() const { return bUnk54_7; }
+	bool HasSecondEntity() const { return bHasSecondEntity; }
 
 	void UpdateEntity(); // 0x3CF8A8
 	void UpdatePosition(); // 0x3CFAE0
@@ -176,13 +176,13 @@ public: // size 0x60 ok, vtable 0x491718
 				m_entity->RegisterReference(&m_entity);
 		}
 	}
-	void ClearUnk1C()
+	void ClearSecondEntity()
 	{
-		if (unk_1C)
-			unk_1C->CleanUpOldReference(&unk_1C);
-		unk_1C = NULL;
-		bUnk54_7 = false;
-		unk_20 = 90000000.0f;
+		if (m_secondEntity)
+			m_secondEntity->CleanUpOldReference(&m_secondEntity);
+		m_secondEntity = NULL;
+		bHasSecondEntity = false;
+		m_secondValue = 90000000.0f;
 	}
 };
 

@@ -13,7 +13,7 @@ public: // size 0x30 ok
 	uint32 m_nExplosionTime; // 0x08 ok
 	bool m_bInUse;  // 0x0C ok
 	CVector m_vecPos; // 0x10 ok
-	bool unk_20;  // 0x20 ok, last argument of CExplosion::AddExplosion for grenades
+	bool m_bQuadDamage;  // 0x20 ok, last argument of CExplosion::AddExplosion for grenades
 	// 0x24 ok, -1: thrown in the game itself; RemoveDetonatorProjectiles(int32) compares it, name ours
 	int32 m_nPlayerId;
 	static CProjectile *ms_apProjectile[NUM_PROJECTILES];

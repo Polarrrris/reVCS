@@ -384,7 +384,7 @@ public: // size 0x7C30
 	bool HasPedSoundBeenPlayedRecently(uint8 sound, uint32 key); // 2A6838, name ours
 	void SetPlayerStatusComments(int32 state); // 0x1C2028, name ours, sets m_bPlayerStatusComments
 	void KeepMissionAudio(int32 slot); // 1C2030, name ours: the slot is not released at the end
-	uint32 GetRadioPosition(); // 1C2050, name ours
+	uint32 GetRadioPosition(); // 1C2050
 	void SetPedVoice(int32 pedHandle, int32 voice); // 1C20A8, name ours: CPed 0x8F8
 	int32 unk_1C20D8(); // returns 0
 	void unk_1C20E0(); // empty

@@ -394,11 +394,11 @@ CPlayerPed::ProcessControl()
 		// the sound of the chainsaw depends on the move and on whether the opponent is hit
 		if (GetFight(this)->GetFightMove().GetWeapon(this)->m_damage > 0.0f) {
 			if (GetFight(this)->m_opponent && GetFight(this)->HasHit(GetFight(this)->m_opponent))
-				DMAudio.PlayOneShot(m_audioEntityId, 54, 0.0f);
+				DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_CHAINSAW_MADECONTACT, 0.0f);
 			else
-				DMAudio.PlayOneShot(m_audioEntityId, 53, 0.0f);
+				DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_CHAINSAW_ATTACK, 0.0f);
 		} else
-			DMAudio.PlayOneShot(m_audioEntityId, 52, 0.0f);
+			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_CHAINSAW_IDLE, 0.0f);
 	}
 	if (!(InVehicle() && m_pMyVehicle && m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BICYCLE)) {
 		if (GetMoveState() != PEDMOVE_RUN && GetMoveState() != PEDMOVE_SPRINT)
@@ -654,12 +654,12 @@ CPlayerPed::ProcessControl()
 void
 CPlayerPed::ReApplyMoveAnims()
 {
-	AnimationId moveAnims[] = { ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, (AnimationId)44, ANIM_STD_IDLE,
+	AnimationId moveAnims[] = { ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, ANIM_STD_FIGHT_IDLE, ANIM_STD_IDLE,
 		ANIM_STD_STARTWALK };
 	for (int i = 0; i < 6; i++) {
 		CAnimBlendAssociation *curMoveAssoc = GetAnimAssociation(GetClump(), moveAnims[i]);
 		if (curMoveAssoc) {
-			if (m_animGroup != ASSOCGRP_STD && moveAnims[i] == 44)
+			if (m_animGroup != ASSOCGRP_STD && moveAnims[i] == ANIM_STD_FIGHT_IDLE)
 				continue;
 			CAnimBlendAssociation *groupAssoc = CAnimManager::Instance()->GetAnimAssociation(m_animGroup, moveAnims[i]);
 			if (CGeneral::faststrcmp(curMoveAssoc->hierarchy->name, groupAssoc->hierarchy->name)) {
@@ -1018,8 +1018,8 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 	if (padMoveInGameUnit > 0.0f || smoothSprayWithoutMove) {
-		if (bUnk1D0_50) {
-			bUnk1D0_50 = false;
+		if (bSkipsOnePadMove) {
+			bSkipsOnePadMove = false;
 			return;
 		}
 		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
@@ -1135,13 +1135,13 @@ CPlayerPed::PlayIdleAnimations(CPad *padUsed)
 	CAnimBlock *idleAnimBlock = &CAnimManager::Instance()->data->animBlocks[idleAnimBlockIndex];
 	int32 sinceLastInput = padUsed->InputHowLongAgo();
 	bool hasIdleAnim = false;
-	int32 weaponType = 0;
+	int32 weaponType = WEAPONTYPE_UNARMED;
 	if (GetWeapon())
 		weaponType = GetWeapon()->m_eWeaponType;
 	if (sinceLastInput > 30000 &&
 		(weaponType == WEAPONTYPE_UNARMED || weaponType == WEAPONTYPE_BRASSKNUCKLE ||
 			weaponType == WEAPONTYPE_GRENADE || weaponType == WEAPONTYPE_DETONATOR_GRENADE ||
-			weaponType == WEAPONTYPE_UNK_14)) {
+			weaponType == WEAPONTYPE_LANDMINE)) {
 		CStreaming::RequestAnim(idleAnimBlockIndex, STREAMFLAGS_DONT_REMOVE);
 		if (idleAnimBlock->isLoaded) {
 			for (assoc = RslAnimBlendElementGroupGetFirstAssociation(GetClump()); assoc; assoc = assoc->next) {
@@ -1296,10 +1296,10 @@ CPlayerPed::PlayerControlSniper(CPad *padUsed)
 		} else if (CTimer::GetTimeInMilliseconds() > m_nPadDownPressedInMilliseconds + firingRate &&
 			CTimer::GetTimeInMilliseconds() - fptoui(CTimer::GetTimeStepInMillisecondsF()) <
 				m_nPadDownPressedInMilliseconds + firingRate)
-			DMAudio.PlayOneShot(m_audioEntityId, 57, GetWeapon()->m_eWeaponType);
+			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_AK47_BULLET_ECHO, GetWeapon()->m_eWeaponType);
 		else if (padUsed->WeaponJustDown() && CTimer::GetTimeInMilliseconds() > GetWeapon()->m_nTimer &&
 			!GetWeapon()->HasWeaponAmmoToBeUsed())
-			DMAudio.PlayFrontEndSound(59, 0);
+			DMAudio.PlayFrontEndSound(SOUND_WEAPON_SNIPER_SHOT_NO_ZOOM, 0);
 		GetWeapon()->Update(m_audioEntityId, NULL);
 	}
 }
@@ -1325,9 +1325,9 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 	if (GetWeapon()->m_eWeaponType != WEAPONTYPE_CAMERA) {
 		if (padUsed->GetWeapon() && CTimer::GetTimeInMilliseconds() > GetWeapon()->m_nTimer) {
 			if (GetWeapon()->m_eWeaponState == WEAPONSTATE_OUT_OF_AMMO || GetFight(this)->bIsHeld ||
-				GetFight(this)->unk_125F78() || GetFight(this)->GetFightMove().CannotBeInterrupted() ||
+				GetFight(this)->IsInShovedFall() || GetFight(this)->GetFightMove().CannotBeInterrupted() ||
 				GetPedState() == PED_FALL || GetPedState() == PED_GETUP) {
-				DMAudio.PlayFrontEndSound(59, 0);
+				DMAudio.PlayFrontEndSound(SOUND_WEAPON_SNIPER_SHOT_NO_ZOOM, 0);
 				GetWeapon()->m_nTimer = CTimer::GetTimeInMilliseconds() +
 					CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_nFiringRate;
 			} else {
@@ -1339,7 +1339,7 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 		} else if (CTimer::GetTimeInMilliseconds() > GetWeapon()->m_nTimer &&
 			CTimer::GetTimeInMilliseconds() - fptoui(CTimer::GetTimeStepInMillisecondsF()) < GetWeapon()->m_nTimer &&
 			GetWeapon()->m_eWeaponState != WEAPONSTATE_OUT_OF_AMMO)
-			DMAudio.PlayOneShot(m_audioEntityId, 57, GetWeapon()->m_eWeaponType);
+			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_AK47_BULLET_ECHO, GetWeapon()->m_eWeaponType);
 		GetWeapon()->Update(m_audioEntityId, NULL);
 	}
 }
@@ -1563,7 +1563,7 @@ CPlayerPed::SetFirstPersonWeaponMode()
 		GetWeapon()->GetWeaponType() == WEAPONTYPE_LASERSCOPE) {
 		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
 		isSpecial = true;
-	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNK_38) {
+	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_BINOCULARS) {
 		TheCamera.SetNewPlayerWeaponMode(46, 0, 0);
 		isSpecial = true;
 	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CAMERA) {
@@ -1632,8 +1632,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (!m_pFire) {
 		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
 			GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE ||
-			GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE || GetWeapon()->m_eWeaponType == WEAPONTYPE_UNK_38 ||
-			GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA) {
+			GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE ||
+			GetWeapon()->m_eWeaponType == WEAPONTYPE_BINOCULARS || GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA) {
 			if (padUsed->TargetJustDown() && !padUsed->NewState.LeftShoulder1 ||
 				TheCamera.m_bJustJumpedOutOf1stPersonBecauseOfTarget) {
 				SetFirstPersonWeaponMode();
@@ -1646,7 +1646,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
 					GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE ||
 					GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE ||
-					GetWeapon()->m_eWeaponType == WEAPONTYPE_UNK_38)
+					GetWeapon()->m_eWeaponType == WEAPONTYPE_BINOCULARS)
 					return;
 		}
 	}
@@ -1658,7 +1658,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 
 	if (padUsed->GetWeapon() && !GetIsInWater() && GetMoveState() != PEDMOVE_SPRINT &&
-		!(GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA && TheCamera.PlayerWeaponMode.Mode == 47)) {
+		!(GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA && TheCamera.PlayerWeaponMode.Mode == CCam::MODE_47)) {
 		if (GetFreeAim()) {
 			if (GetPedState() == PED_UNK_50)
 				SetStoredState();
@@ -1878,7 +1878,8 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT &&
 				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
 				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT &&
-				TheCamera.PlayerWeaponMode.Mode != 47 && TheCamera.PlayerWeaponMode.Mode != 46) {
+				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_47 &&
+				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA) {
 				m_nSelectedWepSlot = m_currentWeapon + 1;
 				for (;;) {
 					if (m_nSelectedWepSlot >= TOTAL_WEAPON_SLOTS) {
@@ -1894,8 +1895,9 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 		} else if (padUsed->CycleWeaponLeftJustDown() && !CDarkel::FrenzyOnGoing()) {
 			if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON &&
 				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
-				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER && TheCamera.PlayerWeaponMode.Mode != 47 &&
-				TheCamera.PlayerWeaponMode.Mode != 46) {
+				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
+				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_47 &&
+				TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA) {
 				for (m_nSelectedWepSlot = m_currentWeapon - 1;;) {
 					if (m_nSelectedWepSlot < 0)
 						m_nSelectedWepSlot = 9;
@@ -1979,7 +1981,7 @@ CPlayerPed::UpdateCameraWeaponModes(CPad *padUsed)
 	case WEAPONTYPE_SNIPERRIFLE:
 	case WEAPONTYPE_LASERSCOPE: TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0); break;
 	case WEAPONTYPE_M4: TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0); break;
-	case WEAPONTYPE_UNK_38: TheCamera.SetNewPlayerWeaponMode(46, 0, 0); break;
+	case WEAPONTYPE_BINOCULARS: TheCamera.SetNewPlayerWeaponMode(46, 0, 0); break;
 	case WEAPONTYPE_CAMERA: TheCamera.SetNewPlayerWeaponMode(47, 0, 0); break;
 	case WEAPONTYPE_HELICANNON: TheCamera.SetNewPlayerWeaponMode(45, 0, 0); break;
 	default:
@@ -2431,7 +2433,7 @@ CPlayerPed::SetNearbyPedsToInteractWithPlayer()
 					nearPed->GetObjective() == OBJECTIVE_NONE) {
 					nearPed->SetObjective(OBJECTIVE_SOLICIT_FOOT, this);
 					nearPed->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-					nearPed->Say(147);
+					nearPed->Say(SOUND_PED_SOLICIT);
 				}
 			} else if (CPopulation::CanSolicitPlayerInCar(mi)) {
 				if (InVehicle() && m_pMyVehicle && m_pMyVehicle->IsVehicleNormal() &&

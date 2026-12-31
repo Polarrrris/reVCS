@@ -53,7 +53,8 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 
 	CColModel *colModel = phys->GetColModel();
 	// these helicopters take the bounding box of the chopper (261)
-	if (phys->GetModelIndex() == 262 || phys->GetModelIndex() == 263 || phys->GetModelIndex() == 279)
+	if (phys->GetModelIndex() == MI_SPARROW || phys->GetModelIndex() == MI_SEASPAR ||
+		phys->GetModelIndex() == MI_CHOPPER)
 		colModel = CModelInfo::GetColModel(261);
 	m_dimMin = colModel->boundingBox.min;
 	m_dimMax = colModel->boundingBox.max;

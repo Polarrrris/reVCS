@@ -53,7 +53,7 @@ cEmpireHud::DrawPanel(sPanel *panel)
 	if (!panel->m_bVisible)
 		return;
 	cTextRect rect(panel->m_x, panel->m_y, panel->m_x + panel->m_width, panel->m_y + panel->m_height);
-	CFont::SetFontStyle(1);
+	CFont::SetFontStyle(FONT_STANDARD);
 	CFont::Reset();
 	CFont::SetOutline(true, panel->m_colour2);
 	CFont::SetBackground(true, panel->m_colour1);
@@ -316,7 +316,7 @@ cEmpireHud::LoadTextures()
 	base::cStringT<char> name;
 	name += "cdrom0:/RUNDATA/EMPHUD.XTX";
 	cUmdFile *file = UmdOpen(name.m_data);
-	int32 size = UmdGetSize(file);
+	int32 size = UmdLength(file);
 	CStreaming::MakeSpaceFor(size);
 	void *buffer = cSmallHeap::msInstance.Allocate(size);
 	UmdRead(file, buffer, size);

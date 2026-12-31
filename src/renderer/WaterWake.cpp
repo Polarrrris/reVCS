@@ -166,7 +166,7 @@ CWaterWake::Render()
 	}
 	if (numIndices >= 4) {
 		Draw3DBegin(m_vertices, NUM_WAKE_VERTICES, nil, 0);
-		Draw3DIndexedPrimitive(4, m_indices, numIndices);
+		Draw3DIndexedPrimitive(rslPRIMTYPETRISTRIP, m_indices, numIndices);
 		Draw3DEnd();
 	}
 }

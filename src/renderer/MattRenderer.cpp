@@ -125,7 +125,7 @@ CMattRenderer::Render()
 	ResetRenderStates();
 	CRenderer::ClearLists();
 	cWorldStream::Instance()->SetViewMatrix();
-	cWorldStream::Instance()->ClearForFrame();
+	cWorldStream::Instance()->ClearDynamics();
 	CRenderer::ConstructRenderList();
 	cWorldStream::Instance()->Render(0);
 	ResetRenderStates();

@@ -266,7 +266,7 @@ float unk_488F80 = 0.8f; // not used
 bool
 IsVehicleWithoutNearZoom(int32 modelIndex)
 {
-	return modelIndex == MI_HELI_173;
+	return modelIndex == MI_AUTOGYRO;
 }
 
 void
@@ -639,12 +639,12 @@ CCamera::CamControl()
 			if (CPad::GetPad(0)->CycleCameraModeUpJustDown() &&
 				(m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) && !m_WideScreenOn &&
 				!m_bFailedCullZoneTestPreviously && !m_bFirstPersonBeingUsed && !m_bPedZoomSwitchFrozen &&
-				CGame::currArea == 0)
+				CGame::currArea == AREA_MAIN_MAP)
 				PedZoomIndicator--;
 			if (CPad::GetPad(0)->CycleCameraModeDownJustDown() &&
 				(m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) && !m_WideScreenOn &&
 				!m_bFailedCullZoneTestPreviously && !m_bFirstPersonBeingUsed && !m_bPedZoomSwitchFrozen &&
-				CGame::currArea == 0)
+				CGame::currArea == AREA_MAIN_MAP)
 				PedZoomIndicator++;
 			// disabled top down and obbe's cam here
 			if (PedZoomIndicator > CAM_ZOOM_3)
@@ -3302,7 +3302,8 @@ void
 CCamera::TakeControl(CEntity *target, int16 mode, int16 typeOfSwitch, int32 controller)
 {
 	bool doSwitch = true;
-	if ((controller == CAMCONTROL_2 || controller == CAMCONTROL_OBBE) && WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
+	if ((controller == CAMCONTROL_FIGHT || controller == CAMCONTROL_OBBE) &&
+		WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
 		doSwitch = false;
 	if (doSwitch) {
 		WhoIsInControlOfTheCamera = controller;
@@ -3334,7 +3335,8 @@ void
 CCamera::TakeControlNoEntity(const CVector &position, int16 typeOfSwitch, int32 controller)
 {
 	bool doSwitch = true;
-	if ((controller == CAMCONTROL_2 || controller == CAMCONTROL_OBBE) && WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
+	if ((controller == CAMCONTROL_FIGHT || controller == CAMCONTROL_OBBE) &&
+		WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
 		doSwitch = false;
 	if (doSwitch) {
 		WhoIsInControlOfTheCamera = controller;
@@ -3363,8 +3365,8 @@ CCamera::TakeControlWithSpline(int16 typeOfSwitch)
 void
 CCamera::UpdatePlayerVehicleSpeedBlur()
 {
-	if (WhoIsInControlOfTheCamera != 3 && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON &&
-		FindPlayerVehicle()) {
+	if (WhoIsInControlOfTheCamera != CAMCONTROL_OBBE &&
+		TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON && FindPlayerVehicle()) {
 		float speed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
 		if (speed > fSpeedBlurStart && FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_BOAT &&
 			FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_TRAIN &&
@@ -4510,10 +4512,10 @@ bool
 IsStreetLightForDWCineyCam(int32 id)
 {
 	return id == gpModelIndices->MI_SINGLESTREETLIGHTS1 || id == gpModelIndices->MI_SINGLESTREETLIGHTS2 ||
-		id == gpModelIndices->MI_SINGLESTREETLIGHTS3 || id == gpModelIndices->unk_B8 ||
-		id == gpModelIndices->MI_MLAMPPOST || id == gpModelIndices->unk_12[0] || id == gpModelIndices->unk_12[1] ||
-		id == gpModelIndices->unk_E8 || id == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI ||
-		id == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL;
+		id == gpModelIndices->MI_SINGLESTREETLIGHTS3 || id == gpModelIndices->MI_BOLLARDLIGHT ||
+		id == gpModelIndices->MI_MLAMPPOST || id == gpModelIndices->MI_STREETLAMP1 ||
+		id == gpModelIndices->MI_STREETLAMP2 || id == gpModelIndices->MI_TELEGRAPH_POLE ||
+		id == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI || id == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL;
 }
 
 int32 gDWCamManMaxFramesHidden = 100; // 0x489094

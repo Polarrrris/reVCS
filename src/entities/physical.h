@@ -5,6 +5,11 @@
 #include "collision.h"
 #define GRAVITY 0.008f
 enum { PHYSICAL_MAX_COLLISIONRECORDS = 6 };
+enum eNetFlag { // names ours
+	NETFLAG_ON_RADAR = 2,
+	NETFLAG_FREEZES_WITHOUT_COLLISION = 4, // while the collision around is not loaded
+	NETFLAG_NO_RADAR_FOR_ENEMY = 8 // name of the Lua functions
+};
 class CPhysical : public CEntity {
 public:
 	int32 m_audioEntityId; // 0x60 ok
@@ -27,15 +32,17 @@ public:
 	// bits 45 to 47; 45 by the order only
 	uint64 bDontLoadCollision : 1, m_bIsVehicleBeingShifted : 1, bJustCheckCollision : 1;
 	uint64 : 1;
-	uint64 bPilotCannotBeSniped : 1; // no sniper bullet kills the pilot of a helicopter (CHeli::TestSniperCollision)
+	// 49 to 53: at the places of San Andreas. Here nothing sets them, the scripts set those of CMatrix (@bug where
+	// these are read)
+	uint64 bPhysBulletProof : 1; // CHeli::TestSniperCollision
 	uint64 : 1;
-	uint64 bUnkE8_51 : 1; // cleared by the constructor
+	uint64 bPhysCollisionProof : 1; // CAirplane::VehicleDamage
 	uint64 : 1;
-	uint64 bUnkE8_53 : 1; // new, only the player and his vehicle can damage it (0x3E7FC0)
+	uint64 bPhysInvulnerable : 1; // only the player and his vehicle can damage it (CVehicle::CanBeHurtBy)
 	uint64 : 1;
-	uint64 bUnkE8_55 : 1; // new, set by the constructor of CHeli
+	uint64 bDontCollideWithFlyers : 1; // new; the name is that of the bit in San Andreas
 	uint64 : 1;
-	uint64 bUnkE8_57 : 1; // new, read with mask by the helicopter and the plane together with CVehicle::unk_220
+	uint64 bAddMovingCollisionSpeed : 1; // the same
 	uint64 bTouchingWater : 1; // bit 58 (a flag of CEntity in LCS)
 	uint64 : 2;
 	uint64 bIsHangingOnRope : 1; // bit 61, name ours (CRope)
@@ -57,7 +64,7 @@ public:
 	int8 m_nZoneLevel; // 0x137, 0x138 ok
 	CVector m_vecMoveSpeed; // 0x140 ok
 	CEntity *m_pDamageEntity; // 0x150 ok
-	uint8 unk_154; // flags, new: bit 2 freezes the entity while the collision around is not loaded (0x3563D0)
+	uint8 m_nNetFlags; // new, eNetFlag, name ours
 	float m_fBuoyancy; // 0x158 ok
 	CPhysical();
 	~CPhysical();
@@ -130,7 +137,7 @@ public:
 			m_vecDamageNormal = dir;
 		}
 	}
-	bool GetUnk154_2() { return unk_154 >> 2 & 1; } // name ours
+	bool FreezesWithoutCollision() { return m_nNetFlags >> 2 & 1; } // name ours
 	CVector &GetMoveSpeed() { return m_vecMoveSpeed; }
 	void SetMoveSpeed(float x, float y, float z); // 0x356288, no longer inline
 	void SetMoveSpeed(const CVector &speed); // 0x3562C0, the same

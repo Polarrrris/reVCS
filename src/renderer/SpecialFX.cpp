@@ -1172,7 +1172,7 @@ CMoneyMessage::Render()
 		if (CSprite::CalcScreenCoors(vecIn, &vecOut, &fDistX, &fDistY, true)) {
 			fDistX *= (0.7f * fLifeTime + 2.0f) * m_fSize;
 			fDistY *= (0.7f * fLifeTime + 2.0f) * m_fSize;
-			CFont::SetFontStyle(1);
+			CFont::SetFontStyle(FONT_STANDARD);
 			CFont::Reset();
 			CFont::SetJustify(TEXT_CENTRE);
 			CFont::SetColour(cColour(m_Colour.r, m_Colour.g, m_Colour.b, (255.0f - 255.0f * fLifeTime) * m_fOpacity));

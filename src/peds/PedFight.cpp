@@ -248,7 +248,7 @@ CPed::SetPointGunAt(CEntity *to, bool keepAttack)
 	if (GetPedState() == PED_AIM_GUN && unk_199bb8() && GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45) {
 		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_ATTACK_3);
 		if (!assoc)
-			assoc = GetAnimAssociation(GetClump(), (AnimationId)172);
+			assoc = GetAnimAssociation(GetClump(), ANIM_STD_AI_COLT_FIRE);
 		if (assoc && assoc->currentTime > 11 / 30.0f)
 			assoc->SetCurrentTime(11 / 30.0f);
 	}
@@ -286,12 +286,12 @@ CPed::SetPointGunAt(CEntity *to, bool keepAttack)
 			AssocGroupId group = curWeapon->GetAnimToPlay();
 			AnimationId anim = GetCrouchFireAnim(curWeapon);
 			aimAssoc = BlendAnimation(GetClump(), group, anim, 4.0f);
-		} else if (m_nPedType == PEDTYPE_COP && GetObjective() != (eObjective)46 &&
+		} else if (m_nPedType == PEDTYPE_COP && GetObjective() != OBJECTIVE_AIM_GUN_AT &&
 			(GetWeaponBit() & WEAPONBIT(COLT45))) {
 			aimAssoc = nil;
 		} else if (!IsPlayer() && m_nPedType != PEDTYPE_COP && (GetWeaponBit() & WEAPONBIT(COLT45))) {
 			if ((m_randomSeed & 3) == 1)
-				aimAssoc = BlendAnimation(GetClump(), ASSOCGRP_STD, (AnimationId)172, 8.0f);
+				aimAssoc = BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_AI_COLT_FIRE, 8.0f);
 			else
 				aimAssoc = BlendAnimation(GetClump(), ASSOCGRP_COLT, ANIM_ATTACK_3, 8.0f);
 		} else {
@@ -303,7 +303,7 @@ CPed::SetPointGunAt(CEntity *to, bool keepAttack)
 		}
 	}
 	if (to && !IsPlayer())
-		Say(137);
+		Say(SOUND_PED_ATTACK);
 }
 
 void
@@ -380,7 +380,7 @@ CPed::SetAttack(CEntity *victim)
 		(bIsDucking && !bCrouchWhenShooting))
 		return;
 	if ((GetPedState() == PED_FIGHT || GetPedState() == PED_AIM_GUN || GetPedState() == PED_IDLE) &&
-		(GetFight(this)->bIsHeld || GetFight(this)->unk_125F78() ||
+		(GetFight(this)->bIsHeld || GetFight(this)->IsInShovedFall() ||
 			GetFight(this)->GetFightMove().CannotBeInterrupted()))
 		return;
 	if (victim) {
@@ -420,7 +420,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 	if (GetMeleeStartAnim(curWeapon) &&
 		((IsPlayer() && ((CPlayerPed *)this)->m_fMoveSpeed >= 1.0f) || GetMoveState() == PEDMOVE_WALK ||
-			GetMoveState() == (eMoveState)6 || GetMoveState() == PEDMOVE_RUN)) {
+			GetMoveState() == PEDMOVE_THROWN || GetMoveState() == PEDMOVE_RUN)) {
 		if (GetPedState() != PED_ATTACK) {
 			SetPedState(PED_ATTACK);
 			bIsAttacking = false;
@@ -531,7 +531,7 @@ CPed::SetAttack(CEntity *victim)
 		if (!IsPlayer() && m_nPedType != PEDTYPE_COP && (GetWeaponBit() & WEAPONBIT(COLT45))) {
 			if ((m_randomSeed & 3) == 1) {
 				group = ASSOCGRP_STD;
-				fireAnim = (AnimationId)172;
+				fireAnim = ANIM_STD_AI_COLT_FIRE;
 			} else {
 				group = ASSOCGRP_COLT;
 				fireAnim = ANIM_ATTACK_3;
@@ -553,7 +553,7 @@ CPed::SetAttack(CEntity *victim)
 				fromIdle = true;
 			if (fromIdle && !GetAnimAssociation(GetClump(), ANIM_STD_IDLE) &&
 				!GetAnimAssociation(GetClump(), ANIM_STD_WALK) && !GetAnimAssociation(GetClump(), ANIM_STD_RUN))
-				BlendAnimation(GetClump(), (AssocGroupId)32, ANIM_STD_IDLE, 100.0f);
+				BlendAnimation(GetClump(), ASSOCGRP_PLAYER1ARMED, ANIM_STD_IDLE, 100.0f);
 			animAssoc = BlendAnimation(GetClump(), group, fireAnim, animDelta);
 			animAssoc->SetRun();
 			if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
@@ -644,7 +644,8 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 		return;
 	}
 	if (attackAssoc && attackAssoc->animId == ANIM_THROWABLE_START_THROW && weapon->m_AnimToPlay == ASSOCGRP_THROW) {
-		if ((ped->IsPlayer() && !((CPlayerPed *)ped)->m_bHaveTargetSelected && ped->GetWeapon()->m_eWeaponType != 14) ||
+		if ((ped->IsPlayer() && !((CPlayerPed *)ped)->m_bHaveTargetSelected &&
+				ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_LANDMINE) ||
 			!ped->IsPlayer()) {
 			attackAssoc->blendDelta = -1000.0f;
 			attackAssoc =
@@ -849,7 +850,7 @@ CPed::Attack()
 			delayBetweenAnimAndFire = 14.f / 30.f;
 		}
 	} else if (!IsPlayer() && m_nPedType != PEDTYPE_COP && (GetWeaponBit() & WEAPONBIT(COLT45))) {
-		weaponAnimAssoc = GetAnimAssociation(GetClump(), (AnimationId)172);
+		weaponAnimAssoc = GetAnimAssociation(GetClump(), ANIM_STD_AI_COLT_FIRE);
 		if (!weaponAnimAssoc)
 			weaponAnimAssoc = GetAnimAssociation(GetClump(), ANIM_ATTACK_3);
 		if (weaponAnimAssoc) {
@@ -1007,7 +1008,8 @@ CPed::Attack()
 
 			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE ||
 				GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR_GRENADE ||
-				GetWeapon()->m_eWeaponType == WEAPONTYPE_UNK_14 || GetWeapon()->m_eWeaponType == WEAPONTYPE_UNK_15 ||
+				GetWeapon()->m_eWeaponType == WEAPONTYPE_LANDMINE ||
+				GetWeapon()->m_eWeaponType == WEAPONTYPE_NAVALMINE ||
 				GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || GetWeapon()->m_eWeaponType == WEAPONTYPE_TEARGAS) {
 				RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_nModelId);
 			}
@@ -1061,8 +1063,8 @@ CPed::Attack()
 			}
 		}
 		if (IsPlayer()) {
-			if (GetWeapon()->m_eWeaponType == 6 || GetWeapon()->m_eWeaponType == 3 ||
-				GetWeapon()->m_eWeaponType == 10) {
+			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
+				GetWeapon()->m_eWeaponType == WEAPONTYPE_GOLFCLUB || GetWeapon()->m_eWeaponType == WEAPONTYPE_KATANA) {
 				float loopEndWithDelay = animLoopEnd;
 				if (loopEndWithDelay >= 98.0f)
 					loopEndWithDelay = (14.0f / 30.0f) + delayBetweenAnimAndFire;
@@ -1123,8 +1125,8 @@ CPed::Attack()
 					(CGame::nastyGame &&
 							((pedOnGroundState = CheckForPedsOnGroundToAttack(this, NULL)) >
 								PED_IN_FRONT_OF_ATTACKER) ||
-						GetWeapon()->m_eWeaponType == 6 && pedOnGroundState == NO_PED && bIsStanding && m_pCurSurface &&
-							m_pCurSurface->IsVehicle())) {
+						GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && pedOnGroundState == NO_PED &&
+							bIsStanding && m_pCurSurface && m_pCurSurface->IsVehicle())) {
 					if (weaponAnimAssoc->animId == GetFireAnimGround(ourWeapon, false))
 						weaponAnimAssoc->SetCurrentTime(3.0f * (1.0f / 30.0f));
 					else if (GetFireAnimGround(ourWeapon, false))
@@ -1194,7 +1196,7 @@ CPed::Attack()
 					(RslElementGroup *)m_rslObject, ourWeapon->GetAnimToPlay(), Get3rdFireAnim(ourWeapon), 8.0f);
 			} else if (!IsPlayer() && m_nPedType != PEDTYPE_COP && (GetWeaponBit() & WEAPONBIT(COLT45))) {
 				if ((m_randomSeed & 3) == 1)
-					weaponAnimAssoc = BlendAnimation(GetClump(), ASSOCGRP_STD, (AnimationId)172, 8.0f);
+					weaponAnimAssoc = BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_AI_COLT_FIRE, 8.0f);
 				else
 					weaponAnimAssoc = BlendAnimation(GetClump(), ASSOCGRP_COLT, ANIM_ATTACK_3, 8.0f);
 			} else {
@@ -1282,7 +1284,7 @@ CPed::MakeFightNoise(bool noise)
 		int32 max = GetMaxHitsBeforeNoise(this);
 		m_nHitsBeforeNoise = CGeneral::GetRandomNumberInRange(min, max);
 		if (CGeneral::GetRandomNumberInRange(0, 100) < 5 && !AlwaysMakesFightNoise(this))
-			Say(0x8A);
+			Say(SOUND_PED_DEFEND);
 		else {
 			float speed = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
 			if (!IsFemale()) {
@@ -1386,9 +1388,9 @@ CPed::FightStrike()
 					vehicle->m_vehType == VEHICLE_TYPE_HELI || vehicle->m_vehType == VEHICLE_TYPE_BICYCLE ||
 					vehicle->m_vehType == VEHICLE_TYPE_QUAD || vehicle->m_vehType == VEHICLE_TYPE_PLANE) {
 					if (vehicle->m_vehType == VEHICLE_TYPE_BICYCLE)
-						DMAudio.PlayOneShot(m_audioEntityId, 204, GetWeapon()->m_eWeaponType << 8);
+						DMAudio.PlayOneShot(m_audioEntityId, SOUND_BICYCLE_HIT, GetWeapon()->m_eWeaponType << 8);
 					else
-						DMAudio.PlayOneShot(m_audioEntityId, 45, GetWeapon()->m_eWeaponType << 8);
+						DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_45, GetWeapon()->m_eWeaponType << 8);
 					float damage = moveWeapon->m_damage * 0.01f;
 					vehicle->VehicleDamage(
 						vehicle->pHandling->GetMass() * damage, gaTempSphereColPoints[0].surfaceB.piece);
@@ -1566,8 +1568,8 @@ CPed::FightHitPed(
 				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
 				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
 				bloodDir.z += CGeneral::GetRandomNumberInRange(0.1f, 0.2f);
-				CParticle::AddParticle((tParticleType)6, pos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
-				CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
+				CParticle::AddParticle(PARTICLE_BLOOD, pos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+				CParticle::AddParticle(PARTICLE_BLOOD_SPURT, pos, dir, nil, 0.0f, 0, 0, 0, 0);
 			}
 		}
 		uint32 byPlayer = 0;
@@ -2042,10 +2044,10 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 				}
 			} else {
 				switch (direction) {
-				case 0: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
-				case 1: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
-				case 2: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
-				case 3: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
+				case LOCALDIR_FRONT: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
+				case LOCALDIR_LEFT: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
+				case LOCALDIR_BACK: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
+				case LOCALDIR_RIGHT: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
 				}
 			}
 			break;
@@ -2074,10 +2076,10 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 				}
 			} else {
 				switch (direction) {
-				case 0: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
-				case 1: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
-				case 2: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
-				case 3: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
+				case LOCALDIR_FRONT: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
+				case LOCALDIR_LEFT: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
+				case LOCALDIR_BACK: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
+				case LOCALDIR_RIGHT: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
 				}
 			}
 			break;
@@ -2111,10 +2113,10 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 			if (dontRemoveLimb) {
 				if (method == WEAPONTYPE_SHOTGUN) {
 					switch (direction) {
-					case 0: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
-					case 1: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
-					case 2: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
-					case 3: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
+					case LOCALDIR_FRONT: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
+					case LOCALDIR_LEFT: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
+					case LOCALDIR_BACK: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
+					case LOCALDIR_RIGHT: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
 					}
 				} else
 					dieAnim = ANIM_STD_KO_FRONT;
@@ -2164,7 +2166,7 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 			dieAnim = ANIM_STD_KO_FRONT;
 			break;
 		case WEAPONTYPE_GRENADE:
-		case WEAPONTYPE_UNK_15: // nautical mine
+		case WEAPONTYPE_NAVALMINE: // nautical mine
 		case WEAPONTYPE_ROCKET:
 		case WEAPONTYPE_ROCKETLAUNCHER:
 		case WEAPONTYPE_EXPLOSION:
@@ -2190,10 +2192,10 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 			if (bExplosionProof)
 				return false;
 			switch (direction) {
-			case 0: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
-			case 1: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
-			case 2: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
-			case 3: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
+			case LOCALDIR_FRONT: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
+			case LOCALDIR_LEFT: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
+			case LOCALDIR_BACK: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
+			case LOCALDIR_RIGHT: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
 			}
 			break;
 		case WEAPONTYPE_RAMMEDBYCAR:
@@ -2204,7 +2206,7 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 			if (bCollisionProof)
 				return false;
 			switch (direction) {
-			case 0:
+			case LOCALDIR_FRONT:
 				if (pedPiece == PEDPIECE_LEFTARM && random > 1 || pedPiece == PEDPIECE_MID && random == 1)
 					dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
 				else if (pedPiece == PEDPIECE_RIGHTARM && random > 1 || pedPiece == PEDPIECE_MID && random == 2)
@@ -2212,13 +2214,13 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 				else
 					dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
 				break;
-			case 1:
+			case LOCALDIR_LEFT:
 				if (GetPedState() == PED_DIVE_AWAY)
 					dieAnim = ANIM_STD_SPINFORWARD_LEFT;
 				else
 					dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
 				break;
-			case 2:
+			case LOCALDIR_BACK:
 				if (pedPiece == PEDPIECE_LEFTARM && random > 1 || pedPiece == PEDPIECE_MID && random == 1)
 					dieAnim = ANIM_STD_SPINFORWARD_LEFT;
 				else if (pedPiece == PEDPIECE_RIGHTARM && random > 1 || pedPiece == PEDPIECE_MID && random == 2)
@@ -2226,7 +2228,7 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 				else
 					dieAnim = ANIM_STD_HIGHIMPACT_BACK;
 				break;
-			case 3:
+			case LOCALDIR_RIGHT:
 				if (GetPedState() == PED_DIVE_AWAY)
 					dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
 				else
@@ -2252,10 +2254,10 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 			if (bCollisionProof)
 				return false;
 			switch (direction) {
-			case 0: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
-			case 1: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
-			case 2: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
-			case 3: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
+			case LOCALDIR_FRONT: dieAnim = ANIM_STD_HIGHIMPACT_FRONT; break;
+			case LOCALDIR_LEFT: dieAnim = ANIM_STD_HIGHIMPACT_LEFT; break;
+			case LOCALDIR_BACK: dieAnim = ANIM_STD_HIGHIMPACT_BACK; break;
+			case LOCALDIR_RIGHT: dieAnim = ANIM_STD_HIGHIMPACT_RIGHT; break;
 			}
 			break;
 		}
@@ -2289,7 +2291,7 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 		if (CGame::nastyGame && method == WEAPONTYPE_CHAINSAW) {
 			pos = *hitPos + 0.5f * dir;
 			dir /= dir.Magnitude() * 20.0f;
-			CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
+			CParticle::AddParticle(PARTICLE_BLOOD_SPURT, pos, dir, nil, 0.0f, 0, 0, 0, 0);
 		}
 	}
 	RegisterAttack(method, damagedBy);
@@ -2404,7 +2406,7 @@ CPed::RegisterAttack(eWeaponType method, CEntity *attacker)
 {
 	if (attacker == FindPlayerPed()) {
 		if (method == WEAPONTYPE_KNIFE || method == WEAPONTYPE_KATANA || method == WEAPONTYPE_MACHETE ||
-			method == WEAPONTYPE_CHAINSAW || method == (eWeaponType)53) {
+			method == WEAPONTYPE_CHAINSAW || method == WEAPONTYPE_NECK_SNAP) {
 			if (m_nPedType == PEDTYPE_COP)
 				CEventList::RegisterEvent(
 					EVENT_ASSAULT_NASTYWEAPON_POLICE, EVENT_ENTITY_PED, this, (CPed *)attacker, 2000);
@@ -2426,9 +2428,9 @@ CPed::RemoveBodyPart(int32 nodeId, int8 direction)
 		if (GetIsOnScreen()) {
 			CVector pos(0.0f, 0.0f, 0.0f);
 			m_pedIK.GetComponentPosition(pos, nodeId);
-			CParticle::AddParticle((tParticleType)81, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.1f, 0, 0, 0, 0);
+			CParticle::AddParticle(PARTICLE_TEST, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.1f, 0, 0, 0, 0);
 			for (uint8 i = 0; i < 16; i++)
-				CParticle::AddParticle((tParticleType)7, pos, CVector(0.0f, 0.0f, 0.03f), NULL, 0.0f, 0, 0, 0, 0);
+				CParticle::AddParticle(PARTICLE_BLOOD_SMALL, pos, CVector(0.0f, 0.0f, 0.03f), NULL, 0.0f, 0, 0, 0, 0);
 		}
 		if (nodeId == PED_HEAD)
 			bBodyPartJustCameOff = true;
@@ -2524,7 +2526,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	if (DotProduct(posDiff, collideWith->GetForward()) < 0.0f)
 		heLooksToUs = true;
 
-	if (GetFight(this)->unk_125F78() && !collideWith->IsPlayingAirAnim()) {
+	if (GetFight(this)->IsInShovedFall() && !collideWith->IsPlayingAirAnim()) {
 		if (DotProduct(posDiff, collideWith->GetRight()) > 0.0f) {
 			ApplyMoveForce(GetRight() + CVector(0.0f, 0.0f, 0.1f));
 			if (heLooksToUs)
@@ -2807,8 +2809,8 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 			CVector speed = car->GetMoveSpeed() * 0.9f;
 			speed.z = 0.0f;
 			SetMoveSpeed(speed);
-			if (damageDir == 1 || damageDir == 3)
-				damageDir = 2;
+			if (damageDir == LOCALDIR_LEFT || damageDir == LOCALDIR_RIGHT)
+				damageDir = LOCALDIR_BACK;
 			if (CGame::nastyGame)
 				DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_SPLATTER, 1.0f, 1.0f);
 		} else if (DotProduct(car->GetMoveSpeed(), car->GetForward()) < 0.0f) {
@@ -2823,8 +2825,8 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 					speed = car->GetMoveSpeed() * 0.9f;
 					speed.z = 0.0f;
 					SetMoveSpeed(speed);
-					if (damageDir == 1 || damageDir == 3)
-						damageDir = 2;
+					if (damageDir == LOCALDIR_LEFT || damageDir == LOCALDIR_RIGHT)
+						damageDir = LOCALDIR_BACK;
 					if (CGame::nastyGame)
 						DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_SPLATTER, 1.0f, 1.0f);
 				}
@@ -2859,7 +2861,7 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 				distVec = car->GetMoveSpeed();
 				distVec.Normalise();
 				distVec = distVec * (jumpSpeed * 0.2f);
-				if (damageDir == 1 || damageDir == 3)
+				if (damageDir == LOCALDIR_LEFT || damageDir == LOCALDIR_RIGHT)
 					distVec.z += jumpSpeed * 1.5f;
 				else
 					distVec.z += jumpSpeed;
@@ -2867,7 +2869,7 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 				SetMoveSpeed(distVec);
 				ApplyMoveForce(0.0f, 0.0f, Min(1.0f, m_fMass / 90.0f) * 0.2f);
 				damageDir += 2;
-				if (damageDir > 3)
+				if (damageDir > LOCALDIR_RIGHT)
 					damageDir -= 4;
 				if (car->IsVehicle() && car->GetVehicleType() == VEHICLE_TYPE_CAR) {
 					CObject *bonnet = ((CAutomobile *)car)->RemoveBonnetInPedCollision();
@@ -2889,8 +2891,8 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 				speed = car->GetMoveSpeed() * 0.9f;
 				speed.z = 0.0f;
 				SetMoveSpeed(speed);
-				if (damageDir == 1 || damageDir == 3)
-					damageDir = 2;
+				if (damageDir == LOCALDIR_LEFT || damageDir == LOCALDIR_RIGHT)
+					damageDir = LOCALDIR_BACK;
 				if (CGame::nastyGame)
 					DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_SPLATTER, 1.0f, 1.0f);
 			}

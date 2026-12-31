@@ -7,7 +7,7 @@
 #include "seeknodes.h"
 #include "general.h"
 
-// Is it the kind that it began with?
+// Is it the phase that it began with?
 bool
 CPedSeek::sKindLoop::Add(int32 k)
 {
@@ -66,16 +66,16 @@ CPedSeek::CPedSeek()
 	: m_first(SEEK_TARGET_NO_INDEX), m_last(SEEK_TARGET_NO_INDEX), m_obstacle(SEEK_TARGET_NO_INDEX), m_nDistance(2),
 	  m_nDistance2(200)
 {
-	m_nKind = 0;
-	m_nKind2 = 0;
-	bUnk24_9 = false;
+	m_nPhase = SEEKPHASE_NONE;
+	m_nObstaclePhase = SEEKPHASE_NONE;
+	bUsesCarPaths = false;
 	bUnk24_10 = false;
 	bUnk24_12 = false;
-	m_nUnk24_13 = 0;
-	bUnk24_15 = false;
+	m_nStepMode = 0;
+	bLimitsSteps = false;
 	bUnk24_17 = false;
-	bUnk24_18 = false;
-	m_nUnk24_19 = 0;
+	bWayWasLong = false;
+	m_nAddsRandomTargets = 0;
 	bFinished = false;
 	bReached = false;
 	m_search = -1;
@@ -102,15 +102,15 @@ CPedSeek::Free()
 		CSeekTargetPool::GetInstance()->FreeAll(target);
 		m_first = SEEK_TARGET_NO_INDEX;
 	}
-	m_nKind2 = 0;
-	m_nKind = 0;
+	m_nObstaclePhase = SEEKPHASE_NONE;
+	m_nPhase = SEEKPHASE_NONE;
 }
 
 bool
 CPedSeek::AddRandomTarget(CSeekTarget *target)
 {
 	bool added;
-	if (GetUnk24_19() == 1)
+	if (AddsRandomTargets() == 1)
 		added = AddTargetInDirection(target, NULL);
 	else
 		added = true;
@@ -152,16 +152,16 @@ CPedSeek::IsLast(CSeekTarget *target)
 bool
 CPedSeek::TestObstacle(CSeekWay *way)
 {
-	if (!way->m_from->IsUnk4_2())
+	if (!way->m_from->HasObstacle())
 		return true;
 	uint16 index = CSeekTargetPool::GetInstance()->GetIndex(way->m_from);
-	if (GetKind2() != 0) {
+	if (GetObstaclePhase() != SEEKPHASE_NONE) {
 		if (IsNext(way->m_from))
 			return false;
 		EndObstacle();
 	}
 	m_obstacle = index;
-	m_nKind2 = 1;
+	m_nObstaclePhase = SEEKPHASE_1;
 	return false;
 }
 
@@ -213,7 +213,7 @@ CPedSeek::StartAgain()
 	CSeekTarget *last = pool->Get(m_last);
 	while (way.m_to != last)
 		way.RemoveTo(this);
-	m_nKind = 6;
+	m_nPhase = SEEKPHASE_NEW;
 	m_current = m_first;
 	way.m_from->SetDone(false);
 	way.m_to->SetDone(true);
@@ -227,10 +227,10 @@ SetPosition2D(CVector2D &dst, const CVector &pos)
 	dst.y = pos.y;
 }
 
-#define SET_KIND(k) \
-	if (loop.Add(k) || m_nUnk24_13 == 2) \
+#define SET_PHASE(k) \
+	if (loop.Add(k) || m_nStepMode == 2) \
 		finished = true; \
-	m_nKind = k
+	m_nPhase = k
 // Works on the way in steps, each of them with the piece of the way that m_current begins
 void
 CPedSeek::Process()
@@ -253,48 +253,48 @@ CPedSeek::Process()
 	numSteps = CGeneral::GetRandomNumberInRange(0, 99) + 1; // left from a test
 	for (int32 i = 0; !finished && i < numSteps;) {
 		i++;
-		switch (GetKind()) {
-		case 2: {
+		switch (GetPhase()) {
+		case SEEKPHASE_MEASURE: {
 			CSeekTarget *from = way.m_from;
 			from->Leave();
 			if (!GoToNextWay(&way)) {
 				if (!IsWayLong(m_nNumWays, m_distance)) {
-					if (bUnk24_18) {
+					if (bWayWasLong) {
 						from->bDone = false;
-						bUnk24_18 = false;
+						bWayWasLong = false;
 					}
-					if (m_nUnk24_19 != 0 && m_nNumWays < 3)
+					if (m_nAddsRandomTargets != 0 && m_nNumWays < 3)
 						AddRandomTarget(from->GetNext());
 				} else
-					bUnk24_18 = true;
-				SET_KIND(6);
+					bWayWasLong = true;
+				SET_PHASE(SEEKPHASE_NEW);
 			} else {
 				m_nNumWays++;
 				m_distance += way.GetDistance();
 			}
 			break;
 		}
-		case 6:
+		case SEEKPHASE_NEW:
 			if (way.ProcessNew(this)) {
 				finished = false;
 				if (way.m_from->IsDone() && !GoToNextWay(&way)) {
-					SET_KIND(3);
+					SET_PHASE(SEEKPHASE_TARGETS);
 				}
 			} else
 				finished = true;
 			break;
-		case 3:
+		case SEEKPHASE_TARGETS:
 			way.ProcessTargets(this);
 			if (!way.m_from->IsChanged() && !GoToNextWay(&way)) {
-				SET_KIND(4);
+				SET_PHASE(SEEKPHASE_OBSTACLES);
 				m_distance = 0.0f;
 				m_nNumWays = 255;
 			}
 			break;
-		case 4:
+		case SEEKPHASE_OBSTACLES:
 			if (!TestObstacle(&way)) {
 				way.SetFromAndNext(pool->Get(m_first));
-				SET_KIND(2);
+				SET_PHASE(SEEKPHASE_MEASURE);
 				m_totalDistance = m_distance;
 				m_nNumWays = 0;
 				m_distance = 0.0f;
@@ -303,28 +303,28 @@ CPedSeek::Process()
 				m_nNumWays++;
 				m_distance += distance;
 				if (IsWayLong(m_nNumWays, m_distance) && way.m_to->GetNext()) {
-					SET_KIND(5);
+					SET_PHASE(SEEKPHASE_SHORTEN);
 					m_totalDistance = m_distance;
 				} else if (!GoToNextWay(&way)) {
-					SET_KIND(2);
+					SET_PHASE(SEEKPHASE_MEASURE);
 					m_totalDistance = m_distance;
 					m_nNumWays = 0;
 					m_distance = 0.0f;
 				}
 			}
 			break;
-		case 5:
+		case SEEKPHASE_SHORTEN:
 			if (way.m_to->GetNext())
 				way.RemoveTo(this);
 			else {
 				way.SetFromAndNext(pool->Get(m_first));
-				SET_KIND(2);
+				SET_PHASE(SEEKPHASE_MEASURE);
 				m_nNumWays = 0;
 				m_distance = 0.0f;
 			}
 			break;
 		}
-		if (m_nUnk24_13 == 0)
+		if (m_nStepMode == 0)
 			finished = true;
 	}
 	m_current = pool->GetIndex(way.m_from);
@@ -336,7 +336,7 @@ CPedSeek::EndObstacle()
 	CSeekTargetPool::GetInstance()->Get(m_obstacle)->SetChanged();
 	FreeSearch();
 	FreeGrid();
-	m_nKind2 = 0;
+	m_nObstaclePhase = SEEKPHASE_NONE;
 	bUnk24_17 = false;
 	m_obstacle = SEEK_TARGET_NO_INDEX;
 }
@@ -350,7 +350,7 @@ CPedSeek::IsAtEnd()
 	way.SetRadius(way.m_from->GetRadius());
 	if (!way.m_from->IsDone())
 		return false;
-	if (GetKind2() != 0 && IsNext(way.m_from))
+	if (GetObstaclePhase() != SEEKPHASE_NONE && IsNext(way.m_from))
 		return false;
 	return true;
 }
@@ -367,13 +367,13 @@ CPedSeek::GetPos()
 uint8
 CPedSeek::GetPathType()
 {
-	return !bUnk24_9;
+	return !bUsesCarPaths;
 }
 
 bool
 CPedSeek::IsNear(CSeekWay *way)
 {
-	if (!way->m_from->IsUnk4_8() && way->GetDistance() < m_nDistance)
+	if (!way->m_from->IsAlwaysFar() && way->GetDistance() < m_nDistance)
 		return true;
 	return false;
 }
@@ -381,7 +381,7 @@ CPedSeek::IsNear(CSeekWay *way)
 bool
 CPedSeek::IsFar(CSeekWay *way)
 {
-	if (way->m_from->IsUnk4_8())
+	if (way->m_from->IsAlwaysFar())
 		return true;
 	if (way->GetDistance() > m_nDistance2)
 		return true;
@@ -391,7 +391,7 @@ CPedSeek::IsFar(CSeekWay *way)
 int32
 CPedSeek::GetNumSteps()
 {
-	return bUnk24_15 ? 20 : 1000000;
+	return bLimitsSteps ? 20 : 1000000;
 }
 
 float

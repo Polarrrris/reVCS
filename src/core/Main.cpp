@@ -602,7 +602,7 @@ DrawLoadingText()
 	} else
 		gDiscErrorTime = 0.0f;
 	if (error || gLoadingTextAlpha != 0.0f) {
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		if (error) {
 			if (white)
@@ -628,7 +628,7 @@ DrawLoadingText()
 		if (gLoadingTextAlpha != 0.0f) {
 			CFont::SetJustify(TEXT_RIGHT);
 			CFont::SetRect(cTextRect(24.0f, 16.0f, 456.0f, 256.0f));
-			CFont::SetFontStyle(0);
+			CFont::SetFontStyle(FONT_BANK);
 			if (white)
 				CFont::SetColour(cColour(0, 0, 0, gLoadingTextAlpha));
 			else
@@ -848,7 +848,7 @@ LoadingScreen(const char *text1, const char *text2, const char *splash, int32 fi
 	SetTextureScissor(scissor);
 	rect = CRect(0.0f, 0.0f, 640.0f, 448.0f);
 	if (gLoadingScreenMsg != 0) {
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(TEXT_CENTRE);
 		if (gLoadingScreenMsg == 1)
@@ -874,7 +874,7 @@ LoadingScreen(const char *text1, const char *text2, const char *splash, int32 fi
 			progress = gNumberOfChunksLoaded * (1.0f / 18.0f);
 		}
 		DrawLoadingBar(progress);
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(TEXT_RIGHT);
 	}

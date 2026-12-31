@@ -7,6 +7,7 @@
 #include "native.h"
 #include "../rw/gfx.h"
 #include "../rw/mesh.h"
+#include "vertexformats.h"
 
 inline uint32
 Get32(const uint8 *p, int32 offset)
@@ -268,7 +269,7 @@ cNativeReader::Geometry(const uint8 *from)
 		for (uint32 j = 0; j < one.indices.size(); j++)
 			all.indices.push_back(one.indices[j] + first);
 		parts[i].numIndices = one.indices.size();
-		if (i > 0 && plugin->vertexFormat != 0x47 && parts[i - 1].material == parts[i].material &&
+		if (i > 0 && plugin->vertexFormat != VERTEXFORMAT_ENVIRONMENT && parts[i - 1].material == parts[i].material &&
 			parts[i - 1].firstIndex + parts[i - 1].numIndices == parts[i].firstIndex &&
 			memcmp(&plugin->meshes[i - 1], &plugin->meshes[i], sizeof(sGeometryMeshInfo)) == 0)
 			parts[i - 1].numIndices += parts[i].numIndices;

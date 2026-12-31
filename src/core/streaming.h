@@ -243,7 +243,7 @@ public:
 	static void _MoveMemory(int32 size, bool all); // 0x2E5790
 	// names of the two pointer functions are ours: they enter / remove a pointer in the table that is fixed up when a
 	// chunk moves
-	static void FixupAfterDefrag(); // 0x2E5900, name ours
+	static void FixupAfterDefrag(); // 0x2E5900
 	static void RegisterPointer(void *pointer, int32 type, bool onlyInSmallHeap);
 	static void UnregisterPointer(void *pointer, int32 type);
 	static RslElement *RegisterInstance(RslElement *element, void *data);

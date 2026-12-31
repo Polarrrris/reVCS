@@ -6,7 +6,28 @@
 class CEntity;
 // LEVEL_ANY: name ours; a zone of this level does not replace a level found before
 enum eLevelName { LEVEL_GENERIC, LEVEL_INDUSTRIAL, LEVEL_COMMERCIAL, LEVEL_SUBURBAN, LEVEL_ANY };
-enum { AREA_MAIN_MAP = 0, AREA_EVERYWHERE = 13 }; // ok
+// interiors; the numbers of Vice City, whose groups of areas are still tested (ambience, radio, reflections). This game
+// has fewer interiors
+enum eAreaName {
+	AREA_MAIN_MAP,
+	AREA_HOTEL,
+	AREA_MANSION,
+	AREA_BANK,
+	AREA_MALL,
+	AREA_STRIP_CLUB,
+	AREA_LAWYERS,
+	AREA_COFFEE_SHOP,
+	AREA_CONCERT_HALL,
+	AREA_STUDIO,
+	AREA_RIFLE_RANGE,
+	AREA_BIKER_BAR,
+	AREA_POLICE_STATION,
+	AREA_EVERYWHERE,
+	AREA_DIRT,
+	AREA_BLOOD,
+	AREA_OVALRING,
+	AREA_MALIBU_CLUB,
+};
 class CObject;
 class CGame {
 public:

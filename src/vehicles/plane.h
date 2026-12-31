@@ -44,7 +44,7 @@ public: // size 0x3D0
 	virtual void Render();
 	virtual void FlagToDestroyWhenNextProcessed();
 	static void RenderAllRemaning();
-	static void SetData(CPlaneData *data); // 0x261BB8, name ours
+	static void Init(CPlaneData *data); // 0x261BB8
 	static void InitPlanes();
 	static void UpdatePlanes();
 	static bool TestRocketCollision(CVector *rocketPos);
@@ -56,25 +56,26 @@ public: // size 0x8B0 (operator new in DoPlaneGenerationAndRemoval)
 	float m_fPitchInput;
 	float m_fRollInput;
 	float m_fThrottleInput;
-	float unk_830;   // 1.0
-	int32 unk_834;
+	// 0x830 to 0x874: the class has the same members in the same order in San Andreas; names from there
+	float m_fThrottleInputPrev;   // 1.0
+	int32 m_nSteeringFactor;
 	int32 m_nStallTime;  // milliseconds of a stall (CVehicle::FlyingControl)
 	float m_fCreationHeading; // heading at its creation
-	float unk_840;   // 15.0, the height it is created at
-	float unk_844;   // 25.0
-	float unk_848;   // 20.0, the height it is created at
-	float unk_84C, unk_850;  // heading
-	int32 unk_854, unk_858;
+	float m_fMaxAltitude;   // 15.0, then the height it is created at
+	float m_fAltitude;   // 25.0
+	float m_fMinAltitude;   // 20.0, then the height it is created at
+	float m_fPlaneHeading, m_fPlaneHeadingPrev;
+	int32 m_nForwardZ, m_nStartedFlyingTime;
 	float m_fPropSpeed;   // 0x85C, name ours
 	float m_fPropAngle;  // 0x860, name ours
 	// 0x864, name ours: 0 down, 1 up, between them it goes up, below 0 (-1 to 0) it goes down
 	float m_fLandingGearStatus;
 	uint32 m_nDamageWave;  // 0x868, name ours: runs with the time, for the engine that fails and catches again
-	uint8 unk_86C;   // 16
-	int32 unk_870, unk_874;  // 0
+	uint8 m_nFiringMultiplier;   // 16
+	int32 m_nFireMissilePressedTime, m_nLastMissileTarget;  // 0
 	uint8 unk_878[8];
 	uint8 m_bSmokeEjectorOn; // 0x880, name ours: the coloured smoke behind the plane
-	CVector unk_890;  // the place of the last damage, as it seems (VehicleDamage)
+	CVector m_vecLastDamagePos;  // the place of the last damage, as it seems (VehicleDamage)
 	float m_fEngineSoundFreq; // 0x8A0, -1.0
 
 	// names ours

@@ -46,7 +46,7 @@ COcclusion::ProcessBeforeRendering(void)
 {
 	NumActiveOccluders = 0;
 
-	if (CGame::currArea != 0)
+	if (CGame::currArea != AREA_MAIN_MAP)
 		return;
 
 	if (ListWalkThroughFA == -1) {

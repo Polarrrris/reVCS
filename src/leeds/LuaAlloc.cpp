@@ -8,7 +8,7 @@
 void *
 LuaReallocate(void *p, uint32, uint32 size)
 {
-	return cMainMemoryManager::Instance()->Reallocate(p, size, true);
+	return cMainMemoryManager::Instance()->Realloc(p, size, true);
 }
 
 void

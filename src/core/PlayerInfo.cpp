@@ -413,7 +413,7 @@ CPlayerInfo::Process()
 					}
 					if (!isJetski) {
 						if (carBelow->GetVehicleType() != VEHICLE_TYPE_BOAT) {
-							carBelow->bUnk268_1 = true;
+							carBelow->bPlayerIsEntering = true;
 							m_nCarTransferTimer = 0;
 							m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carBelow);
 						} else if (carBelow->pDriver == nil && carBelow->CanPedOpenLocks(m_pPed)) {
@@ -482,7 +482,7 @@ CPlayerInfo::Process()
 		for (int32 i = 0; i < FindPlayerVehicle()->m_nNumMaxPassengers; i++)
 			if (FindPlayerVehicle()->GetPassenger(i))
 				FindPlayerVehicle()->GetPassenger(i)->m_nZoneLevel = LEVEL_GENERIC;
-		if (FindPlayerVehicle()->GetModelIndex() != (uint32)MI_CADDY) {
+		if (FindPlayerVehicle()->GetModelIndex() != (uint32)MI_CADDY_VC) {
 			if (FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE ||
 				FindPlayerVehicle()->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI)
 				CStats::DistanceTravelledByPlane += FindPlayerVehicle()->m_fDistanceTravelled;
@@ -553,7 +553,7 @@ CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 #define NETSTATE ((cNetVehicleState *)states->Get())
 	if (NETSTATE->IsDrivenByPlayer()) {
 		CVector doorPos;
-		if (veh->GetModelIndex() == 246 || veh->GetModelIndex() == MI_HUNTER)
+		if (veh->GetModelIndex() == MI_RHINO || veh->GetModelIndex() == MI_HUNTER)
 			return;
 		if (NETSTATE->m_matrix.GetUp().z < 0.7f && veh->GetVehicleType() != VEHICLE_TYPE_BIKE)
 			return;
@@ -564,7 +564,7 @@ CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 		cNetVehicleState *state = NETSTATE;
 		if (Sqrt(SQR(state->m_vecMoveSpeed.x) + SQR(state->m_vecMoveSpeed.y)) > 0.0125f)
 			return;
-		if (states->GetKind() == 2) {
+		if (states->GetKind() == NETKIND_CAR) {
 			cNetVehicleStates *vehicleStates = states;
 			int32 team = FindPlayerPed()->GetTeam();
 			if (team == 1 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 7)
@@ -574,7 +574,7 @@ CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
 		}
 	} else if (NETSTATE->m_nLastDriver >= 0)
 		return;
-	if (NETSTATE->unk_C1)
+	if (NETSTATE->m_bCannotBeEntered)
 		return;
 	if (m_nCarTransferTimer == 0)
 		m_nCarTransferTimer = 20;

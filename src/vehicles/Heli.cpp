@@ -61,7 +61,7 @@ CHeli::CHeli(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	m_fMinHeightAboveGround = 10.0f;
 	m_fTargetHeight = 10.0f;
 	m_fFlyHeight = 10.0f;
-	bUnkE8_55 = true;
+	bDontCollideWithFlyers = true;
 	m_fCreationHeading = 0;
 	m_fSearchLightIntensity = 0.0f;
 	m_nBulletDamage = 0;
@@ -76,11 +76,11 @@ CHeli::CHeli(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	}
 	m_nShootTimer = 0;
 	m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds();
-	bUnk268_20 = true;
+	bNeverUseSmallerRemovalRange = true;
 	GetAutoPilot()->m_nHoverDistance = 10;
 	m_bObstacleAhead = 0;
 	m_bSearchLightOn = false;
-	unk_8A4 = 16;
+	m_nFiringMultiplier = 16;
 	unk_8A8 = CGeneral::GetRandomNumberInRange(2.0f, 8.0f);
 }
 
@@ -112,7 +112,7 @@ CHeli::ProcessControl()
 			target = AutoPilot.GetTargetCar();
 			hasTarget = true;
 			isPlayer = false;
-		} else if (GetStatus() == STATUS_PLAYER && CEntity::GetModelIndex() == MI_CHOPPER && m_bSearchLightOn) {
+		} else if (GetStatus() == STATUS_PLAYER && CEntity::GetModelIndex() == MI_POLMAV && m_bSearchLightOn) {
 			hasTarget = true;
 			isPlayer = false;
 			target = nil;
@@ -366,7 +366,7 @@ CHeli::ProcessFlight()
 				float damageMult = 1.0f;
 				if (GetModelIndex() == MI_RCRAIDER || GetModelIndex() == MI_RCGOBLIN)
 					damageMult = 0.9f;
-				else if (GetModelIndex() == MI_SPARROW || GetModelIndex() == MI_SEASPAR)
+				else if (GetModelIndex() == MI_SPARROW_VC || GetModelIndex() == MI_SEASPAR)
 					damageMult = 0.8f;
 				else if (GetModelIndex() == MI_HUNTER)
 					damageMult = 0.5f;
@@ -418,7 +418,7 @@ CHeli::ProcessFlight()
 		}
 	}
 
-	if (GetModelIndex() == MI_HELI_173 && GetStatus() == STATUS_PLAYER) {
+	if (GetModelIndex() == MI_AUTOGYRO && GetStatus() == STATUS_PLAYER) {
 		CVector guns[2];
 		guns[0] = CVector(-0.4f, 1.9f, -0.75f);
 		guns[1] = CVector(0.4f, 1.9f, -0.75f);
@@ -510,7 +510,7 @@ CHeli::PreRender()
 				height -= ratio * m_aSuspensionSpringLength[i];
 			if (height > m_aWheelPosition[i])
 				m_aWheelPosition[i] = height;
-			else if (bUnkE8_57 && unk_220 & 0x20000)
+			else if (bAddMovingCollisionSpeed && m_nHandlingFlags & VEHICLE_HYDRAULIC_INST)
 				m_aWheelPosition[i] = height;
 			else
 				m_aWheelPosition[i] += (height - m_aWheelPosition[i]) * 0.75f;
@@ -522,8 +522,8 @@ CHeli::PreRender()
 		HeliDustGenerate(this, radius, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
 	}
 
-	if (GetModelIndex() == MI_SPARROW || GetModelIndex() == MI_SEASPAR || GetModelIndex() == MI_HELI_964 ||
-		GetModelIndex() == MI_HELI_260 || GetModelIndex() == MI_CHOPPER)
+	if (GetModelIndex() == MI_SPARROW_VC || GetModelIndex() == MI_SEASPAR || GetModelIndex() == MI_MAVERICK_VC ||
+		GetModelIndex() == MI_VCNMAV || GetModelIndex() == MI_POLMAV)
 		m_fRotorAngle -= m_aWheelSpeed[1] * gHeliRotorSpeedMult * CTimer::GetTimeStep();
 	else
 		m_fRotorAngle -= m_aWheelSpeed[1] * CTimer::GetTimeStep();
@@ -682,14 +682,14 @@ CHeli::UpdateHelis()
 			heli = pHelis[i];
 			numHelis++;
 		}
-	if (CCullZones::PlayerNoRain() || CGame::currArea != 0)
+	if (CCullZones::PlayerNoRain() || CGame::currArea != AREA_MAIN_MAP)
 		numHelisRequired = 0;
 	if (!bPoliceHelisAllowed)
 		numHelisRequired = 0;
 	for (int32 i = 0; i < NUM_HELIS; i++) {} // nothing left in it
 
 	// Spawn new police helis
-	if (CStreaming::HasModelLoaded(MI_CHOPPER) && CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer) {
+	if (CStreaming::HasModelLoaded(MI_POLMAV) && CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer) {
 		TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
 		if (numHelis < numHelisRequired) {
 			heli = GenerateHeli(FindPlayerPed(), false);
@@ -760,9 +760,9 @@ GenerateHeli(CEntity *target, bool catalina)
 	int8 i;
 
 	if (catalina)
-		heli = new CHeli(MI_HELI_260, RANDOM_VEHICLE);
+		heli = new CHeli(MI_VCNMAV, RANDOM_VEHICLE);
 	else
-		heli = new CHeli(MI_CHOPPER, RANDOM_VEHICLE);
+		heli = new CHeli(MI_POLMAV, RANDOM_VEHICLE);
 
 	heliPos = target->GetPosition();
 	float angle = (CGeneral::GetRandomNumber() & 0xFF) * 6.28f / 256.0f;
@@ -821,7 +821,8 @@ CHeli::TestSniperCollision(CVector *line0, CVector *line1)
 	}
 	if (z < 0.5f * length) {
 		for (int32 i = 0; i < NUM_HELIS; i++) {
-			if (pHelis[i] && !pHelis[i]->bPilotCannotBeSniped) {
+			//! @bug nothing sets this flag, bBulletProof was meant, as in TestBulletCollision
+			if (pHelis[i] && !pHelis[i]->bPhysBulletProof) {
 				CVector pilotPos = pHelis[i]->GetMatrix() * CVector(-0.43f, 1.49f, 1.5f);
 				if (CCollision::DistToLine(line0, line1, &pilotPos) < 0.8f) {
 					bool left = CGeneral::GetRandomNumberInRange(0, 2) == 0;
@@ -978,7 +979,7 @@ CHeli::BlowUpCar(CEntity *culprit, bool unk)
 	gFireManager.StartFire(this, culprit, 0.8f, true, true);
 	CDarkel::RegisterCarBlownUpByPlayer(this);
 	if (m_modelIndex == MI_RCRAIDER || m_modelIndex == MI_RCGOBLIN)
-		CExplosion::AddExplosion(this, culprit, (eExplosionType)12, GetPosition(), 0, true, true, false);
+		CExplosion::AddExplosion(this, culprit, EXPLOSION_RC, GetPosition(), 0, true, true, false);
 	else
 		CExplosion::AddExplosion(this, culprit, EXPLOSION_HELI, GetPosition(), 0, true, true, false);
 }

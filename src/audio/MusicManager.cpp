@@ -80,7 +80,7 @@ cMusicManager::cMusicManager()
 	m_nRadioStartSet = 0;
 	m_bClockTickPlaying = 0;
 	m_nStationNameDelay = 0;
-	unk_5F4 = FALSE;
+	m_bTrackServiced = FALSE;
 	m_bFadeInFrontendTrack = FALSE;
 	unk_610 = -1;
 }
@@ -147,7 +147,7 @@ cMusicManager::Initialise()
 {
 	if (!m_bIsInitialised) {
 		base::Random();
-		cMusicStreamer::Initialise();
+		cMusicStreamer::Init();
 		for (uint8 i = 0; i < TOTAL_STREAMED_SOUNDS; i++) {
 			bool8 isRadio = i < NUM_RADIOS;
 			uint32 random = CGeneral::GetRandomNumberInRange(0, 0xFFFF) << 10;
@@ -206,7 +206,7 @@ cMusicManager::Terminate()
 {
 	if (m_bIsInitialised) {
 		if (cMusicStreamer::IsFilePlaying())
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 		m_bIsInitialised = FALSE;
 	}
 }
@@ -330,9 +330,9 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 				m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
 			}
 		}
-		cMusicStreamer::StopFile(false);
+		cMusicStreamer::StopPlayFile(false);
 		while (cMusicStreamer::IsFilePlaying()) {
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 			DelayThread(1000);
 		}
 		m_nMusicMode = m_nUpcomingMusicMode;
@@ -375,7 +375,7 @@ cMusicManager::FixRequestedTrack()
 			if (veh)
 				veh->m_nRadioStation = m_nFrontendTrack;
 			if (m_nFrontendTrack == STREAMED_SOUND_CUSTOM_TRACK) {
-				m_nFrontendTrack = 0;
+				m_nFrontendTrack = STREAMED_SOUND_RADIO_FLASH_FM;
 				if (veh)
 					veh->m_nRadioStation = 0;
 			}
@@ -414,7 +414,7 @@ cMusicManager::Service()
 						m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
 						bRadioStatsRecorded = TRUE;
 					}
-					cMusicStreamer::StopFile(false);
+					cMusicStreamer::StopPlayFile(false);
 				} else {
 					bRadioStatsRecorded = FALSE;
 					m_nMusicMode = m_nMusicModeToBeSet;
@@ -447,7 +447,7 @@ cMusicManager::ServiceFrontEndMode()
 {
 	static bool8 bRadioStatsRecorded = FALSE;
 	if (m_bAnnouncementInProgress) {
-		cMusicStreamer::StopFile(false);
+		cMusicStreamer::StopPlayFile(false);
 		m_nAnnouncementPos = SampleManager.GetStreamedFilePosition();
 		if (cMusicStreamer::IsFilePlaying()) {
 			UpdateTrackTimers();
@@ -481,7 +481,7 @@ cMusicManager::ServiceFrontEndMode()
 				bRadioStatsRecorded = TRUE;
 			}
 			cMusicStreamer::SetVolumeAndPan(0, 63, 30, FALSE, FALSE);
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 		} else {
 			bRadioStatsRecorded = FALSE;
 			if (cMusicStreamer::IsFilePlaying() || m_nNextTrack == NO_TRACK) {
@@ -515,15 +515,15 @@ cMusicManager::ServiceFrontEndMode()
 					m_bRestoreUserTracks = FALSE;
 				}
 				break;
-			case 0:
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-			case 5:
-			case 6:
-			case 7:
-			case 8:
+			case STREAMED_SOUND_RADIO_FLASH_FM:
+			case STREAMED_SOUND_RADIO_VROCK:
+			case STREAMED_SOUND_RADIO_PARADISE_FM:
+			case STREAMED_SOUND_RADIO_VCPR:
+			case STREAMED_SOUND_RADIO_VCFL:
+			case STREAMED_SOUND_RADIO_WAVE_103:
+			case STREAMED_SOUND_RADIO_FRESH_105:
+			case STREAMED_SOUND_RADIO_ESPANTOSO:
+			case STREAMED_SOUND_RADIO_EMOTION:
 			case STREAMED_SOUND_MISSION_COMPLETED:
 				m_aTracks[m_nPlayingTrack].m_nPosition = 0;
 				m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
@@ -564,19 +564,19 @@ void
 cMusicManager::ServiceGameMode()
 {
 	static uint32 nLastStaticTime = 0;
-	unk_5F4 = FALSE;
+	m_bTrackServiced = FALSE;
 	m_bInAmbientZone = FALSE;
 	CPed *ped = FindPlayerPed();
 	CVehicle *vehicle = AudioManager.FindVehicleOfPlayer();
 	m_bRadioStreamReady = m_bGameplayAllowsRadio;
 	m_bGameplayAllowsRadio = FALSE;
 	switch (CGame::currArea) {
-	case 1:
-	case 5:
-	case 14:
-	case 15:
-	case 16:
-	case 17: m_bGameplayAllowsRadio = FALSE; break;
+	case AREA_HOTEL:
+	case AREA_STRIP_CLUB:
+	case AREA_DIRT:
+	case AREA_BLOOD:
+	case AREA_OVALRING:
+	case AREA_MALIBU_CLUB: m_bGameplayAllowsRadio = FALSE; break;
 	default:
 		if (SampleManager.m_nMusicVolume == 0)
 			m_bGameplayAllowsRadio = FALSE;
@@ -587,7 +587,7 @@ cMusicManager::ServiceGameMode()
 	bool8 jumped = FALSE;
 	if (m_bGameplayAllowsRadio && !m_bSavedAnnouncementInProgress) {
 		if (ped && ped->m_nPedState != PED_DIE && ped->m_nPedState != PED_DEAD) {
-			if (vehicle && vehicle->m_modelIndex == 194)
+			if (vehicle && vehicle->m_modelIndex == MI_FIRETRUCK)
 				jumped = CPad::GetPad(0)->GetCarGunFired() != 0;
 			if ((CPad::GetPad(0)->ChangeStationUpJustDown() || CPad::GetPad(0)->ChangeStationDownJustDown()) &&
 				!jumped && vehicle && !UsesNoRadio(vehicle) && !UsesPoliceRadio(vehicle)) {
@@ -718,7 +718,7 @@ cMusicManager::ServiceGameMode()
 			}
 			if (m_nFrontendTrack >= STREAMED_SOUND_CITY_AMBIENT && m_nFrontendTrack <= 30)
 				SetUpCorrectAmbienceTrack();
-			if (!unk_5F4)
+			if (!m_bTrackServiced)
 				ServiceTrack(vehicle, ped);
 			if (m_bSetNextStation)
 				m_bSetNextStation = FALSE;
@@ -744,11 +744,11 @@ cMusicManager::ServiceGameMode()
 						cPreferences::Instance()->SetRadioStation(m_nFrontendTrack);
 				}
 			} else
-				m_nFrontendTrack = 8;
+				m_nFrontendTrack = STREAMED_SOUND_RADIO_EMOTION;
 		}
 	} else {
 		if (m_bAnnouncementInProgress) {
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 			if (cMusicStreamer::IsFilePlaying()) {
 				UpdateTrackTimers();
 				return;
@@ -761,7 +761,7 @@ cMusicManager::ServiceGameMode()
 			m_nPlayingTrack = NO_TRACK;
 		}
 		SetUpCorrectAmbienceTrack();
-		if (!unk_5F4)
+		if (!m_bTrackServiced)
 			ServiceTrack(nil, ped);
 	}
 	UpdateTrackTimers();
@@ -780,11 +780,11 @@ cMusicManager::SetUpCorrectAmbienceTrack()
 	if (FindAmbientZone() && m_nFrontendTrack != NO_TRACK)
 		return;
 	switch (CGame::currArea) {
-	case 0:
-	case 13:
+	case AREA_MAIN_MAP:
+	case AREA_EVERYWHERE:
 		if (CTheScripts::RiotIntensity != 0 &&
 			(TheCamera.GetPosition() - vecRiotPosition).MagnitudeSqr() < 65.0f * 65.0f) {
-			m_nFrontendTrack = 20;
+			m_nFrontendTrack = STREAMED_SOUND_LAW4RIOT_AMBIENT;
 			break;
 		}
 		if (CWaterLevel::NearWater() == 19) {
@@ -816,22 +816,22 @@ cMusicManager::SetUpCorrectAmbienceTrack()
 				m_nFrontendTrack = STREAMED_SOUND_WATER_AMBIENT;
 		}
 		break;
-	case 5: m_nFrontendTrack = STREAMED_SOUND_STRIPCLUB_AMBIENT; break;
-	case 4: m_nFrontendTrack = 15; break;
-	case 14:
-	case 15:
-	case 16: m_nFrontendTrack = 19; break;
-	case 1:
-	case 2: m_nFrontendTrack = 18; break;
-	case 17: m_nFrontendTrack = STREAMED_SOUND_MALIBU_AMBIENT; break;
-	case 3: m_nFrontendTrack = 11; break;
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11:
-	case 12:
+	case AREA_STRIP_CLUB: m_nFrontendTrack = STREAMED_SOUND_STRIPCLUB_AMBIENT; break;
+	case AREA_MALL: m_nFrontendTrack = STREAMED_SOUND_MALL_AMBIENT; break;
+	case AREA_DIRT:
+	case AREA_BLOOD:
+	case AREA_OVALRING: m_nFrontendTrack = STREAMED_SOUND_DIRTRING_AMBIENT; break;
+	case AREA_HOTEL:
+	case AREA_MANSION: m_nFrontendTrack = STREAMED_SOUND_HOTEL_AMBIENT; break;
+	case AREA_MALIBU_CLUB: m_nFrontendTrack = STREAMED_SOUND_MALIBU_AMBIENT; break;
+	case AREA_BANK: m_nFrontendTrack = STREAMED_SOUND_BEACH_AMBIENT; break;
+	case AREA_LAWYERS:
+	case AREA_COFFEE_SHOP:
+	case AREA_CONCERT_HALL:
+	case AREA_STUDIO:
+	case AREA_RIFLE_RANGE:
+	case AREA_BIKER_BAR:
+	case AREA_POLICE_STATION:
 	default: m_nFrontendTrack = 30; break;
 	}
 }
@@ -892,14 +892,14 @@ cMusicManager::ComputeAmbienceVol(uint8 reset, uint8 &outVolume)
 	if (m_nFrontendTrack == STREAMED_SOUND_WATER_AMBIENT) {
 		vol = CWaterLevel::NearWater() / 20.0f;
 		outVolume = vol * 40.0f;
-		if (CGame::currArea == 2)
+		if (CGame::currArea == AREA_MANSION)
 			outVolume >>= 2;
 	} else if (m_nFrontendTrack == STREAMED_SOUND_CITY_AMBIENT) {
 		vol = gWaterAmbienceCounter / 20.0f;
 		outVolume = vol * 40.0f;
-		if (CGame::currArea == 2)
+		if (CGame::currArea == AREA_MANSION)
 			outVolume >>= 2;
-	} else if (m_nFrontendTrack == 18) {
+	} else if (m_nFrontendTrack == STREAMED_SOUND_HOTEL_AMBIENT) {
 		outVolume = (uint8)(fVol * fHeightScale) * 0.3f;
 	} else
 		outVolume = fVol * fHeightScale;
@@ -938,8 +938,8 @@ cMusicManager::ServiceAnnouncement(uint32 pos)
 			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = 0;
 			g_bAnnouncementReadPosAlready = TRUE;
 		}
-		cMusicStreamer::StopFile(false);
-		unk_5F4 = TRUE;
+		cMusicStreamer::StopPlayFile(false);
+		m_bTrackServiced = TRUE;
 	} else {
 		g_bAnnouncementReadPosAlready = FALSE;
 		m_nNextTrack = m_nAnnouncement;
@@ -969,7 +969,7 @@ cMusicManager::ServiceTrack(CVehicle *veh, CPed *ped)
 				bRadioStatsRecorded = TRUE;
 			}
 			cMusicStreamer::SetVolumeAndPan(0, 63, 30, FALSE, FALSE);
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 		}
 		return;
 	}
@@ -991,7 +991,7 @@ cMusicManager::ServiceTrack(CVehicle *veh, CPed *ped)
 				RecordRadioStats();
 			}
 			cMusicStreamer::SetVolumeAndPan(0, 63, 30, FALSE, FALSE);
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 		} else {
 			bRadioStatsRecorded2 = FALSE;
 			if (cMusicStreamer::IsFilePlaying()) {
@@ -1139,7 +1139,7 @@ cMusicManager::PreloadCutSceneMusic(uint8 track)
 {
 	if (m_bIsInitialised && !m_bDisabled && track < TOTAL_STREAMED_SOUNDS && m_nMusicMode == MUSICMODE_CUTSCENE) {
 		AudioManager.ResetPoliceRadio();
-		cMusicStreamer::StopFile(false);
+		cMusicStreamer::StopPlayFile(false);
 		for (int32 i = 0; i < 5; i++) {
 			CdStreamUpdate();
 			unk_21C258();
@@ -1175,7 +1175,7 @@ cMusicManager::StopCutSceneMusic()
 {
 	if (m_bIsInitialised && !m_bDisabled && m_nMusicMode == MUSICMODE_CUTSCENE) {
 		while (cMusicStreamer::IsFilePlaying()) {
-			cMusicStreamer::StopFile(false);
+			cMusicStreamer::StopPlayFile(false);
 			DelayThread(1000);
 		}
 		m_nPlayingTrack = NO_TRACK;
@@ -1197,7 +1197,7 @@ cMusicManager::PlayFrontEndTrack(uint8 track, uint8 loopFlag, uint8 unk)
 	if (cUserTracks::Instance()->IsActive()) {
 		if (unk) {
 			if (cMusicStreamer::IsFilePlaying())
-				cMusicStreamer::StopFile(false);
+				cMusicStreamer::StopPlayFile(false);
 			cUserTracks::Instance()->SetActive(false);
 			m_bRestoreUserTracks = TRUE;
 		} else {
@@ -1265,11 +1265,11 @@ cMusicManager::PlayerInCar()
 		return false;
 	switch ((uint32)vehicle->m_modelIndex) {
 	default: return true;
-	case 178:
-	case 179:
-	case 246:
-	case 251:
-	case (uint32)-939: return false;
+	case MI_BMXBOY:
+	case MI_BMXGIRL:
+	case MI_RHINO:
+	case MI_FORKLIFT:
+	case (uint32)MI_TRAIN: return false;
 	}
 }
 
@@ -1320,17 +1320,17 @@ bool
 cMusicManager::UsesNoRadio(CVehicle *veh)
 {
 	switch (veh->m_modelIndex) {
-	case -992:
-	case 191:
-	case 193:
-	case 194:
-	case 207:
-	case 219:
-	case 227:
-	case 234:
-	case 261:
-	case 275:
-	case 279: return true;
+	case MI_SIREN_992:
+	case MI_ELECTRAP:
+	case MI_FBICAR:
+	case MI_FIRETRUCK:
+	case MI_POLICE:
+	case MI_PREDATOR:
+	case MI_AMBULAN:
+	case MI_ENFORCER:
+	case MI_POLMAV:
+	case MI_HUNTER:
+	case MI_CHOPPER: return true;
 	}
 	return false;
 }
@@ -1340,7 +1340,7 @@ cMusicManager::UsesPoliceRadio(CVehicle *veh)
 {
 	switch ((uint32)veh->m_modelIndex) {
 	// 4CD2A8, set by SET_PLAYER_HAS_MET_DEBBIE_HARRY
-	case (uint32)-937: return CTheScripts::bPlayerHasMetDebbieHarry != 0;
+	case (uint32)MI_KAUFMAN: return CTheScripts::bPlayerHasMetDebbieHarry != 0;
 	}
 	return false;
 }
@@ -1402,11 +1402,15 @@ cMusicManager::DisplayRadioStationName()
 	}
 	if (!(PlayerInCar() &&
 			(!FindPlayerVehicle() ||
-				(!FindPlayerVehicle()->bIsLawEnforcer && FindPlayerVehicle()->m_modelIndex != 261 &&
-					FindPlayerVehicle()->m_modelIndex != 219 && FindPlayerVehicle()->m_modelIndex != 207 &&
-					FindPlayerVehicle()->m_modelIndex != 234 && FindPlayerVehicle()->m_modelIndex != 191 &&
-					FindPlayerVehicle()->m_modelIndex != 279 && FindPlayerVehicle()->m_modelIndex != 194 &&
-					FindPlayerVehicle()->m_modelIndex != 261 && FindPlayerVehicle()->m_modelIndex != 275)))) {
+				(!FindPlayerVehicle()->bIsLawEnforcer && FindPlayerVehicle()->m_modelIndex != MI_POLMAV &&
+					FindPlayerVehicle()->m_modelIndex != MI_PREDATOR &&
+					FindPlayerVehicle()->m_modelIndex != MI_POLICE &&
+					FindPlayerVehicle()->m_modelIndex != MI_ENFORCER &&
+					FindPlayerVehicle()->m_modelIndex != MI_ELECTRAP &&
+					FindPlayerVehicle()->m_modelIndex != MI_CHOPPER &&
+					FindPlayerVehicle()->m_modelIndex != MI_FIRETRUCK &&
+					FindPlayerVehicle()->m_modelIndex != MI_POLMAV &&
+					FindPlayerVehicle()->m_modelIndex != MI_HUNTER)))) {
 		nNumDisplays = 5;
 		return;
 	}
@@ -1431,15 +1435,15 @@ cMusicManager::DisplayRadioStationName()
 		track = m_nFrontendTrack;
 	uint16 *name;
 	switch (track) {
-	case 0: name = TheText.Get("FEA_FM0"); break;
-	case 1: name = TheText.Get("FEA_FM1"); break;
-	case 2: name = TheText.Get("FEA_FM2"); break;
-	case 3: name = TheText.Get("FEA_FM3"); break;
-	case 4: name = TheText.Get("FEA_FM4"); break;
-	case 5: name = TheText.Get("FEA_FM5"); break;
-	case 6: name = TheText.Get("FEA_FM6"); break;
-	case 7: name = TheText.Get("FEA_FM7"); break;
-	case 8: name = TheText.Get("FEA_FM8"); break;
+	case STREAMED_SOUND_RADIO_FLASH_FM: name = TheText.Get("FEA_FM0"); break;
+	case STREAMED_SOUND_RADIO_VROCK: name = TheText.Get("FEA_FM1"); break;
+	case STREAMED_SOUND_RADIO_PARADISE_FM: name = TheText.Get("FEA_FM2"); break;
+	case STREAMED_SOUND_RADIO_VCPR: name = TheText.Get("FEA_FM3"); break;
+	case STREAMED_SOUND_RADIO_VCFL: name = TheText.Get("FEA_FM4"); break;
+	case STREAMED_SOUND_RADIO_WAVE_103: name = TheText.Get("FEA_FM5"); break;
+	case STREAMED_SOUND_RADIO_FRESH_105: name = TheText.Get("FEA_FM6"); break;
+	case STREAMED_SOUND_RADIO_ESPANTOSO: name = TheText.Get("FEA_FM7"); break;
+	case STREAMED_SOUND_RADIO_EMOTION: name = TheText.Get("FEA_FM8"); break;
 	case STREAMED_SOUND_CUSTOM_TRACK:
 		if (!cUserTracks::Instance()->IsEmpty() && cUserTracks::Instance()->IsActive()) {
 			name = cUserTracks::Instance()->GetTrackName();
@@ -1450,18 +1454,18 @@ cMusicManager::DisplayRadioStationName()
 		track = m_nFrontendTrack;
 		if (track == STREAMED_SOUND_CUSTOM_TRACK)
 			return;
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 13:
-	case 14:
-	case 15:
-	case 16:
-	case 17:
-	case 18:
-	case 19:
-	case 20:
+	case STREAMED_SOUND_CITY_AMBIENT:
+	case STREAMED_SOUND_WATER_AMBIENT:
+	case STREAMED_SOUND_BEACH_AMBIENT:
+	case STREAMED_SOUND_HAVANA_CITY_AMBIENT:
+	case STREAMED_SOUND_HAVANA_WATER_AMBIENT:
+	case STREAMED_SOUND_HAVANA_BEACH_AMBIENT:
+	case STREAMED_SOUND_MALL_AMBIENT:
+	case STREAMED_SOUND_STRIPCLUB_AMBIENT:
+	case STREAMED_SOUND_MALIBU_AMBIENT:
+	case STREAMED_SOUND_HOTEL_AMBIENT:
+	case STREAMED_SOUND_DIRTRING_AMBIENT:
+	case STREAMED_SOUND_LAW4RIOT_AMBIENT:
 	case 21:
 	case 22:
 	case 23:
@@ -1511,7 +1515,7 @@ cMusicManager::DisplayRadioStationName()
 		nNumDisplays--;
 		return;
 	}
-	CFont::SetFontStyle(0);
+	CFont::SetFontStyle(FONT_BANK);
 	CFont::Reset();
 	CFont::SetJustify(TEXT_CENTRE);
 	CFont::SetColour(cColour(77, 155, 210, 255));
@@ -1632,7 +1636,7 @@ cMusicStreamer::IsFilePlaying()
 	return SampleManager.IsStreamPlaying() != 0;
 }
 void
-cMusicStreamer::StopFile(bool unk)
+cMusicStreamer::StopPlayFile(bool unk)
 {
 	SampleManager.StopStreamedFile();
 }
@@ -1663,7 +1667,7 @@ cMusicStreamer::PlayPreLoadedFile()
 }
 
 void
-cMusicStreamer::Initialise()
+cMusicStreamer::Init()
 {
 }
 

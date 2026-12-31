@@ -882,7 +882,7 @@ cAudioManager::ProcessActiveQueues()
 								mix = Clamp2(newMix, mix, 10);
 								act->m_nFrontRearPan = mix;
 							}
-							SampleManager.SetChannelFrontRearPan(j, (uint8)mix);
+							SampleManager.SetChannelFRMix(j, (uint8)mix);
 						}
 					}
 					break;
@@ -945,7 +945,7 @@ cAudioManager::ProcessActiveQueues()
 						}
 						SampleManager.SetChannelPan(k, act->m_nPan);
 						if (m_bIsSurround)
-							SampleManager.SetChannelFrontRearPan(k, act->m_nFrontRearPan);
+							SampleManager.SetChannelFRMix(k, act->m_nFrontRearPan);
 						SampleManager.StartChannel(k);
 						channelOffset++;
 						act->m_bIsBeingPlayed = TRUE;

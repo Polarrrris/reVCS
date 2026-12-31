@@ -32,7 +32,9 @@ audio/dmaudio.h
 audio/musicmanager.h
 audio/polradio.h
 audio/sampman.h
+audio/sfxsamples.h
 audio/usertracks.h
+audio/radiostations.h
 buildings/Building.cpp
 buildings/Treadable.cpp
 collision/ColBox.cpp
@@ -332,9 +334,9 @@ modelinfo/TimeModelInfo.cpp
 modelinfo/VehicleModelInfo.cpp
 modelinfo/WeaponModelInfo.cpp
 modelinfo/XtraCompsModelInfo.cpp
+modelinfo/modelids.h
 modelinfo/modelindices.h
 modelinfo/modelinfo.h
-modelinfo/vcsmodels.h
 network/LuaStatus.cpp
 network/Multiplayer.cpp
 network/Net2d.cpp
@@ -690,3 +692,6 @@ animation/AnimBlendAllocate.cpp
 animation/MirroredRotation.cpp
 rsl/BatchProgram.cpp
 rsl/GuList.cpp
+rsl/dmaregisters.h
+rsl/pixelformats.h
+rsl/vertexformats.h

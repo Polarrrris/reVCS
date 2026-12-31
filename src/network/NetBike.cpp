@@ -349,7 +349,7 @@ CNetBike::PreRender()
 
 	// Exhaust smoke
 	tHandlingData *handling = mi->m_pHandling;
-	if (state->unk_CC_2 && !(handling->ModelFlags & HANDLING_NO_EXHAUST)) {
+	if (state->bEngineOn && !(handling->ModelFlags & HANDLING_NO_EXHAUST)) {
 		speed = DotProduct(state->GetMoveSpeed(), GetForward()) * 179.99986f;
 		if (speed < 130.0f) {
 			CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];

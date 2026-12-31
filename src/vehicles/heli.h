@@ -46,7 +46,7 @@ public: // vtable 0x490968; size at least 0x8B4, the pool element is 0x8C0
 	float m_fSearchLightIntensity; // 0x898 ok
 	uint32 m_nShootTimer;  // 0x89C ok
 	uint32 m_nPoliceShoutTimer; // 0x8A0 ok
-	uint8 unk_8A4;   // 16 in the constructor
+	uint8 m_nFiringMultiplier;   // 16 in the constructor
 	uint8 m_bSearchLightOn;  // 0x8A5 ok, name ours; the horn switches it
 	float unk_8A8;   // random, 2 to 8
 	uint32 m_nExplosionTimer; // 0x8AC ok, only set

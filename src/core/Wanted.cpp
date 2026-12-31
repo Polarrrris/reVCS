@@ -311,8 +311,8 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 		CPed *ped = peds->GetSlot(i);
 		if (ped &&
 			(ped->GetModelIndex() == MI_COP || ped->GetModelIndex() == MI_SWAT || ped->GetModelIndex() == MI_FBI ||
-				ped->GetModelIndex() == MI_ARMY || ped->GetModelIndex() == MI_LAW_117 ||
-				ped->GetModelIndex() == MI_LAW_118 || ped->GetModelIndex() == MI_LAW_119) &&
+				ped->GetModelIndex() == MI_ARMY || ped->GetModelIndex() == MI_VICE1 ||
+				ped->GetModelIndex() == MI_VICE2 || ped->GetModelIndex() == MI_BCOP) &&
 			(posn - ped->GetPosition()).Magnitude() < radius)
 			numPolice++;
 	}
@@ -321,8 +321,9 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 	while (--i != -1) {
 		CVehicle *vehicle = vehicles->GetSlot(i);
 		if (vehicle &&
-			(vehicle->bIsLawEnforcer || vehicle->GetModelIndex() == 261 || vehicle->GetModelIndex() == 219 ||
-				vehicle->GetModelIndex() == 207 || vehicle->GetModelIndex() == 234) &&
+			(vehicle->bIsLawEnforcer || vehicle->GetModelIndex() == MI_POLMAV ||
+				vehicle->GetModelIndex() == MI_PREDATOR || vehicle->GetModelIndex() == MI_POLICE ||
+				vehicle->GetModelIndex() == MI_ENFORCER) &&
 			vehicle != FindPlayerVehicle() && vehicle->GetStatus() != STATUS_ABANDONED &&
 			vehicle->GetStatus() != STATUS_WRECKED && (posn - vehicle->GetPosition()).Magnitude() < radius)
 			numPolice++;

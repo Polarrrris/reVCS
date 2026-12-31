@@ -69,7 +69,7 @@ COnscreenTimerEntry::Process()
 			m_nFlashFrames = Max(m_nFlashFrames - 1, 0);
 			if (newSeconds != oldSeconds) {
 				m_nFlashFrames = 8;
-				DMAudio.PlayFrontEndSound(168, newSeconds);
+				DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, newSeconds);
 			}
 		} else
 			m_nFlashFrames = 0;

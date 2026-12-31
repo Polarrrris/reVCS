@@ -37,10 +37,11 @@ public:
 		cMemoryBlock *smaller, *notSmaller;
 	};
 	cMemoryBlock *smaller, *notSmaller, **parent; // 0x8, only in free blocks
-	void Check(uint8 *end); // 0x14F920
-	void InsertInTree(cMemoryBlock *&tree); // 0x14F7B8
-	void RemoveFromTree();  // 0x14F828
-	cMemoryBlock *GetLargest(); // 0x14F758
+	static cMemoryBlock *MakeHeap(uint8 *memory, uint32 size, cMemoryBlock *&tree); // 0x14F600
+	void Validate(void *end); // 0x14F920
+	void AddToFreeList(cMemoryBlock *&tree); // 0x14F7B8
+	void RemoveFromFreeList();  // 0x14F828
+	cMemoryBlock *FindLargest(); // 0x14F758
 	cMemoryBlock *FindFree(uint32 size); // 0x14F6D0
 	void *AllocateAligned(uint32 size, uint32 alignment, cMemoryBlock *&tree);
 	void *Allocate(uint32 size, cMemoryBlock *&tree);
@@ -97,7 +98,6 @@ public:
 	uint32 GetFreeMemory(); // 0x14FE30, name ours (the table calls it lglIsRenderQueueBound)
 	void Init(void *memory, uint32 size, uint32 maxPoolSize); // 0x14F3C8, name ours (the table calls it inflateInit_)
 	void Shutdown(); // 0x2BB8D8, name ours: forgets the memory
-	static cMemoryBlock *MakeHeap(uint8 *memory, uint32 size, cMemoryBlock *&tree); // 0x14F600
 	uint32 GetUsableSize(void *p); // 0x14F598
 	typedef void *(*tFailureHandler)(cMemoryManager *manager, uint32 size);
 	// 0x150998 (the table calls it GetTexture), nil: DefaultFailureHandler
@@ -114,7 +114,7 @@ public:
 	void *AllocateFromHeap(uint32 size); // 0x150530
 	void *AllocateFromHeapAligned(uint32 size, uint32 alignment); // 0x150660
 	void *AllocateAligned(uint32 size, uint32 alignment); // 0x1505D8
-	void *Reallocate(void *p, uint32 size, bool copy); // 0x1507B8 (the table calls it cStringT<char>::Reserve)
+	void *Realloc(void *p, uint32 size, bool copy); // 0x1507B8
 	uint32 MoveBlocks(cMemoryBlock *block, uint32 size); // 0x150AF0
 	void DefragmentAll(); // 0x150D30
 	uint32 GetBlockSize(void *p); // 0x14F538, name ours

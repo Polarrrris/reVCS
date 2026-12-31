@@ -87,7 +87,7 @@ struct sResourceImage { // all names ours
 	CPedType **pedTypes;   // 0x68
 	CPedStats **pedStats;   // 0x6C
 	void *palette;    // 0x70: the colours of the cars
-	void *unk_74;    // data of the object at 0x48FF48
+	void *modelPoints;    // data of the object at 0x48FF48
 	int32 numCullZones;   // 0x78
 	CAttributeZone *cullZones;  // 0x7C
 	void *occluders[2];   // 0x80, the number first (stored as it is)
@@ -180,7 +180,7 @@ MakeImageObjects(void *memory)
 	disc.Array(disc.At(&image->tempColModels), DISC_CColModel, 5);
 	disc.Array(disc.At(&image->particleSystemMgr), DISC_tParticleSystemData, MAX_PARTICLES);
 	disc.Array(disc.At(&image->cutsceneMgr), DISC_CDirectory, 1);
-	disc.Array(disc.At(&image->unk_74), DISC_cModelPoints_sData, 1);
+	disc.Array(disc.At(&image->modelPoints), DISC_cModelPoints_sData, 1);
 	disc.Of(image->escalators, DISC_CEscalator, image->numEscalators);
 
 	CTheZones *zones = disc.Of(image->zones, DISC_CTheZones, 1);
@@ -230,8 +230,8 @@ LoadResourceImage()
 	gpResourceImage = memory;
 	cUmdFile *file = UmdOpen("cdrom0:/RUNDATA/PS2/GAME.DTZ");
 	// the packed file is read to the end of the memory for the unpacked one
-	uint8 *packed = memory - (((UmdGetSize(file) + 15) & ~15) - RESOURCE_IMAGE_SIZE);
-	UmdRead(file, packed, UmdGetSize(file));
+	uint8 *packed = memory - (((UmdLength(file) + 15) & ~15) - RESOURCE_IMAGE_SIZE);
+	UmdRead(file, packed, UmdLength(file));
 	UmdClose(file);
 	Inflate(memory, packed, RESOURCE_IMAGE_SIZE, nil);
 
@@ -279,7 +279,7 @@ LoadResourceImage()
 	SetPedTypes(image->pedTypes);
 	SetPedStats(image->pedStats);
 	cColourPalette::Instance()->SetData(image->palette);
-	cModelPoints::Instance()->SetData(image->unk_74);
+	cModelPoints::Instance()->SetData(image->modelPoints);
 	CCullZones::Init(image->numCullZones, image->cullZones);
 	SetOccluders(image->occluders[0], image->occluders[1]);
 	if (!gbInitialisingLanguage)
@@ -298,7 +298,7 @@ LoadResourceImage()
 	CRadar::Instance()->SetData(image->radarTiles);
 	CEscalators::SetData(image->escalators, image->numEscalators);
 	if (!gbInitialisingLanguage)
-		CPlane::SetData(image->planes);
+		CPlane::Init(image->planes);
 	cMenu::Instance()->SetCompressedTextures(image->menuTextures);
 	CFont::SetTexListSize(image->fontTexListSize);
 	CFont::SetCompressedTexList(image->fontTexList);

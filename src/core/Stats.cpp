@@ -1240,15 +1240,15 @@ CMenuManager::ConstructStatLine(int32 line)
 	if (!CStats::PopulateFavoriteRadioStationList()) {
 		if (counter == line) {
 			switch (CStats::FindMostFavoriteRadioStation()) {
-			case 0: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM0", 0); break;
-			case 1: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM1", 0); break;
-			case 2: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM2", 0); break;
-			case 3: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM3", 0); break;
-			case 4: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM4", 0); break;
-			case 5: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM5", 0); break;
-			case 6: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM6", 0); break;
-			case 7: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM7", 0); break;
-			case 8:
+			case RADIO_FLASH_FM: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM0", 0); break;
+			case RADIO_VROCK: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM1", 0); break;
+			case RADIO_PARADISE_FM: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM2", 0); break;
+			case RADIO_VCPR: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM3", 0); break;
+			case RADIO_VCFL: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM4", 0); break;
+			case RADIO_WAVE_103: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM5", 0); break;
+			case RADIO_FRESH_105: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM6", 0); break;
+			case RADIO_ESPANTOSO: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM7", 0); break;
+			case RADIO_EMOTION:
 			default: BuildStatLineTextLeftRight("FST_MFR", "FEA_FM8", 0); break;
 			}
 			return 0;
@@ -1256,15 +1256,15 @@ CMenuManager::ConstructStatLine(int32 line)
 		counter++;
 		if (counter == line) {
 			switch (CStats::FindLeastFavoriteRadioStation()) {
-			case 0: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM0", 0); break;
-			case 1: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM1", 0); break;
-			case 2: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM2", 0); break;
-			case 3: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM3", 0); break;
-			case 4: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM4", 0); break;
-			case 5: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM5", 0); break;
-			case 6: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM6", 0); break;
-			case 7: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM7", 0); break;
-			case 8:
+			case RADIO_FLASH_FM: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM0", 0); break;
+			case RADIO_VROCK: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM1", 0); break;
+			case RADIO_PARADISE_FM: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM2", 0); break;
+			case RADIO_VCPR: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM3", 0); break;
+			case RADIO_VCFL: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM4", 0); break;
+			case RADIO_WAVE_103: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM5", 0); break;
+			case RADIO_FRESH_105: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM6", 0); break;
+			case RADIO_ESPANTOSO: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM7", 0); break;
+			case RADIO_EMOTION:
 			default: BuildStatLineTextLeftRight("FST_LFR", "FEA_FM8", 0); break;
 			}
 			return 0;

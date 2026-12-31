@@ -7,13 +7,7 @@
 #include "empirehud.h"
 
 // names ours
-enum {
-	EMPIRE_STATE_NO_BUSINESS = 5,
-	SCRIPT_HANDLE_EMPIRE = 0x800000,
-	RADAR_SPRITE_EMPIRE = 29,
-	RADAR_SPRITE_EMPIRE_DAMAGED = 30,
-	RADAR_SPRITE_EMPIRE_NONE = 31
-};
+enum { EMPIRE_STATE_NO_BUSINESS = 5, SCRIPT_HANDLE_EMPIRE = 0x800000 };
 extern bool4 gbEmpiresEnabled; // 0x488060
 
 // 45E EMPIRE_CREATE_SITE
@@ -246,9 +240,9 @@ CRunningScript::CommandEmpireAddShortRangeBlip(int32 command)
 		CRadar::Instance()->BlipIsBeingReplaced();
 	blip = CRadar::Instance()->SetShortRangeCoordBlip(BLIP_COORD, pos, 5, BLIP_DISPLAY_BOTH);
 	if (cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_state == EMPIRE_STATE_NO_BUSINESS)
-		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_NONE);
+		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_CON);
 	else if (cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_bDamaged)
-		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_DAMAGED);
+		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_DAM);
 	else
 		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE);
 	ScriptParams[0] = blip;
@@ -269,9 +263,9 @@ CRunningScript::CommandEmpireAddBlip(int32 command)
 		CRadar::Instance()->BlipIsBeingReplaced();
 	blip = CRadar::Instance()->SetCoordBlip(BLIP_COORD, pos, 5, BLIP_DISPLAY_BOTH);
 	if (cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_state == EMPIRE_STATE_NO_BUSINESS)
-		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_NONE);
+		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_CON);
 	else if (cEmpireManager::Instance()->GetSite(ScriptParams[0])->m_bDamaged)
-		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_DAMAGED);
+		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE_DAM);
 	else
 		CRadar::Instance()->SetBlipSprite(blip, RADAR_SPRITE_EMPIRE);
 	ScriptParams[0] = blip;

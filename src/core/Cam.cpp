@@ -31,9 +31,9 @@
 
 #define IsLampPost(id) \
 	((id) == gpModelIndices->MI_SINGLESTREETLIGHTS1 || (id) == gpModelIndices->MI_SINGLESTREETLIGHTS2 || \
-		(id) == gpModelIndices->MI_SINGLESTREETLIGHTS3 || (id) == gpModelIndices->unk_B8 || \
-		(id) == gpModelIndices->MI_MLAMPPOST || (id) == gpModelIndices->unk_12[0] || \
-		(id) == gpModelIndices->unk_12[1] || (id) == gpModelIndices->unk_E8 || \
+		(id) == gpModelIndices->MI_SINGLESTREETLIGHTS3 || (id) == gpModelIndices->MI_BOLLARDLIGHT || \
+		(id) == gpModelIndices->MI_MLAMPPOST || (id) == gpModelIndices->MI_STREETLAMP1 || \
+		(id) == gpModelIndices->MI_STREETLAMP2 || (id) == gpModelIndices->MI_TELEGRAPH_POLE || \
 		(id) == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI || (id) == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL)
 
 float BOAT_1STPERSON_R_OFFSETX = 0.3f;
@@ -698,10 +698,10 @@ CCam::Process()
 			CamTargetEntity->IsVehicle()) {
 			if (CamTargetEntity) {
 				if (((CVehicle *)CamTargetEntity)->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-					ModelIndexOf(CamTargetEntity) == (uint32)-984)
+					ModelIndexOf(CamTargetEntity) == (uint32)MI_RCBARON)
 					bDisableLR = true;
 				if (((CVehicle *)CamTargetEntity)->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE)
-					bIsPlane = CamTargetEntity->GetModelIndex() != 198; // only this one can look left and right
+					bIsPlane = CamTargetEntity->GetModelIndex() != MI_HOVERCR; // only this one can look left and right
 			}
 			if (CPad::GetPad(0)->GetLookBehindForCar()) {
 				LookBehind();
@@ -1278,7 +1278,7 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 				if (FOV < 15.0f)
 					FOV = 15.0f;
 			}
-			if (FindPlayerPed()->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNK_38) // the binoculars
+			if (FindPlayerPed()->GetWeapon()->m_eWeaponType != WEAPONTYPE_BINOCULARS) // the binoculars
 				TheCamera.m_mblur.BlurType = MOTION_BLUR_SNIPER;
 		} else
 			FOV = DEFAULT_FOV;
@@ -1382,10 +1382,10 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 			mat = TargetPed->m_attachedTo->GetMatrix();
 			rot.SetRotateX(Alpha);
 			switch (TargetPed->m_attachType) {
-			case 0: rot.RotateZ(Beta); break;
-			case 1: rot.RotateZ(Beta + HALFPI); break;
-			case 2: rot.RotateZ(Beta + PI); break;
-			case 3: rot.RotateZ(Beta + -HALFPI); break;
+			case CPed::LOCALDIR_FRONT: rot.RotateZ(Beta); break;
+			case CPed::LOCALDIR_LEFT: rot.RotateZ(Beta + HALFPI); break;
+			case CPed::LOCALDIR_BACK: rot.RotateZ(Beta + PI); break;
+			case CPed::LOCALDIR_RIGHT: rot.RotateZ(Beta + -HALFPI); break;
 			}
 			mat *= rot;
 			Front = mat.GetForward();
@@ -1424,7 +1424,7 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 	CPlayerPed *player = FindPlayerPed();
 	if (player && player->m_attachedTo)
 		Source += 0.3f * Front;
-	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != 4)
+	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != AREA_MALL)
 		RslCameraSetNearClipPlane(Scene.camera, 0.05f);
 	else
 		RslCameraSetNearClipPlane(Scene.camera, 0.125f);
@@ -1850,7 +1850,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 	}
 
 	float AlphaOffset, BetaOffset;
-	if (weaponInfo->m_eWeaponFire == 0) {
+	if (weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE) {
 		float TargetAlpha = 3.0f;
 		float TargetBeta = 20.0f;
 		if (ResetStatics) {
@@ -1917,11 +1917,11 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 
 	if (player->m_pPointGunAt) {
 		CVector AimPos(0.0f, 0.0f, 0.0f);
-		if (player->m_pPointGunAt->IsPed() && weaponInfo->m_eWeaponFire != 0)
+		if (player->m_pPointGunAt->IsPed() && weaponInfo->m_eWeaponFire != WEAPON_FIRE_MELEE)
 			((CPed *)player->m_pPointGunAt)->m_pedIK.GetComponentPosition(AimPos, PED_MID);
 		else
 			AimPos = player->m_pPointGunAt->GetPosition();
-		if (weaponInfo->m_eWeaponFire == 0)
+		if (weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE)
 			AimPos.z += AIMWEAPON_MELEE_TARGETZ * HeightDiff;
 
 		if ((player->GetPedState() == PED_AIM_GUN || player->GetPedState() == PED_UNK_50) &&
@@ -1944,7 +1944,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		TargetBeta -= HALFPI;
 		float TargetAlpha = 0.0f;
 		TargetAlpha = Atan2(ToTarget.z, ToTarget.Magnitude2D());
-		if (weaponInfo->m_eWeaponFire == 0)
+		if (weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE)
 			TargetAlpha *= Cos(BetaOffset);
 		else {
 			CVector ToSource = TargetCoors - Source;
@@ -2128,37 +2128,37 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 	ResetStatics = false;
 }
 
-const float ZmOneAlphaOffset[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };  // 0x393640
-const float ZmTwoAlphaOffset[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };  // 0x393658
+const float ZmOneAlphaOffset[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f }; // 0x393640
+const float ZmTwoAlphaOffset[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f }; // 0x393658
 const float ZmThreeAlphaOffset[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f }; // 0x393670
 
-static const float FOLLOWCAR_FOV_SPEED_START = 0.4f;  // 3d6e94
+static const float FOLLOWCAR_FOV_SPEED_START = 0.4f; // 3d6e94
 float gAimWeaponMeleeZ = 0.0f; // 487e3c
 float gAimWeaponMeleeAlpha = 3.0f;
 float gAimWeaponMeleeBeta = 20.0f;
 float AIMWEAPON_MELEE_TARGETZ = 0.75f;
 float AIMWEAPON_STICK_DAMPING = 0.8f;
 float AIMWEAPON_STICK_DAMPING_NOINPUT = 0.5f;
-float gFollowPedAvoidBeta = 0.0f;  // 3d6ea4
-int32 gFollowPedAvoidTimer = 0;   // 3d6ea8
-float gFollowPedLastAlpha = -9999.0f;  // 3d6eac
-float gFollowPedLastBeta = -9999.0f;  // 3d6eb0
+float gFollowPedAvoidBeta = 0.0f; // 3d6ea4
+int32 gFollowPedAvoidTimer = 0; // 3d6ea8
+float gFollowPedLastAlpha = -9999.0f; // 3d6eac
+float gFollowPedLastBeta = -9999.0f; // 3d6eb0
 float FOLLOWPED_BEHIND_BETASPEED = 1.0f; // 3d6eb4
-float FOLLOWPED_BEHIND_BETAMAX = 2.0f;  // 3d6eb8
-float FOLLOWCAR_ALPHAOVER_MULT = 0.3f;  // 3d6ebc
-float FOLLOWCAR_BACK_MARGIN = 1.5f;  // 3d6ec0
-float FOLLOWCAR_SIDE_MARGIN = 1.2f;  // 3d6ec4
-float FOLLOWCAR_GROUND_MULT = 1.2f;  // 3d6ec8
-float FOLLOWCAR_BETA_EPS = 0.0001f;  // 3d6ecc
-float FOLLOWCAR_ALPHA_RETURN = 0.075f;  // 3d6ed0
-float FOLLOWCAR_ALPHA_EPS = 0.0001f;  // 3d6ed4
-float gFollowCarLastAlpha = -9999.0f;  // 3d6ed8
-float gFollowCarLastBeta = -9999.0f;  // 3d6edc
-float FOLLOWCAR_ALPHA_SNAP = 0.0001f;  // 3d6ee0
-float FOLLOWCAR_BETA_SNAP = 0.0001f;  // 3d6ee4
-float gFollowCarSpeed = 0.0f;   // 3d6ee8
-static const float FOLLOWCAR_HELI_HEIGHT = 0.6f;  // 3d6d48
-static const float FOLLOWCAR_VIEWPLANE_MULT = 1.1f;  // 3d6dd0
+float FOLLOWPED_BEHIND_BETAMAX = 2.0f; // 3d6eb8
+float FOLLOWCAR_ALPHAOVER_MULT = 0.3f; // 3d6ebc
+float FOLLOWCAR_BACK_MARGIN = 1.5f; // 3d6ec0
+float FOLLOWCAR_SIDE_MARGIN = 1.2f; // 3d6ec4
+float FOLLOWCAR_GROUND_MULT = 1.2f; // 3d6ec8
+float FOLLOWCAR_BETA_EPS = 0.0001f; // 3d6ecc
+float FOLLOWCAR_ALPHA_RETURN = 0.075f; // 3d6ed0
+float FOLLOWCAR_ALPHA_EPS = 0.0001f; // 3d6ed4
+float gFollowCarLastAlpha = -9999.0f; // 3d6ed8
+float gFollowCarLastBeta = -9999.0f; // 3d6edc
+float FOLLOWCAR_ALPHA_SNAP = 0.0001f; // 3d6ee0
+float FOLLOWCAR_BETA_SNAP = 0.0001f; // 3d6ee4
+float gFollowCarSpeed = 0.0f; // 3d6ee8
+static const float FOLLOWCAR_HELI_HEIGHT = 0.6f; // 3d6d48
+static const float FOLLOWCAR_VIEWPLANE_MULT = 1.1f; // 3d6dd0
 
 // 281e90
 void
@@ -2167,7 +2167,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 	if (!CamTargetEntity->IsPed() || !((CPed *)CamTargetEntity)->IsPlayer())
 		return;
 
-	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != 4) {
+	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != AREA_MALL) {
 		RslCameraSetNearClipPlane(Scene.camera, 0.3f);
 		RslCameraSetFarClipPlane(Scene.camera, 1000.0f);
 	}
@@ -2224,7 +2224,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		gFollowPedAvoidBeta *= 0.95f;
 	}
 
-	int area = CGame::currArea != AREA_MAIN_MAP && CGame::currArea != 4 ? 1 : 0;
+	int area = CGame::currArea != AREA_MAIN_MAP && CGame::currArea != AREA_MALL ? 1 : 0;
 	float Dist = TheCamera.m_fPedZoomValueSmooth + gFollowPedData[area].distBase;
 	float DistMin = gFollowPedData[area].distMin;
 	float DistMax = gFollowPedData[area].distMax;
@@ -2243,7 +2243,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		AlphaOver += m_fTargetZoomThreeZExtra;
 
 	float WeaponMult = 0.0f;
-	float StandMult = 0.0f;  // never set
+	float StandMult = 0.0f; // never set
 	if (TheCamera.m_uiTransitionState == 0) {
 		float TargetFOV = DEFAULT_FOV;
 		if (ResetStatics)
@@ -2310,7 +2310,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		PlayerBeta += TWOPI;
 
 	CPed *ped = (CPed *)CamTargetEntity;
-	if (CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType)->m_eWeaponFire == 1 ||
+	if (CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType)->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT ||
 		ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER) {
 		if (ped->GetWeapon()->IsType2Handed() && CPad::GetPad(0)->GetWeapon()) {
 			gFollowPedGoBehind = true;
@@ -2318,7 +2318,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		}
 	}
 
-	if (pad->ForceCameraBehindPlayer() || player->m_nPedState == 63) {
+	if (pad->ForceCameraBehindPlayer() || player->m_nPedState == PED_EXIT_CAR) {
 		gFollowPedGoBehind = true;
 	} else {
 		if (gFollowPedGoBehind) {
@@ -2516,7 +2516,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 	TheCamera.m_bCamDirectlyBehind = false;
 	TheCamera.m_bCamDirectlyInFront = false;
 	ResetStatics = false;
-	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != 4) {
+	if (CGame::currArea != AREA_MAIN_MAP && CGame::currArea != AREA_MALL) {
 		RslCameraSetNearClipPlane(Scene.camera, 0.3f);
 		RslCameraSetFarClipPlane(Scene.camera, 1000.0f);
 	}
@@ -2546,7 +2546,6 @@ CCam::MakePedsCloseToCamVanish()
 }
 
 // 283eb8
-enum { CAM_MI_RCBARON = -984 }; // MI_RCBARON of vehicle.h has another value
 
 void
 CCam::Process_FollowCar_SA(const CVector &cameraTarget, float, float, float)
@@ -2560,11 +2559,11 @@ CCam::Process_FollowCar_SA(const CVector &cameraTarget, float, float, float)
 	CColModel *colModel = CModelInfo::GetModelInfo(car->GetModelIndex())->GetColModel();
 
 	int index = 0;
-	if (car->GetModelIndex() == MI_RCBANDIT || car->GetModelIndex() == CAM_MI_RCBARON)
+	if (car->GetModelIndex() == MI_RCBANDIT || car->GetModelIndex() == MI_RCBARON)
 		index = 7;
 	else if (car->GetModelIndex() == MI_RCRAIDER || car->GetModelIndex() == MI_RCGOBLIN)
 		index = 8;
-	else if (car->GetVehicleType() == VEHICLE_TYPE_BIKE || car->GetModelIndex() == 230)
+	else if (car->GetVehicleType() == VEHICLE_TYPE_BIKE || car->GetModelIndex() == MI_QUAD)
 		index = 2;
 	else if (car->GetVehicleType() == VEHICLE_TYPE_BOAT)
 		index = 5;
@@ -3002,7 +3001,7 @@ CCam::RotCamIfInFrontCar(const CVector &targetCoors, float targetOrientation)
 
 	phys = (CPhysical *)CamTargetEntity;
 	if (phys->IsVehicle() == true &&
-		(ModelIndexOf(phys) == (uint32)MI_SPARROW || ModelIndexOf(phys) == (uint32)MI_HUNTER)) {
+		(ModelIndexOf(phys) == (uint32)MI_SPARROW_VC || ModelIndexOf(phys) == (uint32)MI_HUNTER)) {
 		BetaMaxSpeed = 0.1f;
 		BetaAcceleration = 0.003f;
 		CVector speed = phys->GetSpeed();

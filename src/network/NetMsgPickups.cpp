@@ -130,7 +130,7 @@ ProcessPowerupCollected(const tNetPowerupCollectedMessage &message, int32 player
 				break;
 			case POWERUP_FRENZY:
 				if (!ped->HasBonus()) {
-					CDarkel::StartFrenzy((eWeaponType)32, seconds * 1000);
+					CDarkel::StartFrenzy(WEAPONTYPE_ROCKETLAUNCHER, seconds * 1000);
 					ANNOUNCE_POWERUP("PUPFREZ");
 				}
 				break;
@@ -158,11 +158,11 @@ cNetPickupStates::Record(tNetTime t)
 			if (pickup->m_bRemoved != true) {
 				if (pickup->m_eType == PICKUP_15 || pickup->m_eType == PICKUP_ONCE_TIMEOUT_SECONDS) {
 					uint8 powerup;
-					if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_RACE[0])
+					if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_MEGADAMAGE)
 						powerup = POWERUP_MEGA_DAMAGE;
-					else if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_RACE[1])
+					else if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_REGENERATOR)
 						powerup = POWERUP_REGENERATION;
-					else if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_RACE[2])
+					else if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_INVISIBLE)
 						powerup = POWERUP_INVISIBILITY;
 					else if (pickup->m_eModelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY)
 						powerup = POWERUP_FRENZY;

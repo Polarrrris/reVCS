@@ -387,7 +387,7 @@ _GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool 
 inline void
 BeginWaterBlock(int32 model, const CRGBA &colour)
 {
-	CWaterLevel::msWaterModel[model]->SetAlphaRef(colour.a);
+	CWaterLevel::msWaterModel[model]->SetAlphaValue(colour.a);
 	CWaterLevel::msWaterModel[model]->SetColour((colour.a << 24) + (colour.b << 16) + (colour.g << 8) | colour.r);
 	CWaterLevel::msWaterModel[model]->Begin();
 }
@@ -396,14 +396,14 @@ inline void
 UpdateFlatWaterUVs(int32 first, int32 last)
 {
 	for (int32 m = first; m < last; m++) {
-		CWaterLevel::msWaterModel[m]->BeginVertices();
+		CWaterLevel::msWaterModel[m]->Open();
 		float scale = (32 << m) / SMALL_SECTOR_SIZE;
 		for (int32 i = 0; i < 2; i++)
 			for (int32 j = 0; j < 2; j++) {
-				CWaterLevel::msWaterModel[m]->SelectVertex(i, j);
+				CWaterLevel::msWaterModel[m]->SetVertex(i, j);
 				CWaterLevel::msWaterModel[m]->SetUV(i * scale + TEXTURE_ADDU, j * scale + TEXTURE_ADDV);
 			}
-		CWaterLevel::msWaterModel[m]->EndVertices();
+		CWaterLevel::msWaterModel[m]->Close();
 		CWaterLevel::msWaterModel[m]->End();
 		CWaterLevel::msWaterModel[m]->FlipBuffers();
 	}
@@ -1094,17 +1094,17 @@ CWaterLevel::CreateWavyElement()
 
 	for (int32 n = 0; n < 2; n++) {
 		float y = 0.0f, v = 0.0f;
-		msWavyWaterModel->BeginVertices();
+		msWavyWaterModel->Open();
 		for (int32 j = 0; j < 17; j++, y += step, v += uvStep) {
 			float x = 0.0f, u = 0.0f;
 			for (int32 i = 0; i < 17; i++, x += step, u += uvStep) {
-				msWavyWaterModel->SelectVertex(i, j);
+				msWavyWaterModel->SetVertex(i, j);
 				msWavyWaterModel->SetPosition(x, y, 0.0f);
 				msWavyWaterModel->SetUV(u, v);
 				msWavyWaterModel->SetNormal(0.0f, 1.0f, 0.0f);
 			}
 		}
-		msWavyWaterModel->EndVertices();
+		msWavyWaterModel->Close();
 		msWavyWaterModel->FlipBuffers();
 	}
 	CVuVector min(0.0f, 0.0f, -10.0f, 0.0f);
@@ -1119,14 +1119,14 @@ CWaterLevel::CreateWavyElement()
 	for (int32 m = 0; m < 4; m++) {
 		float scale = size / SMALL_SECTOR_SIZE;
 		for (int32 n = 0; n < 2; n++) {
-			msWaterModel[m]->BeginVertices();
+			msWaterModel[m]->Open();
 			for (int32 i = 0; i < 2; i++)
 				for (int32 j = 0; j < 2; j++) {
-					msWaterModel[m]->SelectVertex(i, j);
+					msWaterModel[m]->SetVertex(i, j);
 					msWaterModel[m]->SetPosition(i * size, j * size, 0.0f);
 					msWaterModel[m]->SetUV(i * scale, j * scale);
 				}
-			msWaterModel[m]->EndVertices();
+			msWaterModel[m]->Close();
 			msWaterModel[m]->FlipBuffers();
 		}
 		CVuVector min(0.0f, 0.0f, -1.2f, 1.0f);
@@ -1158,7 +1158,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, const RslRGBA &co
 		blockColour.b /= 2;
 		msWavyWaterModel->SetColour(
 			(blockColour.a << 24) + (blockColour.b << 16) + (blockColour.g << 8) | blockColour.r);
-		msWavyWaterModel->SetAlphaRef(blockColour.a);
+		msWavyWaterModel->SetAlphaValue(blockColour.a);
 		msWavyWaterModel->Begin();
 	}
 

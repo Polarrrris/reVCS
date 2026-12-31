@@ -315,9 +315,9 @@ Vehicle(CPlayerPed *player, int32 model, float height)
 		printf("test: picture %u model %d is no vehicle or not loaded\n", gNumPictures, model);
 		return;
 	}
-	if (model == 280 || info->GetColModel() == nil) {
+	if (model == MI_AIRTRAIN || info->GetColModel() == nil) {
 		printf("test: picture %u model %d left out: %s\n", gNumPictures, model,
-			model == 280 ? "the game makes it as CPlane only" : "no collision data");
+			model == MI_AIRTRAIN ? "the game makes it as CPlane only" : "no collision data");
 		return;
 	}
 	CVehicle *v = CreateVehicle(model);
@@ -380,9 +380,9 @@ Friend(CEntity *e) // has a marker on the radar that is not red, or goes with th
 		return true;
 	// Lance (two suits), Phil: often without a marker
 	switch (p->GetModelIndex()) {
-	case 136:
-	case 137:
-	case 147: return true;
+	case MI_LANSM:
+	case MI_LANST:
+	case MI_PHIL: return true;
 	}
 	for (int32 i = 0; i < 75; i++) {
 		const sRadarTrace &b = CRadar::Instance()->ms_RadarTrace[i];
@@ -526,9 +526,9 @@ Auto(CPlayerPed *player)
 	}
 	static int32 without; // no target: some missions wait until he has got himself a car
 	if (n == 75) {
-		if (CGame::currArea == 0 && CTheScripts::bAlreadyRunningAMissionScript && IntoGarage(player))
+		if (CGame::currArea == AREA_MAIN_MAP && CTheScripts::bAlreadyRunningAMissionScript && IntoGarage(player))
 			return;
-		if (++without == 5 && !player->InVehicle() && CGame::currArea == 0 &&
+		if (++without == 5 && !player->InVehicle() && CGame::currArea == AREA_MAIN_MAP &&
 			CTheScripts::bAlreadyRunningAMissionScript)
 			Vehicle(player, 211, 0.5f);
 		return;
@@ -700,7 +700,7 @@ Auto(CPlayerPed *player)
 		return;
 	}
 	// some want him to come by car, with those who are with him ("stakeout")
-	if (times == 4 && !mine && !moves && b[i].m_eBlipType != BLIP_OBJECT && CGame::currArea == 0) {
+	if (times == 4 && !mine && !moves && b[i].m_eBlipType != BLIP_OBJECT && CGame::currArea == AREA_MAIN_MAP) {
 		Vehicle(player, 211, 0.5f);
 		Followers(player);
 		Place(player, pos + CVector(0.0f, 0.0f, 1.0f));

@@ -8,8 +8,8 @@ struct CCarPathLink { // size 0x4 ok. Position, direction and width are computed
 	uint8 numLeftLanes : 3, numRightLanes : 3, trafficLightDirection : 1, unk_02_7 : 1; // 0x2 ok
 	uint8 unk_03;
 	uint8 GetWidth(); // 0x266B70, name ours: the larger one of the two nodes
-	CVector GetPosition(); // 0x266BC0, name ours: the middle between the two nodes
-	void GetDirection(int8 *dirX, int8 *dirY); // 0x266CF0, name ours: hundredths
+	CVector GetPosition(); // 0x266BC0: the middle between the two nodes
+	void GetDirection(int8 *dirX, int8 *dirY); // 0x266CF0: hundredths
 	float GetLaneOffset() { return GetWidth() / (2 * 8.0f * 5.0f); } // 5.0f: LANE_WIDTH
 	float OneWayLaneOffset();
 	// names ours; spelled with two returns (movn)

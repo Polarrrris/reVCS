@@ -107,7 +107,7 @@ cTracksMenuItem::Scroll()
 		ScrollUp(y - target);
 	else if (y < target)
 		ScrollDown(target - y);
-	if (CPad::GetPad(0)->GetDPadDownJustDown()) {
+	if (CPad::GetPad(0)->DPadDownJustDown()) {
 		m_selected++;
 		if (m_selected > m_lines.size() - 1)
 			m_selected = m_lines.size() - 1;

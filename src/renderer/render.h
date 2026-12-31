@@ -33,7 +33,7 @@ enum {
 };
 enum { rslSHADEMODEFLAT = 1, rslSHADEMODEGOURAUD = 2 };
 enum { rslFILTERNEAREST = 1, rslFILTERLINEAR = 2 };
-enum { rslPRIMTYPETRILIST = 3, rslPRIMTYPETRIFAN = 5 };
+enum { rslPRIMTYPEPOLYLINE = 2, rslPRIMTYPETRILIST, rslPRIMTYPETRISTRIP, rslPRIMTYPETRIFAN };
 int32 RslRenderStateSet(RslRenderState state, void *value);
 void EnableTextureMapping(int32 on); // 200788, name ours: writes state 0x10 of the renderer
 

@@ -420,7 +420,7 @@ CPathFind::GeneratePedCreationCoors(const CVector &centreOfWorld, bool denser, f
 			m_pathNodes[node2].GetPosition(pos2);
 			int32 spawnRate =
 				Min(gpThePaths->m_pathNodes[node1].GetSpawnRate(), gpThePaths->m_pathNodes[node2].GetSpawnRate());
-			if (CGame::currArea == 4)
+			if (CGame::currArea == AREA_MALL)
 				spawnRate = 9;
 			else if (denser)
 				spawnRate = 12;
@@ -616,7 +616,7 @@ CPathFind::RecordNodeIndexesInCircle(const CVector &coors, float radius, uint8 t
 					continue;
 				CVector pos = m_pathNodes[node].GetPosition();
 				CVector diff = coors - pos;
-				if (CGame::currArea == 4 && pos.z < -50.0f || pos.z > -50.0f) { // 4: an area under the ground
+				if (CGame::currArea == AREA_MALL && pos.z < -50.0f || pos.z > -50.0f) { // 4: an area under the ground
 					if (Abs(diff.x) < radius && Abs(diff.y) < radius)
 						nodes[numNodes++] = node;
 					if (numNodes == maxNodes)

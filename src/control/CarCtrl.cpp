@@ -28,7 +28,7 @@
 #include "animation.h"
 #include "waterlevel.h"
 #include "carctrlext.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "newvehicles.h"
 #include "heap.h"
 
@@ -83,7 +83,6 @@ enum {
 	COPS_BIKE,
 	NUM_GANG_CAR_CLASSES = 9
 };
-enum { MI_VICE1 = 97, MI_VICE2, MI_VICE3, MI_VICE4, MI_VICE5, MI_VICE6, MI_VICE7, MI_VICE8 };
 
 bool
 MayUseDisabledRoads(CVehicle *pVehicle)
@@ -92,7 +91,7 @@ MayUseDisabledRoads(CVehicle *pVehicle)
 	//! @bug compares the type with traffic classes
 	if (((pVehicle->m_vehType == COPS || pVehicle->m_vehType == COPS_BIKE) &&
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel > 0) ||
-		pVehicle->bUnk268_28)
+		pVehicle->bMayUseDisabledRoads)
 		result = true;
 	return result;
 }
@@ -100,7 +99,7 @@ MayUseDisabledRoads(CVehicle *pVehicle)
 void
 CCarCtrl::GenerateRandomCars()
 {
-	if (CCutsceneMgr::GetRunning() || CGame::currArea == 4) {
+	if (CCutsceneMgr::GetRunning() || CGame::currArea == AREA_MALL) {
 		CountDownToCarsAtStart = 2;
 		return;
 	}
@@ -179,7 +178,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 	if (pPlayerPed->m_Wanted.m_nWantedLevel > 1 &&
 		NumLawEnforcerCars < pPlayerPed->m_Wanted.m_MaximumLawEnforcerVehicles &&
-		pPlayerPed->m_Wanted.m_CurrentCops < pPlayerPed->m_Wanted.m_MaxCops && CGame::currArea == 0) {
+		pPlayerPed->m_Wanted.m_CurrentCops < pPlayerPed->m_Wanted.m_MaxCops && CGame::currArea == AREA_MAIN_MAP) {
 		int32 rnd = CGeneral::GetRandomNumber() % 31;
 		switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel) {
 		case 2: bGenerateCops = rnd > 15; break;
@@ -191,7 +190,7 @@ CCarCtrl::GenerateOneRandomCar()
 	}
 	if (bGenerateCops) {
 		carModel = ChoosePoliceCarModel();
-		if (carModel == VCS_MI_PCJ_POLICE)
+		if (carModel == MI_ELECTRAP)
 			carClass = COPS_BIKE;
 		else
 			carClass = COPS;
@@ -208,9 +207,9 @@ CCarCtrl::GenerateOneRandomCar()
 			if (attempts >= 5)
 				break;
 		}
-		if (carClass == COPS && ChoosePoliceCarModel() == VCS_MI_PCJ_POLICE) {
+		if (carClass == COPS && ChoosePoliceCarModel() == MI_ELECTRAP) {
 			carClass = COPS_BIKE;
-			carModel = VCS_MI_PCJ_POLICE;
+			carModel = MI_ELECTRAP;
 		}
 	}
 	if (carModel >= 0 && CStreaming::IsMissionModel(carModel))
@@ -335,9 +334,9 @@ CCarCtrl::GenerateOneRandomCar()
 		bBoatGenerated = true;
 		if (carClass == COPS || carClass == COPS_BIKE) {
 			carClass = COPS_BOAT;
-			carModel = VCS_MI_PREDATOR;
-			if (!CStreaming::HasModelLoaded(VCS_MI_PREDATOR)) {
-				CStreaming::RequestModel(VCS_MI_PREDATOR, STREAMFLAGS_DEPENDENCY, "GenerateOneRandomCar");
+			carModel = MI_PREDATOR;
+			if (!CStreaming::HasModelLoaded(MI_PREDATOR)) {
+				CStreaming::RequestModel(MI_PREDATOR, STREAMFLAGS_DEPENDENCY, "GenerateOneRandomCar");
 				return;
 			}
 		} else {
@@ -359,7 +358,7 @@ CCarCtrl::GenerateOneRandomCar()
 		gpTheZones->GetZoneInfoForTimeOfDay(&spawnPosition, &spawnZone);
 		if (bGenerateCops) {
 			carModel = ChoosePoliceCarModel();
-			if (carModel == VCS_MI_PCJ_POLICE)
+			if (carModel == MI_ELECTRAP)
 				carClass = COPS_BIKE;
 			else
 				carClass = COPS;
@@ -377,9 +376,9 @@ CCarCtrl::GenerateOneRandomCar()
 					break;
 			}
 		}
-		if (carClass == COPS && ChoosePoliceCarModel() == VCS_MI_PCJ_POLICE) {
+		if (carClass == COPS && ChoosePoliceCarModel() == MI_ELECTRAP) {
 			carClass = COPS_BIKE;
-			carModel = VCS_MI_PCJ_POLICE;
+			carModel = MI_ELECTRAP;
 		}
 	}
 	int16 colliding = 0;
@@ -430,7 +429,7 @@ CCarCtrl::GenerateOneRandomCar()
 			pVehicle->GetAutoPilot()->m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel(pVehicle);
 			pVehicle->GetAutoPilot()->m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
 		}
-		if (carModel == VCS_MI_FBICAR) {
+		if (carModel == MI_FBICAR) {
 			pVehicle->m_currentColour1.r = pVehicle->m_currentColour1.g = pVehicle->m_currentColour1.b = 0;
 			pVehicle->m_currentColour2.r = pVehicle->m_currentColour2.g = pVehicle->m_currentColour2.b = 0;
 		}
@@ -475,7 +474,7 @@ CCarCtrl::GenerateOneRandomCar()
 		pVehicle->GetAutoPilot()->m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
 		break;
 	}
-	if (pVehicle->GetModelIndex() == VCS_MI_MRWHOOP)
+	if (pVehicle->GetModelIndex() == MI_MRWHOOP)
 		pVehicle->m_bSirenOrAlarm = true;
 	routeNext.m_nPathNodeInfo = connectionId;
 	routeNext.m_nLane = routeCurrent.m_nLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
@@ -625,7 +624,7 @@ CCarCtrl::GenerateOneRandomCar()
 			delete pVehicle;
 			return;
 		}
-		if (pVehicle->GetModelIndex() == VCS_MI_MARQUIS) {
+		if (pVehicle->GetModelIndex() == MI_MARQUIS) {
 			delete pVehicle;
 			return;
 		}
@@ -696,11 +695,11 @@ CCarCtrl::GenerateOneRandomCar()
 		}
 		if (carClass == COPS || carClass == COPS_BIKE)
 			LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
-		if (pVehicle->GetModelIndex() == VCS_MI_CADDY) {
+		if (pVehicle->GetModelIndex() == MI_CADDY_VC) {
 			pVehicle->SetStatus(STATUS_PHYSICS);
 			pVehicle->GetAutoPilot()->m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
 		}
-		if ((carClass == COPS || carClass == COPS_BIKE) && pVehicle->GetModelIndex() == VCS_MI_VICECAR) {
+		if ((carClass == COPS || carClass == COPS_BIKE) && pVehicle->GetModelIndex() == MI_VICECHEE) {
 			CRGBA grey(184, 184, 184, 255), darkBlue(28, 41, 72, 255), blue(28, 55, 111, 255), red(138, 58, 66, 255),
 				green(36, 47, 43, 255);
 			switch (MiamiViceCycle) {
@@ -792,7 +791,7 @@ CCarCtrl::ChooseModel(CZoneInfo *pZone, int32 *pClass)
 	do {
 		if (rnd < pZone->copThreshold) {
 			model = ChoosePoliceCarModel();
-			if (model == VCS_MI_PCJ_POLICE)
+			if (model == MI_ELECTRAP)
 				*pClass = COPS_BIKE;
 			else
 				*pClass = COPS;
@@ -853,32 +852,32 @@ CCarCtrl::ChoosePoliceCarModel()
 {
 	if (FindPlayerPed()->m_Wanted.AreMiamiViceRequired() &&
 		CTimer::GetTimeInMilliseconds() > LastTimeMiamiViceGenerated + 120000 &&
-		CStreaming::HasModelLoaded(VCS_MI_VICECAR)) {
+		CStreaming::HasModelLoaded(MI_VICECHEE)) {
 		switch (MiamiViceCycle) {
 		case 0:
 		case 1:
 		case 2:
 		case 3:
-			if (CStreaming::HasModelLoaded(VCS_MI_VICE1) && CStreaming::HasModelLoaded(VCS_MI_VICE2))
-				return VCS_MI_VICECAR;
+			if (CStreaming::HasModelLoaded(MI_VICE1) && CStreaming::HasModelLoaded(MI_VICE2))
+				return MI_VICECHEE;
 			break;
 		}
 	}
-	if (FindPlayerPed()->m_Wanted.AreSwatRequired() && CStreaming::HasModelLoaded(VCS_MI_ENFORCER) &&
-		CStreaming::HasModelLoaded(VCS_MI_SWAT))
-		return CGeneral::GetRandomNumberInRange(0, 3) != 2 ? VCS_MI_POLICE : VCS_MI_ENFORCER;
-	if (FindPlayerPed()->m_Wanted.AreFbiRequired() && CStreaming::HasModelLoaded(VCS_MI_FBICAR) &&
-		CStreaming::HasModelLoaded(VCS_MI_FBI))
-		return VCS_MI_FBICAR;
-	if (FindPlayerPed()->m_Wanted.AreArmyRequired() && CStreaming::HasModelLoaded(VCS_MI_RHINO) &&
-		CStreaming::HasModelLoaded(VCS_MI_BARRACKS) && CStreaming::HasModelLoaded(VCS_MI_ARMY))
-		return CGeneral::GetRandomNumberInRange(0, 2) ? VCS_MI_RHINO : VCS_MI_BARRACKS;
+	if (FindPlayerPed()->m_Wanted.AreSwatRequired() && CStreaming::HasModelLoaded(MI_ENFORCER) &&
+		CStreaming::HasModelLoaded(MI_SWAT))
+		return CGeneral::GetRandomNumberInRange(0, 3) != 2 ? MI_POLICE : MI_ENFORCER;
+	if (FindPlayerPed()->m_Wanted.AreFbiRequired() && CStreaming::HasModelLoaded(MI_FBICAR) &&
+		CStreaming::HasModelLoaded(MI_FBI))
+		return MI_FBICAR;
+	if (FindPlayerPed()->m_Wanted.AreArmyRequired() && CStreaming::HasModelLoaded(MI_RHINO) &&
+		CStreaming::HasModelLoaded(MI_BARRACKS) && CStreaming::HasModelLoaded(MI_ARMY))
+		return CGeneral::GetRandomNumberInRange(0, 2) ? MI_RHINO : MI_BARRACKS;
 	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_Wanted.m_nWantedLevel < 2 &&
-		CStreaming::HasModelLoaded(VCS_MI_PCJ_POLICE) && CStreaming::HasModelLoaded(VCS_MI_BIKECOP)) {
+		CStreaming::HasModelLoaded(MI_ELECTRAP) && CStreaming::HasModelLoaded(MI_BCOP)) {
 		if (CGeneral::GetRandomNumberInRange(0, 3) == 2)
-			return VCS_MI_PCJ_POLICE;
+			return MI_ELECTRAP;
 	}
-	return VCS_MI_POLICE;
+	return MI_POLICE;
 }
 
 int32
@@ -1004,7 +1003,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 		if (pVehicle->GetIsOnScreen() || TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingRight || TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
 			TheCamera.GetLookDirection() == 0 || pVehicle->VehicleCreatedBy == PARKED_VEHICLE ||
-			pVehicle->GetModelIndex() == VCS_MI_AMBULANCE || pVehicle->GetModelIndex() == VCS_MI_FIRETRUCK ||
+			pVehicle->GetModelIndex() == MI_AMBULAN || pVehicle->GetModelIndex() == MI_FIRETRUCK ||
 			pVehicle->bIsCarParkVehicle || CTimer::GetTimeInMilliseconds() < pVehicle->m_nSetPieceExtendedRangeTime)
 			threshold = ONSCREEN_DESPAWN_RANGE * TheCamera.GenerationDistMultiplier;
 		else
@@ -1253,7 +1252,7 @@ CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &lst, CVehicle *pVehicle, float 
 							if (pPed->m_nPedState != PED_STEP_AWAY && pPed->m_nPedState != PED_DIVE_AWAY) {
 								if (dotDirection - frontOffset < 50.0f * dotVelocity) {
 									// very close, time to evade
-									if (pVehicle->GetModelIndex() == VCS_MI_RCBANDIT) {
+									if (pVehicle->GetModelIndex() == MI_RCBANDIT) {
 										if (dotDirection - frontOffset < 25.0f * dotVelocity)
 											pPed->SetEvasiveStep(pVehicle, 0);
 									} else if (dotVelocity > 0.3f) {
@@ -2463,7 +2462,7 @@ float
 CCarCtrl::FindMaxSteerAngle(CVehicle *pVehicle)
 {
 	float maxAngle = 0.7f;
-	if (pVehicle->GetModelIndex() != VCS_MI_ENFORCER)
+	if (pVehicle->GetModelIndex() != MI_ENFORCER)
 		maxAngle = 0.5f;
 	return maxAngle;
 }
@@ -2850,7 +2849,7 @@ CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(
 	*pBrake = 0.0f;
 	*pSwerve = steerAngle;
 	*pHandbrake = false;
-	if (pVehicle->GetModelIndex() == VCS_MI_PREDATOR && distanceToPlayer < 40.0f && steerAngle < 0.15f)
+	if (pVehicle->GetModelIndex() == MI_PREDATOR && distanceToPlayer < 40.0f && steerAngle < 0.15f)
 		pVehicle->FireFixedMachineGuns();
 }
 
@@ -3228,7 +3227,7 @@ CCarCtrl::GenerateEmergencyServicesCar()
 	float distance;
 	if (FindPlayerPed()->m_Wanted.m_nWantedLevel > 3)
 		return;
-	if (CGame::currArea != 0)
+	if (CGame::currArea != AREA_MAIN_MAP)
 		return;
 	if (TheCamera.m_WideScreenOn)
 		return;
@@ -3240,33 +3239,33 @@ CCarCtrl::GenerateEmergencyServicesCar()
 		if (gAccidentManager.CountActiveAccidents() >= 2) {
 			distance = 30.0f;
 			CAccident *pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
-			if (pNearestAccident && CountCarsOfType(VCS_MI_AMBULANCE) < 2 &&
+			if (pNearestAccident && CountCarsOfType(MI_AMBULAN) < 2 &&
 				CTimer::GetTimeInMilliseconds() > LastTimeAmbulanceCreated + 30000) {
-				CStreaming::RequestModel(VCS_MI_AMBULANCE, STREAMFLAGS_DEPENDENCY, "GenerateEmergencyServicesCar");
-				CStreaming::RequestModel(VCS_MI_MEDIC, STREAMFLAGS_DONT_REMOVE, "GenerateEmergencyServicesCar");
-				if (CStreaming::HasModelLoaded(VCS_MI_AMBULANCE) && CStreaming::HasModelLoaded(VCS_MI_MEDIC)) {
-					if (GenerateOneEmergencyServicesCar(VCS_MI_AMBULANCE, pNearestAccident->m_pVictim->GetPosition()))
+				CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY, "GenerateEmergencyServicesCar");
+				CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE, "GenerateEmergencyServicesCar");
+				if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)) {
+					if (GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
 						LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
 				}
 			}
-		} else if (!CStreaming::HasModelLoaded(VCS_MI_AMBULANCE))
-			CStreaming::SetModelIsDeletable(VCS_MI_MEDIC);
+		} else if (!CStreaming::HasModelLoaded(MI_AMBULAN))
+			CStreaming::SetModelIsDeletable(MI_MEDIC);
 	}
 	if (NumFiretrucksOnDuty == 0 && gbEmergencyVehiclesEnabled) {
 		if (gFireManager.m_nTotalFires >= 3 && gFireManager.IsAnyEntityOnFire()) {
 			distance = 30.0f;
 			CFire *pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance, true);
 			if (pNearestFire && CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + 35000 &&
-				CountCarsOfType(VCS_MI_FIRETRUCK) < 2) {
-				CStreaming::RequestModel(VCS_MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY, "GenerateEmergencyServicesCar");
-				CStreaming::RequestModel(VCS_MI_FIREMAN, STREAMFLAGS_DONT_REMOVE, "GenerateEmergencyServicesCar");
-				if (CStreaming::HasModelLoaded(VCS_MI_FIRETRUCK) && CStreaming::HasModelLoaded(VCS_MI_FIREMAN)) {
-					if (GenerateOneEmergencyServicesCar(VCS_MI_FIRETRUCK, pNearestFire->m_vecPos))
+				CountCarsOfType(MI_FIRETRUCK) < 2) {
+				CStreaming::RequestModel(MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY, "GenerateEmergencyServicesCar");
+				CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE, "GenerateEmergencyServicesCar");
+				if (CStreaming::HasModelLoaded(MI_FIRETRUCK) && CStreaming::HasModelLoaded(MI_FIREMAN)) {
+					if (GenerateOneEmergencyServicesCar(MI_FIRETRUCK, pNearestFire->m_vecPos))
 						LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
 				}
 			}
-		} else if (!CStreaming::HasModelLoaded(VCS_MI_FIRETRUCK))
-			CStreaming::SetModelIsDeletable(VCS_MI_FIREMAN);
+		} else if (!CStreaming::HasModelLoaded(MI_FIRETRUCK))
+			CStreaming::SetModelIsDeletable(MI_FIREMAN);
 	}
 }
 
@@ -3353,12 +3352,12 @@ CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 		pVehicle->SetStatus(STATUS_PHYSICS);
 		CWorld::Add(pVehicle);
 		switch (mi) {
-		case VCS_MI_AMBULANCE:
+		case MI_AMBULAN:
 			pVehicle->bIsAmbulanceOnDuty = true;
 			NumAmbulancesOnDuty++;
 			CCarAI::AddAmbulanceOccupants(pVehicle);
 			break;
-		case VCS_MI_FIRETRUCK:
+		case MI_FIRETRUCK:
 			pVehicle->bIsFireTruckOnDuty = true;
 			NumFiretrucksOnDuty++;
 			CCarAI::AddFiretruckOccupants(pVehicle);

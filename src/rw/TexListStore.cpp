@@ -211,7 +211,7 @@ CTexListStore::LoadFile(const char *name, int slot)
 {
 	cUmdFile *file = UmdOpen(name);
 	if (file) {
-		uint32 size = UmdGetSize(file);
+		uint32 size = UmdLength(file);
 		CStreaming::MakeSpaceFor(size);
 		void *buf = cSmallHeap::msInstance.Allocate(size);
 		UmdRead(file, buf, size);

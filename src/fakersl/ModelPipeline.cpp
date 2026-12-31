@@ -10,6 +10,7 @@
 #include "visibility.h"
 #include "waterlevel.h"
 #include "draw.h"
+#include "vertexformats.h"
 #ifdef GTA_VCS
 #include "cutscenemgr.h"
 #endif /* GTA_VCS */
@@ -41,7 +42,7 @@ SetEnvironmentVectors() // once for each frame
 		CVuVector(sEnvironmentRight.x, sEnvironmentRight.y, sEnvironmentRight.z, 1.0f),
 		CVuVector(sEnvironmentUp.x, sEnvironmentUp.y, sEnvironmentUp.z, 1.0f));
 	if (!gbInitialisingLanguage)
-		CWaterLevel::msWavyWaterModel->SetEnvironment(
+		CWaterLevel::msWavyWaterModel->SetEnvMapUVVectors(
 			CVuVector(-0.2266876f, 0.97396755f, 0.0f, 1.0f), CVuVector(0.0f, 0.0f, -1.0f, 1.0f));
 }
 
@@ -220,21 +221,21 @@ RenderModel(rw::ObjPipeline *, RslElement *element)
 	SetWorldMatrix2(matrix);
 
 #ifdef GTA_VCS
-	if (gbUseDepthOffset && data->vertexFormat != 0x47)
+	if (gbUseDepthOffset && data->vertexFormat != VERTEXFORMAT_ENVIRONMENT)
 		PS2SetDepthOffset(3.0f);
 #endif /* GTA_VCS */
 	SetDrawnThing(element, &data->position.x, &data->scale.x);
-	if (data->vertexFormat == 0x47) {
+	if (data->vertexFormat == VERTEXFORMAT_ENVIRONMENT) {
 		PSPLightsForElement(element, true);
 		DrawOtherMeshes(geometry, state->litShader, 2); // as in the original: twice
 		DrawReflectingMeshes(geometry);
 	} else {
 		cShader *shader;
 		switch (data->vertexFormat) {
-		case 0x0D: shader = state->shader; break;
-		case 0x07:
-		case 0x27: shader = state->litShader; break;
-		case 0x17: shader = state->skinShader; break;
+		case VERTEXFORMAT_PRELIT: shader = state->shader; break;
+		case VERTEXFORMAT_LIT:
+		case VERTEXFORMAT_LIT_27: shader = state->litShader; break;
+		case VERTEXFORMAT_SKINNED: shader = state->skinShader; break;
 		default: SetDrawnThing(nil); return;
 		}
 		PSPLightsForElement(element, shader == state->litShader);

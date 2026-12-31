@@ -42,7 +42,7 @@ CPlane::CPlane(int32 id, uint8 CreatedBy) : CVehicle(CreatedBy)
 	bInfiniteMass = true;
 	SetUsesCollision(true);
 	m_phy_flagA08 = true;
-	bUnkE8_55 = true;
+	bDontCollideWithFlyers = true;
 	m_bHasBeenHit = false;
 	SetStatus(STATUS_PLANE);
 	m_level = 0;
@@ -152,7 +152,7 @@ CPlane::RenderAllRemaning()
 }
 
 void
-CPlane::SetData(CPlaneData *data)
+CPlane::Init(CPlaneData *data)
 {
 	mspInst = data;
 }
@@ -161,7 +161,7 @@ void
 CPlane::InitPlanes()
 {
 	if (mspInst == nil)
-		SetData(nil);
+		Init(nil);
 	for (int32 i = 0; i < 3; i++)
 		mspInst->apPlanes[i] = nil;
 
@@ -679,7 +679,7 @@ CPlane::ProcessControl()
 				CVehicle::SetModelIndex(id);
 			}
 		} else {
-			CStreaming::RequestModel(GetModelIndex(), 4, "FakePlane");
+			CStreaming::RequestModel(GetModelIndex(), STREAMFLAGS_DEPENDENCY, "FakePlane");
 		}
 	} else {
 		// Switch to LOD model

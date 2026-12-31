@@ -58,7 +58,7 @@ cPedFightPlayer::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *at
 			}
 		}
 	}
-	if (newMove->GetUnk28_44()) {
+	if (newMove->DelaysAttack()) {
 		float length = m_assoc->hierarchy->totalLength;
 		ped->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1000.0f * length;
 	}
@@ -81,7 +81,7 @@ cPedFightPlayer::ResetMove(bool keepTimes)
 	if (!keepTimes)
 		memset(m_times, 0xFF, sizeof(m_times));
 	ClearHits();
-	if (!(m_opponent && m_opponent->IsPed() && GetFight((CPed *)m_opponent)->unk_125F78() == true))
+	if (!(m_opponent && m_opponent->IsPed() && GetFight((CPed *)m_opponent)->IsInShovedFall() == true))
 		bWasPushed = false;
 	bPastHalf = false;
 }
@@ -331,14 +331,16 @@ cPedFightPlayer::IsKeyDone(sFightKey *key, uint16 state)
 	if (key->m_key == 20)
 		return true;
 	switch (key->m_state) {
-	case 4: return state == 1 || state == 5;
-	case 0: return state == 1;
-	case 1: return state == 3;
-	case 2: return state == 5;
-	case 3: return state == 7;
-	case 5: return state == 0;
-	case 6: return !(state >> 2 & 1);
-	case 7: return state == 7 || state == 5;
+	case WISH_DOWN: return state == FIGHTKEY_HELD || state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
+	case WISH_HELD: return state == FIGHTKEY_HELD;
+	case WISH_HELD_AND_RELEASED: return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED);
+	case WISH_PRESSED: return state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
+	case WISH_TAPPED: return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED | FIGHTKEY_PRESSED);
+	case WISH_UP: return state == 0;
+	case WISH_NOT_PRESSED: return !(state >> 2 & 1);
+	case WISH_PRESSED_OR_TAPPED:
+		return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED | FIGHTKEY_PRESSED) ||
+			state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
 	default: return false;
 	}
 }
@@ -367,7 +369,7 @@ cPedFightPlayer::ClearStates(int32 next, CPed *ped)
 static inline bool
 WantsHeld(uint8 state)
 {
-	return state < 2 || state == 4 || state == 5;
+	return state < WISH_PRESSED || state == WISH_DOWN || state == WISH_UP;
 }
 
 // The keys of a following move: returns true if it has been started
@@ -386,7 +388,7 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 		return false;
 	}
 	bool notStarted = false;
-	if (!next->bUnk0F_4)
+	if (!next->bTimesOfMove)
 		notStarted = m_times[n - 1] == 0xFF;
 	for (int32 i = 0; i < next->m_numKeys; i++) {
 		uint32 index = GetStateIndex(n, i);
@@ -401,7 +403,7 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 			inTime = IsInTime(now, &next->m_keys[i], n, &left);
 			wasInTime = IsInTime(last, &next->m_keys[i], n, &lastLeft);
 		}
-		if (!next->bUnk0F_4 && next->bUnk0F_5) { // the keys one after the other
+		if (!next->bTimesOfMove && next->bKeysInOrder) { // the keys one after the other
 			inTime = false;
 			if (!done) {
 				if (i == numDone)
@@ -423,7 +425,7 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 						Process(keys, ped, false);
 						return true;
 					}
-					if (!next->bUnk0F_5) {
+					if (!next->bKeysInOrder) {
 						ClearStates(n, ped);
 						sFightKeys held(0, 0, keys->m_released | (keys->m_held & ~keys->m_pressed));
 						CheckKeys(n, now, move, &held, ped, true, last);
@@ -437,32 +439,32 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 		}
 		uint16 change = 0;
 		if (inTime) {
-			if (numDone < i && !next->bUnk0F_4 && !next->bUnk0F_5) {
+			if (numDone < i && !next->bTimesOfMove && !next->bKeysInOrder) {
 				ClearStates(n, ped);
 				return false;
 			}
 			any = true;
 			uint32 bit = 1 << key->m_key;
 			if (keys->m_released & bit) {
-				if (state & 1)
-					change |= 2;
+				if (state & FIGHTKEY_HELD)
+					change |= FIGHTKEY_RELEASED;
 			} else if (keys->m_pressed & bit)
-				change = 5;
+				change = FIGHTKEY_HELD | FIGHTKEY_PRESSED;
 			else if (keys->m_held & bit) {
 				uint8 keyState = key->m_state;
 				bool counts;
 				if (i != 0 || WantsHeld(keyState))
 					counts = true;
-				else if (state & 4)
+				else if (state & FIGHTKEY_PRESSED)
 					counts = true;
 				else
 					counts = false;
 				if (counts)
-					change |= 1;
+					change |= FIGHTKEY_HELD;
 			}
-			if (key->m_state == 5)
-				state &= ~1;
-			if (!again && !next->bUnk0F_4 && i == 0 && state != change) {
+			if (key->m_state == WISH_UP)
+				state &= ~FIGHTKEY_HELD;
+			if (!again && !next->bTimesOfMove && i == 0 && state != change) {
 				uint8 &time = m_times[n - 1];
 				if (time == 0xFF)
 					time = now;
@@ -473,8 +475,8 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 		if (!again) {
 			if (IsKeyDone(&next->m_keys[i], state))
 				numDone++;
-			if (!inTime && wasInTime && i == next->m_numKeys - 1 && numDone != next->m_numKeys && next->bUnk0F_3 &&
-				!next->bUnk0F_4 && !next->bUnk0F_5) {
+			if (!inTime && wasInTime && i == next->m_numKeys - 1 && numDone != next->m_numKeys && next->bAtOnce &&
+				!next->bTimesOfMove && !next->bKeysInOrder) {
 				ClearStates(n, ped);
 				return false;
 			}
@@ -484,12 +486,12 @@ cPedFightPlayer::CheckKeys(int32 n, uint8 now, sFightMove *move, sFightKeys *key
 		if (numDone == next->m_numKeys) {
 			uint32 bit = 1 << n;
 			m_complete |= bit;
-			if (next->bUnk0F_3 && (next->bUnk0F_5 || !any)) {
+			if (next->bAtOnce && (next->bKeysInOrder || !any)) {
 				bool first = false;
 				if (!(m_complete & (bit - 1)))
 					first = true;
 				StartNextMove(keys, ped);
-				if (next->bUnk0F_5 && first) { // the last key counts again for the new move
+				if (next->bKeysInOrder && first) { // the last key counts again for the new move
 					sFightKeys rest(keys->m_released, keys->m_pressed, keys->m_held);
 					sFightKey *key = &next->m_keys[next->m_numKeys - 1];
 					if (!(rest.m_released & 1 << key->m_key) && key->WantsPressed())
@@ -591,8 +593,9 @@ int32
 cPedFightPlayer::CheckNextMove(sFightMove *move, int32 n, CPed *ped)
 {
 	uint8 newMove = move->GetNext(n)->m_move;
-	if (newMove == gpFightMoves->m_special[SPECIALMOVE_7] || newMove == gpFightMoves->m_special[SPECIALMOVE_6] ||
-		newMove == gpFightMoves->m_special[SPECIALMOVE_8] || newMove == gpFightMoves->m_special[SPECIALMOVE_9]) {
+	if (newMove == gpFightMoves->m_special[SPECIALMOVE_BACKWARD] ||
+		newMove == gpFightMoves->m_special[SPECIALMOVE_FORWARD] ||
+		newMove == gpFightMoves->m_special[SPECIALMOVE_LEFT] || newMove == gpFightMoves->m_special[SPECIALMOVE_RIGHT]) {
 		if (ped->IsPlayer() && !((CPlayerPed *)ped)->unk_23ad18())
 			return 12;
 	}

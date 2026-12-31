@@ -324,7 +324,7 @@ public: // 0x5B8
 	void unk_343098();
 	void DrawLoadingText(const char *key, bool fade); // 3430a8, name ours
 	void DrawMessage(const char *key); // 343228
-	void ResetFade(); // 343498
+	void ResetFades(); // 343498
 	bool GetUp();
 	bool GetDown();
 	bool GetLeft();

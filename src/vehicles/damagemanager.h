@@ -1,6 +1,7 @@
 // CDamageManager
 #pragma once
 #include "types.h"
+enum eDoors { DOOR_BONNET, DOOR_BOOT, DOOR_FRONT_LEFT, DOOR_FRONT_RIGHT, DOOR_REAR_LEFT, DOOR_REAR_RIGHT };
 enum { ENGINE_STATUS_STEAM1 = 100, ENGINE_STATUS_STEAM2 = 150, ENGINE_STATUS_SMOKE = 200, ENGINE_STATUS_ON_FIRE = 225 };
 enum eDoorStatus { DOOR_STATUS_OK, DOOR_STATUS_SMASHED, DOOR_STATUS_SWINGING, DOOR_STATUS_MISSING };
 enum ePanelStatus { PANEL_STATUS_OK, PANEL_STATUS_SMASHED1, PANEL_STATUS_SMASHED2, PANEL_STATUS_MISSING };
@@ -39,7 +40,7 @@ enum tComponentGroup {
 class CDamageManager {
 public: // size 0x1C ok
 	float m_fWheelDamageEffect; // 0x00
-	uint8 unk_4;   // 0x04 ok: counts smashing of the bonnet as one step more; name not known
+	uint8 m_weakDoors;   // 0x04 ok, name ours: 1 the bonnet, 2 the boot: their damage goes one step further
 	uint8 m_engineStatus;  // 0x05 ok
 	uint8 m_wheelStatus[4];  // 0x06 ok
 	uint8 m_doorStatus[6];  // 0x0A ok
@@ -51,7 +52,7 @@ public: // size 0x1C ok
 		ResetDamageStatus();
 		m_fWheelDamageEffect = 0.65f;
 		unk_18 = 1;
-		unk_4 = 0;
+		m_weakDoors = 0;
 	}
 	void ResetDamageStatus();
 	void FuckCarCompletely();

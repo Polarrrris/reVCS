@@ -35,8 +35,6 @@
 #include "debug.h"
 #include "netmessages.h"
 
-#define MI_COP 1
-#define MI_FIREMAN 6
 // name ours
 inline bool
 IsWithinDistance(const CVector &a, const CVector &b, float dist)
@@ -44,9 +42,6 @@ IsWithinDistance(const CVector &a, const CVector &b, float dist)
 	return (a - b).Magnitude() < dist;
 }
 
-#define MI_GRENADE_ 342
-#define MI_MINIGUN 362
-#define MI_MINIGUN2 366
 #define HALFPI_ 1.57079637f
 #define EFFECT_PI 3.13f // the turning objects use 6.26 for a full circle
 
@@ -415,7 +410,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int32 playerId)
 					(m_pObject->GetModelIndex() != gpModelIndices->MI_PICKUP_BRIBE ||
 						player->m_Wanted.m_nWantedLevel != 0) &&
 					(m_pObject->GetModelIndex() != gpModelIndices->MI_PICKUP_KILLFRENZY &&
-							m_pObject->GetModelIndex() != gpModelIndices->unk_AA ||
+							m_pObject->GetModelIndex() != gpModelIndices->MI_PICKUP_RAMPAGE_COMPLETED ||
 						!CTheScripts::IsPlayerOnAMission())) {
 					m_nLastPickedUpBy = playerId;
 					result = PickupTheDamnPickup(player, vehicle, playerId, 100, -1);
@@ -482,7 +477,7 @@ CPickup::PickupTheDamnPickup(CPlayerPed *player, CVehicle *vehicle, int32 player
 					break;
 				player->GiveWeapon(weaponType, AmmoForWeapon[weaponType], true);
 				player->m_nSelectedWepSlot = player->GetWeaponSlot(weaponType);
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, model - MI_GRENADE_);
+				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, model - MI_GRENADE);
 			}
 			CWorld::Players[playerId].m_nMoney -= CostOfWeapon[weaponType];
 			result = true;
@@ -506,7 +501,7 @@ CPickup::PickupTheDamnPickup(CPlayerPed *player, CVehicle *vehicle, int32 player
 					player->GiveWeapon(weaponType, 0, true);
 				if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED))
 					player->m_nSelectedWepSlot = player->GetWeaponSlot(weaponType);
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, model - MI_GRENADE_);
+				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, model - MI_GRENADE);
 			} else if (model == gpModelIndices->MI_PICKUP_CAMERA && vehicle != nil) {
 				DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 				CPickups::bPickUpcamActivated = true;
@@ -545,7 +540,7 @@ CPickup::PickupTheDamnPickup(CPlayerPed *player, CVehicle *vehicle, int32 player
 					player->GiveWeapon(weaponType, AmmoForWeapon[weaponType], true);
 			}
 			if (model != gpModelIndices->MI_PICKUP_SAVEGAME)
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, model - MI_GRENADE_);
+				DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, model - MI_GRENADE);
 		}
 		result = true;
 		Remove();
@@ -556,7 +551,7 @@ CPickup::PickupTheDamnPickup(CPlayerPed *player, CVehicle *vehicle, int32 player
 		result = true;
 		Remove();
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_MONEY, 0);
-		player->Say(121);
+		player->Say(SOUND_PED_MUGGING);
 		break;
 	case PICKUP_PROPERTY_FORSALE:
 		if (CollectPickupBuffer == 0)
@@ -633,7 +628,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		return;
 
 	if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_KILLFRENZY ||
-		entity->GetModelIndex() == gpModelIndices->unk_AA) {
+		entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RAMPAGE_COMPLETED) {
 		if (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing())
 			entity->bDoNotRender = true;
 		else
@@ -651,7 +646,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 			doOuterGlow = false;
 		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_INFO ||
 			entity->GetModelIndex() == gpModelIndices->MI_PICKUP_KILLFRENZY ||
-			entity->GetModelIndex() == gpModelIndices->unk_AA) {
+			entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RAMPAGE_COMPLETED) {
 			doOuterGlow = false;
 		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_HEALTH ||
 			entity->GetModelIndex() == gpModelIndices->MI_PICKUP_BONUS) {
@@ -668,20 +663,20 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_CLOTHES) {
 			doOuterGlow = false;
 			colorId = WEAPONTYPE_HEALTH;
-		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RACE[0]) {
+		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_MEGADAMAGE) {
 			doOuterGlow = false;
 			colorId = WEAPONTYPE_HEALTH;
-		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RACE[1]) {
+		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_REGENERATOR) {
 			doOuterGlow = false;
 			colorId = WEAPONTYPE_HEALTH;
-		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RACE[2]) {
+		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_INVISIBLE) {
 			doOuterGlow = false;
 			colorId = WEAPONTYPE_HEALTH;
 		} else if (entity->GetModelIndex() == gpModelIndices->MI_BRIEFCASE) {
 			doOuterGlow = false;
-		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RACE[3]) {
+		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_GOOD_CAR) {
 			doOuterGlow = false;
-		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_RACE[4]) {
+		} else if (entity->GetModelIndex() == gpModelIndices->MI_PICKUP_BAD_CAR) {
 			doOuterGlow = false;
 		} else
 			colorId = WeaponForModel(entity->GetModelIndex());
@@ -946,7 +941,7 @@ CPickups::RenderPickUpText()
 		}
 		if (strToPrint == nil)
 			continue;
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(TEXT_CENTRE);
 		CFont::SetColour(
@@ -995,23 +990,23 @@ CPed::CreateDeadPedMoney()
 	if (!CGame::nastyGame)
 		return;
 	int mi = GetModelIndex();
-	if (mi == 8)
+	if (mi == MI_COP)
 		return;
-	if (mi == 9)
+	if (mi == MI_SWAT)
 		return;
-	if (mi == 10)
+	if (mi == MI_FBI)
 		return;
-	if (mi == 11)
+	if (mi == MI_ARMY)
 		return;
-	if (mi == 12)
+	if (mi == MI_MEDIC)
 		return;
-	if (mi == 13)
+	if (mi == MI_FIREMAN)
 		return;
-	if (mi == 119)
+	if (mi == MI_BCOP)
 		return;
-	if (mi == 97)
+	if (mi == MI_GANG4A)
 		return;
-	if (mi == 98)
+	if (mi == MI_GANG4B)
 		return;
 	if ((CharCreatedBy == MISSION_CHAR && !bMoneyHasBeenGivenByScript) || InVehicle())
 		return;
@@ -1157,7 +1152,8 @@ CPickups::GivePlayerGoodiesWithPickUpMI(uint16 modelIndex, int32 playerIndex)
 		player->SetWantedLevel(level);
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 		return true;
-	} else if (modelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY || modelIndex == gpModelIndices->unk_AA) {
+	} else if (modelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY ||
+		modelIndex == gpModelIndices->MI_PICKUP_RAMPAGE_COMPLETED) {
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 		if (modelIndex == gpModelIndices->MI_PICKUP_KILLFRENZY)
 			bLastPickupWasKillFrenzy = true;
@@ -1165,7 +1161,7 @@ CPickups::GivePlayerGoodiesWithPickUpMI(uint16 modelIndex, int32 playerIndex)
 			bLastPickupWasKillFrenzy = false;
 		return true;
 	}
-	if (modelIndex == gpModelIndices->MI_PICKUP_RACE[3]) {
+	if (modelIndex == gpModelIndices->MI_PICKUP_GOOD_CAR) {
 		if (!FindPlayerPed()->m_pMyVehicle)
 			return true;
 		if (player->InVehicle()) {
@@ -1176,7 +1172,7 @@ CPickups::GivePlayerGoodiesWithPickUpMI(uint16 modelIndex, int32 playerIndex)
 		}
 		return true;
 	}
-	if (modelIndex == gpModelIndices->MI_PICKUP_RACE[4]) {
+	if (modelIndex == gpModelIndices->MI_PICKUP_BAD_CAR) {
 		if (player->InVehicle()) {
 			CMessages::AddBigMessage(TheText.Get("MRCPU06"), 1000, 1);
 			FindPlayerPed()->GiveCarHandling(30000);
@@ -1365,9 +1361,9 @@ CPickups::CanPickUpInCar(uint32 model)
 {
 	if (model == gpModelIndices->MI_PICKUP_BRIBE)
 		return true;
-	if (model == gpModelIndices->MI_PICKUP_CAMERA || model == gpModelIndices->MI_PICKUP_RACE[3] ||
-		model == gpModelIndices->MI_PICKUP_RACE[4] || model == gpModelIndices->MI_PICKUP_RACE[0] ||
-		model == gpModelIndices->MI_PICKUP_RACE[1] || model == gpModelIndices->MI_PICKUP_RACE[2])
+	if (model == gpModelIndices->MI_PICKUP_CAMERA || model == gpModelIndices->MI_PICKUP_GOOD_CAR ||
+		model == gpModelIndices->MI_PICKUP_BAD_CAR || model == gpModelIndices->MI_PICKUP_MEGADAMAGE ||
+		model == gpModelIndices->MI_PICKUP_REGENERATOR || model == gpModelIndices->MI_PICKUP_INVISIBLE)
 		return true;
 	return false;
 }

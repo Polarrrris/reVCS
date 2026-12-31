@@ -25,13 +25,12 @@
 #include "visibility.h"
 #include "object.h"
 #include "heap.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "playertargets.h"
 #include "pedmisc.h"
 #include "pedfight.h"
 #include "zones.h"
 #include "carctrlext.h"
-enum { MAX_COLLISION_POINTS = 32 }; // also in CollisionVu.cpp and Physical.cpp
 
 #define MIN_CREATION_DIST 35.0f // not for the start of the game (see GeneratePedsAtStartOfGame)
 #define MAX_CREATION_DIST 60.0f
@@ -70,12 +69,12 @@ tPopulationZone CPopulation::aPopulationZones[24];
 void
 AddPopulationZone(char *name, int32 type)
 {
-	int16 zone = gpTheZones->FindZoneByLabelAndReturnIndex(name, (eZoneType)2);
+	int16 zone = gpTheZones->FindZoneByLabelAndReturnIndex(name, ZONE_INFO);
 	while (zone >= 0) {
 		CPopulation::aPopulationZones[NumPopulationZones].type = type;
 		CPopulation::aPopulationZones[NumPopulationZones].zone = zone;
 		NumPopulationZones++;
-		zone = gpTheZones->FindNextZoneByLabelAndReturnIndex(name, (eZoneType)2);
+		zone = gpTheZones->FindNextZoneByLabelAndReturnIndex(name, ZONE_INFO);
 	}
 }
 
@@ -721,7 +720,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 				if (!CStreaming::HasModelLoaded(MI_COP))
 					return false;
 			} else if (modelToAdd == COP_LAW_119) {
-				if (!CStreaming::HasModelLoaded(MI_LAW_119))
+				if (!CStreaming::HasModelLoaded(MI_BCOP))
 					return false;
 			} else if (modelToAdd == COP_FBI) {
 				if (!CStreaming::HasModelLoaded(MI_FBI) ||
@@ -936,13 +935,13 @@ CPopulation::AddDeadPedInFrontOfCar(const CVector &pos, CVehicle *culprit)
 	// Any of the ordinary ped models that is loaded
 	bool loaded = false;
 	bool startedAgain = true; // so the search never starts again at the first model
-	int32 model = CGeneral::GetRandomNumberInRange(0, 57) + VCS_MI_MALE01;
+	int32 model = CGeneral::GetRandomNumberInRange(0, 57) + MI_MALE01;
 	while (!loaded) {
 		model++;
-		if (model == 72) {
+		if (model == MI_WMYLG) {
 			if (startedAgain == true)
 				return nil;
-			model = VCS_MI_MALE01;
+			model = MI_MALE01;
 			startedAgain = true;
 		}
 		if (CModelInfo::GetModelInfo(model) && CModelInfo::GetModelInfo(model)->GetRslObject())
@@ -1081,10 +1080,11 @@ CPopulation::ChooseCivilianCoupleOccupations(int32 group, int32 &man, int32 &wom
 bool
 CPopulation::IsMale(int32 model)
 {
-	if (model >= 17 && model <= 21 || model == 31 || model == 32 || model == 35 || model == 36 || model == 39 ||
-		model == 40 || model == 43 || model == 44 || model == 45 || model == 47 || model == 48 || model == 49 ||
-		model == 50 || model == 51 || model == 55 || model == 57 || model == 59 || model == 60 || model == 62 ||
-		model == 64 || model == 65 || model == 70)
+	if (model >= MI_HFOST && model <= MI_HFORI || model == MI_HFYPR || model == MI_HFOTR || model == MI_HMOCA ||
+		model == MI_BMODK || model == MI_BFOST || model == MI_BMYST || model == MI_BFORI || model == MI_BMYRI ||
+		model == MI_BFYBE || model == MI_BFOBE || model == MI_BMOBE || model == MI_BMYBU || model == MI_BFYPR ||
+		model == MI_BFOTR || model == MI_WMYCR || model == MI_WFOST || model == MI_WMOST || model == MI_WFYRI ||
+		model == MI_WMYRI || model == MI_WFYBE || model == MI_WMYBE || model == MI_WMOGO)
 		return true;
 	return false;
 }
@@ -1092,9 +1092,11 @@ CPopulation::IsMale(int32 model)
 bool
 CPopulation::IsFemale(int32 model)
 {
-	if (model >= 24 && model <= 30 || model == 33 || model == 34 || model == 37 || model == 38 || model == 41 ||
-		model == 42 || model == 46 || model == 52 || model == 53 || model == 54 || model == 56 || model == 58 ||
-		model == 61 || model == 63 || model == 66 || model == 67 || model == 68 || model == 69 || model == 71)
+	if (model >= MI_HFYBE && model <= MI_HFYCG || model == MI_HMOTR || model == MI_HMYAP || model == MI_BMYCR ||
+		model == MI_BFYST || model == MI_BMOST || model == MI_BFYRI || model == MI_BMYBE || model == MI_BMOTR ||
+		model == MI_BMYPI || model == MI_BMYBB || model == MI_WFYST || model == MI_WMYST || model == MI_WFORI ||
+		model == MI_WMORI || model == MI_WFOBE || model == MI_WMOBE || model == MI_WMYCW || model == MI_WFOGO ||
+		model == MI_WFYLG)
 		return true;
 	return false;
 }
@@ -1120,9 +1122,9 @@ CPopulation::IsSkateable(const CVector &pos)
 bool
 CPopulation::IsSkateable(uint8 surface)
 {
-	if (surface == 1)
+	if (surface == SURFACE_TARMAC)
 		return true;
-	if (surface == 5)
+	if (surface == SURFACE_PAVEMENT)
 		return true;
 	return false;
 }
@@ -1137,7 +1139,7 @@ CPed *
 CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 {
 	bool modelIsLoaded = true;
-	int32 defaultModel = VCS_MI_MALE01;
+	int32 defaultModel = MI_MALE01;
 	int32 miamiViceIndex = 0;
 	bool isGangMember = false;
 	int32 pedType;
@@ -1151,11 +1153,11 @@ CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 	switch ((uint32)car->GetModelIndex()) {
 	case MI_POLICE:
 	case MI_PREDATOR:
-	case 261: // police helicopter
+	case MI_POLMAV: // police helicopter
 		pedType = PEDTYPE_COP;
 		model = COP_STREET;
 		break;
-	case 191:
+	case MI_ELECTRAP:
 		pedType = PEDTYPE_COP;
 		model = COP_LAW_119;
 		break;
@@ -1196,7 +1198,7 @@ CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 	case (uint32)MI_BORGNINE:
 	case (uint32)MI_KAUFMAN:
 		if (isDriver) {
-			model = VCS_MI_TAXI_D;
+			model = MI_HMOCA;
 			pedType = PEDTYPE_CIVMALE;
 			break;
 		}
@@ -1218,7 +1220,7 @@ CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 			int32 i;
 			for (i = 15; i != -1; i--) {
 				if (IsPedModelLoaded(model)) {
-					bool notForWomen = (car->GetModelIndex() == 231 || car->GetModelIndex() == 232) &&
+					bool notForWomen = (car->GetModelIndex() == MI_ANGEL || car->GetModelIndex() == MI_FREEWAY) &&
 						GetPedTypeOfModel(model) == PEDTYPE_CIVFEMALE;
 					if (!notForWomen && !car->IsPassenger(model) && !car->IsDriver(model) &&
 						((CPedModelInfo *)CModelInfo::GetModelInfo(model))->m_carsCanDrive &
@@ -1234,7 +1236,7 @@ CPopulation::AddPedInCar(CVehicle *car, bool isDriver)
 		break;
 	}
 	if (!modelIsLoaded && !IsPedModelLoaded(model)) {
-		model = VCS_MI_MALE01;
+		model = MI_MALE01;
 		pedType = GetPedTypeOfModel(model);
 	}
 
@@ -1347,7 +1349,7 @@ CPopulation::CanSolicitPlayerOnFoot(int32 model)
 bool
 CPopulation::CanSolicitPlayerInCar(int32 model)
 {
-	if (model == 31 || model == 50 || model == 76)
+	if (model == MI_HFYPR || model == MI_BFYPR || model == MI_WFYPR)
 		return true;
 	return false;
 }

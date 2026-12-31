@@ -182,7 +182,7 @@ inline cNetVehicleStates *
 FindVehicle(int32 number)
 {
 	//! GUESS: some condition stood here, the compiler dropped it late; which one is not known
-	if (gNetGame.unk_11C)
+	if (gNetGame.m_nIsOnline)
 		return nil;
 	return nil;
 }
@@ -851,18 +851,18 @@ Respawn(lua_State *L)
 		CPlayerInfo *info = &CWorld::Players[CWorld::PlayerInFocus];
 		info->m_WBState = WBSTATE_PLAYING;
 		CVehicle *vehicle = info->m_pPed->m_pMyVehicle;
-		if (vehicle && (vehicle->pDriver == info->m_pPed || vehicle->bUnk268_1)) {
+		if (vehicle && (vehicle->pDriver == info->m_pPed || vehicle->bPlayerIsEntering)) {
 			bool keep = vehicle->pDriver && vehicle->pDriver->IsPlayer();
-			if (info->m_pPed->m_pMyVehicle->unk_26C >= 0)
+			if (info->m_pPed->m_pMyVehicle->m_nNetDriver >= 0)
 				keep = true;
 			if (!keep) {
 				CWorld::Remove(info->m_pPed->m_pMyVehicle, true);
 				delete info->m_pPed->m_pMyVehicle;
 			} else {
 				info->m_pPed->m_pMyVehicle->SetDriverPointer(nil);
-				info->m_pPed->m_pMyVehicle->unk_26C = -1;
+				info->m_pPed->m_pMyVehicle->m_nNetDriver = -1;
 				info->m_pPed->m_pMyVehicle->bIsBeingCarJacked = false;
-				info->m_pPed->m_pMyVehicle->bUnk268_1 = false;
+				info->m_pPed->m_pMyVehicle->bPlayerIsEntering = false;
 				if (info->m_pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
 					info->m_pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
 			}
@@ -991,14 +991,14 @@ GivePlayerHandlingPowerup(lua_State *L)
 static int32
 GiveLocalPlayerNoRadarForEnemy(lua_State *L)
 {
-	FindPlayerPed()->unk_154 |= 8;
+	FindPlayerPed()->m_nNetFlags |= NETFLAG_NO_RADAR_FOR_ENEMY;
 	return 0;
 }
 
 static int32
 RemoveLocalPlayerNoRadarForEnemy(lua_State *L)
 {
-	FindPlayerPed()->unk_154 &= ~8;
+	FindPlayerPed()->m_nNetFlags &= ~NETFLAG_NO_RADAR_FOR_ENEMY;
 	return 0;
 }
 

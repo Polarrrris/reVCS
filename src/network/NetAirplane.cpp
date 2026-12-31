@@ -408,12 +408,13 @@ CNetAirplane::PreRender()
 			states->m_aNodes[PLANE_MISC_B], miscAxis, true, Abs(state->m_fLandingGearStatus) * miscBAngle);
 
 	if (model == MI_PLANE_977)
-		CVehicle::SetNodeRotation(states->m_aNodes[PLANE_MISC_B], 0, true, fPlane977TailAngle * state->unk_2A0);
+		CVehicle::SetNodeRotation(
+			states->m_aNodes[PLANE_MISC_B], 0, true, fPlane977TailAngle * state->m_hydraulicState);
 	else if (model == MI_HARRIER) {
-		float angle = state->unk_2A0 * HALFPI / HARRIER_NOZZLE_ROTATE_LIMIT;
+		float angle = state->m_hydraulicState * HALFPI / HARRIER_NOZZLE_ROTATE_LIMIT;
 		CVehicle::SetNodeRotation(states->m_aNodes[CAR_WHEEL_LM], 0, true, angle);
 		CVehicle::SetNodeRotation(states->m_aNodes[CAR_WHEEL_RM], 0, true, angle);
-		if (state->unk_CC_2 && state->unk_2A0 >= HARRIER_NOZZLE_SWITCH_LIMIT)
+		if (state->bEngineOn && state->m_hydraulicState >= HARRIER_NOZZLE_SWITCH_LIMIT)
 			CVehicle::HeliDustGenerate(
 				this, 2.0f, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
 	} else if (mi->m_flags & 0x40 && states->m_aNodes[PLANE_MISC_A]) {

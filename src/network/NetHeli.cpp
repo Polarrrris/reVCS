@@ -180,9 +180,9 @@ CNetHeli::PreRender()
 		CVehicle::HeliDustGenerate(this, radius, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
 	}
 
-	if ((uint32)GetModelIndex() == MI_SPARROW || (uint32)GetModelIndex() == MI_SEASPAR ||
-		(uint32)GetModelIndex() == MI_HELI_964 || (uint32)GetModelIndex() == MI_HELI_260 ||
-		(uint32)GetModelIndex() == MI_CHOPPER)
+	if ((uint32)GetModelIndex() == MI_SPARROW_VC || (uint32)GetModelIndex() == MI_SEASPAR ||
+		(uint32)GetModelIndex() == MI_MAVERICK_VC || (uint32)GetModelIndex() == MI_VCNMAV ||
+		(uint32)GetModelIndex() == MI_POLMAV)
 		m_fRotorAngle -= state->m_aWheelSpeed[1] * gNetHeliRotorSpeedMult * CTimer::GetTimeStep();
 	else
 		m_fRotorAngle -= state->m_aWheelSpeed[1] * CTimer::GetTimeStep();

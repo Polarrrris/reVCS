@@ -13,7 +13,8 @@ enum eExplosionType {
 	EXPLOSION_MINE,
 	EXPLOSION_BARREL,
 	EXPLOSION_TANK_GRENADE,
-	EXPLOSION_HELI_BOMB
+	EXPLOSION_HELI_BOMB,
+	EXPLOSION_RC // new, name ours: the remote-controlled helicopters and planes
 };
 #define NUM_EXPLOSIONS 48
 class CExplosion {

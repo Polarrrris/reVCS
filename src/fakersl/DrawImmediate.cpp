@@ -8,6 +8,7 @@
 #include "lights.h"
 #include "fakersl.h"
 #include "gameside.h"
+#include "vertexformats.h"
 
 static inline uint16
 GetIndex(const uint16 *indices, uint32 i)
@@ -214,13 +215,13 @@ DrawVertices2D(
 	int32 primitive;
 	cVertex2D *v = vertices;
 	switch (type) {
-	case 2: primitive = PRIMTYPE_LINESTRIP; break;
-	case 3: primitive = PRIMTYPE_TRIANGLE; break;
-	case 4: primitive = PRIMTYPE_TRISTRIP; break;
-	case 5: primitive = PRIMTYPE_TRIFAN; break;
+	case rslPRIMTYPEPOLYLINE: primitive = PRIMTYPE_LINESTRIP; break;
+	case rslPRIMTYPETRILIST: primitive = PRIMTYPE_TRIANGLE; break;
+	case rslPRIMTYPETRISTRIP: primitive = PRIMTYPE_TRISTRIP; break;
+	case rslPRIMTYPETRIFAN: primitive = PRIMTYPE_TRIFAN; break;
 	default: return; // the original stops the program here
 	}
-	if (type == 3 && (uint32)num % 6 == 0 && gFans2D) {
+	if (type == rslPRIMTYPETRILIST && (uint32)num % 6 == 0 && gFans2D) {
 		uint32 numQuads = (uint32)num / 6;
 		for (uint32 i = 0; i != numQuads; i++) {
 			AddVertices2D(PRIMTYPE_TRIFAN, 4, v, indices, 0, false);
@@ -246,7 +247,7 @@ Draw2DLine(cVertex2D *vertices, int32 numVertices, int32 vertex1, int32 vertex2)
 	cVertex2D v[2];
 	v[0] = vertices[vertex1];
 	v[1] = vertices[vertex2];
-	DrawVertices2D(2, 0, 2, nil, v);
+	DrawVertices2D(rslPRIMTYPEPOLYLINE, 0, 2, nil, v);
 	return true;
 }
 
@@ -295,7 +296,7 @@ Draw3DBegin(cVertex3D *vertices, uint32 numVertices, RslMatrix *matrix, uint32 f
 	SetWorldMatrix2((CMatrix &)world);
 	SetShader(gShader3D);
 	SetClipping(true);
-	SetVertexFormat(0xD);
+	SetVertexFormat(VERTEXFORMAT_PRELIT);
 	SetBatchMode(1);
 	return true;
 }
@@ -379,15 +380,15 @@ Draw3DIndexedPrimitive(uint32 type, uint16 *indices, int32 numIndices)
 		SetClipping(false);
 	else
 		SetClipping(true);
-	if (type == 4) {
+	if (type == rslPRIMTYPETRISTRIP) {
 		DrawVertices3D(PRIMTYPE_TRISTRIP, indices, num);
 		return true;
 	}
-	if (type == 3) {
+	if (type == rslPRIMTYPETRILIST) {
 		DrawVertices3D(PRIMTYPE_TRIANGLE, indices, num / 3 * 3);
 		return true;
 	}
-	if (type == 2) {
+	if (type == rslPRIMTYPEPOLYLINE) {
 		BeginLines();
 		uint32 numLines = num - 1;
 		for (uint32 l = 0; l != numLines; l++) {
@@ -432,11 +433,11 @@ Draw3DPrimitive(uint32 type)
 		SetClipping(false);
 	else
 		SetClipping(true);
-	if (type == 4) {
+	if (type == rslPRIMTYPETRISTRIP) {
 		DrawVertices3D(PRIMTYPE_TRISTRIP, nil, gNumVertices3D);
 		return true;
 	}
-	if (type == 3) {
+	if (type == rslPRIMTYPETRILIST) {
 		DrawVertices3D(PRIMTYPE_TRIANGLE, nil, gNumVertices3D / 3 * 3);
 		return true;
 	}

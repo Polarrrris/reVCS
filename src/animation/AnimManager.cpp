@@ -178,7 +178,7 @@ CAnimManager::CreateAnimAssocGroups()
 		if (block == nil || !block->isLoaded || data->assocGroups[i].animBlock)
 			continue;
 
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(8); // the policeman
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(MI_COP);
 		mi->GetRslObject(); // result unused
 		RslElementGroup *group = (RslElementGroup *)mi->CreateInstance();
 		RslAnimBlendElementGroupInit(group);

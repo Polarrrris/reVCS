@@ -17,7 +17,7 @@ CQuad::CQuad(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy, false)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(id);
 
-	m_rideAnim.m_animGroup = (AssocGroupId)61;
+	m_rideAnim.m_animGroup = ASSOCGRP_QUAD;
 	pBikeHandling = mi->m_pBikeHandling;
 	m_vehType = VEHICLE_TYPE_QUAD;
 	unk_840 = 0.0f;
@@ -287,7 +287,7 @@ CQuad::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = pDriver;
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {
@@ -318,7 +318,7 @@ CQuad::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = GetPassenger(0);
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {
@@ -355,5 +355,5 @@ CQuad::PedStartGettingInAfterPullOut(CPed *ped)
 			(RslElementGroup *)ped->m_rslObject, m_rideAnim.m_animGroup, ANIM_BIKE_JUMPON_RHS));
 	ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 	bIsBeingCarJacked = true;
-	unk_26C = -1;
+	m_nNetDriver = -1;
 }

@@ -470,7 +470,7 @@ DrawWholeTexture(int32 left, int32 top, int32 right, int32 bottom)
 		SetVertexColour(&vertices[i], 0xFFFFFFFF);
 		vertices[i].z = 0;
 	}
-	DrawVertices2D(4, 0, 4, 0, vertices, 1, 1);
+	DrawVertices2D(rslPRIMTYPETRISTRIP, 0, 4, 0, vertices, 1, 1);
 }
 
 // 3D757C, position and size of the two lights, 1.0 is the width of the texture

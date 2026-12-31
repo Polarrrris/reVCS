@@ -278,7 +278,7 @@ address,function,source,class,note
 10e328,InitialiseChannel__14cSampleManagerUiUiUcii,LCS,LCS,other parameters there
 10e360,LoadMissionAudio__14cSampleManagerUcUi,LCS,LCS,
 10e3a8,IsMissionAudioLoaded__14cSampleManagerUcUi,LCS,LCS,
-10e3e0,SetChannelFrontRearPan__14cSampleManagerUiUi,ours,LCS,
+10e3e0,SetChannelFRMix__14cSampleManagerUiUi,LCS,LCS,
 10e3e8,Terminate__14cSampleManager,LCS,LCS,
 10e410,UnloadSampleBank__14cSampleManagerUc,reVC,LCS,
 10e418,IsCommentLoaded__FUiUi,ours,,
@@ -539,7 +539,7 @@ address,function,source,class,note
 125568,ClearHits__9cPedFight,ours,ours,
 125578,PlaySound__9cPedFightP4CPedi11eWeaponTypeb,ours,ours,
 125830,DoHitEffects__9cPedFightP7CEntityi11eWeaponTypeRC7CVectorT4f,ours,ours,
-125f78,unk_125F78__9cPedFight,none,ours,
+125f78,IsInShovedFall__9cPedFight,ours,ours,
 125fc0,IsBusy__9cPedFightP4CPed,ours,ours,
 126060,LimitSpeed__9cPedFightP4CPedR9CVector2D,ours,ours,
 126110,Start__9cPedFightP4CPed,ours,ours,
@@ -765,137 +765,137 @@ address,function,source,class,note
 157c28,CountWraps__18cScrollingMenuItem,ours,ours,
 157fb0,Close__18cScrollingMenuItem,ours,ours,
 157fc0,GetTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-158de0,GetModel120TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-158eb0,GetModel121TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+158de0,GetAlbertoTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+158eb0,GetArmanTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 158f68,unk_158F68__8cPedTalkP4CPedUs,none,ours,
-159088,GetModel97TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159200,GetModel98TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159378,GetModel122TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159450,GetModel47TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1595c8,GetModel43TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159740,GetModel39TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1598b8,GetModel51TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159a30,GetModel45TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159ba8,GetModel50TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159d20,GetModel42TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-159e98,GetModel38TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15a010,GetModel101TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+159088,GetGang4ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159200,GetGang4BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159378,GetBarryTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159450,GetBFOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1595c8,GetBFORITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159740,GetBFOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1598b8,GetBFOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159a30,GetBFYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159ba8,GetBFYPRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159d20,GetBFYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+159e98,GetBFYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15a010,GetGang6ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15a188,unk_15A188__8cPedTalkP4CPedUs,none,ours,
 15a2f0,unk_15A2F0__8cPedTalkP4CPedUs,none,ours,
-15a460,GetModel119TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15a580,GetModel48TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15a6f8,GetModel36TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15a870,GetModel41TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15a9e8,GetModel52TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ab60,GetModel54TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15acd8,GetModel46TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ae50,GetModel49TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15afc8,GetModel37TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15b140,GetModel53TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15b2b8,GetModel44TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15b430,GetModel40TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15a460,GetBCOPTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15a580,GetBMOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15a6f8,GetBMODKTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15a870,GetBMOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15a9e8,GetBMOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ab60,GetBMYBBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15acd8,GetBMYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ae50,GetBMYBUTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15afc8,GetBMYCRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15b140,GetBMYPITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15b2b8,GetBMYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15b430,GetBMYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15b5a8,GetCharacter2TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15b680,GetModel93TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15b7f8,GetModel94TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15b680,GetGang2ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15b7f8,GetGang2BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15b970,GetCharacter3TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ba48,GetModel8ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15ba48,GetCopATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15bb68,unk_15BB68__8cPedTalkP4CPedUs,none,ours,
-15bca0,GetModel8BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15bdc0,GetModel8CTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15bef0,GetModel8DTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c010,GetModel8ETalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c148,GetModel91TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c2b0,GetModel92TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15bca0,GetCopBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15bdc0,GetCopCTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15bef0,GetCopDTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15c010,GetCopETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15c148,GetGang1ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15c2b0,GetGang1BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15c428,GetCharacter4TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15c4f8,GetCharacter5TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c5c8,GetModel128TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c698,GetModel109TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15c800,GetModel110TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15c5c8,GetDiazTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15c698,GetDiaggATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15c800,GetDiaggBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15c970,GetCharacter6TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15ca40,GetCharacter7TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15cb10,GetCharacter8TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15cbf0,GetCharacter9TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15cc80,GetModel13TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15cdd0,GetModel124TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15cea0,GetModel111TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15d018,GetModel112TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15cc80,GetFiremanTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15cdd0,GetBryTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15cea0,GetGonggATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15d018,GetGonggBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15d1a0,GetCharacter10TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15d270,GetCharacter11TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15d340,unk_15D340__8cPedTalkP4CPedUs,none,ours,
 15d428,GetCharacter12TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15d510,GetModel25TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15d688,GetModel21TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15d7e8,GetModel17TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15d960,GetModel32TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15dad8,GetModel24TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15dc50,GetModel28TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ddc8,GetModel30TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15df40,GetModel29TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e0b8,GetModel31TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e230,GetModel20TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e3a8,GetModel16TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e520,GetModel107TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e698,GetModel108TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15d510,GetHFOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15d688,GetHFORITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15d7e8,GetHFOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15d960,GetHFOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15dad8,GetHFYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15dc50,GetHFYBUTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ddc8,GetHFYCGTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15df40,GetHFYMDTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e0b8,GetHFYPRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e230,GetHFYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e3a8,GetHFYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e520,GetGang9ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e698,GetGang9BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15e7f8,GetCharacter13TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e8c8,GetModel133ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15e998,GetModel133BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ea70,GetModel27TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ebe8,GetModel35TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15ed60,GetModel23TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15eed8,GetModel19TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f028,GetModel33TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f1a0,GetModel34TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f318,GetModel26TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f490,GetModel22TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f608,GetModel18TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15e8c8,GetHitmanATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15e998,GetHitmanBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ea70,GetHMOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ebe8,GetHMOCATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15ed60,GetHMORITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15eed8,GetHMOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15f028,GetHMOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15f1a0,GetHMYAPTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15f318,GetHMYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15f490,GetHMYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15f608,GetHMYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15f780,GetCharacter14TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15f868,GetModel135TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15f868,GetJerryTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 15f940,GetCharacter15TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 15fa10,GetCharacter16TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15fae0,GetModel87TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15fc58,GetModel88TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15fdd0,GetModel138TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-15fea0,GetModel89TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160018,GetModel90TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160198,GetModel142TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160268,GetModel103TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1603e0,GetModel104TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160540,GetModel143TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160610,GetModel113TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160788,GetModel114TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160908,GetModel12ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1609c0,GetModel12BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
+15fae0,GetJFOTOTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15fc58,GetJMOTOTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15fdd0,GetLouTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+15fea0,GetPGang7ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160018,GetPGang7BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160198,GetMartyTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160268,GetGang7ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1603e0,GetGang7BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160540,GetShpkpr3TalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160610,GetMenggATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160788,GetMenggBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160908,GetMedicATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1609c0,GetMedicBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 160a40,GetCharacter17TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160b10,GetModel147TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160be0,GetModel146TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160cb0,GetModel149TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160d80,GetModel148TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+160b10,GetPhilTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160be0,GetPhcolTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160cb0,GetRenopTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+160d80,GetReniTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 160e50,GetCharacter18TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-160f28,GetModel99TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1610a0,GetModel100TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+160f28,GetGang5ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1610a0,GetGang5BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 161218,GetCharacter19TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 161270,GetCharacter20TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 1612c8,GetCharacter21TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 161320,GetCharacter22TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161378,GetModel95TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161448,GetModel96TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161518,GetModel152ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1615e8,GetModel152BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1616b8,GetModel152CTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161788,GetModel152DTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161858,GetModel144TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161928,GetModel145TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+161378,GetGang3ATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161448,GetGang3BTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161518,GetShopkprATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1615e8,GetShopkprBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1616b8,GetShopkprCTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161788,GetShopkprDTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161858,GetGaybiaTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161928,GetGaybibTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 1619f8,unk_1619F8__8cPedTalkP4CPedUs,none,ours,
 161b70,unk_161B70__8cPedTalkP4CPedUs,none,ours,
 161ce8,GetCharacter23TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 161db8,GetCharacter24TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161e88,GetModel9ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
-161f50,GetModel9BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
-162018,GetModel150ATalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1620e8,GetModel150BTalkSfx__8cPedTalkP4CPedUs,ours,ours,
+161e88,GetSwatATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+161f50,GetSwatBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+162018,GetRobberATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1620e8,GetRobberBTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 1621b8,GetCharacter25TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 162288,GetCharacter26TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-162358,GetModel153TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+162358,GetUmberTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 162438,GetPlayerAngry0TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 1625e0,GetPlayerCalm0TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 162760,GetPlayerPissedOff0TalkSfx__8cPedTalkP4CPedUs,ours,ours,
@@ -909,40 +909,40 @@ address,function,source,class,note
 1633b0,GetPlayerPissedOff1TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 163548,GetPlayerWisecracking1TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 1636b0,GetCharacter27TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-163780,GetModel66TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1638f8,GetModel69TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-163a70,GetModel61TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-163be8,GetModel86TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-163d60,GetModel57TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-163ed8,GetModel77TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164050,GetModel64TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1641c8,GetModel73TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164340,GetModel81TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1644b8,GetModel71TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+163780,GetWFOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1638f8,GetWFOGOTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+163a70,GetWFORITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+163be8,GetWFOSHTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+163d60,GetWFOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+163ed8,GetWFOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164050,GetWFYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1641c8,GetWFYBUTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164340,GetWFYJGTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1644b8,GetWFYLGTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 164630,unk_164630__8cPedTalkP4CPedUs,none,ours,
-1647a8,GetModel60TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164920,GetModel85TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164a98,GetModel83TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164c00,GetModel56TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164d78,GetModel14TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-164ef0,GetModel67TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165068,GetModel75TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1651e0,GetModel80TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165330,GetModel70TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1654a8,GetModel63TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165620,GetModel59TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165798,GetModel78TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165910,GetModel65TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165a88,GetModel74TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165c00,GetModel55TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-165d78,GetModel68TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+1647a8,GetWFYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164920,GetWFYSHTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164a98,GetWFYSKTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164c00,GetWFYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164d78,GetMale01TalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+164ef0,GetWMOBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165068,GetWMOBUTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1651e0,GetWMOCATalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165330,GetWMOGOTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1654a8,GetWMORITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165620,GetWMOSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165798,GetWMOTRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165910,GetWMYBETalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165a88,GetWMYBUTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165c00,GetWMYCRTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+165d78,GetWMYCWTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 165ef0,unk_165EF0__8cPedTalkP4CPedUs,none,ours,
-166068,GetModel82TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1661e0,GetModel72TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-166358,GetModel79TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1664d0,GetModel62TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-166648,GetModel84TalkSfx__8cPedTalkP4CPedUs,ours,ours,
-1667c0,GetModel58TalkSfx__8cPedTalkP4CPedUs,ours,ours,
+166068,GetWMYJGTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1661e0,GetWMYLGTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+166358,GetWMYPITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1664d0,GetWMYRITalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+166648,GetWMYSKTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
+1667c0,GetWMYSTTalkSfx__8cPedTalkP4CPedUs,ours,ours,the model of the character
 166938,GetCharacter29TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 166a08,GetCharacter28TalkSfx__8cPedTalkP4CPedUs,ours,ours,
 166ae0,Init__10CSpecialFX,LCS,LCS,
@@ -1445,12 +1445,12 @@ address,function,source,class,note
 18c760,AddAmbientZone__13cMusicManagerP7CVectorii,ours,LCS,
 18ca28,RemoveAmbientZone__13cMusicManagerP7CVector,ours,LCS,
 18cb18,IsFilePlaying__14cMusicStreamer,LCS,LCS,other parameters there
-18cb40,StopFile__14cMusicStreamerb,ours,LCS,
+18cb40,StopPlayFile__14cMusicStreamerb,LCS,LCS,
 18cb60,StopFileNow__14cMusicStreamerb,ours,LCS,
 18cb80,SetVolumeAndPan__14cMusicStreamerUcUcUcUcUc,LCS,LCS,other parameters there
 18cbe8,PlayFile__14cMusicStreamerRUciUibi,LCS,LCS,
 18cc28,PlayPreLoadedFile__14cMusicStreamer,LCS,LCS,
-18cc48,Initialise__14cMusicStreamer,ours,LCS,
+18cc48,Init__14cMusicStreamer,LCS,LCS,
 18cc58,__static_initialization_and_destruction_0,compiler,,
 18ccd8,Init__7CClouds,LCS,LCS,
 18cd88,Update__7CClouds,LCS,LCS,
@@ -2352,7 +2352,7 @@ address,function,source,class,note
 2046d0,FindPathDir__4CPedRC7CVectorT1,ours,LCS,
 2047d0,SetPathDirTo__4CPedRC7CVector,ours,LCS,
 204830,UsesPathSeek__4CPed,ours,LCS,
-2048f0,UsesUnk1C8_33__4CPed,ours,LCS,
+2048f0,StopsBeforeDrops__4CPed,ours,LCS,
 204970,UsesFollowPathSeek__4CPed,ours,LCS,
 204a10,FindSeekNodes__4CPed,ours,LCS,
 204c40,Seek__4CPed,LCS,LCS,
@@ -2652,7 +2652,7 @@ address,function,source,class,note
 2206f0,UmdOpen__FPCc,LCS,,
 220710,UmdClose__FP8cUmdFile,LCS,,
 220730,UmdSeek__FP8cUmdFileii,LCS,,
-220750,UmdGetSize__FP8cUmdFile,ours,,
+220750,UmdLength__FP8cUmdFile,LCS,,
 220778,UmdRead__FP8cUmdFilePvUi,LCS,,
 220840,UmdWait__FP11cUmdRequestPi,LCS,,other parameters there
 220890,UmdUpdate__Fv,ours,,
@@ -2835,7 +2835,7 @@ address,function,source,class,note
 22c110,_$_14cDeviceManager,LCS,LCS,named after its class
 22c180,Open__14cDeviceManager,LCS,LCS,
 22c1d8,Close__14cDeviceManager,LCS,LCS,
-22c228,Update__14cDeviceManager,ours,LCS,
+22c228,Refresh__14cDeviceManager,LCS,LCS,
 22c288,LuaPushPickup__FP9lua_Statei,ours,,
 22c2e0,CreatePickup__FP9lua_State,executable,,name of the Lua function
 22c4b0,DoesPowerupExist__FP9lua_State,executable,,name of the Lua function
@@ -2852,7 +2852,7 @@ address,function,source,class,note
 22c968,PreRender__6CPlane,LCS,LCS,
 22cf80,Render__6CPlane,LCS,LCS,
 22cff0,RenderAllRemaning__6CPlane,LCS,LCS,
-22d088,SetData__6CPlaneP10CPlaneData,ours,LCS,
+22d088,Init__6CPlaneP10CPlaneData,LCS,LCS,
 22d098,InitPlanes__6CPlane,LCS,LCS,
 22d1f8,UpdatePlanes__6CPlane,LCS,LCS,
 22d418,ProcessControl__6CPlane,LCS,LCS,
@@ -3022,7 +3022,7 @@ address,function,source,class,note
 241a18,GrabFrontendMemory__12cWorldStream,LCS,LCS,
 241a80,HasInstanceOfModel__12cWorldStreamii,ours,LCS,
 241a88,RenderDynamic__12cWorldStreamP12sDynamicItem,LCS,LCS,other parameters there
-241b08,ClearForFrame__12cWorldStream,ours,LCS,
+241b08,ClearDynamics__12cWorldStream,LCS,LCS,
 241b58,MakePs2DynamicMatrix__FPfRC7CMatrixRC5RslV3T2,LCS,,
 241d28,AddDynamic__12cWorldStreamPC8sDynamicPC7CMatrix,LCS,LCS,
 241f00,GetSectorPosition__Fff,ours,,
@@ -3568,7 +3568,7 @@ address,function,source,class,note
 274af0,__15CMemoryCardInfo,LCS,LCS,named after its class
 274b70,__11CMemoryCard,LCS,LCS,named after its class
 274c08,FindFile__11CMemoryCardiPCc,ours,LCS,
-274c98,CompareDates__11CMemoryCardPC5CDateT1,ours,LCS,
+274c98,CompareMemoryCardDates__11CMemoryCardRC5CDateT1,LCS,LCS,
 274cf0,CheckCardFormatted__11CMemoryCardi,ours,LCS,
 274de8,CheckCardInserted__11CMemoryCardi,LCS,LCS,
 274eb0,PopulateCardFlags__11CMemoryCardibN32,LCS,LCS,
@@ -3688,7 +3688,7 @@ address,function,source,class,note
 280f98,FindKeyFrame__14CAnimBlendNodef,LCS,LCS,
 281100,SetSequence__14CAnimBlendNodeP18CAnimBlendSequence,LCS,LCS,
 281180,SetMirroredSequence__14CAnimBlendNodeP18CAnimBlendSequence,ours,LCS,
-281208,Shutdown__14CAnimBlendNode,ours,LCS,
+281208,Deinit__14CAnimBlendNode,LCS,LCS,
 281288,__as__14CAnimBlendNodeRC14CAnimBlendNode,LCS,LCS,operator
 281300,GetSequence__14CAnimBlendNode,ours,LCS,
 281358,ActivatePedThreat__Fv,LCS,,
@@ -3820,9 +3820,9 @@ address,function,source,class,note
 287450,GetDPadLeft__4CPad,LCS,LCS,
 287470,GetDPadRight__4CPad,LCS,LCS,
 287490,DPadUpJustDown__4CPad,LCS,LCS,
-2874e0,GetDPadDownJustDown__4CPad,reVC,LCS,
-287530,GetDPadLeftJustDown__4CPad,reVC,LCS,
-287580,GetDPadRightJustDown___4CPad,ours,LCS,
+2874e0,DPadDownJustDown__4CPad,LCS,LCS,
+287530,DPadLeftJustDown__4CPad,LCS,LCS,
+287580,DPadRightJustDown__4CPad,LCS,LCS,
 2875d0,GetOldLeftStickX__4CPad,ours,LCS,
 287608,GetOldLeftStickY__4CPad,ours,LCS,
 287640,GetLeftStickX__4CPad,LCS,LCS,
@@ -4210,13 +4210,13 @@ address,function,source,class,note
 2bb8d8,Shutdown__Q24base14cMemoryManager,ours,LCS,
 2bb8f0,GetBlockSize__Q24base14cMemoryManagerPv,ours,LCS,
 2bb950,GetUsableSize__Q24base14cMemoryManagerPv,ours,LCS,
-2bb9b8,MakeHeap__Q24base14cMemoryManagerPUcUiRPQ24base12cMemoryBlock,ours,LCS,
+2bb9b8,MakeHeap__Q24base12cMemoryBlockPUcUiRPQ24base12cMemoryBlock,LCS,LCS,
 2bba48,FindFree__Q24base12cMemoryBlockUi,LCS,LCS,
-2bbad0,GetLargest__Q24base12cMemoryBlock,ours,LCS,
+2bbad0,FindLargest__Q24base12cMemoryBlock,LCS,LCS,
 2bbb00,GetLargestFreeBlock__Q24base14cMemoryManager,"LCS, other class",LCS,CMemoryHeap::GetLargestFreeBlock
-2bbb30,InsertInTree__Q24base12cMemoryBlockRPQ24base12cMemoryBlock,ours,LCS,
-2bbba0,RemoveFromTree__Q24base12cMemoryBlock,ours,LCS,
-2bbc98,Check__Q24base12cMemoryBlockPUc,ours,LCS,
+2bbb30,AddToFreeList__Q24base12cMemoryBlockRPQ24base12cMemoryBlock,LCS,LCS,
+2bbba0,RemoveFromFreeList__Q24base12cMemoryBlock,LCS,LCS,
+2bbc98,Validate__Q24base12cMemoryBlockPv,LCS,LCS,
 2bbca0,CheckHeap__Q24base14cMemoryManager,ours,LCS,
 2bbca8,AllocateAligned__Q24base12cMemoryBlockUiUiRPQ24base12cMemoryBlock,LCS,LCS,
 2bbd90,Allocate__Q24base12cMemoryBlockUiRPQ24base12cMemoryBlock,LCS,LCS,
@@ -4235,7 +4235,7 @@ address,function,source,class,note
 2bc890,AllocateAligned__Q24base14cMemoryManagerUiUi,LCS,LCS,
 2bc918,AllocateFromHeapAligned__Q24base14cMemoryManagerUiUi,ours,LCS,
 2bc9f8,Free__Q24base14cMemoryManagerPv,LCS,LCS,
-2bca70,Reallocate__Q24base14cMemoryManagerPvUib,ours,LCS,
+2bca70,Realloc__Q24base14cMemoryManagerPvUib,LCS,LCS,
 2bcc50,SetFailureHandler__Q24base14cMemoryManagerPFPQ24base14cMemoryManagerUi_Pv,ours,LCS,
 2bcc70,Defragment__Q24base14cMemoryManagerUi,ours,LCS,
 2bcd50,MoveBlocks__Q24base14cMemoryManagerPQ24base12cMemoryBlockUi,ours,LCS,
@@ -4778,23 +4778,23 @@ address,function,source,class,note
 2eb9d8,CanPedJumpOutCar__5CHeli,LCS,LCS,base class CVehicle
 2eba08,__static_initialization_and_destruction_0,compiler,,
 2eba90,__10WaterBlockUiUiUib,LCS,LCS,named after its class
-2ebeb8,BeginVertices__10WaterBlock,ours,LCS,
-2ebec0,SelectVertex__10WaterBlockUiUi,ours,LCS,
+2ebeb8,Open__10WaterBlock,LCS,LCS,
+2ebec0,SetVertex__10WaterBlockUiUi,LCS,LCS,
 2ebf58,SetPosition__10WaterBlockfff,LCS,LCS,
 2ebfb8,SetPositionComponent__10WaterBlockfUi,LCS,LCS,
 2ec018,SetUV__10WaterBlockff,LCS,LCS,
 2ec070,SetNormal__10WaterBlockfff,LCS,LCS,
-2ec0e0,EndVertices__10WaterBlock,ours,LCS,
+2ec0e0,Close__10WaterBlock,LCS,LCS,
 2ec1a8,SetBoundingBox__10WaterBlockR7CVectorT1,LCS,LCS,
 2ec1c0,Begin__10WaterBlock,LCS,LCS,
 2ec1e0,RegisterInstance__10WaterBlockR7CMatrix,LCS,LCS,
 2ec360,End__10WaterBlock,LCS,LCS,
 2ec528,FlipBuffers__10WaterBlock,LCS,LCS,
 2ec538,SetColour__10WaterBlockUi,LCS,LCS,
-2ec540,SetAlphaRef__10WaterBlockUc,ours,LCS,
-2ec548,SetAmbient__10WaterBlockUi,ours,LCS,
-2ec588,SetLight__10WaterBlockfff,ours,LCS,
-2ec5e8,SetEnvironment__10WaterBlockRC9CVuVectorT1,ours,LCS,
+2ec540,SetAlphaValue__10WaterBlockUc,LCS,LCS,
+2ec548,SetEnvMapColour__10WaterBlockUi,LCS,LCS,
+2ec588,SetEnvMapFade__10WaterBlockfff,LCS,LCS,
+2ec5e8,SetEnvMapUVVectors__10WaterBlockRC9CVuVectorT1,LCS,LCS,
 2ec618,__14CPlayerTargets,ours,ours,named after its class
 2ec690,SetOwner__14CPlayerTargetsP4CPed,ours,ours,
 2ec698,Compact__14CPlayerTargetsP17tPlayerTargetList,ours,ours,
@@ -5610,7 +5610,7 @@ address,function,source,class,note
 332828,__7cJoyPadi,LCS,LCS,named after its class
 332840,Open__7cJoyPad,LCS,LCS,
 3328c0,Close__7cJoyPad,LCS,LCS,
-3328c8,Update__7cJoyPad,ours,LCS,
+3328c8,Poll__7cJoyPad,LCS,LCS,
 332ab0,ClearAll__7cJoyPad,LCS,LCS,
 332ae0,LuaPushWaypoint__FP9lua_Statei,ours,,
 332b38,LuaToWaypoint__FP9lua_Statei,ours,,
@@ -6708,9 +6708,9 @@ address,function,source,class,note
 3acef0,LoadSaveData__FPC12SaveDataType,LCS,,
 3ad460,__5CDate,LCS,LCS,named after its class
 3ad480,Clear__5CDate,LCS,LCS,
-3ad4a0,IsClear__C5CDate,ours,LCS,
+3ad4a0,IsZero__C5CDate,LCS,LCS,
 3ad4f8,IsValid__C5CDate,LCS,LCS,
-3ad560,SetToCurrentTime__5CDate,ours,LCS,
+3ad560,GetCurrentSystemTimeStamp__5CDate,LCS,LCS,
 3ad668,__gt__C5CDateRC5CDate,LCS,LCS,operator
 3ad720,__lt__C5CDateRC5CDate,LCS,LCS,operator
 3ad7e0,PopulateDateFields__5CDateRScN41s,LCS,LCS,other parameters there
@@ -6891,7 +6891,7 @@ address,function,source,class,note
 3b6918,DrawLoadingText__5cMenuPCcb,"LCS, other class",ours,DrawLoadingText
 3b6b18,unk_3B6B18__5cMenu,none,ours,
 3b6b20,unk_3B6B20__5cMenui,none,ours,
-3b6b28,unk_3B6B28__5cMenub,none,ours,
+3b6b28,SetInputBlocked__5cMenub,ours,ours,
 3b6b38,LoadPageTextures__5cMenu,ours,ours,
 3b6c20,SetErrorMessage__5cMenui,ours,ours,
 3b6c28,AddSelectAction__5cMenuiRCQ24_STLt12basic_string1ZcT2,library,ours,STLport
@@ -7202,7 +7202,7 @@ address,function,source,class,note
 3d0f70,CommandSetCarCoordinatesNoLoad__14CRunningScripti,ours,LCS,script command
 3d1048,CommandIsCarStillAlive__14CRunningScripti,reVC,LCS,script command
 3d1128,CommandSetCarCruiseSpeed__14CRunningScripti,reVC,LCS,script command
-3d11c8,CommandSetCarFlag26828__14CRunningScripti,ours,LCS,script command
+3d11c8,CommandSetCarMayUseDisabledRoads__14CRunningScripti,ours,LCS,script command
 3d1240,CommandSetCarDrivingStyle__14CRunningScripti,reVC,LCS,script command
 3d1298,CommandSetCarMission__14CRunningScripti,reVC,LCS,script command
 3d1370,CommandIsCarInArea2d__14CRunningScripti,reVC,LCS,script command
@@ -7651,7 +7651,7 @@ address,function,source,class,note
 3ef3b8,HeliDustGenerate__8CVehicleP7CEntityffi,LCS,LCS,
 3ef900,PreRender__8CVehicle,LCS,LCS,
 3ef910,OccupantsReactToDamage__8CVehicleP7CEntity,LCS,LCS,
-3efd00,UsesGetInAnim78__8CVehicle,ours,LCS,
+3efd00,UsesJumpInAnims__8CVehicle,ours,LCS,
 3efd28,PedStartOpeningDoor__8CVehicleP4CPed6eDoors,ours,LCS,
 3f04c8,PedStartGettingIn__8CVehicleP4CPed,ours,LCS,
 3f07f8,PedStartGettingInAfterPullOut__8CVehicleP4CPed,ours,LCS,
@@ -8194,7 +8194,7 @@ address,function,source,class,note
 417c68,CommandSetCharUsesFollowPathSeek__14CRunningScripti,ours,LCS,script command
 417cf0,CommandSetCharUsesPathSeek__14CRunningScripti,ours,LCS,script command
 417d78,CommandSetCharUsePednodeSeekFlags__14CRunningScripti,ours,LCS,script command
-417ea0,CommandSetCharFlag1c833__14CRunningScripti,ours,LCS,script command
+417ea0,CommandSetCharStopsBeforeDrops__14CRunningScripti,ours,LCS,script command
 417f28,CommandSetCharSay__14CRunningScripti,reVC,LCS,script command
 417f98,CommandClearAreaOfChars__14CRunningScripti,reVC,LCS,script command
 418040,CommandWarpCharIntoCarAsPassenger__14CRunningScripti,reVC,LCS,script command
@@ -8305,7 +8305,7 @@ address,function,source,class,note
 41d900,CommandGetNumberOfCharColourSets2__14CRunningScripti,Sanny Builder,LCS,script command
 41d998,CommandGetNumberOfCharScriptColourSets__14CRunningScripti,Sanny Builder,LCS,script command
 41da30,CommandSetPedCollision__14CRunningScripti,Sanny Builder,LCS,script command
-41daa8,CommandSetCharFlag1d811__14CRunningScripti,ours,LCS,script command
+41daa8,CommandSetCharNotKnockedDownByShots__14CRunningScripti,ours,LCS,script command
 41db20,CommandSetAttachedPlayerVerticalCameraAngleMinLimit__14CRunningScripti,Sanny Builder,LCS,script command
 41dbb8,CommandSetAttachedPlayerVerticalCameraAngleMaxLimit__14CRunningScripti,Sanny Builder,LCS,script command
 41dc50,CommandClearCharLeadership__14CRunningScripti,Sanny Builder,LCS,script command
@@ -8322,10 +8322,10 @@ address,function,source,class,note
 41e158,CommandIsCharOnFire__14CRunningScripti,Sanny Builder,LCS,script command
 41e228,CommandSetCharDoesNotGetBackOn__14CRunningScripti,ours,LCS,script command
 41e2a8,CommandSetCharIsFreeToAttack__14CRunningScripti,ours,LCS,script command
-41e330,CommandSetCharFlag1d836__14CRunningScripti,ours,LCS,script command
+41e330,CommandSetCharDucksLikeRandomChar__14CRunningScripti,ours,LCS,script command
 41e3b8,CommandSetCharDiveAwaySide__14CRunningScripti,ours,LCS,script command
 41e458,CommandSetCharMovesOverWhenJacked__14CRunningScripti,ours,LCS,script command
-41e4e0,CommandSetCharFlag1d841__14CRunningScripti,ours,LCS,script command
+41e4e0,CommandSetCharFindsNodesToTarget__14CRunningScripti,ours,LCS,script command
 41e568,CommandSetCharNoPathSearchDistance__14CRunningScripti,ours,LCS,script command
 41e5c0,CommandSetCharCanBeHeld__14CRunningScripti,ours,LCS,script command
 41e658,__7CGarage,LCS,LCS,named after its class

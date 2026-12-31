@@ -4,6 +4,7 @@
 // names, which decides the registers of LoadStats. So of the names that describe a statistic those were taken that give
 // the original's order; that they are the real ones is not proven. Renaming one can change LoadStats
 #pragma once
+#include "radiostations.h"
 #include "types.h"
 #include "stlstring.h"
 class CStats {
@@ -17,7 +18,6 @@ public:
 		TOTAL_QUAD_TRACKS = 4,
 		TOTAL_JETSKI_TRACKS = 8,
 		TOTAL_BUSINESS_TYPES = 6,
-		NUM_RADIOS = 9,
 		NUM_COSTUMES = 16
 	};
 	static int32 PeopleKilledByOthers;

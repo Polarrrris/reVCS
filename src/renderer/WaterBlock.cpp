@@ -53,16 +53,16 @@ WaterBlock::WaterBlock(uint32 numX, uint32 numY, uint32 maxInstances, bool lit)
 	uint32 numPairs = num + numX;
 	cVertexFormat layout;
 	if (m_bLit)
-		layout.Create(m_pStages->m_pVertexProgram, 7, 1);
+		layout.Create(m_pStages->m_pVertexProgram, VERTEXFORMAT_LIT, 1);
 	else
-		layout.Create(m_pStages->m_pVertexProgram, 5, 1);
+		layout.Create(m_pStages->m_pVertexProgram, VERTEX_POSITIONS | VERTEX_UVS, 1);
 	for (uint32 i = 0; i < 2; i++) {
 		tVertexStreams streams;
 		streams.positions = nil;
 		streams.normals = nil;
-		streams.unk_8 = nil;
+		streams.colours = nil;
 		streams.uvs = nil;
-		streams.unk_10 = nil;
+		streams.weights = nil;
 		streams.unk_14 = nil;
 		m_apPositions[i] = new tWaterVertexPair[numPairs];
 		if (m_bLit)
@@ -77,9 +77,9 @@ WaterBlock::WaterBlock(uint32 numX, uint32 numY, uint32 maxInstances, bool lit)
 			streams.normals = nil;
 		streams.uvs = m_apUVs[i];
 		if (m_bLit)
-			m_apVertexLists[i] = CreateVertexList(&streams, numPairs * 2, 7, &layout);
+			m_apVertexLists[i] = CreateVertexList(&streams, numPairs * 2, VERTEXFORMAT_LIT, &layout);
 		else
-			m_apVertexLists[i] = CreateVertexList(&streams, numPairs * 2, 5, &layout);
+			m_apVertexLists[i] = CreateVertexList(&streams, numPairs * 2, VERTEX_POSITIONS | VERTEX_UVS, &layout);
 	}
 	m_nCurrent = 0;
 	m_nNumInside = 0;
@@ -87,18 +87,18 @@ WaterBlock::WaterBlock(uint32 numX, uint32 numY, uint32 maxInstances, bool lit)
 	m_apInside = new cMatrixState *[maxInstances];
 	m_apClipped = new cMatrixState *[maxInstances];
 	m_nMaxInstances = maxInstances;
-	SetAlphaRef(255);
+	SetAlphaValue(255);
 	SetColour(0xFFFFFFFF);
 }
 
 void
-WaterBlock::BeginVertices()
+WaterBlock::Open()
 {
 }
 
 // The grid is one strip: numX - 1 rows of numY pairs with two more vertices between them
 void
-WaterBlock::SelectVertex(uint32 x, uint32 y)
+WaterBlock::SetVertex(uint32 x, uint32 y)
 {
 	// Both buffers have the same layout, so get the vertex indices from the first one.
 	if (x == 0) {
@@ -166,7 +166,7 @@ WaterBlock::SetNormal(float x, float y, float z)
 
 // the pair between two rows: the last vertex of one and the first of the next
 void
-WaterBlock::EndVertices()
+WaterBlock::Close()
 {
 	tWaterVertexPair *positions = m_apPositions[m_nCurrent] + m_nNumY;
 	tWaterVertexPair *uvs = m_apUVs[m_nCurrent] + m_nNumY;
@@ -269,20 +269,20 @@ WaterBlock::SetColour(uint32 colour)
 }
 
 void
-WaterBlock::SetAlphaRef(uint8 value)
+WaterBlock::SetAlphaValue(uint8 value)
 {
 	m_nAlphaRef = value;
 }
 
 void
-WaterBlock::SetAmbient(uint32 colour)
+WaterBlock::SetEnvMapColour(uint32 colour)
 {
 	if (m_pFade)
 		m_pFade->SetColour(colour << 24 >> 24, colour << 16 >> 24, colour << 8 >> 24);
 }
 
 void
-WaterBlock::SetLight(float a, float b, float c)
+WaterBlock::SetEnvMapFade(float a, float b, float c)
 {
 	if (m_pFade) {
 		m_pFade->SetRange(b, a, c, 0.0f);
@@ -291,7 +291,7 @@ WaterBlock::SetLight(float a, float b, float c)
 }
 
 void
-WaterBlock::SetEnvironment(const CVuVector &right, const CVuVector &up)
+WaterBlock::SetEnvMapUVVectors(const CVuVector &right, const CVuVector &up)
 {
 	if (m_pLighting)
 		m_pLighting->SetVectors(right, up);

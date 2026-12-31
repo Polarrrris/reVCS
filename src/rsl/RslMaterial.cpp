@@ -95,7 +95,7 @@ RslMaterialListAppendMaterial(RslMaterialList *list, RslMaterial *material)
 		RslMaterial **materials;
 		int32 space = list->space + 16;
 		if (list->materials)
-			materials = (RslMaterial **)cMainMemoryManager::Instance()->Reallocate(
+			materials = (RslMaterial **)cMainMemoryManager::Instance()->Realloc(
 				list->materials, space * sizeof(RslMaterial *), true);
 		else
 			materials = (RslMaterial **)new uint8[space * sizeof(RslMaterial *)];

@@ -3,7 +3,7 @@
 
 CRideAnimData::CRideAnimData()
 {
-	m_animGroup = (AssocGroupId)0;
+	m_animGroup = ASSOCGRP_STD;
 	m_fWheelAngle = 0.0f;
 	m_fLeanLRAngle = 0.0f;
 	m_fLeanLRAngle2 = 0.0f;

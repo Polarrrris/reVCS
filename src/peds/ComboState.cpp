@@ -93,10 +93,11 @@ cPedFight::CheckPed(CPed *ped)
 	switch (state) {
 	case PED_FLEE_POS:
 	case PED_FLEE_ENTITY:
-		if (m_opponent && ped->GetObjective() != 3 && ped->GetObjective() != 10 && ped->GetObjective() != 11 &&
-			ped->GetObjective() != 0x29) {
+		if (m_opponent && ped->GetObjective() != OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE &&
+			ped->GetObjective() != OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE &&
+			ped->GetObjective() != OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS && ped->GetObjective() != OBJECTIVE_FLEE_CAR) {
 			ped->SetStoredObjective();
-			ped->SetObjective((eObjective)10, m_opponent);
+			ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, m_opponent);
 			ped->bUsePedNodeSeek = false;
 		}
 		SetOpponent(ped, nil, true);
@@ -117,7 +118,7 @@ cPedFight::CheckPed(CPed *ped)
 	case PED_FALL:
 	case PED_GETUP: SetSpecialMove(SPECIALMOVE_IDLE, ped, false); return;
 	case PED_IDLE:
-	case (PedState)27:
+	case PED_CPR:
 		if (!m_opponent) {
 			if (GetFightMove().GetNeedsOpponent())
 				SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
@@ -131,8 +132,8 @@ cPedFight::CheckPed(CPed *ped)
 		return;
 	case PED_ATTACK:
 	case PED_FIGHT:
-	case (PedState)2:
-	case (PedState)3: return;
+	case PED_LOOK_ENTITY:
+	case PED_LOOK_HEADING: return;
 	default:
 		SetOpponent(ped, nil, true);
 		SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
@@ -143,7 +144,7 @@ cPedFight::CheckPed(CPed *ped)
 void
 cPedFight::PlayPartial(CPed *ped, CAnimBlendAssociation *assoc)
 {
-	CAnimBlendAssociation *partial = ped->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_170);
+	CAnimBlendAssociation *partial = ped->AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE_PARTIAL);
 	partial->blendAmount = 0.00001f;
 	partial->flags |= 0x10000 | ASSOC_FADEOUTWHENDONE | ASSOC_DELETEFADEDOUT | ASSOC_REPEAT;
 	partial->SetCurrentTime(0.0f);
@@ -175,8 +176,8 @@ cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 			return true;
 		}
 		CStats::AnotherNeckSnap();
-		CDarkel::RegisterKillByPlayer(ped, (eWeaponType)0x35, false);
-		ped->RegisterAttack((eWeaponType)53, m_opponent);
+		CDarkel::RegisterKillByPlayer(ped, WEAPONTYPE_NECK_SNAP, false);
+		ped->RegisterAttack(WEAPONTYPE_NECK_SNAP, m_opponent);
 		CAnimBlendAssociation *assoc = ped->SetDie((AnimationId)phase->m_anim, 4.0f, 1.0f, phase->m_group);
 		if (assoc->flags & ASSOC_PARTIAL && IsBusy(ped))
 			PlayPartial(ped, assoc);
@@ -201,7 +202,7 @@ cPedFight::GetPhaseSpeed(CPed *ped)
 	float high = phase->m_speedHigh / 127.0f;
 	float energy = m_energy / 255.0f;
 	float speed = (high - low) * energy + low;
-	if (gbSlowFights && move->bUnk28_43)
+	if (gbSlowFights && move->bCanBeSlowed)
 		speed = 0.1f;
 	return speed;
 }
@@ -225,7 +226,7 @@ cPedFight::StopPartial(CPed *ped)
 {
 	for (CAnimBlendAssociation *assoc = RslAnimBlendElementGroupGetFirstAssociation(ped->GetClump()); assoc;
 		assoc = assoc->next) {
-		if (!(assoc->flags & ASSOC_PARTIAL) && assoc->GetAnimId() == ANIM_STD_170) {
+		if (!(assoc->flags & ASSOC_PARTIAL) && assoc->GetAnimId() == ANIM_STD_FIGHT_IDLE_PARTIAL) {
 			assoc->blendDelta = -1000.0f;
 			break;
 		}
@@ -398,8 +399,10 @@ cPedFight::PrepareMove(CPed *ped, uint8 oldMove, uint8 newMove, bool unk1, CPed 
 {
 	uint8 move = ChooseMove(ped, oldMove, newMove, unk1);
 	if (move == gpFightMoves->m_special[SPECIALMOVE_IDLE] && !ped->IsPlayer()) {
-		if (ped->GetObjective() != 8 && ped->GetObjective() != 10 && ped->GetObjective() != 0x15 &&
-			ped->GetObjective() != 0x16 && ped->GetPedState() == PED_FIGHT) {
+		if (ped->GetObjective() != OBJECTIVE_KILL_CHAR_ON_FOOT &&
+			ped->GetObjective() != OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE &&
+			ped->GetObjective() != OBJECTIVE_DESTROY_OBJECT && ped->GetObjective() != OBJECTIVE_DESTROY_CAR &&
+			ped->GetPedState() == PED_FIGHT) {
 			ped->SetIdle();
 			SetOpponent(ped, nil, false);
 		}
@@ -492,14 +495,14 @@ cPedFight::SetCameraToPed(CPed *ped, const CVector &target)
 {
 	CVector pos = FindCameraPos(ped, target);
 	TheCamera.SetCamPositionForFixedMode(pos, CVector(0.0f, 0.0f, 1.0f));
-	TheCamera.TakeControl(ped, 15, 2, 2);
+	TheCamera.TakeControl(ped, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_FIGHT);
 	gpFightMoves->SetCameraEntity(ped);
 }
 
 void
 cPedFight::DoCameraEffect(CPed *ped, uint32 effect)
 {
-	if (TheCamera.WhoIsInControlOfTheCamera != 0)
+	if (TheCamera.WhoIsInControlOfTheCamera != CAMCONTROL_GAME)
 		return;
 	CVector pos;
 	if (m_opponent) {
@@ -513,11 +516,11 @@ cPedFight::DoCameraEffect(CPed *ped, uint32 effect)
 		pos.y += 0.01f;
 	}
 	switch (effect) {
-	case 0: break;
-	case 2: TheCamera.CamShake(0.15f, pos.x, pos.y, pos.z); break;
-	case 1: TheCamera.CamShake(0.05f, pos.x, pos.y, pos.z); break;
-	case 3: SetCameraToOpponent(ped, pos); break;
-	case 4: SetCameraToPed(ped, pos); break;
+	case FIGHTCAM_NONE: break;
+	case FIGHTCAM_SHAKE_STRONG: TheCamera.CamShake(0.15f, pos.x, pos.y, pos.z); break;
+	case FIGHTCAM_SHAKE: TheCamera.CamShake(0.05f, pos.x, pos.y, pos.z); break;
+	case FIGHTCAM_OPPONENT: SetCameraToOpponent(ped, pos); break;
+	case FIGHTCAM_PED: SetCameraToPed(ped, pos); break;
 	}
 }
 
@@ -538,7 +541,7 @@ void
 cPedFight::RestoreCamera(CPed *ped)
 {
 	if (gpFightMoves->m_cameraEntity == ped && !GetFightMove().bKeepCamera &&
-		TheCamera.WhoIsInControlOfTheCamera == 2) {
+		TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_FIGHT) {
 		TheCamera.Restore();
 		gpFightMoves->SetCameraEntity(nil);
 	}
@@ -649,13 +652,13 @@ cPedFight::TurnTo(CPed *ped, const CVector &target, int32 mode)
 int32
 sFightMoves::GetWalkKind(int32 move)
 {
-	if (m_special[SPECIALMOVE_8] == move)
+	if (m_special[SPECIALMOVE_LEFT] == move)
 		return 3;
-	if (m_special[SPECIALMOVE_9] == move)
+	if (m_special[SPECIALMOVE_RIGHT] == move)
 		return 4;
-	if (m_special[SPECIALMOVE_6] == move)
+	if (m_special[SPECIALMOVE_FORWARD] == move)
 		return 1;
-	if (m_special[SPECIALMOVE_7] == move)
+	if (m_special[SPECIALMOVE_BACKWARD] == move)
 		return 2;
 	return 0;
 }
@@ -1227,12 +1230,14 @@ cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 			if (count == 0) {
 				base::RandomReal();
 				if (hit) {
-					if (weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
+					if (weapon->m_sounds[i].m_sound != SOUND_WEAPON_CHAINSAW_ATTACK &&
+						weapon->m_sounds[i].m_sound != SOUND_WEAPON_CHAINSAW_MADECONTACT)
 						DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 				} else if (m_assoc) {
 					uint8 time = m_assoc->currentTime / m_assoc->hierarchy->totalLength * 255.0f;
 					if (time >= weapon->m_sounds[i].m_time) {
-						if (weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
+						if (weapon->m_sounds[i].m_sound != SOUND_WEAPON_CHAINSAW_ATTACK &&
+							weapon->m_sounds[i].m_sound != SOUND_WEAPON_CHAINSAW_MADECONTACT)
 							DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 						bSoundPlayed = true;
 					}
@@ -1264,10 +1269,10 @@ cPedFight::DoHitEffects(
 		CAnimBlendAssociation *assoc;
 		if (RslAnimBlendElementGroupGetFirstAssociation((RslElementGroup *)victim->m_rslObject, ASSOC_FRONTAL))
 			assoc = CAnimManager::Instance()->BlendAnimation(
-				(RslElementGroup *)victim->m_rslObject, ASSOCGRP_STD, (AnimationId)0x2A, 8.0f);
+				(RslElementGroup *)victim->m_rslObject, ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
 		else
 			assoc = CAnimManager::Instance()->BlendAnimation(
-				(RslElementGroup *)victim->m_rslObject, ASSOCGRP_STD, (AnimationId)0x28, 8.0f);
+				(RslElementGroup *)victim->m_rslObject, ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
 		if (assoc) {
 			assoc->SetCurrentTime(0.0f);
 			assoc->flags |= ASSOC_RUNNING;
@@ -1287,22 +1292,21 @@ cPedFight::DoHitEffects(
 		for (int32 i = 0; i < numBlood[weapon->GetBlood()]; i++) {
 			float f = CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
 			CVector speed = dir * speeds[weapon->GetBlood()] * f;
-			CParticle::AddParticle((tParticleType)8, pos, speed);
+			CParticle::AddParticle(PARTICLE_BLOOD_SPURT, pos, speed);
 		}
 		float sizes[4] = { 0.0f, 0.05f, 0.125f, 0.2f };
 		if (weapon->GetBloodPool() != 0)
-			CParticle::AddParticle(
-				(tParticleType)0x51, pos, CVector(0.0f, 0.0f, 0.0f), nil, sizes[weapon->GetBloodPool()]);
+			CParticle::AddParticle(PARTICLE_TEST, pos, CVector(0.0f, 0.0f, 0.0f), nil, sizes[weapon->GetBloodPool()]);
 		int32 numChunks[4] = { 0, 1, 3, 6 };
 		float chunkSpeeds[4] = { 0.0f, 0.01f, 0.02f, 0.03f };
 		if (victim->GetIsOnScreen()) {
 			float f = CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
 			CVector chunkSpeed = dist * chunkSpeeds[weapon->GetChunks()] * f;
 			for (uint8 i = 0; i < numChunks[weapon->GetChunks()]; i++)
-				CParticle::AddParticle((tParticleType)7, pos, chunkSpeed);
+				CParticle::AddParticle(PARTICLE_BLOOD_SMALL, pos, chunkSpeed);
 			chunkSpeed *= 0.3333333f;
 			for (uint8 i = 0; i < numChunks[weapon->GetSmallChunks()]; i += 2)
-				CParticle::AddParticle((tParticleType)10, pos, chunkSpeed);
+				CParticle::AddParticle(PARTICLE_DEBRIS2, pos, chunkSpeed);
 		}
 	}
 	if (CGeneral::GetRandomNumberInRange(0, 100) < chances[weapon->GetGlassChance()])
@@ -1310,9 +1314,9 @@ cPedFight::DoHitEffects(
 }
 
 bool
-cPedFight::unk_125F78()
+cPedFight::IsInShovedFall()
 {
-	return GetFightMove().bUnk28_41;
+	return GetFightMove().bIsShovedFall;
 }
 
 bool

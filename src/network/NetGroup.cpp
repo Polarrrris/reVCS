@@ -120,7 +120,7 @@ cNetGroup::AddPlayer(int32 number)
 void
 cNetGroup::Update(int32 active)
 {
-	if (!gNetGame.unk_11C)
+	if (!gNetGame.m_nIsOnline)
 		return;
 	if (!active)
 		RemoveThings(false);
@@ -170,7 +170,7 @@ cNetGroup::Update(int32 active)
 		}
 	}
 	tNetTime shown = now - gNetGame.m_delay;
-	if (gNetGame.unk_11C && m_time < shown)
+	if (gNetGame.m_nIsOnline && m_time < shown)
 		shown = m_time;
 	message.WriteUint16(m_time.time);
 	uint16 start = message.m_pos;
@@ -186,7 +186,7 @@ cNetGroup::Update(int32 active)
 		if (!m_players.empty() && !states->GetUnk1()) {
 			uint16 pos = message.m_pos;
 			uint32 interval = 4000;
-			if (states->GetKind() == 7)
+			if (states->GetKind() == NETKIND_PICKUP)
 				interval = (states->GetNumber() & 63) * 64 + 2000;
 			bool written;
 			bool all = m_time >= now || m_time < states->GetFirstTime() || now - states->GetSentTime() >= interval;
@@ -324,19 +324,19 @@ cNetGroup::Receive(int32 player, tNetTime time, cNetReader *reader)
 				}
 				cNetPedStates *states;
 				switch (kind) {
-				case 0: states = new cNetPlayerStates; break;
-				case 2: states = new cNetCarStates; break;
-				case 3: states = new cNetBikeStates; break;
-				case 1: states = new cNetPedObjectStates; break;
-				case 5: states = new cNetBlipStates; break;
-				case 6: states = new cNetTextSpriteStates; break;
-				case 12: states = new cNetMeterStates; break;
-				case 7: states = new cNetPickupStates; break;
-				case 8: states = new cNetBoatStates; break;
-				case 4: states = new cNetHeliStates; break;
-				case 9: states = new cNetAirplaneStates; break;
-				case 10: states = new cNetBicycleStates; break;
-				case 11: states = new cNetQuadStates; break;
+				case NETKIND_PLAYER: states = new cNetPlayerStates; break;
+				case NETKIND_CAR: states = new cNetCarStates; break;
+				case NETKIND_BIKE: states = new cNetBikeStates; break;
+				case NETKIND_PED: states = new cNetPedObjectStates; break;
+				case NETKIND_BLIP: states = new cNetBlipStates; break;
+				case NETKIND_TEXT_SPRITE: states = new cNetTextSpriteStates; break;
+				case NETKIND_METER: states = new cNetMeterStates; break;
+				case NETKIND_PICKUP: states = new cNetPickupStates; break;
+				case NETKIND_BOAT: states = new cNetBoatStates; break;
+				case NETKIND_HELI: states = new cNetHeliStates; break;
+				case NETKIND_AIRPLANE: states = new cNetAirplaneStates; break;
+				case NETKIND_BICYCLE: states = new cNetBicycleStates; break;
+				case NETKIND_QUAD: states = new cNetQuadStates; break;
 				default: return;
 				}
 				states->SetPlayerAndNumber(player, id);
@@ -348,9 +348,10 @@ cNetGroup::Receive(int32 player, tNetTime time, cNetReader *reader)
 				states->Read(reader, states->AddStateAfter(time, time));
 				const char *names[] = { "plyr", "ped ", "car ", "bike", "heli", "blip", "text", "pick" };
 				states->SetTime(gNetGame.GetLocalPlayer()->GetTime());
-				if (states->GetKind() == 2 || states->GetKind() == 3 || states->GetKind() == 1) {
+				if (states->GetKind() == NETKIND_CAR || states->GetKind() == NETKIND_BIKE ||
+					states->GetKind() == NETKIND_PED) {
 					CNetEntity *entity = ((cNetObjectStates *)states)->m_pNetEntity;
-					if ((entity->unk_154 >> 1) & 1)
+					if ((entity->m_nNetFlags >> 1) & 1)
 						CRadar::Instance()->unk_117E28(states->GetPlayerIndex(), states->GetNumber());
 				}
 			}

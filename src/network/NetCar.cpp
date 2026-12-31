@@ -634,7 +634,7 @@ cNetCarStates::SpawnFlyingComponent(
 		obj->SetModelIndexNoCreate(MI_CAR_BONNET);
 	} else
 		switch (type) {
-		case COMPGROUP_WHEEL: obj->SetModelIndexNoCreate(MI_CAR_BOOT + 1); break;
+		case COMPGROUP_WHEEL: obj->SetModelIndexNoCreate(MI_CAR_WHEEL); break;
 		case COMPGROUP_BONNET:
 			obj->SetModelIndexNoCreate(MI_CAR_BONNET);
 			obj->m_vecCentreOfMass = CVector(0.0f, 0.4f, 0.0f);

@@ -24,7 +24,6 @@ float gMaxSpringDamping = 0.25f, gMaxDampingImpulse = 0.999f; // names not known
 
 #define MAX_SPEED 4.0f
 extern int32 gGravityCheat;
-enum { MAX_COLLISION_POINTS = 32 };
 // how many steps of at most x units the distance of this frame makes
 inline float
 Max(float a, const int32 &b)
@@ -63,7 +62,7 @@ CPhysical::CPhysical()
 		m_aCollisionRecords[i] = 0;
 	m_bIsVehicleBeingShifted = false;
 	bJustCheckCollision = false;
-	bUnkE8_55 = false;
+	bDontCollideWithFlyers = false;
 	m_nDamagePieceType = 0;
 	m_fDamageImpulse = 0.0f;
 	m_pDamageEntity = 0;
@@ -82,7 +81,7 @@ CPhysical::CPhysical()
 	bHitByTrain = false;
 	bSkipLineCol = false;
 	m_fDistanceTravelled = 0.0f;
-	bUnkE8_51 = false;
+	bPhysCollisionProof = false;
 	m_phy_flagA20 = false;
 	m_nZoneLevel = 0;
 	bIsFrozen = false;
@@ -90,7 +89,7 @@ CPhysical::CPhysical()
 	bDontLoadCollision = false;
 	bTouchingWater = false;
 	bHasWaitedForCollision = 0;
-	unk_154 = 0;
+	m_nNetFlags = 0;
 }
 
 CPhysical::~CPhysical() // 0x3470F0
@@ -1498,7 +1497,7 @@ CPhysical::SendMuliVehicleCollision(CEntity *ent, CColPoint *colpoints, float im
 	if (states->m_bCollisionSent)
 		return;
 	states->m_bCollisionSent = 1;
-	if (states->GetKind() == 2 || states->GetKind() == 3) {
+	if (states->GetKind() == NETKIND_CAR || states->GetKind() == NETKIND_BIKE) {
 		tNetCollisionMessage message;
 		message.size = 38;
 		message.type = gNetMsgVehicleImpact.m_number;
@@ -1633,7 +1632,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						A->bSkipLineCol = true;
 				} else if (A->IsVehicle() && B->Is7()) {
 					cNetPedStates *states = ((CNetPed *)B)->m_pStates;
-					if (states->GetKind() == 1) {
+					if (states->GetKind() == NETKIND_PED) {
 						if (((cNetPedState *)states->Get())->GetCollidesWithVehicles() != 0 &&
 							((CVehicle *)A)->GetLastHitNetPlayer() != states->GetPlayerIndex()) {
 							const CVector &posA = A->GetPosition();
@@ -1660,7 +1659,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 				} else if (A->Is7()) {
 					cNetPedStates *states = ((CNetPed *)A)->m_pStates;
-					if (states->GetKind() == 1) {
+					if (states->GetKind() == NETKIND_PED) {
 						bool noCollision = ((cNetPedState *)states->Get())->GetCollidesWithVehicles() == 0;
 						skipCollision = false;
 						if (noCollision)
@@ -2405,13 +2404,13 @@ CPhysical::FreezeWithoutCollision()
 CSector *
 CPhysical::WaitForCollision()
 {
-	if (GetUnk154_2()) {
+	if (FreezesWithoutCollision()) {
 		FreezeWithoutCollision();
 		return nil;
 	}
 	if (bIsInWater)
 		return nil;
-	if (bUnkE8_55 || bIsFrozen || bIsGripping)
+	if (bDontCollideWithFlyers || bIsFrozen || bIsGripping)
 		return nil;
 	return CEntity::WaitForCollision();
 }

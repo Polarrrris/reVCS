@@ -96,7 +96,7 @@ public:
 	static void GetTextRect(CRect *rect, float x, float y, uint16 *str);
 	static void SetFlashOff();
 	static void SetOutlineOn(int32 on);
-	static void SetLineSpacing(int32 spacing);
+	static void SetNewLineAdd(int32 spacing);
 	static void SetScale(float x, float y);
 	static void SetColor(CRGBA col);
 	static void SetPropOn();

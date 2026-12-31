@@ -122,8 +122,8 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		SpecialCollisionResponseCase = COLLRESPONSE_UNKNOWN5;
 		break;
 	}
-	case WEAPONTYPE_UNK_14: // car mine
-	case WEAPONTYPE_UNK_15: { // nautical mine
+	case WEAPONTYPE_LANDMINE: // car mine
+	case WEAPONTYPE_NAVALMINE: { // nautical mine
 		time = 0; // explodes on contact only
 		offY = 0.0f;
 		offZ = 0.0f;
@@ -139,7 +139,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		matrix.SetTranslate(0.0f, offY, offZ);
 		matrix.RotateZ(angle);
 		matrix.Translate(pos);
-		if (weapon == WEAPONTYPE_UNK_15)
+		if (weapon == WEAPONTYPE_NAVALMINE)
 			velocity = CVector(speed * Sin(angle), speed * -Cos(angle), speed); // behind the boat
 		else
 			velocity = CVector(speed * -Sin(angle), speed * Cos(angle), (speed * 0.4f + 0.4f) * speed);
@@ -169,7 +169,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		scale = 0.35f;
 		time = CTimer::GetTimeInMilliseconds() + 2000;
 		if (entity) {
-			if (entity->GetModelIndex() == 275) {
+			if (entity->GetModelIndex() == MI_HUNTER) {
 				matrix = entity->GetMatrix();
 				scale += MaxF(DotProduct(((CPhysical *)entity)->GetMoveSpeed(), entity->GetForward()), 0.0f);
 				scale += MaxF(DotProduct(((CPhysical *)entity)->GetMoveSpeed(), entity->GetUp()), 0.0f);
@@ -242,7 +242,7 @@ CProjectileInfo::AddProjectile(CEntity *source, eWeaponType weapon, CVector from
 		scale = 0.35f;
 		time = CTimer::GetTimeInMilliseconds() + 2000;
 		if (source) {
-			if (source->GetModelIndex() == 275) {
+			if (source->GetModelIndex() == MI_HUNTER) {
 				scale += MaxF(DotProduct(((CPhysical *)source)->GetMoveSpeed(), source->GetForward()), 0.0f);
 				scale += MaxF(DotProduct(((CPhysical *)source)->GetMoveSpeed(), source->GetUp()), 0.0f);
 			} else if (source->GetType() == ENTITY_TYPE_PED)
@@ -275,14 +275,14 @@ CProjectileInfo::CreateProjectile(eWeaponType weapon, CEntity *source, CMatrix &
 		ms_apProjectile[i] = new CProjectile(MI_GRENADE, false);
 		ms_apProjectile[i]->m_fTurnMass = 10000.0f;
 		break;
-	case WEAPONTYPE_UNK_14: // car mine
+	case WEAPONTYPE_LANDMINE: // car mine
 		ms_apProjectile[i] = new CProjectile(gpModelIndices->MI_CARMINE, false);
 		ms_apProjectile[i]->m_fTurnMass = 10000.0f;
 		ms_apProjectile[i]->SetUseCollisionRecords(true);
 		ms_apProjectile[i]->SetExplosionProof(false);
 		ms_apProjectile[i]->SetIsProjectile(true);
 		break;
-	case WEAPONTYPE_UNK_15: // nautical mine
+	case WEAPONTYPE_NAVALMINE: // nautical mine
 		ms_apProjectile[i] = new CProjectile(gpModelIndices->MI_NAUTICALMINE, false);
 		ms_apProjectile[i]->m_fBuoyancy = ms_apProjectile[i]->m_fMass * 0.016f;
 		ms_apProjectile[i]->m_fTurnMass = 10000.0f;
@@ -309,7 +309,7 @@ CProjectileInfo::CreateProjectile(eWeaponType weapon, CEntity *source, CMatrix &
 	ms_apProjectile[i]->m_fElasticity = elasticity;
 	ms_apProjectile[i]->m_nSpecialCollisionResponseCases = SpecialCollisionResponseCase;
 	gaProjectileInfo[i].m_bInUse = true;
-	gaProjectileInfo[i].unk_20 = unk;
+	gaProjectileInfo[i].m_bQuadDamage = unk;
 	gaProjectileInfo[i].m_nPlayerId = playerId;
 	ms_apProjectile[i]->SetHasBeenDamaged(false);
 	CWorld::Add(ms_apProjectile[i]);
@@ -350,8 +350,8 @@ CProjectileInfo::RemoveProjectile(CProjectileInfo *info, CProjectile *projectile
 			switch (info->m_eWeaponType) {
 			case WEAPONTYPE_GRENADE:
 			case WEAPONTYPE_DETONATOR_GRENADE:
-				CExplosion::AddExplosion(
-					nil, info->m_pSource, EXPLOSION_GRENADE, projectile->GetPosition(), 0, 1, false, info->unk_20);
+				CExplosion::AddExplosion(nil, info->m_pSource, EXPLOSION_GRENADE, projectile->GetPosition(), 0, 1,
+					false, info->m_bQuadDamage);
 				break;
 			case WEAPONTYPE_MOLOTOV:
 				CExplosion::AddExplosion(
@@ -359,17 +359,17 @@ CProjectileInfo::RemoveProjectile(CProjectileInfo *info, CProjectile *projectile
 				break;
 			case WEAPONTYPE_ROCKET:
 				if (info->m_pSource && info->m_pSource->GetType() == ENTITY_TYPE_VEHICLE) {
-					if (!projectile->m_unk_1F0)
+					if (!projectile->m_bNoExplosion)
 						CExplosion::AddExplosion(nil, ((CVehicle *)info->m_pSource)->pDriver, EXPLOSION_ROCKET,
 							projectile->GetPosition(), 0, 1, true, false);
-				} else if (!projectile->m_unk_1F0)
+				} else if (!projectile->m_bNoExplosion)
 					CExplosion::AddExplosion(
 						nil, info->m_pSource, EXPLOSION_ROCKET, projectile->GetPosition(), 0, 1, true, false);
 				break;
-			case WEAPONTYPE_UNK_14: // car mine
-			case WEAPONTYPE_UNK_15: // nautical mine
+			case WEAPONTYPE_LANDMINE: // car mine
+			case WEAPONTYPE_NAVALMINE: // nautical mine
 				CExplosion::AddExplosion(
-					nil, info->m_pSource, EXPLOSION_MINE, projectile->GetPosition(), 0, 1, false, info->unk_20);
+					nil, info->m_pSource, EXPLOSION_MINE, projectile->GetPosition(), 0, 1, false, info->m_bQuadDamage);
 				break;
 			}
 		}
@@ -474,12 +474,12 @@ CProjectileInfo::Update()
 					!CWorld::GetIsLineOfSightClear(info->m_vecPos, pos, true, true, true, true, false, false))
 					RemoveProjectile(info, projectile, true);
 				CWorld::pIgnoreEntity = nil;
-			} else if (info->m_eWeaponType == WEAPONTYPE_UNK_14 || info->m_eWeaponType == WEAPONTYPE_UNK_15) {
+			} else if (info->m_eWeaponType == WEAPONTYPE_LANDMINE || info->m_eWeaponType == WEAPONTYPE_NAVALMINE) {
 				if (projectile->m_nLastWeaponToDamage != -1)
 					RemoveProjectile(info, projectile, true);
-				else if (info->m_eWeaponType == WEAPONTYPE_UNK_14 &&
+				else if (info->m_eWeaponType == WEAPONTYPE_LANDMINE &&
 						projectile->GetMoveSpeed().MagnitudeSqr() == 0.0f ||
-					info->m_eWeaponType == WEAPONTYPE_UNK_15 && projectile->bIsInWater) {
+					info->m_eWeaponType == WEAPONTYPE_NAVALMINE && projectile->bIsInWater) {
 					if (projectile->m_nCollisionRecords != 0) {
 						for (int j = 0; j < projectile->m_nCollisionRecords; j++) {
 							CEntity *collided = projectile->m_aCollisionRecords[j];

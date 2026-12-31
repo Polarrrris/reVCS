@@ -48,7 +48,7 @@ PlayerType() // 0x472CE8
 {
 	return (void *)PlayerType;
 }
-class cNetPlayerStates : public tNetStates<cNetPedStates, cNetCameraState, 0, PlayerType> {
+class cNetPlayerStates : public tNetStates<cNetPedStates, cNetCameraState, NETKIND_PLAYER, PlayerType> {
 public: // vtable 0x48F750, size 0xF0
 	int32 m_blip; // 0x88, on the radar, or -1
 	CMatrix m_view; // 0x90, from the world to the camera

@@ -41,15 +41,16 @@ CreateVertexList(tVertexStreams *streams, uint32 numVertices, int32 format, cVer
 	// the heap of the game stays as full as in the original, because the streaming works with what is left: its chains,
 	// the list and the table of the chains. A chain has 94 or 106 vertices (what fits into the vector unit with and
 	// without normals) and repeats two
-	const uint32 most = format & 2 ? 94 : 106, numChains = numVertices <= most ? 1 : (numVertices - 3) / (most - 2) + 1;
-	const uint32 numTags = 9 + (format & 1) + (format >> 1 & 1) + (format >> 2 & 1);
+	const uint32 most = format & VERTEX_NORMALS ? 94 : 106,
+				 numChains = numVertices <= most ? 1 : (numVertices - 3) / (most - 2) + 1;
+	const uint32 numTags = 9 + (format & VERTEX_POSITIONS) + (format >> 1 & 1) + (format >> 2 & 1);
 	MainMemoryAllocate(numTags * numChains * 16);
 	MainMemoryAllocate(12);
 	MainMemoryAllocate(4 * numChains);
 
 	sPart *part = new sPart;
 	part->positions = (const CVuVector *)streams->positions;
-	part->normals = format & 2 ? (const CVuVector *)streams->normals : nil;
+	part->normals = format & VERTEX_NORMALS ? (const CVuVector *)streams->normals : nil;
 	part->uvs = (const CVuVector *)streams->uvs;
 	part->numVertices = numVertices;
 	return new cVertexList(1, part);

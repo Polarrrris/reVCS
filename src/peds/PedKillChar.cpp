@@ -9,7 +9,7 @@ bool unk_199bb8(); // 0x199BB8: TheCamera.m_WideScreenOn, a function without thi
 void
 CPed::unk_1009f8(bool)
 {
-	if (CharCreatedBy == MISSION_CHAR && !bUnk1D8_36) {
+	if (CharCreatedBy == MISSION_CHAR && !bDucksLikeRandomChar) {
 		if (m_nPedType == PEDTYPE_COP ||
 			((int32)GetPedType() >= PEDTYPE_GANG1 && (int32)GetPedType() <= PEDTYPE_GANG9 &&
 				!(CPools::GetPedPool()->GetIndex(this) & 3) && m_pedInObjective->IsPlayer())) {
@@ -227,14 +227,14 @@ CPed::KillCharOnFootArmed(CVector &ourPos, CVector &targetPos, CVector &distWith
 				else if (distWithTargetSc > wepRangeAdjusted) {
 					if (GetPedState() != PED_SEEK_ENTITY && GetPedState() != PED_SEEK_POS && !bStopAndShoot &&
 						!killPlayerInNoPoliceZone && !bKindaStayInSamePlace) {
-						Say(137);
+						Say(SOUND_PED_ATTACK);
 						SetSeek(GetPedInObjective(), wepRangeAdjusted);
 						bIsRunning = true;
 						if (m_nPedType == PEDTYPE_COP && FindPlayerPed()->m_Wanted.m_CurrentCops > 1) {
 							if (CGeneral::GetRandomNumber() & 1)
-								Say(132);
+								Say(SOUND_PED_GUNAIMEDAT3);
 							else
-								Say(130);
+								Say(SOUND_PED_GUNAIMEDAT2);
 						}
 					}
 				} else if (!bDuckAndCover) {
@@ -254,7 +254,7 @@ CPed::KillCharOnFootArmed(CVector &ourPos, CVector &targetPos, CVector &distWith
 		if ((GetPedInObjective()->m_pMyVehicle->bIsInWater &&
 				GetPedInObjective()->m_pMyVehicle->m_vehType != VEHICLE_TYPE_BOAT &&
 				GetPedInObjective()->m_pMyVehicle->m_vehType != VEHICLE_TYPE_JETSKI &&
-				GetPedInObjective()->m_pMyVehicle->GetModelIndex() != MI_170) ||
+				GetPedInObjective()->m_pMyVehicle->GetModelIndex() != MI_6ATV) ||
 			GetPedInObjective()->m_pMyVehicle->GetStatus() == STATUS_PLAYER_DISABLED ||
 			(GetPedInObjective()->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
 			SetIdle();
@@ -405,10 +405,12 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 		distWithTargetSc = dist;
 		wepRange = 1.0f;
 		maxDistToKeep = 0.5f;
-	} else if (GetWeapon()->m_eWeaponType == 4 || GetWeapon()->m_eWeaponType == 3 || GetWeapon()->m_eWeaponType == 6 ||
-		GetWeapon()->m_eWeaponType == 2 || GetWeapon()->m_eWeaponType == 5 || GetWeapon()->m_eWeaponType == 7 ||
-		GetWeapon()->m_eWeaponType == 8 || GetWeapon()->m_eWeaponType == 9 || GetWeapon()->m_eWeaponType == 10 ||
-		GetWeapon()->m_eWeaponType == 11) {
+	} else if (GetWeapon()->m_eWeaponType == WEAPONTYPE_NIGHTSTICK ||
+		GetWeapon()->m_eWeaponType == WEAPONTYPE_GOLFCLUB || GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
+		GetWeapon()->m_eWeaponType == WEAPONTYPE_SCREWDRIVER || GetWeapon()->m_eWeaponType == WEAPONTYPE_KNIFE ||
+		GetWeapon()->m_eWeaponType == WEAPONTYPE_HAMMER || GetWeapon()->m_eWeaponType == WEAPONTYPE_CLEAVER ||
+		GetWeapon()->m_eWeaponType == WEAPONTYPE_MACHETE || GetWeapon()->m_eWeaponType == WEAPONTYPE_KATANA ||
+		GetWeapon()->m_eWeaponType == WEAPONTYPE_CHAINSAW) {
 		SetSeekPos(GetPedInObjective()->GetPosition());
 		distWithTargetSc = dist;
 		maxDistToKeep = Max(0.8f, wepRange * 0.4f);
@@ -463,7 +465,7 @@ CPed::KillCharOnFootMelee(CVector &ourPos, CVector &targetPos, CVector &distWith
 				return CANT_ATTACK;
 			}
 			if (GetPedState() == PED_FIGHT || GetPedState() == PED_AIM_GUN || GetPedState() == PED_IDLE) {
-				if (GetFight(this)->bIsHeld || GetFight(this)->unk_125F78() ||
+				if (GetFight(this)->bIsHeld || GetFight(this)->IsInShovedFall() ||
 					GetFight(this)->GetFightMove().bCannotBeInterrupted)
 					return ATTACK_IN_PROGRESS;
 			}

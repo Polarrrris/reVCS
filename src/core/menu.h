@@ -47,7 +47,7 @@ public: // size 0x8C, the only object is at 0x729480
 	bool m_bWaitsForSplashScreen; // 0x5C, the draw state has to be set when the splash screen is loaded
 	bool m_bSwitchWanted; // 0x60
 	const char *m_openPage; // 0x64, the page to begin with when the menu is opened
-	bool unk_68;
+	bool m_bInputBlocked;
 	void *m_compressedTextures; // 0x6C
 	bool m_bPausedTimer; // 0x70
 	uint8 unk_74[4];
@@ -90,7 +90,7 @@ public: // size 0x8C, the only object is at 0x729480
 	void DrawLoadingText(const char *text, bool black); // 0x3B6918, tables: CMenuManager::DrawLoadingText
 	int32 unk_3B6B18();
 	void unk_3B6B20(int32 value); // member 0x54; the tables call it CStreaming::RequestBigBuildings
-	void unk_3B6B28(bool on); // member 0x68
+	void SetInputBlocked(bool on); // member 0x68
 	void LoadPageTextures(); // 0x3B6B38
 	void SetErrorMessage(int32 message); // 0x3B6C20
 	void AddSelectAction(int32 type, const _STL::string &target, const _STL::string &value); // 0x3B6C28

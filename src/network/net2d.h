@@ -67,7 +67,7 @@ public: // vtable 0x490428, size 0x54
 	void Move(int32 dt);  // 0x24BCA0
 };
 // vtable 0x490368; its base 0x4903C8
-class cNetTextSpriteStates : public tNetStates<cNet2dStates, cNetTextSpriteState, 6, TextSpriteType> {
+class cNetTextSpriteStates : public tNetStates<cNet2dStates, cNetTextSpriteState, NETKIND_TEXT_SPRITE, TextSpriteType> {
 public:
 	cNetTextSpriteStates(int32 group, int32 align, float x, float y); // 0x24B3A0
 	cNetTextSpriteStates();  // 0x24B470
@@ -114,7 +114,7 @@ public: // vtable 0x491DD8, size 0x34
 	bool operator==(const cNetMeterState &other) const; // 0x4066C0
 };
 // vtable 0x491D18; its base 0x491D78
-class cNetMeterStates : public tNetStates<cNet2dStates, cNetMeterState, 12, MeterType> {
+class cNetMeterStates : public tNetStates<cNet2dStates, cNetMeterState, NETKIND_METER, MeterType> {
 public: // size 0x8C
 	cHudBar m_bar; // 0x88
 	cNetMeterStates(int32 group, float x, float y, float width, float height); // 0x406740

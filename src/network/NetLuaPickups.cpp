@@ -27,12 +27,12 @@ CreatePickup(lua_State *L)
 	int32 quantity = lua_tonumber(L, 3);
 	cNetGame &game = gNetGame;
 	if ((game.m_flags & 1) == 0) {
-		if (model == gpModelIndices->MI_PICKUP_KILLFRENZY || model == gpModelIndices->MI_PICKUP_RACE[0] ||
-			model == gpModelIndices->MI_PICKUP_RACE[1] || model == gpModelIndices->MI_PICKUP_RACE[2])
+		if (model == gpModelIndices->MI_PICKUP_KILLFRENZY || model == gpModelIndices->MI_PICKUP_MEGADAMAGE ||
+			model == gpModelIndices->MI_PICKUP_REGENERATOR || model == gpModelIndices->MI_PICKUP_INVISIBLE)
 			return 1;
 	}
-	if (model == gpModelIndices->MI_PICKUP_KILLFRENZY || model == gpModelIndices->MI_PICKUP_RACE[0] ||
-		model == gpModelIndices->MI_PICKUP_RACE[1] || model == gpModelIndices->MI_PICKUP_RACE[2] ||
+	if (model == gpModelIndices->MI_PICKUP_KILLFRENZY || model == gpModelIndices->MI_PICKUP_MEGADAMAGE ||
+		model == gpModelIndices->MI_PICKUP_REGENERATOR || model == gpModelIndices->MI_PICKUP_INVISIBLE ||
 		model == gpModelIndices->MI_BRIEFCASE)
 		powerup = true;
 	int32 id = CPickups::GenerateNewOne(pos, model, powerup ? 15 : 2, quantity, 0, false, nil);

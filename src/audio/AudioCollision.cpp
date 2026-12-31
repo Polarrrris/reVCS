@@ -130,8 +130,13 @@ cAudioManager::ServiceCollisions()
 	m_sCollisionManager.Reset();
 }
 
-static const uint32 gOneShotCol[35] = { 117, 117, 106, 107, 112, 117, 95, 106, 116, 104, 99, 120, 116, 109, 108, 108,
-	110, 113, 115, 267, 127, 124, 129, 106, 106, 121, 117, 103, 65, 280, 93, 117, 105, 115, 117 };
+static const uint32 gOneShotCol[35] = { SFX_COL_TARMAC_1, SFX_COL_TARMAC_1, SFX_COL_GRASS_1, SFX_COL_GRAVEL_1,
+	SFX_COL_MUD_1, SFX_COL_TARMAC_1, SFX_COL_CAR_1, SFX_COL_GRASS_1, SFX_COL_SCAFFOLD_POLE_1, SFX_COL_GARAGE_DOOR_1,
+	SFX_COL_CAR_PANEL_1, SFX_COL_THICK_METAL_PLATE_1, SFX_COL_SCAFFOLD_POLE_1, SFX_COL_LAMP_POST_1, SFX_COL_HYDRANT_1,
+	SFX_COL_HYDRANT_1, SFX_COL_METAL_CHAIN_FENCE_1, SFX_COL_PED_1, SFX_COL_SAND_1, SFX_SPLASH_1, SFX_COL_WOOD_CRATES_1,
+	SFX_COL_WOOD_BENCH_1, SFX_COL_WOOD_SOLID_1, SFX_COL_GRASS_1, SFX_COL_GRASS_1, SFX_COL_VEG_1, SFX_COL_TARMAC_1,
+	SFX_COL_CONTAINER_1, SFX_CAR_IDLE_UNUSED, SFX_TYRE_BUMP, SFX_COL_CARDBOARD_1, SFX_COL_TARMAC_1, SFX_COL_GATE,
+	SFX_COL_SAND_1, SFX_COL_TARMAC_1 };
 
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
@@ -170,16 +175,16 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nSampleIndex = gOneShotCol[s1];
 				switch (m_sQueueSample.m_nSampleIndex) {
-				case 99: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[0] + i) % 4; break;
-				case 95: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[1] + i) % 4; break;
-				case 65: break;
-				case 117: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 3; break;
-				case 113: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[4] + i) % 2; break;
-				case 110: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 2; break;
-				case 121: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[2] + i) % 3; break;
-				case 124: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[1] + i) % 3; break;
-				case 93: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 2; break;
-				case 127: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[4] + i) % 2; break;
+				case SFX_COL_CAR_PANEL_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[0] + i) % 4; break;
+				case SFX_COL_CAR_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[1] + i) % 4; break;
+				case SFX_CAR_IDLE_UNUSED: break;
+				case SFX_COL_TARMAC_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 3; break;
+				case SFX_COL_PED_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[4] + i) % 2; break;
+				case SFX_COL_METAL_CHAIN_FENCE_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 2; break;
+				case SFX_COL_VEG_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[2] + i) % 3; break;
+				case SFX_COL_WOOD_BENCH_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[1] + i) % 3; break;
+				case SFX_COL_CARDBOARD_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[3] + i) % 2; break;
+				case SFX_COL_WOOD_CRATES_1: m_sQueueSample.m_nSampleIndex += (m_anRandomTable[4] + i) % 2; break;
 				}
 				switch (s1) {
 				case SURFACE_WATER:
@@ -200,7 +205,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 				if (counter >= 255)
 					counter = 44;
 				m_sQueueSample.m_vecPos = col.m_vecPosition;
-				m_sQueueSample.m_nBankIndex = 0;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_nLoopCount = 1;
@@ -228,7 +233,7 @@ cAudioManager::SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 coun
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = counter;
 				m_sQueueSample.m_vecPos = col.m_vecPosition;
-				m_sQueueSample.m_nBankIndex = 0;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 7;
 				m_sQueueSample.m_nLoopCount = 0;
@@ -251,13 +256,13 @@ cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollisio
 	if (audioCollision.m_bSurface1 == SURFACE_GRASS || audioCollision.m_bSurface2 == SURFACE_GRASS ||
 		audioCollision.m_bSurface1 == SURFACE_HEDGE || audioCollision.m_bSurface2 == SURFACE_HEDGE) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
-		m_sQueueSample.m_nSampleIndex = 239;
+		m_sQueueSample.m_nSampleIndex = SFX_RAIN;
 		m_sQueueSample.m_nFrequency = 13000.0f * ratio;
 		m_sQueueSample.m_nFrequency += 35000;
 		vol = 55.0f * ratio;
 	} else if (audioCollision.m_bSurface1 == SURFACE_WATER || audioCollision.m_bSurface2 == SURFACE_WATER) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
-		m_sQueueSample.m_nSampleIndex = 20;
+		m_sQueueSample.m_nSampleIndex = SFX_BOAT_WATER_LOOP;
 		m_sQueueSample.m_nFrequency = 6050.0f * ratio;
 		m_sQueueSample.m_nFrequency += 16000;
 		vol = 30.0f * ratio;
@@ -266,7 +271,7 @@ cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollisio
 		audioCollision.m_bSurface1 == SURFACE_SAND || audioCollision.m_bSurface2 == SURFACE_SAND ||
 		audioCollision.m_bSurface1 == SURFACE_SAND_BEACH || audioCollision.m_bSurface2 == SURFACE_SAND_BEACH) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
-		m_sQueueSample.m_nSampleIndex = 175;
+		m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
 		m_sQueueSample.m_nFrequency = 3000.0f * ratio;
 		m_sQueueSample.m_nFrequency += 5000;
 		vol = 55.0f * ratio;
@@ -274,7 +279,7 @@ cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollisio
 		return 0;
 	} else {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
-		m_sQueueSample.m_nSampleIndex = 252;
+		m_sQueueSample.m_nSampleIndex = SFX_SCRAPE_CAR_1;
 		m_sQueueSample.m_nFrequency = 10000.0f * ratio;
 		m_sQueueSample.m_nFrequency += 10000;
 		vol = 40.0f * ratio;
@@ -344,7 +349,7 @@ cAudioManager::SetUpBicycleCollisionSound(uint32 index, const cAudioCollision &c
 {
 	CEntity *entity = index == 0 ? col.m_pEntity1 : col.m_pEntity2;
 	if (entity && entity->IsVehicle() && ((CVehicle *)entity)->m_vehType == VEHICLE_TYPE_BICYCLE) {
-		m_sQueueSample.m_nSampleIndex = 15;
+		m_sQueueSample.m_nSampleIndex = SFX_BICYCLE_CRASH;
 		m_sQueueSample.m_nFrequency = 12000;
 	}
 }

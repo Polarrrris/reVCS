@@ -250,7 +250,7 @@ SetSaveData(SaveDataType *data)
 	data->m_entranceX = CRadar::Instance()->GetEntrance().x;
 	data->m_entranceY = CRadar::Instance()->GetEntrance().y;
 	data->m_entranceZ = CRadar::Instance()->GetEntrance().z;
-	data->m_date.SetToCurrentTime();
+	data->m_date.GetCurrentSystemTimeStamp();
 }
 
 void
@@ -340,7 +340,7 @@ CDate::Clear()
 }
 
 bool
-CDate::IsClear() const
+CDate::IsZero() const
 {
 	if (m_nSecond == 0 && m_nMinute == 0 && m_nHour == 0 && m_nDay == 0 && m_nMonth == 0 && m_nYear == 0)
 		return true;
@@ -359,7 +359,7 @@ CDate::IsValid() const
 #define ROUNDHACK(a) (((a) >> 4) * 10 + ((a) & 15))
 
 bool
-CDate::SetToCurrentTime()
+CDate::GetCurrentSystemTimeStamp()
 {
 	sceMcTblGetDir info;
 	sceCdCLOCK rtc;
@@ -701,7 +701,7 @@ ReadSlotDate(int32 slotID)
 		debug("Game save is of the wrong size\n");
 		return TheMemoryCard.nError;
 	}
-	if (!saveData.m_date.IsClear() && saveData.m_date.IsValid())
+	if (!saveData.m_date.IsZero() && saveData.m_date.IsValid())
 		TheMemoryCard.Cards[TheMemoryCard.CurrentCard].dates[slotID] = saveData.m_date;
 	else
 		TheMemoryCard.Cards[TheMemoryCard.CurrentCard].dates[slotID] = noDate;

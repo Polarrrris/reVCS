@@ -306,7 +306,7 @@ TiXmlDocument::LoadFile(const char *filename, TiXmlEncoding encoding)
 	value = filename;
 	cUmdFile *file = UmdOpen(value.c_str());
 	if (file) {
-		long length = UmdGetSize(file);
+		long length = UmdLength(file);
 		if (length == 0) {
 			UmdClose(file);
 			return false;

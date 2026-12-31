@@ -22,7 +22,7 @@ bool gBicycleSuspension = true; // 0x487410, name ours
 CBicycle::CBicycle(int32 id, uint8 CreatedBy) : CBike(id, CreatedBy)
 {
 	m_vehType = VEHICLE_TYPE_BICYCLE;
-	m_rideAnim.m_animGroup = (AssocGroupId)62;
+	m_rideAnim.m_animGroup = ASSOCGRP_BMX;
 	m_fJumpTimer = 0.0f;
 	m_fPedalSpeed = 0.0f;
 	m_fChassisLeanOffset = 0.0f;
@@ -110,7 +110,7 @@ CBicycle::ProcessStatus(int32 *flags, bool unkFlag)
 			ProcessJump();
 
 			CAnimBlendAssociation *sprintAssoc =
-				RslAnimBlendElementGroupGetAssociation((RslElementGroup *)pDriver->m_rslObject, ANIM_207);
+				RslAnimBlendElementGroupGetAssociation((RslElementGroup *)pDriver->m_rslObject, ANIM_BMX_SPRINT);
 			if (player->ControlButtonSprint(1) > 1.2f ||
 				player->GetButtonSprintResults(1) > 1.0f && sprintAssoc && sprintAssoc->blendAmount > 0.5f) {
 				bExtraSpeed = true;
@@ -287,7 +287,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 	unk_5E8[1] = 1;
 
 	CAnimBlendAssociation *jumpAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_205);
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BMX_BUNNYHOP);
 	if (jumpAssoc) {
 		m_fCrankAngle = (1.0f - jumpAssoc->blendAmount) * m_fCrankAngle + jumpAssoc->blendAmount * HALFPI;
 		m_fLeftPedalAngle = m_fRightPedalAngle = -m_fCrankAngle;
@@ -299,9 +299,9 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 
 	float speed = DotProduct(GetMoveSpeed(), GetForward());
 	CAnimBlendAssociation *rideAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_206);
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BMX_PEDAL);
 	CAnimBlendAssociation *sprintAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_207);
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BMX_SPRINT);
 	CAnimBlendAssociation *leftAssoc =
 		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEFT);
 	CAnimBlendAssociation *rightAssoc =
@@ -328,7 +328,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 		if (m_fPedalSpeed > 5.0f && speed < 2.5f) {
 			if (!sprintAssoc || sprintAssoc->blendAmount < 1.0f && sprintAssoc->blendDelta <= 0.0f) {
 				sprintAssoc = CAnimManager::Instance()->BlendAnimation(
-					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_207, 4.0f);
+					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_BMX_SPRINT, 4.0f);
 				started = true;
 			}
 			sprintAssoc->flags |= ASSOC_RUNNING;
@@ -342,7 +342,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 		} else if (m_fGasPedal != 0.0f || m_fPedalSpeed > 0.0f || GetStatus() == STATUS_SIMPLE) {
 			if (!rideAssoc || rideAssoc->blendAmount < 1.0f && rideAssoc->blendDelta <= 0.0f) {
 				rideAssoc = CAnimManager::Instance()->BlendAnimation(
-					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_206, 4.0f);
+					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_BMX_PEDAL, 4.0f);
 				started = true;
 			}
 			rideAssoc->flags |= ASSOC_RUNNING;
@@ -351,7 +351,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 			// rolling
 			if (!rideAssoc || rideAssoc->blendAmount < 1.0f && rideAssoc->blendDelta <= 0.0f) {
 				rideAssoc = CAnimManager::Instance()->BlendAnimation(
-					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_206, 4.0f);
+					(RslElementGroup *)rider->m_rslObject, m_rideAnim.m_animGroup, ANIM_BMX_PEDAL, 4.0f);
 				started = true;
 			}
 			rideAssoc->flags &= ~ASSOC_RUNNING;
@@ -447,7 +447,7 @@ CBicycle::ProcessJump()
 {
 	CAnimBlendAssociation *assoc = nil;
 	if (pDriver)
-		assoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)pDriver->m_rslObject, ANIM_205);
+		assoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)pDriver->m_rslObject, ANIM_BMX_BUNNYHOP);
 
 	if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer()) {
 		CPad *pad = CPad::GetPad(0);
@@ -457,7 +457,7 @@ CBicycle::ProcessJump()
 		if (pressed && !pad->ArePlayerControlsDisabled() && m_fJumpTimer == 0.0f) {
 			m_fJumpTimer += CTimer::GetTimeStep();
 			assoc = CAnimManager::Instance()->BlendAnimation(
-				(RslElementGroup *)pDriver->m_rslObject, m_rideAnim.m_animGroup, ANIM_205, 8.0f);
+				(RslElementGroup *)pDriver->m_rslObject, m_rideAnim.m_animGroup, ANIM_BMX_BUNNYHOP, 8.0f);
 			assoc->SetCurrentTime(0.0f);
 			assoc->flags &= ~ASSOC_RUNNING;
 		}
@@ -843,7 +843,7 @@ CBicycle::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = pDriver;
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {
@@ -874,7 +874,7 @@ CBicycle::PedStartOpeningDoor(CPed *ped, eDoors door)
 							(RslElementGroup *)ped->m_rslObject, ASSOCGRP_STD, ANIM_STD_BIKE_ELBOW_RHS));
 					ped->GetVehicleAnim()->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 					victim = GetPassenger(0);
-					unk_26C = -1;
+					m_nNetDriver = -1;
 				} else
 					ped->QuitEnteringCar();
 			} else {

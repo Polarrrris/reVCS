@@ -37,30 +37,30 @@ Surface(CNetVehicle *veh)
 static const struct {
 	int32 m_nIdle, m_nRev;
 } aNetEngineSamples[] = {
-	{ 58, 81 },
-	{ 54, 76 },
-	{ 54, 76 },
-	{ 58, 81 },
-	{ 64, 87 },
-	{ 54, 76 },
-	{ 54, 76 },
-	{ 58, 81 },
-	{ 58, 81 },
-	{ 58, 81 },
-	{ 58, 81 },
-	{ 52, 74 },
-	{ 52, 74 },
-	{ 52, 74 },
-	{ 52, 74 },
-	{ 52, 74 },
-	{ 62, 85 },
-	{ 62, 85 },
-	{ 62, 85 },
-	{ 62, 85 },
-	{ 58, 81 },
-	{ 65, 88 },
-	{ 65, 88 },
-	{ 65, 88 },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_HOTROD, SFX_CAR_REV_HOTROD },
+	{ SFX_CAR_IDLE_HOTROD, SFX_CAR_REV_HOTROD },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_TRUCK, SFX_CAR_REV_TRUCK },
+	{ SFX_CAR_IDLE_HOTROD, SFX_CAR_REV_HOTROD },
+	{ SFX_CAR_IDLE_HOTROD, SFX_CAR_REV_HOTROD },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_GOLF_CART, SFX_CAR_REV_GOLF_CART },
+	{ SFX_CAR_IDLE_GOLF_CART, SFX_CAR_REV_GOLF_CART },
+	{ SFX_CAR_IDLE_GOLF_CART, SFX_CAR_REV_GOLF_CART },
+	{ SFX_CAR_IDLE_GOLF_CART, SFX_CAR_REV_GOLF_CART },
+	{ SFX_CAR_IDLE_GOLF_CART, SFX_CAR_REV_GOLF_CART },
+	{ SFX_CAR_IDLE_SPORTS_BIKE, SFX_CAR_REV_SPORTS_BIKE },
+	{ SFX_CAR_IDLE_SPORTS_BIKE, SFX_CAR_REV_SPORTS_BIKE },
+	{ SFX_CAR_IDLE_SPORTS_BIKE, SFX_CAR_REV_SPORTS_BIKE },
+	{ SFX_CAR_IDLE_SPORTS_BIKE, SFX_CAR_REV_SPORTS_BIKE },
+	{ SFX_CAR_IDLE_PONTIAC, SFX_CAR_REV_PONTIAC },
+	{ SFX_CAR_IDLE_UNUSED, SFX_CAR_REV_UNUSED },
+	{ SFX_CAR_IDLE_UNUSED, SFX_CAR_REV_UNUSED },
+	{ SFX_CAR_IDLE_UNUSED, SFX_CAR_REV_UNUSED },
 };
 
 void
@@ -71,13 +71,13 @@ cAudioManager::ProcessNetVehicle(CPhysical *phys)
 		return;
 	cNetVehicleParams params;
 	switch (CGame::currArea) {
-	case 0:
-	case 2:
-	case 4:
-	case 13:
-	case 14:
-	case 15:
-	case 16: break;
+	case AREA_MAIN_MAP:
+	case AREA_MANSION:
+	case AREA_MALL:
+	case AREA_EVERYWHERE:
+	case AREA_DIRT:
+	case AREA_BLOOD:
+	case AREA_OVALRING: break;
 	default: return;
 	}
 	CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(veh->m_modelIndex);
@@ -161,16 +161,16 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		if (params.m_pTransmission) {
 			switch (params.m_pVehicle->m_modelIndex) {
-			case 229:
-			case -968:
-			case -969:
+			case MI_FAGGIO:
+			case MI_SCOOTER_968:
+			case MI_SCOOTER_969:
 				isMoped = true;
 				currentGear = params.m_pTransmission->nNumberOfGears;
 				break;
-			case -1000:
-			case 174:
-			case 184:
-			case 208:
+			case MI_CADDY_VC:
+			case MI_BAGGAGE:
+			case MI_CADDY:
+			case MI_BOBO:
 				isGolfCart = true;
 				currentGear = params.m_pTransmission->nNumberOfGears;
 				break;
@@ -309,7 +309,7 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 			}
 			if (isGolfCart) {
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nSampleIndex = 74;
+				m_sQueueSample.m_nSampleIndex = SFX_CAR_REV_GOLF_CART;
 				m_sQueueSample.m_nFrequency = freq + 20 * m_sQueueSample.m_nEntityIndex % 100;
 			} else {
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -317,7 +317,8 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 			}
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_bIs2D = FALSE;
-			if (m_sQueueSample.m_nSampleIndex == 64 || m_sQueueSample.m_nSampleIndex == 87)
+			if (m_sQueueSample.m_nSampleIndex == SFX_CAR_IDLE_TRUCK ||
+				m_sQueueSample.m_nSampleIndex == SFX_CAR_REV_TRUCK)
 				m_sQueueSample.m_nFrequency >>= 1;
 			m_sQueueSample.m_fSpeedMultiplier = 6.0f;
 			m_sQueueSample.m_nLoopCount = 0;
@@ -336,7 +337,7 @@ bool
 cAudioManager::ProcessNetReverseGear(cNetVehicleParams &params)
 {
 	if (params.m_fDistance < 30.0f * 30.0f) {
-		if (params.m_pVehicle->m_modelIndex == -1000)
+		if (params.m_pVehicle->m_modelIndex == MI_CADDY_VC)
 			return true;
 		if (params.m_pVehicle->GetState()->m_fGasPedal < 0.0f || params.m_pVehicle->GetState()->m_nCurrentGear == 0) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -349,10 +350,10 @@ cAudioManager::ProcessNetReverseGear(cNetVehicleParams &params)
 			if (m_sQueueSample.m_nVolume > 0) {
 				if (params.m_pVehicle->GetState()->m_fGasPedal < 0.0f) {
 					m_sQueueSample.m_nCounter = 61;
-					m_sQueueSample.m_nSampleIndex = 240;
+					m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR;
 				} else {
 					m_sQueueSample.m_nCounter = 62;
-					m_sQueueSample.m_nSampleIndex = 241;
+					m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR_2;
 				}
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
@@ -477,24 +478,24 @@ cAudioManager::ProcessNetVehicleSkidding(cNetVehicleParams &params)
 				if (m_sQueueSample.m_nVolume > 0) {
 					m_sQueueSample.m_nCounter = 3;
 					switch (Surface(params.m_pVehicle)) {
-					case 2:
-					case 25:
-						m_sQueueSample.m_nSampleIndex = 239;
+					case SURFACE_GRASS:
+					case SURFACE_HEDGE:
+						m_sQueueSample.m_nSampleIndex = SFX_RAIN;
 						m_sQueueSample.m_nFrequency = skidVal * 13000.0f + 35000.0f;
 						m_sQueueSample.m_nVolume >>= 2;
 						if (m_sQueueSample.m_nVolume == 0)
 							return true;
 						break;
-					case 3:
-					case 4:
-					case 18:
+					case SURFACE_GRAVEL:
+					case SURFACE_MUD_DRY:
+					case SURFACE_SAND:
 					case SURFACE_WATER:
-					case 33:
-						m_sQueueSample.m_nSampleIndex = 175;
+					case SURFACE_SAND_BEACH:
+						m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
 						m_sQueueSample.m_nFrequency = skidVal * 3000.0f + 5000.0f;
 						break;
 					default:
-						m_sQueueSample.m_nSampleIndex = 260;
+						m_sQueueSample.m_nSampleIndex = SFX_SKID;
 						m_sQueueSample.m_nFrequency = skidVal * 5000.0f + 11000.0f;
 						if (params.m_VehicleType == VEHICLE_TYPE_BIKE)
 							m_sQueueSample.m_nFrequency += 2000;
@@ -548,12 +549,12 @@ cAudioManager::ProcessNetVehicleRoadNoise(cNetVehicleParams &params)
 					m_sQueueSample.m_bIs2D = FALSE;
 					m_sQueueSample.m_nPriority = 3;
 					if (Surface(params.m_pVehicle) == SURFACE_WATER) {
-						m_sQueueSample.m_nSampleIndex = 20;
+						m_sQueueSample.m_nSampleIndex = SFX_BOAT_WATER_LOOP;
 						m_sQueueSample.m_nFrequency = 6050u * vol / 30 + 16000;
 					} else {
-						m_sQueueSample.m_nSampleIndex = 244;
+						m_sQueueSample.m_nSampleIndex = SFX_ROAD_NOISE;
 						float multiplier = m_sQueueSample.m_fDistance / 70.0f * 0.5f;
-						uint32 freq = SampleManager.GetSampleBaseFrequency(244);
+						uint32 freq = SampleManager.GetSampleBaseFrequency(SFX_ROAD_NOISE);
 						m_sQueueSample.m_nFrequency = 3 * freq / 4 + (uint32)(multiplier * freq);
 					}
 					m_sQueueSample.m_nLoopCount = 0;
@@ -576,20 +577,20 @@ cAudioManager::ProcessNetEngineDamage(cNetVehicleParams &params)
 {
 	uint8 vol;
 	if (params.m_fDistance < 30.0f * 30.0f) {
-		if (params.m_pVehicle->m_modelIndex == -1000)
+		if (params.m_pVehicle->m_modelIndex == MI_CADDY_VC)
 			return true;
 		if (params.m_pVehicle->GetState()->m_nStatus == STATUS_WRECKED)
 			return true;
 		if (params.m_pVehicle->GetState()->m_fHealth >= 390.0f)
 			return true;
 		if (params.m_pVehicle->GetState()->m_fHealth < 250.0f) {
-			m_sQueueSample.m_nSampleIndex = 68;
+			m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
 			m_sQueueSample.m_nPriority = 7;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(68);
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
 			vol = 60;
 		} else {
 			vol = 30;
-			m_sQueueSample.m_nSampleIndex = 220;
+			m_sQueueSample.m_nSampleIndex = SFX_PALM_TREE_LO;
 			m_sQueueSample.m_nPriority = 7;
 			m_sQueueSample.m_nFrequency = 27000;
 		}
@@ -652,7 +653,7 @@ cAudioManager::ProcessNetVehicleDoors(cNetVehicleParams &params)
 						m_sQueueSample.m_nVolume = ComputeVolume(vol, 40.0f, m_sQueueSample.m_fDistance);
 						if (m_sQueueSample.m_nVolume > 0) {
 							m_sQueueSample.m_nCounter = i + 6;
-							m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 4 + 99;
+							m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 4 + SFX_COL_CAR_PANEL_1;
 							m_sQueueSample.m_nFrequency =
 								SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) +
 								RandomDisplacement(1000);
@@ -717,7 +718,7 @@ cAudioManager::ProcessNetVehicleFlatTyre(cNetVehicleParams &params)
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nCounter = 95;
 				m_sQueueSample.m_nPriority = 5;
-				m_sQueueSample.m_nSampleIndex = 283;
+				m_sQueueSample.m_nSampleIndex = SFX_TYRE_BURST_L;
 				m_sQueueSample.m_nFrequency = (uint32)(modifier * 5500.0f) + 8000;
 				m_sQueueSample.m_MaxDistance = 30.0f;
 				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
@@ -738,7 +739,7 @@ cAudioManager::ProcessNetVehicleHorn(cNetVehicleParams &params)
 {
 	uint8 pattern = 0;
 	if (params.m_fDistance < 40.0f * 40.0f) {
-		if (params.m_pVehicle->m_modelIndex == 244 || params.m_pVehicle->m_modelIndex == 227)
+		if (params.m_pVehicle->m_modelIndex == MI_MRWHOOP || params.m_pVehicle->m_modelIndex == MI_AMBULAN)
 			return true;
 		if (params.m_pVehicle->GetState()->m_nCarHornTimer > 0) {
 			if (params.m_pVehicle->GetState()->m_nStatus != STATUS_PLAYER) {
@@ -791,14 +792,14 @@ cAudioManager::ProcessNetVehicleSiren(cNetVehicleParams &params)
 						return true;
 					if (params.m_pVehicle->GetState()->m_nCarHornTimer > 0 && params.m_nIndex != 194 - 170 &&
 						params.m_nIndex != 244 - 170) {
-						m_sQueueSample.m_nSampleIndex = 257;
+						m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
 						if (params.m_nIndex == 193 - 170)
 							m_sQueueSample.m_nFrequency = 12668;
 						else
-							m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(257);
+							m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
 						m_sQueueSample.m_nCounter = 60;
 					} else if (params.m_nIndex == 204 - 170) {
-						m_sQueueSample.m_nSampleIndex = 229;
+						m_sQueueSample.m_nSampleIndex = SFX_POLICE_SIREN_SLOW;
 						m_sQueueSample.m_nFrequency = 11440;
 					} else {
 						m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nSirenOrAlarmSample;
@@ -829,18 +830,18 @@ bool
 cAudioManager::NetVehicleUsesSiren(cNetVehicleParams &params)
 {
 	switch (params.m_pVehicle->m_modelIndex) {
-	case 191:
-	case 193:
-	case 194:
-	case 204:
-	case 207:
-	case 219:
-	case 227:
-	case 234:
-	case 244:
-	case -992:
-	case -934:
-	case -935: return true;
+	case MI_ELECTRAP:
+	case MI_FBICAR:
+	case MI_FIRETRUCK:
+	case MI_VICECHEE:
+	case MI_POLICE:
+	case MI_PREDATOR:
+	case MI_AMBULAN:
+	case MI_ENFORCER:
+	case MI_MRWHOOP:
+	case MI_SIREN_992:
+	case MI_SIREN_934:
+	case MI_SIREN_935: return true;
 	default: return false;
 	}
 }

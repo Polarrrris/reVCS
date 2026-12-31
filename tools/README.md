@@ -40,15 +40,15 @@ The executable contains no list of its functions. `names.csv` says for each of t
 
 | `source` | Functions | Meaning |
 |---|---|---|
-| `LCS` | 3,508 | The Android version of Liberty City Stories, the game before this one on the same engine, still has the names of its functions with class and parameters. Ours has the same class and name there, or a class that it is derived from (`note`) |
+| `LCS` | 3,536 | The Android version of Liberty City Stories, the game before this one on the same engine, still has the names of its functions with class and parameters. Ours has the same class and name there, or a class that it is derived from (`note`) |
 | `LCS, other class` | 65 | The same, but there the function belongs to another class (`note`) |
 | `executable` | 195 | The name stands in this game: nearly all are names under which the scripts of the network game call the function, two are from error messages |
 | `library` | 771 | Lua, zlib, TinyXML and STLport, from their public source |
-| `reVC` | 865 | From re3/reVC. 756 of them are script commands, whose names were known from GTA III and Vice City |
+| `reVC` | 863 | From re3/reVC. 756 of them are script commands, whose names were known from GTA III and Vice City |
 | `Sanny Builder` | 256 | Script commands, named by the community |
 | `compiler` | 137 | Made or named by the compiler |
-| `ours` | 3,415 | Named by us after what the function does. The original name is not known |
-| `none` | 98 | No name yet, only the address |
+| `ours` | 3,391 | Named by us after what the function does. The original name is not known |
+| `none` | 96 | No name yet, only the address |
 
 `class` says the same for the name of the class; constructors and destructors are named after it. An original name says what the programmers called a function, but that it belongs to this one is our conclusion from the code: "other parameters there" marks where the parameters are not those of Liberty City Stories. Names of variables and members are not listed.
 

@@ -363,7 +363,7 @@ public:
 	void *GrabFrontendMemory();
 	const sDynamic *HasInstanceOfModel(int32 id, int32 damaged); // 0x241A80: always nil now
 	void RenderDynamic(sDynamicItem *item); // 0x241A88
-	void ClearForFrame(); // 0x241B08 (the table calls it CRenderer::ClearForFrame)
+	void ClearDynamics(); // 0x241B08
 	void AddDynamic(const sDynamic *dynamic, const CMatrix *matrix);
 	bool IsAreaAvailable(int32 x, int32 y); // 0x242078
 	bool IsSectorAvailable(int32 x, int32 y); // 0x242198

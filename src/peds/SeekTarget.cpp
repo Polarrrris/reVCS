@@ -54,10 +54,10 @@ void
 CSeekTarget::Clear()
 {
 	bDone = false;
-	bUnk4_2 = false;
+	bHasObstacle = false;
 	bUnk4_3 = false;
 	bChanged = false;
-	bUnk4_5 = false;
+	bTestLoops = false;
 	m_next = SEEK_TARGET_NO_INDEX;
 	m_prev = SEEK_TARGET_NO_INDEX;
 }

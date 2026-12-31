@@ -41,6 +41,6 @@ public:
 	bool IsScriptFireExtinguished(int16);
 	void RemoveScriptFire(int16);
 	void RemoveAllScriptFires();
-	void ExtinguishAll(); // 0x2BF0E0, new, name ours
+	void ExtinguishAll(); // 0x2BF0E0, new
 };
 extern CFireManager gFireManager;

@@ -14,7 +14,7 @@ CSeekTargetEntity::CSeekTargetEntity() : CSeekTarget(SEEK_TARGET_ENTITY)
 	m_offset.x = 0.0f;
 	m_offset.y = 0.0f;
 	m_entity = NULL;
-	unk_1C = NULL;
+	m_secondEntity = NULL;
 	bReadPos = true;
 	bMoved = true;
 	bHasOffset = false;
@@ -26,7 +26,7 @@ CSeekTargetEntity::CSeekTargetEntity() : CSeekTarget(SEEK_TARGET_ENTITY)
 CSeekTargetEntity::CSeekTargetEntity(CEntity *entity) : CSeekTarget(SEEK_TARGET_ENTITY), m_offset(0.0f, 0.0f)
 {
 	m_entity = NULL;
-	unk_1C = NULL;
+	m_secondEntity = NULL;
 	bReadPos = true;
 	bMoved = true;
 	bHasOffset = false;
@@ -41,10 +41,10 @@ CSeekTargetEntity::Clear()
 {
 	if (m_entity)
 		m_entity->CleanUpOldReference(&m_entity);
-	if (unk_1C)
-		unk_1C->CleanUpOldReference(&unk_1C);
+	if (m_secondEntity)
+		m_secondEntity->CleanUpOldReference(&m_secondEntity);
 	m_entity = NULL;
-	unk_1C = NULL;
+	m_secondEntity = NULL;
 	CSeekTarget::Clear();
 }
 
@@ -69,7 +69,7 @@ CSeekTargetEntity::~CSeekTargetEntity()
 {
 	if (m_entity)
 		m_entity->CleanUpOldReference(&m_entity);
-	ClearUnk1C();
+	ClearSecondEntity();
 }
 
 CVector
@@ -176,7 +176,7 @@ CSeekTargetEntity::Leave()
 			SetChanged();
 		}
 	}
-	ClearUnk1C();
+	ClearSecondEntity();
 }
 
 void
@@ -211,7 +211,7 @@ CSeekTargetEntity::ProcessEnd(CSeekWay *way, sSeekState *state)
 		state->m_result = 0;
 		return;
 	}
-	if (SEEK(state)->GetKind2() != 0 && SEEK(state)->IsNext(this))
+	if (SEEK(state)->GetObstaclePhase() != SEEKPHASE_NONE && SEEK(state)->IsNext(this))
 		state->m_result = 0;
 	CSeekTarget::ProcessEnd(way, state);
 }

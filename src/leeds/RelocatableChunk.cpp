@@ -130,7 +130,7 @@ cRelocatableChunk::Fixup(const sChunkHeader &header, void *data)
 void
 cRelocatableChunk::ReleaseRelocations(sChunkHeader *header)
 {
-	cMainMemoryManager::Instance()->Reallocate(header, header->dataSize, false);
+	cMainMemoryManager::Instance()->Realloc(header, header->dataSize, false);
 }
 
 }

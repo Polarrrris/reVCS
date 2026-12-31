@@ -24,7 +24,7 @@ PickupType() // 0x47AAB8
 {
 	return (void *)PickupType;
 }
-class cNetPickupStates : public tNetStates<cNetPedStates, cNetPickupState, 7, PickupType> {
+class cNetPickupStates : public tNetStates<cNetPedStates, cNetPickupState, NETKIND_PICKUP, PickupType> {
 public: // vtable 0x490AA0, size 0xA0
 	int32 m_id; // 0x88, of the pickup, or -1
 	uint8 m_type; // 0x8C, ePickupType

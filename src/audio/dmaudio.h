@@ -65,7 +65,7 @@ public:
 	void ShutUpPlayerTalking(uint8 state);
 	void SetPlayerStatusComments(int32 state); // 0x2FAD50, name ours
 	void KeepMissionAudio(int32 slot);
-	uint32 GetRadioPosition(); // 2FAD90, name ours
+	uint32 GetRadioPosition(); // 2FAD90
 	void SetPedVoice(int32 pedHandle, int32 voice); // 2FADB0, name ours
 	int32 SetPausedByOS(bool paused);
 	uint8 IsAudioInitialised();

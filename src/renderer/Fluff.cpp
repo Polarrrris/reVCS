@@ -681,7 +681,7 @@ CPlaneTrail::Render(float visibility)
 	if (numVerts > 1) {
 		REPLAY(ReplayKey((uintptr)this);)
 		if (Draw3DBegin(TempVertexBuffer, numVerts, nil, 0x18)) {
-			Draw3DIndexedPrimitive(2, TrailIndices, (numVerts - 1) * 2);
+			Draw3DIndexedPrimitive(rslPRIMTYPEPOLYLINE, TrailIndices, (numVerts - 1) * 2);
 			Draw3DEnd();
 		}
 		REPLAY(ReplayKey(0);)

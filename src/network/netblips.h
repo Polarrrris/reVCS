@@ -16,7 +16,7 @@ BlipType()
 	return (void *)BlipType;
 }
 // vtable 0x490E40; its base 0x490EA0
-class cNetBlipStates : public tNetStates<cNetPedStates, cNetBlipState, 5, BlipType> {
+class cNetBlipStates : public tNetStates<cNetPedStates, cNetBlipState, NETKIND_BLIP, BlipType> {
 public:
 	int32 m_blip; // 0x88, index in CRadar::ms_RadarTrace, -1: none
 	cNetBlipStates(int32 blip); // 0x330A38

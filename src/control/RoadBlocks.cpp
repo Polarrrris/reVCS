@@ -147,9 +147,9 @@ CRoadBlocks::GenerateRoadBlockCopsForCar(CVehicle *pVehicle, int32 roadBlockType
 			copType = COP_ARMY;
 			modelInfoId = MI_ARMY;
 			break;
-		case MI_POLICEBIKE: // (sic) the model of the bike
-			copType = (eCopType)6;
-			modelInfoId = MI_POLICEBIKE;
+		case MI_ELECTRAP: // (sic) the model of the bike
+			copType = COP_BIKE;
+			modelInfoId = MI_ELECTRAP;
 			break;
 		default:
 			copType = COP_STREET;

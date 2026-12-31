@@ -7,137 +7,137 @@ class cPedTalk {
 public: // 0x51C650
 	// 157FC0, picks the function by the model (numbers from 10000: the player)
 	uint32 GetTalkSfx(CPed *ped, uint16 sound);
-	uint32 GetModel120TalkSfx(CPed *ped, uint16 sound); // 158DE0
-	uint32 GetModel121TalkSfx(CPed *ped, uint16 sound); // 158EB0
+	uint32 GetAlbertoTalkSfx(CPed *ped, uint16 sound); // 158DE0
+	uint32 GetArmanTalkSfx(CPed *ped, uint16 sound); // 158EB0
 	uint32 unk_158F68(CPed *ped, uint16 sound); // 158F68
-	uint32 GetModel97TalkSfx(CPed *ped, uint16 sound); // 159088
-	uint32 GetModel98TalkSfx(CPed *ped, uint16 sound); // 159200
-	uint32 GetModel122TalkSfx(CPed *ped, uint16 sound); // 159378
-	uint32 GetModel47TalkSfx(CPed *ped, uint16 sound); // 159450
-	uint32 GetModel43TalkSfx(CPed *ped, uint16 sound); // 1595C8
-	uint32 GetModel39TalkSfx(CPed *ped, uint16 sound); // 159740
-	uint32 GetModel51TalkSfx(CPed *ped, uint16 sound); // 1598B8
-	uint32 GetModel45TalkSfx(CPed *ped, uint16 sound); // 159A30
-	uint32 GetModel50TalkSfx(CPed *ped, uint16 sound); // 159BA8
-	uint32 GetModel42TalkSfx(CPed *ped, uint16 sound); // 159D20
-	uint32 GetModel38TalkSfx(CPed *ped, uint16 sound); // 159E98
-	uint32 GetModel101TalkSfx(CPed *ped, uint16 sound); // 15A010
+	uint32 GetGang4ATalkSfx(CPed *ped, uint16 sound); // 159088
+	uint32 GetGang4BTalkSfx(CPed *ped, uint16 sound); // 159200
+	uint32 GetBarryTalkSfx(CPed *ped, uint16 sound); // 159378
+	uint32 GetBFOBETalkSfx(CPed *ped, uint16 sound); // 159450
+	uint32 GetBFORITalkSfx(CPed *ped, uint16 sound); // 1595C8
+	uint32 GetBFOSTTalkSfx(CPed *ped, uint16 sound); // 159740
+	uint32 GetBFOTRTalkSfx(CPed *ped, uint16 sound); // 1598B8
+	uint32 GetBFYBETalkSfx(CPed *ped, uint16 sound); // 159A30
+	uint32 GetBFYPRTalkSfx(CPed *ped, uint16 sound); // 159BA8
+	uint32 GetBFYRITalkSfx(CPed *ped, uint16 sound); // 159D20
+	uint32 GetBFYSTTalkSfx(CPed *ped, uint16 sound); // 159E98
+	uint32 GetGang6ATalkSfx(CPed *ped, uint16 sound); // 15A010
 	uint32 unk_15A188(CPed *ped, uint16 sound); // 15A188
 	uint32 unk_15A2F0(CPed *ped, uint16 sound); // 15A2F0
-	uint32 GetModel119TalkSfx(CPed *ped, uint16 sound); // 15A460
-	uint32 GetModel48TalkSfx(CPed *ped, uint16 sound); // 15A580
-	uint32 GetModel36TalkSfx(CPed *ped, uint16 sound); // 15A6F8
-	uint32 GetModel41TalkSfx(CPed *ped, uint16 sound); // 15A870
-	uint32 GetModel52TalkSfx(CPed *ped, uint16 sound); // 15A9E8
-	uint32 GetModel54TalkSfx(CPed *ped, uint16 sound); // 15AB60
-	uint32 GetModel46TalkSfx(CPed *ped, uint16 sound); // 15ACD8
-	uint32 GetModel49TalkSfx(CPed *ped, uint16 sound); // 15AE50
-	uint32 GetModel37TalkSfx(CPed *ped, uint16 sound); // 15AFC8
-	uint32 GetModel53TalkSfx(CPed *ped, uint16 sound); // 15B140
-	uint32 GetModel44TalkSfx(CPed *ped, uint16 sound); // 15B2B8
-	uint32 GetModel40TalkSfx(CPed *ped, uint16 sound); // 15B430
+	uint32 GetBCOPTalkSfx(CPed *ped, uint16 sound); // 15A460
+	uint32 GetBMOBETalkSfx(CPed *ped, uint16 sound); // 15A580
+	uint32 GetBMODKTalkSfx(CPed *ped, uint16 sound); // 15A6F8
+	uint32 GetBMOSTTalkSfx(CPed *ped, uint16 sound); // 15A870
+	uint32 GetBMOTRTalkSfx(CPed *ped, uint16 sound); // 15A9E8
+	uint32 GetBMYBBTalkSfx(CPed *ped, uint16 sound); // 15AB60
+	uint32 GetBMYBETalkSfx(CPed *ped, uint16 sound); // 15ACD8
+	uint32 GetBMYBUTalkSfx(CPed *ped, uint16 sound); // 15AE50
+	uint32 GetBMYCRTalkSfx(CPed *ped, uint16 sound); // 15AFC8
+	uint32 GetBMYPITalkSfx(CPed *ped, uint16 sound); // 15B140
+	uint32 GetBMYRITalkSfx(CPed *ped, uint16 sound); // 15B2B8
+	uint32 GetBMYSTTalkSfx(CPed *ped, uint16 sound); // 15B430
 	uint32 GetCharacter2TalkSfx(CPed *ped, uint16 sound); // 15B5A8
-	uint32 GetModel93TalkSfx(CPed *ped, uint16 sound); // 15B680
-	uint32 GetModel94TalkSfx(CPed *ped, uint16 sound); // 15B7F8
+	uint32 GetGang2ATalkSfx(CPed *ped, uint16 sound); // 15B680
+	uint32 GetGang2BTalkSfx(CPed *ped, uint16 sound); // 15B7F8
 	uint32 GetCharacter3TalkSfx(CPed *ped, uint16 sound); // 15B970
-	uint32 GetModel8ATalkSfx(CPed *ped, uint16 sound); // 15BA48
+	uint32 GetCopATalkSfx(CPed *ped, uint16 sound); // 15BA48
 	uint32 unk_15BB68(CPed *ped, uint16 sound); // 15BB68
-	uint32 GetModel8BTalkSfx(CPed *ped, uint16 sound); // 15BCA0
-	uint32 GetModel8CTalkSfx(CPed *ped, uint16 sound); // 15BDC0
-	uint32 GetModel8DTalkSfx(CPed *ped, uint16 sound); // 15BEF0
-	uint32 GetModel8ETalkSfx(CPed *ped, uint16 sound); // 15C010
-	uint32 GetModel91TalkSfx(CPed *ped, uint16 sound); // 15C148
-	uint32 GetModel92TalkSfx(CPed *ped, uint16 sound); // 15C2B0
+	uint32 GetCopBTalkSfx(CPed *ped, uint16 sound); // 15BCA0
+	uint32 GetCopCTalkSfx(CPed *ped, uint16 sound); // 15BDC0
+	uint32 GetCopDTalkSfx(CPed *ped, uint16 sound); // 15BEF0
+	uint32 GetCopETalkSfx(CPed *ped, uint16 sound); // 15C010
+	uint32 GetGang1ATalkSfx(CPed *ped, uint16 sound); // 15C148
+	uint32 GetGang1BTalkSfx(CPed *ped, uint16 sound); // 15C2B0
 	uint32 GetCharacter4TalkSfx(CPed *ped, uint16 sound); // 15C428
 	uint32 GetCharacter5TalkSfx(CPed *ped, uint16 sound); // 15C4F8
-	uint32 GetModel128TalkSfx(CPed *ped, uint16 sound); // 15C5C8
-	uint32 GetModel109TalkSfx(CPed *ped, uint16 sound); // 15C698
-	uint32 GetModel110TalkSfx(CPed *ped, uint16 sound); // 15C800
+	uint32 GetDiazTalkSfx(CPed *ped, uint16 sound); // 15C5C8
+	uint32 GetDiaggATalkSfx(CPed *ped, uint16 sound); // 15C698
+	uint32 GetDiaggBTalkSfx(CPed *ped, uint16 sound); // 15C800
 	uint32 GetCharacter6TalkSfx(CPed *ped, uint16 sound); // 15C970
 	uint32 GetCharacter7TalkSfx(CPed *ped, uint16 sound); // 15CA40
 	uint32 GetCharacter8TalkSfx(CPed *ped, uint16 sound); // 15CB10
 	uint32 GetCharacter9TalkSfx(CPed *ped, uint16 sound); // 15CBF0
-	uint32 GetModel13TalkSfx(CPed *ped, uint16 sound); // 15CC80
-	uint32 GetModel124TalkSfx(CPed *ped, uint16 sound); // 15CDD0
-	uint32 GetModel111TalkSfx(CPed *ped, uint16 sound); // 15CEA0
-	uint32 GetModel112TalkSfx(CPed *ped, uint16 sound); // 15D018
+	uint32 GetFiremanTalkSfx(CPed *ped, uint16 sound); // 15CC80
+	uint32 GetBryTalkSfx(CPed *ped, uint16 sound); // 15CDD0
+	uint32 GetGonggATalkSfx(CPed *ped, uint16 sound); // 15CEA0
+	uint32 GetGonggBTalkSfx(CPed *ped, uint16 sound); // 15D018
 	uint32 GetCharacter10TalkSfx(CPed *ped, uint16 sound); // 15D1A0
 	uint32 GetCharacter11TalkSfx(CPed *ped, uint16 sound); // 15D270
 	uint32 unk_15D340(CPed *ped, uint16 sound); // 15D340
 	uint32 GetCharacter12TalkSfx(CPed *ped, uint16 sound); // 15D428
-	uint32 GetModel25TalkSfx(CPed *ped, uint16 sound); // 15D510
-	uint32 GetModel21TalkSfx(CPed *ped, uint16 sound); // 15D688
-	uint32 GetModel17TalkSfx(CPed *ped, uint16 sound); // 15D7E8
-	uint32 GetModel32TalkSfx(CPed *ped, uint16 sound); // 15D960
-	uint32 GetModel24TalkSfx(CPed *ped, uint16 sound); // 15DAD8
-	uint32 GetModel28TalkSfx(CPed *ped, uint16 sound); // 15DC50
-	uint32 GetModel30TalkSfx(CPed *ped, uint16 sound); // 15DDC8
-	uint32 GetModel29TalkSfx(CPed *ped, uint16 sound); // 15DF40
-	uint32 GetModel31TalkSfx(CPed *ped, uint16 sound); // 15E0B8
-	uint32 GetModel20TalkSfx(CPed *ped, uint16 sound); // 15E230
-	uint32 GetModel16TalkSfx(CPed *ped, uint16 sound); // 15E3A8
-	uint32 GetModel107TalkSfx(CPed *ped, uint16 sound); // 15E520
-	uint32 GetModel108TalkSfx(CPed *ped, uint16 sound); // 15E698
+	uint32 GetHFOBETalkSfx(CPed *ped, uint16 sound); // 15D510
+	uint32 GetHFORITalkSfx(CPed *ped, uint16 sound); // 15D688
+	uint32 GetHFOSTTalkSfx(CPed *ped, uint16 sound); // 15D7E8
+	uint32 GetHFOTRTalkSfx(CPed *ped, uint16 sound); // 15D960
+	uint32 GetHFYBETalkSfx(CPed *ped, uint16 sound); // 15DAD8
+	uint32 GetHFYBUTalkSfx(CPed *ped, uint16 sound); // 15DC50
+	uint32 GetHFYCGTalkSfx(CPed *ped, uint16 sound); // 15DDC8
+	uint32 GetHFYMDTalkSfx(CPed *ped, uint16 sound); // 15DF40
+	uint32 GetHFYPRTalkSfx(CPed *ped, uint16 sound); // 15E0B8
+	uint32 GetHFYRITalkSfx(CPed *ped, uint16 sound); // 15E230
+	uint32 GetHFYSTTalkSfx(CPed *ped, uint16 sound); // 15E3A8
+	uint32 GetGang9ATalkSfx(CPed *ped, uint16 sound); // 15E520
+	uint32 GetGang9BTalkSfx(CPed *ped, uint16 sound); // 15E698
 	uint32 GetCharacter13TalkSfx(CPed *ped, uint16 sound); // 15E7F8
-	uint32 GetModel133ATalkSfx(CPed *ped, uint16 sound); // 15E8C8
-	uint32 GetModel133BTalkSfx(CPed *ped, uint16 sound); // 15E998
-	uint32 GetModel27TalkSfx(CPed *ped, uint16 sound); // 15EA70
-	uint32 GetModel35TalkSfx(CPed *ped, uint16 sound); // 15EBE8
-	uint32 GetModel23TalkSfx(CPed *ped, uint16 sound); // 15ED60
-	uint32 GetModel19TalkSfx(CPed *ped, uint16 sound); // 15EED8
-	uint32 GetModel33TalkSfx(CPed *ped, uint16 sound); // 15F028
-	uint32 GetModel34TalkSfx(CPed *ped, uint16 sound); // 15F1A0
-	uint32 GetModel26TalkSfx(CPed *ped, uint16 sound); // 15F318
-	uint32 GetModel22TalkSfx(CPed *ped, uint16 sound); // 15F490
-	uint32 GetModel18TalkSfx(CPed *ped, uint16 sound); // 15F608
+	uint32 GetHitmanATalkSfx(CPed *ped, uint16 sound); // 15E8C8
+	uint32 GetHitmanBTalkSfx(CPed *ped, uint16 sound); // 15E998
+	uint32 GetHMOBETalkSfx(CPed *ped, uint16 sound); // 15EA70
+	uint32 GetHMOCATalkSfx(CPed *ped, uint16 sound); // 15EBE8
+	uint32 GetHMORITalkSfx(CPed *ped, uint16 sound); // 15ED60
+	uint32 GetHMOSTTalkSfx(CPed *ped, uint16 sound); // 15EED8
+	uint32 GetHMOTRTalkSfx(CPed *ped, uint16 sound); // 15F028
+	uint32 GetHMYAPTalkSfx(CPed *ped, uint16 sound); // 15F1A0
+	uint32 GetHMYBETalkSfx(CPed *ped, uint16 sound); // 15F318
+	uint32 GetHMYRITalkSfx(CPed *ped, uint16 sound); // 15F490
+	uint32 GetHMYSTTalkSfx(CPed *ped, uint16 sound); // 15F608
 	uint32 GetCharacter14TalkSfx(CPed *ped, uint16 sound); // 15F780
-	uint32 GetModel135TalkSfx(CPed *ped, uint16 sound); // 15F868
+	uint32 GetJerryTalkSfx(CPed *ped, uint16 sound); // 15F868
 	uint32 GetCharacter15TalkSfx(CPed *ped, uint16 sound); // 15F940
 	uint32 GetCharacter16TalkSfx(CPed *ped, uint16 sound); // 15FA10
-	uint32 GetModel87TalkSfx(CPed *ped, uint16 sound); // 15FAE0
-	uint32 GetModel88TalkSfx(CPed *ped, uint16 sound); // 15FC58
-	uint32 GetModel138TalkSfx(CPed *ped, uint16 sound); // 15FDD0
-	uint32 GetModel89TalkSfx(CPed *ped, uint16 sound); // 15FEA0
-	uint32 GetModel90TalkSfx(CPed *ped, uint16 sound); // 160018
-	uint32 GetModel142TalkSfx(CPed *ped, uint16 sound); // 160198
-	uint32 GetModel103TalkSfx(CPed *ped, uint16 sound); // 160268
-	uint32 GetModel104TalkSfx(CPed *ped, uint16 sound); // 1603E0
-	uint32 GetModel143TalkSfx(CPed *ped, uint16 sound); // 160540
-	uint32 GetModel113TalkSfx(CPed *ped, uint16 sound); // 160610
-	uint32 GetModel114TalkSfx(CPed *ped, uint16 sound); // 160788
-	uint32 GetModel12ATalkSfx(CPed *ped, uint16 sound); // 160908
-	uint32 GetModel12BTalkSfx(CPed *ped, uint16 sound); // 1609C0
+	uint32 GetJFOTOTalkSfx(CPed *ped, uint16 sound); // 15FAE0
+	uint32 GetJMOTOTalkSfx(CPed *ped, uint16 sound); // 15FC58
+	uint32 GetLouTalkSfx(CPed *ped, uint16 sound); // 15FDD0
+	uint32 GetPGang7ATalkSfx(CPed *ped, uint16 sound); // 15FEA0
+	uint32 GetPGang7BTalkSfx(CPed *ped, uint16 sound); // 160018
+	uint32 GetMartyTalkSfx(CPed *ped, uint16 sound); // 160198
+	uint32 GetGang7ATalkSfx(CPed *ped, uint16 sound); // 160268
+	uint32 GetGang7BTalkSfx(CPed *ped, uint16 sound); // 1603E0
+	uint32 GetShpkpr3TalkSfx(CPed *ped, uint16 sound); // 160540
+	uint32 GetMenggATalkSfx(CPed *ped, uint16 sound); // 160610
+	uint32 GetMenggBTalkSfx(CPed *ped, uint16 sound); // 160788
+	uint32 GetMedicATalkSfx(CPed *ped, uint16 sound); // 160908
+	uint32 GetMedicBTalkSfx(CPed *ped, uint16 sound); // 1609C0
 	uint32 GetCharacter17TalkSfx(CPed *ped, uint16 sound); // 160A40
-	uint32 GetModel147TalkSfx(CPed *ped, uint16 sound); // 160B10
-	uint32 GetModel146TalkSfx(CPed *ped, uint16 sound); // 160BE0
-	uint32 GetModel149TalkSfx(CPed *ped, uint16 sound); // 160CB0
-	uint32 GetModel148TalkSfx(CPed *ped, uint16 sound); // 160D80
+	uint32 GetPhilTalkSfx(CPed *ped, uint16 sound); // 160B10
+	uint32 GetPhcolTalkSfx(CPed *ped, uint16 sound); // 160BE0
+	uint32 GetRenopTalkSfx(CPed *ped, uint16 sound); // 160CB0
+	uint32 GetReniTalkSfx(CPed *ped, uint16 sound); // 160D80
 	uint32 GetCharacter18TalkSfx(CPed *ped, uint16 sound); // 160E50
-	uint32 GetModel99TalkSfx(CPed *ped, uint16 sound); // 160F28
-	uint32 GetModel100TalkSfx(CPed *ped, uint16 sound); // 1610A0
+	uint32 GetGang5ATalkSfx(CPed *ped, uint16 sound); // 160F28
+	uint32 GetGang5BTalkSfx(CPed *ped, uint16 sound); // 1610A0
 	uint32 GetCharacter19TalkSfx(CPed *ped, uint16 sound); // 161218
 	uint32 GetCharacter20TalkSfx(CPed *ped, uint16 sound); // 161270
 	uint32 GetCharacter21TalkSfx(CPed *ped, uint16 sound); // 1612C8
 	uint32 GetCharacter22TalkSfx(CPed *ped, uint16 sound); // 161320
-	uint32 GetModel95TalkSfx(CPed *ped, uint16 sound); // 161378
-	uint32 GetModel96TalkSfx(CPed *ped, uint16 sound); // 161448
-	uint32 GetModel152ATalkSfx(CPed *ped, uint16 sound); // 161518
-	uint32 GetModel152BTalkSfx(CPed *ped, uint16 sound); // 1615E8
-	uint32 GetModel152CTalkSfx(CPed *ped, uint16 sound); // 1616B8
-	uint32 GetModel152DTalkSfx(CPed *ped, uint16 sound); // 161788
-	uint32 GetModel144TalkSfx(CPed *ped, uint16 sound); // 161858
-	uint32 GetModel145TalkSfx(CPed *ped, uint16 sound); // 161928
+	uint32 GetGang3ATalkSfx(CPed *ped, uint16 sound); // 161378
+	uint32 GetGang3BTalkSfx(CPed *ped, uint16 sound); // 161448
+	uint32 GetShopkprATalkSfx(CPed *ped, uint16 sound); // 161518
+	uint32 GetShopkprBTalkSfx(CPed *ped, uint16 sound); // 1615E8
+	uint32 GetShopkprCTalkSfx(CPed *ped, uint16 sound); // 1616B8
+	uint32 GetShopkprDTalkSfx(CPed *ped, uint16 sound); // 161788
+	uint32 GetGaybiaTalkSfx(CPed *ped, uint16 sound); // 161858
+	uint32 GetGaybibTalkSfx(CPed *ped, uint16 sound); // 161928
 	uint32 unk_1619F8(CPed *ped, uint16 sound); // 1619F8
 	uint32 unk_161B70(CPed *ped, uint16 sound); // 161B70
 	uint32 GetCharacter23TalkSfx(CPed *ped, uint16 sound); // 161CE8
 	uint32 GetCharacter24TalkSfx(CPed *ped, uint16 sound); // 161DB8
-	uint32 GetModel9ATalkSfx(CPed *ped, uint16 sound); // 161E88
-	uint32 GetModel9BTalkSfx(CPed *ped, uint16 sound); // 161F50
-	uint32 GetModel150ATalkSfx(CPed *ped, uint16 sound); // 162018
-	uint32 GetModel150BTalkSfx(CPed *ped, uint16 sound); // 1620E8
+	uint32 GetSwatATalkSfx(CPed *ped, uint16 sound); // 161E88
+	uint32 GetSwatBTalkSfx(CPed *ped, uint16 sound); // 161F50
+	uint32 GetRobberATalkSfx(CPed *ped, uint16 sound); // 162018
+	uint32 GetRobberBTalkSfx(CPed *ped, uint16 sound); // 1620E8
 	uint32 GetCharacter25TalkSfx(CPed *ped, uint16 sound); // 1621B8
 	uint32 GetCharacter26TalkSfx(CPed *ped, uint16 sound); // 162288
-	uint32 GetModel153TalkSfx(CPed *ped, uint16 sound); // 162358
+	uint32 GetUmberTalkSfx(CPed *ped, uint16 sound); // 162358
 	uint32 GetPlayerAngry0TalkSfx(CPed *ped, uint16 sound); // 162438
 	uint32 GetPlayerCalm0TalkSfx(CPed *ped, uint16 sound); // 1625E0
 	uint32 GetPlayerPissedOff0TalkSfx(CPed *ped, uint16 sound); // 162760
@@ -151,40 +151,40 @@ public: // 0x51C650
 	uint32 GetPlayerPissedOff1TalkSfx(CPed *ped, uint16 sound); // 1633B0
 	uint32 GetPlayerWisecracking1TalkSfx(CPed *ped, uint16 sound); // 163548
 	uint32 GetCharacter27TalkSfx(CPed *ped, uint16 sound); // 1636B0
-	uint32 GetModel66TalkSfx(CPed *ped, uint16 sound); // 163780
-	uint32 GetModel69TalkSfx(CPed *ped, uint16 sound); // 1638F8
-	uint32 GetModel61TalkSfx(CPed *ped, uint16 sound); // 163A70
-	uint32 GetModel86TalkSfx(CPed *ped, uint16 sound); // 163BE8
-	uint32 GetModel57TalkSfx(CPed *ped, uint16 sound); // 163D60
-	uint32 GetModel77TalkSfx(CPed *ped, uint16 sound); // 163ED8
-	uint32 GetModel64TalkSfx(CPed *ped, uint16 sound); // 164050
-	uint32 GetModel73TalkSfx(CPed *ped, uint16 sound); // 1641C8
-	uint32 GetModel81TalkSfx(CPed *ped, uint16 sound); // 164340
-	uint32 GetModel71TalkSfx(CPed *ped, uint16 sound); // 1644B8
+	uint32 GetWFOBETalkSfx(CPed *ped, uint16 sound); // 163780
+	uint32 GetWFOGOTalkSfx(CPed *ped, uint16 sound); // 1638F8
+	uint32 GetWFORITalkSfx(CPed *ped, uint16 sound); // 163A70
+	uint32 GetWFOSHTalkSfx(CPed *ped, uint16 sound); // 163BE8
+	uint32 GetWFOSTTalkSfx(CPed *ped, uint16 sound); // 163D60
+	uint32 GetWFOTRTalkSfx(CPed *ped, uint16 sound); // 163ED8
+	uint32 GetWFYBETalkSfx(CPed *ped, uint16 sound); // 164050
+	uint32 GetWFYBUTalkSfx(CPed *ped, uint16 sound); // 1641C8
+	uint32 GetWFYJGTalkSfx(CPed *ped, uint16 sound); // 164340
+	uint32 GetWFYLGTalkSfx(CPed *ped, uint16 sound); // 1644B8
 	uint32 unk_164630(CPed *ped, uint16 sound); // 164630
-	uint32 GetModel60TalkSfx(CPed *ped, uint16 sound); // 1647A8
-	uint32 GetModel85TalkSfx(CPed *ped, uint16 sound); // 164920
-	uint32 GetModel83TalkSfx(CPed *ped, uint16 sound); // 164A98
-	uint32 GetModel56TalkSfx(CPed *ped, uint16 sound); // 164C00
-	uint32 GetModel14TalkSfx(CPed *ped, uint16 sound); // 164D78
-	uint32 GetModel67TalkSfx(CPed *ped, uint16 sound); // 164EF0
-	uint32 GetModel75TalkSfx(CPed *ped, uint16 sound); // 165068
-	uint32 GetModel80TalkSfx(CPed *ped, uint16 sound); // 1651E0
-	uint32 GetModel70TalkSfx(CPed *ped, uint16 sound); // 165330
-	uint32 GetModel63TalkSfx(CPed *ped, uint16 sound); // 1654A8
-	uint32 GetModel59TalkSfx(CPed *ped, uint16 sound); // 165620
-	uint32 GetModel78TalkSfx(CPed *ped, uint16 sound); // 165798
-	uint32 GetModel65TalkSfx(CPed *ped, uint16 sound); // 165910
-	uint32 GetModel74TalkSfx(CPed *ped, uint16 sound); // 165A88
-	uint32 GetModel55TalkSfx(CPed *ped, uint16 sound); // 165C00
-	uint32 GetModel68TalkSfx(CPed *ped, uint16 sound); // 165D78
+	uint32 GetWFYRITalkSfx(CPed *ped, uint16 sound); // 1647A8
+	uint32 GetWFYSHTalkSfx(CPed *ped, uint16 sound); // 164920
+	uint32 GetWFYSKTalkSfx(CPed *ped, uint16 sound); // 164A98
+	uint32 GetWFYSTTalkSfx(CPed *ped, uint16 sound); // 164C00
+	uint32 GetMale01TalkSfx(CPed *ped, uint16 sound); // 164D78
+	uint32 GetWMOBETalkSfx(CPed *ped, uint16 sound); // 164EF0
+	uint32 GetWMOBUTalkSfx(CPed *ped, uint16 sound); // 165068
+	uint32 GetWMOCATalkSfx(CPed *ped, uint16 sound); // 1651E0
+	uint32 GetWMOGOTalkSfx(CPed *ped, uint16 sound); // 165330
+	uint32 GetWMORITalkSfx(CPed *ped, uint16 sound); // 1654A8
+	uint32 GetWMOSTTalkSfx(CPed *ped, uint16 sound); // 165620
+	uint32 GetWMOTRTalkSfx(CPed *ped, uint16 sound); // 165798
+	uint32 GetWMYBETalkSfx(CPed *ped, uint16 sound); // 165910
+	uint32 GetWMYBUTalkSfx(CPed *ped, uint16 sound); // 165A88
+	uint32 GetWMYCRTalkSfx(CPed *ped, uint16 sound); // 165C00
+	uint32 GetWMYCWTalkSfx(CPed *ped, uint16 sound); // 165D78
 	uint32 unk_165EF0(CPed *ped, uint16 sound); // 165EF0
-	uint32 GetModel82TalkSfx(CPed *ped, uint16 sound); // 166068
-	uint32 GetModel72TalkSfx(CPed *ped, uint16 sound); // 1661E0
-	uint32 GetModel79TalkSfx(CPed *ped, uint16 sound); // 166358
-	uint32 GetModel62TalkSfx(CPed *ped, uint16 sound); // 1664D0
-	uint32 GetModel84TalkSfx(CPed *ped, uint16 sound); // 166648
-	uint32 GetModel58TalkSfx(CPed *ped, uint16 sound); // 1667C0
+	uint32 GetWMYJGTalkSfx(CPed *ped, uint16 sound); // 166068
+	uint32 GetWMYLGTalkSfx(CPed *ped, uint16 sound); // 1661E0
+	uint32 GetWMYPITalkSfx(CPed *ped, uint16 sound); // 166358
+	uint32 GetWMYRITalkSfx(CPed *ped, uint16 sound); // 1664D0
+	uint32 GetWMYSKTalkSfx(CPed *ped, uint16 sound); // 166648
+	uint32 GetWMYSTTalkSfx(CPed *ped, uint16 sound); // 1667C0
 	uint32 GetCharacter29TalkSfx(CPed *ped, uint16 sound); // 166938
 	uint32 GetCharacter28TalkSfx(CPed *ped, uint16 sound); // 166A08
 };

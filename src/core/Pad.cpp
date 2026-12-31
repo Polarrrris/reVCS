@@ -39,32 +39,6 @@
 	CStats::CheatedCount += 1000; \
 	CPad::bHasPlayerCheated = true
 
-enum {
-	MI_BRASS_KNUCKLES = 331,
-	MI_KNIFE = 335,
-	MI_KATANA = 340,
-	MI_CHAINSAW,
-	MI_COLT45 = 346,
-	MI_PYTHON,
-	MI_RUGER,
-	MI_SPAS12_SHOTGUN = 350,
-	MI_STUBBY_SHOTGUN,
-	MI_M4,
-	MI_TEC9,
-	MI_UZI,
-	MI_SILENCEDINGRAM,
-	MI_MP5,
-	// order of Vice City
-	MI_SNIPERRIFLE,
-	MI_LASERSCOPE,
-	MI_ROCKETLAUNCHER,
-	MI_FLAMETHROWER,
-	MI_M60,
-	MI_MINIGUN,
-	MI_BOMB,
-	MI_MINIGUN2 = 366
-};
-
 extern bool gMultiplayerCheat1, gMultiplayerCheat2, gMultiplayerCheat3, gMultiplayerCheat4; // 3d02dc..3d02e8
 #include "cheatkeys.h"
 extern bool gGlassCarsCheat, gTopsyTurvyCheat;
@@ -91,7 +65,6 @@ Abs(const int16 &x)
 	return x < 0 ? -x : x;
 }
 extern bool gbLoadingSplash; // Main.cpp
-enum { MI_198 = 198, MI_251 = 251, MI_275 = 275 }; // a plane, a car with a weapon that moves (?), a quad (?)
 
 void
 ActivatePedThreat()
@@ -810,7 +783,7 @@ CPad::Update(int16 pad)
 	if (pad != 0)
 		return;
 	bObsoleteControllerMessage = false;
-	DeviceManager.Update();
+	DeviceManager.Refresh();
 	int16 id;
 	int16 ext_id;
 	int16 state;
@@ -1089,11 +1062,11 @@ CPad::DoCheats(int16)
 		AddToCheatString('S');
 	if (DPadUpJustDown())
 		AddToCheatString('U');
-	if (GetDPadDownJustDown())
+	if (DPadDownJustDown())
 		AddToCheatString('D');
-	if (GetDPadLeftJustDown())
+	if (DPadLeftJustDown())
 		AddToCheatString('L');
-	if (GetDPadRightJustDown_())
+	if (DPadRightJustDown())
 		AddToCheatString('R');
 	if (GetLeftShoulder1JustDown())
 		AddToCheatString('1');
@@ -1157,7 +1130,7 @@ CPad::GetSteeringLeftRight()
 		CVehicle *vehicle = FindPlayerVehicle();
 		if (vehicle &&
 			(vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-				vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_198))
+				vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_HOVERCR))
 			return SteeringLeftRightBuffer[DrunkDrivingBufferUsed] + sDrift;
 		if (NewState.LeftShoulder1)
 			return 0;
@@ -1209,7 +1182,7 @@ CPad::GetTurretUpDown()
 	if (ArePlayerControlsDisabled())
 		return 0;
 	CVehicle *vehicle = FindPlayerVehicle();
-	if (vehicle && vehicle->GetModelIndex() != MI_251)
+	if (vehicle && vehicle->GetModelIndex() != MI_FORKLIFT)
 		return 0;
 	return (GetDPadDown() - GetDPadUp()) / 2;
 }
@@ -1303,7 +1276,7 @@ CPad::GetLookLeft()
 	CVehicle *vehicle = FindPlayerVehicle();
 	if (vehicle &&
 		(vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-			vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_198))
+			vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_HOVERCR))
 		return !NewState.RightShoulder2 && NewState.LeftShoulder2;
 	switch (Mode) {
 	case 0:
@@ -1332,7 +1305,7 @@ CPad::GetLookRight()
 	CVehicle *vehicle = FindPlayerVehicle();
 	if (vehicle &&
 		(vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-			vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_198))
+			vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_HOVERCR))
 		return NewState.RightShoulder2 && !NewState.LeftShoulder2;
 	switch (Mode) {
 	case 0:
@@ -1370,7 +1343,8 @@ CPad::GetLookBehindForCar()
 		CVehicle *vehicle = FindPlayerVehicle();
 		if (vehicle &&
 			(vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
-				vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE && vehicle->GetModelIndex() != MI_198)) {
+				vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE &&
+					vehicle->GetModelIndex() != MI_HOVERCR)) {
 			bool left = NewState.LeftShoulder1 || OldState.LeftShoulder1;
 			bool right = NewState.RightShoulder1 || OldState.RightShoulder1;
 			return left && right;
@@ -1385,7 +1359,7 @@ CPad::GetLookBehindForCar()
 bool
 CPad::GetLookBehindForPed()
 {
-	if (CGame::currArea != 0)
+	if (CGame::currArea != AREA_MAIN_MAP)
 		return false;
 	if (ArePlayerControlsDisabled())
 		return false;
@@ -1449,7 +1423,7 @@ CPad::GetHandBrake()
 	case 2:
 	case 3: {
 		CVehicle *vehicle = FindPlayerVehicle();
-		if (vehicle && vehicle->GetModelIndex() == MI_275)
+		if (vehicle && vehicle->GetModelIndex() == MI_HUNTER)
 			return NewState.Cross && NewState.Square;
 		return NewState.RightShoulder1;
 	}
@@ -1481,7 +1455,7 @@ CPad::GetExitVehicle()
 {
 	if (ArePlayerControlsDisabled())
 		return false;
-	if (unk_98 != 0)
+	if (bHoldVehicle != 0)
 		return false;
 	if (JustOutOfFrontend != 0)
 		return false;
@@ -1499,7 +1473,7 @@ CPad::ExitVehicleJustDown()
 		return false;
 	if (JustOutOfFrontend != 0)
 		return false;
-	if (unk_98 != 0)
+	if (bHoldVehicle != 0)
 		return false;
 	return NewState.Triangle && !OldState.Triangle;
 }
@@ -1562,7 +1536,7 @@ CPad::CycleCameraModeDownJustDown()
 	case 0:
 	case 2:
 	case 3: return false;
-	case 1: return GetDPadDownJustDown();
+	case 1: return DPadDownJustDown();
 	}
 	return false;
 }
@@ -1819,14 +1793,14 @@ CPad::IsCrossHeld()
 bool
 CPad::GuiSelect()
 {
-	if (GetAnaloguePadLeft() || GetDPadLeftJustDown())
+	if (GetAnaloguePadLeft() || DPadLeftJustDown())
 		return true;
 	return false;
 }
 bool
 CPad::GuiBack()
 {
-	if (GetAnaloguePadRight() || GetDPadRightJustDown_())
+	if (GetAnaloguePadRight() || DPadRightJustDown())
 		return true;
 	return false;
 }
@@ -1840,7 +1814,7 @@ CPad::GuiUp()
 bool
 CPad::GetSkipCutscene()
 {
-	if (GetAnaloguePadDown() || GetDPadDownJustDown())
+	if (GetAnaloguePadDown() || DPadDownJustDown())
 		return true;
 	return false;
 }
@@ -1931,7 +1905,7 @@ CPad::PrintErrorMessage()
 	if (bShow && !CGame::playingIntro) {
 		CSprite2d::DrawRect(CRect(0.0f, 76.0f, 480.0f, 196.0f), CRGBA(50, 50, 50, 210), true);
 		CFont::SetScale(0.75f);
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(2);
 		CFont::SetColour(cColour(255, 255, 200, 200));
@@ -2057,35 +2031,35 @@ CPad::DPadUpJustDown()
 	return NewState.DPadUp && !OldState.DPadUp;
 }
 bool
-CPad::GetDPadDownJustDown()
+CPad::DPadDownJustDown()
 {
 	if (m_bSwapNippleAndDPad)
 		return NewState.LeftStickDown && !OldState.LeftStickDown;
 	return NewState.DPadDown && !OldState.DPadDown;
 }
 bool
-CPad::GetDPadLeftJustDown()
+CPad::DPadLeftJustDown()
 {
 	if (m_bSwapNippleAndDPad)
 		return NewState.LeftStickLeft && !OldState.LeftStickLeft;
 	return NewState.DPadLeft && !OldState.DPadLeft;
 }
 bool
-CPad::GetDPadLeftJustUp()
+CPad::DPadLeftJustUp()
 {
 	if (m_bSwapNippleAndDPad)
 		return !NewState.LeftStickLeft && OldState.LeftStickLeft;
 	return !NewState.DPadLeft && OldState.DPadLeft;
 }
 bool
-CPad::GetDPadRightJustDown_()
+CPad::DPadRightJustDown()
 {
 	if (m_bSwapNippleAndDPad)
 		return NewState.LeftStickRight && !OldState.LeftStickRight;
 	return NewState.DPadRight && !OldState.DPadRight;
 }
 bool
-CPad::GetDPadRightJustUp()
+CPad::DPadRightJustUp()
 {
 	if (m_bSwapNippleAndDPad)
 		return !NewState.LeftStickRight && OldState.LeftStickRight;

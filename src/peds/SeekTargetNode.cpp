@@ -26,14 +26,14 @@ GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
 CSeekTargetNode::CSeekTargetNode() : CSeekTarget(SEEK_TARGET_NODE)
 {
 	m_node = SEEK_TARGET_NO_INDEX;
-	bUnk10_16 = false;
+	bOnLane = false;
 }
 
 void
 CSeekTargetNode::SetNode(uint16 node)
 {
 	m_node = node;
-	bUnk10_16 = false;
+	bOnLane = false;
 	UpdateHeight();
 }
 
@@ -68,7 +68,7 @@ CSeekTargetNode::GetPositionOnLink()
 	side.y = pos2.x - pos1.x;
 	side.x = pos1.y - pos2.y;
 	side.z = 0.0f;
-	side *= offset * bUnk10_20 / side.Magnitude();
+	side *= offset * bHasLaneOffset / side.Magnitude();
 	pos += side;
 	return pos;
 }
@@ -77,7 +77,7 @@ CVector
 CSeekTargetNode::GetPosition()
 {
 	CVector pos;
-	if (bUnk10_16)
+	if (bOnLane)
 		pos = GetPositionOnLink();
 	else
 		pos = gpThePaths->m_pathNodes[m_node].GetPosition();

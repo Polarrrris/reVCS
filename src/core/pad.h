@@ -26,7 +26,7 @@ public: // 0xBC
 	uint16 Mode;   // 0x92
 	int16 ShakeDur;   // 0x94
 	uint16 DisablePlayerControls; // 0x96
-	uint8 unk_98;   // no leaving of vehicles while it is set
+	uint8 bHoldVehicle; // name ours: the vehicle brakes and cannot be left; never set
 	uint8 ShakeFreq;  // 0x99
 	enum { HORNHISTORY_SIZE = 8 };
 	uint8 bHornHistory[HORNHISTORY_SIZE];  // 0x9A
@@ -78,11 +78,11 @@ public: // 0xBC
 	bool GetTriangleJustUp();
 	bool GetCrossJustDown();
 	// 172b30..172c30
-	bool GetDPadDownJustDown();
-	bool GetDPadLeftJustDown();
-	bool GetDPadLeftJustUp();
-	bool GetDPadRightJustDown_();
-	bool GetDPadRightJustUp();
+	bool DPadDownJustDown();
+	bool DPadLeftJustDown();
+	bool DPadLeftJustUp();
+	bool DPadRightJustDown();
+	bool DPadRightJustUp();
 	bool CycleCameraModeJustDown(); // 171cd8, not in the tables
 	bool GetLeftShockJustDown() { return NewState.RightShock && !OldState.RightShock; } // 0x30, so really the right one
 	bool GetDPadRightJustDown() { return NewState.Cross && !OldState.Cross; } // 0x2A, so really the cross

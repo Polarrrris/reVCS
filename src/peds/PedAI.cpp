@@ -390,7 +390,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			veh->GetDriver()->bBusJacked = true;
 			veh->bIsBeingCarJacked = false;
 			CPed *driver = veh->GetDriver();
-			driver->SetPedState((PedState)1);
+			driver->SetPedState(PED_IDLE);
 			veh->SetDriver(NULL);
 			driver->SetPedState(PED_DRIVING);
 			PedSetInCarCB(NULL, ped);
@@ -465,7 +465,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 	CVehicleDoorInfo info(veh, ped->m_vehDoor);
 	CPedVehicleAnim anim(ped, veh, info.m_door);
-	bool swingDoor = !veh->bIsBus && !veh->UsesGetInAnim78();
+	bool swingDoor = !veh->bIsBus && !veh->UsesJumpInAnims();
 	if (swingDoor)
 		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_CLOSE_DOOR_LHS, 1.0f);
 	if (veh->Damage.GetDoorStatus(info.m_door) == DOOR_STATUS_SWINGING)
@@ -549,7 +549,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	veh->m_nStaticFrames = 0;
 	veh->SetMoveSpeed(veh->m_vecMoveSpeed + CVector(0.001f, 0.001f, 0.001f));
 	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
-	if (!veh->bIsBus && !veh->UsesGetInAnim78())
+	if (!veh->bIsBus && !veh->UsesJumpInAnims())
 		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
 	if (veh) {
 		CVehicleDoorInfo info(veh, ped->m_vehDoor);
@@ -564,8 +564,8 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			case PEDTYPE_PLAYER4: pad = CPad::GetPad(3); break;
 			default: pad = NULL; break;
 			}
-			bool engineIsIntact =
-				veh->m_vehType == VEHICLE_TYPE_CAR && ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225u;
+			bool engineIsIntact = veh->m_vehType == VEHICLE_TYPE_CAR &&
+				((CAutomobile *)veh)->Damage.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE;
 			if ((!pad->ArePlayerControlsDisabled() && veh->m_nDoorLock != CARLOCK_FORCE_SHUT_DOORS &&
 					(pad->GetTarget() || pad->GetLeftStickX() || pad->GetLeftStickY() || pad->GetDPadUp() ||
 						pad->GetDPadDown() || pad->GetDPadLeft() || pad->GetDPadRight())) ||
@@ -603,7 +603,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 	float seatPosMult;
 	float animTime, animLength, animFraction; // used for several things
 
-	if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() == 412) { // sits on the other side
+	if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() == ANIM_HELI_BAIL) { // sits on the other side
 		CVector pos =
 			((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex()))->GetFrontSeatPosn();
 		pos.x = -pos.x;
@@ -646,8 +646,8 @@ CPed::LineUpPedWithCar(uint32 phase)
 			}
 		} else if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_BACK) {
 			float blendTime = 0.35f;
-			if (m_pMyVehicle->GetModelIndex() == 229 || m_pMyVehicle->GetModelIndex() == 232 ||
-				m_pMyVehicle->GetModelIndex() == 231)
+			if (m_pMyVehicle->GetModelIndex() == MI_FAGGIO || m_pMyVehicle->GetModelIndex() == MI_FREEWAY ||
+				m_pMyVehicle->GetModelIndex() == MI_ANGEL)
 				blendTime = 0.55f;
 			if (autoZPos.z > GetPosition().z)
 				GetMatrix().pz += (autoZPos.z - GetMatrix().pz) * (GetVehicleAnim()->GetCurrentTime() / blendTime);
@@ -712,15 +712,15 @@ CPed::LineUpPedWithCar(uint32 phase)
 			animTime = Max(0.0f, animLength * 0.5f - animTime);
 			seatPosMult = animTime / animLength;
 			break;
-		case ANIM_STD_80:
-		case ANIM_STD_81:
+		case ANIM_STD_ATV_JUMP_OUT_LHS:
+		case ANIM_STD_ATV_JUMP_OUT_RHS:
 			animTime = GetVehicleAnim()->currentTime;
 			animLength = GetVehicleAnim()->GetTotalLength();
 			animTime = Max(0.0f, animLength * 0.5f - animTime);
 			seatPosMult = 1.0f - animTime / animLength;
 			break;
-		case ANIM_STD_78:
-		case ANIM_STD_79:
+		case ANIM_STD_CAR_JUMP_IN_LHS:
+		case ANIM_STD_CAR_JUMP_IN_RHS:
 		case ANIM_STD_VAN_GET_IN_REAR_LHS:
 		case ANIM_STD_VAN_GET_IN_REAR_RHS:
 			animTime = GetVehicleAnim()->currentTime;
@@ -755,8 +755,8 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_STD_VAN_GET_OUT_REAR_RHS:
 		case ANIM_BIKE_GETOFF_LHS:
 		case ANIM_BIKE_GETOFF_RHS:
-		case ANIM_212:
-		case ANIM_213:
+		case ANIM_JETSKI_GETOFF_LHS:
+		case ANIM_JETSKI_GETOFF_RHS:
 			animTime = GetVehicleAnim()->currentTime;
 			animLength = GetVehicleAnim()->GetTotalLength();
 			seatPosMult = animTime / animLength;
@@ -820,8 +820,10 @@ CPed::LineUpPedWithCar(uint32 phase)
 			if (GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_LHS ||
 				GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_RHS)
 				bikeBlend = 1.0f - seatPosMult;
-			else if (GetVehicleAnim()->GetAnimId() == ANIM_208 || GetVehicleAnim()->GetAnimId() == ANIM_209 ||
-				GetVehicleAnim()->GetAnimId() == ANIM_212 || GetVehicleAnim()->GetAnimId() == ANIM_213)
+			else if (GetVehicleAnim()->GetAnimId() == ANIM_JETSKI_ON_LHS ||
+				GetVehicleAnim()->GetAnimId() == ANIM_JETSKI_ON_RHS ||
+				GetVehicleAnim()->GetAnimId() == ANIM_JETSKI_GETOFF_LHS ||
+				GetVehicleAnim()->GetAnimId() == ANIM_JETSKI_GETOFF_RHS)
 				bikeBlend = 0.0f;
 			else if (GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_LHS ||
 				GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_RHS)
@@ -949,7 +951,7 @@ CPed::SetCarJack(CVehicle *car)
 		info.m_occupant = car->pDriver;
 	if (!(IsPlayer() || GetObjective() == OBJECTIVE_KILL_CHAR_ANY_MEANS ||
 			GetObjective() == OBJECTIVE_KILL_CHAR_ON_FOOT || CharCreatedBy == MISSION_CHAR ||
-			(car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != -950)))
+			(car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO)))
 		return;
 	if (info.m_occupant->IsPedDoingDriveByShooting())
 		return;
@@ -1134,22 +1136,22 @@ CPed::DoBumpNoiseWhenPassengerPulledOut()
 	float animTime = GetVehicleAnim()->currentTime; // not used
 	if (GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_RHS && GetVehicleAnim()->currentTime > 0.6f) {
 		m_bBumpNoiseDone = 1;
-		DMAudio.PlayOneShot(m_audioEntityId, 187, 3.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_187, 3.0f);
 	} else if (GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LO_RHS && GetVehicleAnim()->currentTime > 1.2f) {
 		m_bBumpNoiseDone = 1;
-		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_188, 3.0f);
 	} else if (GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LHS && GetVehicleAnim()->currentTime > 0.4f) {
 		m_bBumpNoiseDone = 1;
-		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_188, 3.0f);
 	} else if (GetVehicleAnim()->animId == ANIM_STD_JACKEDCAR_LO_LHS && GetVehicleAnim()->currentTime > 1.2f) {
 		m_bBumpNoiseDone = 1;
-		DMAudio.PlayOneShot(m_audioEntityId, 188, 3.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_188, 3.0f);
 	} else if (GetVehicleAnim()->animId == ANIM_STD_QUICKJACKED && GetVehicleAnim()->currentTime > 1.6f) {
 		m_bBumpNoiseDone = 1;
-		DMAudio.PlayOneShot(m_audioEntityId, 207, 3.0f);
-		DMAudio.PlayOneShot(m_audioEntityId, 33, 1.0f);
-		DMAudio.PlayOneShot(m_audioEntityId, 34, 1.0f);
-		Say(138);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_GOLF_CLUB_SWING, 3.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_STEP_START, 1.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_STEP_END, 1.0f);
+		Say(SOUND_PED_DEFEND);
 	}
 }
 
@@ -1661,8 +1663,8 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		GetVehicleAnim()->SetFinishCallback(PedSetOutCarCB, this);
 		HoldPosition();
 	} else {
-		if (veh->UsesGetInAnim78() && !canJumpOut)
-			anim.Add(VEHICLEACTION_14);
+		if (veh->UsesJumpInAnims() && !canJumpOut)
+			anim.Add(VEHICLEACTION_JUMP_OUT);
 		else
 			anim.Add(VEHICLEACTION_GET_OUT);
 		if (!canJumpOut && !bBusJacked)
@@ -1701,8 +1703,8 @@ CPed::ExitCar()
 	float animTime = GetVehicleAnim()->currentTime;
 	if (exitAnim == ANIM_BIKE_GETOFF_BACK) {
 		float knockOffTime = 0.35f;
-		if (m_pMyVehicle->GetModelIndex() == 229 || m_pMyVehicle->GetModelIndex() == 232 ||
-			m_pMyVehicle->GetModelIndex() == 231)
+		if (m_pMyVehicle->GetModelIndex() == MI_FAGGIO || m_pMyVehicle->GetModelIndex() == MI_FREEWAY ||
+			m_pMyVehicle->GetModelIndex() == MI_ANGEL)
 			knockOffTime = 0.55f;
 		if (animTime > knockOffTime && m_pMyVehicle && m_pMyVehicle->IsBikeType())
 			((CBike *)m_pMyVehicle)->KnockOffRider(WEAPONTYPE_UNARMED, 0, this, false);
@@ -1782,8 +1784,8 @@ CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, CPed *ped)
 			seatOffset = veh->pHandling->fSeatOffsetDistance;
 			if (veh->bLowVehicle)
 				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-			else if (veh->UsesGetInAnim78())
-				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_78);
+			else if (veh->UsesJumpInAnims())
+				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_LHS);
 			else
 				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
 		}
@@ -2009,7 +2011,7 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 		m_vehDoor = CAR_DOOR_RF;
 		posToOpen = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF, this);
 		return true;
-	case 194:
+	case MI_FIRETRUCK:
 		if (bOnlySitsInRear)
 			return false;
 		if (veh->GetPassenger(0))
@@ -2382,7 +2384,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 	}
 	if (attackerPed && attackerPed->IsPlayer() &&
 		(attackerPed->GetPedState() == PED_CARJACK || attackerPed->InVehicle())) {
-		if (attackerPed->m_pMyVehicle && attackerPed->m_pMyVehicle->GetModelIndex() == -957)
+		if (attackerPed->m_pMyVehicle && attackerPed->m_pMyVehicle->GetModelIndex() == MI_TOPFUN_VC)
 			return;
 		int16 lastVehicle;
 		CEntity *vehicles[8];
@@ -2760,8 +2762,8 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 			seatOffset = veh->pHandling->fSeatOffsetDistance * seatPosMult;
 			if (veh->bLowVehicle)
 				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-			else if (veh->UsesGetInAnim78())
-				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_78);
+			else if (veh->UsesJumpInAnims())
+				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_JUMP_IN_LHS);
 			else
 				vehDoorOffset = *PedAnimInfo->GetOffset(ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
 		}

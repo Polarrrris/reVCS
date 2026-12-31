@@ -28,7 +28,7 @@ cPedFightAI::ResetMove()
 	bSoundPlayed = false;
 	ClearHits();
 	if (m_opponent && m_opponent->IsPed()) {
-		if (GetFight((CPed *)m_opponent)->unk_125F78() == true)
+		if (GetFight((CPed *)m_opponent)->IsInShovedFall() == true)
 			return;
 	}
 	bWasPushed = false;
@@ -80,22 +80,24 @@ cPedFightAI::CheckKeys(sFightMove *move, uint8 n, sFightKeys *keys)
 		sFightKey *key = &next->m_keys[i];
 		uint32 state;
 		if (keys->m_released & 1 << key->m_key)
-			state = 2;
+			state = FIGHTKEY_RELEASED;
 		else if (keys->m_pressed & 1 << key->m_key)
-			state = 5;
+			state = FIGHTKEY_HELD | FIGHTKEY_PRESSED;
 		else if (keys->m_held & 1 << key->m_key)
-			state = 1;
+			state = FIGHTKEY_HELD;
 		else
 			state = 0;
 		switch (key->m_state) {
-		case 4: return state == 1 || state == 5;
-		case 7: return state == 7 || state == 5;
-		case 0: return state == 1;
-		case 1: return state == 3;
-		case 2: return state == 5;
-		case 3: return state == 7;
-		case 5: return state == 0;
-		case 6: return !(state & 4);
+		case WISH_DOWN: return state == FIGHTKEY_HELD || state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
+		case WISH_PRESSED_OR_TAPPED:
+			return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED | FIGHTKEY_PRESSED) ||
+				state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
+		case WISH_HELD: return state == FIGHTKEY_HELD;
+		case WISH_HELD_AND_RELEASED: return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED);
+		case WISH_PRESSED: return state == (FIGHTKEY_HELD | FIGHTKEY_PRESSED);
+		case WISH_TAPPED: return state == (FIGHTKEY_HELD | FIGHTKEY_RELEASED | FIGHTKEY_PRESSED);
+		case WISH_UP: return state == 0;
+		case WISH_NOT_PRESSED: return !(state & FIGHTKEY_PRESSED);
 		}
 	}
 	return true;
@@ -139,7 +141,7 @@ cPedFightAI::ChooseNextMove(sFightKeys *keys, CPed *ped)
 			list[num].m_length = 0;
 			list[num].m_rest = 254 - now;
 		}
-		if (ok && gpFightMoves->GetSpecial(SPECIALMOVE_2) == next->m_move)
+		if (ok && gpFightMoves->GetSpecial(SPECIALMOVE_ROUNDHOUSE) == next->m_move)
 			ok = false;
 		if (ok && CheckNextMove(move, i, ped) != 0)
 			ok = false;
@@ -249,27 +251,27 @@ cPedFightAI::GetKeyTimes(sFightMove *move, uint8 n, uint8 *from, uint8 *length, 
 	uint8 first = next->m_keys[0].m_from;
 	uint8 end = next->m_keys[next->m_numKeys - 1].m_to;
 	uint8 last = next->m_keys[next->m_numKeys - 1].m_from;
-	if (next->bUnk0F_4) {
+	if (next->bTimesOfMove) {
 		*from = first;
-		if (next->bUnk0F_5)
+		if (next->bKeysInOrder)
 			*length = last - first;
 		else
 			*length = end - first;
 	} else {
 		*from = 0;
-		if (next->bUnk0F_5)
+		if (next->bKeysInOrder)
 			*length = 2;
 		else
 			*length = end;
 	}
-	if (next->bUnk0F_4) {
+	if (next->bTimesOfMove) {
 		if (*from + *length < now)
 			possible = false;
 	} else if (move->GetNext(0)->m_move != GetMove()) {
 		if (254 - (*from + *length) < now)
 			possible = false;
 	}
-	if (next->bUnk0F_3 || !possible)
+	if (next->bAtOnce || !possible)
 		*rest = 0;
 	else
 		*rest = 254 - *from - *length - now;

@@ -555,14 +555,14 @@ CGame::Process()
 bool
 CGame::CanSeeOutSideFromCurrArea()
 {
-	return currArea == AREA_MAIN_MAP || currArea == 4 || currArea == 2 || currArea == 1;
+	return currArea == AREA_MAIN_MAP || currArea == AREA_MALL || currArea == AREA_MANSION || currArea == AREA_HOTEL;
 }
 
 // 0x2FBF20
 bool
 CGame::CanSeeWaterFromCurrArea()
 {
-	return currArea == AREA_MAIN_MAP || currArea == 2 || currArea == 1;
+	return currArea == AREA_MAIN_MAP || currArea == AREA_MANSION || currArea == AREA_HOTEL;
 }
 
 static inline void

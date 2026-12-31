@@ -141,7 +141,7 @@ public:
 	bool4 m_bDeliveryDone; // 0xBC ok, cleared by CGarages::AddOne
 	bool4 m_bLocked;  // 0xC0 ok
 	uint8 m_nCarrierPlayer; // 0xC4 ok, new
-	bool4 unk_C8;  // 0xC8 ok, cleared by CGarages::AddOne
+	bool4 m_bStateChanging;  // 0xC8 ok, cleared by CGarages::AddOne
 	uint8 unk_CC[4];
 
 	CGarage(); // 0x41E658

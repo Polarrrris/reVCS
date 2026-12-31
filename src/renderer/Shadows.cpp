@@ -9,7 +9,7 @@
 #include "timecycle.h"
 #include "world.h"
 #include "modelindices.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "pointlights.h"
 #include "texlist.h"
 #include "3dmarkers.h"
@@ -18,7 +18,6 @@
 #include "display.h"
 
 extern bool4 gbLighting; // MattRenderer.cpp
-#define MI_RCBANDIT_VCS (-943) // there is no RC Bandit in VCS
 
 RslTexture *gpShadowCarTex = nil;
 RslTexture *gpShadowPedTex = nil;
@@ -100,7 +99,7 @@ SetShadowRenderStates()
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)FALSE);
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)TRUE);
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-	RslRenderStateSet((RslRenderState)2, (void *)1);
+	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)1);
 }
 
 void
@@ -109,7 +108,7 @@ RestoreShadowRenderStates()
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)TRUE);
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)TRUE);
-	RslRenderStateSet((RslRenderState)2, (void *)0);
+	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)0);
 }
 
 void
@@ -175,14 +174,14 @@ RenderShadow(CVector *base, sVertexLong *vertices, uint32 numVertices, uint32 co
 		else
 			textureMatrix.Set(scale, 0.0f, 1.0f, 0.0f);
 		Draw3DSetTextureMatrix(&textureMatrix);
-		Draw3DPrimitive(4);
+		Draw3DPrimitive(rslPRIMTYPETRISTRIP);
 		Draw3DEnd();
 		textureMatrix.Set(1.0f, 0.0f, 1.0f, 0.0f);
 		if (secondLayer) {
 			Draw3DBegin(gShadowVertices3D, numVertices, &matrix, 0);
 			textureMatrix.Set(scale, 0.0f, 1.0f, 0.0f);
 			Draw3DSetTextureMatrix(&textureMatrix);
-			Draw3DPrimitive(4);
+			Draw3DPrimitive(rslPRIMTYPETRISTRIP);
 			Draw3DEnd();
 		}
 		gGSDevice.Flush();
@@ -191,7 +190,7 @@ RenderShadow(CVector *base, sVertexLong *vertices, uint32 numVertices, uint32 co
 	} else {
 		gGSDevice.SetTextureScale(scale, scale);
 		Draw3DBegin(gShadowVertices3D, numVertices, &matrix, 0);
-		Draw3DPrimitive(4);
+		Draw3DPrimitive(rslPRIMTYPETRISTRIP);
 		Draw3DEnd();
 		gGSDevice.Flush();
 	}
@@ -454,37 +453,37 @@ CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			float size = 1.0f;
 			switch (model) {
 			// numbers of the models; names of only a few are known
-			case (uint32)-950: // MI_DODO of LCS
+			case (uint32)MI_DODO: // MI_DODO of LCS
 				length *= 0.9f;
 				width *= 0.4f;
 				break;
-			case (uint32)-972:
-			case (uint32)-971: // MI_RCGOBLIN, MI_RCRAIDER of LCS
+			case (uint32)MI_RCRAIDER:
+			case (uint32)MI_RCGOBLIN: // MI_RCGOBLIN, MI_RCRAIDER of LCS
 				length *= 1.5f;
 				width *= 2.0f;
 				size = 0.2f;
 				break;
 			// helicopters
-			case VCS_MI_CHOPPER:
-			case 275:
-			case (uint32)-996:
-			case (uint32)-995:
-			case (uint32)-973:
-			case (uint32)-964:
+			case MI_POLMAV:
+			case MI_HUNTER:
+			case (uint32)MI_SEASPAR_VC:
+			case (uint32)MI_SPARROW_VC:
+			case (uint32)MI_VCNMAV_VC:
+			case (uint32)MI_MAVERICK_VC:
 				width *= 3.0f;
 				length *= 1.4f;
 				size *= 0.5f;
 				break;
-			case 212:
-			case 229:
-			case (uint32)-969:
-			case (uint32)-968:
+			case MI_PCJ600:
+			case MI_FAGGIO:
+			case (uint32)MI_SCOOTER_969:
+			case (uint32)MI_SCOOTER_968:
 				length *= 1.2f;
 				size = 0.05f;
 				break;
-			case 205:
-			case 231:
-			case 232:
+			case MI_SANCHEZ:
+			case MI_ANGEL:
+			case MI_FREEWAY:
 				length *= 1.5f;
 				size = 0.03f;
 				break;
@@ -562,10 +561,10 @@ CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 
 			bool isPlayer;
 			switch (model) {
-			case (uint32)-972:
-			case (uint32)-971:
-			case (uint32)-984:
-			case (uint32)VCS_MI_RCBANDIT: isPlayer = true; break;
+			case (uint32)MI_RCRAIDER:
+			case (uint32)MI_RCGOBLIN:
+			case (uint32)MI_RCBARON:
+			case (uint32)MI_RCBANDIT: isPlayer = true; break;
 			default: isPlayer = vehicle == FindPlayerVehicle(); break;
 			}
 
@@ -1167,12 +1166,12 @@ CShadows::RenderExtraPlayerShadows()
 {
 	if (pTimeCycle->m_nCurrentLightShadowStrength != 0) {
 		CVehicle *vehicle = FindPlayerVehicle();
-		if (vehicle && vehicle->m_modelIndex != MI_RCBANDIT_VCS &&
+		if (vehicle && vehicle->m_modelIndex != MI_RCBANDIT &&
 			vehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_BIKE && vehicle->m_vehType != VEHICLE_TYPE_BIKE &&
 			vehicle->m_vehType != VEHICLE_TYPE_PLANE && vehicle->m_vehType != VEHICLE_TYPE_BOAT &&
 			vehicle->m_vehType != VEHICLE_TYPE_JETSKI &&
 			// 58: name not known, new in VCS
-			!(vehicle->m_vehType == VEHICLE_TYPE_HELI && FindPlayerPed()->m_nPedState == 58)) {
+			!(vehicle->m_vehType == VEHICLE_TYPE_HELI && FindPlayerPed()->m_nPedState == PED_DEAD)) {
 			for (int32 i = 0; i < CPointLights::NumLights; i++) {
 				if (CPointLights::aLights[i].type == CPointLights::LIGHT_POINT &&
 					CPointLights::aLights[i].castExtraShadows &&

@@ -351,7 +351,7 @@ CRope::Render()
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, nil);
 	if (Draw3DBegin(TempVertexBuffer, 32, nil, 24)) {
 		REPLAY(ReplayKey((uintptr)this);)
-		Draw3DIndexedPrimitive(2, RopeIndices, 62);
+		Draw3DIndexedPrimitive(rslPRIMTYPEPOLYLINE, RopeIndices, 62);
 		REPLAY(ReplayKey(0);)
 		Draw3DEnd();
 	}

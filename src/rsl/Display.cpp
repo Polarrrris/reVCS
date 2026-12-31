@@ -5,6 +5,7 @@
 #include "display.h"
 #include "matrix.h"
 #include "rsl.h"
+#include "pixelformats.h"
 
 void WaitForVU1();
 extern "C" int strncmp(const char *a, const char *b, size_t n);
@@ -582,15 +583,15 @@ LoadTexture(int32 context, uint32 format, uint32 logWidth, uint32 logHeight, uin
 		return;
 
 	switch (format) {
-	case 0: bitsPerPixel = 32; break;
-	case 1: bitsPerPixel = 24; break;
-	case 2:
-	case 10: bitsPerPixel = 16; break;
-	case 0x13:
-	case 0x1B: bitsPerPixel = 8; break;
-	case 0x14:
-	case 0x24:
-	case 0x2C: bitsPerPixel = 4; break;
+	case PSM_CT32: bitsPerPixel = 32; break;
+	case PSM_CT24: bitsPerPixel = 24; break;
+	case PSM_CT16:
+	case PSM_CT16S: bitsPerPixel = 16; break;
+	case PSM_T8:
+	case PSM_T8H: bitsPerPixel = 8; break;
+	case PSM_T4:
+	case PSM_T4HL:
+	case PSM_T4HH: bitsPerPixel = 4; break;
 	}
 	uint8 *list = nil, *queue = nil;
 	if (!gQueueTextures) {
@@ -718,9 +719,9 @@ LoadClut(int32 context, const void *data, int32 format, int32 numColours, int32 
 	else
 		queue = gDisplayList.Alloc(0x20);
 	switch (format) {
-	case 0: bitsPerPixel = 32; break;
-	case 2:
-	case 10: bitsPerPixel = 16; break;
+	case PSM_CT32: bitsPerPixel = 32; break;
+	case PSM_CT16:
+	case PSM_CT16S: bitsPerPixel = 16; break;
 	}
 	if (!gQueueTextures) {
 		if (numColours == 256)

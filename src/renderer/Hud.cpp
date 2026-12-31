@@ -210,21 +210,21 @@ CHud::SetHelpMessage(uint16 *message, bool quick, bool displayForever, bool addT
 	}
 	CMessages::WideStringCopy(m_HelpMessage, message, HELP_MSG_LENGTH);
 	CMessages::InsertPlayerControlKeysInString(m_HelpMessage);
-	if (m_HelpMessageState == 0 ||
+	if (m_HelpMessageState == TEXT_HIDDEN ||
 		!CMessages::WideStringCompare(m_HelpMessage, m_HelpMessageToPrint, HELP_MSG_LENGTH)) {
 		for (uint16 i = 0; i < HELP_MSG_LENGTH; i++)
 			m_LastHelpMessage[i] = 0;
 		if (message == nil) {
 			m_HelpMessage[0] = 0;
 			m_HelpMessageToPrint[0] = 0;
-			m_HelpMessageState = 0;
+			m_HelpMessageState = TEXT_HIDDEN;
 		}
 		if (displayForever) {
-			m_HelpMessageState = 1;
+			m_HelpMessageState = TEXT_SHOWN;
 			CMessages::WideStringCopy(m_HelpMessageToPrint, m_HelpMessage, HELP_MSG_LENGTH);
 			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
 		} else
-			m_HelpMessageState = 0;
+			m_HelpMessageState = TEXT_HIDDEN;
 		m_HelpMessageQuick = quick;
 		m_HelpMessageDisplayForever = displayForever;
 	}
@@ -233,7 +233,7 @@ CHud::SetHelpMessage(uint16 *message, bool quick, bool displayForever, bool addT
 bool
 CHud::IsHelpMessageBeingDisplayed()
 {
-	return m_HelpMessageState != 0;
+	return m_HelpMessageState != TEXT_HIDDEN;
 }
 
 void
@@ -346,7 +346,7 @@ CHud::Draw()
 		gGSDevice.SetWrap(1, 1);
 		DoHudFade();
 		RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERNEAREST);
-		RslRenderStateSet((RslRenderState)2, (void *)1);
+		RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)1);
 		RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 		if (!TheCamera.m_WideScreenOn) {
 			DrawSight();
@@ -432,7 +432,7 @@ CHud::ClearSmallMessages()
 	m_ZoneNameTimer = 0;
 	SetZoneName(nil);
 	m_pLastZoneName = nil;
-	m_ZoneState = 0;
+	m_ZoneState = TEXT_HIDDEN;
 	m_scriptZoneName = 0;
 	for (i = 0; i < HELP_MSG_LENGTH; i++) {
 		m_HelpMessage[i] = 0;
@@ -442,7 +442,7 @@ CHud::ClearSmallMessages()
 	m_HelpMessageTimer = 0;
 	m_HelpMessageDisplayTime = 1.0f;
 	m_HelpMessageFadeTimer = 0;
-	m_HelpMessageState = 0;
+	m_HelpMessageState = TEXT_HIDDEN;
 	m_HelpMessageQuick = false;
 	m_HelpMessageDisplayForever = false;
 	m_pVehicleName = nil;
@@ -450,7 +450,7 @@ CHud::ClearSmallMessages()
 	m_pVehicleNameToPrint = nil;
 	m_VehicleNameTimer = 0;
 	m_VehicleFadeTimer = 0;
-	m_VehicleState = 0;
+	m_VehicleState = TEXT_HIDDEN;
 	for (i = 0; i < SUBTITLES_LENGTH; i++)
 		m_Message[i] = 0;
 }
@@ -472,7 +472,7 @@ void
 CHud::DrawAfterFade()
 {
 	RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERNEAREST);
-	RslRenderStateSet((RslRenderState)2, (void *)1);
+	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)1);
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 	if (CTimer::m_UserPause)
 		return;
@@ -481,10 +481,10 @@ CHud::DrawAfterFade()
 		DrawZoneName();
 	REPLAY(HudPlace(0, 1);)
 	if (m_Message[0] && !m_BigMessage[2][0] && m_MessageAfterFade == 1) {
-		if (m_VehicleState != 0)
-			m_VehicleState = 3;
-		if (m_ZoneState != 0)
-			m_ZoneState = 3;
+		if (m_VehicleState != TEXT_HIDDEN)
+			m_VehicleState = TEXT_FADING_OUT;
+		if (m_ZoneState != TEXT_HIDDEN)
+			m_ZoneState = TEXT_FADING_OUT;
 		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(TEXT_CENTRE);
@@ -630,7 +630,7 @@ CHud::DrawAfterFade()
 		if (BigMessageInUse[1] == 0.0f) {
 			BigMessageX[1] = -60.0f;
 			BigMessageInUse[1] = 1.0f;
-			m_ZoneState = 0;
+			m_ZoneState = TEXT_HIDDEN;
 			m_ZoneFadeTimer = 0;
 		} else {
 			BigMessageInUse[1] += CTimer::GetTimeStepInMilliseconds();
@@ -642,7 +642,7 @@ CHud::DrawAfterFade()
 			} else {
 				if (BigMessageInUse[1] >= 5000.0f) {
 					BigMessageInUse[1] = 5000.0f;
-					if (TheCamera.GetScreenFadeStatus() != 2)
+					if (TheCamera.GetScreenFadeStatus() != FADE_2)
 						BigMessageAlpha[1] -= CTimer::GetTimeStepInMilliseconds();
 				}
 				if (BigMessageAlpha[1] <= 0.0f) {
@@ -908,7 +908,7 @@ CHud::DrawTime()
 		return;
 	}
 	if (gFreezeSound == 1)
-		DMAudio.PlayFrontEndSound(168, 0);
+		DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, 0);
 	gFreezeSound = 0;
 	sprintf(str, "%02d:%02d", CClock::ms_nGameClockHours, CClock::ms_nGameClockMinutes);
 	DrawTimeAndCashNumbers(str, WIDESCREEN ? 386.0f : 373.0f, 17.0f, false);
@@ -1137,7 +1137,7 @@ CHud::DrawWeapon()
 		if (!SHOWHUD)
 			return;
 		int32 modelId = weaponInfo->m_nModelId;
-		if (modelId > 0 && weaponType != 13) {
+		if (modelId > 0 && weaponType != WEAPONTYPE_DETONATOR_GRENADE) {
 			RslTexList *texList = GetTexList(CModelInfo::GetModelInfo(modelId)->m_texlistSlot)->texList;
 			if (texList) {
 				RslTexture *icon =
@@ -1161,7 +1161,7 @@ CHud::DrawWeapon()
 			}
 		} else if (SHOWHUD) {
 			int32 sprite = HUD_GREN_REM;
-			if (weaponType == 0)
+			if (weaponType == WEAPONTYPE_UNARMED)
 				sprite = HUD_FIST;
 			Sprites[sprite].Draw(rect, CRGBA(255, 255, 255, alpha), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 		}
@@ -1174,8 +1174,9 @@ CHud::DrawWeapon()
 				return;
 			if (CDarkel::FrenzyOnGoing())
 				return;
-			if (playerPed->GetWeapon()->m_eWeaponType == 0 || playerPed->GetWeapon()->m_eWeaponType == 36 ||
-				playerPed->GetWeapon()->m_eWeaponType == 39)
+			if (playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED ||
+				playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
+				playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA)
 				return;
 			if ((int32)CWeaponInfo::GetWeaponInfo(playerPed->GetWeapon()->m_eWeaponType)->m_nWeaponSlot < 2)
 				return;
@@ -1185,12 +1186,13 @@ CHud::DrawWeapon()
 					char sAmmo[16];
 					char sClip[16];
 					float offset = 0.0f;
-					if (playerPed->GetWeapon()->m_eWeaponType == 35 || playerPed->GetWeapon()->m_eWeaponType == 34) {
+					if (playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_MINIGUN ||
+						playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_M60) {
 						sprintf(sDash, ".");
 						offset = -4.0f;
 					} else
 						sprintf(sDash, "-");
-					if (playerPed->GetWeapon()->m_eWeaponType == 33) {
+					if (playerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER) {
 						sprintf(sAmmo, "%d", Min(9999, (totalAmmo - playerPed->GetWeapon()->m_nAmmoInClip) / 10));
 						sprintf(sClip, "%d", Min(9999, playerPed->GetWeapon()->m_nAmmoInClip / 10));
 					} else {
@@ -1312,32 +1314,32 @@ CHud::DrawZoneName()
 		return;
 	if (GetZoneName() != m_pLastZoneName) {
 		switch (m_ZoneState) {
-		case 0:
+		case TEXT_HIDDEN:
 			m_ZoneNameTimer = 0;
 			m_ZoneFadeTimer = 0;
-			m_ZoneState = 2;
+			m_ZoneState = TEXT_FADING_IN;
 			m_ZoneToPrint = GetZoneName();
-			if (m_VehicleState == 1 || m_VehicleState == 2)
-				m_VehicleState = 3;
+			if (m_VehicleState == TEXT_SHOWN || m_VehicleState == TEXT_FADING_IN)
+				m_VehicleState = TEXT_FADING_OUT;
 			break;
-		case 1:
+		case TEXT_SHOWN:
 			if (!m_scriptZoneName)
-				m_ZoneState = 4;
+				m_ZoneState = TEXT_CHANGING;
 			m_ZoneNameTimer = 5;
 			m_ZoneToPrint = GetZoneName();
 			break;
-		case 2:
-			m_ZoneState = 4;
+		case TEXT_FADING_IN:
+			m_ZoneState = TEXT_CHANGING;
 			m_ZoneNameTimer = 5;
 			m_ZoneToPrint = GetZoneName();
 			break;
-		case 3:
-			m_ZoneState = 4;
+		case TEXT_FADING_OUT:
+			m_ZoneState = TEXT_CHANGING;
 			m_ZoneNameTimer = 5;
 			m_ZoneToPrint = GetZoneName();
 			break;
-		case 4:
-			m_ZoneState = 4;
+		case TEXT_CHANGING:
+			m_ZoneState = TEXT_CHANGING;
 			m_ZoneNameTimer = 5;
 			m_ZoneToPrint = GetZoneName();
 			break;
@@ -1345,38 +1347,38 @@ CHud::DrawZoneName()
 		m_pLastZoneName = GetZoneName();
 	}
 	float zoneAlpha = 255.0f;
-	if (m_ZoneState != 0) {
+	if (m_ZoneState != TEXT_HIDDEN) {
 		switch (m_ZoneState) {
-		case 2:
+		case TEXT_FADING_IN:
 			m_ZoneFadeTimer += CTimer::GetTimeStepInMilliseconds();
 			if (m_ZoneFadeTimer > 1000.0f) {
 				m_ZoneFadeTimer = 1000;
-				m_ZoneState = 1;
+				m_ZoneState = TEXT_SHOWN;
 			}
 			zoneAlpha = m_ZoneFadeTimer * 0.001f * 255.0f;
 			break;
-		case 3:
+		case TEXT_FADING_OUT:
 			m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
 			if (m_ZoneFadeTimer < 0.0f) {
 				m_ZoneFadeTimer = 0;
-				m_ZoneState = 0;
+				m_ZoneState = TEXT_HIDDEN;
 			}
 			zoneAlpha = m_ZoneFadeTimer * 0.001f * 255.0f;
 			break;
-		case 4:
+		case TEXT_CHANGING:
 			m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
 			if (m_ZoneFadeTimer < 0.0f) {
 				m_ZoneFadeTimer = 0;
 				m_ZoneToPrint = m_pLastZoneName;
-				m_ZoneState = 2;
+				m_ZoneState = TEXT_FADING_IN;
 			}
 			zoneAlpha = m_ZoneFadeTimer * 0.001f * 255.0f;
 			break;
-		case 1:
+		case TEXT_SHOWN:
 			m_ZoneFadeTimer = 1000;
 			if (m_ZoneNameTimer > 10000.0f) {
 				m_ZoneFadeTimer = 1000;
-				m_ZoneState = 3;
+				m_ZoneState = TEXT_FADING_OUT;
 			}
 			break;
 		}
@@ -1392,7 +1394,7 @@ CHud::DrawZoneName()
 				CFont::PrintString(m_ZoneToPrint, 0, 0, colour, rect, true);
 			}
 		} else
-			m_ZoneState = 3;
+			m_ZoneState = TEXT_FADING_OUT;
 	} else
 		m_ZoneToPrint = nil;
 }
@@ -1403,61 +1405,61 @@ CHud::DrawVehicleName()
 	if (!m_bDrawItem[ITEM_VEHICLE_NAME])
 		return;
 	if (!m_pVehicleName) {
-		m_VehicleState = 0;
+		m_VehicleState = TEXT_HIDDEN;
 		m_VehicleNameTimer = 0;
 		m_VehicleFadeTimer = 0;
 		m_pLastVehicleName = nil;
 	} else {
 		if (m_pVehicleName != m_pLastVehicleName) {
 			switch (m_VehicleState) {
-			case 0:
-				m_VehicleState = 2;
+			case TEXT_HIDDEN:
+				m_VehicleState = TEXT_FADING_IN;
 				m_VehicleNameTimer = 0;
 				m_VehicleFadeTimer = 0;
 				m_pVehicleNameToPrint = m_pVehicleName;
 				switch (m_ZoneState) {
-				case 1: m_ZoneState = 3; break;
-				case 2: m_ZoneState = 3; break;
+				case TEXT_SHOWN: m_ZoneState = TEXT_FADING_OUT; break;
+				case TEXT_FADING_IN: m_ZoneState = TEXT_FADING_OUT; break;
 				}
 				break;
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-				m_VehicleState = 4;
+			case TEXT_SHOWN:
+			case TEXT_FADING_IN:
+			case TEXT_FADING_OUT:
+			case TEXT_CHANGING:
+				m_VehicleState = TEXT_CHANGING;
 				m_VehicleNameTimer = 0;
 				break;
 			}
 			m_pLastVehicleName = m_pVehicleName;
 		}
-		if (m_VehicleState != 0) {
+		if (m_VehicleState != TEXT_HIDDEN) {
 			switch (m_VehicleState) {
-			case 2:
+			case TEXT_FADING_IN:
 				m_VehicleFadeTimer += CTimer::GetTimeStepInMilliseconds();
 				if (m_VehicleFadeTimer > 1000.0f) {
 					m_VehicleFadeTimer = 1000;
-					m_VehicleState = 1;
+					m_VehicleState = TEXT_SHOWN;
 				}
 				break;
-			case 3:
+			case TEXT_FADING_OUT:
 				m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
 				if (m_VehicleFadeTimer < 0) {
 					m_VehicleFadeTimer = 0;
-					m_VehicleState = 0;
+					m_VehicleState = TEXT_HIDDEN;
 				}
 				break;
-			case 4:
+			case TEXT_CHANGING:
 				m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
 				if (m_VehicleFadeTimer < 0) {
 					m_VehicleFadeTimer = 0;
 					m_pVehicleNameToPrint = m_pLastVehicleName;
 					m_VehicleNameTimer = 0;
-					m_VehicleState = 2;
+					m_VehicleState = TEXT_FADING_IN;
 				}
 				break;
-			case 1:
+			case TEXT_SHOWN:
 				if (m_VehicleNameTimer > 10000.0f) {
-					m_VehicleState = 3;
+					m_VehicleState = TEXT_FADING_OUT;
 					m_VehicleFadeTimer = 1000;
 				}
 				break;
@@ -1671,10 +1673,10 @@ void
 CHud::DrawSubtitles()
 {
 	if (m_Message[0] && !m_BigMessage[2][0] && !m_MessageAfterFade) {
-		if (m_VehicleState != 0)
-			m_VehicleState = 3;
-		if (m_ZoneState != 0)
-			m_ZoneState = 3;
+		if (m_VehicleState != TEXT_HIDDEN)
+			m_VehicleState = TEXT_FADING_OUT;
+		if (m_ZoneState != TEXT_HIDDEN)
+			m_ZoneState = TEXT_FADING_OUT;
 		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(TEXT_CENTRE | TEXT_TOP);
@@ -1710,60 +1712,60 @@ CHud::DrawHelpText()
 		if (!CMessages::WideStringCompare(m_HelpMessage, m_LastHelpMessage, HELP_MSG_LENGTH)) {
 			m_HelpMessageTimer = 5;
 			switch (m_HelpMessageState) {
-			case 0:
+			case TEXT_HIDDEN:
 				m_HelpMessageTimer = 0;
 				m_HelpMessageFadeTimer = 0;
-				m_HelpMessageState = 2;
+				m_HelpMessageState = TEXT_FADING_IN;
 				CMessages::WideStringCopy(m_HelpMessageToPrint, m_HelpMessage, HELP_MSG_LENGTH);
 				m_HelpMessageDisplayTime = CMessages::GetWideStringLength(m_HelpMessage) * 0.05f + 3.0f;
 				if (TheCamera.m_ScreenReductionPercentage == 0.0f)
-					DMAudio.PlayFrontEndSound(180, 0);
+					DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
 				break;
-			case 1: m_HelpMessageState = 4; break;
-			case 2: m_HelpMessageState = 4; break;
-			case 3: m_HelpMessageState = 4; break;
-			case 4: m_HelpMessageState = 4; break;
+			case TEXT_SHOWN: m_HelpMessageState = TEXT_CHANGING; break;
+			case TEXT_FADING_IN: m_HelpMessageState = TEXT_CHANGING; break;
+			case TEXT_FADING_OUT: m_HelpMessageState = TEXT_CHANGING; break;
+			case TEXT_CHANGING: m_HelpMessageState = TEXT_CHANGING; break;
 			}
 			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
 		}
 		float helpAlpha = 225.0f; // not used any more, as in LCS
-		if (m_HelpMessageState != 0) {
+		if (m_HelpMessageState != TEXT_HIDDEN) {
 			switch (m_HelpMessageState) {
-			case 2:
+			case TEXT_FADING_IN:
 				if (TheCamera.m_WideScreenOn && !mAlwaysAllowHelpText)
 					break;
 				m_HelpMessageFadeTimer += 2 * CTimer::GetTimeStepInMilliseconds();
 				if (m_HelpMessageFadeTimer > 0.0f) {
 					m_HelpMessageFadeTimer = 0;
-					m_HelpMessageState = 1;
+					m_HelpMessageState = TEXT_SHOWN;
 				}
 				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
-			case 3:
+			case TEXT_FADING_OUT:
 				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
 				if (m_HelpMessageFadeTimer < 0.0f || TheCamera.m_WideScreenOn && !mAlwaysAllowHelpText) {
 					m_HelpMessageFadeTimer = 0;
-					m_HelpMessageState = 0;
+					m_HelpMessageState = TEXT_HIDDEN;
 					mAlwaysAllowHelpText = false;
 				}
 				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
-			case 4:
+			case TEXT_CHANGING:
 				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
 				if (m_HelpMessageFadeTimer < 0.0f) {
-					m_HelpMessageState = 2;
+					m_HelpMessageState = TEXT_FADING_IN;
 					m_HelpMessageFadeTimer = 0;
 					CMessages::WideStringCopy(m_HelpMessageToPrint, m_LastHelpMessage, HELP_MSG_LENGTH);
 				}
 				helpAlpha = m_HelpMessageFadeTimer * 0.001f * 225.0f;
 				break;
-			case 1:
+			case TEXT_SHOWN:
 				m_HelpMessageFadeTimer = 600;
 				if (!m_HelpMessageDisplayForever) {
 					if (m_HelpMessageTimer > m_HelpMessageDisplayTime * 1000.0f ||
 						m_HelpMessageQuick && m_HelpMessageTimer > 1500.0f) {
 						m_HelpMessageFadeTimer = 600;
-						m_HelpMessageState = 3;
+						m_HelpMessageState = TEXT_FADING_OUT;
 					}
 				}
 				break;
@@ -1782,7 +1784,7 @@ CHud::DrawHelpText()
 			}
 		}
 	} else
-		m_HelpMessageState = 0;
+		m_HelpMessageState = TEXT_HIDDEN;
 }
 
 void
@@ -1873,10 +1875,10 @@ CHud::DrawWasted()
 		if (BigMessageInUse[2] == 0.0f) {
 			BigMessageInUse[2] = 1.0f;
 			BigMessageAlpha[2] = 0.0f;
-			if (m_VehicleState != 0)
-				m_VehicleState = 0;
-			if (m_ZoneState != 0)
-				m_ZoneState = 0;
+			if (m_VehicleState != TEXT_HIDDEN)
+				m_VehicleState = TEXT_HIDDEN;
+			if (m_ZoneState != TEXT_HIDDEN)
+				m_ZoneState = TEXT_HIDDEN;
 		} else {
 			BigMessageAlpha[2] += CTimer::GetTimeStepInMilliseconds() * 0.4f;
 			if (BigMessageAlpha[2] > 255.0f)
@@ -1901,7 +1903,7 @@ CHud::DrawMissionTitle()
 		if (BigMessageInUse[6] == 0.0f) {
 			BigMessageX[6] = -60.0f;
 			BigMessageInUse[6] = 1.0f;
-			m_ZoneState = 0;
+			m_ZoneState = TEXT_HIDDEN;
 			m_ZoneFadeTimer = 0;
 		} else {
 			CFont::SetFontStyle(FONT_BANK);
@@ -1954,7 +1956,7 @@ CHud::DrawPager()
 					PagerXOffset = Max(PagerXOffset - step, 0.0f);
 				}
 				if (!PagerTimer) {
-					DMAudio.PlayFrontEndSound(101, 0);
+					DMAudio.PlayFrontEndSound(SOUND_PAGER, 0);
 					PagerTimer = 1;
 				}
 			} else if (PagerOn == 2) {
@@ -2000,12 +2002,13 @@ CHud::DrawSight()
 	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
 		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
 		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-		TheCamera.Cams[TheCamera.ActiveCam].Mode == 45 || TheCamera.Cams[TheCamera.ActiveCam].Mode == 47 ||
-		TheCamera.Cams[TheCamera.ActiveCam].Mode == 46 || m_bAlwaysDrawSight)
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_47 ||
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA || m_bAlwaysDrawSight)
 		if (playerPed && !playerPed->GetWeapon()->IsTypeMelee() || m_bAlwaysDrawSight)
 			drawSight = true;
 	bool vehicleSight = false;
-	if (playerPed && playerPed->m_pMyVehicle && playerPed->m_pMyVehicle->GetModelIndex() == 275)
+	if (playerPed && playerPed->m_pMyVehicle && playerPed->m_pMyVehicle->GetModelIndex() == MI_HUNTER)
 		vehicleSight = TheCamera.GetLookingForwardFirstPerson() != false;
 	if (drawSight || vehicleSight) {
 		RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERLINEAR);
@@ -2021,7 +2024,7 @@ CHud::DrawSight()
 										  WIDESCREEN ? 272.0f : 240.0f + 128.0f / 3.0f, 168.0f),
 				CRGBA(255, 255, 255, 255), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 		} else if (camMode == 45) {
-			if (playerPed->GetWeapon()->m_eWeaponType != 32) {
+			if (playerPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER) {
 				CRadar::Instance()->DrawBlipsAroundSight(40.0f);
 				Sprites[HUD_SITEM16].Draw(CRect(WIDESCREEN ? 208.0f : 240.0f - 128.0f / 3.0f, 104.0f,
 											  WIDESCREEN ? 272.0f : 240.0f + 128.0f / 3.0f, 168.0f),
@@ -2058,14 +2061,14 @@ CHud::DrawSight()
 			float y = 136.0f;
 			float xOffset = WIDESCREEN ? 210.0f : 280.0f;
 			float yOffset = 210.0f;
-			if (FindPlayerPed()->GetWeapon()->m_eWeaponType == 31)
+			if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE)
 				sprite = HUD_SITELASER;
-			else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == 38) {
+			else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_BINOCULARS) {
 				mFadeHudAlphaDown = 5;
 				sprite = HUD_VIEWFINDER;
 				xOffset = WIDESCREEN ? 178.5f : 238.0f;
 				yOffset = 102.0f;
-			} else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == 39 || m_bAlwaysDrawSight) {
+			} else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA || m_bAlwaysDrawSight) {
 				mFadeHudAlphaDown = 5;
 				sprite = HUD_BINOX;
 				xOffset = WIDESCREEN ? 180.75f : 241.0f;
@@ -2080,7 +2083,7 @@ CHud::DrawSight()
 			Sprites[sprite].Draw(CRect(x, y, x + xOffset, y + yOffset), CRGBA(255, 255, 255, 255), 0.99f, 0.99f, 0.01f,
 				0.99f, 0.99f, 0.01f, 0.01f, 0.01f);
 			CRadar::Instance()->DrawBlipsAroundSight(130.0f);
-			if (FindPlayerPed()->GetWeapon()->m_eWeaponType == 31) {
+			if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE) {
 				float size = 3.0f;
 				CVector dotPos(256.0f, 160.0f, 90.0f);
 				FindPlayerPed()->GetWeapon()->LaserScopeDot(&dotPos, &size);
@@ -2104,7 +2107,7 @@ CHud::DrawSight()
 				REPLAY(ReplayFixed();)
 				CSprite::RenderOneXLUSprite(dotPos.x, dotPos.y, dotPos.z, size, height, 255, 0, 0, intens, 1.0f, 255);
 				RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-			} else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == 39 || m_bAlwaysDrawSight) {
+			} else if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA || m_bAlwaysDrawSight) {
 				// a compass at the upper edge
 				CSprite2d::DrawRect(CRect(140.0f, 27.0f, 340.0f, 29.0f), CRGBA(0, 220, 0, 100), true);
 				for (int32 i = 0; i <= 40; i += 5) {

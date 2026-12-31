@@ -174,18 +174,18 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 	} else if (entityOnFire->Is7()) {
 		CNetEntity *net = (CNetEntity *)entityOnFire;
 		switch (net->m_pStates->GetKind()) {
-		case 0:
-		case 1:
+		case NETKIND_PLAYER:
+		case NETKIND_PED:
 			if (((CNetPed *)net)->m_pFire)
 				return nil;
 			break;
-		case 2:
-		case 3:
-		case 4:
-		case 8:
-		case 9:
-		case 10:
-		case 11:
+		case NETKIND_CAR:
+		case NETKIND_BIKE:
+		case NETKIND_HELI:
+		case NETKIND_BOAT:
+		case NETKIND_AIRPLANE:
+		case NETKIND_BICYCLE:
+		case NETKIND_QUAD:
 			if (net->m_pVehicleFire)
 				return nil;
 			if (((cNetVehicleState *)net->m_pStates->Get())->m_fHealth < 250.0f &&
@@ -236,10 +236,10 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 		} else if (entityOnFire->Is7()) {
 			CNetEntity *net = (CNetEntity *)entityOnFire;
 			switch (net->m_pStates->GetKind()) {
-			case 0:
-			case 1: ((CNetPed *)net)->m_pFire = fire; break;
-			case 2:
-			case 3: net->m_pVehicleFire = fire; break;
+			case NETKIND_PLAYER:
+			case NETKIND_PED: ((CNetPed *)net)->m_pFire = fire; break;
+			case NETKIND_CAR:
+			case NETKIND_BIKE: net->m_pVehicleFire = fire; break;
 			}
 		}
 
@@ -295,8 +295,10 @@ CFire::ProcessFire()
 				steamPos.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f;
 				steamPos.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.015f;
 				steamPos.z += (CGeneral::GetRandomNumber() & 0xFF) * 0.005f;
-				CParticle::AddParticle((tParticleType)31, steamPos, CVector(0.0f, 0.0f, 0.2f), nil, 0.5f, 0, 0, 0, 0);
-				CParticle::AddParticle((tParticleType)31, steamPos, CVector(0.0f, 0.0f, 0.1f), nil, 0.8f, 0, 0, 0, 0);
+				CParticle::AddParticle(
+					PARTICLE_STEAM_NY_SLOWMOTION, steamPos, CVector(0.0f, 0.0f, 0.2f), nil, 0.5f, 0, 0, 0, 0);
+				CParticle::AddParticle(
+					PARTICLE_STEAM_NY_SLOWMOTION, steamPos, CVector(0.0f, 0.0f, 0.1f), nil, 0.8f, 0, 0, 0, 0);
 				return;
 			}
 			if (ped->m_pFire != this) {
@@ -352,10 +354,10 @@ CFire::ProcessFire()
 		float strength = m_fStrength;
 
 		if (m_pEntity && m_pEntity->IsVehicle()) {
-			if (m_pEntity->GetModelIndex() == 198) {
+			if (m_pEntity->GetModelIndex() == MI_HOVERCR) {
 				firePos = m_pEntity->GetMatrix() * CVector(0.0f, -1.0f, 0.0f);
 				firePos.z += 0.15f;
-			} else if (m_pEntity->GetModelIndex() == 222) {
+			} else if (m_pEntity->GetModelIndex() == MI_BIPLANE) {
 				firePos = m_pEntity->GetMatrix() * CVector(0.0f, 2.7f, 1.0f);
 				firePos.z += 0.15f;
 			} else if (((CVehicle *)m_pEntity)->m_vehType == VEHICLE_TYPE_CAR) {

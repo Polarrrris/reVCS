@@ -66,7 +66,7 @@ cMenuPage::Update()
 {
 	for (uint32 i = 0; i < m_items.size(); i++) {
 		m_items[i]->Update();
-		if (!cMenu::Instance()->IsActive() || cMenu::Instance()->unk_68)
+		if (!cMenu::Instance()->IsActive() || cMenu::Instance()->m_bInputBlocked)
 			break;
 	}
 }

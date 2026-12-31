@@ -23,9 +23,9 @@ ProcessSetPlayerBlipVisibleState(const tNetBlipVisibleMessage &message, int32, c
 	if (gNetGame.GetLocalPlayer()->GetNumber() == message.m_player) {
 		CPlayerPed *ped = FindPlayerPed();
 		if (message.m_bVisible == 0)
-			ped->unk_154 |= 8;
+			ped->m_nNetFlags |= NETFLAG_NO_RADAR_FOR_ENEMY;
 		else
-			ped->unk_154 &= ~8;
+			ped->m_nNetFlags &= ~NETFLAG_NO_RADAR_FOR_ENEMY;
 	}
 }
 
@@ -54,7 +54,7 @@ cNetPlayerStates::SetPlayerAndNumber(uint16 player, uint16 number)
 {
 	cNetPedStates::SetPlayerAndNumber(player, number);
 	if (m_nPlayer != gNetGame.GetLocalPlayer()->GetNumber()) {
-		m_blip = CRadar::Instance()->SetEntityBlip((eBlipType)6, m_nPlayer << 16, 1, BLIP_DISPLAY_BOTH);
+		m_blip = CRadar::Instance()->SetEntityBlip(BLIP_6, m_nPlayer << 16, 1, BLIP_DISPLAY_BOTH);
 		CRadar::Instance()->SetBlipSprite(m_blip, 15);
 		CRadar::Instance()->ChangeBlipScale(m_blip, 3);
 	}

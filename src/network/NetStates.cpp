@@ -29,7 +29,7 @@ cNetPedStates::cNetPedStates()
 	  m_startTime(gNetGame.GetLocalPlayer()->GetTime()), m_pCurrent(nil), m_pGroup(nil), m_pEntity(nil)
 {
 	if (gNetGame.IsActive())
-		unk_12 = gNetGame.GetLocalPlayer()->GetTime();
+		m_sentTime = gNetGame.GetLocalPlayer()->GetTime();
 }
 
 void

@@ -315,8 +315,8 @@ CRunningScript::CommandIsPlayerInTaxi(int32 command)
 	CPlayerPed *pPed = (CPlayerPed *)CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->GetPlayerInfoForThisPlayerPed();
 	if (pPed->InVehicle() && pPed->m_pMyVehicle &&
-		(pPed->m_pMyVehicle->m_modelIndex == 226 || pPed->m_pMyVehicle->m_modelIndex == 183 ||
-			pPed->m_pMyVehicle->m_modelIndex == -959 || pPed->m_pMyVehicle->m_modelIndex == -937))
+		(pPed->m_pMyVehicle->m_modelIndex == MI_TAXI || pPed->m_pMyVehicle->m_modelIndex == MI_CABBIE ||
+			pPed->m_pMyVehicle->m_modelIndex == MI_BORGNINE || pPed->m_pMyVehicle->m_modelIndex == MI_KAUFMAN))
 		bResult = true;
 	UpdateCompareFlag(bResult != false);
 	return 0;
@@ -425,10 +425,11 @@ CRunningScript::CommandCanPlayerStartMission(int32 command)
 	bool bResult;
 	CollectParameters(&m_nIp, 1);
 	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (((pPed->GetPedState() < 4 || pPed->GetPedState() >= 40 || pPed->GetPedState() == 36) &&
-			(pPed->GetPedState() < 43 || pPed->GetPedState() >= 49) &&
-			(pPed->GetPedState() < 52 || pPed->GetPedState() >= 66) && !pPed->bIsInTheAir && !pPed->bIsLanding &&
-			pPed->m_fHealth > 0.0f) ||
+	if (((pPed->GetPedState() < PED_WANDER_RANGE || pPed->GetPedState() >= PED_STATES_NO_AI ||
+			 pPed->GetPedState() == PED_ANSWER_MOBILE) &&
+			(pPed->GetPedState() < PED_JUMP || pPed->GetPedState() >= PED_STATES_NO_ST) &&
+			(pPed->GetPedState() < PED_ENTER_TRAIN || pPed->GetPedState() >= PED_DEPLOY_STINGER) &&
+			!pPed->bIsInTheAir && !pPed->bIsLanding && pPed->m_fHealth > 0.0f) ||
 		pPed->GetPedState() == PED_DRIVING)
 		bResult = true;
 	else
@@ -916,7 +917,7 @@ CRunningScript::CommandGiveRemoteControlOfCarToPlayer(int32 command)
 			TheCamera.TakeControl(pVehicle, CCam::MODE_1STPERSON, INTERPOLATION, CAMCONTROL_SCRIPT);
 		else
 			TheCamera.TakeControl(pVehicle, CCam::MODE_1STPERSON, JUMP_CUT, CAMCONTROL_SCRIPT);
-		((CAutomobile *)pVehicle)->Damage.unk_4 |= 1;
+		((CAutomobile *)pVehicle)->Damage.m_weakDoors |= 1;
 	}
 	if (m_bIsMissionScript)
 		CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CAR, this, false);
@@ -1197,7 +1198,7 @@ CRunningScript::CommandReturnPlayerWeapons(int32 command)
 int32
 CRunningScript::CommandGetNumberOfWeaponsToReturnToPlayer(int32 command)
 {
-	ScriptParams[0] = CTheScripts::unk_740C08;
+	ScriptParams[0] = CTheScripts::NumberOfWeaponsToReturn;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }

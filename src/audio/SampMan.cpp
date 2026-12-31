@@ -130,7 +130,7 @@ LoadMissionAudioLookupTable()
 		debug(" Error reading %s\n", name);
 		return false;
 	}
-	uint32 size = UmdGetSize(file);
+	uint32 size = UmdLength(file);
 	gNumMissionAudioSamples = size / sizeof(uint32);
 	gMissionAudioLookupTable = new uint32[gNumMissionAudioSamples];
 	if (gMissionAudioLookupTable == nil) {
@@ -461,7 +461,7 @@ cSampleManager::IsMissionAudioLoaded(uint8 nSlot, uint32 nSample)
 	return nSlot < 8 ? IsCommentLoaded(nSample, nSlot) : FALSE;
 }
 void
-cSampleManager::SetChannelFrontRearPan(uint32 nChannel, uint32 nPan)
+cSampleManager::SetChannelFRMix(uint32 nChannel, uint32 nPan)
 {
 }
 void

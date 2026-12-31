@@ -184,7 +184,7 @@ cImage::operator=(const cImage &image)
 			if (m_palette) {
 				// compares the size in bytes with the number of colours
 				if (oldPaletteSize != m_numColours)
-					m_palette = (uint8 *)cMainMemoryManager::Instance()->Reallocate(m_palette, size, true);
+					m_palette = (uint8 *)cMainMemoryManager::Instance()->Realloc(m_palette, size, true);
 			} else
 				m_palette = new uint8[size];
 			memcpy(m_palette, image.m_palette, size);
@@ -197,7 +197,7 @@ cImage::operator=(const cImage &image)
 			uint32 size = m_pitch * m_height;
 			if (m_pixels) {
 				if (size != oldSize)
-					m_pixels = (uint8 *)cMainMemoryManager::Instance()->Reallocate(m_pixels, size, true);
+					m_pixels = (uint8 *)cMainMemoryManager::Instance()->Realloc(m_pixels, size, true);
 			} else
 				m_pixels = new uint8[size];
 			memcpy(m_pixels, image.m_pixels, size);

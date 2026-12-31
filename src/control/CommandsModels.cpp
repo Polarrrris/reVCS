@@ -48,7 +48,7 @@ CRunningScript::CommandRequestModel(int32 command)
 		CStreaming::RequestModel(
 			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_NOFADE | STREAMFLAGS_AMBIENT_SCRIPT_OWNED, m_abScriptName);
 	CStreaming::SetScriptOfModel(model, m_nId);
-	if (model == 362) // MI_PICKUP_BONUS, needs a second model
+	if (model == MI_MINIGUN) // MI_PICKUP_BONUS, needs a second model
 		CStreaming::RequestModel(
 			366, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_NOFADE | STREAMFLAGS_SCRIPTOWNED, m_abScriptName);
 	return 0;
@@ -68,7 +68,7 @@ CRunningScript::CommandRequestModelName(int32 command)
 		CStreaming::RequestModel(
 			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_AMBIENT_SCRIPT_OWNED | STREAMFLAGS_NOFADE, m_abScriptName);
 	CStreaming::SetScriptOfModel(model, m_nId);
-	if (model == 362)
+	if (model == MI_MINIGUN)
 		CStreaming::RequestModel(
 			366, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE, m_abScriptName);
 	ScriptParams[0] = model;

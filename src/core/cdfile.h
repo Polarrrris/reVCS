@@ -105,7 +105,7 @@ public: // size 0xE28
 cUmdFile *UmdOpen(const char *name);  // 0x2E5D18, nil: not there
 void UmdClose(cUmdFile *file);   // 0x2E5D38
 int32 UmdSeek(cUmdFile *file, int32 offset, int32 origin); // 0x2E5D58
-int32 UmdGetSize(cUmdFile *file);  // 0x2E5D78
+int32 UmdLength(cUmdFile *file);  // 0x2E5D78
 int32 UmdRead(cUmdFile *file, void *buffer, uint32 size); // 0x2E5DA0 (the table calls it UmdLength): waits
 int32 UmdWait(cUmdRequest *request, int32 *result); // 0x220840: deletes a request that was not in the queue
 bool UmdUpdate();    // 0x220890, this and the next: names ours

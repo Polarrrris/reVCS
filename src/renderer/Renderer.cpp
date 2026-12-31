@@ -20,7 +20,7 @@
 #include "display.h"
 #include "empire.h"
 #include "pools.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "lights.h"
 #include "main.h"
 #include "animblend.h"
@@ -320,7 +320,7 @@ DrawTexturedRectangle(int32 left, int32 top, int32 u1, int32 v1, int32 right, in
 		SetVertexColour(v, 0xFFFFFFFF);
 		v->z = 0;
 	}
-	DrawVertices2D(4, 0, 4, 0, vertices, 1, 1);
+	DrawVertices2D(rslPRIMTYPETRISTRIP, 0, 4, 0, vertices, 1, 1);
 }
 
 // 3D757C, position and size of the two lights, 1.0 is the width of the texture
@@ -1039,9 +1039,9 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	float dist;
 
 	// these two are visible from further away
-	if (ent->GetModelIndex() == 7454)
+	if (ent->GetModelIndex() == MI_LEARJET_NEAR)
 		mi->m_lodDistances[0] = 300.0f;
-	if (ent->GetModelIndex() == 6389)
+	if (ent->GetModelIndex() == MI_BIGSKIPJUMP)
 		mi->m_lodDistances[0] = 300.0f;
 
 	if (ent->IsEmpireObject())
@@ -1095,14 +1095,14 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			if (FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_BIKE || !((CBike *)FindPlayerVehicle())->bWheelieCam) {
 				CVehicle *veh = (CVehicle *)ent;
 				uint32 model;
-				if (direction == LOOKING_FORWARD || (model = ent->GetModelIndex(), model == VCS_MI_RHINO) ||
-					model == VCS_MI_COACH || model == VCS_MI_BUS || TheCamera.m_bInATunnelAndABigVehicle ||
+				if (direction == LOOKING_FORWARD || (model = ent->GetModelIndex(), model == MI_RHINO) ||
+					model == MI_COACH || model == MI_BUS || TheCamera.m_bInATunnelAndABigVehicle ||
 					direction == LOOKING_BEHIND && veh->pHandling->ModelFlags & HANDLING_UNKNOWN) {
 					ent->bNoBrightHeadLights = true;
 					return VIS_OFFSCREEN;
 				}
-				if (direction != LOOKING_BEHIND || veh->m_vehType != VEHICLE_TYPE_BOAT || model == VCS_MI_REEFER ||
-					model == VCS_MI_TROPIC || model == VCS_MI_PREDATOR || model == VCS_MI_SKIMMER) {
+				if (direction != LOOKING_BEHIND || veh->m_vehType != VEHICLE_TYPE_BOAT || model == MI_REEFER ||
+					model == MI_TROPIC || model == MI_PREDATOR || model == MI_SKIMMER) {
 					m_pFirstPersonVehicle = veh;
 					ent->bNoBrightHeadLights = false;
 					return VIS_OFFSCREEN;

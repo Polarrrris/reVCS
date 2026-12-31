@@ -268,6 +268,15 @@ public:
 class CSeekTarget;
 class CSeekTargetNode;
 class CSeekWay;
+enum eSeekPhase { // names ours
+	SEEKPHASE_NONE,
+	SEEKPHASE_1, // only for the way around an obstacle
+	SEEKPHASE_MEASURE, // the length of the way
+	SEEKPHASE_TARGETS,
+	SEEKPHASE_OBSTACLES,
+	SEEKPHASE_SHORTEN, // too long: targets are left out
+	SEEKPHASE_NEW
+};
 // size 0x28, new in VCS, name ours: where the ped is going (position, entity or path). Used instead of the members of
 // CPed when the variable at 0x48A638 is set. PedSeek.cpp
 class CPedSeek {
@@ -285,18 +294,18 @@ public:
 	uint8 m_nDoneDistance; // 0x1B, in quarters of the radius
 	CPathGridGraph m_graph; // 0x1C
 	uint32 bUnk24_0 : 1; // 0x24
-	uint32 m_nKind : 4; // kind of target
-	uint32 m_nKind2 : 4; // of the way around an obstacle
-	uint32 bUnk24_9 : 1;
+	uint32 m_nPhase : 4; // eSeekPhase, what Process does next
+	uint32 m_nObstaclePhase : 4; // of the way around an obstacle
+	uint32 bUsesCarPaths : 1;
 	uint32 bUnk24_10 : 1;
 	uint32 bUnk24_11 : 1;
 	uint32 bUnk24_12 : 1;
-	uint32 m_nUnk24_13 : 2;
-	uint32 bUnk24_15 : 1;
+	uint32 m_nStepMode : 2; // names ours: 0 stops after one round, 2 after each step
+	uint32 bLimitsSteps : 1;
 	uint32 bUnk24_16 : 1;
 	uint32 bUnk24_17 : 1;
-	uint32 bUnk24_18 : 1;
-	uint32 m_nUnk24_19 : 2;
+	uint32 bWayWasLong : 1;
+	uint32 m_nAddsRandomTargets : 2;
 	uint32 bFinished : 1; // 21
 	uint32 bReached : 1; // 22
 	int8 m_search;  // 0x27, index in CPathSearchPool, -1: none
@@ -344,15 +353,15 @@ public:
 	bool HasTrafficLight(); // 0x17C1A0
 	bool CrossesRoad(); // 0x17C1D0
 	CEntity *FindTarget(); // 0x17C200
-	uint32 GetKind() { return m_nKind; }
-	uint32 GetKind2() { return m_nKind2; }
-	uint32 GetUnk24_19() { return m_nUnk24_19; }
+	uint32 GetPhase() { return m_nPhase; }
+	uint32 GetObstaclePhase() { return m_nObstaclePhase; }
+	uint32 AddsRandomTargets() { return m_nAddsRandomTargets; }
 	bool IsFinished() { return bFinished; }
 	void SetFinished(bool on) { bFinished = on; }
 	void SetReached() { bReached = true; }
 	CEntity *GetTarget()
 	{
-		if (GetKind() != 0)
+		if (GetPhase() != SEEKPHASE_NONE)
 			return FindTarget();
 		return NULL;
 	}
@@ -419,7 +428,7 @@ public: // size 0x900 ok
 	uint32 bUsePedNodeSeek : 1;
 	uint32 bUsesFollowPathSeek : 1; // 31 to 33: new, set by script commands
 	uint32 bUsesPathSeek : 1;
-	uint32 bUnk1C8_33 : 1;
+	uint32 bStopsBeforeDrops : 1; // walks no further when there is no ground a metre ahead, name ours
 	uint32 m_nWalkAroundDir : 3; // 34 to 36: one of the 8 directions (SetPathDirTo, TurnPathDir), name ours
 	uint32 bFollowsWayOnGrid : 1; // new
 	uint32 bWalkAroundLeft : 1; // 38: chosen by chance (0x219148), name ours
@@ -498,7 +507,7 @@ public: // size 0x900 ok
 	uint32 bCanAttackPlayerWithCops : 1;
 	uint32 bOnlySitsInRear : 1; // bits 48 to 52 are 9 to 13 of 0x1A0 in LCS
 	uint32 bOnlySitsInFront : 1;
-	uint32 bUnk1D0_50 : 1;
+	uint32 bSkipsOnePadMove : 1;
 	uint32 bTurnsRoundWhenIdle : 1;
 	uint32 bKeepsOwnAnimGroup : 1;
 	uint32 bDoesNotDropWeapons : 1; // SetDead neither drops nor keeps the weapon of such a ped
@@ -522,7 +531,7 @@ public: // size 0x900 ok
 	uint32 bUnk1D8_6 : 1;
 	uint32 bIsDrowning : 1; // set and cleared in ProcessBuoyancy
 	uint32 m_nClimbPhase : 3; // bits 8 to 10, eClimbPhase (PED_UNK_44), name ours
-	uint32 bUnk1D8_11 : 1;
+	uint32 bNotKnockedDownByShots : 1; // name ours (CWeapon::FireInstantHit)
 	// leaves footprints of blood or something else, m_bloodyFootprintCountOrDeathTime of them
 	uint32 m_nFootprintKind : 2;
 	uint32 bRenderInCarFromAnyDistance : 1;
@@ -537,11 +546,11 @@ public: // size 0x900 ok
 	uint32 bHasPointBlankPed : 1;
 	uint32 bCannotBeHitInFight : 1;
 	uint32 bDoesNotGetBackOn : 1;
-	uint32 bUnk1D8_36 : 1;
+	uint32 bDucksLikeRandomChar : 1; // name ours, of a ped of the mission (PedKillChar.cpp)
 	uint32 bIsFreeToAttack : 1;
 	uint32 m_nDiveAwaySide : 2;
 	uint32 bMovesOverWhenJacked : 1;
-	uint32 bUnk1D8_41 : 1;
+	uint32 bFindsNodesToTarget : 1; // name ours (FindSeekNodes)
 	uint32 : 6;
 	uint16 m_gangFlags; // 0x1DE ok
 	uint64 bCanBeHeld : 1; // set by the constructor, read in CObject::SetupLighting
@@ -674,7 +683,7 @@ public: // size 0x900 ok
 	uint16 m_numNearPeds; // 0x77A ok
 	uint16 m_nTeam; // 0x77C
 	uint16 m_nPedMoney; // 0x77E ok
-	uint16 m_attachType; // 0x780
+	uint16 m_attachType; // 0x780, direction as GetLocalDirection
 	uint16 m_weaponAmmoBeforeAttachment; // 0x782
 	int16 m_phoneId; // 0x784
 	int8 m_bodyPartBleeding; // 0x786
@@ -799,7 +808,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_COP3_RD))
 			return ANIM_WEAPON_FIRE_3RD;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetFireAnimGround(CWeaponInfo *weapon, bool kickFloorIfNone = true)
@@ -811,7 +820,7 @@ public: // size 0x900 ok
 		else if (kickFloorIfNone)
 			return ANIM_STD_KICKGROUND;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetPrimaryFireAnim(CWeaponInfo *weapon)
@@ -835,7 +844,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_RELOAD))
 			return ANIM_WEAPON_CROUCHRELOAD;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetCrouchFireAnim(CWeaponInfo *weapon)
@@ -843,7 +852,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_CROUCHFIRE))
 			return ANIM_WEAPON_CROUCHFIRE;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetReloadAnim(CWeaponInfo *weapon)
@@ -851,7 +860,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_RELOAD))
 			return ANIM_WEAPON_RELOAD;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetFightIdleWithMeleeAnim(CWeaponInfo *weapon)
@@ -859,7 +868,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_FIGHTMODE))
 			return ANIM_MELEE_IDLE_FIGHTMODE;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetFinishingAttackAnim(CWeaponInfo *weapon)
@@ -867,7 +876,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_FINISH_3RD))
 			return ANIM_MELEE_ATTACK_FINISH;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetSecondFireAnim(CWeaponInfo *weapon)
@@ -875,7 +884,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_USE_2ND))
 			return ANIM_WEAPON_FIRE_2ND;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetMeleeStartAnim(CWeaponInfo *weapon)
@@ -883,7 +892,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_PARTIALATTACK))
 			return ANIM_MELEE_ATTACK_START;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 
 	static AnimationId GetThrowAnim(CWeaponInfo *weapon)
@@ -891,7 +900,7 @@ public: // size 0x900 ok
 		if (weapon->IsFlagSet(WEAPONFLAG_THROW))
 			return ANIM_THROWABLE_START_THROW;
 		else
-			return (AnimationId)0;
+			return ANIM_NONE;
 	}
 	inline void TransformToNode(CVector &pos, int32 node);
 	CVector &GetBonePosition(CVector &pos, uint32 node); // 0x1DC0F8, name ours
@@ -979,6 +988,7 @@ public: // size 0x900 ok
 	void ProcessControl();
 	int32 ProcessEntityCollision(CEntity *, CColPoint *);
 	void PlayFootSteps();
+	enum { LOCALDIR_FRONT, LOCALDIR_LEFT, LOCALDIR_BACK, LOCALDIR_RIGHT }; // GetLocalDirection, names ours
 	static uint8 GetLocalDirection(float, const CVector2D &);
 	uint8 GetLocalDirection(const CVector2D &);
 	void SetDirectionToWalkAroundVehicle(CPhysical *);
@@ -1318,7 +1328,7 @@ public: // size 0x900 ok
 	void SetCarInObjective(CVehicle *vehicle); // 0x219688
 	void SetInVehicle(bool inVehicle); // 0x219CB8, empty: the member bInVehicle of LCS is gone
 	uint16 GetTeam(); // 0x214AC0, reads 0x77C (team in a network game: CPlayerInfo::StealNetVehicle)
-	int32 GetNearestDoor(class CNetVehicle *veh, CVector *doorPos); // 0x303F38, name ours: a vehicle of a network game
+	int32 GetNearestDoor(class CNetVehicle *veh, CVector *doorPos); // 0x303F38: a vehicle of a network game
 	bool IsRoomToEnterNetVehicle(class CNetVehicle *veh, CVector *doorPos); // 0x304438, name ours
 	bool IsInVehicleState(); // 0x219CC0, by the state
 	bool InVehicle(); // 0x219D50, m_pMyVehicle and IsInVehicleState
@@ -1392,7 +1402,7 @@ public: // size 0x900 ok
 	void SetStepBack(CEntity *entity, float distance); // 0x2043B8, name ours: PED_UNK_39
 	bool StepBack(); // 0x2044E0, name ours
 	void ClearStepBack(); // 0x2045B0, name ours
-	bool UsesUnk1C8_33(); // 0x2048F0, name ours
+	bool StopsBeforeDrops(); // 0x2048F0, name ours
 	void FindSeekNodes(); // 0x204A10, name ours
 	void SetDrowning(); // 0x202208, name ours: PED_DROWNING
 	CAnimBlendAssociation *GetWalkAnim(); // 0x1EFE90, name ours
@@ -1653,7 +1663,7 @@ public:
 	bool m_bStealCarEvenIfThereIsSomeoneInIt; // 0x908
 	bool m_bJustStoleACar; // 0x90C
 	int32 m_nStealWishList[16]; // 0x910 ok
-	bool m_bAttractorUnk; // 0x950 ok
+	bool m_bLikesAttractors; // 0x950 ok
 	int32 m_nAttractorCycleState; // 0x954
 	CCivilianPed(ePedType, uint32);
 	~CCivilianPed(); // 0x2D8728

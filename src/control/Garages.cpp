@@ -130,8 +130,8 @@ CGarages::CreateGarageAt(CVector pos, float fAngle)
 	fAngle = DEGTORAD(fAngle);
 	mat.SetRotateZOnly(fAngle);
 
-	CStreaming::RequestModel(gpModelIndices->unk_126[0], STREAMFLAGS_DEPENDENCY);
-	CObject *pFrame = new CObject(gpModelIndices->unk_126[0], false);
+	CStreaming::RequestModel(gpModelIndices->MI_MPLAYCRATE, STREAMFLAGS_DEPENDENCY);
+	CObject *pFrame = new CObject(gpModelIndices->MI_MPLAYCRATE, false);
 	pFrame->ObjectCreatedBy = MISSION_OBJECT;
 	pFrame->SetPosition(pos);
 	pFrame->SetOrientation(0.0f, 0.0f, fAngle);
@@ -142,8 +142,8 @@ CGarages::CreateGarageAt(CVector pos, float fAngle)
 	pFrame->SetExplosionProof(true);
 	pFrame->bUsesCollision = true;
 
-	CStreaming::RequestModel(gpModelIndices->unk_126[1], STREAMFLAGS_DEPENDENCY);
-	CObject *pDoor1 = new CObject(gpModelIndices->unk_126[1], false);
+	CStreaming::RequestModel(gpModelIndices->MI_MPLAYCRATE_DOORA, STREAMFLAGS_DEPENDENCY);
+	CObject *pDoor1 = new CObject(gpModelIndices->MI_MPLAYCRATE_DOORA, false);
 	CVector offset1(0.0f, 5.64f, 5.168f);
 	offset1 = mat * offset1;
 	pDoor1->ObjectCreatedBy = MISSION_OBJECT;
@@ -156,8 +156,8 @@ CGarages::CreateGarageAt(CVector pos, float fAngle)
 	pDoor1->SetExplosionProof(true);
 	pDoor1->bUsesCollision = true;
 
-	CStreaming::RequestModel(gpModelIndices->MI_GARAGEDOOR24, STREAMFLAGS_DEPENDENCY);
-	CObject *pDoor2 = new CObject(gpModelIndices->MI_GARAGEDOOR24, false);
+	CStreaming::RequestModel(gpModelIndices->MI_MPLAYCRATE_DOORB, STREAMFLAGS_DEPENDENCY);
+	CObject *pDoor2 = new CObject(gpModelIndices->MI_MPLAYCRATE_DOORB, false);
 	CVector offset2(0.0f, -5.64f, 5.168f);
 	offset2 = mat * offset2;
 	pDoor2->ObjectCreatedBy = MISSION_OBJECT;
@@ -189,7 +189,7 @@ CGarages::CreateGarageAt(CVector pos, float fAngle)
 	SetLeaveCameraForThisGarage(garage);
 	CGarage *pGarage = &aGarages[garage];
 	pGarage->m_bDeliveryDone = false;
-	pGarage->unk_C8 = false;
+	pGarage->m_bStateChanging = false;
 	(CVector &)pGarage->m_vecPos = pos;
 	return garage;
 }
@@ -233,7 +233,7 @@ CGarages::AddOne(
 	pGarage->m_bDeactivated = false;
 	pGarage->m_bResprayHappened = false;
 	pGarage->m_bDeliveryDone = false;
-	pGarage->unk_C8 = false;
+	pGarage->m_bStateChanging = false;
 	pGarage->m_bDoorsInitialised = false;
 	aGarages[NumGarages].m_bDoorsInitialised = InitDoorGubbins(NumGarages, type);
 	return NumGarages++;
@@ -355,7 +355,7 @@ CGarages::PrintMessages()
 {
 	if (CTimer::GetTimeInMilliseconds() > MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime) {
 		CRadar::Instance()->m_bSubtitleShown = true;
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetJustify(2);
 		CFont::SetColour(cColour(27, 89, 130, 255));
@@ -377,19 +377,19 @@ bool
 CGarages::IsCarSprayable(CAutomobile *pVehicle)
 {
 	switch (pVehicle->GetModelIndex()) { // emergency vehicles, buses and the like
-	case 191:
-	case 193:
-	case 194:
-	case 204:
-	case 207:
-	case 209:
-	case 218:
-	case 227:
-	case 234:
-	case 237:
-	case 246:
-	case -950:
-	case -966: return false;
+	case MI_ELECTRAP:
+	case MI_FBICAR:
+	case MI_FIRETRUCK:
+	case MI_VICECHEE:
+	case MI_POLICE:
+	case MI_PATRIOT:
+	case MI_BARRACKS:
+	case MI_AMBULAN:
+	case MI_ENFORCER:
+	case MI_COACH:
+	case MI_RHINO:
+	case MI_DODO:
+	case MI_BUS: return false;
 	default: break;
 	}
 	switch (pVehicle->m_vehType) {
@@ -904,7 +904,7 @@ CGarages::IsModelIndexADoor(uint32 id)
 		id == gpModelIndices->MI_GARAGEDOOR[20] || id == gpModelIndices->MI_GARAGEDOOR[21] ||
 		id == gpModelIndices->MI_GARAGEDOOR[22])
 		return true;
-	return id == gpModelIndices->MI_GARAGEDOOR24;
+	return id == gpModelIndices->MI_MPLAYCRATE_DOORB;
 }
 
 CGarage CGarages::aGarages[32]; // 0x40A870

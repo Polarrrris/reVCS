@@ -1063,8 +1063,8 @@ CParticle::Render()
 {
 	gFans2D = 1;
 
-	RslRenderStateSet((RslRenderState)2, (void *)0);
-	RslRenderStateSet((RslRenderState)3, (void *)1);
+	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)0);
+	RslRenderStateSet(rslRENDERSTATETEXTUREPERSPECTIVE, (void *)1);
 	RslRenderStateSet(rslRENDERSTATEFOGENABLE, (void *)0);
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)0);
 	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)1);

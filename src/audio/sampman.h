@@ -59,7 +59,7 @@ public:
 	void InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank, int32 nLoop, int32 nType); // 114D70
 	int32 LoadMissionAudio(uint8 nSlot, uint32 nSample); // 114DA8
 	int32 IsMissionAudioLoaded(uint8 nSlot, uint32 nSample); // 114DE8
-	void SetChannelFrontRearPan(uint32 nChannel, uint32 nPan); // 114E20
+	void SetChannelFRMix(uint32 nChannel, uint32 nPan); // 114E20
 	void Terminate(); // 114E28
 	void UnloadSampleBank(uint8 nBank); // 114E50
 	void Service(); // 114E88

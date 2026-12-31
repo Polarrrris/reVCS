@@ -399,7 +399,6 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 // matrixA/modelA against matrixB/modelB: A's spheres give up to 32 points, A's lines (wheels) one point and distance
 // each. Work arrays are in the scratchpad.
 #define SPR(offset) SCRATCHPAD(offset)
-enum { MAX_COLLISION_POINTS = 32 };
 
 int32
 CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA, const CMatrix &matrixB, CColModel &modelB,

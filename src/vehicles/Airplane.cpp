@@ -70,25 +70,25 @@ CAirplane::CAirplane(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	m_fPitchInput = 0.0f;
 	m_fRollInput = 0.0f;
 	m_fThrottleInput = 0.0f;
-	unk_830 = 1.0f;
+	m_fThrottleInputPrev = 1.0f;
 	m_fPropSpeed = 0.0f;
 	m_fPropAngle = 0.0f;
 	m_fLandingGearStatus = 0.0f;
 	m_nStallTime = 0;
-	unk_840 = 15.0f;
-	unk_844 = 25.0f;
-	unk_848 = 20.0f;
+	m_fMaxAltitude = 15.0f;
+	m_fAltitude = 25.0f;
+	m_fMinAltitude = 20.0f;
 	m_fCreationHeading = 0.0f;
-	unk_84C = 0.0f;
-	unk_850 = 0.0f;
-	unk_854 = 0;
-	unk_858 = 0;
-	unk_834 = 0;
+	m_fPlaneHeading = 0.0f;
+	m_fPlaneHeadingPrev = 0.0f;
+	m_nForwardZ = 0;
+	m_nStartedFlyingTime = 0;
+	m_nSteeringFactor = 0;
 	m_fEngineSoundFreq = -1.0f;
 	if (IS_AMPHIBIOUS)
 		m_pWakeTrail = new CWakeTrail;
 	if (!IS_AMPHIBIOUS)
-		bUnkE8_55 = true;
+		bDontCollideWithFlyers = true;
 	bIsBig = true;
 
 	if (id == MI_HARRIER || id == MI_PLANE_980 || id == MI_PLANE_981) {
@@ -116,9 +116,9 @@ CAirplane::CAirplane(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	}
 
 	m_nDamageWave = 0;
-	unk_86C = 16;
-	unk_870 = 0;
-	unk_874 = 0;
+	m_nFiringMultiplier = 16;
+	m_nFireMissilePressedTime = 0;
+	m_nLastMissileTarget = 0;
 	if (GetModelIndex() == MI_HARRIER)
 		m_hydraulicState = HARRIER_NOZZLE_ROTATE_LIMIT;
 
@@ -415,7 +415,7 @@ CAirplane::PreRender()
 				height -= ratio * m_aSuspensionSpringLength[i];
 			if (height > m_aWheelPosition[i])
 				m_aWheelPosition[i] = height;
-			else if (bUnkE8_57 && unk_220 & 0x20000)
+			else if (bAddMovingCollisionSpeed && m_nHandlingFlags & VEHICLE_HYDRAULIC_INST)
 				m_aWheelPosition[i] = height;
 			else
 				m_aWheelPosition[i] += (height - m_aWheelPosition[i]) * 0.75f;
@@ -679,7 +679,9 @@ CAirplane::VehicleDamage(
 	}
 	if (!bCanBeDamaged)
 		return;
-	if (GetStatus() != STATUS_PLAYER && bUnkE8_53) {
+	//! @bug nothing sets this flag, bOnlyDamagedByPlayer was meant (CAutomobile, CBoat): the script command has no
+	//! effect
+	if (GetStatus() != STATUS_PLAYER && bPhysInvulnerable) {
 		CEntity *pPed = m_pDamageEntity;
 		if (pPed != FindPlayerPed()) {
 			CEntity *pVehicle = m_pDamageEntity;
@@ -690,7 +692,7 @@ CAirplane::VehicleDamage(
 
 	if (impulse == 0.0f) {
 		// a collision
-		from = &unk_890;
+		from = &m_vecLastDamagePos;
 		particleMult = 1.0f;
 		float massRatio = m_fMass / PLANE_DAMAGE_SCALE_MASS;
 		impulse = m_fDamageImpulse;
@@ -699,7 +701,8 @@ CAirplane::VehicleDamage(
 		threshold *= MaxF(massRatio, 1.0f);
 		if (impulse <= 0.0f)
 			return;
-		if (bUnkE8_51)
+		//! @bug nothing sets this flag, bCollisionProof was meant
+		if (bPhysCollisionProof)
 			return;
 		if (culprit && culprit->IsPed())
 			return;
@@ -890,7 +893,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 	int32 numPlanes = CountPlanesAndHelis();
 	switch (GenPlane_Status) {
 	case 0:
-		if (CGame::currArea == 0 && numPlanes < 5 && !AreWeInNoPlaneZone() &&
+		if (CGame::currArea == AREA_MAIN_MAP && numPlanes < 5 && !AreWeInNoPlaneZone() &&
 			!CCutsceneMgr::Instance()->IsCutsceneProcessing()) {
 			// the army sends one after a wanted player in the air
 			if (FindPlayerPed()->m_Wanted.m_nWantedLevel >= 4 && FindPlayerVehicle() &&
@@ -933,7 +936,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 				}
 				if (PlaneGenerationIdle() && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 350000) {
 					GenPlane_Status = 1;
-					GenPlane_ModelIndex = MI_CHOPPER;
+					GenPlane_ModelIndex = MI_POLMAV;
 				}
 				if (GenPlane_Status == 0 && CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&
 					!AreWeInNoBigPlaneZone() &&
@@ -957,7 +960,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			return;
 		}
 		CVector pos, dest;
-		if (GenPlane_ModelIndex == MI_CHOPPER) {
+		if (GenPlane_ModelIndex == MI_POLMAV) {
 			float heading, height;
 			FindPlaneCreationCoors(&pos, &dest, &heading, &height, false);
 			CHeli *heli = new CHeli(GenPlane_ModelIndex, RANDOM_VEHICLE);
@@ -972,10 +975,10 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			heli->m_fTargetHeight = height;
 			heli->m_fMinHeightAboveGround = height;
 			heli->SetMoveSpeed(Cos(heading) / 1.5f, Sin(heading) / 1.5f, 0.0f);
-			heli->bUnk268_20 = true;
-			heli->unk_26E = 240;
+			heli->bNeverUseSmallerRemovalRange = true;
+			heli->m_nExtendedRemovalRange = 240;
 			heli->AutoPilot.SetCruiseSpeed(50);
-			if (!heli->bUnk268_22)
+			if (!heli->bEngineBroken)
 				heli->SetEngineOn(true);
 			else
 				heli->SetEngineOn(false);
@@ -992,24 +995,24 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			plane->SetStatus(STATUS_PHYSICS);
 			CWorld::Add(plane);
 			plane->AutoPilot.SetCarMission(35);
-			plane->unk_84C = heading;
-			plane->unk_850 = heading;
-			plane->unk_840 = height;
-			plane->unk_848 = height;
+			plane->m_fPlaneHeading = heading;
+			plane->m_fPlaneHeadingPrev = heading;
+			plane->m_fMaxAltitude = height;
+			plane->m_fMinAltitude = height;
 			plane->SetMoveSpeed(Cos(heading) / 1.5f, Sin(heading) / 1.5f, 0.0f);
-			plane->bUnk268_20 = true;
+			plane->bNeverUseSmallerRemovalRange = true;
 			if (bigPlane || GenPlane_ModelIndex == MI_HARRIER) {
-				plane->unk_26E = 360;
+				plane->m_nExtendedRemovalRange = 360;
 				if (bigPlane)
 					plane->bUsesCollision = false;
 			} else
-				plane->unk_26E = 150;
+				plane->m_nExtendedRemovalRange = 150;
 			if (GenPlane_ModelIndex == MI_HARRIER) {
 				plane->m_hydraulicState = 0;
 				plane->AutoPilot.SetCarMission(33);
 			}
 			plane->SetGearUp();
-			if (!plane->bUnk268_22)
+			if (!plane->bEngineBroken)
 				plane->SetEngineOn(true);
 			else
 				plane->SetEngineOn(false);
@@ -1099,7 +1102,7 @@ CAirplane::BlowUpCar(CEntity *culprit, bool unk)
 	gFireManager.StartFire(this, culprit, 0.8f, true, true);
 	CDarkel::RegisterCarBlownUpByPlayer(this);
 	if (GetModelIndex() == MI_RCBARON)
-		CExplosion::AddExplosion(this, culprit, (eExplosionType)12, GetPosition(), 0, true, true, false);
+		CExplosion::AddExplosion(this, culprit, EXPLOSION_RC, GetPosition(), 0, true, true, false);
 	else
 		CExplosion::AddExplosion(this, culprit, EXPLOSION_HELI, GetPosition(), 0, true, true, false);
 }

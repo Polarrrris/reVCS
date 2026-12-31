@@ -383,7 +383,7 @@ public:
 	static bool IsCarModel(int32 id);
 	static bool IsBikeModel(int32 id);
 	static void Load(uint32 num, CBaseModelInfo **ptrs);
-	static bool IsHeliModel(int32 id); // 0x1A7EA0, new, names ours
+	static bool IsHeliModel(int32 id); // 0x1A7EA0, new
 	static bool IsPlaneModel(int32 id); // 0x1A7F38, new
 	static bool IsBicycleModel(int32 id); // 0x1A7FD0, new
 	static bool IsQuadModel(int32 id); // 0x1A8068, new

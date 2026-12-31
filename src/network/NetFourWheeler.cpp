@@ -131,7 +131,7 @@ void
 cNetFourWheelerStates::Compare(cNetFourWheelerState *state, cNetFourWheelerState *old, int32 dt, uint32 *changes)
 {
 	*changes |= 1;
-	if (!IsSame(old->unk_2A0, state->unk_2A0))
+	if (!IsSame(old->m_hydraulicState, state->m_hydraulicState))
 		*changes |= 0x2000;
 	for (int32 i = 0; i < 6; i++) {
 		if (!IsSame(old->m_doors[i].m_fAngle, state->m_doors[i].m_fAngle))
@@ -151,7 +151,7 @@ cNetFourWheelerStates::WriteState(cNetWriter *writer, cNetFourWheelerState *stat
 	uint32 flags = *changes;
 	writer->WriteUint32(flags);
 	if (flags & 0x2000)
-		writer->WriteUint16(state->unk_2A0);
+		writer->WriteUint16(state->m_hydraulicState);
 	for (int32 i = 0; i < 6; i++) {
 		if (flags & 2 << i)
 			writer->WriteFloat(state->m_doors[i].m_fAngle);
@@ -165,7 +165,7 @@ cNetFourWheelerStates::ReadState(cNetReader *reader, cNetFourWheelerState *state
 {
 	uint32 flags = reader->ReadUint32();
 	if (flags & 0x2000)
-		state->unk_2A0 = reader->ReadUint16();
+		state->m_hydraulicState = reader->ReadUint16();
 	for (int32 i = 0; i < 6; i++) {
 		if (flags & 2 << i)
 			state->m_doors[i].m_fAngle = reader->ReadFloat();

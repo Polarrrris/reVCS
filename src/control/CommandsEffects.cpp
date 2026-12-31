@@ -394,7 +394,7 @@ CRunningScript::CommandPlayCharAnimWithBlend(int32 command)
 	int32 group = ScriptParams[1];
 	int32 anim = ScriptParams[2];
 	float delta = GET_FLOAT_PARAM(3);
-	if (group == 120 || group == 121 || group == 90) {
+	if (group == ASSOCGRP_POSES || group == ASSOCGRP_PARTIALS || group == ASSOCGRP_CONCERT_PHIL) {
 		CAnimBlendAssociation *pAnim =
 			pPed->BlendAnimation(pPed->GetClump(), (AssocGroupId)group, (AnimationId)anim, delta);
 		pAnim->flags |= ASSOC_SCRIPTED;

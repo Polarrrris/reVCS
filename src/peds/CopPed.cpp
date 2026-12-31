@@ -2,7 +2,7 @@
 #include "formats.h"
 #include "ped.h"
 #include "pedfight.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 #include "animation.h"
 #include "modelinfo.h"
 #include "world.h"
@@ -65,7 +65,7 @@ CCopPed::CCopPed(eCopType copType, int32 modifier) : CPed(PEDTYPE_COP)
 		m_wepAccuracy = 75;
 		break;
 	case COP_BIKE:
-		SetModelIndex(VCS_MI_BIKECOP);
+		SetModelIndex(MI_BCOP);
 		GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
 		GiveDelayedWeapon(WEAPONTYPE_COLT45, 1000);
 		m_currentWeapon = WEAPONTYPE_UNARMED;
@@ -103,12 +103,12 @@ CCopPed::CCopPed(eCopType copType, int32 modifier) : CPed(PEDTYPE_COP)
 		case 0:
 		case 1:
 		case 2:
-		case 3: SetModelIndex(VCS_MI_VICE1); break;
+		case 3: SetModelIndex(MI_VICE1); break;
 		case 4:
 		case 5:
 		case 6:
 		case 7:
-		default: SetModelIndex(VCS_MI_VICE2); break;
+		default: SetModelIndex(MI_VICE2); break;
 		}
 		GiveDelayedWeapon(WEAPONTYPE_UZI, 1000);
 		SetCurrentWeapon(WEAPONTYPE_UZI);

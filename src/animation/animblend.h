@@ -71,7 +71,7 @@ public: // size 0x20 (LCS 0x1C)
 	CAnimBlendAssociation *association; // 0x18 ok
 	CAnimBlendSequence *mirroredSequence; // 0x1C ok, new: the sequence of the bone on the other side, name ours
 	void Init();  // 0x2805d0, name of Vice City
-	void Shutdown(); // 0x281208, name ours
+	void Deinit(); // 0x281208
 	bool Update(CVector &trans, CQuaternion &rot, float weight);
 	bool NextKeyFrame();
 	void CalcDeltas();

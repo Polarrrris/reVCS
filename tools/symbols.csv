@@ -680,7 +680,7 @@ address,name
 740728,_11CTheScripts$BuildingSwapArray
 740ae8,_11CTheScripts$InvisibilitySettingArray
 740bb8,_11CTheScripts$StoredWeapons
-740c08,_11CTheScripts$unk_740C08
+740c08,_11CTheScripts$NumberOfWeaponsToReturn
 740c10,_9CMessages$BIGMessages
 741210,_9CMessages$BriefMessages
 741390,_7CCranes$aCranes

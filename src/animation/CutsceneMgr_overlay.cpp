@@ -34,7 +34,7 @@
 #include "../rw/DiscObjects.h"
 #endif
 
-enum { MI_CUTOBJ01 = 380, NUM_CUTSCENE_MODELS = 10 }; // second name ours
+enum { NUM_CUTSCENE_MODELS = 10 }; // second name ours
 inline bool
 IsCutsceneModel(int32 id)
 {

@@ -205,13 +205,13 @@ cMapMenuItem::Move()
 				cPreferences::Instance()->SetMapOptions(false);
 		}
 		if (cPreferences::Instance()->GetMapOptions()) {
-			if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown() ||
-				CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown_()) {
+			if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->DPadLeftJustDown() ||
+				CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->DPadRightJustDown()) {
 				if (m_optionRow == 1)
 					cPreferences::Instance()->SetShowEmpires(!cPreferences::Instance()->GetShowEmpires());
 				else {
 					int8 spots = cPreferences::Instance()->GetShownSpots();
-					if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown())
+					if (CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->DPadLeftJustDown())
 						spots--;
 					else
 						spots++;
@@ -219,7 +219,7 @@ cMapMenuItem::Move()
 				}
 			}
 			if (gbEmpiresEnabled) {
-				if (CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown() ||
+				if (CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->DPadDownJustDown() ||
 					CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->DPadUpJustDown())
 					m_optionRow = !m_optionRow;
 			} else
@@ -227,7 +227,7 @@ cMapMenuItem::Move()
 		}
 		float speed = 0.0f;
 		if (CPad::GetPad(0)->GetSquareJustDown()) {
-			DMAudio.PlayFrontEndSound(170, 0);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
 			if (cPreferences::Instance()->GetMapTargetSet()) {
 				cPreferences::Instance()->SetMapTargetSet(false);
 				CRadar::Instance()->ClearBlip(cPreferences::Instance()->GetMapTargetBlip());
@@ -478,7 +478,7 @@ cMapMenuItem::Move()
 		if (moved) {
 			if (m_bPlaySound) {
 				m_bPlaySound = false;
-				DMAudio.PlayFrontEndSound(197, 0);
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_ENTER_OR_ADJUST, 0);
 			}
 		} else
 			m_bPlaySound = true;
@@ -519,7 +519,7 @@ cMapMenuItem::DrawLegend()
 		int32 rows = CEIL((CRadar::Instance()->MapLegendCounter - 1) * 0.5f);
 		for (int32 i = 0; i < rows; i++)
 			bottom += 16.0f;
-		CFont::SetFontStyle(1);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetScale(0.6f);
 		CRGBA colour = m_colour;
@@ -563,7 +563,7 @@ cMapMenuItem::DrawLegend()
 		UnicodeStrcpy(text, zone->GetTranslatedName());
 	else
 		UnicodeStrcpy(text, TheText.Get("CITYZON"));
-	CFont::SetFontStyle(2);
+	CFont::SetFontStyle(FONT_HEADING);
 	CFont::Reset();
 	CFont::SetScale(m_fontScale);
 	CFont::SetJustify(TEXT_LEFT);
@@ -582,7 +582,7 @@ cMapMenuItem::DrawOptions()
 	float height = 35.0f;
 	height += (gbEmpiresEnabled + 1) * 16.0f;
 	CSprite2d::DrawRect(CRect(13.0f, height + 45.0f, 467.0f, 45.0f), CRGBA(100, 100, 100, 190), true);
-	CFont::SetFontStyle(1);
+	CFont::SetFontStyle(FONT_STANDARD);
 	CFont::Reset();
 	CFont::SetScale(0.6f);
 	CRGBA colour = m_focusColour;

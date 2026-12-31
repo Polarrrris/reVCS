@@ -2,25 +2,9 @@
 // the same order; the tree entries have no known names.
 #pragma once
 #include "modelinfo.h"
-// Fixed ids of pedestrians and weapons (vehicles: vehicle.h); weapons in the order of eWeaponType, MI_NIGHTSTICK etc.
-// by the callers
-enum { MI_MALE01 = 7, MI_TAXI_D = 9, MI_SPECIAL01 = 109, MI_NIGHTSTICK = 262, MI_WEAPON_292 = 292 };
-enum { NUM_DEFAULT_MODELS = 300 };
-// fixed ids; ok, tested by CWanted::WorkOutPolicePresence
-enum {
-	MI_PLAYER = 0,
-	MI_COP = 8,
-	MI_SWAT = 9,
-	MI_FBI = 10,
-	MI_ARMY = 11,
-	MI_MEDIC = 12,
-	MI_FIREMAN = 13,
-	MI_LAW_117 = 117,
-	MI_LAW_118,
-	MI_LAW_119
-};
-// VCS places, read from the functions that test them (IsTreeModel 3C28A0, CGarages::IsModelIndexADoor 25E6A0,
-// CCranes::InitCranes 25EBB0 ...)
+#include "modelids.h"
+// The table comes with the resource image. Names after the models that the numbers in it stand for, or those of Vice
+// City; 0xFFFF there: the three cranes at 0x1E, MI_LIGHTBEAM, MODELID_CRANE_4, MI_MALLFAN, MI_HOTROOMFAN
 struct CModelIndices {
 	uint16 MI_LAST_MULTIPLAYER_CAR; // 0x00 new: IsCarAllowedInMultiplayer, CCivilianPed::CCivilianPed
 	uint16 MI_TRAFFICLIGHTS; // 0x02; the four pieces of a broken traffic light of LCS are gone
@@ -31,19 +15,19 @@ struct CModelIndices {
 	uint16 MI_SINGLESTREETLIGHTS2; // 0x0C
 	uint16 MI_SINGLESTREETLIGHTS3; // 0x0E
 	uint16 MI_DOUBLESTREETLIGHTS; // 0x10
-	uint16 unk_12[2];  // 0x12, two street lights (CCam)
+	uint16 MI_STREETLAMP1, MI_STREETLAMP2; // 0x12
 	uint16 MI_TREE[4];  // 0x16 ok
 	uint16 MODELID_CRANE_1, MODELID_CRANE_2, MODELID_CRANE_3; // 0x1E ok: CCranes::InitCranes; five cranes, LCS has six
 	uint16 MI_LIGHTBEAM; // 0x24
 	uint16 MODELID_CRANE_4, MODELID_CRANE_5; // 0x26 ok
 	uint16 MI_PARKINGMETER; // 0x2A
 	uint16 MI_PARKINGMETER2; // 0x2C
-	// 0x2E, not proved: by the distance to the neighbours, no access seen
+	// 0x2E, no access seen
 	uint16 MI_MALLFAN, MI_HOTELFAN_NIGHT, MI_HOTELFAN_DAY, MI_HOTROOMFAN;
 	uint16 MI_PHONEBOOTH1; // 0x36
-	uint16 unk_38[6];
+	uint16 MI_WASTEBIN, MI_BIN, MI_POSTBOX1, MI_NEWSSTAND, MI_TRAFFICCONE, MI_DUMP1; // 0x38
 	uint16 MI_ROADWORKBARRIER1; // 0x44
-	uint16 unk_46[3];
+	uint16 MI_BUSSIGN1, MI_NOPARKINGSIGN1, MI_PHONESIGN; // 0x46
 	uint16 MI_FIRE_HYDRANT; // 0x4C
 	uint16 MI_COLLECTABLE1; // 0x4E
 	uint16 MI_MONEY; // 0x50
@@ -52,51 +36,55 @@ struct CModelIndices {
 	uint16 MI_NAUTICALMINE; // 0x82
 	uint16 MI_BRIEFCASE; // 0x84
 	uint16 MI_FREEAIMTARGET; // 0x86, target of the free aim (CPlayerPed::SetInitialState), 0xF6 of LCS
-	uint16 unk_88;
+	uint16 MI_GLASSFX_COMPOSH; // 0x88
 	uint16 MI_EXPLODINGBARREL; // 0x8A
 	uint16 MI_ROPE[3]; // 0x8C, CRopes::CreateRopeWithSwatComingDown
-	uint16 MI_PICKUP_RACE[5]; // 0x92, name ours; [4] gives the car handling (CPickups::GivePlayerGoodiesWithPickUpMI)
+	// 0x92, the good and the bad car change the handling (CPickups::GivePlayerGoodiesWithPickUpMI)
+	uint16 MI_PICKUP_MEGADAMAGE, MI_PICKUP_REGENERATOR, MI_PICKUP_INVISIBLE, MI_PICKUP_GOOD_CAR, MI_PICKUP_BAD_CAR;
 	uint16 MI_PICKUP_ADRENALINE; // 0x9C
 	uint16 MI_PICKUP_BODYARMOUR; // 0x9E
 	uint16 MI_PICKUP_INFO; // 0xA0
 	uint16 MI_PICKUP_HEALTH; // 0xA2
 	uint16 MI_PICKUP_BONUS; // 0xA4
 	uint16 MI_PICKUP_BRIBE; // 0xA6
-	uint16 MI_PICKUP_KILLFRENZY; // 0xA8, this one or the next is new
-	uint16 unk_AA; // CPickup::Update, CPickups::DoPickUpEffects
+	uint16 MI_PICKUP_KILLFRENZY; // 0xA8
+	uint16 MI_PICKUP_RAMPAGE_COMPLETED; // 0xAA
 	uint16 MI_PICKUP_CAMERA; // 0xAC
 	uint16 MI_PICKUP_REVENUE; // 0xAE
 	uint16 MI_PICKUP_SAVEGAME; // 0xB0
 	uint16 MI_PICKUP_PROPERTY; // 0xB2
 	uint16 MI_PICKUP_PROPERTY_FORSALE; // 0xB4
 	uint16 MI_PICKUP_CLOTHES; // 0xB6
-	uint16 unk_B8; // a street light (CCam)
+	uint16 MI_BOLLARDLIGHT; // 0xB8
 	uint16 MI_FENCE; // 0xBA
 	uint16 MI_FENCE2; // 0xBC
 	uint16 MI_PETROLPUMP; // 0xBE
 	uint16 MI_PETROLPUMP2; // 0xC0
 	uint16 MI_BUOY[6]; // 0xC2 ok (CObject::Init, CPopulation::ConvertToRealObject); LCS has one
-	uint16 unk_CE;
+	uint16 MI_PARKTABLE1; // 0xCE
 	uint16 MI_LAMPPOST1; // 0xD0 (CPlayerPed::FindNewAttackPoints)
 	uint16 MI_TREE2[8]; // 0xD2 ok
 	uint16 MI_MLAMPPOST; // 0xE2
-	uint16 unk_E4;
+	uint16 MI_ROADWORKBARRIER1_2; // 0xE4, the same model as at 0x44
 	uint16 MI_LITTLEHA_POLICE; // 0xE6
-	uint16 unk_E8; // a street light (CCam)
+	uint16 MI_TELEGRAPH_POLE; // 0xE8
 	uint16 MI_TRAFFICLIGHT01; // 0xEA
 	uint16 MI_PARKBENCH; // 0xEC
 	uint16 MI_PLC_STINGER; // 0xEE
 	uint16 MI_AIRPORTRADAR; // 0xF0
 	uint16 MI_RCBOMB; // 0xF2
 	uint16 MI_BEACHBALL; // 0xF4
-	uint16 unk_F6[14];
+	uint16 MI_SANDCASTLE1, MI_SANDCASTLE2; // 0xF6
+	uint16 MI_JELLYFISH, MI_JELLYFISH01; // 0xFA
+	uint16 MI_FISH1SINGLE, MI_FISH1S, MI_FISH2SINGLE, MI_FISH2S, MI_FISH3SINGLE, MI_FISH3S; // 0xFE
+	uint16 MI_TURTLE, MI_DOLPHIN, MI_SHARK, MI_SUBMARINE; // 0x10A
 	uint16 MI_ESCALATORSTEP; // 0x112 ok, CEscalator::Update
-	uint16 unk_114[8];
+	uint16 MI_LOUNGE_WOOD_UP, MI_LOUNGE_TOWEL_UP, MI_LOUNGE_WOOD_DN, MI_LOTION; // 0x114
+	uint16 MI_BEACHTOWEL01, MI_BEACHTOWEL02, MI_BEACHTOWEL03, MI_BEACHTOWEL04; // 0x11C
 	uint16 MI_FORKLIFT_CRATE; // 0x124, name ours (CAutomobile::ForkliftControl)
-	uint16 unk_126[2]; // CGarages::Update
-	uint16 MI_GARAGEDOOR24; // 0x12A ok, name ours
-	uint16 unk_12C[2];
-	uint16 unk_130; // something thrown that leaves a white streak (CEntity::PreRender)
+	uint16 MI_MPLAYCRATE, MI_MPLAYCRATE_DOORA, MI_MPLAYCRATE_DOORB; // 0x126, container of the network game (CGarages)
+	uint16 MI_ISLANDLODMAINLAND, MI_ISLANDLODBEACH; // 0x12C
+	uint16 MI_GOLFBALL; // 0x130, leaves a white streak (CEntity::PreRender)
 	uint16 MI_FERRISWHEEL[2]; // 0x132, the wheel and its cabin (CFerrisWheel)
 	// Not a part of the table. No use of these LCS entries was found in VCS; they stay here only until the
 	// functions that name them are rewritten. The places are wrong.
@@ -109,24 +97,6 @@ struct CModelIndices {
 	uint16 MI_YT_MAIN_BODY, MI_YT_MAIN_BODY2;
 };
 extern CModelIndices *gpModelIndices;
-enum { MI_TRAIN = -939 }; // models that VCS does not have carry numbers from -1000 up
-enum { MI_RCBANDIT = -943 }; // some places build it as an unsigned constant: (uint32)MI_RCBANDIT
-enum {
-	MI_CAR_DOOR = 310,
-	MI_CAR_BUMPER = 311,
-	MI_CAR_PANEL = 312,
-	MI_CAR_BONNET = 313,
-	MI_CAR_BOOT = 314,
-	MI_CAR_WHEEL = 315,
-	MI_BODYPART1 = 316,
-	MI_BODYPART2 = 317,
-	MI_GOLFCLUB = 333,
-	MI_GRENADE = 342,
-	MI_TEARGAS = 343,
-	MI_MOLOTOV = 344,
-	MI_MISSILE = 345,
-	MI_SHOTGUN = 349
-};
 
 inline bool
 IsExplosiveThingModel(int16 id)

@@ -1,15 +1,5 @@
 #include "vertexlist.h"
 
-enum { DMA_CNT = 0x10000000, DMA_REF = 0x30000000, DMA_RET = 0x60000000 };
-enum {
-	VIF_FLUSHE = 0x10000000,
-	VIF_MSCAL = 0x14000000,
-	VIF_STMASK = 0x20000000,
-	VIF_STROW = 0x30000000,
-	VIF_UNPACK_V4_32 = 0x6C000000,
-	VIF_UNPACK_V4_32_MASK = 0x7C000000
-};
-
 // 0x24B5A0, 0x24B860: code of vector unit 1, the start and the program that prepares the matrices
 extern uint8 vuProgram, VuMatrixProgram;
 

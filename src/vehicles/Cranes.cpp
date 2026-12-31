@@ -471,8 +471,8 @@ bool
 CCrane::DoesCranePickUpThisCarType(uint32 mi)
 {
 	if (m_bIsCrusher) {
-		if (mi == MI_FIRETRUCK || mi == 241 /* MI_TRASH */ || mi == MI_SECURICA || mi == MI_BUS || mi == MI_DODO ||
-			mi == MI_COACH || mi == MI_ENFORCER || mi == 220 || mi == 216 /* MI_LINERUN */ || mi == MI_RHINO)
+		if (mi == MI_FIRETRUCK || mi == MI_TRASH || mi == MI_SECURICA_VC || mi == MI_BUS || mi == MI_DODO ||
+			mi == MI_COACH || mi == MI_ENFORCER || mi == MI_FLATBED || mi == MI_LINERUN || mi == MI_RHINO)
 			return false;
 		return true;
 	}

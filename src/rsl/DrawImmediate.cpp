@@ -267,13 +267,13 @@ DrawVertices2D(
 	uint32 i;
 	cVertex2D *v = vertices;
 	switch (type) {
-	case 2: primitive = 2; break;
-	case 5: primitive = 5; break;
-	case 4: primitive = 4; break;
-	case 3: primitive = 3; break;
+	case rslPRIMTYPEPOLYLINE: primitive = 2; break;
+	case rslPRIMTYPETRIFAN: primitive = 5; break;
+	case rslPRIMTYPETRISTRIP: primitive = 4; break;
+	case rslPRIMTYPETRILIST: primitive = 3; break;
 	default: BREAKPOINT(); break;
 	}
-	if (type == 3 && gClipping2D) {
+	if (type == rslPRIMTYPETRILIST && gClipping2D) {
 		for (i = 0; i != num; i++)
 			if (IsOutside(&vertices[GetIndex(indices, i)]))
 				break;
@@ -294,7 +294,7 @@ DrawVertices2D(
 			return;
 		}
 	}
-	if (type == 3 && (uint32)num % 6 == 0 && gFans2D) {
+	if (type == rslPRIMTYPETRILIST && (uint32)num % 6 == 0 && gFans2D) {
 		uint32 numQuads = (uint32)num / 6;
 		for (i = 0; i != numQuads; i++) {
 			cVertex2D quad[4]; // not used
@@ -331,7 +331,7 @@ Draw2DLine(cVertex2D *vertices, int32 numVertices, int32 vertex1, int32 vertex2)
 	v[0] = vertices[vertex1];
 	v[1] = vertices[vertex2];
 	unk_2B1A08(v, 2);
-	DrawVertices2D(2, 0, 2, nil, v);
+	DrawVertices2D(rslPRIMTYPEPOLYLINE, 0, 2, nil, v);
 	return true;
 }
 
@@ -525,7 +525,7 @@ Draw3DIndexedPrimitive(uint32 type, uint16 *indices, int32 numIndices)
 		SetClipping(false);
 	else
 		SetClipping(true);
-	if (type == 4) {
+	if (type == rslPRIMTYPETRISTRIP) {
 		streams.positions = (float *)gDisplayList.AllocQuadsFromEnd(num);
 		streams.colours = (int32 *)gDisplayList.AllocQuadsFromEnd(num);
 		streams.uvs = (int32 *)gDisplayList.AllocQuadsFromEnd(num);
@@ -534,7 +534,7 @@ Draw3DIndexedPrimitive(uint32 type, uint16 *indices, int32 numIndices)
 		DrawStreams((void **)&streams, num, 0xD);
 		return true;
 	}
-	if (type == 3) {
+	if (type == rslPRIMTYPETRILIST) {
 		num = numIndices / 3;
 		n = 0;
 		streams.positions = (float *)gDisplayList.AllocQuadsFromEnd(num * 5);
@@ -550,7 +550,7 @@ Draw3DIndexedPrimitive(uint32 type, uint16 *indices, int32 numIndices)
 		DrawStreams((void **)&streams, num * 5, 0xD);
 		return true;
 	}
-	if (type == 2) {
+	if (type == rslPRIMTYPEPOLYLINE) {
 		BeginLines();
 		uint32 numLines = num - 1;
 		for (uint32 l = 0; l != numLines; l++) {
@@ -598,7 +598,7 @@ Draw3DPrimitive(uint32 type)
 	else
 		SetClipping(true);
 	sStreams streams;
-	if (type == 4) {
+	if (type == rslPRIMTYPETRISTRIP) {
 		streams.positions = (float *)gDisplayList.AllocQuadsFromEnd(gNumVertices3D);
 		streams.colours = (int32 *)gDisplayList.AllocQuadsFromEnd(gNumVertices3D);
 		streams.uvs = (int32 *)gDisplayList.AllocQuadsFromEnd(gNumVertices3D);
@@ -607,7 +607,7 @@ Draw3DPrimitive(uint32 type)
 		DrawStreams((void **)&streams, gNumVertices3D, 0xD);
 		return true;
 	}
-	if (type == 3) {
+	if (type == rslPRIMTYPETRILIST) {
 		uint32 num = gNumVertices3D / 3;
 		uint32 k = 0;
 		uint32 n = 0;

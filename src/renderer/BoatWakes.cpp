@@ -11,7 +11,7 @@
 #include "vehicle.h"
 #include "modelinfo.h"
 #include "entityext.h"
-#include "vcsmodels.h"
+#include "modelids.h"
 
 extern "C" void *memset(void *, int, size_t);
 extern RslPixelData *gpWaterWakePixelData;
@@ -70,12 +70,12 @@ CWaterLevel::RenderBoatWakes()
 		CVector2D vecDistA, vecDistB, vecAA, vecAB, vecBA, vecBB;
 		vecDistA = CVector2D(pBoat->GetForward());
 		float fSize = pBoat->GetColModel()->boundingBox.max.x * 0.65f;
-		if (pBoat->GetModelIndex() == VCS_MI_SKIMMER)
+		if (pBoat->GetModelIndex() == MI_SKIMMER)
 			fSize *= 0.4f;
 
 		float fSizeA = fSize;
 		float fAlphaA = 255.0f;
-		if (pBoat->GetModelIndex() == 233)
+		if (pBoat->GetModelIndex() == MI_JETSKI)
 			fSizeA = fSize * 2.0f;
 		float fAlphaB;
 		float fSizeB;
@@ -311,7 +311,7 @@ void
 CWakeTrail::AddPoint(CVehicle *vehicle)
 {
 	float minInterval = SQR(CBoat::MIN_WAKE_INTERVAL);
-	if (vehicle->CEntity::GetModelIndex() == MI_170)
+	if (vehicle->CEntity::GetModelIndex() == MI_6ATV)
 		minInterval *= 0.125f;
 	if (lifeTime[0] <= 0.0f) {
 		points[0].x = vehicle->GetPosition().x;

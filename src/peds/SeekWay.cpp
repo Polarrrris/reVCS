@@ -258,7 +258,7 @@ CSeekWay::RemoveTo(CPedSeek *seek)
 {
 	CSeekTargetPool *pool = CSeekTargetPool::GetInstance();
 	m_from->bChanged = true;
-	if (seek->GetKind2() != 0 && (seek->IsNext(m_to) || seek->IsNext(m_from)))
+	if (seek->GetObstaclePhase() != SEEKPHASE_NONE && (seek->IsNext(m_to) || seek->IsNext(m_from)))
 		seek->EndObstacle();
 	pool->Unlink(m_to);
 	pool->Free(m_to);
@@ -325,16 +325,16 @@ CSeekWay::AddSecondEntity(CPedSeek *seek)
 	if (m_from->GetType() != SEEK_TARGET_ENTITY)
 		return true;
 	CSeekTargetEntity *from = (CSeekTargetEntity *)m_from;
-	if (from->unk_1C == NULL)
-		from->bUnk54_7 = false;
-	if (!from->IsUnk54_7())
+	if (from->m_secondEntity == NULL)
+		from->bHasSecondEntity = false;
+	if (!from->HasSecondEntity())
 		return true;
 	CSeekTargetEntity *to = (CSeekTargetEntity *)m_to;
 	if (to->GetType() == SEEK_TARGET_NONE) {
-		to->SetEntity(from->unk_1C);
+		to->SetEntity(from->m_secondEntity);
 		return true;
 	}
-	return InsertEntity(from->unk_1C) != NULL;
+	return InsertEntity(from->m_secondEntity) != NULL;
 }
 
 bool
@@ -354,7 +354,7 @@ CSeekWay::AddTargetAtHit(CPedSeek *seek)
 		return InsertPoint(pos) != NULL;
 	}
 	m_from->bUnk4_3 = true;
-	m_from->bUnk4_2 = true;
+	m_from->bHasObstacle = true;
 	return true;
 }
 
@@ -482,16 +482,16 @@ CSeekWay::AddNodes(CPedSeek *seek, bool evenBlocked, int32 *goOn, float nearDot,
 	if (fromAgain)
 		m_from->bDone = false;
 	if (linked)
-		from->bUnk4_2 = false;
+		from->bHasObstacle = false;
 	else
-		from->bUnk4_2 = true;
+		from->bHasObstacle = true;
 	return true;
 }
 
 bool
 CSeekWay::FindWayTo(CPedSeek *seek)
 {
-	if (seek->GetKind2() != 0 && seek->IsNext(m_from)) {
+	if (seek->GetObstaclePhase() != SEEKPHASE_NONE && seek->IsNext(m_from)) {
 		m_from->bDone = false;
 		return true;
 	}
@@ -520,9 +520,9 @@ CSeekWay::ProcessNew(CPedSeek *seek)
 	CSeekTargetPool::GetInstance();
 	if (!m_from->IsDone()) {
 		m_from->bDone = true;
-		m_from->bUnk4_2 = false;
+		m_from->bHasObstacle = false;
 		bool result = FindWayTo(seek);
-		m_from->bUnk4_8 = false;
+		m_from->bAlwaysFar = false;
 		return result;
 	}
 	return true;
@@ -533,8 +533,8 @@ bool
 CSeekWay::RemoveLoops(CPedSeek *seek)
 {
 	CSeekTargetPool::GetInstance();
-	if (m_from->IsUnk4_5()) {
-		m_from->bUnk4_5 = false;
+	if (m_from->TestsLoops()) {
+		m_from->bTestLoops = false;
 		if (seek->IsFirst(m_from))
 			return false;
 		CSeekTarget *target;
@@ -557,7 +557,7 @@ CSeekWay::RemoveLoops(CPedSeek *seek)
 bool
 CSeekWay::ProcessTargets(CPedSeek *seek)
 {
-	if (seek->GetKind2() != 0 && seek->IsNext(m_from))
+	if (seek->GetObstaclePhase() != SEEKPHASE_NONE && seek->IsNext(m_from))
 		return false;
 	RemoveLoops(seek);
 	ProcessChanged(seek);
@@ -624,7 +624,7 @@ CSeekWay::PassTo(CPedSeek *seek)
 	SetTo(from->GetNext());
 	to->bDone = true;
 	to->bChanged = false;
-	to->bUnk4_2 = false;
+	to->bHasObstacle = false;
 	for (int32 i = 0; i < 1.0f && to; i++)
 		to = to->GetPrev();
 	if (to) {

@@ -594,7 +594,7 @@ CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle)
 		return;
 	pVehicle->bOccupantsHaveBeenGenerated = true;
 	switch (pVehicle->GetModelIndex()) {
-	case MI_POLICEBIKE:
+	case MI_ELECTRAP:
 	case MI_PREDATOR: pVehicle->SetUpDriver(); return;
 	case MI_POLICE:
 	case MI_RHINO:
@@ -751,7 +751,7 @@ static float fPoliceCarSpeed[] = { 1.1f, 1.2f, 1.25f, 1.3f }; // 0x48A950, name 
 int32
 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
 {
-	if (pVehicle->m_modelIndex == MI_POLICEBIKE) {
+	if (pVehicle->m_modelIndex == MI_ELECTRAP) {
 		// a police motorcycle does not ram
 		if (pVehicle->AutoPilot.GetCarMission() == MISSION_RAMPLAYER_FARAWAY)
 			pVehicle->AutoPilot.SetCarMission(MISSION_BLOCKPLAYER_FARAWAY);

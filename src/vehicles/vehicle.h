@@ -163,7 +163,6 @@ enum eBombType {
 	CARBOMB_TIMEDACTIVE,
 	CARBOMB_ONIGNITIONACTIVE
 };
-enum eDoors { DOOR_BONNET, DOOR_BOOT, DOOR_FRONT_LEFT, DOOR_FRONT_RIGHT, DOOR_REAR_LEFT, DOOR_REAR_RIGHT };
 enum ePanels {
 	VEHPANEL_FRONT_LEFT,
 	VEHPANEL_FRONT_RIGHT,
@@ -225,149 +224,6 @@ enum {
 enum eBikeWheelSpecial { BIKE_WHEELSPEC_0, BIKE_WHEELSPEC_1, BIKE_WHEELSPEC_2, BIKE_WHEELSPEC_3 };
 // jump tables 0x3C8430, 0x3C8450; the numbers differ from Vice City
 enum { ROTOR_BOTTOM = -3, ROTOR_BACK, ROTOR_LEFT, ROTOR_RIGHT = 1, ROTOR_FRONT, ROTOR_TOP };
-// Vehicle models. Names in the order of the game's default.ide; the values from 0xFFFFFC00 up are Vice City models that
-// LCS does not have VCS numbers proven by the code that tests them (police: ChoosePoliceCarModel 0x432BE8, sirens
-// 0x3E9768, taxis 0x3E8C40, cranes 0x260848). The vehicles of the game are 171..280, the negative ones are models that
-// are not in it.
-enum {
-	MI_170 = 170, // the first vehicle; swims (CAutomobile::ProcessBuoyancy)
-	MI_CADDY = -1000,
-	MI_FORKLIFT = 251, // (name ours)
-	MI_BORGNINE = -959,
-	MI_DODO = -950,
-	MI_KAUFMAN = -937,
-	MI_SECURICA = -958,
-	MI_BFINJECT = -967,
-	MI_CABBIE = 183,
-	MI_POLICEBIKE = 191,
-	MI_FBICAR = 193,
-	MI_FIRETRUCK = 194,
-	MI_VICECHEE = 204,
-	MI_STALLION = 206,
-	MI_POLICE = 207,
-	MI_PCJ600 = 212,
-	MI_BARRACKS = 218,
-	MI_PREDATOR = 219,
-	MI_TAXI = 226,
-	MI_AMBULAN = 227,
-	MI_ENFORCER = 234,
-	MI_COACH = 237,
-	MI_MRWHOOP = 244,
-	MI_RHINO = 246,
-	MI_MARQUIS = 248,
-	MI_TROPIC = 250,
-	MI_CHOPPER = 261,
-	// boats: RenderWaterOutPolys
-	MI_HUNTER = 275,
-	MI_SKIMMER = 278,
-	MI_REEFER = 214,
-	MI_SPEEDER = 215,
-	MI_DINGHY = -997,
-	MI_COASTG = 277,
-	MI_RIO = 249,
-	MI_SQUALO = 257,
-	MI_JETSKI = 233,
-	// new boats, names ours
-	MI_BOAT_185 = 185,
-	MI_BOAT_225 = 225,
-	MI_BOAT_247 = 247,
-	MI_JETMAX = 258,
-	MI_BOAT_264 = 264,
-	// CHeli: 173 with two machine guns, 978 with another rear rotor; names ours
-	MI_HELI_173 = 173,
-	MI_HELI_260 = 260,
-	MI_HELI_964 = -964,
-	MI_HELI_978 = -978,
-	// CAirplane, names ours: 981 and 982 with coloured smoke, 975 and 977 the big ones
-	MI_PLANE_982 = -982,
-	MI_PLANE_981 = -981,
-	MI_PLANE_980 = -980,
-	MI_PLANE_979 = -979,
-	MI_PLANE_977 = -977,
-	MI_PLANE_976 = -976,
-	MI_PLANE_975 = -975,
-	MI_PLANE_974 = -974,
-	// bikes that are harder to be thrown off (CBike::VehicleDamage), names ours
-	MI_BIKE_205 = 205,
-	MI_BIKE_231 = 231,
-	MI_BIKE_232 = 232,
-	MI_COPBIKE = 191,
-	MI_BUS = -966,
-	MI_LOVEFIST = -989,
-	MI_STRETCH = 228,
-	// not identified in VCS yet: LCS numbers
-	MI_LANDSTAL = 131,
-	MI_IDAHO = 132,
-	MI_STINGER = 254,
-	MI_LINERUN = 134,
-	MI_PEREN = 135,
-	MI_SENTINEL = 136,
-	MI_PATRIOT = 137,
-	MI_TRASH = 139,
-	MI_MANANA = 141,
-	MI_INFERNUS = 142,
-	MI_BLISTA = 143,
-	MI_PONY = 144,
-	MI_MULE = 145,
-	MI_CHEETAH = 146,
-	MI_MOONBEAM = 149,
-	MI_ESPERANT = 150,
-	MI_KURUMA = 152,
-	MI_BOBCAT = 153,
-	MI_HEARSE = 156,
-	MI_BANSHEE = 160,
-	MI_RUMPO = 168,
-	MI_BELLYUP = 170,
-	MI_MRWONGS = 171,
-	MI_MAFIA = 172,
-	MI_YARDIE = 173,
-	MI_YAKUZA = 174,
-	MI_DIABLOS = 175,
-	MI_COLUMB = 176,
-	MI_HOODS = 177,
-	MI_PANLANT = 178,
-	MI_FLATBED = 179,
-	MI_YANKEE = 180,
-	MI_TOYZ = 182,
-	MI_CAMPVAN = 183,
-	MI_BALLOT = 184,
-	MI_SHELBY = 185,
-	MI_PONTIAC = 186,
-	MI_ESPRIT = 187,
-	MI_AMMOTRUCK = 188,
-	MI_HOTROD = 189,
-	MI_SINDACCO = 190,
-	MI_FORELLI = 191,
-	MI_FERRY = 192,
-	MI_GHOST = 193,
-	MI_ESCAPE = 198,
-	MI_AIRTRAIN = 280,
-	MI_DEADDODO = -962,
-	MI_ANGEL = 202,
-	MI_PIZZABOY = 203,
-	MI_NOODLEBOY = 204,
-	MI_FAGGIO = 206,
-	MI_FREEWAY = 207,
-	MI_AVENGER = 208,
-	MI_MANCHEZ = 209,
-	MI_SANCHEZ = 210,
-	MI_RCGOBLIN = -971,
-	MI_RCRAIDER = -972,
-	MI_MAVERICK = 214,
-	MI_POLMAV = 215,
-	MI_VCNMAV = 216,
-	MI_CAR_268 = 268, // has a siren light like the FBI car; name ours
-	MI_HARRIER = -983, // thrust turned by a nozzle (FlyingControl); not in the game, name ours
-	MI_FBIRANCH = -982,
-	MI_SEASPAR = 263,
-	MI_SPARROW = -995,
-	MI_VOODOO = -994,
-	MI_SANDKING = 245,
-	MI_BAGGAGE = -963,
-	MI_TOPFUN = -955,
-	MI_RCBARON = -984,
-	MI_PHEONIX = -991,
-};
 // size 0x184 ok, name ours
 struct CWakeTrail {
 	uint16 numPoints;
@@ -377,6 +233,7 @@ struct CWakeTrail {
 	void AddPoint(class CVehicle *vehicle);
 };
 class CWaterWake;
+enum { VEHICLE_HYDRAULIC_INST = 0x20000 }; // CVehicle::m_nHandlingFlags, the value of San Andreas
 class CVehicle : public CPhysical {
 public:
 	static float rcHeliHeightLimit; // 0x48A150, only written in VCS
@@ -390,7 +247,7 @@ public:
 	tAmphibiousHandlingData *pAmphibiousHandling;
 	CWaterWake *m_pWaterWakeLeft, *m_pWaterWakeRight; // 0x170 ok, name ours: boats and amphibious cars
 	CAutoPilot AutoPilot;  // 0x180 ok
-	int32 unk_220;   // 0
+	int32 m_nHandlingFlags;   // always 0 here, San Andreas has it too
 	CRGBA m_currentColour1;  // 0x224 ok, a number in LCS
 	CRGBA m_currentColour2;  // 0x228 ok
 	int8 m_aExtras[2];  // 0x22C ok
@@ -433,7 +290,7 @@ public:
 	uint32 bCanBeDamaged : 1; // 62 ok
 	uint32 bUsingSpecialColModel : 1; // 63 ok
 	uint32 bFixedColour : 1; // 0x268 bit 0 ok, in CAutomobile in LCS (m_bike_flag01 in CBike)
-	uint32 bUnk268_1 : 1;  // bUnk258_0 of LCS, cleared by SetDriver
+	uint32 bPlayerIsEntering : 1; // name ours, cleared by SetDriver
 	uint32 bOccupantsHaveBeenGenerated : 1; // 2 ok
 	uint32 bGunSwitchedOff : 1; // 3 ok
 	uint32 bVehicleColProcessed : 1; // 4 ok
@@ -452,19 +309,19 @@ public:
 	uint32 bWaterTight : 1;  // 17 ok, in CAutomobile and CBike in LCS: no damage for non-player peds
 	uint32 bMoreResistantToDamage : 1; // 18 ok, in CAutomobile in LCS (m_bike_flag02 in CBike)
 	uint32 bFliesAsRCHeli : 1; // 19 to 29: new, except the siren
-	uint32 bUnk268_20 : 1;
+	uint32 bNeverUseSmallerRemovalRange : 1;
 	uint32 m_bSirenOrAlarm : 1; // 21 ok (CCarAI, MakeSirenList), a byte of its own in LCS
-	uint32 bUnk268_22 : 1;
+	uint32 bEngineBroken : 1; // name of San Andreas, like bNeverUseSmallerRemovalRange
 	uint32 bCanFireProjectiles : 1;
 	uint32 bHasFixedMachineGuns : 1;
 	uint32 bHasBeenPhotographed : 1;
 	uint32 bControlSkipped : 1;
 	uint32 bIsInWorld : 1;
-	uint32 bUnk268_28 : 1;
+	uint32 bMayUseDisabledRoads : 1; // name ours, set by a script command
 	uint32 bTouchesWater : 1;
-	int8 unk_26C;   // ok, -1 when there is no driver
+	int8 m_nNetDriver;   // ok, name ours: number of the other player who drives it, -1: none
 	uint8 unk_26D;
-	int16 unk_26E;   // set when a plane or helicopter is created: 150, 240, 360
+	int16 m_nExtendedRemovalRange; // name of San Andreas: set when a plane or helicopter is created, 150, 240, 360
 	uint8 m_numPedsUseItAsCover; // 0x270 ok
 	uint8 m_nAmmoInClip;  // 0x271 ok
 	uint8 m_nRoadblockType;  // 0x272 ok
@@ -506,7 +363,7 @@ public:
 	int32 m_vehType;  // 0x354 ok
 	// 0x358, a second type, written with the first: the class the vehicle belongs to (a jetski is 2 above and 1 here)
 	int32 m_vehClassType;
-	int32 unk_35C;
+	int32 m_nHoldStill; // name ours: not 0 = the player brakes; never set
 	int32 m_nRopeType;  // 0x360, 0, new
 	uint8 unk_364[0xC];
 	CVector m_vecRopeOffset; // 0x370, 0, new (CAutomobile::ProcessControl)
@@ -548,7 +405,7 @@ public:
 	virtual bool IsClearToDriveAway();     // 0xB8
 	virtual bool ProcessStatus(int32 *, bool) { return false; }   // 0xBC, new
 	// 0xC0, new, name ours: m_bikeAnimType of a bike, 0x460 of a boat
-	virtual AssocGroupId GetAnimGroupId() { return (AssocGroupId)0; }
+	virtual AssocGroupId GetAnimGroupId() { return ASSOCGRP_STD; }
 	// 0xC4
 	virtual float GetHeightAboveRoad() { return -GetColModel()->boundingBox.min.z; }
 	virtual void PlayCarHorn() {}      // 0xC8
@@ -633,7 +490,7 @@ public:
 	void FlagOccupantsToDestroy();
 	// 0x3EFD00, name ours: handling flag 14 of ModelFlags without flag 9; the doors then use animation 78 and its
 	// neighbours
-	bool UsesGetInAnim78();
+	bool UsesJumpInAnims();
 	// 0x3F1FA8, name ours
 	static void SetAxleRotation(RslNode *node, CVector wheelPos, bool turned, float leftHeight, float rightHeight);
 	void SetComponentVisibility(RslNode *node, uint32 flags); // 0x3F2340, in CAutomobile in LCS

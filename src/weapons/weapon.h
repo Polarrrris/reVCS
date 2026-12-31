@@ -23,8 +23,8 @@ enum eWeaponType {
 	WEAPONTYPE_CHAINSAW,
 	WEAPONTYPE_GRENADE,
 	WEAPONTYPE_DETONATOR_GRENADE,
-	WEAPONTYPE_UNK_14,
-	WEAPONTYPE_UNK_15,
+	WEAPONTYPE_LANDMINE,
+	WEAPONTYPE_NAVALMINE,
 	WEAPONTYPE_TEARGAS,
 	WEAPONTYPE_MOLOTOV,
 	WEAPONTYPE_ROCKET,
@@ -47,7 +47,7 @@ enum eWeaponType {
 	WEAPONTYPE_MINIGUN,
 	WEAPONTYPE_DETONATOR,
 	WEAPONTYPE_HELICANNON,
-	WEAPONTYPE_UNK_38,
+	WEAPONTYPE_BINOCULARS,
 	WEAPONTYPE_CAMERA,
 	WEAPONTYPE_TOTALWEAPONS = 40,
 	WEAPONTYPE_HEALTH = 40,
@@ -60,7 +60,9 @@ enum eWeaponType {
 	WEAPONTYPE_FALL,
 	WEAPONTYPE_UNIDENTIFIED,
 	WEAPONTYPE_ANYMELEE,
-	WEAPONTYPE_ANYWEAPON
+	WEAPONTYPE_ANYWEAPON,
+	WEAPONTYPE_NECK_SNAP =
+		53 // new, name ours: the kill of a move that ends in SPECIALMOVE_DIE (CStats::AnotherNeckSnap)
 };
 enum {
 	WEAPONSLOT_UNARMED,
@@ -152,7 +154,10 @@ public:
 	// name ours: read into a register before the following calls, separate comparisons (SetPointGunAt, PlayHitSound)
 	AssocGroupId GetAnimToPlay() const { return m_AnimToPlay; }
 	// inline, name as in Vice City
-	static bool IsWeaponSlotAmmoMergeable(int32 slot) { return slot == 4 || slot == 5 || slot == 6; }
+	static bool IsWeaponSlotAmmoMergeable(int32 slot)
+	{
+		return slot == WEAPONSLOT_SHOTGUN || slot == WEAPONSLOT_SUBMACHINEGUN || slot == WEAPONSLOT_RIFLE;
+	}
 	bool IsFlagSet(uint32 flag) const; // inline, defined after CPed (ped.h): the helpers of CPed call it out of line
 };
 struct CWeaponTables {

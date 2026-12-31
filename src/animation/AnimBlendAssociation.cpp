@@ -1,6 +1,7 @@
 // CAnimBlendAssociation (0x172D80-0x173330; UpdateTime and UpdateBlend at 0x1413D0). Shape after
 // animation/AnimBlendAssociation.cpp of reVC, code from LCS
 #include "animblend.h"
+#include "bones.h"
 
 CAnimBlendAssociation::CAnimBlendAssociation()
 {
@@ -65,11 +66,11 @@ CAnimBlendAssociation::Init(RslElementGroup *group, CAnimBlendTree *hier, bool m
 			int32 tag = (uint8)seq->boneTag;
 			node = RslAnimBlendElementGroupFindBone(group, tag);
 			// the bone on the other side
-			if ((tag >= 21 && tag <= 25) || (tag >= 41 && tag <= 43))
+			if ((tag >= BONE_r_clavicle && tag <= BONE_r_finger) || (tag >= BONE_l_thigh && tag <= BONE_l_foot))
 				tag += 10;
-			else if ((tag >= 31 && tag <= 35) || (tag >= 51 && tag <= 53))
+			else if ((tag >= BONE_l_clavicle && tag <= BONE_l_finger) || (tag >= BONE_r_thigh && tag <= BONE_r_foot))
 				tag -= 10;
-			if (tag == 6 && node && CAnimManager::Instance()->data->rootSequence == nil)
+			if (tag == BONE_jaw && node && CAnimManager::Instance()->data->rootSequence == nil)
 				CAnimManager::Instance()->data->rootSequence = seq;
 			mirrorNode = RslAnimBlendElementGroupFindBone(group, tag);
 		} else {
@@ -136,7 +137,7 @@ CAnimBlendAssociation::FreeAnimBlendNodeArray()
 
 	if (nodes) {
 		for (i = 0; i < numNodes; i++)
-			nodes[i].Shutdown();
+			nodes[i].Deinit();
 		MainMemoryFree(nodes);
 	}
 }
