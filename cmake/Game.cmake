@@ -78,7 +78,7 @@ function(lcs_new_files result)
 	set(${result} ${list} PARENT_SCOPE)
 endfunction()
 foreach(base src)
-	foreach(d rw skel extras)
+	foreach(d rw skel extras lua)	# lua: only its headers, for network/netlua.h
 		if(IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${base}/${d})
 			list(APPEND LCS_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/${base}/${d})
 		endif()
