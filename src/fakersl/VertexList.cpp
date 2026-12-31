@@ -15,7 +15,7 @@ struct sPart {
 	uint32 numVertices;
 };
 
-void *MainMemoryAllocate(uint32 size);
+extern "C" void *MainMemoryAllocate(uint32 size);
 
 cVertexList::cVertexList(uint32 numParts, void *buffer)
 {

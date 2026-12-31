@@ -4,6 +4,7 @@
 // ours
 #pragma once
 #include "lua.h"
+#include "lauxlib.h"
 #include "netplayerstates.h"
 #include "singleton.h"
 #include "basestring.h"

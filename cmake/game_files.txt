@@ -283,7 +283,6 @@ leeds/ResidentList.cpp
 leeds/ResourceImage.cpp
 leeds/SmallHeap.cpp
 leeds/VolatileRam.cpp
-leeds/ZlibAlloc.cpp
 leeds/basestring.h
 leeds/chunk.h
 leeds/colourquantizer.h
@@ -628,6 +627,7 @@ skel/ps2/MovieDisplay.cpp
 skel/ps2/MovieMemory.cpp
 skel/ps2/MoviePlayer.cpp
 skel/ps2/LuaFile.cpp
+skel/ps2/LuaFile.h
 skel/ps2/StrFile.cpp
 skel/ps2/ViBuffer.cpp
 skel/ps2/VideoDecoder.cpp

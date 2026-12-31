@@ -824,15 +824,15 @@ cMenu::CheckMemoryCard(bool noPad)
 		case 0: return;
 		case 3:
 			name = "MC_NO_CARD";
-			MenuCast<cMultiStateMenuItem>(item)->m_choice = 0;
+			MenuCast<cMultiStateMenuItem>(item)->SelectChoice(0);
 			break;
 		case 1:
 			name = "MC_NO_CARD";
-			MenuCast<cMultiStateMenuItem>(item)->m_choice = 1;
+			MenuCast<cMultiStateMenuItem>(item)->SelectChoice(1);
 			break;
 		case 2:
 			name = "MC_NO_CARD";
-			MenuCast<cMultiStateMenuItem>(item)->m_choice = 2;
+			MenuCast<cMultiStateMenuItem>(item)->SelectChoice(2);
 			break;
 		}
 	} else
@@ -857,15 +857,15 @@ cMenu::CheckMemoryCard(bool noPad)
 				break;
 			case 3:
 				name = "MC_NO_CARD";
-				MenuCast<cMultiStateMenuItem>(item)->m_choice = 0;
+				MenuCast<cMultiStateMenuItem>(item)->SelectChoice(0);
 				break;
 			case 1:
 				name = "MC_NO_CARD";
-				MenuCast<cMultiStateMenuItem>(item)->m_choice = 1;
+				MenuCast<cMultiStateMenuItem>(item)->SelectChoice(1);
 				break;
 			case 2:
 				name = "MC_NO_CARD";
-				MenuCast<cMultiStateMenuItem>(item)->m_choice = 2;
+				MenuCast<cMultiStateMenuItem>(item)->SelectChoice(2);
 				break;
 			}
 			gMemoryCardAnswer = 0;
@@ -1038,7 +1038,7 @@ cMenu::SetPageChoice(const char *page, const char *item, uint8 choice)
 {
 	_STL::string name;
 	name = _STL::string(item);
-	MenuCast<cMultiStateMenuItem>(cMenu::Instance()->FindPage(page)->FindItem(name))->m_choice = choice;
+	MenuCast<cMultiStateMenuItem>(cMenu::Instance()->FindPage(page)->FindItem(name))->SelectChoice(choice);
 	return true;
 }
 

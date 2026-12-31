@@ -27,8 +27,9 @@ SHA256 = {
 CHANGES = [
     (0x78A20, "538b5c", "31c0c3"),  # alias.c: no rule "fixed scalar and varying structure"
     (0x10ED85, "75", "eb"),  # mips.md, extv: no 64-bit load of a structure with an alignment of 4
+    (0x13B266, "c1e018c1f8", "e9a9000000"),  # loop.c: equal constants of different width are not moved as one
 ]
-C_CHANGES = [(0xF000, "538b5c", "31c0c3")]  # the same rule of alias.c in cc1.exe
+C_CHANGES = [(0xF000, "538b5c", "31c0c3"), (0xEAC46, "c1e018c1f8", "e9a9000000")]  # alias.c and loop.c in cc1.exe
 # offset in Ps2EeAs.exe: a loop is filled up to 5 instructions before the delay slot, not to 6
 ASSEMBLER_CHANGES = [(0x4DB6, "6683fefa", "6683fefb"), (0x4DE9, "8d7006", "8d7005")]
 REGISTER_COUNT = 0x157B71, "892d84046200"

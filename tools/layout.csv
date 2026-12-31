@@ -374,14 +374,17 @@ address,size,offset,section,file
 4994d8,20,8,.rodata,SaveSlotMenuItem
 4994f8,8,0,.rodata,SaveSlotMenuItem
 499500,178,28,.rodata,SaveSlotMenuItem
+4996d0,50,0,.rodata,lapi
 499728,38,0,.rodata,IOPModules
 499770,8,38,.rodata,IOPModules
 4998f0,120,0,.rodata,SampMan
+499a30,660,0,.rodata,lbaselib
 49a138,450,0,.rodata,Radar
 49a590,1d8,450,.rodata,Radar
 49a788,70,628,.rodata,Radar
 49a808,28,698,.rodata,Radar
 49a930,30,0,.rodata,NetAirplane
+49a970,c8,0,.rodata,lmathlib
 49aaa0,108,0,.rodata,PedFightState
 49abb8,20,108,.rodata,PedFightState
 49ad30,20,0,.rodata,PedFightDraw
@@ -413,6 +416,7 @@ address,size,offset,section,file
 4a5050,18,0,.rodata,MovieCallbacks
 4a50a0,30,0,.rodata,RslEngine
 4a5128,10,0,.rodata,FerrisWheel
+4a5190,c8,0,.rodata,zutil
 4a5800,10,0,.rodata,ParticleTexList
 4a5b50,18,0,.rodata,FileMgr
 4a5b78,8,18,.rodata,FileMgr
@@ -422,21 +426,25 @@ address,size,offset,section,file
 4a5f38,3c,0,.rodata,ProjectileInfo
 4a5f7c,64,3c,.rodata,ProjectileInfo
 4a6020,90,0,.rodata,PedLeader
+4a6228,58,0,.rodata,inffast
 4a64e0,268,0,.rodata,MusicManager
 4a6758,78,268,.rodata,MusicManager
 4a6800,48,0,.rodata,Clouds
 4a6a18,4,1c,.rodata,Stubs
 4a6a80,c0,0,.rodata,World
+4a6b50,100,0,.rodata,lauxlib
 4a6cf0,120,0,.rodata,Boat
 4a6ee0,10,0,.rodata,Lights
 4a6f70,1c0,0,.rodata,Font
 4a72d8,68,0,.rodata,RadioIconsMenuItem
+4a7360,140,0,.rodata,lobject
 4a74c0,20,0,.rodata,VehicleDebug
 4a7540,88,0,.rodata,ImageMenuItem
 4a75f8,128,0,.rodata,NetLuaGarages
 4a7810,50,0,.rodata,MBlur
 4a7938,60,0,.rodata,NetGroup
 4a79a0,38,60,.rodata,NetGroup
+4a7a60,1d0,0,.rodata,lvm
 4a7d10,1818,0,.rodata,AudioLogic
 4a9538,c8,1818,.rodata,AudioLogic
 4a9628,50,0,.rodata,GridWalk
@@ -451,6 +459,7 @@ address,size,offset,section,file
 4aa038,10,0,.rodata,TimeModelInfo
 4aa070,6c0,0,.rodata,tinyxmlparser
 4aa748,18,0,.rodata,XtraCompsModelInfo
+4aa800,330,0,.rodata,ldblib
 4aab78,30,0,.rodata,StrFile
 4aac00,20,0,.rodata,NetMsgCamera
 4aacd0,370,0,.rodata,Particle
@@ -468,6 +477,7 @@ address,size,offset,section,file
 4acef8,38,0,.rodata,CdFile
 4acf70,50,0,.rodata,CdStream
 4acfe0,30,0,.rodata,NetLuaRunner
+4ad090,290,0,.rodata,lparser
 4ad368,20,0,.rodata,AnimManager
 4ad430,c0,0,.rodata,ParticleObject
 4ad538,8,0,.rodata,NetLuaPickups
@@ -477,6 +487,7 @@ address,size,offset,section,file
 4ad78c,22c,c,.rodata,PlayerPed
 4adad8,c8,0,.rodata,WorldStream
 4adba0,100,d0,.rodata,WorldStream
+4adcc0,58,0,.rodata,ltable
 4add70,40,0,.rodata,Fluff
 4ade00,30,0,.rodata,PlayerInfo
 4adf38,18,0,.rodata,GameLogic
@@ -490,6 +501,8 @@ address,size,offset,section,file
 4ae590,c8,0,.rodata,Garages
 4ae6c0,200,0,.rodata,Cranes
 4ae9b0,1a8,0,.rodata,FontFace
+4aeba0,18,0,.rodata,lstate
+4aec70,b10,0,.rodata,inflate
 4af7d8,f8,0,.rodata,LuaStatus
 4af8d0,18,100,.rodata,LuaStatus
 4afd10,88,0,.rodata,MapMenuItem
@@ -538,6 +551,8 @@ address,size,offset,section,file
 4b2d80,d0,0,.rodata,CivilianPed
 4b2e68,8,d0,.rodata,CivilianPed
 4b2f38,28,0,.rodata,NetMsgRoads
+4b30e0,1e0,0,.rodata,lundump
+4b32d0,280,0,.rodata,ldebug
 4b3568,4,58,.rodata,NetMsgPlayers
 4b35f4,3c,1c,.rodata,NetMsgPlayers
 4b3640,c,3d0,.rodata,NetMsgPlayers
@@ -553,6 +568,8 @@ address,size,offset,section,file
 4b4750,30,0,.rodata,Phones
 4b47b0,74,0,.rodata,MultiStateMenuItem
 4b482c,24,74,.rodata,MultiStateMenuItem
+4b4870,28,0,.rodata,loadlib
+4b48b8,2b8,0,.rodata,llex
 4b4c00,f0,0,.rodata,Display
 4b4cd0,4,3dc,.rodata,NetMsgPlayers
 4b4db0,210,0,.rodata,tinyxmlerror
@@ -561,9 +578,11 @@ address,size,offset,section,file
 4b5400,10,0,.rodata,Tweaker
 4b5458,48,0,.rodata,NetMsgPickups
 4b54a0,c0,50,.rodata,NetMsgPickups
+4b5570,8,0,.rodata,ldump
 4b55e0,270,0,.rodata,AudioCollision
 4b589c,4,0,.rodata,TrafficLights
 4b5940,120,0,.rodata,MenuAction
+4b5ab0,2b8,0,.rodata,liolib
 4b6d50,40,0,.rodata,WeaponEffects
 4b6d98,18,40,.rodata,WeaponEffects
 4b6de0,30,0,.rodata,VideoDecoder
@@ -593,6 +612,7 @@ address,size,offset,section,file
 4b8038,4,38,.rodata,Streaming
 4b8060,20,0,.rodata,ResourceImage
 4b80e8,148,0,.rodata,NetLuaWaypoints
+4b8280,108,0,.rodata,ldo
 4b83c8,18,0,.rodata,Bike
 4b83e0,c0,20,.rodata,Bike
 4b84b0,8,0,.rodata,RslTexture
@@ -600,6 +620,7 @@ address,size,offset,section,file
 4b85d0,190,0,.rodata,AudioNetVehicles
 4b8798,30,0,.rodata,NetWaypoints
 4b8900,10,0,.rodata,Renderer
+4b8958,108,28,.rodata,inftrees
 4b8b10,20,0,.rodata,NetCar
 4b8bd0,10,0,.rodata,NetPlayer
 4b8cb8,20,0,.rodata,Zones
@@ -616,7 +637,9 @@ address,size,offset,section,file
 4b94e8,58,138,.rodata,tinyxml
 4b9570,148,0,.rodata,Shadows
 4b96d0,8,148,.rodata,Shadows
+4b97f8,28,0,.rodata,lmem
 4b9e50,710,0,.rodata,DmaCheck
+4ba828,e8,0,.rodata,ltablib
 4ba940,738,0,.rodata,VehicleModelInfo
 4bb0a8,28,0,.rodata,OnscreenTimer
 4bb100,20,0,.rodata,SeekWay
@@ -628,9 +651,11 @@ address,size,offset,section,file
 4bba10,c0,0,.rodata,CommandsPad
 4bbae0,1e8,0,.rodata,BoneNames
 4bbd08,58,1e8,.rodata,BoneNames
+4bbd70,4b0,0,.rodata,lstrlib
 4bc270,c0,0,.rodata,Wanted
 4bc418,88,0,.rodata,GenericGameStorage
 4bc4f0,70,0,.rodata,Messages
+4bc5a0,110,0,.rodata,lcode
 4bc788,18,0,.rodata,NetMsgCutscene
 4bc7c0,8,f0,.rodata,Frontend
 4bc858,70,0,.rodata,Frontend
@@ -676,6 +701,7 @@ address,size,offset,section,file
 4c28cc,19c,2cc,.rodata,Vehicle
 4c2ab0,20,0,.rodata,DamageManager
 4c2b10,90,0,.rodata,Airplane
+4c2bf8,150,0,.rodata,ltm
 4c2d64,19c,4,.rodata,Text
 4c2d68,4,0,.rodata,Text
 4c2f50,20,0,.rodata,WeaponModelInfo
@@ -684,6 +710,7 @@ address,size,offset,section,file
 4c34a8,8,0,.rodata,CommandsDisplay
 4c34e8,8,0,.rodata,NetMeter
 4c37c8,20,0,.rodata,Skidmarks
+4c37f8,4000,0,.rodata,crc32
 4c7840,1c,0,.rodata,NetLuaBlips
 4c7840,1c,0,.rodata,NetMsgText
 4c7960,30,0,.rodata,RoadBlocks
@@ -704,6 +731,7 @@ address,size,offset,section,file
 4c8aa8,20,0,.rodata,CarCtrl
 4c8ad0,18,20,.rodata,CarCtrl
 4c8b00,120,40,.rodata,CarCtrl
+4c8c30,40,0,.rodata,lgc
 4c8d14,10,1c,.rodata,NetLuaBlips
 4c8d34,194,2c,.rodata,NetLuaBlips
 4c8f58,8,0,.rodata,TracksMenuItem

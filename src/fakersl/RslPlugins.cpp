@@ -22,7 +22,7 @@ Copy(void *to, void *from, rw::int32 offset, rw::int32 size)
 	return to;
 }
 int32 gLoadingChunk;
-void *MainMemoryAllocate(uint32 size);
+extern "C" void *MainMemoryAllocate(uint32 size);
 namespace base {
 class cMemoryManager;
 }

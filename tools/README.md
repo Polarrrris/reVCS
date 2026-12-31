@@ -13,7 +13,7 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 
 ## What is compared
 
-- **Instructions** of the 8,608 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
+- **Instructions** of the 9,187 functions in `functions.csv` (8,608 of the game, 579 of Lua and zlib) and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
 - **Addresses.** A call has to go to the right function, and a name has to stand for the same address in all files.
 - **Data that these functions use**: constants, strings, tables of `switch`, first values of variables.
 
@@ -25,9 +25,11 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 | `NOT COMPILED` | the file has an error for this compiler |
 | `ADDRESS/DATA` | the instructions are the same, but a call, a variable or a value is another one |
 
-Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, and variables that no compared function uses; `join.py` looks at the variables too. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`): two instructions share the lower half of the address, and the linker of the original made one of the two upper halves too large by 1. Both tools have an exception for it.
+Not compared: Sony's libraries and the C library, some instances of templates that nothing calls, and variables that no compared function uses; `join.py` looks at the variables too. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`): two instructions share the lower half of the address, and the linker of the original made one of the two upper halves too large by 1. Both tools have an exception for it.
 
-About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions, so the build leaves them out and only the tools here compile them: the Lua functions of the network game and Sony's DMA debugger. The debugger is C and not C++: the strings of its tables stand behind the tables and in reverse order, and its variables lie with those of the libraries.
+About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` are not needed for playing, so the build leaves them out and only the tools here compile them: the Lua functions of the network game with the Lua library, zlib (the build takes that of the system), and Sony's DMA debugger. The debugger is C and not C++: the strings of its tables stand behind the tables and in reverse order, and its variables lie with those of the libraries.
+
+Lua is compiled as C++, zlib as C, like in the original. `src/lua/README.md` and `src/zlib/README.md` say what the game's programmers changed. `include/` has the few declarations of the C library that both need; they are ours and hold only what is used.
 
 `functions.csv` holds address, number of instructions, file and name (as GCC 2.95 writes it) of each function. The names of files follow GTA III and Vice City where the executable doesn't show them.
 
@@ -41,28 +43,29 @@ Variables stand in the order of the original too, file by file. The compiler wri
 
 | Part | Bytes | From the source |
 |---|---|---|
-| `.text`, code | 3,671,368 | 90.8 % |
+| `.text`, code | 3,671,368 | 93.9 % |
 | `.vutext`, `.vudata`, programs of the vector units and their data | 33,376 | 0 % |
 | `.data`, variables with a first value | 67,448 | 71.5 % |
-| `.rodata`, constants and strings | 213,160 | 54.0 % |
-| together | 3,985,352 | 87.7 % |
+| `.rodata`, constants and strings | 213,160 | 67.8 % |
+| together | 3,985,352 | 91.3 % |
 
-What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), Lua and zlib, the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings that the headers of the original left in nearly every file, `bad_alloc` for example. `-v` lists each place, `-o FILE` writes the joined file.
+What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings that the headers of the original left in nearly every file, `bad_alloc` for example. `-v` lists each place, `-o FILE` writes the joined file.
 
 `layout.csv` says where each piece of the variables and constants stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
 
 ## The compiler
 
-The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Build 1.36 is the nearest one we know of. It differs in four things, and `setup.py` and `stackframe.py` make up for them. The last column says how many functions were not the same without the change, when the table had 8,125:
+The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Build 1.36 is the nearest one we know of. It differs in five things, and `setup.py` and `stackframe.py` make up for them. The last column says how many functions were not the same without the change:
 
 | Difference | Where it is changed | Functions |
 |---|---|---|
-| One rule about which memory accesses may touch the same variable (a plain variable and a structure whose address changes) is not used | `cc1plus.exe`, 3 bytes | 399 |
-| Functions with arguments on the stack save registers with 16 bytes each and not 8 | `stackframe.py`, in the assembly text | 49 |
-| Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 10, and 8 in those files with it |
+| One rule about which memory accesses may touch the same variable (a plain variable and a structure whose address changes) is not used | `cc1plus.exe`, 3 bytes | 415 |
+| Functions with arguments on the stack save registers with 16 bytes each and not 8 | `stackframe.py`, in the assembly text | 50 |
+| Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 9, and 8 in those files with it |
 | A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `cc1plus.exe`, 1 byte | 5 |
+| Two equal constants of different width (a byte and a word, for example) are not moved out of a loop as one | `cc1plus.exe`, 5 bytes | 2 |
 
-The C compiler of the same build, for the three files in C, needs only the first change (`cc1.exe`, 3 bytes).
+The C compiler of the same build, for the nine files in C, gets the first and the last change (`cc1.exe`, 8 bytes).
 
 The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places. `-fforce-link-once` gives each inline function and each function of a template that is needed on its own a section of its own, also with `-g`; the linker kept one copy of each and put these 669 functions behind the code of all files, at 0x46F8C0. Their file in `functions.csv` is the first one that contains them.
 

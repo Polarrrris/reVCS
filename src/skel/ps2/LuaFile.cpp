@@ -1,6 +1,6 @@
 // The files for the Lua library (0x32C7C8-0x32CD17): what lauxlib.c wants of stdio, over the file functions of Sony,
 // with a buffer of one sector. Only for reading. Names ours; nothing in the released game loads a script from a file
-#include "types.h"
+#include "LuaFile.h"
 #include "platform.h"
 
 extern "C" {

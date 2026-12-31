@@ -192,6 +192,7 @@ public: // vtable 0x490A58
 	virtual void UpdateValue();
 	void DrawChoice();
 	bool SetChoice(uint32 n, const _STL::string &text);
+	void SelectChoice(uint8 n) { m_choice = n; } // name ours
 	void SkipUnavailable();
 };
 

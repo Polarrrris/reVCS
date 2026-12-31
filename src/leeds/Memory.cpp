@@ -870,7 +870,7 @@ operator delete[](void *p)
 }
 
 // The rest in this file have names of ours
-void *
+extern "C" void *
 MainMemoryAllocate(uint32 size)
 {
 	return cMainMemoryManager::Instance()->Allocate(size);

@@ -67,9 +67,9 @@ Result = collections.namedtuple("Result", "file error functions references defin
 
 def compile_file(source, folders, count, work):
     """source -> object file, by the steps of the original: preprocessor, compiler, assembler"""
-    include = [x for f in folders for x in ("-I", f)]
+    include = [x for f in [*folders, HERE + "/include"] for x in ("-I", f)]
     c = source.endswith(".c")
-    language = ["-x", "c", "-std=gnu89", "-undef"] if c else ["-x", "c++"]
+    language = ["-undef", *(["-x", "c", "-std=gnu89"] if c else ["-x", "c++"])]
     r = subprocess.run(["cpp", "-nostdinc", *include, *language, source, work + "/a.ii"], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr)
