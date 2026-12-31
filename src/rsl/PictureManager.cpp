@@ -114,10 +114,17 @@ void DmaFlush();   // 0x212610
 void DmaSendChainFirst(void *chain, void *tag); // 0x2126E8
 void RepeatPicture();   // 0x2B5370, DisplayList.cpp
 
-static sScreen gScreenStruct __attribute__((aligned(64))); // 0x60E4C0
-static sSemaphore gScreenSemaphoreParam; // 0x60E480
-static int32 (*gVBlankCallbacks[8])(void *); // 0x60E540
-static void *gVBlankData[8];  // 0x670798
+// static members, because they lie in the area for those; names ours
+class cPictureManager {
+public:
+	static void *ms_vblankData[8];
+	static uint64 ms_defaultTest;
+};
+static sSemaphore gScreenSemaphoreParam; // 0x6F4180
+static sScreen gScreenStruct __attribute__((aligned(64))); // 0x6F41C0
+static int32 gFirstSwap;  // 0x6F4240: keeps the output switched off for one picture
+static int32 (*gVBlankCallbacks[8])(void *); // 0x6F4248
+void *cPictureManager::ms_vblankData[8];  // 0x670798
 static sScreen *gScreen = 0;  // 0x3D77BC
 static int32 gNumSwaps = 0;  // 0x3D77C0
 static int32 gVBlankHandler = -1; // 0x3D77C4
@@ -125,9 +132,8 @@ static int32 gVBlankEndHandler = -1; // 0x3D77C8
 static int32 gInstalled = false; // 0x3D77CC
 static int32 gScreenSemaphore = -1; // 0x3D77D0, not used
 static volatile int32 gVBlankCount = 0;  // 0x3D77D4
-static int32 gFirstSwap;  // 0x3D9A40: keeps the output switched off for one picture
 static volatile int32 gVBlank;  // 0x3D9A44
-static uint64 gDefaultTest;  // 0x3DA118
+uint64 cPictureManager::ms_defaultTest;  // 0x3DA118
 
 // Number of pages that a picture takes
 static inline int16
@@ -466,7 +472,7 @@ VBlankHandler(int32 cause) // 0x2D92B0, interrupt
 		gVBlankCount++;
 		for (int32 i = 0; i < 8; i++)
 			if (gVBlankCallbacks[i])
-				gVBlankCallbacks[i](gVBlankData[i]);
+				gVBlankCallbacks[i](cPictureManager::ms_vblankData[i]);
 	} else
 		gVBlank = false;
 	SYNC();
@@ -496,7 +502,7 @@ AddVBlankCallback(int32 (*function)(void *), void *data) // 0x2D9390
 	for (int32 i = 0; i < 8; i++)
 		if (gVBlankCallbacks[i] == 0) {
 			gVBlankCallbacks[i] = function;
-			gVBlankData[i] = data;
+			cPictureManager::ms_vblankData[i] = data;
 			break;
 		}
 	EIntr();
@@ -531,7 +537,7 @@ CreateOffscreenTextures(int32 interlace, int32 kind, int16 displayWidth, int16 d
 		gVBlankHandler = AddInterruptHandler(2, VBlankHandler, 0, 0);
 		gVBlankEndHandler = AddInterruptHandler(3, VBlankHandler, 0, 0);
 		gInstalled = true;
-		gDefaultTest = 0x50000;
+		cPictureManager::ms_defaultTest = 0x50000;
 	}
 	SetSizes(displayWidth, displayHeight, displayFormat, width, height, format, depthFormat);
 }
@@ -568,7 +574,7 @@ SwapPictures() // 0x2D9640
 		GS_DISPFB1 = *(uint64 *)&s->m_dispFb1[s->m_picture];
 		GS_DISPFB2 = *(uint64 *)&s->m_dispFb2[s->m_picture];
 	}
-	gPictureLists[gScreen->m_picture].drawEnvironment->test.value = gDefaultTest;
+	gPictureLists[gScreen->m_picture].drawEnvironment->test.value = cPictureManager::ms_defaultTest;
 	if (gScreen->m_rebuild) {
 		if (gScreen->m_picture == 0) {
 			SetDrawEnvironment(gPictureLists[0].drawEnvironment, gScreen->m_page[1], gScreen->m_format,

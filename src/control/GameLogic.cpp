@@ -55,6 +55,7 @@ float CGameLogic::ShortCutDropOffOrientationForMission;
 extern bool gbGameRestarted; // 0x48A650, Game.cpp
 bool CGameLogic::MissionDropOffReadyToBeUsed;
 
+char gPlayerModelName[8] = "plr"; // 0x487408, the clothes of the player; name ours
 void
 CGameLogic::InitAtStartOfGame()
 {

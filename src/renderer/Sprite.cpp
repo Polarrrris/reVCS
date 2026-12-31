@@ -7,7 +7,6 @@
 float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
 float CSprite::m_fRecipNearClipPlane;
-int32 CSprite::m_bFlushSpriteBufferSwitchZTest = 0;
 
 // The sprites share the vertex buffer of the three-dimensional drawing: four vertices and six indices for each.
 #define SPRITEBUFFERSIZE 96
@@ -933,3 +932,4 @@ CSprite::Set4Vertices2D(cVertex2D *verts, float x1, float y1, float x2, float y2
 // Data that other files use (values and addresses from the original program)
 // 0x489EC4 (between two variables of this file), name ours: set by the script command 0x556, nothing reads it
 float gParticleValue556 = 1.0f;
+int32 CSprite::m_bFlushSpriteBufferSwitchZTest = 0;

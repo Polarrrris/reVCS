@@ -25,9 +25,6 @@
 #define DEFAULT_FOV 70.0f
 
 #ifndef CAMERA_CPP
-// Camera.cpp and Cam.cpp were one file (one static initialiser, 299710); Camera.cpp includes this one.
-// These are defined in Camera.cpp; here only for a build of this file alone
-bool CCamera::m_bUseMouse3rdPerson = false;
 #endif
 
 #define IsLampPost(id) \
@@ -37,8 +34,6 @@ bool CCamera::m_bUseMouse3rdPerson = false;
 		(id) == gpModelIndices->unk_12[1] || (id) == gpModelIndices->unk_E8 || \
 		(id) == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI || (id) == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL)
 
-float BOAT_1STPERSON_LR_OFFSETZ = 0.2f;
-float BOAT_1STPERSON_L_OFFSETX = 0.7f;
 float BOAT_1STPERSON_R_OFFSETX = 0.3f;
 float fWheelCamCarXOffset = 0.33f;
 float fWheelCamBikeXOffset = 0.2f;
@@ -64,17 +59,12 @@ struct AimCamData {
 	float distBase, distAlpha, alphaMult, alphaStart, height, alphaMax, alphaMin;
 }; // names ours
 enum { AIMCAM_GUN, AIMCAM_VEHICLE, AIMCAM_MELEE };
-AimCamData gAimCamData[3] = { // 487ad8
-	{ 1.0f, 1.6f, 1.0f, 0.24f, 0.0f, DEGTORAD(45.0f), DEGTORAD(10.0f) },
-	{ 4.0f, 1.6f, 1.0f, 0.24f, 1.25f, DEGTORAD(45.0f), DEGTORAD(10.0f) },
-	{ 2.5f, 0.7f, 1.0f, 0.24f, 0.15f, DEGTORAD(45.0f), DEGTORAD(10.0f) }
-};
-float gAimWeaponMeleeZ = 0.0f; // 487e3c
-float gAimWeaponMeleeAlpha = 3.0f;
-float gAimWeaponMeleeBeta = 20.0f;
-float AIMWEAPON_MELEE_TARGETZ = 0.75f;
-float AIMWEAPON_STICK_DAMPING = 0.8f;
-float AIMWEAPON_STICK_DAMPING_NOINPUT = 0.5f;
+extern float gAimWeaponMeleeZ;
+extern float gAimWeaponMeleeAlpha;
+extern float gAimWeaponMeleeBeta;
+extern float AIMWEAPON_MELEE_TARGETZ;
+extern float AIMWEAPON_STICK_DAMPING;
+extern float AIMWEAPON_STICK_DAMPING_NOINPUT;
 // name ours
 inline bool
 IsAimingFromVehicle(CPlayerPed *player)
@@ -93,6 +83,54 @@ GetAimCamType(CPed *ped) // name ours
 }
 int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = nil;
+struct FollowCamData // 0x3C, names ours
+{
+	float heightOver; // 0x00
+	float distBase;  // 0x04
+	float alphaOver; // 0x08
+	float distMin;  // 0x0C
+	float distMax;  // 0x10
+	float alphaDamping; // 0x14
+	float alphaMaxSpeed; // 0x18
+	float unk_1C;
+	float stickDamping; // 0x20
+	float stickMaxSpeed; // 0x24
+	float betaSpeed; // 0x28
+	float betaMaxSpeed; // 0x2C
+	float stickMult; // 0x30
+	float alphaMax;  // 0x34
+	float alphaMin;  // 0x38
+};
+AimCamData gAimCamData[3] = { // 487ad8
+	{ 1.0f, 1.6f, 1.0f, 0.24f, 0.0f, DEGTORAD(45.0f), DEGTORAD(10.0f) },
+	{ 4.0f, 1.6f, 1.0f, 0.24f, 1.25f, DEGTORAD(45.0f), DEGTORAD(10.0f) },
+	{ 2.5f, 0.7f, 1.0f, 0.24f, 0.15f, DEGTORAD(45.0f), DEGTORAD(10.0f) }
+};
+FollowCamData gFollowPedData[3] = { // 0x487B30, [0] outside, [1] inside
+	{ 0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f),
+		DEGTORAD(85.0f) },
+	{ 0.6f, 1.6f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.03f, 1.0f, DEGTORAD(45.0f),
+		DEGTORAD(45.0f) },
+	{ 0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f) }
+};
+FollowCamData gFollowCarData[9] = { // 0x487BE8
+	{ 1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, DEGTORAD(45.0f),
+		DEGTORAD(89.0f) },
+	{ 1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, -0.18f, 0.7f },
+	{ 1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, DEGTORAD(45.0f),
+		DEGTORAD(89.0f) },
+	{ 1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.0f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, 0.0f, 1.52f },
+	{ 1.1f, 3.5f, 0.2f, 10.0f, 25.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(89.0f),
+		DEGTORAD(89.0f) },
+	{ 0.9f, 1.0f, 0.1f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.9f, 0.05f, 0.005f, 0.05f, 1.0f, DEGTORAD(20.0f),
+		DEGTORAD(70.0f) },
+	{ 0.9f, 1.0f, 0.1f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.06f, 0.62f, 0.071f, 0.05f, 1.0f, DEGTORAD(20.0f),
+		DEGTORAD(70.0f) },
+	{ 1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(45.0f),
+		DEGTORAD(89.0f) },
+	{ 1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(20.0f),
+		DEGTORAD(70.0f) }
+};
 static const float ARRESTCAM_ROTATION_SPEED = 0.1f;
 static const float ARRESTCAM_ROTATION_UP = 0.05f;
 static const float ARRESTCAM_S_ROTATION_UP = 0.1f;
@@ -103,6 +141,13 @@ static const float ARRESTCAM_LAMPPOST_ROTATEDIST = 10.0f;
 static const float ARRESTCAM_LAMPPOST_TRANSLATE = 0.1f;
 static const float ARRESTCAM_LAMP_BEST_DIST = 17.0f;
 float LightHouseTimer = 0.0f; // name ours
+// names ours, except gForceCamBehindPlayer
+float gFollowPedLastDist = 0.0f;  // 3d6e60
+float gFollowPedSourceDist = 1000.0f;  // 3d6e64
+bool gFollowPedGoBehind = false;  // 3d6e9c
+bool gForceCamBehindPlayer = false;  // 3d6ea0
+int32 unk_487E18 = 0; // not used
+int32 unk_487E1C = 0; // not used
 static const float LightHouseTime = 24.0f; // name ours
 static const float ARRESTDIST_BEHIND_COP = 5.0f;
 static const float ARRESTDIST_RIGHTOF_COP = 3.0f;
@@ -2081,59 +2126,17 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 	ResetStatics = false;
 }
 
-struct FollowCamData // 0x3C, names ours
-{
-	float heightOver; // 0x00
-	float distBase;  // 0x04
-	float alphaOver; // 0x08
-	float distMin;  // 0x0C
-	float distMax;  // 0x10
-	float alphaDamping; // 0x14
-	float alphaMaxSpeed; // 0x18
-	float unk_1C;
-	float stickDamping; // 0x20
-	float stickMaxSpeed; // 0x24
-	float betaSpeed; // 0x28
-	float betaMaxSpeed; // 0x2C
-	float stickMult; // 0x30
-	float alphaMax;  // 0x34
-	float alphaMin;  // 0x38
-};
-FollowCamData gFollowPedData[3] = { // 0x487B30, [0] outside, [1] inside
-	{ 0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f),
-		DEGTORAD(85.0f) },
-	{ 0.6f, 1.6f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.03f, 1.0f, DEGTORAD(45.0f),
-		DEGTORAD(45.0f) },
-	{ 0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f) }
-};
-FollowCamData gFollowCarData[9] = { // 0x487BE8
-	{ 1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, DEGTORAD(45.0f),
-		DEGTORAD(89.0f) },
-	{ 1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, -0.18f, 0.7f },
-	{ 1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, DEGTORAD(45.0f),
-		DEGTORAD(89.0f) },
-	{ 1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.0f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, 0.0f, 1.52f },
-	{ 1.1f, 3.5f, 0.2f, 10.0f, 25.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(89.0f),
-		DEGTORAD(89.0f) },
-	{ 0.9f, 1.0f, 0.1f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.9f, 0.05f, 0.005f, 0.05f, 1.0f, DEGTORAD(20.0f),
-		DEGTORAD(70.0f) },
-	{ 0.9f, 1.0f, 0.1f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.06f, 0.62f, 0.071f, 0.05f, 1.0f, DEGTORAD(20.0f),
-		DEGTORAD(70.0f) },
-	{ 1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(45.0f),
-		DEGTORAD(89.0f) },
-	{ 1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, DEGTORAD(20.0f),
-		DEGTORAD(70.0f) }
-};
 const float ZmOneAlphaOffset[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };  // 0x393640
 const float ZmTwoAlphaOffset[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };  // 0x393658
 const float ZmThreeAlphaOffset[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f }; // 0x393670
 
-// names ours, except gForceCamBehindPlayer
-float gFollowPedLastDist = 0.0f;  // 3d6e60
-float gFollowPedSourceDist = 1000.0f;  // 3d6e64
 static const float FOLLOWCAR_FOV_SPEED_START = 0.4f;  // 3d6e94
-bool gFollowPedGoBehind = false;  // 3d6e9c
-bool gForceCamBehindPlayer = false;  // 3d6ea0
+float gAimWeaponMeleeZ = 0.0f; // 487e3c
+float gAimWeaponMeleeAlpha = 3.0f;
+float gAimWeaponMeleeBeta = 20.0f;
+float AIMWEAPON_MELEE_TARGETZ = 0.75f;
+float AIMWEAPON_STICK_DAMPING = 0.8f;
+float AIMWEAPON_STICK_DAMPING_NOINPUT = 0.5f;
 float gFollowPedAvoidBeta = 0.0f;  // 3d6ea4
 int32 gFollowPedAvoidTimer = 0;   // 3d6ea8
 float gFollowPedLastAlpha = -9999.0f;  // 3d6eac
@@ -3405,9 +3408,6 @@ CCam::ShrinkCamUntilItFits(float minNear)
 	}
 }
 
-static float fLastNearClip = 0.0f;
-static float fLastRadius = 0.0f;
-
 // 298fd8
 bool
 CCam::DoGeometryAvoidance(const CVector &targetCoors, EFrontResolve resolve)
@@ -3455,6 +3455,8 @@ CCam::DoGeometryAvoidance(const CVector &targetCoors, EFrontResolve resolve)
 		RslCameraSetNearClipPlane(Scene.camera, nearClip);
 	}
 
+	static float fLastNearClip;
+	static float fLastRadius;
 	bool bRestore = bTooClose && m_vecLastFreeSource != CVector(0.0f, 0.0f, 0.0f);
 	if (bRestore) {
 		gForceCamBehindPlayer = true;

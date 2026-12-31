@@ -330,13 +330,38 @@ enum { // numbers of the registers of the GS
 struct tGSRegister {
 	uint64 value, reg;
 };
-extern tGSRegister gaGSRegisters[]; // 0x65EFD8
+struct sFrustum;
+struct sConstants;
+class cBatchProgram;
+// Variables of Display.cpp without an initial value; in the original they lie in the area of the static members.
+// All names ours
+class cDisplay {
+public:
+	static tGSRegister ms_registers[256]; // 0x729510
+#ifndef LCS_LIBRW
+	static cBatchProgram *ms_batchPrograms[4]; // 0x742AB0
+	static sFrustum ms_frustum; // 0x742AC0
+	static sDisplayRect ms_viewport; // 0x742AD0
+	static sConstants ms_constants; // 0x742AE0
+	struct sArea {
+		uint32 address, size;
+	};
+	static sArea ms_textureSpace[2]; // 0x742B30
+	static sArea ms_clutSpace[2]; // 0x742B40
+	static uint64 ms_textureKeys[2]; // 0x742B50
+	static cShader *ms_defaultShader; // 0x4CD56C
+	static float ms_viewportOffset[2]; // 0x4CD570
+	static int32 ms_depthBits; // 0x4CD578
+	static int32 ms_batchMode; // 0x4CD57C
+	static int32 ms_visibility; // 0x4CD580
+#endif
+};
 extern int32 gNumGSRegisters; // 0x3D70C0
 inline void
 SetGSRegister(uint64 reg, uint64 value)
 {
-	gaGSRegisters[gNumGSRegisters].reg = reg;
-	gaGSRegisters[gNumGSRegisters].value = value;
+	cDisplay::ms_registers[gNumGSRegisters].reg = reg;
+	cDisplay::ms_registers[gNumGSRegisters].value = value;
 	gNumGSRegisters++;
 }
 // 0x2B56F0 (the tables call it Display::_SetSamplerState)

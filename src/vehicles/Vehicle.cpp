@@ -38,7 +38,24 @@ enum { NUM_RADIOS = 9, RADIO_OFF = 9 };
 RslGeometry *RslGeometryForAllMaterials(
 	RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
 
+float fWheelspinOnGround = 1.0f; // 0x3D88A4
+float fWheelspinInAir = 10.0f; // 0x3D88A8
+float fWheelspinRise = 0.95f; // 0x3D88AC
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+float fWheelspinDecay = 0.7f; // 0x3D88B0
+float CVehicle::rcHeliHeightLimit = 60.0f; // 48a150, only written (command 394); GetHeightAboveCeiling has constants
+int32 unk_48A154 = 0; // not used
+int32 unk_48A158 = 0; // not used
+int32 unk_48A15C = 0; // not used
+int32 unk_48A160 = 0; // not used
 bool CVehicle::bCheat5 = false;
+int32 unk_48A168 = 0; // not used
+int32 unk_48A16C = 0; // not used
+int32 unk_48A170 = 0; // not used
+int32 unk_48A174 = 0; // not used
+int32 unk_48A178 = 0; // not used
+int32 unk_48A17C = 0; // not used
+int32 unk_48A180 = 0; // not used
 
 static inline bool
 IsTaxi(int32 model)
@@ -3221,12 +3238,6 @@ CVehicle::GetNumPassengers()
 	return num;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-float fWheelspinDecay = 0.7f; // 0x3D88B0
-float fWheelspinInAir = 10.0f; // 0x3D88A8
-float fWheelspinOnGround = 1.0f; // 0x3D88A4
-float fWheelspinRise = 0.95f; // 0x3D88AC
-float CVehicle::rcHeliHeightLimit = 60.0f; // 48a150, only written (command 394); GetHeightAboveCeiling has constants
 bool CVehicle::bWheelsOnlyCheat; // 0x3D88B8
 bool CVehicle::bAllDodosCheat; // 0x3D88BC
 bool CVehicle::bCheat3; // 0x3D88C0
@@ -3238,4 +3249,3 @@ bool CVehicle::bCheat9; // 0x3D88D8
 bool CVehicle::bCheat10; // 0x3D88DC
 bool CVehicle::bDisableRemoteDetonation; // 0x3D88E0
 bool CVehicle::bDisableRemoteDetonationOnContact; // 0x3D88E4
-bool gMultiplayerSuperBrakeOnPause = true; // 0x3D920C

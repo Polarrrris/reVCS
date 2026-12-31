@@ -326,7 +326,7 @@ const char *gPrimFlagNames[] = { "IIP", "TME", "FGE", "ABE", "AA1", "FST", "CTXT
 const char *gPrimFlagTexts[] = { "Gouraud", "Textured", "Fog", "Alpha Blending", "AntiAliasing", "UV is used",
 	"Context 2", "Fragment control fixed" };
 uint32 gGifAddress; // 0x4CD170, of the data that is written
-char gPrimText[1024]; // 0x4E1A40, the size is not known
+char gPrimText[240]; // 0x4E1A40, the size is not known
 extern char gDebugInitError[256]; // 0x72CDF8
 
 float

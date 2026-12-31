@@ -212,4 +212,3 @@ public: // size 0x50 ok
 };
 
 // textures, names from Vice City
-extern RslRaster *gpDotRaster, *gpHeatHazeRaster, *gpRainDripRaster[2], *gpRainDripDarkRaster[2], *gpCarSplashRaster[4];

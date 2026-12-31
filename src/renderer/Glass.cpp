@@ -18,6 +18,8 @@
 #include "timecycle.h"
 #include "timer.h"
 #include "world.h"
+
+extern RslRaster *gpCarSplashRaster[4];
 inline void
 GetTrianglePoints(const CColModel *col, int32 i, CVector &a, CVector &b, CVector &c) // name ours
 {
@@ -38,7 +40,7 @@ GetTrianglePoints(const CompressedVector *verts, const CColTriangle &tri, CVecto
 }
 
 extern float CentersWithTriangle[NUM_GLASSTRIANGLES * 2];
-extern const float CoorsWithTriangle[NUM_GLASSTRIANGLES * 6]; // 481968
+extern float CoorsWithTriangle[NUM_GLASSTRIANGLES * 6]; // 481968
 
 #define TEMPBUFFERVERTHILIGHTOFFSET 0
 #define TEMPBUFFERINDEXHILIGHTOFFSET 0
@@ -56,6 +58,7 @@ extern const float CoorsWithTriangle[NUM_GLASSTRIANGLES * 6]; // 481968
 #define TEMPBUFFERINDEXREFLECTIONSIZE 1024
 
 // Declared here, defined at the end: the original reaches all of them by absolute address
+extern int32 unk_4DE200[10];
 extern int32 TempBufferIndicesStoredHiLight;
 extern int32 TempBufferVerticesStoredHiLight;
 extern int32 TempBufferIndicesStoredShattered;
@@ -83,6 +86,15 @@ CGlass::Update()
 			aGlassPanes[i].Update();
 }
 
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+// clang-format off
+float CoorsWithTriangle[5 * 6] = {
+	0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f,
+	0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f,
+	0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f,
+	0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f,
+	0.7f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
+};	// 0x481968
 void
 CFallingGlassPane::Update()
 {
@@ -914,26 +926,18 @@ CGlass::BreakGlassPhysically(CVector pos, float radius)
 	}
 }
 
-uint32 CGlass::NumGlassEntities = 0;
+uint32 CGlass::NumGlassEntities;
 CEntity *CGlass::apEntitiesToBeRendered[NUM_GLASSENTITIES];
 CFallingGlassPane CGlass::aGlassPanes[NUM_GLASSPANES];
+int32 unk_4DE200[10]; // not used, one or more variables
 
-int32 TempBufferIndicesStoredHiLight = 0;
-int32 TempBufferVerticesStoredHiLight = 0;
-int32 TempBufferIndicesStoredShattered = 0;
-int32 TempBufferVerticesStoredShattered = 0;
-int32 TempBufferIndicesStoredReflection = 0;
-int32 TempBufferVerticesStoredReflection = 0;
+int32 TempBufferIndicesStoredHiLight;
+int32 TempBufferVerticesStoredHiLight;
+int32 TempBufferIndicesStoredShattered;
+int32 TempBufferVerticesStoredShattered;
+int32 TempBufferIndicesStoredReflection;
+int32 TempBufferVerticesStoredReflection;
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-// clang-format off
-extern const float CoorsWithTriangle[5 * 6] = {
-	0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f,
-	0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f,
-	0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f,
-	0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f,
-	0.7f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
-};	// 0x481968
 // clang-format on
 #ifdef LCS_PC // on the PS2 it is declared only: defined here it changes the static initialiser of this file
 float CentersWithTriangle[5 * 2]; // 0x4DE200

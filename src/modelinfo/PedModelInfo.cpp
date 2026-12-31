@@ -251,4 +251,6 @@ cColourPalette::SetData(void *colours)
 } // 0x3297A8
 
 static CPedModelInfo sInstance; // 426eb0, see SimpleModelInfo.cpp
+CVector2D unk_6EE3C8; // not used
+CVector unk_6EE3D0;  // not used
 static base::cRelocatableChunkClassInfo sClassInfo("CPedModelInfo", &sInstance, 0x28); // 426ef8

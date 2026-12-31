@@ -52,6 +52,7 @@ void ReadDiscDirectory(const char *directory); // 0x2E5EB8
 void MakeDiscName(char *out, const char *name); // 0x2E6048
 
 int32 gDiscError = 0;  // 3d7bec
+uint16 *gDiscErrorText = nil; // 3d7bf0, name ours
 int32 gDiscNamesUsed = 0; // 3d7c00
 int32 gNumDiscEntries = 0; // 3d7c04
 int32 gNumOpenFiles = 0; // 3d7c1c
@@ -59,10 +60,10 @@ int32 gLastFileId = -1;  // 3d7c20
 int32 gNumReads = 0;  // 3d7c2c
 
 uint8 gUmdReadTail[16];  // 628a60
+int32 gLastReadSize;  // 3d9ac0
 char gDiscNames[DISC_NAMES_SIZE]; // 628a70
 sDiscEntry gDiscEntries[MAX_DISC_FILES]; // 62aa70
 sDiscFile gDiscFiles[MAX_OPEN_FILES]; // 62ca70
-int32 gLastReadSize;  // 3d9ac0
 
 cUmdFile *
 UmdOpen(const char *name)
@@ -462,7 +463,3 @@ UmdFinish(bool active, bool all) // 0x221548
 {
 	cUmdReadQueue::Instance()->Finish(active, all);
 }
-
-// Data that other files use (values and addresses from the original program)
-extern const char gLevelName[];
-const char gLevelName[] = "PS2"; // 0x4B8038, in front of the strings of this file; name ours

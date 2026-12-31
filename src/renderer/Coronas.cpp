@@ -15,22 +15,13 @@ extern int32 gClipping2D; // DrawImmediate.cpp
 
 RslTexture *gpCoronaTexture[CCoronas::NUM_TYPES] = { 0 };
 
-static const char aCoronaSpriteNames[][32] = { "coronastar", "corona", "coronamoon", "coronareflect",
-	"coronaheadlightline", "coronahex", "coronacircle", "coronaringa", "streek" };
+static char aCoronaSpriteNames[][32] = { "coronastar", "corona", "coronamoon", "coronareflect", "coronaheadlightline",
+	"coronahex", "coronacircle", "coronaringa", "streek" };
 
 struct FlareDef {
 	float position, size;
 	int16 red, green, blue, alpha, texture;
 }; // 0x14 bytes
-
-FlareDef SunFlareDef[] = { { -0.5f, 15.0f, 50, 50, 0, 200, 3 }, { -1.0f, 10.0f, 50, 20, 0, 200, 3 },
-	{ -1.5f, 15.0f, 50, 0, 0, 200, 3 }, { -2.5f, 25.0f, 50, 0, 0, 200, 3 }, { 0.5f, 12.5f, 40, 40, 25, 200, 3 },
-	{ 0.05f, 20.0f, 30, 22, 9, 200, 3 }, { 1.3f, 7.5f, 50, 30, 9, 200, 3 }, { 0.0f, 0.0f, 255, 255, 255, 255, 0 } };
-
-FlareDef HeadLightsFlareDef[] = { { -0.5f, 15.5f, 70, 70, 70, 200, 1 }, { -1.0f, 10.0f, 70, 70, 70, 200, 2 },
-	{ -1.5f, 5.5f, 50, 50, 50, 200, 3 }, { 0.5f, 12.0f, 50, 50, 50, 200, 1 }, { 0.05f, 20.0f, 40, 40, 40, 200, 2 },
-	{ 1.3f, 8.0f, 60, 60, 60, 200, 3 }, { -2.0f, 12.0f, 50, 50, 50, 200, 1 }, { -2.3f, 15.0f, 40, 40, 40, 200, 2 },
-	{ -3.0f, 16.0f, 40, 40, 40, 200, 3 }, { 0.0f, 0.0f, 255, 255, 255, 255, 0 } };
 
 float CCoronas::LightsMult = 1.0f;
 float CCoronas::SunScreenX = 0.0f;
@@ -38,6 +29,13 @@ float CCoronas::SunScreenY = 0.0f;
 bool CCoronas::SunBlockedByClouds = false;
 int32 CCoronas::bChangeBrightnessImmediately = 0;
 uint32 CCoronas::MoonSize = 3;
+FlareDef SunFlareDef[] = { { -0.5f, 15.0f, 50, 50, 0, 200, 3 }, { -1.0f, 10.0f, 50, 20, 0, 200, 3 },
+	{ -1.5f, 15.0f, 50, 0, 0, 200, 3 }, { -2.5f, 25.0f, 50, 0, 0, 200, 3 }, { 0.5f, 12.5f, 40, 40, 25, 200, 3 },
+	{ 0.05f, 20.0f, 30, 22, 9, 200, 3 }, { 1.3f, 7.5f, 50, 30, 9, 200, 3 }, { 0.0f, 0.0f, 255, 255, 255, 255, 0 } };
+FlareDef HeadLightsFlareDef[] = { { -0.5f, 15.5f, 70, 70, 70, 200, 1 }, { -1.0f, 10.0f, 70, 70, 70, 200, 2 },
+	{ -1.5f, 5.5f, 50, 50, 50, 200, 3 }, { 0.5f, 12.0f, 50, 50, 50, 200, 1 }, { 0.05f, 20.0f, 40, 40, 40, 200, 2 },
+	{ 1.3f, 8.0f, 60, 60, 60, 200, 3 }, { -2.0f, 12.0f, 50, 50, 50, 200, 1 }, { -2.3f, 15.0f, 40, 40, 40, 200, 2 },
+	{ -3.0f, 16.0f, 40, 40, 40, 200, 3 }, { 0.0f, 0.0f, 255, 255, 255, 255, 0 } };
 
 static int32 LastCamLook = 0;
 

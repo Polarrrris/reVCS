@@ -5,6 +5,11 @@
 
 class CMloModelInfo : public CElementGroupModelInfo {
 public:
+	// not used; as in III, which fits the size of the object
+	float drawDist;
+	int32 firstInstance;
+	int32 lastInstance;
+
 	CMloModelInfo() : CElementGroupModelInfo(MITYPE_MLO) {}
 };
 

@@ -49,11 +49,18 @@ static const char *sDirectories; // 0x4CD7C0, separated by semicolons
 static int32 sMode; // 0x4CD7C4
 static bool sFromDisc; // 0x4CD7C8
 static tIOPModule sModules[NUM_IOP_MODULES]; // 0x4CD7D0
+int32 unk_4CD890; // not used
 static int32 unk_4CD894;
 static int32 unk_4CD898;
+int32 unk_4CD89C; // not used
+char unk_4CD8A0[56]; // not used, one or more variables
 static char sDevice[64]; // 0x4CD8D8
 static size_t sDeviceLength; // 0x4CD918
 int32 gIOPModulesReady = 0; // 0x4818C8
+int32 unk_4818CC = 0; // not used
+int32 unk_4818D0 = 256; // not used
+int32 unk_4818D4 = 0; // not used
+int32 unk_4818D8 = 0; // not used
 static int32
 DefaultLoadCallback(int32)
 {

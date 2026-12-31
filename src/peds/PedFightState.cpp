@@ -178,7 +178,7 @@ cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 	return false;
 }
 
-bool4 gbSlowFights = BOOL4(false); // 0x48A634
+extern bool4 gbSlowFights;
 
 float
 cPedFight::GetPhaseSpeed(CPed *ped)

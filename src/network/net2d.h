@@ -15,11 +15,12 @@ public: // vtable 0x490930
 	cNet2dState(float x, float y, float width, float height); // 0x2DFF28
 	cNet2dState(const cNet2dState &other); // 0x2DFFB8
 };
+void *Net2dType();
 class cNet2dStates : public cNetPedStates {
 public: // vtable 0x4908D0
 	cNet2dStates();   // 0x2E0010
-	virtual void *GetType(); // 0x479D78
-	virtual bool IsA(void *(*type)()); // 0x479D88
+	virtual void *GetType() { return (void *)Net2dType; } // 0x479D78
+	virtual bool IsA(void *(*type)()) { return type == Net2dType || cNetPedStates::IsA(type); } // 0x479D88
 	virtual ~cNet2dStates(); // 0x2E01B0
 	virtual void SetTime(tNetTime t) { cNetPedStates::SetTime(t); } // 0x479DB8
 	virtual void Read(cNetReader *reader, cNetState *state); // 0x2E0638
@@ -33,21 +34,6 @@ public: // vtable 0x4908D0
 	void Compare(cNet2dState *state, cNet2dState *old, uint16 *changes); // 0x2E0270
 	void WriteState(cNetWriter *writer, cNet2dState *state, uint32 changes); // 0x2E0420
 };
-inline void *
-Net2dType()
-{
-	return (void *)Net2dType;
-}
-inline void *
-cNet2dStates::GetType()
-{
-	return (void *)Net2dType;
-}
-inline bool
-cNet2dStates::IsA(void *(*type)())
-{
-	return type == Net2dType || cNetPedStates::IsA(type);
-}
 // one bit for each member that is sent
 struct tNet2dChanges {
 	uint16 flags, base;

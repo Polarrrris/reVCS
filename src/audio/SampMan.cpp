@@ -35,15 +35,6 @@ public:
 };
 cSampleManager SampleManager; // 0x4CDA08
 cWaveLog gWaveLog(16384, 32); // 0x4CDA20
-uint32 BankStartOffset[MAX_SFX_BANKS]; // 0x4CDB00, only written
-tChannelTable gChannels; // 0x4CDC40
-tRpcBuffer gStreamBuffer; // 0x4CE280
-sceSifClientData gStreamClient; // 0x4CE2C0
-// 0x4CE300, 0x5A40 bytes: Service receives as much as it sends
-struct {
-	int32 data[4 * sizeof(tChannelTable)];
-} gSampleBuffer __attribute__((aligned(64)));
-sceSifClientData gSampleClient; // 0x4D3D40
 int32 gbNoPspAudio = 0; // 0x481900
 int32 gSampManCounter = 0; // 0x481904
 int32 gMissionAudioDelay = 0; // 0x481908
@@ -58,6 +49,27 @@ int32 SampManRpcInit();
 int32 StreamRpcInit();
 int32 SampManCommand(uint32 command, int32 arg);
 int32 StreamCommand(uint32 command, int32 arg);
+int32 unk_4CDA30[4]; // not used
+int32 gMissionAudioLoaded[MISSION_AUDIO_SLOTS]; // 0x4CDA40
+int32 gMissionAudioReserved[MISSION_AUDIO_SLOTS]; // 0x4CDA58
+int32 gMissionAudioPed[MISSION_AUDIO_SLOTS]; // 0x4CDA70, handle of the speaker
+char *gMissionAudioTextKey[MISSION_AUDIO_SLOTS]; // 0x4CDA88, subtitle
+// 0x4CDAA0, set by KeepMissionAudio: a slot without the mark releases itself at the end
+int32 gMissionAudioKeep[MISSION_AUDIO_SLOTS];
+int32 gMissionAudioTotalLength; // 0x4CDAB4
+int32 gMissionAudioDuck[MISSION_AUDIO_SLOTS]; // 0x4CDAB8
+int32 gMissionAudioLength[MISSION_AUDIO_SLOTS]; // 0x4CDAD0
+int32 gMissionAudioReleasePending[MISSION_AUDIO_SLOTS]; // 0x4CDAE8
+uint32 BankStartOffset[MAX_SFX_BANKS]; // 0x4CDB00, only written
+tChannelTable gChannels __attribute__((aligned(64))); // 0x4CDC40
+tRpcBuffer unk_4CE200[2]; // not used
+tRpcBuffer gStreamBuffer; // 0x4CE280
+sceSifClientData gStreamClient; // 0x4CE2C0
+// 0x4CE300, 0x5A40 bytes: Service receives as much as it sends
+struct {
+	int32 data[4 * sizeof(tChannelTable)];
+} gSampleBuffer __attribute__((aligned(64)));
+sceSifClientData gSampleClient; // 0x4D3D40
 cWaveLog::cWaveLog(int32 size, int32 unk) {}
 void
 LogPrintf(cWaveLog *log, const char *format, ...)

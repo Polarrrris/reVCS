@@ -525,7 +525,6 @@ public:
 	void PreRender();
 	bool SetupLighting();
 	void RemoveLighting(bool reset);
-	void FlagToDestroyWhenNextProcessed() {}
 	// vtable 0x70, new (0x3EFD28; the name CPed::PedAnimAlignCB of the table is wrong); the three names ours
 	virtual void PedStartOpeningDoor(CPed *ped, eDoors door);
 	virtual void PedStartGettingIn(CPed *ped);    // 0x74, new (0x3F04C8)
@@ -550,7 +549,8 @@ public:
 	virtual bool ProcessStatus(int32 *, bool) { return false; }   // 0xBC, new
 	// 0xC0, new, name ours: m_bikeAnimType of a bike, 0x460 of a boat
 	virtual AssocGroupId GetAnimGroupId() { return (AssocGroupId)0; }
-	virtual float GetHeightAboveRoad();     // 0xC4
+	// 0xC4
+	virtual float GetHeightAboveRoad() { return -GetColModel()->boundingBox.min.z; }
 	virtual void PlayCarHorn() {}      // 0xC8
 	virtual tBikeHandlingData *GetBikeHandling() { return nil; }  // 0xCC, new, name ours
 	virtual bool CanPedJumpOutCar();     // 0xD0, virtual now (CBike: 0x346908)
@@ -576,6 +576,7 @@ public:
 	// two comparisons with neighbouring values joined by || are not folded in the original, so they went through a
 	// function
 	int32 GetVehicleType() const { return m_vehType; }
+	void FlagToDestroyWhenNextProcessed() {}
 	bool IsCar() { return m_vehType == VEHICLE_TYPE_CAR; }
 	bool IsTaxi()
 	{
@@ -809,7 +810,7 @@ public:
 	virtual void VehicleDamage(float impulse, uint16 damagedPiece, CEntity *culprit = nil, CVector *from = nil,
 		CVector *to = nil, eWeaponType weapon = WEAPONTYPE_RAMMEDBYCAR);
 	virtual void SpawnFlyingComponentAndHide(int32 component); // vtable 0xD8, new, name ours (0x14D010)
-	virtual void ProcessFlight() {}   // vtable 0xDC, new
+	virtual void ProcessFlight();   // vtable 0xDC, new
 
 	void FireTruckControl();
 	void DamageOccupantsInWater(); // 0x139ED8, new, name ours
@@ -966,6 +967,7 @@ public: // size 0x6C0
 	virtual void ProcessControlInputs(uint8 pad);
 	virtual void GetComponentWorldPosition(int32 component, CVector &pos);
 	virtual bool IsComponentPresent(int32 component);
+	virtual float GetHeightAboveRoad() { return m_fHeightAboveRoad; }
 	virtual bool IsDoorReady(eDoors door) { return true; }
 	virtual bool IsDoorFullyOpen(eDoors door) { return false; }
 	virtual bool IsDoorClosed(eDoors door) { return false; }
@@ -975,7 +977,6 @@ public: // size 0x6C0
 	virtual bool SetUpWheelColModel(CColModel *colModel);
 	virtual void BurstTyre(uint8 wheel, bool applyForces);
 	virtual bool IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset);
-	virtual float GetHeightAboveRoad() { return m_fHeightAboveRoad; }
 	virtual void PlayCarHorn();
 	virtual void PedStartOpeningDoor(CPed *ped, eDoors door); // 0x345E08
 	virtual void PedStartGettingIn(CPed *ped); // 0x346680
@@ -1064,7 +1065,7 @@ public: // size 0x4A0 or more: 0x490 is the last member seen
 	virtual void VehicleDamage(float impulse, uint16 damagedPiece, CEntity *culprit = nil, CVector *from = nil,
 		CVector *to = nil, eWeaponType weapon = WEAPONTYPE_RAMMEDBYCAR);
 	CBoat(int32 id, uint8 CreatedBy);
-	virtual ~CBoat() {}
+	virtual ~CBoat();
 	virtual void SetModelIndex(uint32 id);
 	virtual void ProcessControl();
 	virtual void Teleport(CVector pos);
@@ -1142,10 +1143,4 @@ GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
 		if (node == end)
 			node = nil;
 	}
-}
-
-inline float
-CVehicle::GetHeightAboveRoad()
-{
-	return -CModelInfo::ms_modelInfoPtrs[GetModelIndex()]->GetColModel()->boundingBox.min.z;
 }

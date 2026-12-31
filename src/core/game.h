@@ -25,6 +25,8 @@ public:
 	static int32 currArea;
 	static bool CanSeeOutSideFromCurrArea();
 	static bool CanSeeWaterFromCurrArea();
+	static bool bLoadCancelled; // 0x4CD610, names ours
+	static char aDatFile[]; // 0x749110
 };
 #include "cutscenemgr.h"
 class CSpecialFX {

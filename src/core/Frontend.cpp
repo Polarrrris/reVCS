@@ -52,12 +52,12 @@ extern int32 unk_489F0C;
 // 0x489F38
 const char *gErrorMessages[] = { "SVRLOST", "MP_SUS", "MP_TUB", "NOWIFI2", "CLILOST", "LDCHK1", "NEWCHK1", "RESCHK1",
 	"MEMCRDF" };
-uint32 gCardCheckTimer; // 0x489F68, frames since the last look at the memory card
+bool gbPadMessageShown = false; // 0x489F5C
+int32 gPadMessageTimer = 0; // 0x489F60
+int32 gBlankTimer = 0; // 0x489F64
+uint32 gCardCheckTimer = 0; // 0x489F68, frames since the last look at the memory card
 uint32 gLastCardState = 4; // 0x489F6C
-bool gbPadMessageShown; // 0x489F5C
-int32 gPadMessageTimer; // 0x489F60
-int32 gBlankTimer; // 0x489F64
-int32 gMemoryCardAnswer; // 0x48A674: 1 yes, 2 no
+extern int32 gMemoryCardAnswer;
 int32 gLastHelpBar; // 0x70F310
 uint8 gLastTab;  // 0x70F308
 
@@ -1053,6 +1053,3 @@ cMenu::GetPageChoice(const char *page, const char *item)
 	name = _STL::string(item);
 	return MenuCast<cMultiStateMenuItem>(cMenu::Instance()->FindPage(page)->FindItem(name))->m_choice;
 }
-
-// Data that other files use (values and addresses from the original program)
-bool gbOpenSaveMenu = false; // 0x48A65C

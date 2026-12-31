@@ -34,8 +34,6 @@
 #define INVALID_ORIENTATION (-9999.99f)
 extern RslPixelData *gpWaterPixelData;
 
-float CBoat::MAX_WAKE_LENGTH = 50.0f;
-
 static uint16 KeepWaterOutIndices[6];
 static cVertex3D KeepWaterOutVertices[4];
 
@@ -124,6 +122,8 @@ CBoat::CBoat(int32 id, uint8 CreatedBy) : CVehicle(CreatedBy)
 	if (CEntity::GetModelIndex() == MI_PREDATOR)
 		bHasFixedMachineGuns = true;
 }
+
+CBoat::~CBoat() {}
 
 void
 CBoat::SetModelIndex(uint32 id)

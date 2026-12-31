@@ -792,9 +792,6 @@ CStats::GetPercentageProgress()
 	return percentage;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-char gStatString[256]; // 0x427890
-
 static int32 gLastPoliceDay = -1; // 487ab4, name ours
 static int32 gPoliceSpending = 0; // 487ab8, name ours
 

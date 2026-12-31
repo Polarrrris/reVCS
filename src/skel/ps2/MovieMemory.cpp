@@ -2,7 +2,7 @@
 #include "movie.h"
 #include "heap.h"
 void MainMemoryFree2(void *p); // 0x150FE8, Memory.cpp
-sMovie *gMovie; // 0x486B08
+sMovie *gMovie = nil; // 0x486B08
 
 void
 CreateMovieMemory()

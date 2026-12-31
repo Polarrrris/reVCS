@@ -22,6 +22,8 @@ struct sGeometryMesh { // size 0x30
 	uint16 material; // 0x22
 	uint8 unk_24[0xC];
 };
+void *gpGlobalEnvironmentMap = nil; // 0x3D7C40
+int32 unk_489EAC = 0;
 struct sGeometryData { // 0x20 of RslGeometry
 	RslV4 boundingSphere; // 0x00
 	uint32 size : 20; // 0x10
@@ -172,7 +174,7 @@ RslElementDuplicate(RslElement *source, bool copyGeometry)
 	return element;
 }
 
-bool gbDrawNoMeshes = false; // 0x486E0C, name ours: never set
+extern bool gbDrawNoMeshes;
 bool gbUseDepthOffset = false; // 0x489EB8
 void PS2SetDepthOffset(float offset); // WorldStream.cpp
 static uint32 sEnvironmentFrame; // 0x3D9AC8

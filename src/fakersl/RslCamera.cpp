@@ -11,6 +11,7 @@ static RslCamera *gpCurrentCamera = nil;
 int32 gVideoMemoryStart, gVideoMemoryStart2, gClutMemory, gFreeTextureMemory;
 float gMipmapBias PC_NAME("gMipmapBias"), gMipmapBiasOpaque, gMipmapBiasTransparent;
 uint32 gFogColour;
+bool gTopsyTurvyCheat = false;
 #include "gameside.h"
 void gpuReleaseReferences();
 void SetEnvironmentVectors();

@@ -68,8 +68,8 @@ int32
 CRunningScript::CommandSetAllowedCollision(int32 command)
 {
 	CollectParameters(&m_nIp, 2);
-	gIslands[0] = ScriptParams[0];
-	gIslands[1] = ScriptParams[1];
+	CTheScripts::aIslands[0] = ScriptParams[0];
+	CTheScripts::aIslands[1] = ScriptParams[1];
 	return 0;
 }
 

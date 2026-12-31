@@ -119,32 +119,17 @@ static const struct {
 	{ 65, 88 },
 	{ 65, 88 },
 };
-extern const bool8 HornPattern[8][44] = {
-	// 0x3B3628
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-		0, 0, 0, 0, 0, 0 },
-	{ 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1,
-		1, 1, 1, 1, 0, 0 },
-	{ 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-		1, 1, 1, 1, 0, 0 },
-	{ 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		1, 1, 1, 1, 0, 0 },
-	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0 },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0 },
-	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1,
-		1, 1, 1, 1, 0, 0 },
-	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		1, 1, 1, 1, 0, 0 },
-};
 static uint32 freqFrontPrev = 14287; // 486568
 static uint32 freqPropellerPrev = 7143;
 static uint32 freqSkimmerPrev = 14287;
 static uint32 prevFreqHeli = 22050; // 486574
+// 486578, names ours
+static float fPlaneMinVol = 70.0f, fPlaneMaxVol = 140.0f, fPlaneMinFreq = 0.8f, fPlaneMaxFreq = 1.15f,
+			 fPlaneTiltFreq = 0.15f;
 static bool8 bPlayerJustEnteredCar = FALSE; // 48658C
 static int16 LastAccel = 0; // 48658E
 static uint8 CurrentPretendGear = 1;
+static int32 GearFreqAdj[] = { 6000, 6000, 3400, 1200, 0, -1000 }; // 486598
 static bool8 bLostTractionLastFrame = FALSE;
 static bool8 bHandbrakeOnLastFrame = FALSE;
 static uint32 nCruising = 0; // 4865B4
@@ -1058,11 +1043,26 @@ cAudioManager::ProcessModelHeliVehicle(cVehicleParams &params)
 static float fAudioWheelSpinLimit = 1.0f; // 4865BC (another variable of this name is at 48A18C)
 static uint32 nWheelSpinFreq = 2500; // 4865C0
 static uint32 nBikeLeanFreq = 5000; // 4865C4
-static uint8 gJumboVolOffsetPercentage = 0; // 486739
+bool8 HornPattern[8][44] = {
+	// 0x4865C8
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+		0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1,
+		1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+		1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+		1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1,
+		1, 1, 1, 1, 0, 0 },
+	{ 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		1, 1, 1, 1, 0, 0 },
+};
 
-// 486578, names ours
-static float fPlaneMinVol = 70.0f, fPlaneMaxVol = 140.0f, fPlaneMinFreq = 0.8f, fPlaneMaxFreq = 1.15f,
-			 fPlaneTiltFreq = 0.15f;
 static float fPlaneVolRange = fPlaneMaxVol - fPlaneMinVol; // 4E71B4
 static float fPlaneFreqRange = fPlaneMaxFreq - fPlaneMinFreq; // 4E71B8
 
@@ -1694,7 +1694,6 @@ cAudioManager::ProcessCesna(cVehicleParams &params)
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh)
 {
-	static int32 GearFreqAdj[] = { 6000, 6000, 3400, 1200, 0, -1000 }; // 486598
 	int32 accelerateState;
 	int32 brakeState;
 	bool slowingDown;
@@ -3206,6 +3205,7 @@ cAudioManager::ProcessJetskiEngine(cVehicleParams &params)
 	}
 	return false;
 }
+static uint8 gJumboVolOffsetPercentage = 0; // 486739
 
 bool
 cAudioManager::ProcessBoatMovingOverWater(cVehicleParams &params)
@@ -4246,6 +4246,8 @@ cAudioManager::ProcessPed(CPhysical *ped)
 	params.m_pPed = (CPed *)ped;
 	ProcessPedOneShots(params);
 }
+
+int32 unk_48673C = 0; // not used
 
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
@@ -7260,16 +7262,14 @@ cAudioManager::ProcessFireHydrant()
 
 // The five slots. Names ours
 uint8 g_bMissionAudioLoadFailed[MISSION_AUDIO_SLOTS] = { FALSE, FALSE, FALSE, FALSE, FALSE };
-static int32 gMissionAudioLoaded[MISSION_AUDIO_SLOTS]; // 0x4CDA40
-static int32 gMissionAudioReserved[MISSION_AUDIO_SLOTS]; // 0x4CDA58
-static int32 gMissionAudioPed[MISSION_AUDIO_SLOTS]; // 0x4CDA70, handle of the speaker
-static char *gMissionAudioTextKey[MISSION_AUDIO_SLOTS]; // 0x4CDA88, subtitle
-// 0x4CDAA0, set by KeepMissionAudio: a slot without the mark releases itself at the end
-int32 gMissionAudioKeep[MISSION_AUDIO_SLOTS];
-static int32 gMissionAudioTotalLength; // 0x4CDAB4
-static int32 gMissionAudioDuck[MISSION_AUDIO_SLOTS]; // 0x4CDAB8
-static int32 gMissionAudioLength[MISSION_AUDIO_SLOTS]; // 0x4CDAD0
-static int32 gMissionAudioReleasePending[MISSION_AUDIO_SLOTS]; // 0x4CDAE8
+extern int32 gMissionAudioLoaded[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioReserved[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioPed[MISSION_AUDIO_SLOTS];
+extern char *gMissionAudioTextKey[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioTotalLength;
+extern int32 gMissionAudioDuck[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioLength[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioReleasePending[MISSION_AUDIO_SLOTS];
 extern uint32 *gMissionAudioLookupTable; // SampMan.cpp
 
 // AUDIO/M_LOOKUP.BIN holds the keys of the names; a name that is not in it plays "RENC1AA"
@@ -7751,6 +7751,8 @@ static float fWheelMinFreq = 1.05f; // 4867C4
 static float fWheelLeanFreq = 0.2f; // 4867C8
 static float fChainMinFreq = 0.4f; // 4867CC
 static float fChainMaxFreq = 1.1f; // 4867D0
+float unk_4867D4 = 0.12f; // not used
+float unk_4867D8 = 0.1f; // not used
 static float fChainVolBase = 25.0f; // 4867DC
 static float fWheelSpeedFreq = fWheelMinFreq - fWheelSlowFreq; // 4E71E0
 static float fChainSpeedFreq = fChainMaxFreq - fChainMinFreq; // 4E71E4

@@ -11,4 +11,5 @@ public:
 	static bool ReadLine(uint32 fd, char *buf, int32 len);
 	static int32 CloseFile(uint32 fd);
 	static int32 LoadFile(const char *file, uint8 *buf, int32 maxlen, const char *mode);
+	static char ms_dirName[128]; // 0x72D288
 };

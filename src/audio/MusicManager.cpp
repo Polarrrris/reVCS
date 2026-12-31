@@ -1388,10 +1388,10 @@ cMusicManager::StationsAreSame(const uint16 *station1, const uint16 *station2) c
 void
 cMusicManager::DisplayRadioStationName()
 {
-	static uint8 nHelpMessageDelay = 0;
 	static uint16 *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 	static uint8 nNumDisplays = 5;
+	static uint8 nHelpMessageDelay = 0;
 	if (!(!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn)) {
 		nNumDisplays = 5;
 		return;

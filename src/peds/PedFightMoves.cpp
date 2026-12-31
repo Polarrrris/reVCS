@@ -21,6 +21,8 @@ bool CheckDirection(int32 dir, int32 condition);
 extern const float gfHoldDistance; // 0x4AC864, PedFight.cpp
 int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
 
+// Data that other files use (values and addresses from the original program)
+sFightMoves *gpFightMoves = nil; // 0x481960, set by LoadResourceImage
 void
 cPedFight::ClearAnim()
 {
@@ -472,9 +474,7 @@ cPedFight::GetHit(CPed *ped, sFightMove *move, eWeaponType type, int32 dir, bool
 		StartMove(answer, ped, dir, true, attacker, false);
 }
 
-// 0x4ACA78
-static const int32 aKeyFlags[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 1, 2, 4, 8, 16, 64,
-	128, 256, 512, 1024 };
+extern const int32 aKeyFlags[]; // PedFightNames.cpp
 
 bool
 cPedFight::SetKey(sFightKeys *keys, int32 key, bool down)

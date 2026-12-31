@@ -22,9 +22,9 @@ extern "C" size_t strlen(const char *s);
 #include "streaming.h"
 #include "worldstream.h"
 extern RslTexture *gpRubbishTexture[4];
+static float maxUpdateDists[6] = { 100.0f, 1500.0f, 400.0f, 100.0f, 2000.0f, 1500.0f };
 int32 gScrollBarConcertState = 0; // 0x487048, set by the script command 1263, name ours
 extern bool gbHidePlaneTrails;  // 0x48A678, Plane.cpp
-bool gbDeletingObject = false;  // 0x4873F0, set around the deletion of steps, name ours
 
 enum { SCROLL_HYMAN_MEMORIAL }; // name ours, the only type
 
@@ -90,6 +90,9 @@ uint8 ScrollCharSet[59 * 5] = {
 	0x18, 0x04, 0x03, 0x04, 0x18, // 'Y'
 	0x11, 0x13, 0x15, 0x19, 0x11, // 'Z'
 };
+char String_Time[] = "THE TIME IS 12:34    ";
+char String_DigitalClock[] = "12:34"; // name as in Vice City; not used
+static char EmptyMessage[] = ". ";
 // clang-format on
 
 uint16 CMovingThings::Num;
@@ -206,8 +209,6 @@ CMovingThings::Render()
 	CPlaneBanners::Render();
 	CCranes::RenderCables();
 }
-
-static float maxUpdateDists[6] = { 100.0f, 1500.0f, 400.0f, 100.0f, 2000.0f, 1500.0f };
 
 // name ours
 static inline bool
@@ -377,7 +378,6 @@ static char aConcertSoldOut[] = "SOLD OUT. . .   SOLD OUT. . .   "; // 4872f0
 // 487318
 static char aHymanSlogan[] =
 	"HYMAN MEMORIAL STADIUM: GOD'S OWN SPORTS, CONCERT, AND EXHIBITION ARENA. ENJOY A GREAT FAMILY NIGHT OUT AT HYMAN. . .   DEATH SPORTS COMING SOON. . .  ";
-char String_Time[] = "THE TIME IS 12:34    ";
 const char *
 FindTimeMessage()
 {
@@ -387,8 +387,6 @@ FindTimeMessage()
 	String_Time[16] = '0' + CClock::GetMinutes() % 10;
 	return String_Time;
 }
-
-static char EmptyMessage[] = ". ";
 
 void
 CScrollBar::Init(CVector pos1, CVector pos2, uint8 type, uint8 red, uint8 green, uint8 blue, float scale)
@@ -648,6 +646,7 @@ uint16 TrailIndices[32] = {
 	0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9,
 	10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16
 };
+bool gbDeletingObject = false;  // 0x4873F0, set around the deletion of steps, name ours
 // clang-format on
 
 void

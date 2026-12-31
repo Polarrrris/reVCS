@@ -61,7 +61,7 @@ struct CEntity7 : public CPhysical {
 }; // 0x160
 
 extern bool4 gbLighting;
-bool4 gbLightAlphaEntities; // 0x4864CC, name ours: another ambient light (Lights.cpp 0x1A750C)
+extern bool4 gbLightAlphaEntities;
 extern bool gbUseDepthOffset; // 0x489EB8, name ours, read by the geometry code (0x39F094)
 extern bool gbForceEnvOff;
 extern void *gpGlobalEnvironmentMap;
@@ -72,21 +72,21 @@ extern void *gpGlobalEnvironmentMap;
 #define SQR(x) ((x) * (x))
 enum { NUMRENDERLISTS = 12 }; // the two lists of the buildings, which cWorldStream draws, are left out
 
-int32 ms_nNoOfVisibleEntities; // names as in Vice City, members of CRenderer there
-int32 ms_nNoOfVisibleVehicles;
-int32 ms_nNoOfAlphaEntities; // 0x4CD5A0, name ours: the entities that RenderAlphaEntities draws, new in VCS
-int32 ms_nNoOfInVisibleEntities;
-CEntity *ms_aVisibleEntityPtrs[NUMVISIBLEENTITIES];
-CEntity *ms_aVisibleVehiclePtrs[NUMVISIBLEENTITIES];
-CEntity *ms_aInVisibleEntityPtrs[NUMINVISIBLEENTITIES];
-CEntity *ms_aAlphaEntityPtrs[NUMINVISIBLEENTITIES]; // 0x746C80
-CEntity **gBuildingsWithEffects; // 0x4887F0, name ours: the buildings whose model has 2d effects
-int32 gNumBuildingsWithEffects; // 0x4887F4
-CLinkList<EntityInfo> gSortedVehiclesAndPeds;
+int32 CRenderer::ms_nNoOfVisibleEntities;
+int32 CRenderer::ms_nNoOfVisibleVehicles;
+int32 CRenderer::ms_nNoOfAlphaEntities;
+int32 CRenderer::ms_nNoOfInVisibleEntities;
+CEntity *CRenderer::ms_aVisibleEntityPtrs[NUMVISIBLEENTITIES];
+CEntity *CRenderer::ms_aVisibleVehiclePtrs[NUMVISIBLEENTITIES];
+CEntity *CRenderer::ms_aInVisibleEntityPtrs[NUMINVISIBLEENTITIES];
+CEntity *CRenderer::ms_aAlphaEntityPtrs[NUMINVISIBLEENTITIES];
+CEntity **gBuildingsWithEffects = nil; // 0x4887F0, name ours: the buildings whose model has 2d effects
+int32 gNumBuildingsWithEffects = 0; // 0x4887F4
+float CRenderer::ms_lodDistScale = 1.0f; // 0x3D7578
 CVector CRenderer::ms_vecCameraPosition;
+CLinkList<EntityInfo> gSortedVehiclesAndPeds;
 CVehicle *CRenderer::m_pFirstPersonVehicle;
 bool CRenderer::m_loadingPriority;
-bool smallMovement; // 0x3D9A24, name as in Vice City (a static in ScanWorld there); only written
 
 // names of the inline functions as in Vice City
 #define IsRoad(ent) \
@@ -187,6 +187,7 @@ CRenderer::ClearLists()
 }
 
 int16 gUnk3D9A20, gUnk3D9A22; // never read
+bool smallMovement; // 0x3D9A24, name as in Vice City (a static in ScanWorld there); only written
 
 void
 CRenderer::ConstructRenderList()
@@ -1438,8 +1439,3 @@ CRenderer::RequestObjectsInFrustum()
 				ScanSectorList_RequestModels(CWorld::GetSector(x1, y)->m_lists);
 	}
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-bool4 gbLighting; // 0x3D0B38
-float CRenderer::ms_lodDistScale = 1.0f; // 0x3D7578
-void *gpGlobalEnvironmentMap; // 0x3D7C40

@@ -61,14 +61,6 @@ bool unk_199b68(CPed *ped); // a ped of a mission with one of certain models
 int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
 CPad *GetPadFromPlayer(CPlayerPed *player); // PlayerPed.cpp
 bool unk_199bb8(); // 0x199BB8: TheCamera.m_WideScreenOn, a function without this
-// variables of this file (read through $gp); the names of the fight constants are ours
-float gfFightGroundRange = 1.2f; // 0x3D4B08
-float gfFightRange = 2.0f; // 0x3D4B0C
-float gfFightMaxRange = 3.5f; // 0x3D4B10
-FightMove *tFightMoves = NULL; // 0x3D4B14, filled from the level data
-uint16 nPlayerInComboMove = 0; // 0x3D4B18
-float particleRightLen = 0.05f; // 0x3D4B20, static of FightHitPed in the original (names as in reVC)
-float particleUpLen = 0.05f; // 0x3D4B24
 PedOnGroundState CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround);
 
 static inline CPed *
@@ -3551,8 +3543,3 @@ extern const uint16 aHitSounds[17][10] = {
 	{ 37, 46, 46, 46, 37, 46, 40, 37, 43, 46 },
 	{ 43, 43, 43, 43, 43, 43, 43, 43, 43, 43 },
 }; // 0x3B3E80
-
-// Data that other files use (values and addresses from the original program)
-sFightMoves *gpFightMoves = nil; // 0x481960, set by LoadResourceImage
-extern const float gfHoldDistance;
-const float gfHoldDistance = 0.5f; // 0x4AC864; not in PedFightMoves.cpp, whose code loads it from memory

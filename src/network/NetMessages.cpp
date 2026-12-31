@@ -2,7 +2,7 @@
 // that the pickups use
 #include "netmessages.h"
 
-const char *gNetMessageNames[66]; // 0x72A590, other files with messages of their own fill it too
+const char *cNetMessageType::ms_names[66]; // 0x72A590, other files with messages of their own fill it too
 // 0x6EE218
 static cNetMessageType gNetMsgSyncPeerGroup("SYNC_PEER_GROUP", 61);
 cNetMessageType gNetMsgPlayRemoteSound("PLAYREMOTESOUND", 15);

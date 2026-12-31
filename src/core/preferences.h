@@ -82,6 +82,7 @@ public: // size 0x90, pointer 0x48f3d0
 	bool m_bTrails;
 
 	cPreferences();
+	~cPreferences();
 	void SetDefaults();
 	int32 Get(int32 id, _STL::string *text);
 	void Set(int32 id, int32 value);

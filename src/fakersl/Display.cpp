@@ -1,6 +1,6 @@
 // Display.cpp : the state of the display library (Display.cpp of the original), without a list: the functions set
-// variables, a draw reads them. Registers of the GS wait in gaGSRegisters as in the original, because game code writes
-// them there; GetGsState takes them over
+// variables, a draw reads them. Registers of the GS wait in cDisplay::ms_registers as in the original, because game
+// code writes them there; GetGsState takes them over
 #include "vumath.h"
 #include "display.h"
 #include "matrix.h"
@@ -33,7 +33,7 @@ struct sFrustum {
 };
 
 int32 gNumGSRegisters = 0;
-tGSRegister gaGSRegisters[256];
+tGSRegister cDisplay::ms_registers[256];
 static sGsState gGs;
 static uint64 gTex0[2], gTex1[2];
 static bool gTex0Dirty[2], gTex1Dirty[2]; // changed since the last draw: only then the registers are written again
@@ -599,8 +599,8 @@ void
 TakeGSRegisters()
 {
 	for (int32 i = 0; i < gNumGSRegisters; i++) {
-		uint64 value = gaGSRegisters[i].value;
-		uint32 reg = gaGSRegisters[i].reg;
+		uint64 value = cDisplay::ms_registers[i].value;
+		uint32 reg = cDisplay::ms_registers[i].reg;
 		sGsContext *c = gGs.context;
 		switch (reg) {
 		case GS_TEX0_1:

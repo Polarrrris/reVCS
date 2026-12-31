@@ -52,10 +52,11 @@
 #include "garages.h"
 #include "game.h"
 
+int32 idleAnimBlockIndex = 0; // 0x3D902C
+int32 unk_486F74 = 0; // not used
 bool CPlayerPed::bDontAllowWeaponChange = false; // 0x3D9034
 static uint8 playerWeaponAccuracy = 95; // 0x3D904C, name ours
 static float attackButtonDecay = 0.94f; // 0x3D9050, name ours
-int32 idleAnimBlockIndex = 0; // 0x3D902C
 void AnimBlockRemoved(int32 animBlock); // 0x18A0F8, empty
 CPad *GetPadFromPlayer(CPlayerPed *);
 void VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x2161F8
@@ -67,18 +68,7 @@ CPlayerPed::HasTarget()
 	bool hasTarget = m_pPointGunAt != nil;
 	return hasTarget || !CGame::nastyGame && m_pLastTarget;
 }
-bool4 gbOldFightSystem = BOOL4(false); // 0x48A630, name ours: the player fights like the other peds
-// 0x486F90, name after San Andreas; the kinds are walking, a bicycle and two more
-static struct {
-	float pressEnergy; // added by a press of the button
-	float holdLoss, freeLoss; // lost while the button is held, or not
-	float threshold; // for a sprint
-	float max;
-	float holdUse, pressUse; // of the stamina
-	float speed;
-} aSprintTypes[4] = { { 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f },
-	{ 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.3f, 1.0f }, { 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f },
-	{ 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f } };
+extern bool4 gbOldFightSystem;
 
 static inline bool
 HasDriveByWeapon(CPed *ped) // name ours
@@ -1475,6 +1465,17 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 			m_vecLastVehiclePos = m_attachedTo->GetPosition();
 	}
 }
+// 0x486F90, name after San Andreas; the kinds are walking, a bicycle and two more
+static struct {
+	float pressEnergy; // added by a press of the button
+	float holdLoss, freeLoss; // lost while the button is held, or not
+	float threshold; // for a sprint
+	float max;
+	float holdUse, pressUse; // of the stamina
+	float speed;
+} aSprintTypes[4] = { { 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f },
+	{ 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.3f, 1.0f }, { 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f },
+	{ 4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f } };
 
 bool
 CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType weapon, bool onlyIfSlotIsEmpty)

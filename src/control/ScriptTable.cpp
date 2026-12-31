@@ -1,6 +1,12 @@
+// The table of the functions of the script commands, a file of its own in the original; name of the file ours
+#include "types.h"
+#include "script.h"
+
+extern const tScriptCommand ScriptCommands[];
+
 // The table of the script commands (0x4BEAF0): the number of a command in the script is the index. The gaps belong to
 // commands of the first games of the series
-static const tScriptCommand ScriptCommands[1381] = {
+const tScriptCommand ScriptCommands[1381] = {
 	&CRunningScript::CommandNop, // 0
 	&CRunningScript::CommandWait, // 1
 	&CRunningScript::CommandGoto, // 2

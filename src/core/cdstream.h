@@ -10,4 +10,3 @@ int32 CdStreamGetStatus(int32 channel);
 int32 CdStreamSync(int32 channel);
 }
 int32 CdStreamGetLastPosn();
-bool CdStreamAddImage(const char *name); // 0x1F6F18

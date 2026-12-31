@@ -164,6 +164,12 @@ CPedAttractor::IsAtHeadOfQueue(CPed *ped) const
 	return m_vecArrivedPeds[0] == ped;
 }
 bool
+CPedShelterAttractor::IsAtHeadOfQueue(CPed *ped) const
+{
+	return true;
+}
+
+bool
 CPedAttractor::IsInQueue(CPed *ped) const
 {
 	int32 num = m_vecArrivedPeds.size();
@@ -900,27 +906,26 @@ CPedPizzaAttractor::UpdatePedStateOnDeparture(CPed *ped) const
 }
 
 // defined at the end: the code above reads them with lui/lo, only the inline functions behind it through $gp
-int32 gnMaxAtmQueue = 5;
-float gfAtmQueueDist = 1.0f, gfAtmWaitTime = 30000.0f, gfAtmApproachTime = 3000.0f, gfAtmDistance = 0.2f,
-	  gfAtmHeading = 0.15f, gfAtmPosDisp = 0.1f, gfAtmHeadDisp = 0.1f;
-int32 gnMaxSeatQueue = 1;
-float gfSeatQueueDist = 1.0f, gfSeatWaitTime = 30000.0f, gfSeatApproachTime = 3000.0f, gfSeatDistance = 0.125f,
-	  gfSeatHeading = 0.1f, gfSeatPosDisp = 0.1f, gfSeatHeadDisp = 0.1f;
-int32 gnMaxStopQueue = 5;
-float gfStopQueueDist = 1.0f, gfStopWaitTime = 30000.0f, gfStopApproachTime = 3000.0f, gfStopDistance = 0.2f,
-	  gfStopHeading = 0.1f, gfStopPosDisp = 0.1f, gfStopHeadDisp = 0.1f;
-int32 gnMaxPizzaQueue = 5;
-float gfPizzaQueueDist = 1.0f, gfPizzaWaitTime = 30000.0f, gfPizzaApproachTime = 3000.0f, gfPizzaDistance = 0.2f,
-	  gfPizzaHeading = 0.1f, gfPizzaPosDisp = 0.1f, gfPizzaHeadDisp = 0.1f;
-float gfPizzaHeadOfQueueTime = 2000.0f;
-int32 gnMaxShelterQueue = 5;
-float gfShelterQueueDist = 1.0f, gfShelterWaitTime = 30000.0f, gfShelterApproachTime = 3000.0f,
-	  gfShelterDistance = 0.5f, gfShelterHeading = 6.28f, gfShelterPosDisp = 0.1f, gfShelterHeadDisp = 0.1f;
-int32 gnMaxIceCreamQueue = 1;
-float gfIceCreamQueueDist = 1.0f, gfIceCreamWaitTime = 30000.0f, gfIceCreamApproachTime = 3000.0f,
-	  gfIceCreamDistance = 0.2f, gfIceCreamHeading = 0.3f, gfIceCreamPosDisp = 0.1f, gfIceCreamHeadDisp = 0.1f;
-float CPedAttractorManager_unused;
-float gDistanceToSeekAttractors = 50.0f, gMaxDistanceToAttract = 10.0f; // 0x3D8ADC
-float gfAttractorCone = 0.25f; // 0x3D8AE4
-float CPedAttractorManager::ms_fAttractorPopulation = 1.25f; // 0x3D8AE8
-int32 gFrequencyOfAttractorAttempt = 11; // 0x3D8AEC
+const int32 gnMaxAtmQueue = 5;
+const float gfAtmQueueDist = 1.0f, gfAtmWaitTime = 30000.0f, gfAtmApproachTime = 3000.0f, gfAtmDistance = 0.2f,
+			gfAtmHeading = 0.15f, gfAtmPosDisp = 0.1f, gfAtmHeadDisp = 0.1f;
+const int32 gnMaxSeatQueue = 1;
+const float gfSeatQueueDist = 1.0f, gfSeatWaitTime = 30000.0f, gfSeatApproachTime = 3000.0f, gfSeatDistance = 0.125f,
+			gfSeatHeading = 0.1f, gfSeatPosDisp = 0.1f, gfSeatHeadDisp = 0.1f;
+const int32 gnMaxStopQueue = 5;
+const float gfStopQueueDist = 1.0f, gfStopWaitTime = 30000.0f, gfStopApproachTime = 3000.0f, gfStopDistance = 0.2f,
+			gfStopHeading = 0.1f, gfStopPosDisp = 0.1f, gfStopHeadDisp = 0.1f;
+const int32 gnMaxPizzaQueue = 5;
+const float gfPizzaQueueDist = 1.0f, gfPizzaWaitTime = 30000.0f, gfPizzaApproachTime = 3000.0f, gfPizzaDistance = 0.2f,
+			gfPizzaHeading = 0.1f, gfPizzaPosDisp = 0.1f, gfPizzaHeadDisp = 0.1f;
+const float gfPizzaHeadOfQueueTime = 2000.0f;
+const int32 gnMaxShelterQueue = 5;
+const float gfShelterQueueDist = 1.0f, gfShelterWaitTime = 30000.0f, gfShelterApproachTime = 3000.0f,
+			gfShelterDistance = 0.5f, gfShelterHeading = 6.28f, gfShelterPosDisp = 0.1f, gfShelterHeadDisp = 0.1f;
+const int32 gnMaxIceCreamQueue = 1;
+const float gfIceCreamQueueDist = 1.0f, gfIceCreamWaitTime = 30000.0f, gfIceCreamApproachTime = 3000.0f,
+			gfIceCreamDistance = 0.2f, gfIceCreamHeading = 0.3f, gfIceCreamPosDisp = 0.1f, gfIceCreamHeadDisp = 0.1f;
+const float gDistanceToSeekAttractors = 50.0f, gMaxDistanceToAttract = 10.0f; // 0x3D8ADC
+const float gfAttractorCone = 0.25f; // 0x3D8AE4
+const float CPedAttractorManager::ms_fAttractorPopulation = 1.25f; // 0x3D8AE8
+const int32 gFrequencyOfAttractorAttempt = 11; // 0x3D8AEC

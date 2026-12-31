@@ -17,7 +17,7 @@ CColModel CTempColModels::ms_colModelWheel1;
 CColModel CTempColModels::ms_colModelBodyPart1;
 CColModel CTempColModels::ms_colModelBodyPart2;
 CColModel CTempColModels::ms_colModelGround; // 0x4E6B50, name ours; the docked ferry is gone
-float gGroundHeight; // 0x4CD2E4, name ours
+float CTempColModels::ms_groundHeight; // 0x4CD2E4, name ours
 
 static CColBox s_aGroundBoxes[1];
 static CColSphere s_aPedSpheres[3], s_aTwoPedsSpheres[6], s_aPed3Spheres[3], s_aPed2Spheres[3], s_aPedGSpheres[4],
@@ -203,9 +203,9 @@ CTempColModels::Initialise()
 	SET_COLMODEL_SPHERES(ms_colModelBodyPart2, s_aBodyPartSpheres2);
 
 	// new: a flat ground under the whole map, for places whose collision is not loaded (0x3C51C0)
-	gGroundHeight = 107.5f;
-	CVector min(-2400.0f, -2000.0f, gGroundHeight);
-	CVector max(1600.0f, 2000.0f, gGroundHeight + 0.001f);
+	CTempColModels::ms_groundHeight = 107.5f;
+	CVector min(-2400.0f, -2000.0f, CTempColModels::ms_groundHeight);
+	CVector max(1600.0f, 2000.0f, CTempColModels::ms_groundHeight + 0.001f);
 	CVector centre = (min + max) * 0.5f;
 	float radius = Max(Abs(min.x - centre.x), Abs(min.y - centre.y));
 	s_aGroundBoxes[0].Set(min, max, SURFACE_TARMAC, 0);

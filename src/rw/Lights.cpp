@@ -16,23 +16,24 @@
 #define NEW_LIGHT(type) new RslLight(type) // not through RslLightCreate: LightsCreate matches only this way
 #endif
 
-extern bool4 gbLightAlphaEntities; // Renderer.cpp
-
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+bool4 gbLighting = BOOL4(false); // 0x3D0B38
+bool4 gbLightAlphaEntities = BOOL4(false); // 0x4864CC, name ours: another ambient light (Lights.cpp 0x1A750C)
 RslLight *pAmbient = nil; // 3d0b3c
 RslLight *pDirect = nil; // 3d0b40
-int32 NumExtraDirLightsInWorld = 0; // 3d0b44
-float gAmbientScale = 1.0f; // 3d0b48, name ours; nothing changes it
 RslLight *pExtraDirectionals[NUMEXTRADIRECTIONALS] = { nil }; // 38e1f0
+int32 NumExtraDirLightsInWorld = 0; // 3d0b44
 RslRGBAReal FullLight = { 1.0f, 1.0f, 1.0f, 1.0f }; // 38e200
+float gAmbientScale = 1.0f; // 3d0b48, name ours; nothing changes it
 
 RslRGBAReal AmbientLightColourForFrame; // 40a170
 RslRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects; // 40a180
 RslRGBAReal DirectionalLightColourForFrame; // 40a190
 RslRGBAReal AmbientLightColour; // 40a1a0
 RslRGBAReal DirectionalLightColour; // 40a1b0
-int32 LightStrengths[NUMEXTRADIRECTIONALS]; // 40a1c0
 
 extern uint32 gWorldDiffuse; // 3d9730
+extern int32 LightStrengths[NUMEXTRADIRECTIONALS];
 
 // The colour of the world (cWorldStream::Render)
 void
@@ -390,3 +391,4 @@ PSPLightsForElement(RslElement *element, bool unk)
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint32 gWorldDiffuse; // 0x3D9730
+int32 LightStrengths[NUMEXTRADIRECTIONALS]; // 40a1c0

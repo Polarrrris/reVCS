@@ -1,7 +1,7 @@
 // Commands of the scripts: Debug. See Script.cpp for the table
 #include "commands.h"
 
-bool gbUnk48A660 = false; // 0x48A660, name ours, only written here
+extern bool gbUnk48A660;
 
 // 27 LINE
 int32

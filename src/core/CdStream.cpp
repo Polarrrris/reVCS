@@ -39,13 +39,12 @@ void sceSifWriteBackDCache(void *start, void *end); // as the table's AddToQueue
 }
 void SetDiscError(int32 error);
 extern int32 gDiscError; // in CdFile.cpp
-uint16 *gDiscErrorText = nil; // 3d7bf0, name ours
+extern uint16 *gDiscErrorText;
 
-char gCdImageNames[8][64]; // 427e40
-sceSifClientData gCdStreamClient __attribute__((aligned(64))); // 428040
+int32 unk_505B40; // not used
+sceSifClientData gCdStreamClient; // 0x505B48
 sCdStreamRequest gCdStreamRequest __attribute__((aligned(64))); // 428080
 sCdStreamResult gCdStreamResult __attribute__((aligned(64))); // 4280c0
-int32 gNumImages; // 3d9890, as in Vice City
 
 extern "C" void
 CdStreamInit(int32 numChannels)
@@ -157,12 +156,4 @@ CdStreamSync(int32 channel)
 	SetDiscError(gCdStreamResult.error);
 	CdStreamUpdate();
 	return gCdStreamResult.value;
-}
-
-bool
-CdStreamAddImage(const char *name)
-{
-	strcpy(gCdImageNames[gNumImages], name);
-	gNumImages++;
-	return true;
 }

@@ -29,14 +29,12 @@ static char SmokeFiles[][7] = { "smoke1", "smoke2", "smoke3", "smoke4", "smoke5"
 static char RubberFiles[][8] = { "rubber1", "rubber2", "rubber3", "rubber4", "rubber5" };
 
 static char RainSplashFiles[][8] = { "splash1", "splash2", "splash3", "splash4", "splash5" };
-
-static char WatersprayFiles[][12] = { "waterspray1", "waterspray2", "waterspray3" };
+static char RainSplashupFiles[][12] = { "splash_up1", "splash_up2" };
 
 static char ExplosionMediumFiles[][12] = { "explo01", "explo02", "explo03", "explo04", "explo05", "explo06" };
 
 static char GunFlashFiles[][12] = { "gunflash1", "gunflash2", "gunflash3", "gunflash4" };
-
-static char RainSplashupFiles[][12] = { "splash_up1", "splash_up2" };
+static char WatersprayFiles[][12] = { "waterspray1", "waterspray2", "waterspray3" };
 
 static char BirdfrontFiles[][10] = { "birdf_01", "birdf_02", "birdf_03", "birdf_04" };
 
@@ -48,11 +46,23 @@ static char CardebrisFiles[][14] = { "cardebris_01", "cardebris_02", "cardebris_
 static char CarsplashFiles[][14] = { "carsplash_01", "carsplash_02", "carsplash_03", "carsplash_04" };
 
 CParticle gParticleArray[MAX_PARTICLES_ON_SCREEN]; // 4182b0
+RslRaster *gpFireHoseRaster;
+// 3d975c-3d984c: the textures are reached by absolute address, the rasters through $gp
+RslTexture *gpFlame1Tex;
+RslRaster *gpFlame1Raster;
+RslTexture *gpFlame5Tex;
+RslRaster *gpFlame5Raster;
 
 RslTexture *gpSmokeTex[5];
 RslRaster *gpSmokeRaster[5];
+RslTexture *gpSmoke2Tex;
+RslRaster *gpSmoke2Raster;
 RslTexture *gpGunFlashTex[4];
 RslRaster *gpGunFlashRaster[4];
+RslTexture *gpBloodTex;
+RslRaster *gpBloodRaster;
+RslTexture *gpPointlightTex;
+RslRaster *gpPointlightPixelData; // 3d9780
 RslTexture *gpRubberTex[5];
 RslRaster *gpRubberRaster[5];
 RslTexture *gpRainSplashTex[5];
@@ -61,85 +71,73 @@ RslTexture *gpWatersprayTex[3];
 RslRaster *gpWatersprayRaster[3];
 RslTexture *gpCarSplashTex[4];
 RslRaster *gpCarSplashRaster[4];
+
+RslTexture *gpBoatWakeTex;
+RslRaster *gpBoatWakeRaster;
+RslTexture *gpRainDropTex;
+RslRaster *gpRainDropRaster;
+RslTexture *gpRainDropSmallTex;
+RslRaster *gpRainDropSmallRaster;
+RslTexture *gpRainSplashupTex[2];
+RslRaster *gpRainSplashupRaster[2];
+RslTexture *gpLeafTex[2];
+RslRaster *gpLeafRaster[2];
+RslTexture *gpGungeTex;
+RslRaster *gpGungeRaster;
 RslTexture *gpExplosionMediumTex[6];
 RslRaster *gpExplosionMediumRaster[6];
+RslTexture *gpCloudTex1;
+RslRaster *gpCloudRaster1;
+RslTexture *gpCloudTex4;
+RslRaster *gpCloudRaster4;
+RslTexture *gpBloodSmallTex;
+RslRaster *gpBloodSmallRaster;
+RslTexture *gpBulletHitTex;
+RslRaster *gpBulletHitRaster;
+RslTexture *gpCollisionSmokeTex;
+RslRaster *gpCollisionSmokeRaster;
 RslTexture *gpCarDebrisTex[4];
 RslRaster *gpCarDebrisRaster[4];
 RslTexture *gpBirdfrontTex[4];
 RslRaster *gpBirdfrontRaster[4];
 RslTexture *gpBoatTex[8];
 RslRaster *gpBoatRaster[8];
-
-// 3d975c-3d984c: the textures are reached by absolute address, the rasters through $gp
-RslTexture *gpFlame1Tex;
-RslRaster *gpFlame1Raster = nil;
-RslTexture *gpFlame5Tex;
-RslRaster *gpFlame5Raster = nil;
-RslTexture *gpSmoke2Tex;
-RslRaster *gpSmoke2Raster;
-RslTexture *gpBloodTex;
-RslRaster *gpBloodRaster = nil;
-RslTexture *gpPointlightTex;
-RslRaster *gpPointlightPixelData = nil; // 3d9780
-RslTexture *gpBoatWakeTex;
-RslRaster *gpBoatWakeRaster = nil;
-RslTexture *gpRainDropTex;
-RslRaster *gpRainDropRaster;
-RslTexture *gpRainDropSmallTex;
-RslRaster *gpRainDropSmallRaster = nil;
-RslTexture *gpRainSplashupTex[2];
-RslRaster *gpRainSplashupRaster[2];
-RslTexture *gpLeafTex[2];
-RslRaster *gpLeafRaster[2];
-RslTexture *gpGungeTex;
-RslRaster *gpGungeRaster = nil;
-RslTexture *gpCloudTex1;
-RslRaster *gpCloudRaster1 = nil;
-RslTexture *gpCloudTex4;
-RslRaster *gpCloudRaster4 = nil;
-RslTexture *gpBloodSmallTex;
-RslRaster *gpBloodSmallRaster = nil;
-RslTexture *gpBulletHitTex;
-RslRaster *gpBulletHitRaster = nil;
-RslTexture *gpCollisionSmokeTex;
-RslRaster *gpCollisionSmokeRaster = nil;
 RslTexture *gpGunShellTex;
-RslRaster *gpGunShellRaster = nil;
+RslRaster *gpGunShellRaster;
 RslTexture *gpSparkTex;
-RslRaster *gpSparkRaster = nil;
+RslRaster *gpSparkRaster;
 RslTexture *gpGunSmokeTex;
-RslRaster *gpGunSmokeRaster = nil;
+RslRaster *gpGunSmokeRaster;
 RslTexture *gpDotTex;
-RslRaster *gpDotRaster = nil; // 3d9814; nothing sets it
+RslRaster *gpDotRaster; // 3d9814; nothing sets it
 RslTexture *gpHeatHazeTex;
-RslRaster *gpHeatHazeRaster = nil;
+RslRaster *gpHeatHazeRaster;
 RslTexture *gpBeastieTex;
-RslRaster *gpBeastieRaster = nil;
+RslRaster *gpBeastieRaster;
 RslTexture *gpMpHitTex;
-RslRaster *gpMpHitRaster = nil; // "mphit", names ours
+RslRaster *gpMpHitRaster; // "mphit", names ours
 RslTexture *gpRainDripTex[2];
 RslRaster *gpRainDripRaster[2];
 RslTexture *gpRainDripDarkTex[2];
 RslRaster *gpRainDripDarkRaster[2];
 RslTexture *gpFireHoseTex;
-RslRaster *gpFireHoseRaster;
 // new in VCS, names ours: the frames of PARTICLE_75 (splashes) and PARTICLE_80 (flash), and the wake of a swimming ped
 RslTexture *gpSplashMixTex[3];
 RslRaster *gpSplashMixRaster[3];
-RslTexture *gpFlashMixTex[3];
-RslRaster *gpFlashMixRaster[3];
 RslTexture *gpSwimWakeTex;
 RslRaster *gpSwimWakeRaster;
 RslTexture *gpSwimWake2Tex;
 RslRaster *gpSwimWake2Raster;
+RslTexture *gpFlashMixTex[3];
+RslRaster *gpFlashMixRaster[3];
 
 float CParticle::ms_afRandTable[RAND_TABLE_SIZE];
 float CParticle::m_SinTable[SIN_COS_TABLE_SIZE];
 float CParticle::m_CosTable[SIN_COS_TABLE_SIZE];
 
 static int32 Randomizer = 0; // 3d4ce0
-float PARTICLE_WIND_TEST_SCALE = 0.002f; // 3d4d3c
-int32 gbDontDrawParticles = 0; // 3d4d40, name ours; nothing writes it
+int32 unk_486D6C = 0; // not used
+int32 unk_486D70 = 1; // not used
 extern bool4 gbLighting; // 0x4864c8
 
 // Buffers of the commands for the GS, see Sprite.cpp
@@ -661,6 +659,8 @@ CParticle::AddParticle(tParticleType type, const CVector &vecPos, const CVector 
 
 	return pParticle;
 }
+float PARTICLE_WIND_TEST_SCALE = 0.002f; // 3d4d3c
+int32 gbDontDrawParticles = 0; // 3d4d40, name ours; nothing writes it
 
 void
 CParticle::Update()
@@ -1483,4 +1483,4 @@ unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, f
 }
 
 // at the end of the file: the functions reach it by absolute address
-CParticle *CParticle::m_pUnusedListHead = nil;
+CParticle *CParticle::m_pUnusedListHead;

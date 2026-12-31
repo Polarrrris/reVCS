@@ -2,7 +2,7 @@
 // the weights of the fight style of the ped (PedFightStyles.cpp). Names ours
 #include "pedfight.h"
 #include "general.h"
-static int32 gNumFightMovesStarting; // 0x48A020: depth of StartMove; not read anywhere else
+static int32 gNumFightMovesStarting = 0; // 0x48A020: depth of StartMove; not read anywhere else
 
 cPedFightAI::cPedFightAI()
 {
@@ -397,6 +397,3 @@ cPedFightAI::Start(CPed *ped)
 	}
 	m_nextMove = 0xFF;
 }
-
-// Data that other files use (values and addresses from the original program)
-cFightStyles *gpFightStyles = nil; // 0x4860E0, set by LoadResourceImage

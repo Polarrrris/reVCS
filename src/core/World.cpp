@@ -75,7 +75,7 @@ CWorld::Initialise()
 	bBuildingsBlockSniperBullets = 0;
 }
 
-int32 unk_4891b0 = 0; // only ever written: 1 while things are removed that the other players know
+extern int32 unk_4891b0;
 
 void
 CWorld::ClearForRestart()

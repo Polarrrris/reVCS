@@ -3,7 +3,6 @@
 #include "audiomanager.h"
 #include "ped.h"
 #include "pedtalk.h"
-cPedTalk PedTalk;
 
 uint32
 cPedTalk::GetTalkSfx(CPed *ped, uint16 sound)

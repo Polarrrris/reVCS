@@ -23,7 +23,7 @@ enum {
 	PHASE_DONE = 99
 };
 
-static int32 gPadLibraryReady; // 0x487FE8
+static int32 gPadLibraryReady = 0; // 0x487FE8
 
 void
 PadInit(int32 mode)

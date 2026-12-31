@@ -28,7 +28,6 @@
 #define BEACHBALL_SPEED_PROPORTION 0.4f // speed of the ball compared to the player when it is hit
 
 uint16 CObject::nNoTempObjects = 0;
-static int16 nBodyCastHealth = 1000; // not used any more
 float CObject::fDistToNearestTree = 999999.9f;
 
 CObject::CObject()

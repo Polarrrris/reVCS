@@ -85,10 +85,11 @@ struct sUploadNode { // 0x70 bytes
 		right = 0;
 	}
 	~sUploadNode() {}
+	static uint32 ms_poolSize, ms_poolUsed;
 	// the number of elements that `new[]` writes in front takes 16 bytes on the PS2
 } PC_ONLY(__attribute__((aligned(16))));
-static uint32 gUploadPoolSize;  // 0x3DA1B8
-static uint32 gUploadPoolUsed;  // 0x3DA1BC
+uint32 sUploadNode::ms_poolSize;  // 0x3DA1B8
+uint32 sUploadNode::ms_poolUsed;  // 0x3DA1BC
 static sUploadNode *gUploadPool = 0; // 0x3D87B0
 static sUploadNode gUploadRoot;  // 0x633C50
 
@@ -98,8 +99,8 @@ InitTextureQueue(uint32 size) // 0x321C28
 	uint64 key; // the key of the root is not set
 	gUploadRoot.sortKey = key;
 	gUploadPool = new sUploadNode[size];
-	gUploadPoolSize = size;
-	gUploadPoolUsed = 0;
+	sUploadNode::ms_poolSize = size;
+	sUploadNode::ms_poolUsed = 0;
 }
 
 // The node with the key, or the place for it. result: 0 found, 1 belongs left of the returned node, 2 right
@@ -156,8 +157,8 @@ UploadTextureQueued(
 	sUploadNode *packet;
 	sUploadNode *node = Find(sortKey);
 	if (node == 0) {
-		if (gUploadPoolUsed < gUploadPoolSize) {
-			node = &gUploadPool[gUploadPoolUsed++];
+		if (sUploadNode::ms_poolUsed < sUploadNode::ms_poolSize) {
+			node = &gUploadPool[sUploadNode::ms_poolUsed++];
 			node->sortKey = sortKey;
 			int32 side;
 			sUploadNode *parent = FindNode(node->sortKey, &side, &gUploadRoot);

@@ -7,6 +7,12 @@
 #include "rsl.h"
 #include "stl.h"
 
+inline void *
+FourWheelerType()
+{
+	return (void *)FourWheelerType;
+}
+
 cNetFourWheelerState::cNetFourWheelerState()
 {
 	_STL::fill(m_aWheelTimer, End(m_aWheelTimer), 0);

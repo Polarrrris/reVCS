@@ -17,6 +17,14 @@ public:
 	static CVehicle *m_pFirstPersonVehicle;
 	static bool m_loadingPriority;
 	static float ms_lodDistScale; // 0x3D7578
+	static int32 ms_nNoOfVisibleEntities; // names as in Vice City
+	static int32 ms_nNoOfVisibleVehicles;
+	static int32 ms_nNoOfAlphaEntities; // 0x4CD5A0, name ours: the entities that RenderAlphaEntities draws, new in VCS
+	static int32 ms_nNoOfInVisibleEntities;
+	static CEntity *ms_aVisibleEntityPtrs[NUMVISIBLEENTITIES];
+	static CEntity *ms_aVisibleVehiclePtrs[NUMVISIBLEENTITIES];
+	static CEntity *ms_aInVisibleEntityPtrs[NUMINVISIBLEENTITIES];
+	static CEntity *ms_aAlphaEntityPtrs[NUMINVISIBLEENTITIES]; // 0x746C80
 
 	static void Init(); // 2c8d78
 	static void ClearLists(); // 2c8da0, name ours

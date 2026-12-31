@@ -3,6 +3,8 @@
 #include "visibility.h"
 #include "streaming.h"
 #include "native.h"
+void *gpGlobalEnvironmentMap = nil;
+int32 unk_489EAC = 0; // only written
 
 rw::ObjPipeline *GetModelPipeline(); // ModelPipeline.cpp
 

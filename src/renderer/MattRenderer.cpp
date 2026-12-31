@@ -138,4 +138,4 @@ CMattRenderer::Render()
 }
 
 //! GUESS: some object whose constructor stores nothing stood here, of which kind is not known
-CVector gUnkMattRenderer;
+CVector2D gUnk4CD7B8;

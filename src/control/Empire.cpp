@@ -19,6 +19,7 @@ static const char *EmpireModelNames[NUM_EMPIRE_BUSINESSES][2 * NUM_EMPIRE_SIZES]
 	{ "eb_smug_1_a", "eb_smug_2_a", "eb_smug_3_a", "eb_smug_1_b", "eb_smug_2_b", "eb_smug_3_b" },
 	{ "eb_rob_1_a", "eb_rob_2_a", "eb_rob_3_a", "eb_rob_1_b", "eb_rob_2_b", "eb_rob_3_b" },
 };
+char unk_488110[] = "eb_cons_a"; // not used, name ours
 static const char *EmpireLodModelNames[NUM_EMPIRE_BUSINESSES][NUM_EMPIRE_SIZES] = {
 	// 488120
 	{ "", "", "" },

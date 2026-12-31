@@ -1,5 +1,5 @@
 // The two inline functions of CAutoPilot. AutoPilot.cpp expands them, CarCtrl.cpp calls link-once copies (0x47FC60,
-// 0x47FCC8): it must see them only behind its last use, so it includes this file at its end. File and place ours
+// 0x47FCC8): it must see them only behind its last use, so it includes this file there. File and place ours
 #pragma once
 #include "autopilot.h"
 #include "timer.h"

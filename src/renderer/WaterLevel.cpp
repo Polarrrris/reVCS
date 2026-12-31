@@ -179,25 +179,40 @@ public:
 #else
 #include "volatileram.h"
 #endif
-CWaterLevel *CWaterLevel::mspInst = nil;
 WaterBlock *CWaterLevel::msWavyWaterModel = nil;
 CNoise *gpWaterNoise = nil; // name ours
+int32 unk_4874B0 = 0; // not used
+int32 unk_4874B4 = 0; // not used
+int32 unk_4874B8 = 0; // not used
+int32 unk_4874BC = 0; // not used
+CWaterLevel *CWaterLevel::mspInst = nil;
 WaterBlock *CWaterLevel::msWaterModel[4];
+int32 unk_4874C4 = 1; // not used
 // The names of the third and the fourth follow from their use; "boatwake" is loaded but not used
-static RslTexture *gpWaterTex = nil, *gpWaterSandTex = nil, *gpWaterEnvTex = nil, *gpWaterWakeTex = nil,
-				  *gpWaterBoatWakeTex = nil;
-RslPixelData *gpWaterPixelData = nil, *gpWaterSandPixelData = nil, *gpWaterEnvPixelData = nil,
-			 *gpWaterWakePixelData = nil, *gpBoatWakePixelData = nil;
+RslPixelData *gpWaterPixelData = nil;
+static RslTexture *gpWaterTex = nil;
+RslPixelData *gpWaterSandPixelData = nil;
+static RslTexture *gpWaterSandTex = nil;
+RslPixelData *gpWaterEnvPixelData = nil;
+static RslTexture *gpWaterEnvTex = nil;
+RslPixelData *gpWaterWakePixelData = nil;
+static RslTexture *gpWaterWakeTex = nil;
+RslPixelData *gpBoatWakePixelData = nil;
+static RslTexture *gpWaterBoatWakeTex = nil;
+int32 unk_4874F0 = 0; // not used
 uint8 CWaterLevel::msFrameToggle = 0;
 int32 CWaterLevel::mRecentlyRenderedWavySector = 0;
+int32 unk_4874FC = 0; // not used
 CWaterGrid *CWaterLevel::mspGrid = nil;
 CWaterSurface *CWaterLevel::mspSurface = nil;
+int32 unk_487508 = 0; // not used
 uint8 CWaterLevel::WavesCalculatedThisFrame;
 
 float fBlendFactor = 0.05f, fBlendMinDist = -30.0f; // 0x48750C; this and the following: names ours
 int32 gbRenderBoatWakes = 1;  // 0x487514
-int32 unk_489EAC = 0;
+extern int32 unk_489EAC;
 int32 gbMoveWaves = 1;   // 0x487518
+int32 unk_48751C = 1; // not used
 // 0x487520: heights of the camera between which the water near it becomes opaque
 float fOpaqueWaterMinZ = 15.0f, fOpaqueWaterMaxZ = 35.0f;
 float fWaterOpacityBase = 0.8f, fWaterOpacity = 0.8f; // 0x487528, the second is written only

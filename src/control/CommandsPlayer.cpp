@@ -1,7 +1,6 @@
 // Commands of the scripts: Player. See Script.cpp for the table
 #include "commands.h"
 
-extern int32 gUnk740C08; // names ours
 void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp
 #include "menu.h"
 
@@ -1196,7 +1195,7 @@ CRunningScript::CommandReturnPlayerWeapons(int32 command)
 int32
 CRunningScript::CommandGetNumberOfWeaponsToReturnToPlayer(int32 command)
 {
-	ScriptParams[0] = gUnk740C08;
+	ScriptParams[0] = CTheScripts::unk_740C08;
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }

@@ -30,6 +30,7 @@
 #include "preferences.h"
 #include "gamelogic.h"
 #include "musicmanager.h"
+#include "timestep.h"
 #ifdef LCS_LIBRW
 #include "../extras/settings.h"
 #endif
@@ -40,10 +41,6 @@ int strncmp(const char *, const char *, size_t);
 char *strcat(char *, const char *);
 }
 void RsSetScreenOffset(int32 x, int32 y); // 100448, name ours
-class CTimeStep {
-public:
-	static float ms_fTimeStep;
-};
 extern cMusicManager MusicManager;
 
 #define SAVE_BUFFER_SIZE 0x18000 // size of the file
@@ -52,7 +49,13 @@ extern cMusicManager MusicManager;
 uint8 *pDataBuffer = nil;
 uint8 *pDataSave = nil;  // where the next block is written
 uint8 *pDataLoad = nil;  // the block that is read next
+// Data that other files use (values and addresses from the original program)
+bool gbUnk489EFC = false; // set by unk_3AE8F8 with the two below, names ours; nothing reads them
+int32 gUnk489F00 = 0; // 0x489F00
 uint32 nDataBufferSize = 0;
+int32 unk_489F08 = 0; // a load buffer is left, name of the variable unknown
+// Data that other files use (values and addresses from the original program)
+int32 unk_489F0C = 0; // 0x489F0C, set to 0 at the end of a pause
 int32 unk_489F10 = 0, unk_489F14 = 0; // only cleared, in ClearLoadBuffer
 
 int32 TimeStartedCountingForFade = 0;
@@ -60,8 +63,8 @@ int32 TimeToStayFadedBeforeFadeOut = 1750;
 int32 LevelToLoad = 0;  // 489f20
 bool b_FoundRecentSavedGameWantToLoad = false;
 
-uint32 CheckSum;
 uint16 SlotSaveDate[MAX_SLOTS][SLOT_NAME_LENGTH];
+uint32 CheckSum;
 char ValidSaveName[32];
 char SaveFileNameJustSaved[32];
 int32 Slots[MAX_SLOTS];
@@ -826,12 +829,6 @@ unk_3AE8F8(CVector pos, bool flag, int32 value)
 	gUnk489F00 = value;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-float CTimeStep::ms_fTimeStep = 1.0f; // 0x3D8298
-
-// Data that other files use (values and addresses from the original program)
-bool gbUnk489EFC = false; // set by unk_3AE8F8 with the two below, names ours; nothing reads them
-int32 gUnk489F00 = 0; // 0x489F00
 CVector gUnk70EE40; // 0x70EE40
 //! GUESS: an object of which only the constructor is left
 struct sUnk70EE50 {

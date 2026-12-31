@@ -67,6 +67,8 @@ CEmergencyPed::CEmergencyPed(uint32 type) : CPed(type)
 	m_bStartedToCPR = false;
 }
 
+CEmergencyPed::~CEmergencyPed() {}
+
 void
 CEmergencyPed::ProcessControl()
 {

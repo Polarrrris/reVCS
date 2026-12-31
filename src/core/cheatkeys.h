@@ -1,0 +1,39 @@
+#pragma once
+
+// The keys of the cheats, coded (CheatKeys.cpp)
+extern char sWeaponCheat1Keys[];
+extern char sWeaponCheat2Keys[];
+extern char sWeaponCheat3Keys[];
+extern char sMoneyCheatKeys[];
+extern char sArmourCheatKeys[];
+extern char sHealthCheatKeys[];
+extern char sWantedLevelUpCheatKeys[];
+extern char sWantedLevelDownCheatKeys[];
+extern char sSunnyWeatherCheatKeys[];
+extern char sExtraSunnyWeatherCheatKeys[];
+extern char sCloudyWeatherCheatKeys[];
+extern char sRainyWeatherCheatKeys[];
+extern char sFoggyWeatherCheatKeys[];
+extern char sRhinoCheatKeys[];
+extern char sFastWeatherCheatKeys[];
+extern char sBlowUpCarsCheatKeys[];
+extern char sMayhemCheatKeys[];
+extern char sEverybodyAttacksPlayerCheatKeys[];
+extern char sWeaponsForAllCheatKeys[];
+extern char sFastTimeCheatKeys[];
+extern char sSlowTimeCheatKeys[];
+extern char sStrongGripCheatKeys[];
+extern char sSuicideCheatKeys[];
+extern char sTrafficLightsCheatKeys[];
+extern char sMadCarsCheatKeys[];
+extern char sBlackCarsCheatKeys[];
+extern char sTrashmasterCheatKeys[];
+extern char sPickUpChicksCheatKeys[];
+extern char sFannyMagnetCheatKeys[];
+extern char sUpsideDownCheatKeys1[];
+extern char sUpsideDownCheatKeys2[];
+extern char sMultiplayerUnlockCheat1Keys[];
+extern char sMultiplayerUnlockCheat2Keys[];
+extern char sMultiplayerUnlockCheat3Keys[];
+extern char sMultiplayerUnlockCheat4Keys[];
+extern char sGlassCarsCheatKeys[];

@@ -33,11 +33,11 @@
 #define AEHANDLE_NONE_GARAGE (-5)
 #define SQR(x) ((x) * (x))
 
+int32 CGarages::CrushedCarId = -1; // 0x487460
+int32 unk_487464 = 0; // not used
+uint8 CGarages::CrushedCarReward = 1; // 0x487468
 int32 hGarages = AEHANDLE_NONE_GARAGE;
 static uint32 GarageToBeTidied = 0;
-
-int32 CGarages::CrushedCarId = -1; // 0x487460
-uint8 CGarages::CrushedCarReward = 1; // 0x487468
 uint32 CGarages::NumGarages;
 uint32 CGarages::MessageEndTime;
 uint32 CGarages::MessageStartTime;

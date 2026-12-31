@@ -72,26 +72,18 @@ TestSphereBox(const CSphere &sph, const CBox &box)
 #include "colstore.h"
 
 enum { NUMTEMPOBJECTS = 40 };
-extern bool gMultiplayerSuperBrakeOnPause;
 
+float unk_4819F0 = 25.0f; // not used
+float unk_4819F4 = 0.0001f; // not used
+float HELI_ROTOR_DOTPROD_LIMIT = 0.95f;
+float CAR_BALANCE_MULT = 0.3f;
 uint8 CAutomobile::m_sAllTaxiLights = false;
-int16 nLastControlInput = 0;
-const float fSpeedMult[] = { 0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f };
+extern int16 nLastControlInput;
 CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 float fTrainKillSpeed = 0.00001f; // squared; name ours
-float HELI_ROTOR_DOTPROD_LIMIT = 0.95f;
-float CAR_BALANCE_MULT = 0.3f;
-bool bAllCarCheat = false;
-float fAirControlForce = 0.0007f; // names ours
-float fAirControlMaxTurnSpeed = 0.02f;
-float fSteerLimitMult = 4.0f;
-float fHeadLightRadius = 25.0f;
-float fTaxiLightRadius = 1.1f;
-extern float fCabbieLightOffset; // -0.0, names ours
 extern float fWheelspinOnGround, fWheelspinInAir, fWheelspinRise, fWheelspinDecay;
-float fDamagePosSpeedShift = 0.4f;
-float fBurstForceMult = 0.03f;
+extern float fBurstForceMult;
 
 RslObject *
 SetVehicleElementVisibilityCB(RslObject *object, void *data)
@@ -1801,6 +1793,14 @@ CAutomobile::ProcessBuoyancy()
 		}
 	}
 }
+
+bool bAllCarCheat = false;
+int32 unk_481A14 = 0; // not used
+float fAirControlForce = 0.0007f; // names ours
+float fAirControlMaxTurnSpeed = 0.02f;
+float fSteerLimitMult = 4.0f;
+static float fSpeedMult[] = { 0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f };
+float fDamagePosSpeedShift = 0.4f;
 
 void
 CAutomobile::DamageOccupantsInWater()
@@ -5336,6 +5336,11 @@ CAutomobile::ProcessAutoBusDoors()
 	}
 }
 
+int16 nLastControlInput = 0;
+float unk_481A50 = -0.0035f; // not used
+float unk_481A54 = 0.35f; // not used
+float unk_481A58 = 0.975f; // not used
+float fBurstForceMult = 0.03f;
 // The fork lift of the player: takes up the nearest crate, moves the fork and what stands on it
 void
 CAutomobile::ForkliftControl()
@@ -6002,8 +6007,11 @@ CAutomobile::ProcessCarWheelPair(int32 leftWheel, int32 rightWheel, float steerA
 	}
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-float fCabbieLightOffset = -0.0f;
+// 0x153F28
+void
+CAutomobile::ProcessFlight()
+{
+}
 
 // the wheels drive and steer an amphibious car in the water, too
 void

@@ -48,6 +48,7 @@ struct sCardRequest {
 
 enum { NUM_DIRECTORIES = 16, NUM_FILES = 20 };
 
+int32 unk_487720 = 0; // not used
 int32 gCardCommand = CARD_IDLE; // 0x487724
 int32 gLastCardCommand = CARD_IDLE; // 0x487728
 int32 gNextCardCommand = -1; // 0x48772C
@@ -584,16 +585,3 @@ UpdateMemoryCardQueue(int32 port, int32 slot, sCardInfo *info)
 		*info = gCardInfo;
 	return gCardCommand;
 }
-
-//! GUESS: an object of which only the constructor is left
-struct sUnk511940 {
-	int32 unk_0;
-	float x, y, z, w;
-	sUnk511940(float a, float b, float c, float d)
-	{
-		x = a;
-		y = b;
-		z = c;
-		w = d;
-	}
-} gUnk511940(0.0f, 0.0f, 0.0f, 1.0f);

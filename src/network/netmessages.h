@@ -2,11 +2,11 @@
 // empty). All names ours
 #pragma once
 #include "netped.h"
-extern const char *gNetMessageNames[66]; // 0x72A590, by number; nothing reads it
 class cNetMessageType {
 public: // one object for each kind of message
 	uint8 m_number;
-	cNetMessageType(const char *name, uint8 number) : m_number(number) { gNetMessageNames[m_number] = name; }
+	static const char *ms_names[66]; // 0x72A590, by number; nothing reads it
+	cNetMessageType(const char *name, uint8 number) : m_number(number) { ms_names[m_number] = name; }
 };
 extern cNetMessageType gNetMsgRepairCar; // 0x6EE250
 extern cNetMessageType gNetMsgVehicleImpact; // 0x6EE290

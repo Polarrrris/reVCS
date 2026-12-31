@@ -309,11 +309,7 @@ public: // vtable 0x48F200, size 0x294
 	bool IsDrivenByPlayer() { return bDrivenByPlayer; }
 	bool GetSkidmarkFlag(int32 bit) { return (m_wheelSkidmarkFlags >> bit) & 1; }
 };
-inline void *
-StatesType()
-{
-	return (void *)StatesType;
-}
+void *StatesType();
 class cNetPedStates {
 public: // queue of the received states
 	typedef _STL::pair<tNetTime, cNetState *> tEntry;
@@ -639,11 +635,7 @@ public:
 	void Read(base::cStringT<char> &s); // 0x1B2010
 	void Read(CRGBA &colour); // 0x1B20A0
 };
-inline void *
-FourWheelerType()
-{
-	return (void *)FourWheelerType;
-}
+void *FourWheelerType();
 struct tNetDoorState { // size 0x20, the start of CDoor
 	float m_fAngle, m_fPrevAngle, m_fAngVel;
 	CVector m_vecSpeed; // 0x10
@@ -720,11 +712,7 @@ public:
 	virtual bool Equals(cNetState *a, cNetState *b) { return *(STATE *)a == *(STATE *)b; }
 	virtual int32 GetKind() { return KIND; } // vtable 0x24, name ours
 };
-inline void *
-AirplaneType()
-{
-	return (void *)AirplaneType;
-}
+void *AirplaneType();
 class CAirplane;
 class cNetAirplaneState : public cNetFourWheelerState {
 public: // vtable 0x48F658, size 0x390
@@ -769,26 +757,10 @@ struct tNetBikeChanges {
 	uint32 flags;
 	tNetBikeChanges(uint32 value) { memset(this, value, sizeof(*this)); }
 };
-inline void *
-BoatType()
-{
-	return (void *)BoatType;
-}
-inline void *
-BicycleType()
-{
-	return (void *)BicycleType;
-}
-inline void *
-BikeType()
-{
-	return (void *)BikeType;
-}
-inline void *
-AutomobileType()
-{
-	return (void *)AutomobileType;
-}
+void *BoatType();
+void *BicycleType();
+void *BikeType();
+void *AutomobileType();
 class CBoat;
 class CBicycle;
 class CBike;
@@ -856,11 +828,7 @@ public: // vtable 0x491300
 	virtual void PreRender(); // 0x399FA0
 	virtual void Render() {} // 0x47E2C0
 };
-inline void *
-QuadType()
-{
-	return (void *)QuadType;
-}
+void *QuadType();
 class CQuad;
 class cNetQuadState : public cNetFourWheelerState {
 public: // vtable 0x4907C8, size 0x370
@@ -883,11 +851,7 @@ public:
 	void Compare(cNetQuadState *state, cNetQuadState *old, int32 dt, uint32 *changes); // 0x2B6360
 	void WriteState(cNetWriter *writer, cNetQuadState *state, uint32 *changes); // 0x2B6398
 };
-inline void *
-HeliType()
-{
-	return (void *)HeliType;
-}
+void *HeliType();
 class CHeli;
 class cNetHeliState : public cNetFourWheelerState {
 public: // vtable 0x491CA0, size 0x370
@@ -924,7 +888,7 @@ public: // size 0x18, the part of CDamageManager that is sent
 		m_fWheelDamageEffect = 0.75f;
 	}
 	tNetDamage(CDamageManager &damage);
-	void Reset() { memset(this, 0, sizeof(*this)); } // 0x47BAA0
+	void Reset(); // 0x47BAA0
 	int32 GetDoorStatus(int32 door) { return m_doorStatus[door]; }
 	void SetDoorStatus(int32 door, uint32 status) { m_doorStatus[door] = status; }
 	int32 GetPanelStatus(int32 panel) { return (m_panelStatus >> panel * 4) & 0xF; }
@@ -940,6 +904,11 @@ public: // vtable 0x491150, size 0x390
 	cNetCarState(); // 0x361A50
 	cNetCarState(CAutomobile *car); // 0x361A98
 };
+inline void
+tNetDamage::Reset()
+{
+	memset(this, 0, sizeof(*this));
+}
 struct tNetCarChanges {
 	uint32 flags, damage;
 	uint32 fourWheeler[8];
@@ -1023,4 +992,46 @@ HideNode(RslNode *node)
 	RslObject *object = GetFirstObject(node);
 	if (object)
 		object->flags = 0;
+}
+
+inline void *
+AirplaneType()
+{
+	return (void *)AirplaneType;
+}
+
+inline void *
+BoatType()
+{
+	return (void *)BoatType;
+}
+
+inline void *
+BicycleType()
+{
+	return (void *)BicycleType;
+}
+
+inline void *
+AutomobileType()
+{
+	return (void *)AutomobileType;
+}
+
+inline void *
+BikeType()
+{
+	return (void *)BikeType;
+}
+
+inline void *
+HeliType()
+{
+	return (void *)HeliType;
+}
+
+inline void *
+QuadType()
+{
+	return (void *)QuadType;
 }

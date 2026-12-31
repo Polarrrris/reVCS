@@ -47,6 +47,10 @@ extern uint16 gUString[];
 struct sWeaponFilenames {
 	const char *name, *mask;
 };
+
+int16 PagerOn = 0, OddJob2On = 0;
+RslTexture *gpSniperSightTex = nil, *gpRocketSightTex = nil, *gpViewFinderTex = nil, *gpLaserSightTex = nil,
+		   *gpLaserDotTex = nil;
 sWeaponFilenames WeaponFilenames[NUM_HUD_SPRITES] = { { "fist", "noMaskNeeded" }, { "brassk", "brasskA" },
 	{ "screw", "screwA" }, { "golf", "golfA" }, { "nightstick", "nightstickA" }, { "knife", "knifeA" },
 	{ "bat", "batm" }, { "hammer", "hammerA" }, { "cleaver", "cleaverA" }, { "machete", "macheteA" },
@@ -63,20 +67,16 @@ sWeaponFilenames WeaponFilenames[NUM_HUD_SPRITES] = { { "fist", "noMaskNeeded" }
 	{ "bar_inside2", "" }, { "bar_outline", "" }, { "sitesniper", "sitesniperm" }, { "siteM16", "siteM16m" },
 	{ "sitelaser", "sitelaserm" }, { "laserdot", "laserdotm" }, { "viewfinder_128", "viewfinder_128m" },
 	{ "bleeder", "" }, { "gren_rem", "noMaskNeeded" }, { "TUNNELVISION", "" }, { "binox_128", "" } };
-
-RslTexture *gpSniperSightTex = nil, *gpRocketSightTex = nil, *gpViewFinderTex = nil, *gpLaserSightTex = nil,
-		   *gpLaserDotTex = nil;
-float BigMessageInUse[CHud::NUMBIGMESSAGES], BigMessageX[CHud::NUMBIGMESSAGES], BigMessageAlpha[CHud::NUMBIGMESSAGES];
-int32 CounterOnLastFrame[NUMONSCREENCOUNTERS];
-int16 CounterFlashTimer[NUMONSCREENCOUNTERS];
-int32 TimerOnLastFrame;
 uint16 *prevChaseString;
+float BigMessageInUse[CHud::NUMBIGMESSAGES], BigMessageX[CHud::NUMBIGMESSAGES], BigMessageAlpha[CHud::NUMBIGMESSAGES];
 int16 PagerSoundPlayed; // 0x6ede88, name ours: set to 0 and never read
 float PagerXOffset;
 int16 PagerTimer;
 int16 OddJob2Timer;
 float OddJob2XOffset, OddJob2OffTimer;
-int16 PagerOn = 0, OddJob2On = 0;
+int32 CounterOnLastFrame[NUMONSCREENCOUNTERS];
+int16 CounterFlashTimer[NUMONSCREENCOUNTERS];
+int32 TimerOnLastFrame;
 
 extern int32 gFontRedTokens; // 0x487480, FontFace.cpp: 1 while the big messages are printed
 
@@ -1261,6 +1261,11 @@ CHud::DrawWantedLevel()
 		}
 	}
 }
+
+int32 unk_488644 = 0; // not used
+int32 unk_488648 = 2; // not used
+int32 unk_48864C = 0; // not used
+int32 unk_488650 = 0; // not used
 
 void
 CHud::DrawMediaAttention()

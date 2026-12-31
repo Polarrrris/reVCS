@@ -117,6 +117,7 @@ extern CMemoryCard TheMemoryCard; // 60d780
 
 // GenericGameStorage.cpp
 extern uint16 SlotSaveDate[MAX_SLOTS][SLOT_NAME_LENGTH]; // 630410
+extern uint32 CheckSum;
 extern char ValidSaveName[32];  // 6305f0
 extern char SaveFileNameJustSaved[32]; // 630610
 extern int32 Slots[MAX_SLOTS];  // 630630

@@ -17,7 +17,6 @@ public:
 	void PopMemId();
 	void RegisterMemPointer(void *ptr);
 };
-extern CMemoryHeap gMainHeap;
 #define MEMBLOCK_FREE 0x80000000
 #define MEMBLOCK_NEXT_FREE 0x40000000
 #define MEMBLOCK_PREV_FREE 0x20000000
@@ -27,7 +26,6 @@ struct sMovedBlock {
 	uint8 *from, *to;
 	uint32 size;
 }; // names ours
-extern sMovedBlock gMovedBlocks[]; // 0x660BC0
 namespace base {
 // 8 bytes before the data; the free ones are a tree sorted by size. Names of the members and of what the tables do not
 // have are ours
@@ -127,6 +125,8 @@ public:
 	// 0x2BD0C8, name ours: gives the pool for blocks of this size at least size bytes
 	void ReservePool(uint32 blockSize, uint32 size);
 	void Defragment(uint32 size); // 0x1509B8, name ours: moves blocks until there is room for size
+	static int32 ms_numMovedBlocks; // 0x4CD554, set by Defragment; names ours
+	static sMovedBlock ms_movedBlocks[256]; // 0x741EA0
 };
 }
 class cSmallHeap : public base::cMemoryManager {

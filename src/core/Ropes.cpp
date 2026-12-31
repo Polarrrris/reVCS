@@ -15,7 +15,6 @@
 #include "vehicle.h"
 #include "pools.h"
 
-static uint32 gRopeId = 0; // 3d0310, name ours
 CRope CRopes::aRopes[NUMROPES];
 struct tRopeType {
 	int32 type;
@@ -32,6 +31,7 @@ static uint16 RopeIndices[64] = {
 	16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29,
 	30, 30, 31, 31, 32
 };
+static uint32 gRopeId = 0; // 3d0310, name ours
 // clang-format on
 
 float GetTop(CEntity *entity);

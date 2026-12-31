@@ -3,7 +3,6 @@
 #include "heap.h"
 
 void HeapDumpPrintf(const char *format, ...); // 3561b8, name ours: formats into a buffer
-extern int32 gNumBlocksMoved; // 3d9ca0
 
 // The memory of the game: everything between the end of the program and the stack
 extern uint8 gProgramEnd[]; // 0x673168, a symbol of the linker script (name ours)
@@ -688,7 +687,7 @@ cMemoryManager::SetFailureHandler(tFailureHandler handler)
 void
 cMemoryManager::Defragment(uint32 size)
 {
-	gNumBlocksMoved = 0;
+	base::cMemoryManager::ms_numMovedBlocks = 0;
 	uint32 least = 0xFFFFFFFF;
 	uint32 largest = 0;
 	cMemoryBlock *best = nil;
@@ -745,13 +744,13 @@ cMemoryManager::MoveBlocks(cMemoryBlock *block, uint32 size)
 		cMemoryBlock *next = block->GetNext();
 		if ((next->flags >> 28 & 1) == 0)
 			return free;
-		if (gNumBlocksMoved >= MAX_MOVED_BLOCKS)
+		if (base::cMemoryManager::ms_numMovedBlocks >= MAX_MOVED_BLOCKS)
 			return free;
 		sMovedBlock moved;
 		moved.to = block->GetData();
 		moved.from = next->GetData();
 		moved.size = next->GetDataSize();
-		gMovedBlocks[gNumBlocksMoved++] = moved;
+		base::cMemoryManager::ms_movedBlocks[base::cMemoryManager::ms_numMovedBlocks++] = moved;
 		block->RemoveFromTree();
 		block->flags &= ~(MEMBLOCK_FREE | MEMBLOCK_MOVABLE);
 		next->flags &= ~MEMBLOCK_PREV_FREE;
@@ -787,7 +786,7 @@ cMemoryManager::SetMovable(void *p, bool movable)
 void
 cMemoryManager::DefragmentAll()
 {
-	gNumBlocksMoved = 0;
+	base::cMemoryManager::ms_numMovedBlocks = 0;
 	for (cMemoryBlock *block = (cMemoryBlock *)m_start; block != (cMemoryBlock *)m_end; block = block->GetNext())
 		if (block->flags < 0)
 			MoveBlocks(block, 0x7FFFFFFF);
@@ -799,7 +798,8 @@ cMemoryManager::UpdatePointer(void *pointer)
 	uint8 *p = *(uint8 **)pointer;
 	if (p < m_start || p > m_end)
 		return false;
-	for (sMovedBlock *moved = gMovedBlocks; moved != &gMovedBlocks[gNumBlocksMoved]; moved++) {
+	for (sMovedBlock *moved = base::cMemoryManager::ms_movedBlocks;
+		moved != &base::cMemoryManager::ms_movedBlocks[base::cMemoryManager::ms_numMovedBlocks]; moved++) {
 		uintptr offset = p - moved->from;
 		if (offset <= moved->size) {
 			*(uint8 **)pointer = moved->to + offset;
@@ -910,6 +910,5 @@ MainMemoryFree2(void *p)
 } // 0x150FE8
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 gNumBlocksMoved; // 0x3D9CA0
-CMemoryHeap gMainHeap; // 0x418110
-sMovedBlock gMovedBlocks[256]; // 0x660BC0
+int32 base::cMemoryManager::ms_numMovedBlocks; // 0x3D9CA0
+sMovedBlock base::cMemoryManager::ms_movedBlocks[256]; // 0x660BC0

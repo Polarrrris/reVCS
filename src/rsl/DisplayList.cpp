@@ -25,7 +25,7 @@ int32 gRepeatPicture = 0; // 0x3D72EC: the list could not be drawn, show the old
 int32 gSkipDmaWait = 0;  // 0x3D72F0, never set
 sDisplayList gDisplayList; // 0x43EA70
 cGSDevice gGSDevice;  // 0x60B780
-uint64 gCopyPacket[12];  // 0x60B7B0
+uint64 gCopyPacket[12] __attribute__((aligned(16))); // 0x6EDCD0
 
 sDisplayList::sDisplayList()
 {
@@ -180,8 +180,8 @@ void
 SetGSRegister(sDisplayList *, int32 reg, uint64 value)
 {
 	int32 n = gNumGSRegisters;
-	gaGSRegisters[n].reg = reg;
-	gaGSRegisters[n].value = value;
+	cDisplay::ms_registers[n].reg = reg;
+	cDisplay::ms_registers[n].value = value;
 	gNumGSRegisters = n + 1;
 }
 

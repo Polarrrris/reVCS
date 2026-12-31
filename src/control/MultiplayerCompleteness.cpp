@@ -1,11 +1,11 @@
 #include "stats.h"
 
-extern bool gMultiplayerCheat1;
 extern bool gMultiplayerCheat2;
 extern bool gMultiplayerCheat3;
 extern bool gMultiplayerCheat4;
 extern bool gDeveloperFlag;
 
+bool gMultiplayerCheat1 = false, gMultiplayerCheat2 = false, gMultiplayerCheat3 = false, gMultiplayerCheat4 = false;
 // 0 at the start, 1 to 3 after each island, 4 with 100 %
 int32
 GetLevelOfCompleteness()

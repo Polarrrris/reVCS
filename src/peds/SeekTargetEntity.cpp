@@ -1,5 +1,5 @@
 // CSeekTargetEntity: the way of a ped to an entity, new in VCS (0x3CF618 to 0x3D036F); names ours
-#include "seektarget.h"
+#include "seekway.h"
 #include "ped.h"
 #include "vehicle.h"
 #include "modelinfo.h"
@@ -7,7 +7,7 @@
 // methods of CPedSeek (peds) that are not in ped.h yet
 #define SEEK(state) ((state)->m_seek)
 
-float gSeekReplaceDistance = 20.0f; // 0x4C79E4, name ours
+extern const float gSeekReplaceDistance; // 0x4C79E4, name ours
 
 CSeekTargetEntity::CSeekTargetEntity() : CSeekTarget(SEEK_TARGET_ENTITY)
 {

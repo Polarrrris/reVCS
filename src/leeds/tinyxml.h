@@ -71,6 +71,14 @@ public: // size 0xC
 			current_length = 0;
 		}
 	}
+	void empty_it() // 0x476180
+	{
+		if (cstring)
+			delete[] cstring;
+		cstring = nil;
+		allocated = 0;
+		current_length = 0;
+	}
 	void append(const char *suffix); // 0x2E0D70
 	void append(const char *str, int len); // 0x2E0C10
 	void append(const TiXmlString &suffix) { append(suffix.c_str()); } // 0x4761C0
@@ -88,14 +96,6 @@ public: // size 0xC
 		}
 	}
 	static uint32 assign_new_size(uint32 minimum_to_allocate) { return minimum_to_allocate * 2; }
-	void empty_it() // 0x476180
-	{
-		if (cstring)
-			delete[] cstring;
-		cstring = nil;
-		allocated = 0;
-		current_length = 0;
-	}
 };
 class TiXmlOutStream : public TiXmlString {
 public:

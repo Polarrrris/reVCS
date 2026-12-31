@@ -69,9 +69,8 @@ void RslTextureDestroyDispList(RslTexture *texture, void *data);
 extern RslTexture *gpCrossHairTex, *gpCrossHairTexFirstPerson; // 6edd90, 6edd94
 // 49a808, 49a810, 49a818, 49a820, names ours
 extern const RslRGBA gCylinderMarkerColour;
-extern RslRGBA gCarBlipMarkerColour, gCarBlipMarkerColour2, gObjectBlipMarkerColour;
+extern const RslRGBA gCarBlipMarkerColour, gCarBlipMarkerColour2, gObjectBlipMarkerColour;
 
-CVector2D vec2DRadarOrigin; // 4d3e68
 float cachedSin, cachedCos, cachedAngle; // 4d3e70, 4d3e74, 4d3e78
 // 4d3e80, name ours: the unpacked tiles around the player, each one a chunk with a texture dictionary
 uint8 gRadarTiles[4][0x2200] __attribute__((aligned(16)));
@@ -143,6 +142,7 @@ CSprite2d *pRadarSprites[] = {
 	RADARSPRITE(BoatSprite),
 	RADARSPRITE(HeliSprite),
 };
+CVector2D vec2DRadarOrigin; // 4d3e68
 
 inline uint32
 ColourToRGB(const CRGBA &c)
@@ -1972,6 +1972,6 @@ CRadar::DrawBlipsAroundSight(float radius)
 
 // Data that is declared elsewhere; values from the original executable
 const RslRGBA gCylinderMarkerColour = { 237, 130, 180, 255 }; // 0x49A808
-RslRGBA gCarBlipMarkerColour = { 255, 72, 77, 255 }; // 0x49A810
-RslRGBA gCarBlipMarkerColour2 = { 72, 77, 255, 255 }; // 0x49A818
-RslRGBA gObjectBlipMarkerColour = { 128, 255, 128, 255 }; // 0x49A820
+const RslRGBA gCarBlipMarkerColour = { 255, 72, 77, 255 }; // 0x49A810
+const RslRGBA gCarBlipMarkerColour2 = { 72, 77, 255, 255 }; // 0x49A818
+const RslRGBA gObjectBlipMarkerColour = { 128, 255, 128, 255 }; // 0x49A820

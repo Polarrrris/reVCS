@@ -137,6 +137,9 @@ void *gpResourceImage = nil; // 488788, name ours
 #include "pedfight.h"
 static void *gImageObjects;
 
+extern const char gLevelName[];
+const char gLevelName[] = "PS2"; // 0x4B8038, name ours
+
 // The objects of the image with pointers of 64 bits; tables without pointers are used where they lie in the memory of
 // the file. The lengths are those of the pools and arrays in the file: an array that is too short or too long meets the
 // next one or leaves pointers over (NumUnused)

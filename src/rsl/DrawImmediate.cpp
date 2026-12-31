@@ -41,6 +41,9 @@ extern uint8 vu3DCode, Stage3DEnd; // 0x11B820, 0x11B8B0
 extern uint8 Stage3D; // the only function of this program, at its start (as StageColour and vuColourCode)
 
 int32 gHalfColours2D = 1; // 0x3D71C0: the colours for the GS go to 128; CClouds::RenderBackground switches it off
+int32 unk_488374 = 0; // not used
+int32 unk_488378 = 0; // not used
+int32 unk_48837C = 0; // not used
 static cVertex3D *gVertices3D = nil; // 0x3D71D0
 static uint32 gNumVertices3D = 0; // 0x3D71D4
 static cStageList *gStages3D = nil; // 0x3D71D8
@@ -50,7 +53,8 @@ static int32 gNoDrawing2D = false; // 0x3D71E8, never set
 int32 gClipping2D = false;  // 0x3D71EC, set by CParticle::Render for the smoke types
 int32 gFans2D = false;   // 0x3D71F0, set by CParticle::Render: draw two triangles as a fan
 static sLinePoint gLine[2];  // 0x43DEC0
-static cVertex2D gClipped[16];  // 0x43DEF0, size not known
+static float gMatrix3D[16]; // 0x520D98, name ours: written here and never read
+cVertex2D gClipped[16];  // 0x43DEF0, size not known
 
 static void Init3D();
 
@@ -347,8 +351,6 @@ Draw2DIndexedPrimitive(uint32 type, cVertex2D *vertices, int32 numVertices, uint
 	return true;
 }
 
-static RslMatrix gMatrix3D; // 0x520D98, name ours: written here and never read
-
 void
 CopyMatrix(cVuMatrix *dst, const RslMatrix *src) // 0x2FBED8, name ours
 {
@@ -422,7 +424,7 @@ Draw3DBegin(cVertex3D *vertices, uint32 numVertices, RslMatrix *matrix, uint32 f
 	SetClipping(true);
 	SetVertexFormat(0xD);
 	SetBatchMode(1);
-	CopyMatrix((cVuMatrix *)&gMatrix3D, matrix);
+	CopyMatrix((cVuMatrix *)gMatrix3D, matrix);
 	return true;
 }
 

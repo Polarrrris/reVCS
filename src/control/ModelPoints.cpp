@@ -3,6 +3,9 @@
 #include "modelpoints.h"
 
 cModelPoints::cModelPoints() { data = nil; }
+
+cModelPoints::~cModelPoints() {}
+
 void
 cModelPoints::SetData(void *p)
 {

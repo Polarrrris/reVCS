@@ -11,9 +11,12 @@
 #include "mblur.h"
 #include "picture.h"
 
+extern RslRaster *gpDotRaster, *gpHeatHazeRaster, *gpRainDripRaster[2], *gpRainDripDarkRaster[2], *gpCarSplashRaster[4];
+
 // not identified
 void MakeEnvironmentTexture();
 
+static uint16 Index[6] = { 0, 1, 2, 0, 2, 3 };
 int32 CMBlur::BlurOn = 1;
 
 // a second effect that MotionBlurRender draws before the others, and the lowest alpha of the colour. Names not known.
@@ -27,7 +30,6 @@ static uint8 unk_486558 = 0;
 
 static cVertex2D Vertex[4];
 static cVertex2D Vertex2[4];
-static uint16 Index[6] = { 0, 1, 2, 0, 2, 3 };
 
 #define NUM_RENDER_FX 64
 

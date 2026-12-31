@@ -1,7 +1,7 @@
 // CPedSeek: the way of a ped, new in VCS (0x17A830 to 0x17C2DF); names ours. The targets lie in CSeekTargetPool, linked
 // by their indices
 #include "ped.h"
-#include "seektarget.h"
+#include "seekway.h"
 #include "pathsearch.h"
 #include "pathgrid.h"
 #include "seeknodes.h"

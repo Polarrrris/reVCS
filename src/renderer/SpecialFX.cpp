@@ -43,15 +43,15 @@ RslElementGroup *RslElementGroupForAllElements(
 #define SOUND_BULLETTRACE_2 186
 
 cVertex3D TraceVertices[10];
-cVertex3D StreakVertices[4];
 uint16 StreakIndexList[12];
-// clang-format off
-static uint16 TraceIndexList[48] = {
-	0, 5, 7, 0, 7, 2, 0, 7, 5, 0, 2, 7, 0, 4, 9, 0, 9, 5, 0, 9, 4, 0, 5, 9,
-	0, 1, 6, 0, 6, 5, 0, 6, 1, 0, 5, 6, 0, 3, 8, 0, 8, 5, 0, 8, 3, 0, 5, 8
-};
+cVertex3D StreakVertices[4] __attribute__((aligned(16)));
 // clang-format on
 
+uint8 CMuzzleFlashes::NumFlashes = 0; // 481cc0
+RslTexture *CMuzzleFlashes::pFlashTexture = nil;
+RslRaster *CMuzzleFlashes::pFlashRaster = nil;
+RslTexture *CMuzzleFlashes::pBackTexture = nil;
+RslRaster *CMuzzleFlashes::pBackRaster = nil;
 bool CSpecialFX::bVideoCam = false;
 uint8 CSpecialFX::DrunkLevel = 0; // where LCS has bLiftCam
 float CSpecialFX::DrunkFOV = 0.0f;
@@ -62,6 +62,11 @@ uint32 CSpecialFX::DrunkPeriod = 0;
 float CSpecialFX::DrunkAmplitude = 0.0f;
 uint32 CSpecialFX::SnapShotFrames = 0;
 bool CSpecialFX::bSnapShotActive = false;
+// clang-format off
+static uint16 TraceIndexList[48] = {
+	0, 5, 7, 0, 7, 2, 0, 7, 5, 0, 2, 7, 0, 4, 9, 0, 9, 5, 0, 9, 4, 0, 5, 9,
+	0, 1, 6, 0, 6, 5, 0, 6, 1, 0, 5, 6, 0, 3, 8, 0, 8, 5, 0, 8, 3, 0, 5, 8
+};
 RslTexture *gpSmokeTrailTexture = nil;
 static uint8 gVideoCamField = 0; // 3d6754, name ours: which half of the lines is drawn
 
@@ -266,6 +271,7 @@ CSpecialFX::SetDrunkLevel(uint8 level)
 	}
 }
 
+CVector unk_4DE340; // not used
 CBulletTrace CBulletTraces::aTraces[NUMBULLETTRACES];
 
 void
@@ -482,11 +488,6 @@ CBulletTrace::Update()
 }
 
 CMuzzleFlash CMuzzleFlashes::aFlashes[NUMMUZZLEFLASHES]; // 4de650, names of the class and its members ours
-uint8 CMuzzleFlashes::NumFlashes = 0; // 481cc0
-RslTexture *CMuzzleFlashes::pFlashTexture = nil;
-RslRaster *CMuzzleFlashes::pFlashRaster = nil;
-RslTexture *CMuzzleFlashes::pBackTexture = nil;
-RslRaster *CMuzzleFlashes::pBackRaster = nil;
 
 void
 CMuzzleFlashes::Init()

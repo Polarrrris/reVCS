@@ -28,7 +28,7 @@ typedef RslRGBA CRGBA_;
 #include "audiomanager.h"
 #define FEET_OFFSET 1.04f
 #define NUMPEDS 71 // ok (IsPedPointerValid_NotInWorld)
-extern int16 nThreatReactionRangeMultiplier;
+extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
 bool RslElementDestroy(RslElement *element);
 bool RslNodeDestroy(RslNode *node);
 void FinishTalkingOnMobileCB(CAnimBlendAssociation *assoc, void *arg);
@@ -62,7 +62,6 @@ struct FightMove {
 	float startFireTime, endFireTime, comboFollowOnTime, strikeRadius, extendReachMultiplier;
 	uint8 hitLevel, damage, flags;
 };
-extern FightMove *tFightMoves; // 0x3D4B14
 // 0x18 bytes, CPed::Say
 struct CPedCommentTime {
 	uint32 field_0, field_4;
@@ -120,7 +119,6 @@ extern const uint16 aHitSounds[][10]; // 0x3B3E80, name ours: sound of a fight m
 #define INT32_MAX 0x7FFFFFFF
 #define NUMPEDROUTES 200
 #define ENTER_CAR_MAX_DIST 50.0f // 30 in Vice City and LCS
-extern uint16 nPlayerInComboMove;
 enum { MI_FIRST_VEHICLE = 130, MI_LAST_VEHICLE = 217 }; // 87 vehicle models (CCivilianPed::CCivilianPed)
 #define FLT_MAX 3.402823466e+38f
 #define AEHANDLE_IS_OK(h) ((h) >= 0)
@@ -128,8 +126,8 @@ enum { MI_FIRST_VEHICLE = 130, MI_LAST_VEHICLE = 217 }; // 87 vehicle models (CC
 #define SCREEN_HEIGHT 448
 enum { AREA_MALL = 4 };
 void Error(const char *format, ...);
-extern int32 gFrequencyOfAttractorAttempt; // 0x3D8AEC
-extern float gDistanceToSeekAttractors, gMaxDistanceToAttract; // 0x3D8ADC, 0x3D8AE0
+extern const int32 gFrequencyOfAttractorAttempt; // 0x3D8AEC
+extern const float gDistanceToSeekAttractors, gMaxDistanceToAttract; // 0x3D8ADC, 0x3D8AE0
 extern float fReloadAnimSampleFraction[5]; // 0x3939F8
 extern float fPlayerAimScaleDist, fPlayerAimScale, fSeaSparrowAimingAngle, fHunterAimingAngle;
 // 24 bytes
@@ -158,7 +156,6 @@ faststrcmp(const char *str1, const char *str2)
 // ok (CPed::Fight, ChooseAttackAI)
 const int32 FIGHTMOVE_MELEE1 = 9, FIGHTMOVE_MELEE2 = 10, FIGHTMOVE_MELEE3 = 11, FIGHTMOVE_IDLE2NORM = 19;
 #define NUM_STD_ANIMS ((AnimationId)169)
-extern float gfFightGroundRange, gfFightRange, gfFightMaxRange; // 0x3D4B08, 0x3D4B0C, 0x3D4B10, names ours
 int32 GetPedState(CPhysical *ped); // 0x1BA200
 extern int32 idleAnimBlockIndex; // 0x3D902C
 

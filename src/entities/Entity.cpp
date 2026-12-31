@@ -6,6 +6,7 @@
 #include "camera.h"
 #include "entityext.h"
 #include "colstore.h"
+#include "tempcolmodels.h"
 #include "waterlevel.h"
 #include "ped.h"
 #include "world.h"
@@ -16,8 +17,7 @@
 
 // until collective.h of the scripts group is here
 
-extern float gGroundHeight; // TempColModels.cpp
-int32 gBuildings = 0; // number of buildings with an RSL object
+extern int32 gBuildings;
 
 CEntity::CEntity()
 {
@@ -538,6 +538,7 @@ float WindTabel[] = {
 	1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f,
 	0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f,
 };
+int32 gBuildings = 0; // number of buildings with an RSL object
 // clang-format on
 
 void
@@ -644,7 +645,7 @@ CEntity::WaitForCollision()
 	if (!CColStore::HasCollisionLoaded(this)) {
 		if (IsPed() && ((CPed *)this)->CharCreatedBy == RANDOM_CHAR)
 			bRemoveFromWorld = true;
-		if (bWaitsForCollision && GetPosition().z < gGroundHeight) {
+		if (bWaitsForCollision && GetPosition().z < CTempColModels::ms_groundHeight) {
 			bWaitsForCollision = false;
 			CVector up(0.0f, 0.0f, 1.0f);
 			CVector forward = CrossProduct(up, GetRight());
@@ -656,7 +657,7 @@ CEntity::WaitForCollision()
 		if (!bWaitsForCollision) {
 			bIsStatic = false;
 			SetWaitsForCollision(true);
-			pos.z = gGroundHeight + 0.5f;
+			pos.z = CTempColModels::ms_groundHeight + 0.5f;
 			pos.z += GetBoundRadius();
 			SetPosition(pos);
 		}
@@ -812,6 +813,48 @@ CEntity::AlignToGround(const CColPoint &colPoint)
 	CMatrix mat(*this);
 	mat.SetAxes(forward, normal);
 	GetMatrix() = mat;
+}
+
+bool
+CEntity::IsProjectile()
+{
+	return false;
+}
+
+bool
+CEntity::IsCutsceneObject()
+{
+	return false;
+}
+
+void
+CEntity::OnCollisionLoaded()
+{
+}
+
+void
+CEntity::ProcessControl()
+{
+}
+
+void
+CEntity::ProcessCollision()
+{
+}
+
+void
+CEntity::ProcessShift()
+{
+}
+
+void
+CEntity::Teleport(CVector)
+{
+}
+
+void
+CEntity::FlagToDestroyWhenNextProcessed()
+{
 }
 
 // CEntity::SetupLighting and RemoveLighting are in Renderer.cpp in VCS (0x35D930, 0x35DA40; world group)

@@ -25,5 +25,6 @@ public: // pointer 0x48FF48, CreateInstance 0x475FA0
 	int32 Count(int32 list, int32 type, int32 number); // -1: any
 	int32 Count(int32 list, int32 type, int32 number, const char *letter);
 	cModelPoints(); // 0x1B50F0
+	~cModelPoints(); // 0x1B5108
 	void SetData(void *p); // 0x1B5150
 };

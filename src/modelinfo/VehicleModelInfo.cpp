@@ -55,6 +55,7 @@ enum { // flags of ms_vehicleDescs, names as in Vice City (0x1: a dummy without 
 	VEHICLE_FLAG_400000 = 0x400000
 };
 // Parts of the vehicle models: name, id of the node (or number of the position or extra part), flags
+CVehicleModelInfo::Info *CVehicleModelInfo::mspInfo = nil;
 static RslObjectNameIdAssocation carIds[] = { // 0x489258
 	{ "chassis", 1, 0 }, { "wheel_rf_dummy", 2, VEHICLE_FLAG_ADD_WHEEL | VEHICLE_FLAG_RIGHT },
 	{ "wheel_rm_dummy", 3, VEHICLE_FLAG_ADD_WHEEL | VEHICLE_FLAG_RIGHT },
@@ -290,12 +291,14 @@ static RslObjectNameIdAssocation quadIds[] = { // 0x489C48
 	{ "extra5", 0, VEHICLE_FLAG_DUMMY | VEHICLE_FLAG_COMP | VEHICLE_FLAG_DRAWLAST },
 	{ "extra6", 0, VEHICLE_FLAG_DUMMY | VEHICLE_FLAG_COMP | VEHICLE_FLAG_DRAWLAST }, { nil, 0, 0 }
 };
+
+RslNode *FindNodeFromIdCB(RslNode *node, void *data);
 // 0x489E38, by vehicle type
 RslObjectNameIdAssocation *CVehicleModelInfo::ms_vehicleDescs[] = { carIds, boatIds, jetskiIds, trainIds, heliIds,
 	planeIds, bikeIds, ferryIds, bicycleIds, quadIds };
-
-RslNode *FindNodeFromIdCB(RslNode *node, void *data);
-CVehicleModelInfo::Info *CVehicleModelInfo::mspInfo = nil;
+int32 wheelIds[] = { 5, 7, 2, 4 }; // 0x489E60: LF, LB, RF, RB
+int32 unk_489E70 = 0; // not used
+int32 unk_489E74 = 0; // not used
 bool gbBlackCars = false; // 0x3D7430, name after Vice City
 bool gbPinkCars = false; // 0x3D7434
 
@@ -607,8 +610,6 @@ CVehicleModelInfo::ClearElementFlagCB(RslObject *object, void *data)
 	CVisibilityComponents::ClearElementFlag((RslElement *)object, (int32)data);
 	return object;
 }
-
-int32 wheelIds[] = { 5, 7, 2, 4 }; // 0x489E60: LF, LB, RF, RB
 
 void
 CVehicleModelInfo::GetWheelPosn(int32 n, CVector &pos, bool unused)

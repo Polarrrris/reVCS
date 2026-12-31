@@ -89,6 +89,8 @@ static int32 gDepthOffset = 0; // 3D70A8
 static uint32 gCullingDirty = 0; // 3D70AC: 1 projection, 2 view, 4 world
 static cVu0Program *gCullingProgram = nil; // 3D70B0
 static cStageList *gDefaultStages = nil; // 3D70B4
+static uint64 gTex0[2] = { 0, 0 }; // 3939D8
+static uint64 gTex1[2] = { 0, 0 }; // 3939E8
 static const void *gCurrentCluts[2] = { nil, nil }; // 3D70B8
 int32 gNumGSRegisters = 0; // 3D70C0
 static void *gCurrentPart = nil; // 3D70C4
@@ -105,73 +107,70 @@ static cVuPlane gFrustumPlanes[6]; // 43DAF0
 static cVuMatrix gViewToScreen; // 43DB50
 static cVuMatrix gProjectionToScreen; // 43DB90
 static cVuMatrix gWorldToClip; // 43DBD0
-static RslV4 gGuardBand; // 43DC10: size of the picture against the area that needs no clipping
+static CVuVector gGuardBand; // 43DC10: size of the picture against the area that needs no clipping
 static cVuMatrix gCullingPlanes[3]; // 43DC20
 static cVuMatrix gCullingPlanes2[3]; // 43DCE0, not used
 static cVuMatrix gCullingPlanes3[3]; // 43DDA0, not used
 static cVuMatrix gIdentity; // 43DE60
 static uint32 gLogCoefficients[4]; // 43DEA0
-tGSRegister gaGSRegisters[256]; // 65EFD8, the next variable starts 0x1008 bytes further
-static cBatchProgram *gBatchPrograms[4]; // 66AC60
-static sFrustum gFrustum; // 66AC70
-static sDisplayRect gViewport; // 66AC80
-static sConstants gConstants; // 66AC90
-static struct {
-	uint32 address, size;
-} gTextureSpace[2]; // 66ACE0
-static struct {
-	uint32 address, size;
-} gClutSpace[2]; // 66ACF0
-static uint64 gTextureKeys[2]; // 66AD00
-static uint64 gTex0[2] = { 0, 0 }; // 3939D8
-static uint64 gTex1[2] = { 0, 0 }; // 3939E8
-static cShader *gDefaultShader; // 3DA0BC
-static float gViewportOffset[2]; // 0x4CD570
-static int32 gDepthBits; // 3DA0C8
-static int32 gBatchMode; // 3DA0CC
-static int32 gVisibility; // 3DA0D0
+tGSRegister cDisplay::ms_registers[256]; // 65EFD8, the next variable starts 0x1008 bytes further
+cBatchProgram *cDisplay::ms_batchPrograms[4]; // 66AC60
+sFrustum cDisplay::ms_frustum; // 66AC70
+sDisplayRect cDisplay::ms_viewport; // 66AC80
+sConstants cDisplay::ms_constants; // 66AC90
+cDisplay::sArea cDisplay::ms_textureSpace[2]; // 66ACE0
+cDisplay::sArea cDisplay::ms_clutSpace[2]; // 66ACF0
+uint64 cDisplay::ms_textureKeys[2]; // 66AD00
+cShader *cDisplay::ms_defaultShader; // 3DA0BC
+float cDisplay::ms_viewportOffset[2]; // 0x4CD570
+int32 cDisplay::ms_depthBits; // 3DA0C8
+int32 cDisplay::ms_batchMode; // 3DA0CC
+int32 cDisplay::ms_visibility; // 3DA0D0
 
 void
 InitDisplay() // 0x29CF80
 {
 	gDefaultStages = new cStageList;
 	gDefaultStages->SetLit(false);
-	gDefaultShader = new cShader(gDefaultStages);
-	gDefaultShader->Begin();
-	gDefaultShader->AddStage(&StagePosition);
-	gDefaultShader->AddStage(&StageUV);
-	gDefaultShader->End();
-	gBatchPrograms[0] = new cBatchProgram(&vu2D4790, &vu2D4790End, &vu2D4BC0, &vu2D4BC0End, &vu2D4FC0, &vu2D5110);
-	gBatchPrograms[1] = new cBatchProgram(&vu22F3B0, &vu22F3B0End, &vu22F790, &vu22F790End, &vu22FB40, &vu22FC70);
-	gBatchPrograms[3] = new cBatchProgram(&vu146690, &vu146690End, &vu146930, &vu146930End, &vu146BF0, &vu146D20);
+	cDisplay::ms_defaultShader = new cShader(gDefaultStages);
+	cDisplay::ms_defaultShader->Begin();
+	cDisplay::ms_defaultShader->AddStage(&StagePosition);
+	cDisplay::ms_defaultShader->AddStage(&StageUV);
+	cDisplay::ms_defaultShader->End();
+	cDisplay::ms_batchPrograms[0] =
+		new cBatchProgram(&vu2D4790, &vu2D4790End, &vu2D4BC0, &vu2D4BC0End, &vu2D4FC0, &vu2D5110);
+	cDisplay::ms_batchPrograms[1] =
+		new cBatchProgram(&vu22F3B0, &vu22F3B0End, &vu22F790, &vu22F790End, &vu22FB40, &vu22FC70);
+	cDisplay::ms_batchPrograms[3] =
+		new cBatchProgram(&vu146690, &vu146690End, &vu146930, &vu146930End, &vu146BF0, &vu146D20);
 	gCullingProgram = new cVu0Program(&vu0TestSphere, &vu0End, 0x180);
 	gWorldMatrix.SetIdentity();
 	gCameraMatrix[0] = CVuVector(1.0f, 0.0f, 0.0f, 0.0f);
 	gCameraMatrix[1] = CVuVector(0.0f, 1.0f, 0.0f, 0.0f);
 	gCameraMatrix[2] = CVuVector(0.0f, 0.0f, 1.0f, 0.0f);
 	gCameraMatrix[3] = CVuVector(0.0f, 0.0f, 0.0f, 0.0f);
-	gFrustum.width = 1.0f;
-	gFrustum.height = 1.0f;
-	gFrustum.nearZ = 10.0f;
-	gFrustum.farZ = 1000.0f;
-	gViewport.x = 0.0f;
-	gViewport.y = 0.0f;
-	gViewport.w = 640.0f;
-	gViewport.h = 480.0f;
+	cDisplay::ms_frustum.width = 1.0f;
+	cDisplay::ms_frustum.height = 1.0f;
+	cDisplay::ms_frustum.nearZ = 10.0f;
+	cDisplay::ms_frustum.farZ = 1000.0f;
+	cDisplay::ms_viewport.x = 0.0f;
+	cDisplay::ms_viewport.y = 0.0f;
+	cDisplay::ms_viewport.w = 640.0f;
+	cDisplay::ms_viewport.h = 480.0f;
 	gDepthNear[1] = gDepthNear[0] = 0.01f;
 	gDepthFar[1] = gDepthFar[0] = 0.99f;
 #ifndef LCS_PC
-	//! @bug behind the end of the array, where gDepthBits and gBatchMode lie
-	gViewportOffset[3] = gViewportOffset[2] = 2048.0f;
+	//! @bug behind the end of the array, where cDisplay::ms_depthBits and cDisplay::ms_batchMode lie
+	cDisplay::ms_viewportOffset[3] = cDisplay::ms_viewportOffset[2] = 2048.0f;
 #else
 	// the same without relying on the place of the variables; SetBatchMode below sees a change because of it
-	*(float *)&gDepthBits = *(float *)&gBatchMode = 2048.0f;
+	*(float *)&cDisplay::ms_depthBits = *(float *)&cDisplay::ms_batchMode = 2048.0f;
 #endif
-	gDepthBits = 24; // the compiler puts this before the second of the two stores above: 2048.0f stays
-	gConstants.primitives[0].tag = 3ULL << 60 | 1ULL << 46 | 0x8000;
-	gConstants.primitives[1].tag = 3ULL << 60 | 1ULL << 46 | 0x8000;
-	gConstants.primitives[1].regs = gConstants.primitives[0].regs = 0x412; // ST, RGBAQ, XYZF2
-	gConstants.flags = 0;
+	cDisplay::ms_depthBits = 24; // the compiler puts this before the second of the two stores above: 2048.0f stays
+	cDisplay::ms_constants.primitives[0].tag = 3ULL << 60 | 1ULL << 46 | 0x8000;
+	cDisplay::ms_constants.primitives[1].tag = 3ULL << 60 | 1ULL << 46 | 0x8000;
+	cDisplay::ms_constants.primitives[1].regs = cDisplay::ms_constants.primitives[0].regs = 0x412; // ST, RGBAQ, XYZF2
+	cDisplay::ms_constants.flags = 0;
 	SetPrimitive(0, 8 | 4);
 	SetPrimitive(1, 8 | 4);
 	SetClipping(true);
@@ -180,19 +179,19 @@ InitDisplay() // 0x29CF80
 	EnableFog(0, false);
 	EnableFog(1, false);
 	SetMaterialColour(0x80808080);
-	gConstants.flags &= ~2; // fog off, whatever the flags were
+	cDisplay::ms_constants.flags &= ~2; // fog off, whatever the flags were
 	SetPrimitiveBits(0, PRIM_FGE, false);
 	SetPrimitiveBits(1, PRIM_FGE, false);
-	SetShader(gDefaultShader);
+	SetShader(cDisplay::ms_defaultShader);
 	SetVertexFormat(1);
 	SetBatchMode(0);
 	gLogCoefficients[0] = 0x3E1DB380; // 0.15400505
 	gLogCoefficients[1] = 0xBF847A00; // -1.0349731
 	gLogCoefficients[2] = 0x4041BA98; // 3.0270138
 	gLogCoefficients[3] = 0xC00958B4; // -2.1460390
-	gConstants.unk_40 = 0.0f;
-	gConstants.unk_44 = 0.0f;
-	gpConstants = &gConstants;
+	cDisplay::ms_constants.unk_40 = 0.0f;
+	cDisplay::ms_constants.unk_44 = 0.0f;
+	gpConstants = &cDisplay::ms_constants;
 	gIdentity.SetIdentity();
 	InitTextureQueue(256);
 	InitCharTables();
@@ -207,20 +206,20 @@ SetDrawBuffers(const int32 *texture, const int32 *clut, const int32 *texture2, c
 	ResetGSState();
 	SetLightsDirty();
 	if (texture) {
-		gTextureSpace[0].address = texture[0];
-		gTextureSpace[0].size = texture[1];
+		cDisplay::ms_textureSpace[0].address = texture[0];
+		cDisplay::ms_textureSpace[0].size = texture[1];
 	}
 	if (clut) {
-		gClutSpace[0].address = clut[0];
-		gClutSpace[0].size = clut[1];
+		cDisplay::ms_clutSpace[0].address = clut[0];
+		cDisplay::ms_clutSpace[0].size = clut[1];
 	}
 	if (texture2) {
-		gTextureSpace[1].address = texture2[0];
-		gTextureSpace[1].size = texture2[1];
+		cDisplay::ms_textureSpace[1].address = texture2[0];
+		cDisplay::ms_textureSpace[1].size = texture2[1];
 	}
 	if (clut2) {
-		gClutSpace[1].address = clut2[0];
-		gClutSpace[1].size = clut2[1];
+		cDisplay::ms_clutSpace[1].address = clut2[0];
+		cDisplay::ms_clutSpace[1].size = clut2[1];
 	}
 	gWorldPtr = nil;
 }
@@ -297,16 +296,16 @@ SetViewMatrix(const CVuVector *axes, const CVuVector *position)
 void
 SetProjection(float width, float height, float nearZ, float farZ)
 {
-	gFrustum.width = width;
-	gFrustum.height = height;
-	gFrustum.nearZ = nearZ;
-	gFrustum.farZ = farZ;
+	cDisplay::ms_frustum.width = width;
+	cDisplay::ms_frustum.height = height;
+	cDisplay::ms_frustum.nearZ = nearZ;
+	cDisplay::ms_frustum.farZ = farZ;
 	gFrustumPlanes[0].Set(CVuVector(1.0f, 0.0f, -1.0f), CVuVector(0.0f, 0.0f, 0.0f));
 	gFrustumPlanes[1].Set(CVuVector(-1.0f, 0.0f, -1.0f), CVuVector(0.0f, 0.0f, 0.0f));
 	gFrustumPlanes[2].Set(CVuVector(0.0f, 1.0f, -1.0f), CVuVector(0.0f, 0.0f, 0.0f));
 	gFrustumPlanes[3].Set(CVuVector(0.0f, -1.0f, -1.0f), CVuVector(0.0f, 0.0f, 0.0f));
-	gFrustumPlanes[4].Set(CVuVector(0.0f, 0.0f, 1.0f), CVuVector(0.0f, 0.0f, gFrustum.farZ));
-	gFrustumPlanes[5].Set(CVuVector(0.0f, 0.0f, -1.0f), CVuVector(0.0f, 0.0f, gFrustum.nearZ));
+	gFrustumPlanes[4].Set(CVuVector(0.0f, 0.0f, 1.0f), CVuVector(0.0f, 0.0f, cDisplay::ms_frustum.farZ));
+	gFrustumPlanes[5].Set(CVuVector(0.0f, 0.0f, -1.0f), CVuVector(0.0f, 0.0f, cDisplay::ms_frustum.nearZ));
 	gProjectionMatrix.SetProjection(nearZ, farZ, width, height);
 	gDirty |= DIRTY_PROJECTION;
 	gCullingDirty |= 1;
@@ -318,10 +317,10 @@ SetViewport(const sDisplayRect *rect, int32 depthBits, float offsetX, float offs
 	float maxZ = (1 << depthBits) - 1;
 	float nearZ = -gDepthNear[gDepthOffset] * maxZ + maxZ; // the depth buffer is turned round: near is large
 	float farZ = -gDepthFar[gDepthOffset] * maxZ + maxZ;
-	gViewport = *rect;
-	gDepthBits = depthBits;
-	gViewportOffset[0] = offsetX;
-	gViewportOffset[1] = offsetY;
+	cDisplay::ms_viewport = *rect;
+	cDisplay::ms_depthBits = depthBits;
+	cDisplay::ms_viewportOffset[0] = offsetX;
+	cDisplay::ms_viewportOffset[1] = offsetY;
 	gViewportMatrix.SetViewport(nearZ * (1.0f / 16.0f), farZ * (1.0f / 16.0f), rect, offsetX, offsetY);
 	float x = offsetX + rect->x + rect->w * 0.5f;
 	float y = offsetY + rect->y + rect->h * 0.5f;
@@ -345,7 +344,8 @@ SetDepthRange(float nearZ, float farZ)
 {
 	gDepthNear[1] = nearZ;
 	gDepthFar[1] = farZ;
-	SetViewport(&gViewport, gDepthBits, gViewportOffset[0], gViewportOffset[1]);
+	SetViewport(
+		&cDisplay::ms_viewport, cDisplay::ms_depthBits, cDisplay::ms_viewportOffset[0], cDisplay::ms_viewportOffset[1]);
 }
 
 void
@@ -355,7 +355,8 @@ EnableDepthOffset(bool on)
 		gDepthOffset = 1;
 	else
 		gDepthOffset = 0;
-	SetViewport(&gViewport, gDepthBits, gViewportOffset[0], gViewportOffset[1]);
+	SetViewport(
+		&cDisplay::ms_viewport, cDisplay::ms_depthBits, cDisplay::ms_viewportOffset[0], cDisplay::ms_viewportOffset[1]);
 }
 
 void
@@ -368,7 +369,7 @@ SetShader(cShader *shader)
 	if (shader->m_stages != gStageList) {
 		gDirty |= DIRTY_PROGRAM | DIRTY_FORMAT;
 		gStageList = shader->m_stages;
-		if (gBatchMode)
+		if (cDisplay::ms_batchMode)
 			gDirty |= DIRTY_BATCHMODE;
 	}
 }
@@ -385,8 +386,8 @@ SetVertexFormat(int32 format)
 void
 SetBatchMode(int32 mode)
 {
-	if (mode != gBatchMode) {
-		gBatchMode = mode;
+	if (mode != cDisplay::ms_batchMode) {
+		cDisplay::ms_batchMode = mode;
 		gDirty |= DIRTY_BATCHMODE;
 	}
 }
@@ -395,13 +396,13 @@ void
 EnableAlphaTest(bool on) // 0x29DD48, name ours: bit 0 of the flags for the vertex program, never set
 {
 	if (on) {
-		if (!(gConstants.flags & 1)) {
-			gConstants.flags |= 1;
+		if (!(cDisplay::ms_constants.flags & 1)) {
+			cDisplay::ms_constants.flags |= 1;
 			gDirty |= DIRTY_CONSTANTS;
 		}
 	} else {
-		if (gConstants.flags & 1) {
-			gConstants.flags &= ~1;
+		if (cDisplay::ms_constants.flags & 1) {
+			cDisplay::ms_constants.flags &= ~1;
 			gDirty |= DIRTY_CONSTANTS;
 		}
 	}
@@ -410,9 +411,9 @@ EnableAlphaTest(bool on) // 0x29DD48, name ours: bit 0 of the flags for the vert
 void
 SetAlphaScale(float alpha) // 0x29DDB0, name ours
 {
-	if (gConstants.alpha != alpha)
+	if (cDisplay::ms_constants.alpha != alpha)
 		gDirty |= DIRTY_CONSTANTS;
-	gConstants.alpha = alpha;
+	cDisplay::ms_constants.alpha = alpha;
 }
 
 #define VU_PROGRAM(label) ((uint32)((uint8 *)(label) - (uint8 *)&vuProgram) >> 3)
@@ -422,9 +423,9 @@ SetClipping(bool on)
 {
 	if (IsClipping() != on) {
 		if (on)
-			gConstants.clipRoutine = VU_PROGRAM(&vuClipping);
+			cDisplay::ms_constants.clipRoutine = VU_PROGRAM(&vuClipping);
 		else
-			gConstants.clipRoutine = VU_PROGRAM(&vuNoClipping);
+			cDisplay::ms_constants.clipRoutine = VU_PROGRAM(&vuNoClipping);
 		gDirty |= DIRTY_CONSTANTS;
 	}
 }
@@ -434,10 +435,10 @@ SetMaterialColour(uint32 colour)
 {
 	if (gMaterialColour != colour) {
 		gMaterialColour = colour;
-		gConstants.colour[0] = colour & 0xFF;
-		gConstants.colour[1] = colour >> 8 & 0xFF;
-		gConstants.colour[2] = colour >> 16 & 0xFF;
-		gConstants.colour[3] = colour >> 24;
+		cDisplay::ms_constants.colour[0] = colour & 0xFF;
+		cDisplay::ms_constants.colour[1] = colour >> 8 & 0xFF;
+		cDisplay::ms_constants.colour[2] = colour >> 16 & 0xFF;
+		cDisplay::ms_constants.colour[3] = colour >> 24;
 		gDirty |= DIRTY_CONSTANTS;
 	}
 }
@@ -463,14 +464,14 @@ EnableFog(int32 context, bool on)
 	if (gNoFogInCutscene)
 		on = false;
 	if (on) {
-		if (!(gConstants.flags & 2)) {
-			gConstants.flags |= 2;
+		if (!(cDisplay::ms_constants.flags & 2)) {
+			cDisplay::ms_constants.flags |= 2;
 			gDirty |= DIRTY_CONSTANTS;
 			SetPrimitiveBits(context, PRIM_FGE, true);
 		}
 	} else {
-		if (gConstants.flags & 2) {
-			gConstants.flags &= ~2;
+		if (cDisplay::ms_constants.flags & 2) {
+			cDisplay::ms_constants.flags &= ~2;
 			gDirty |= DIRTY_CONSTANTS;
 			SetPrimitiveBits(context, PRIM_FGE, false);
 		}
@@ -489,9 +490,9 @@ SetFogRange(float start, float end)
 	float range = end - start;
 	float scale = -255.0f / range;
 	float offset = (start / range + 1.0f) * 255.0f;
-	if (scale != gConstants.fogScale || offset != gConstants.fogOffset) {
-		gConstants.fogScale = scale;
-		gConstants.fogOffset = offset;
+	if (scale != cDisplay::ms_constants.fogScale || offset != cDisplay::ms_constants.fogOffset) {
+		cDisplay::ms_constants.fogScale = scale;
+		cDisplay::ms_constants.fogOffset = offset;
 		gDirty |= DIRTY_CONSTANTS;
 	}
 }
@@ -513,29 +514,29 @@ SetScissor(int32 context, const sDisplayRect *rect)
 bool
 IsClipping()
 {
-	return gConstants.clipRoutine == VU_PROGRAM(&vuClipping);
+	return cDisplay::ms_constants.clipRoutine == VU_PROGRAM(&vuClipping);
 }
 
 void
 SetPrimitive(int32 context, uint32 bits)
 {
-	uint64 old = gConstants.primitives[context].tag;
+	uint64 old = cDisplay::ms_constants.primitives[context].tag;
 	if (context == 0)
 		bits &= ~PRIM_CTXT;
 	else
 		bits |= PRIM_CTXT;
-	gConstants.primitives[context].tag = old & ~(0x3FFULL << 47) | (uint64)bits << 47;
-	if (old != gConstants.primitives[context].tag)
+	cDisplay::ms_constants.primitives[context].tag = old & ~(0x3FFULL << 47) | (uint64)bits << 47;
+	if (old != cDisplay::ms_constants.primitives[context].tag)
 		gDirty |= DIRTY_CONSTANTS;
 	// the upper half of the registers holds the same with triangle fan as primitive, for the clipping
-	uint32 *tag = (uint32 *)&gConstants.primitives[context];
+	uint32 *tag = (uint32 *)&cDisplay::ms_constants.primitives[context];
 	tag[3] = tag[1] & ~(7 << 15) | PRIM_TRIANGLE_FAN << 15;
 }
 
 void
 SetPrimitiveBits(int32 context, uint32 bits, int32 on)
 {
-	uint32 primitive = gConstants.primitives[context].tag >> 47;
+	uint32 primitive = cDisplay::ms_constants.primitives[context].tag >> 47;
 	if (on)
 		primitive |= bits;
 	else
@@ -572,9 +573,9 @@ LoadTexture(int32 context, uint32 format, uint32 logWidth, uint32 logHeight, uin
 	key.s.data = (uint32)data;
 	if (alpha)
 		key.s.data |= 0x80000000;
-	if (key.all == gTextureKeys[context])
+	if (key.all == cDisplay::ms_textureKeys[context])
 		return;
-	gTextureKeys[context] = key.all;
+	cDisplay::ms_textureKeys[context] = key.all;
 	if (data == nil)
 		return;
 
@@ -596,7 +597,7 @@ LoadTexture(int32 context, uint32 format, uint32 logWidth, uint32 logHeight, uin
 		queue = gDisplayList.Alloc(numMipmaps * 0x20);
 	}
 	uint32 w = logWidth, h = logHeight;
-	uint32 current = gTextureSpace[context].address;
+	uint32 current = cDisplay::ms_textureSpace[context].address;
 	for (i = 0; i < numMipmaps; i++) {
 		uint32 size = bitsPerPixel << (w + h) >> 3;
 		uint32 loadFormat = format, loadWidth = w, loadHeight = h;
@@ -659,7 +660,7 @@ LoadTexture(int32 context, uint32 format, uint32 logWidth, uint32 logHeight, uin
 	packet->regs[3].value = 0x42; // any value
 
 	uint64 tex0;
-	current = gTextureSpace[context].address;
+	current = cDisplay::ms_textureSpace[context].address;
 	uint64 useAlpha = 1ULL << 34; // TCC
 	if (alpha) {
 		uint32 base = current >> 6;
@@ -682,7 +683,7 @@ SetTextureInMemory(
 	int32 context, uint32 format, uint32 bufferWidth, uint32 logWidth, uint32 logHeight, bool alpha, uint32 address)
 {
 	uint64 tex0;
-	gTextureKeys[context] = 0;
+	cDisplay::ms_textureKeys[context] = 0;
 	if (alpha) {
 		//! FAKE: calculated in both branches
 		uint32 base = address >> 6;
@@ -721,14 +722,14 @@ LoadClut(int32 context, const void *data, int32 format, int32 numColours, int32 
 	}
 	if (!gQueueTextures) {
 		if (numColours == 256)
-			UploadTexture(list, format, 4, 4, bitsPerPixel << 5, data, gClutSpace[context].address);
+			UploadTexture(list, format, 4, 4, bitsPerPixel << 5, data, cDisplay::ms_clutSpace[context].address);
 		else
-			UploadTexture(list, format, 3, 1, bitsPerPixel << 1, data, gClutSpace[context].address);
+			UploadTexture(list, format, 3, 1, bitsPerPixel << 1, data, cDisplay::ms_clutSpace[context].address);
 	} else {
 		if (numColours == 256)
-			UploadTextureQueued(queue, format, 4, 4, bitsPerPixel << 5, data, gClutSpace[context].address);
+			UploadTextureQueued(queue, format, 4, 4, bitsPerPixel << 5, data, cDisplay::ms_clutSpace[context].address);
 		else
-			UploadTextureQueued(queue, format, 3, 1, bitsPerPixel << 1, data, gClutSpace[context].address);
+			UploadTextureQueued(queue, format, 3, 1, bitsPerPixel << 1, data, cDisplay::ms_clutSpace[context].address);
 	}
 	if (flush) {
 		gDisplayList.AddTag(DMA_CNT | 2, (uint64)VIF_DIRECT(2) << 32);
@@ -738,7 +739,7 @@ LoadClut(int32 context, const void *data, int32 format, int32 numColours, int32 
 		packet->regs[0].reg = GS_TEXFLUSH;
 		packet->regs[0].value = 0x42; // any value
 	}
-	uint64 bits = (uint64)(gClutSpace[context].address >> 6) << 37 | (uint64)format << 51 | 1ULL << 61;
+	uint64 bits = (uint64)(cDisplay::ms_clutSpace[context].address >> 6) << 37 | (uint64)format << 51 | 1ULL << 61;
 	gTex0[context] = gTex0[context] & 0x1FFFFFFFFFULL | bits;
 	gDirty |= flags[context];
 }
@@ -844,8 +845,8 @@ SetZBuffer(int32 context, uint32 address, uint32 format, uint32 mask)
 void
 ResetGSState()
 {
-	gTextureKeys[0] = 0;
-	gTextureKeys[1] = 0;
+	cDisplay::ms_textureKeys[0] = 0;
+	cDisplay::ms_textureKeys[1] = 0;
 	gCurrentCluts[0] = nil;
 	gCurrentCluts[1] = nil;
 }
@@ -886,7 +887,7 @@ EndBatch()
 int32
 GetCurrentVisibility()
 {
-	return gVisibility;
+	return cDisplay::ms_visibility;
 }
 
 static void UpdateCulling();
@@ -908,12 +909,12 @@ IsSphereInFrustum(const CVuVector *sphere, int32 mode)
 	outside &= 0xFFF;
 	inside &= 0xFFF;
 	if ((inside & 0x3F) == 0x3F)
-		return gVisibility = 1;
+		return cDisplay::ms_visibility = 1;
 	if (outside & 0x3F)
-		return gVisibility = 0;
+		return cDisplay::ms_visibility = 0;
 	if ((inside & 0xFC0) == 0xFC0)
-		return gVisibility = 1;
-	return gVisibility = 2;
+		return cDisplay::ms_visibility = 1;
+	return cDisplay::ms_visibility = 2;
 }
 
 int32
@@ -932,12 +933,12 @@ TestBound(const RslV4 *bound, int32 isBox)
 	outside &= 0xFFF;
 	inside &= 0xFFF;
 	if ((inside & 0x3F) == 0x3F)
-		return gVisibility = 1;
+		return cDisplay::ms_visibility = 1;
 	if ((outside & 0x3F) != 0x3F)
-		return gVisibility = 0;
+		return cDisplay::ms_visibility = 0;
 	if ((inside & 0xFC0) == 0xFC0)
-		return gVisibility = 1;
-	return gVisibility = 2;
+		return cDisplay::ms_visibility = 1;
+	return cDisplay::ms_visibility = 2;
 }
 
 #define SetPlane(matrix, row, A, B, C, D) \
@@ -950,9 +951,9 @@ static void
 UpdateCulling() // 0x29F438
 {
 	if (gCullingDirty & 1) {
-		float width = gFrustum.width;
+		float width = cDisplay::ms_frustum.width;
 		float widthLarge = width / gGuardBand.x;
-		float height = width / gFrustum.height;
+		float height = width / cDisplay::ms_frustum.height;
 		float heightLarge = height / gGuardBand.y;
 		CVuVector n;
 		n.y = -width;
@@ -967,8 +968,8 @@ UpdateCulling() // 0x29F438
 		Normalise3(n);
 		SetPlane(gCullingPlanes[2], y, 0.0f, n.x, n.y, 0.0f);
 		SetPlane(gCullingPlanes[2], x, 0.0f, -n.x, n.y, 0.0f);
-		SetPlane(gCullingPlanes[1], w, 0.0f, 0.0f, 1.0f, -gFrustum.farZ);
-		SetPlane(gCullingPlanes[1], z, 0.0f, 0.0f, -1.0f, gFrustum.nearZ);
+		SetPlane(gCullingPlanes[1], w, 0.0f, 0.0f, 1.0f, -cDisplay::ms_frustum.farZ);
+		SetPlane(gCullingPlanes[1], z, 0.0f, 0.0f, -1.0f, cDisplay::ms_frustum.nearZ);
 		n.x = 1.0f;
 		n.y = -widthLarge;
 		Normalise3(n);
@@ -979,8 +980,8 @@ UpdateCulling() // 0x29F438
 		Normalise3(n);
 		SetPlane(gCullingPlanes[0], w, 0.0f, n.x, n.y, 0.0f);
 		SetPlane(gCullingPlanes[0], z, 0.0f, -n.x, n.y, 0.0f);
-		SetPlane(gCullingPlanes[0], y, 0.0f, 0.0f, 1.0f, -gFrustum.farZ);
-		SetPlane(gCullingPlanes[0], x, 0.0f, 0.0f, -1.0f, gFrustum.nearZ);
+		SetPlane(gCullingPlanes[0], y, 0.0f, 0.0f, 1.0f, -cDisplay::ms_frustum.farZ);
+		SetPlane(gCullingPlanes[0], x, 0.0f, 0.0f, -1.0f, cDisplay::ms_frustum.nearZ);
 		VuSetPlanes(gCullingProgram->GetAddress(&vu0SetPlanes), gCullingPlanes);
 		gCullingDirty |= 2 | 4;
 	}
@@ -1025,8 +1026,8 @@ SendGSRegisters()
 		list->tag.regs = 0xE;
 		tGSRegister *regs = (tGSRegister *)list;
 		for (uint32 i = 0; i < gNumGSRegisters; i++) {
-			regs[i + 2].value = gaGSRegisters[i].value;
-			regs[i + 2].reg = gaGSRegisters[i].reg;
+			regs[i + 2].value = cDisplay::ms_registers[i].value;
+			regs[i + 2].reg = cDisplay::ms_registers[i].reg;
 		}
 		gNumGSRegisters = 0;
 	}
@@ -1241,13 +1242,14 @@ FlushConstants() // 0x2A02F0
 		gDisplayList.AddTag(DMA_CNT, VIF_CODES(view, world));
 	}
 	if (gDirty & DIRTY_BATCHMODE) {
-		gDisplayList.AddTag(DMA_TAG(DMA_CALL, gBatchPrograms[gBatchMode]->parts[0]->list), VIF_FLUSHE);
-		gDisplayList.AddTag(DMA_TAG(DMA_CALL, gBatchPrograms[gBatchMode]->parts[1]->list), 0);
-		gDisplayList.AddTag(DMA_TAG(DMA_CALL, gBatchPrograms[gBatchMode]->parts[2]->list), 0);
+		gDisplayList.AddTag(
+			DMA_TAG(DMA_CALL, cDisplay::ms_batchPrograms[cDisplay::ms_batchMode]->parts[0]->list), VIF_FLUSHE);
+		gDisplayList.AddTag(DMA_TAG(DMA_CALL, cDisplay::ms_batchPrograms[cDisplay::ms_batchMode]->parts[1]->list), 0);
+		gDisplayList.AddTag(DMA_TAG(DMA_CALL, cDisplay::ms_batchPrograms[cDisplay::ms_batchMode]->parts[2]->list), 0);
 	}
 	if (gDirty & DIRTY_CONSTANTS) {
 		gDisplayList.AddTag(DMA_CNT | 5, VIF_CODES(VIF_FLUSHE, VIF_UNPACK(5, &vuDataConstants)));
-		*(sConstants *)gDisplayList.Alloc(sizeof(sConstants)) = gConstants;
+		*(sConstants *)gDisplayList.Alloc(sizeof(sConstants)) = cDisplay::ms_constants;
 	}
 	if (gDirty & DIRTY_VIEWPORT) {
 		gDisplayList.AddTag(DMA_CNT, VIF_FLUSHE);
@@ -1262,7 +1264,7 @@ FlushConstants() // 0x2A02F0
 		gDisplayList.Add32(0);
 		gDisplayList.Add32(0);
 		gDisplayList.AddTag(DMA_CNT | 1, VIF_CODES(VIF_FLUSHE, VIF_UNPACK(1, &vuDataGuardBand)));
-		gDisplayList.Add((const CVuVector &)gGuardBand);
+		gDisplayList.Add(gGuardBand);
 	}
 	if (gDirty & DIRTY_PROJECTION) {
 		gDisplayList.AddTag(DMA_CNT, VIF_FLUSHE);
@@ -1480,10 +1482,11 @@ void
 UpdateViewProjection()
 {
 	cVuMatrix projection, viewport;
-	projection.SetProjection(gFrustum.nearZ, gFrustum.farZ, gFrustum.width, gFrustum.height);
-	float maxZ = (1 << gDepthBits) - 1;
-	viewport.SetViewport(
-		-gDepthNear[gDepthOffset] * maxZ + maxZ, -gDepthFar[gDepthOffset] * maxZ + maxZ, &gViewport, 0.0f, 0.0f);
+	projection.SetProjection(
+		cDisplay::ms_frustum.nearZ, cDisplay::ms_frustum.farZ, cDisplay::ms_frustum.width, cDisplay::ms_frustum.height);
+	float maxZ = (1 << cDisplay::ms_depthBits) - 1;
+	viewport.SetViewport(-gDepthNear[gDepthOffset] * maxZ + maxZ, -gDepthFar[gDepthOffset] * maxZ + maxZ,
+		&cDisplay::ms_viewport, 0.0f, 0.0f);
 	gViewToScreen = viewport * projection * gViewMatrix;
 	gProjectionToScreen = viewport * projection;
 }
@@ -1560,13 +1563,13 @@ SetPositionRange(float x, float y, float z) // positions are 16 bit numbers for 
 void
 SetTextureScissor(int32 address)
 {
-	gTextureSpace[0].address = address;
+	cDisplay::ms_textureSpace[0].address = address;
 }
 
 int32
 GetTextureScissor()
 {
-	return gTextureSpace[0].address;
+	return cDisplay::ms_textureSpace[0].address;
 }
 
 // inline, but behind its callers

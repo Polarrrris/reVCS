@@ -21,7 +21,7 @@
 enum { PLANE_POS_LIGHT_LEFT, PLANE_POS_LIGHT_RIGHT, PLANE_POS_LIGHT_TAIL };
 #define MEMID_WORLD 2
 
-bool gbHidePlaneTrails = false;  // 0x48A678, set by a script command, name ours
+extern bool gbHidePlaneTrails;
 
 CPlaneData *CPlane::mspInst = nil;
 
@@ -714,4 +714,10 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 		}
 	}
 	return false;
+}
+
+void
+CPlane::FlagToDestroyWhenNextProcessed()
+{
+	bRemoveFromWorld = true;
 }

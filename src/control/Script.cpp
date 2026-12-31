@@ -1,5 +1,5 @@
 // The mission scripts: the interpreter, the lists of cleanup and checks, the helpers of the commands. The commands
-// themselves are in Commands*.cpp, one method each; the table that leads to them is in scripttable.h
+// themselves are in Commands*.cpp, one method each; the table that leads to them is in ScriptTable.cpp
 #include "commands.h"
 #include "script.h"
 #include "world.h"
@@ -52,16 +52,18 @@
 extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
 extern float gParticleValue556; // 0x489EC4, name ours: script command 0x556, 0.1 or 1.0
 extern CPad Pads[2];
-#include "scripttable.h"
+extern const tScriptCommand ScriptCommands[]; // ScriptTable.cpp
 
+int32 gUnk487414 = 0; // 0x487414, name ours
 // initialised data (0x3CF0F0)
 int32 gScriptsFile = -1;
 uint8 *CTheScripts::ScriptSpace = nil;
 uint16 *CTheScripts::SavedVarIndices = nil;
+bool gPlayerWasted = false; // 0x487424, name ours
 uint8 gbPrintRequests = false;
 int32 CTheScripts::NextProcessId = 1;
 // 0x3D9BF0
-int32 gIslands[2]; // 0x4CD330, name ours: set by command 3FE and cleared, nobody reads them any more
+int32 CTheScripts::aIslands[2]; // 0x4CD330, name ours: set by command 3FE and cleared, nobody reads them any more
 int32 CTheScripts::StoreVehicleIndex;
 uint8 CTheScripts::StoreVehicleWasRandom;
 uint8 CTheScripts::bPlayerHasMetDebbieHarry;
@@ -110,8 +112,7 @@ CRunningScript CTheScripts::ScriptsArray[MAX_NUM_SCRIPTS];
 int32 CTheScripts::MultiScriptArray[MAX_NUM_MISSION_SCRIPTS];
 tBuildingSwap CTheScripts::BuildingSwapArray[MAX_NUM_BUILDING_SWAPS];
 CEntity *CTheScripts::InvisibilitySettingArray[MAX_NUM_INVISIBILITY_SETTINGS];
-bool gPlayerWasted = false; // 0x487424, name ours
-int32 gUnk740C08; // 0x740C08, behind gStoredWeapons, name ours
+int32 CTheScripts::unk_740C08; // 0x740C08, behind CTheScripts::StoredWeapons, name ours
 
 CMissionCleanup::CMissionCleanup() { Init(); }
 
@@ -268,8 +269,8 @@ void
 CMissionCleanup::Process(CRunningScript *script, bool bKeepExtraColour)
 {
 	uint16 i;
-	gIslands[0] = 0;
-	gIslands[1] = 0;
+	CTheScripts::aIslands[0] = 0;
+	CTheScripts::aIslands[1] = 0;
 	nEnterCarRangeMultiplier = 1;
 	CPopulation::m_AllRandomPedsThisType = -1;
 	nThreatReactionRangeMultiplier = 1;
@@ -562,8 +563,6 @@ CRunningScript::StoreParameters(uint32 *pIp, int16 number)
 		*GetPointerToScriptVariable(pIp, 0) = ScriptParams[i];
 }
 
-static int32 gInvalidScriptVariable; // 0x50C140, name ours: what a wrong index of an array leads to, new in VCS
-
 // pointer to the variable whose description stands at *pIp
 static inline int32
 GetLocalsStart(CRunningScript *script, int32 type)
@@ -593,6 +592,8 @@ CRunningScript::GetScriptOffset(void *p)
 int32 *
 GetPointerToScriptVariable(CRunningScript *script, uint32 *pIp)
 {
+	// what a wrong index of an array leads to, new in VCS; name ours
+	static int32 gInvalidScriptVariable; // 0x50C140
 	int32 size, element;
 	int32 type = CTheScripts::Read1UByteFromScript(pIp);
 	if (type < ARGUMENT_GLOBAL) {
@@ -798,8 +799,8 @@ CTheScripts::Init(bool loading)
 	if (loading) {
 		result = GenericLoad();
 	}
-	gIslands[0] = 0;
-	gIslands[1] = 0;
+	CTheScripts::aIslands[0] = 0;
+	CTheScripts::aIslands[1] = 0;
 	return result;
 }
 
@@ -910,24 +911,19 @@ CTheScripts::IsPlayerOnAMission()
 	return false;
 }
 
-// The weapons that the player had when he died, names ours
-static struct {
-	int32 aTypes[10];
-	int32 aAmmo[10];
-	int32 nCount;
-} gStoredWeapons; // 0x740BB8
+CTheScripts::sStoredWeapons CTheScripts::StoredWeapons;
 
 void
 CTheScripts::StoreWeaponsAfterDeath()
 {
 	CPlayerPed *pPlayer = FindPlayerPed();
-	gStoredWeapons.nCount = 0;
+	CTheScripts::StoredWeapons.nCount = 0;
 	for (int32 i = 0; i < 10; i++) {
 		CWeapon *pWeapon = &pPlayer->m_weapons[i];
 		if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED && pWeapon->m_nAmmoTotal > 0) {
-			gStoredWeapons.aTypes[gStoredWeapons.nCount] = pWeapon->m_eWeaponType;
-			gStoredWeapons.aAmmo[gStoredWeapons.nCount] = pWeapon->m_nAmmoTotal;
-			gStoredWeapons.nCount++;
+			CTheScripts::StoredWeapons.aTypes[CTheScripts::StoredWeapons.nCount] = pWeapon->m_eWeaponType;
+			CTheScripts::StoredWeapons.aAmmo[CTheScripts::StoredWeapons.nCount] = pWeapon->m_nAmmoTotal;
+			CTheScripts::StoredWeapons.nCount++;
 		}
 	}
 }
@@ -936,20 +932,22 @@ void
 CTheScripts::RestoreWeaponsAfterDeath()
 {
 	CPlayerPed *pPlayer = FindPlayerPed();
-	for (int32 i = 0; i < gStoredWeapons.nCount; i++) {
-		int32 mi = CWeaponInfo::GetWeaponInfo((eWeaponType)gStoredWeapons.aTypes[i])->m_nModelId;
+	for (int32 i = 0; i < CTheScripts::StoredWeapons.nCount; i++) {
+		int32 mi = CWeaponInfo::GetWeaponInfo((eWeaponType)CTheScripts::StoredWeapons.aTypes[i])->m_nModelId;
 		int32 flags = CStreaming::GetModelFlags(mi);
 		CStreaming::RequestModel(mi, STREAMFLAGS_DONT_REMOVE);
 		CStreaming::LoadAllRequestedModels(false);
-		if (CWeaponInfo::GetWeaponInfo((eWeaponType)gStoredWeapons.aTypes[i])->m_nModel2Id != -1) {
-			CStreaming::RequestModel(CWeaponInfo::GetWeaponInfo((eWeaponType)gStoredWeapons.aTypes[i])->m_nModel2Id, 0);
+		if (CWeaponInfo::GetWeaponInfo((eWeaponType)CTheScripts::StoredWeapons.aTypes[i])->m_nModel2Id != -1) {
+			CStreaming::RequestModel(
+				CWeaponInfo::GetWeaponInfo((eWeaponType)CTheScripts::StoredWeapons.aTypes[i])->m_nModel2Id, 0);
 			CStreaming::LoadAllRequestedModels(false);
 		}
 		if (!(flags & STREAMFLAGS_DONT_REMOVE))
 			CStreaming::SetModelIsDeletable(mi);
-		pPlayer->GiveWeapon((eWeaponType)gStoredWeapons.aTypes[i], gStoredWeapons.aAmmo[i], true);
+		pPlayer->GiveWeapon(
+			(eWeaponType)CTheScripts::StoredWeapons.aTypes[i], CTheScripts::StoredWeapons.aAmmo[i], true);
 	}
-	gStoredWeapons.nCount = 0;
+	CTheScripts::StoredWeapons.nCount = 0;
 }
 
 void

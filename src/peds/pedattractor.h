@@ -37,7 +37,7 @@ public: // size 0x70 ok
 		vShelterAttractors, vIceCreamAttractors;
 	_STL::vector<CVehicleToEffect> vVehicleToEffect; // 0x60 ok
 	CPedAttractorManager() {}
-	static float ms_fAttractorPopulation; // 0x3D8AE8
+	static const float ms_fAttractorPopulation; // 0x3D8AE8
 	CPedAttractor *RegisterPedWithAttractor(CPed *ped, C2dEffect *effect, const CMatrix &matrix);
 	bool DeRegisterPed(CPed *ped, CPedAttractor *attractor, bool keepObjective = false); // third parameter new in VCS
 	bool BroadcastArrival(CPed *ped, CPedAttractor *attractor);
@@ -68,27 +68,27 @@ public: // size 0x70 ok
 };
 CPedAttractorManager *GetPedAttractorManager();
 // constants, names ours
-extern int32 gnMaxAtmQueue;
-extern float gfAtmQueueDist, gfAtmWaitTime, gfAtmApproachTime, gfAtmDistance, gfAtmHeading, gfAtmPosDisp, gfAtmHeadDisp;
-extern int32 gnMaxSeatQueue;
-extern float gfSeatQueueDist, gfSeatWaitTime, gfSeatApproachTime, gfSeatDistance, gfSeatHeading, gfSeatPosDisp,
+extern const int32 gnMaxAtmQueue;
+extern const float gfAtmQueueDist, gfAtmWaitTime, gfAtmApproachTime, gfAtmDistance, gfAtmHeading, gfAtmPosDisp,
+	gfAtmHeadDisp;
+extern const int32 gnMaxSeatQueue;
+extern const float gfSeatQueueDist, gfSeatWaitTime, gfSeatApproachTime, gfSeatDistance, gfSeatHeading, gfSeatPosDisp,
 	gfSeatHeadDisp;
-extern int32 gnMaxStopQueue;
-extern float gfStopQueueDist, gfStopWaitTime, gfStopApproachTime, gfStopDistance, gfStopHeading, gfStopPosDisp,
+extern const int32 gnMaxStopQueue;
+extern const float gfStopQueueDist, gfStopWaitTime, gfStopApproachTime, gfStopDistance, gfStopHeading, gfStopPosDisp,
 	gfStopHeadDisp;
-extern int32 gnMaxPizzaQueue;
-extern float gfPizzaQueueDist, gfPizzaWaitTime, gfPizzaApproachTime, gfPizzaDistance, gfPizzaHeading, gfPizzaPosDisp,
-	gfPizzaHeadDisp;
-extern float gfPizzaHeadOfQueueTime;
-extern int32 gnMaxShelterQueue;
-extern float gfShelterQueueDist, gfShelterWaitTime, gfShelterApproachTime, gfShelterDistance, gfShelterHeading,
+extern const int32 gnMaxPizzaQueue;
+extern const float gfPizzaQueueDist, gfPizzaWaitTime, gfPizzaApproachTime, gfPizzaDistance, gfPizzaHeading,
+	gfPizzaPosDisp, gfPizzaHeadDisp;
+extern const float gfPizzaHeadOfQueueTime;
+extern const int32 gnMaxShelterQueue;
+extern const float gfShelterQueueDist, gfShelterWaitTime, gfShelterApproachTime, gfShelterDistance, gfShelterHeading,
 	gfShelterPosDisp, gfShelterHeadDisp;
-extern int32 gnMaxIceCreamQueue;
-extern float gfIceCreamQueueDist, gfIceCreamWaitTime, gfIceCreamApproachTime, gfIceCreamDistance, gfIceCreamHeading,
-	gfIceCreamPosDisp, gfIceCreamHeadDisp;
-extern float CPedAttractorManager_unused;
-extern float gDistanceToSeekAttractors, gMaxDistanceToAttract;
-extern float gfAttractorCone;
+extern const int32 gnMaxIceCreamQueue;
+extern const float gfIceCreamQueueDist, gfIceCreamWaitTime, gfIceCreamApproachTime, gfIceCreamDistance,
+	gfIceCreamHeading, gfIceCreamPosDisp, gfIceCreamHeadDisp;
+extern const float gDistanceToSeekAttractors, gMaxDistanceToAttract;
+extern const float gfAttractorCone;
 class CPedAttractor {
 public: // size 0x90 ok, vtable at 0x80
 	C2dEffect *m_pEffect; // 0x00 ok
@@ -138,35 +138,40 @@ public: // size 0x90 ok, vtable at 0x80
 	CPedAttractor(effect, matrix, maxPeds, queueDist, waitTime, approachTime, distance, heading, posDisp, headDisp)
 class CPedAtmAttractor : public CPedAttractor {
 public:
+	virtual ~CPedAtmAttractor() {}
 	virtual ePedAttractorType GetType() const { return ATTRACTOR_ATM; }
 	virtual void UpdatePedStateOnDeparture(CPed *ped) const;
 	CPedAtmAttractor(ATTRACTOR_ARGS) : ATTRACTOR_BASE {}
 };
 class CPedSeatAttractor : public CPedAttractor {
 public:
+	virtual ~CPedSeatAttractor() {}
 	virtual ePedAttractorType GetType() const { return ATTRACTOR_SEAT; }
 	virtual void UpdatePedStateOnDeparture(CPed *ped) const;
 	CPedSeatAttractor(ATTRACTOR_ARGS) : ATTRACTOR_BASE {}
 };
 class CPedStopAttractor : public CPedAttractor {
 public:
+	virtual ~CPedStopAttractor() {}
 	virtual ePedAttractorType GetType() const { return ATTRACTOR_SEAT; } // 337ba0: 1 like the seat, not ATTRACTOR_STOP
 	virtual void UpdatePedStateOnDeparture(CPed *ped) const;
 	CPedStopAttractor(ATTRACTOR_ARGS) : ATTRACTOR_BASE {}
 };
 class CPedPizzaAttractor : public CPedAttractor {
 public:
-	virtual float GetHeadOfQueueWaitTime() { return gfPizzaHeadOfQueueTime; }
+	virtual ~CPedPizzaAttractor() {}
 	virtual ePedAttractorType GetType() const { return ATTRACTOR_PIZZA; }
+	virtual float GetHeadOfQueueWaitTime() { return gfPizzaHeadOfQueueTime; }
 	virtual void UpdatePedStateOnDeparture(CPed *ped) const;
 	CPedPizzaAttractor(ATTRACTOR_ARGS) : ATTRACTOR_BASE {}
 };
 class CPedShelterAttractor : public CPedAttractor {
 public:
 	static _STL::vector<CVector> ms_displacements; // 0x634600
+	virtual ~CPedShelterAttractor() {}
 	virtual ePedAttractorType GetType() const { return ATTRACTOR_SHELTER; }
 	virtual void UpdatePedStateOnDeparture(CPed *ped) const;
-	virtual bool IsAtHeadOfQueue(CPed *ped) const { return true; }
+	virtual bool IsAtHeadOfQueue(CPed *ped) const;
 	virtual void ComputeAttractPos(int32 id, CVector &pos) const;
 	virtual void ComputeAttractHeading(int32 id, float &heading) const;
 	virtual bool BroadcastDeparture(CPed *ped);

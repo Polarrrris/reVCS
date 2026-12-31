@@ -5,7 +5,7 @@
 float ENGINE_FREE_REV_RATE = 0.1f, ENGINE_FORCE_SMOOTHING = 0.85f;
 float CHEAT1_SPEED_MULT = 1.2f, CHEAT2_ACCELERATION_MULT = 2.0f, CHEAT1_INERTIA_MULT = 0.75f,
 	  CHEAT2_INERTIA_MULT = 0.5f;
-float GEAR_SPEED_LIMIT_RANGE = 0.05f;
+extern float GEAR_SPEED_LIMIT_RANGE;
 
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &gearChangeCount,
@@ -95,6 +95,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 		fAcceleration *= 1.0f - MinOp((fVelocity - limit) / GEAR_SPEED_LIMIT_RANGE, 1.0f);
 	return fAcceleration;
 }
+float GEAR_SPEED_LIMIT_RANGE = 0.05f;
 
 void
 cTransmission::CalculateGearForSimpleCar(float speed, uint8 &gear)

@@ -145,13 +145,22 @@ void PlayIntroMovies(); // 0x1F3728, name ours
 void GameInit(bool onlyRenderer);
 void GameStart();
 
+int32 unk_486DD8 = 0; // not used
 volatile bool gbStartNewGame = false; // 486ddc, name ours; volatile: GameCoreTick reads it again after every branch
 bool requestSplashScreen = false; // 486de0
 // 486de4, name ours: nothing is drawn, the splash screen stays (cleared by ClearMultiplayerSplashScreen)
 bool gbLoadingSplash = true;
+int32 unk_486DE8 = 0; // not used
+int32 unk_486DEC = 0; // not used
 bool4 gMemoryStickLoadOK = BOOL4(false); // 486df0
+int32 unk_486DF4 = 0; // not used
 bool gb3DInitialised = false; // 486df8, name ours
+int32 unk_486DFC = 0; // not used
+int32 unk_486E00 = 0; // not used
 float gNumberOfChunksLoaded = 0.0f; // 486e04, name after Vice City
+int32 unk_486E08 = 0; // not used
+bool gbDrawNoMeshes = false; // 0x486E0C, name ours: never set
+int32 unk_486E10 = 0; // not used
 bool gbInStreamingFailure = false; // 486e14, name ours
 bool gbInMainFailure = false; // 486e18, name ours
 bool unk_486E1C = true; // cleared by LucidGameInit
@@ -163,22 +172,22 @@ bool gbLoadingTextVisible = false; // 486e30, name ours
 int32 gSavedDrawState = 1; // 486e34, name ours: the draw state of the menu before a disc error, 1: none
 float gDiscErrorTime = 0.0f; // 486e38, name ours
 extern uint8 gSplashScreens[6][2]; // 486e40, name ours
-int32 gNextSplashScreen = -1; // 486e4c, name ours
-extern const char *gLevelSplashScreens[]; // 486e54, name ours
-int32 gLoadingScreenMsg = 0; // 486e64, name ours: 0 none, 1 loading, 2 loading the last saved game, 3 loading failed
+extern int32 gNextSplashScreen;
+extern const char *gLevelSplashScreen; // 486e54, name ours
+extern int32 gLoadingScreenMsg;
 extern bool gbSlowMode; // 487a48, name ours; never set
-bool gbModelViewer; // 48a658, never set
-int32 OS_Language = 0; // 48a668
-int32 gbInitialisingLanguage = false; // 48a66c, name ours
-bool gbTexturesDestroyed = false; // 48a670, name ours
-bool unk_48A62C = true;
+extern int32 OS_Language, gbInitialisingLanguage;
+extern bool gbTexturesDestroyed;
+extern bool unk_48A62C;
 extern int32 gPointLightsUsed PC_NAME("_ZN12CPointLights9NumLightsE"); // CPointLights::NumLights
-extern char gSplashName[]; // 4ff7d8
-extern uint8 gColourTop[]; // 4ff858
+extern CRGBA gColourTop; // 4ff858
+extern CRGBA unk_4FF860;
 extern CSprite2d gSplashSprite; // 4ff868, name ours
-int32 gLastVBlankCount = 0; // 4ff7d0, name ours
+extern char gStatString[256];
+extern uint16 gUString[256], gUString2[256];
 extern uint16 *gDiscErrorText; // 486e84, name ours
 
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
 void
 unk_21C238()
 {
@@ -470,9 +479,9 @@ DoRslStuffBeginFrame_Setup(
 			inAircraft = true;
 	}
 	if (inAircraft)
-		RslCameraClear(Scene.camera, gColourTop, 7);
+		RslCameraClear(Scene.camera, (uint8 *)&gColourTop, 7);
 	else
-		RslCameraClear(Scene.camera, gColourTop, 6);
+		RslCameraClear(Scene.camera, (uint8 *)&gColourTop, 6);
 	TheCamera.UpdateViewMatrix();
 	REPLAY(ReplayScene();)
 	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, gpWaterPixelData);
@@ -636,6 +645,7 @@ DrawLoadingText()
 void
 CdStreamUpdate()
 {
+	static int32 gLastVBlankCount; // 4ff7d0, name ours
 	if (GetVBlankCount() == gLastVBlankCount)
 		return;
 	gLastVBlankCount = GetVBlankCount();
@@ -737,6 +747,7 @@ GetRandomSplashScreen()
 {
 	if (gNextSplashScreen == -1)
 		gNextSplashScreen = CGeneral::GetRandomNumberInRange(0, 6);
+	static char gSplashName[128]; // 4ff7d8
 	int32 index = CGeneral::GetRandomNumberInRange(0, 2) + gNextSplashScreen * 2;
 	gNextSplashScreen++;
 	int32 splash = ((uint8 *)gSplashScreens)[index];
@@ -749,7 +760,7 @@ GetRandomSplashScreen()
 const char *
 GetLevelSplashScreen(int32 level)
 {
-	return gLevelSplashScreens[0];
+	return gLevelSplashScreen;
 }
 
 void
@@ -978,7 +989,7 @@ GameCoreTick()
 			CameraSize(Scene.camera, nil, tanf(CDraw::ms_fFOV * 0.008726647f), CDraw::ms_fAspectRatio);
 			CVisibilityComponents::SetRslCamera(Scene.camera);
 			RsCameraBeginUpdate(Scene.camera);
-			RslCameraClear(Scene.camera, gColourTop, 2);
+			RslCameraClear(Scene.camera, (uint8 *)&gColourTop, 2);
 		}
 		RenderMenus();
 		DoFade();
@@ -1284,12 +1295,13 @@ Inflate(void *dst, void *src, uint32 dstSize, uint32 *size)
 }
 
 uint8 gSplashScreens[6][2] = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 10, 11 } };
-const char *gLevelSplashScreens[4] = { "splash1", "splash1", "splash1", "splash1" };
-bool gbSlowMode; // 0x487A48
-uint8 gColourTop[4];
+int32 gNextSplashScreen = -1; // 486e4c, name ours
+int32 unk_486E50 = 0; // not used
+const char *gLevelSplashScreen = "splash1";
+const char *unk_486E58 = "splash1"; // not used
+const char *unk_486E5C = "splash1"; // not used
+const char *unk_486E60 = "splash1"; // not used
+int32 gLoadingScreenMsg = 0; // 486e64, name ours: 0 none, 1 loading, 2 loading the last saved game, 3 loading failed
+CRGBA gColourTop;
+CRGBA unk_4FF860; // not used
 CSprite2d gSplashSprite;
-char gSplashName[128];
-// Buffers of LCS, still used by other files
-char gString[256];
-uint16 gUString[256];
-uint16 gUString2[256];

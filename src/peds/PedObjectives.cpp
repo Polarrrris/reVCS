@@ -649,8 +649,6 @@ CPed::RestorePreviousObjective()
 	bObjectiveCompleted = false;
 }
 
-int16 nEnterCarRangeMultiplier = 1; // 0x4883AC
-
 // name ours
 //! MAYBE: a helper of ours, whether the original had one is not known
 static inline float

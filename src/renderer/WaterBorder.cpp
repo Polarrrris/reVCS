@@ -3,7 +3,7 @@
 
 #define NUM_BORDER_POINTS 7
 CVector2D gWaterBorder[NUM_BORDER_POINTS]; // 0x4E5CB0, from south to north
-extern float fWaveWindOffset; // 0x48651C, WaterSurface.cpp
+float fWaveWindOffset = 0.0f; // 0x48651C, name ours
 // strength of the push, 0..1; -1: long distance swimming is allowed (CommandTogglePlayerLongDistanceSwimming)
 float gfUnk486520 = 0.0f;
 static float gPushDistance = 40.0f; // 0x486524

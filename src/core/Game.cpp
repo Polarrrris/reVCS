@@ -89,7 +89,6 @@ uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
 void unk_18B718(int32);   // empty
 void unk_2E2A58();   // empty
 extern bool b_FoundRecentSavedGameWantToLoad;
-extern bool gbLoadCancelled;  // 3da198, name ours
 extern bool4 gMemoryStickLoadOK; // 0x486DF0
 #include "empirehud.h"
 void unk_3B99C0(); // empty
@@ -101,11 +100,9 @@ const char *GetRandomSplashScreen();
 extern int32 unk_489F08, gbHideHud, unk_48A640, unk_48A648;
 extern bool gbGameRestarted, gbWantToRestart, gbClockStopped;
 void ClearLoadBuffer();
-extern char gaDatFile[];  // 670a78, name ours
 extern uint8 gaGifStart[];  // 3865f0
 
 eLevelName CGame::currLevel;
-int32 CGame::currArea = AREA_MAIN_MAP;
 
 extern "C" void CdStreamInit(int32 numChannels);
 void LightsCreate();
@@ -113,7 +110,6 @@ void LoadResourceImage();
 RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
 void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
 extern int32 gbInitialisingLanguage; // 3d5084, in Main.cpp
-GlobalScene Scene; // 3d9920
 
 void
 unk_3B99C0()
@@ -167,7 +163,7 @@ int32
 CGame::Initialise(const char *datFile)
 {
 	ResetLoadingScreenBar();
-	strcpy(gaDatFile, datFile);
+	strcpy(CGame::aDatFile, datFile);
 #ifndef LCS_LIBRW
 	DmaStartChain(gaGifStart, 0x40000040);
 #endif
@@ -412,8 +408,8 @@ CGame::InitialiseWhenRestarting()
 				i++;
 			}
 		} else {
-			if (gbLoadCancelled) {
-				gbLoadCancelled = false;
+			if (CGame::bLoadCancelled) {
+				CGame::bLoadCancelled = false;
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 				DoRslStuffEndFrame(true);
 				DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
@@ -614,20 +610,11 @@ DoSettingsBeforeStartingAGame()
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CGame::bDemoMode = true; // 0x3D842C
+int32 CGame::currArea = AREA_MAIN_MAP;
 bool CGame::nastyGame = true; // 0x3D8434
 bool CGame::germanGame; // 0x3D8438
 bool CGame::frenchGame; // 0x3D843C
 bool CGame::noProstitutes; // 0x3D8440
 bool CGame::playingIntro; // 0x3D8444
-int32 unk_489F08; // a load buffer is left, name of the variable unknown
-int32 gbHideHud; // name ours: nothing of the HUD is drawn while it is set
-int32 unk_48A640, unk_48A648;
-bool gbNoAmbients; // 0x48A64C, name ours, set by the Lua function GenerateAmbients; nothing reads it
-bool gbGameRestarted; // name ours: was CMenuManager::m_bGameRestarted
-bool gbWantToRestart; // name ours: was CMenuManager::m_bWantToRestart, one byte for the audio
-bool gbClockStopped; // name ours: CGame::Process does not update the clock
-bool gbLoadCancelled; // 0x3DA198
-char gaDatFile[544]; // 0x670A78
-
-// Data that other files use (values and addresses from the original program)
-int32 unk_489F0C = 0; // 0x489F0C, set to 0 at the end of a pause
+bool CGame::bLoadCancelled; // 0x3DA198
+char CGame::aDatFile[544]; // 0x670A78

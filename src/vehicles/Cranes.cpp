@@ -680,4 +680,3 @@ CCranes::IsThisCarBeingTargettedByAnyCrane(CVehicle *vehicle)
 }
 
 CCrane CCranes::aCranes[NUM_CRANES];
-uint32 TimerForCamInterpolation;

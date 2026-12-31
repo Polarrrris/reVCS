@@ -1,5 +1,5 @@
 // CSeekWay: is the straight way between two targets of a ped free, new in VCS (0x396BC0 to 0x3993EF); names ours
-#include "seektarget.h"
+#include "seekway.h"
 #include "playertargets.h"
 #include "world.h"
 #include "waterlevel.h"
@@ -570,7 +570,7 @@ CSeekWay::SetFromAndNext(CSeekTarget *from)
 	SetTo(m_from->GetNext());
 }
 
-float gMeetingRadiusFactors[2] = { 1.2f, 1.3f }; // 0x4BB118, name ours
+static const float gMeetingRadiusFactors[2] = { 1.2f, 1.3f }; // 0x4BB118, name ours
 
 // Does a ped that goes on in the direction dir run into the obstacle? The smaller radius is enlarged
 bool
@@ -592,7 +592,9 @@ TestMeetingWithObstacle(tPlayerTarget *own, tPlayerTarget *obstacle, const CVect
 	}
 	speedVec = dir; // so the vector above is not used
 	speedVec *= newSpeed;
-	float factor = gMeetingRadiusFactors[kind];
+	//! MAYBE: read through a pointer
+	const float *factors = gMeetingRadiusFactors;
+	float factor = factors[kind];
 	float sum = radius < obstacleRadius ? radius * factor + obstacleRadius : radius + obstacleRadius * factor;
 	return WillPointsMeet(pos, speedVec, obstaclePos, obstacle->m_moveSpeed, true, time, point, sum, *time);
 }

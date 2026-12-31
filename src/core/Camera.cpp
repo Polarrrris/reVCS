@@ -90,38 +90,25 @@ enum {
 
 static const float fRangePlayerRadius = 0.5f;
 static const float fCloseNearClipLimit = 0.15f;
-bool bDidWeProcessAnyCinemaCam = false;
-static bool bSwitchedToObbeCam = false;
-float TrainSpeedToLeaveNodeCam = 0.001f; // name ours
-float fAvoidProbTimerDamp = 0.9f;
-float fAvoidTweakFOV = 1.15f;
 // the three are used in UpdatePlayerVehicleSpeedBlur, names ours
 float fSpeedBlurStart = 0.65f;
 int32 nSpeedBlurAlpha = 75;
 int32 nSpeedBlurShakeDivisor = 200;
-// interpolation from MODE_SPECIAL_FIXED_FOR_SYPHON and to MODE_SYPHON; names ours
-float FixedSyphonStopMoving = 0.2f;
-float FixedSyphonStopCatchUp = 0.8f;
-uint32 FixedSyphonDuration = 1000;
-float SyphonStopMoving = 0.0f;
-float SyphonStopCatchUp = 1.0f;
-uint32 SyphonDuration = 400;
+// Camera.cpp and Cam.cpp were one file (one static initialiser, 299710); Camera.cpp includes this one.
+// These are defined in Camera.cpp; here only for a build of this file alone
+bool CCamera::m_bUseMouse3rdPerson = false;
+extern float FixedSyphonStopMoving;
+extern float FixedSyphonStopCatchUp;
+extern uint32 FixedSyphonDuration;
+extern float SyphonStopMoving;
+extern float SyphonStopCatchUp;
+extern uint32 SyphonDuration;
 #define DEFAULT_NEAR 0.9f
 #define CAM_DEFAULT_NEAR 0.1125f // name ours
 
 const float ZOOM_ONE_DISTANCE[] = { -1.0f, -0.2f, -3.2f, 0.05f, -2.41f };
 const float ZOOM_TWO_DISTANCE[] = { 2.0f, 2.2f, 1.65f, 2.9f, 6.49f };
 const float ZOOM_THREE_DISTANCE[] = { 6.0f, 6.0f, 15.9f, 15.9f, 15.0f };
-
-int32 WideScreenBorderTop = -22; // names ours
-int32 WideScreenBorderBottom = 46;
-
-int32 SequenceOfCarCams[16] = { OBBE_WHEEL, OBBE_21, OBBE_COPCAR, OBBE_3, OBBE_20, OBBE_1, OBBE_21, OBBE_COPCAR_WHEEL,
-	OBBE_2, OBBE_20, OBBE_5, OBBE_2, OBBE_22, OBBE_1, OBBE_ONSTRING };
-int32 SequenceOfBoatCams[11] = { OBBE_5, OBBE_20, OBBE_5, OBBE_COPCAR, OBBE_18, OBBE_5, OBBE_3, OBBE_20, OBBE_5,
-	OBBE_COPCAR_WHEEL, OBBE_ONSTRING };
-int32 SequenceOfHeliCams[7] = { OBBE_26, OBBE_27, OBBE_23, OBBE_20, OBBE_22, OBBE_28, OBBE_23 };
-int32 SequenceOfPedCams[5] = { OBBE_9, OBBE_10, OBBE_11, OBBE_12, OBBE_13 };
 
 void EnsureAsMuchOfStreamingMemIsAsMovableAsPossible();
 
@@ -162,6 +149,8 @@ CCamera::AvoidTheGeometry(const CVector &Source, const CVector &TargetPos, CVect
 {
 	static float fClearGeomAmount = 0.0f;
 	static float fClearGeomAmountSpeed = 0.0f;
+	static float fAvoidProbTimerDamp = 0.9f;
+	static float fAvoidTweakFOV = 1.15f;
 	float Beta = 0.0f;
 	float Alpha = 0.0f;
 	CVector vDist = TargetPos - Source;
@@ -254,6 +243,19 @@ CCamera::AvoidTheGeometry(const CVector &Source, const CVector &TargetPos, CVect
 	m_vecClearGeometryVec = fClearGeomAmount * m_vecClearGeometryVec;
 	m_bMoveCamToAvoidGeom = true;
 }
+
+int32 SequenceOfCarCams[16] = { OBBE_WHEEL, OBBE_21, OBBE_COPCAR, OBBE_3, OBBE_20, OBBE_1, OBBE_21, OBBE_COPCAR_WHEEL,
+	OBBE_2, OBBE_20, OBBE_5, OBBE_2, OBBE_22, OBBE_1, OBBE_ONSTRING };
+int32 SequenceOfBoatCams[11] = { OBBE_5, OBBE_20, OBBE_5, OBBE_COPCAR, OBBE_18, OBBE_5, OBBE_3, OBBE_20, OBBE_5,
+	OBBE_COPCAR_WHEEL, OBBE_ONSTRING };
+int32 SequenceOfHeliCams[7] = { OBBE_26, OBBE_27, OBBE_23, OBBE_20, OBBE_22, OBBE_28, OBBE_23 };
+int32 SequenceOfPedCams[5] = { OBBE_9, OBBE_10, OBBE_11, OBBE_12, OBBE_13 };
+static float DrunkAngle = 0.0f;
+static bool bSwitchedToObbeCam = false;
+int32 unk_488F74 = 0; // not used
+bool bDidWeProcessAnyCinemaCam = false;
+float unk_488F7C = 0.6f; // not used
+float unk_488F80 = 0.8f; // not used
 
 // ---- CCamera::CamControl. The names of the tweakable statics are ours
 
@@ -861,6 +863,7 @@ CCamera::CamControl()
 				} else if (ReqMode != CCam::MODE_TOP_DOWN_PED) {
 					// Syphon mode
 					float deadPedDist = 4.0f;
+					static bool PlaceForFixedWhenSniperFound = false;
 					static float alivePedDist = 2.0f; // original name lost
 					float pedDist;
 					float playerTargetDist;
@@ -886,7 +889,6 @@ CCamera::CamControl()
 						ReqMode = PlayerWeaponMode.Mode;
 
 						// Check whether to go to special fixed mode
-						static bool PlaceForFixedWhenSniperFound = false;
 						fixedModeDist = 0.0f;
 						if ((ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SYPHON) &&
 							(m_uiTransitionState == 0 || Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON) &&
@@ -2083,7 +2085,6 @@ void
 CCamera::Process()
 {
 	static float PlayerMinDist = 1.3f;
-	static float DrunkAngle = 0.0f;
 	float shakeOffset = 0.0f;
 	float oldBeta, newBeta;
 	float FOV = 0.0f;
@@ -4022,12 +4023,19 @@ CCamera::IsSphereVisible(const CVector &center, float radius, const CMatrix *mat
 // ---- Height over the ground and the film cameras of CCam (MODE_DW_*). The names follow San Andreas where it has the
 // same function, the others are ours
 
+// interpolation from MODE_SPECIAL_FIXED_FOR_SYPHON and to MODE_SYPHON; names ours
+float FixedSyphonStopMoving = 0.2f;
+float FixedSyphonStopCatchUp = 0.8f;
+uint32 FixedSyphonDuration = 1000;
+float SyphonStopMoving = 0.0f;
+float SyphonStopCatchUp = 1.0f;
+uint32 SyphonDuration = 400;
 // 381818
 float
 CCamera::CalculateGroundHeight(eGroundHeightType type)
 {
 	static CVector LastPos(0.0f, 0.0f, 0.0f);
-	static float ExactGround, BoxBottom, BoxTop;
+	static float ExactGround = 0.0f, BoxBottom = 0.0f, BoxTop = 0.0f;
 	CVector pos = GetPosition();
 	if (Abs(LastPos.x - pos.x) > 20.0f || Abs(LastPos.y - pos.y) > 20.0f || Abs(LastPos.z - pos.z) > 20.0f) {
 		CColPoint point;
@@ -4077,6 +4085,7 @@ float gDWCineyCamLastNearClip; // 0x6F5604
 int32 gLastFrameProcessedDWCineyCam = -1; // 0x488FD8
 int32 gDWCineyCamStartTime = -1; // 0x488FDC
 int32 gDWCineyCamEndTime = -1;  // 0x488FE0
+int32 unk_488FE4 = 0; // not used
 // one entry for each film camera, from MODE_DW_HELI_CHASE on
 int32 gDWCineyCamDuration[9] = { 20000, 10000, 5000, 10000, 1, 1, 12000, 7000, 5000 }; // 0x488FE8
 float gDWCineyCamMinDist[9] = { 3.0f, 3.0f, 1.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f, 3.0f }; // 0x489010

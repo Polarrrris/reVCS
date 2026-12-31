@@ -64,16 +64,24 @@ enum {
 };
 
 extern bool gMultiplayerCheat1, gMultiplayerCheat2, gMultiplayerCheat3, gMultiplayerCheat4; // 3d02dc..3d02e8
+#include "cheatkeys.h"
 extern bool gGlassCarsCheat, gTopsyTurvyCheat;
 extern bool gbFastTime, gbBlackCars, gbPinkCars;
 
 CPad Pads[2];
-bool CPad::bHasPlayerCheated = false;
-bool CPad::bInvertLook4Pad = false;
+bool gbSlowMode = false; // 0x487A48
 bool CPad::bMapPadOneToPadTwo = false;
 bool CPad::bDebug = false;
+bool CPad::bHasPlayerCheated = false;
+bool CPad::bInvertLook4Pad = false;
 bool CPad::m_bSwapNippleAndDPad = false;
+// 286e90: the message that no controller, or the wrong one, is in port 1; behind it stays only a dark box
+bool gbControllerMessageShown = false; // 0x487A60, name ours
+int32 unk_487A64 = 90; // not used
+// Data that other files use (values and addresses from the original program)
+float gBikeWheelCheat = 1.0f; // 0x487A68, name ours: height and length of the wheels of a bike; nothing sets it
 
+int32 gGravityCheat = 0;
 // Abs of the mathematics header for int16: takes a reference, so the values lie in the stack frame
 inline int16
 Abs(const int16 &x)
@@ -642,44 +650,6 @@ Cheat_strncmp(char *sourceStr, char *origCheatStr)
 #undef ccmp
 }
 
-// The keys of the cheats, coded: Cheat_strncmp takes a number for each place off
-static char sWeaponCheat1Keys[] = "TQ]E\\^\\W";
-static char sWeaponCheat2Keys[] = "TQ^E\\Y\\W";
-static char sWeaponCheat3Keys[] = "TQME\\Z\\W";
-static char sMoneyCheatKeys[] = "46bYYRN`";
-static char sArmourCheatKeys[] = "46]TYRN`";
-static char sHealthCheatKeys[] = "46MDYRN`";
-static char sWantedLevelUpCheatKeys[] = "EHVEZY\\`";
-static char sWantedLevelDownCheatKeys[] = "Z]VE[Z\\`";
-static char sSunnyWeatherCheatKeys[] = "EQ_S88NW";
-static char sExtraSunnyWeatherCheatKeys[] = "ZQ_S88NW";
-static char sCloudyWeatherCheatKeys[] = "UQ_S97NW";
-static char sRainyWeatherCheatKeys[] = "VQ_S97NW";
-static char sFoggyWeatherCheatKeys[] = "3Q_S_ZNW";
-static char sRhinoCheatKeys[] = "4W;M9J;`";
-static char sFastWeatherCheatKeys[] = "3IbVK7;=";
-static char sBlowUpCarsCheatKeys[] = "4I]SS8<<";
-static char sMayhemCheatKeys[] = "3IMMK7;=";
-static char sEverybodyAttacksPlayerCheatKeys[] = "46<2_[^O";
-static char sWeaponsForAllCheatKeys[] = "VWMM9J;`";
-static char sFastTimeCheatKeys[] = "ZI^V98VW";
-static char sSlowTimeCheatKeys[] = "ZY_EJIVW";
-static char sStrongGripCheatKeys[] = "ZH^38[VO";
-static char sSuicideCheatKeys[] = "ZI<2JI\\]";
-static char sTrafficLightsCheatKeys[] = "EQ<2_ZN`";
-static char sMadCarsCheatKeys[] = "UHMUSX_`";
-static char sBlackCarsCheatKeys[] = "ZZMM97<<";
-static char sTrashmasterCheatKeys[] = "V6^2[X_O";
-static char sPickUpChicksCheatKeys[] = "3Z]28X_O";
-static char sFannyMagnetCheatKeys[] = "U6_D8J;]";
-static char sUpsideDownCheatKeys1[] = "TQ<28Y]^";
-static char sUpsideDownCheatKeys2[] = "NW;39RVW";
-static char sMultiplayerUnlockCheat1Keys[] = "37^TZ[_`";
-static char sMultiplayerUnlockCheat2Keys[] = "46bDJ[_`";
-static char sMultiplayerUnlockCheat3Keys[] = "37]Y_[_`";
-static char sMultiplayerUnlockCheat4Keys[] = "46MU[[_`";
-static char sGlassCarsCheatKeys[] = "46^UKR_]";
-
 void
 CPad::AddToCheatString(char c)
 {
@@ -1149,6 +1119,8 @@ CPad::GetPad(int32 pad)
 {
 	return &Pads[pad];
 }
+int32 unk_487A74 = 0x30006; // not used
+
 int16
 CPad::GetSteeringLeftRight()
 {
@@ -1929,8 +1901,6 @@ CPad::ResetAverageWeapon()
 	AverageEntries = 1;
 }
 
-// 286e90: the message that no controller, or the wrong one, is in port 1; behind it stays only a dark box
-bool gbControllerMessageShown; // 0x487A60, name ours
 void
 CPad::PrintErrorMessage()
 {
@@ -2150,9 +2120,5 @@ CPad::GetLeftStickY()
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CPad::bOldDisplayNoControllerMessage;
-bool gTopsyTurvyCheat; // 0x3CEF08
 bool CPad::bObsoleteControllerMessage; // 0x3D9CD4
 bool CPad::bDisplayNoControllerMessage; // 0x3D9CDC
-
-// Data that other files use (values and addresses from the original program)
-float gBikeWheelCheat = 1.0f; // 0x487A68, name ours: height and length of the wheels of a bike; nothing sets it

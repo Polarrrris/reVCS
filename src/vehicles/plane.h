@@ -42,7 +42,7 @@ public: // size 0x3D0
 	virtual void ProcessControl();
 	virtual void PreRender();
 	virtual void Render();
-	virtual void FlagToDestroyWhenNextProcessed() { bRemoveFromWorld = true; }
+	virtual void FlagToDestroyWhenNextProcessed();
 	static void RenderAllRemaning();
 	static void SetData(CPlaneData *data); // 0x261BB8, name ours
 	static void InitPlanes();

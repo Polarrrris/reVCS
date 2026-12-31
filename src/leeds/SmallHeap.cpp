@@ -45,7 +45,6 @@ GetTexList(int32 slot)
 void gpuFlush(); // name ours
 RslTexList *RslTexListForAllTextures(
 	const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
-extern int32 gNumBlocksMoved; // name ours: set by cMemoryManager::Defragment
 // name ours: a class of its own, the lookups make a temporary
 struct sPointerKey {
 	uintptr address;
@@ -61,7 +60,7 @@ template<> struct hash<sPointerKey> {
 }
 // names ours: pointers into the heap that have to follow when a block is moved
 _STL::hash_set<sPointerKey> gRegisteredPointers; // 0x51F558
-int32 gNumRegisteredPointers[6];
+int32 gNumRegisteredPointers[6] = { 0, 0, 0, 0, 0, 0 };
 
 RslElement *
 CStreaming::RegisterInstance(RslElement *element, void *data)
@@ -99,19 +98,19 @@ CStreaming::_MoveMemory(int32 size, bool all)
 
 	UmdFinish(true, false);
 	cSmallHeap::msInstance.Defragment(size);
-	if (gNumBlocksMoved == 0) {
+	if (base::cMemoryManager::ms_numMovedBlocks == 0) {
 		if (!all) {
 			UmdFinish(false, false);
 			return;
 		}
 		gpuFlush();
 		cSmallHeap::msInstance.Defragment(size);
-		if (gNumBlocksMoved == 0) {
+		if (base::cMemoryManager::ms_numMovedBlocks == 0) {
 			UmdFinish(true, true);
 			if (cSmallHeap::msInstance.GetNumFixedBlocks())
 				cSmallHeap::msInstance.GetFirstFixedBlock();
 			cSmallHeap::msInstance.Defragment(size);
-			if (gNumBlocksMoved == 0) {
+			if (base::cMemoryManager::ms_numMovedBlocks == 0) {
 				UmdFinish(false, false);
 				return;
 			}
@@ -135,7 +134,7 @@ FixupTexture(RslTexture *texture, void *data)
 void
 CStreaming::FixupAfterDefrag()
 {
-	int32 numBlocks = gNumBlocksMoved;
+	int32 numBlocks = base::cMemoryManager::ms_numMovedBlocks;
 	_STL::vector<intptr> moved;
 
 	_STL::hash_set<sPointerKey>::iterator it = gRegisteredPointers.begin();
@@ -155,7 +154,7 @@ CStreaming::FixupAfterDefrag()
 	}
 	gRegisteredPointers.insert(moved.begin(), moved.end());
 
-	sMovedBlock *block = gMovedBlocks;
+	sMovedBlock *block = base::cMemoryManager::ms_movedBlocks;
 	for (; numBlocks--; block++) {
 		base::sChunkHeader *header = (base::sChunkHeader *)block->to;
 		int32 offset = block->to - block->from;

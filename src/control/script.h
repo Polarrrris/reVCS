@@ -433,6 +433,14 @@ public:
 	{
 		strncpy(buf, (const char *)&ScriptSpace[*pIp], KEY_LENGTH_IN_SCRIPT);
 	}
+	struct sStoredWeapons {
+		int32 aTypes[10];
+		int32 aAmmo[10];
+		int32 nCount;
+	};
+	static sStoredWeapons StoredWeapons; // 0x740BB8, the weapons that the player had when he died; names ours
+	static int32 unk_740C08; // name ours
+	static int32 aIslands[2]; // 0x4CD330, name ours: set by command 3FE and cleared, nobody reads them any more
 };
 
 inline char *

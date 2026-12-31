@@ -158,6 +158,7 @@ public:
 struct CVuLine;
 struct CCollision {
 	static int32 ms_collisionInMemory; // LCS 0x3D9E18
+	static int32 unk_4CD65C, unk_4CD660; // never read
 	// 0x128EF8, name ours
 	static void Init();
 	static CLinkList<CColModel *> ms_colModelCache;

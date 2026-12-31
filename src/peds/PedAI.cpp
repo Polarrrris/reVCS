@@ -55,6 +55,9 @@
 
 // variables of this file (read through $gp)
 CPedAnimInfo *PedAnimInfo = NULL; // 0x4883A8
+int16 nEnterCarRangeMultiplier = 1; // 0x4883AC
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+int16 nThreatReactionRangeMultiplier = 1; // 0x3D862A
 
 float fGetInBlendTime = 0.5f; // 0x4883B0, name ours
 float fJackedBlendTime = 0.3f; // 0x4883B4, name ours
@@ -3081,9 +3084,6 @@ CPed::PlaceBeingJacked()
 	matrix.pz += ground * (groundPos.z - matrix.pz);
 	GetMatrix() = matrix;
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-int16 nThreatReactionRangeMultiplier = 1; // 0x3D862A
 
 CVector *
 CPedAnimInfo::GetOffset(int32 groupId, int32 animId)

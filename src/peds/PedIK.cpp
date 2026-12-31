@@ -6,12 +6,27 @@
 RslTAnimTree *GetAnimTreeFromSkinElementGroup(RslElementGroup *group);
 extern const RslV3 XaxisIK, YaxisIK, ZaxisIK;
 
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+// 0x393568
+LimbMovementInfo CPedIK::ms_headInfo = { 1.5707964f, -1.5707964f, 0.2617994f, 0.7853982f, -0.7853982f, 0.13962635f };
+// 0x393580
+LimbMovementInfo CPedIK::ms_headRestoreInfo = { 1.5707964f, -1.5707964f, 0.17453294f, 0.7853982f, -0.7853982f,
+	0.08726647f };
+// 0x393598
+LimbMovementInfo CPedIK::ms_torsoInfo = { 0.8726647f, -0.8726647f, 0.13962635f, 0.7853982f, -0.7853982f, 0.08726647f };
+// 0x3935B0
+LimbMovementInfo CPedIK::ms_upperArmInfo = { 0.08726647f, -2.0943952f, 0.34906587f, 1.2217306f, -1.2217306f,
+	0.34906587f };
+// 0x3935C8
+LimbMovementInfo CPedIK::ms_lowerArmInfo = { 1.0471976f, 0.0f, 0.2617994f, 1.5707964f, -1.5707964f, 0.17453294f };
 // tuning values; names ours
 float gfUpperArmRoll = 45.0f; // 0x3D6AA8, 45.0
 float gfHandRoll = 30.0f; // 0x3D6AAC, 30.0
 float gfRollReduceAngle = 60.0f; // 0x488228, degrees
 float gfLowerArmYawMult = 1.9f; // 0x3D6AB4, 1.9
 float gfUpperArmPitchAdd = 0.2f; // 0x3D6AB8, 0.2
+int32 unk_488234 = 0; // not used
+int32 unk_488238 = 0; // not used
 float gfUpperArmYawOffset = 0.0f; // 0x3D6ABC, 15 degrees in radians
 float gfUpperArmPitchOffset = 0.0f; // 0x3D6AC0, 10 degrees in radians
 float gfUpperArmPitchMult = 0.34f; // 0x3D6AC4, 0.34
@@ -349,19 +364,6 @@ CPedIK::ExtractYawAndPitchLocalSkinned(AnimBlendNodeData *node, float &yaw, floa
 	pitch = 0.0f;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-// 0x393568
-LimbMovementInfo CPedIK::ms_headInfo = { 1.5707964f, -1.5707964f, 0.2617994f, 0.7853982f, -0.7853982f, 0.13962635f };
-// 0x393580
-LimbMovementInfo CPedIK::ms_headRestoreInfo = { 1.5707964f, -1.5707964f, 0.17453294f, 0.7853982f, -0.7853982f,
-	0.08726647f };
-// 0x393598
-LimbMovementInfo CPedIK::ms_torsoInfo = { 0.8726647f, -0.8726647f, 0.13962635f, 0.7853982f, -0.7853982f, 0.08726647f };
-// 0x3935B0
-LimbMovementInfo CPedIK::ms_upperArmInfo = { 0.08726647f, -2.0943952f, 0.34906587f, 1.2217306f, -1.2217306f,
-	0.34906587f };
-// 0x3935C8
-LimbMovementInfo CPedIK::ms_lowerArmInfo = { 1.0471976f, 0.0f, 0.2617994f, 1.5707964f, -1.5707964f, 0.17453294f };
 extern const RslV3 XaxisIK = { 1.0f, 0.0f, 0.0f }; // 0x3BB810
 extern const RslV3 YaxisIK = { 0.0f, 1.0f, 0.0f }; // 0x3BB820
 extern const RslV3 ZaxisIK = { 0.0f, 0.0f, 1.0f }; // 0x3BB830

@@ -52,7 +52,7 @@ struct CutsceneMusic {
 	const char *name;
 	int32 track;
 }; // names ours
-static const CutsceneMusic gCutsceneMusic[] = { // 48a788
+static CutsceneMusic gCutsceneMusic[] = { // 48a788
 	{ "INTRO", 53 }, { "JERA1", 54 }, { "JERA2", 55 }, { "JERA3", 56 }, { "PHILA1", 57 }, { "PHILA2", 58 },
 	{ "PHILA3", 59 }, { "PHILA4", 60 }, { "MARA1", 61 }, { "MARA2", 62 }, { "MARA3", 63 }, { "MARA4", 64 },
 	{ "MARA5", 65 }, { "LOUA1", 66 }, { "LOUA2", 67 }, { "LOUA3", 68 }, { "LANB1", 69 }, { "LANB2", 70 },

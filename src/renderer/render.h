@@ -71,9 +71,9 @@ bool Draw3DIndexedPrimitive(uint32 type, uint16 *indices, int32 numIndices);
 bool Draw3DLine(int32 vertex1, int32 vertex2);
 bool Draw3DEnd();
 
-extern int32 TempBufferIndicesStored, TempBufferVerticesStored;
 extern cVertex3D TempVertexBuffer[];
 extern uint16 TempBufferRenderIndexList[];
+extern int32 TempBufferIndicesStored, TempBufferVerticesStored;
 
 // two-dimensional vertex: 0x10 bytes, whole pixels
 struct cVertex2D {

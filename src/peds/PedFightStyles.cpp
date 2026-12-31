@@ -2,6 +2,8 @@
 // distance and the energy. The tables are in the resource image. Names ours
 #include "pedfight.h"
 
+// Data that other files use (values and addresses from the original program)
+cFightStyles *gpFightStyles = nil; // 0x4860E0, set by LoadResourceImage
 float
 sFightRange::GetWeight(float value)
 {

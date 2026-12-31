@@ -16,7 +16,7 @@ CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 
 CAnimBlendAssocGroup::~CAnimBlendAssocGroup() { DestroyAssociations(); }
 
-char gPlayerModelName[8] = "plr"; // 0x487408, the clothes of the player; name ours
+extern char gPlayerModelName[8];
 
 CBaseModelInfo *
 GetModelFromName(const char *name)

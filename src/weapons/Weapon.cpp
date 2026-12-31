@@ -62,8 +62,8 @@ enum {
 	FIXED_GUN_DAMAGE = 15
 };
 
-float fHunterAimingAngle = 30.0f; // 0x3D715C
-float fSeaSparrowAimingAngle = 10.0f; // 0x3D7160
+extern float fHunterAimingAngle;
+extern float fSeaSparrowAimingAngle;
 // names of the next three are ours (used in CWeapon::FireInstantHit)
 float fPlayerAimInaccuracy = 2.5f; // 0x3D7148
 float fPlayerAimDistance = 5.0f; // 0x3D714C
@@ -3152,17 +3152,10 @@ IsProjectileObject(CObject *object)
 	return object->bIsProjectile;
 } // name ours
 
+float fHunterAimingAngle = 30.0f; // 0x3D715C
+float fSeaSparrowAimingAngle = 10.0f; // 0x3D7160
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 float fReloadAnimSampleFraction[5] = { 0.5f, 0.7f, 0.75f, 0.75f, 0.7f }; // 0x3939F8
-// clang-format off
-int32 CWeaponInfo::ms_aMaxAmmoForWeapon[WEAPONTYPE_TOTALWEAPONS] = {
-	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
-};	// 0x48A4C0
-uint16 CWeaponInfo::ms_aReloadSampleTime[WEAPONTYPE_TOTALWEAPONS] = {
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250, 250, 150, 650, 150, 400, 400, 400, 400, 400, 250,
-	423, 423, 400, 0, 300, 300, 0, 0, 0, 0
-};	// 0x48A560
 // clang-format on
 bool CWeapon::bPhotographHasBeenTaken; // 0x3D9CFC
 

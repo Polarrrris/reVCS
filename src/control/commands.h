@@ -122,7 +122,6 @@ void SetCharCoordinates(
 	CRunningScript *script, CPed *pPed, float x, float y, float z, const char *scriptName, bool bDontAddHeight);
 
 extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
-extern int32 gIslands[2];
 extern CPad Pads[2];
 extern CVector vecHunterGunPos;
 extern uint8 unk_3D8BA3 PC_NAME("_ZN12CMenuManager10unk_3d8ba3E"), unk_3D8BA4 PC_NAME("gbMenuActive");

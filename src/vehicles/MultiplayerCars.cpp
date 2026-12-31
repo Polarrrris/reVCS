@@ -4,9 +4,11 @@
 #include "stats.h"
 
 int32 GetLevelOfCompleteness();
-bool gMultiplayerCheat1 = false, gMultiplayerCheat2 = false, gMultiplayerCheat3 = false, gMultiplayerCheat4 = false;
-bool gDeveloperFlag = false; // 0x48A624
 
+const char *IGnames[] /* 0x48A048 */ = { "plr", "plr2", "plr3", "plr4", "plr5", "plr6", "plr7", "plr8", "plr9", "plr10",
+	"plr11", "plr12", "plr13", "plr14", "plr15", "plr16", "" };
+const char *CSnames[] /* 0x48A090 */ = { "csplr", "csplr2", "csplr3", "csplr4", "csplr5", "csplr6", "csplr7", "csplr8",
+	"csplr9", "csplr10", "csplr11", "csplr12", "csplr13", "csplr14", "csplr15", "csplr16", "" };
 bool
 IsCarAllowedInMultiplayer(uint32 model, bool special)
 {

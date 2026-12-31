@@ -1,7 +1,7 @@
 // The way of a ped around something that does not move: it feels its way along the walls on a grid of 19 by 19 squares,
 // new in VCS (0x1C8EB8 to 0x1CA07C). All names ours. CPed::Seek calls FindWayOnGrid every fourth frame
 #pragma once
-#include "seektarget.h"
+#include "seekway.h"
 #include "ped.h"
 
 class CGridWalk {

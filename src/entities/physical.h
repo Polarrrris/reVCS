@@ -69,7 +69,7 @@ public:
 	void ProcessShift();
 	virtual class CSector *WaitForCollision(); // vtable 0x58, name ours, 0x3563D0
 	void FreezeWithoutCollision(); // 0x3562E8, name ours
-	virtual bool MovesWithoutCollision() { return false; } // vtable 0x60, new; CPed returns bMovesWithoutCollision
+	virtual bool MovesWithoutCollision(); // vtable 0x60, new; CPed returns bMovesWithoutCollision
 	virtual void ApplyMoveSpeed();
 	virtual void ApplyTurnSpeed();
 	virtual int32 ProcessEntityCollision(CEntity *ent, CColPoint *colpoints);

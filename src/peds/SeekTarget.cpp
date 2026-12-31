@@ -1,5 +1,5 @@
 // The base of the targets of a ped's way, new in VCS (0x40D618 to 0x40D7D4); names ours
-#include "seektarget.h"
+#include "seekway.h"
 #include "ped.h"
 #include "vehicle.h"
 
@@ -67,3 +67,11 @@ CSeekTarget::GetSeekPosition()
 {
 	return GetPosition();
 }
+
+// Constants of the ways to the targets (0x4C79E4); names ours
+extern const float gSeekReplaceDistance, gSeekConstant1, gSeekConstant2, gSeekConstant3, gObstacleGroundOffset;
+const float gSeekReplaceDistance = 20.0f;
+const float gSeekConstant1 = 0.25f; // this and the next two are not used
+const float gSeekConstant2 = 2.0f;
+const float gSeekConstant3 = 0.0f;
+const float gObstacleGroundOffset = 0.3f;

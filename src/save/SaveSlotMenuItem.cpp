@@ -20,12 +20,12 @@ extern "C" int sprintf(char *s, const char *format, ...);
 enum { SAVERESULT_FAILED, SAVERESULT_NO_SPACE, SAVERESULT_FORMAT_FAILED, SAVERESULT_NO_CARD, SAVERESULT_OK };
 
 uint8 gSelectedSlot = NO_SLOT; // 0x4818AC
-int32 gbSlotsRead; // 0x4818B0, name ours like all of these
+int32 gbSlotsRead = 0; // 0x4818B0, name ours like all of these
 int32 gCardState = CARDSTATE_NONE; // 0x4818B4
-bool gbFormatWaiting; // 0x4818B8
-bool gbSaveWaiting; // 0x4818BC
-bool gbDeleteWaiting; // 0x4818C0
-bool gbCardBusy = false; // 0x48A664, set while the card is written; nothing reads it
+bool gbFormatWaiting = false; // 0x4818B8
+bool gbSaveWaiting = false; // 0x4818BC
+bool gbDeleteWaiting = false; // 0x4818C0
+extern bool gbCardBusy;
 
 // A macro, not an inline: only so the addresses of the names stay in registers as in the original
 #define IsPageOpen(name) (strncmp(cMenu::Instance()->GetPageWithFocus()->m_name.c_str(), name, strlen(name)) == 0)

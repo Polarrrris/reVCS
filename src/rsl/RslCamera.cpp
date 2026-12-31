@@ -16,13 +16,16 @@ struct RslCamera { // size 0x90
 } __attribute__((aligned(16)));
 
 static RslCamera *gpCurrentCamera = nil; // 0x3CEF04
+bool gTopsyTurvyCheat = false; // 0x3CEF08
 static float gMipmapBiasScale = 1.0f;  // 0x3CEF18
 static float gMipmapBiasScaleOpaque = 1.0f; // 0x3CEF1C
 static float gProjectionFarPlane = 2000.0f; // 0x3CEF20
+extern float gMipmapBias; // 0x4E4878
+extern int32 unk_4E487C;
 extern int32 gVideoMemoryStart;  // 0x3D9404, names ours; counted in words
 extern int32 gVideoMemoryStart2; // 0x4E4884
 extern int32 gClutMemory;  // 0x3D9408
-extern float gMipmapBias, gMipmapBiasOpaque; // 0x3D940C
+extern float gMipmapBiasOpaque;
 float gMipmapBiasTransparent;  // 0x3D9414
 int32 gFreeTextureMemory;  // 0x3D9418
 extern uint32 gFogColour;  // 0x3D96C8
@@ -295,10 +298,10 @@ PrepareNonBuildingProjMatrix(RslCamera *camera) // the result is not used
 	matrix[3][3] = 0.0f;
 }
 
+float gMipmapBias; // 0x3D940C
+int32 unk_4E487C; // not used
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 gVideoMemoryStart; // 0x3D9404
 int32 gVideoMemoryStart2; // 0x4E4884, name ours: the same address, read by 0x32D880
 int32 gClutMemory; // 0x3D9408
-float gMipmapBias; // 0x3D940C
 float gMipmapBiasOpaque; // 0x3D9410
-uint32 gFogColour; // 0x3D96C8

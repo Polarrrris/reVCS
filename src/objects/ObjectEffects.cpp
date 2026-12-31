@@ -6,7 +6,7 @@
 #include "audioscriptobject.h"
 #include "camera.h"
 
-static uint8 nFrameGen;
+static uint8 nFrameGen = 0;
 
 // glass, 9
 void

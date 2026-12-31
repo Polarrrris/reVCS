@@ -7,6 +7,10 @@ struct PedGroup {
 	int32 models[16];
 	int32 GetModel(int32 i) { return *(models + i); }
 }; // ok
+struct tPopulationZone {
+	int16 type;
+	uint16 zone;
+};
 class CPopulation {
 public:
 	static PedGroup *ms_pPedGroups; // part of the level resource
@@ -66,4 +70,5 @@ public:
 	static bool IsSecurityGuard(ePedType);
 	static int32 ComputeRandomisedGangSize();
 	static bool unk_2EF9E8(); // returns true, name not known
+	static tPopulationZone aPopulationZones[24]; // 0x741E40, name ours
 };

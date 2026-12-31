@@ -47,8 +47,6 @@ sObstacleBody::Set(tPlayerTarget *target)
 	}
 }
 
-const float gObstacleGroundOffset = 0.3f; // 0x4C79F4
-
 void
 sObstacleWay::SetToGround(const CVector &to, const CVector &from)
 {

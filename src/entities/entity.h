@@ -91,27 +91,27 @@ public:
 	virtual void Add(); // vtable 0x08
 	virtual void Remove(); // 0x0C
 	virtual ~CEntity(); // 0x10
-	virtual bool IsProjectile() { return false; } // 0x14, new
-	virtual bool IsCutsceneObject() { return false; } // 0x18, 0x20 in LCS (CCutsceneObject has one of its own)
+	virtual bool IsProjectile(); // 0x14, new
+	virtual bool IsCutsceneObject(); // 0x18, 0x20 in LCS (CCutsceneObject has one of its own)
 	virtual void SetModelIndex(uint32 id); // 0x1C
 	virtual void SetModelIndexNoCreate(uint32 id); // 0x20
 	virtual void CreateRslObject(); // 0x24
 	virtual void DeleteRslObject(); // 0x28
 	virtual CRect GetBoundRect(); // 0x2C
-	virtual void ProcessControl() {} // 0x30
-	virtual void ProcessCollision() {} // 0x34
-	virtual void ProcessShift() {} // 0x38
-	virtual void Teleport(CVector) {} // 0x3C
+	virtual void ProcessControl(); // 0x30
+	virtual void ProcessCollision(); // 0x34
+	virtual void ProcessShift(); // 0x38
+	virtual void Teleport(CVector); // 0x3C
 	virtual void PreRender(); // 0x40
 	virtual void Render(); // 0x44
 	virtual void UpdateAnim(); // 0x48
 	virtual bool SetupLighting(); // 0x4C
 	virtual void RemoveLighting(bool); // 0x50
-	virtual void FlagToDestroyWhenNextProcessed() {} // 0x54
+	virtual void FlagToDestroyWhenNextProcessed(); // 0x54
 	// 0x58, new (0x3C51C0, 824 instructions; CPhysical and CPed have their own): finds the ground below when the
 	// collision around is not loaded; returns the sector with a hidden building (ENTITYLIST_11) or nil
 	virtual class CSector *WaitForCollision();
-	virtual void OnCollisionLoaded() {} // 0x5C, new (CAutomobile has one of its own)
+	virtual void OnCollisionLoaded(); // 0x5C, new (CAutomobile has one of its own)
 	uint32 GetType() const { return m_type; }
 	// ok, names ours: the constructor of CPed clears and sets these two bits, so the value went through a parameter
 	void SetPedPhysics(bool set) { bPedPhysics = set; }

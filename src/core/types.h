@@ -84,7 +84,6 @@ int sprintf(char *buf, const char *format, ...);
 void debug(const char *fmt, ...);
 void Error(const char *fmt, ...);
 int DebugPrintf(const char *fmt, ...);
-void debugstub(const char *fmt, ...); // name ours: a second empty function with variable arguments (0x192AA8)
 // 0x30C984, assembler (VuTest.cpp); also what the compiler calls for (uint32)float. Called explicitly the memory is
 // read again after it (CPlayerPed::PlayerControlSniper, PlayerControlM16)
 extern "C" uint32 fptoui(float f);
@@ -284,8 +283,3 @@ Error(const char *format, ...)
 {
 	PC_ONLY(__builtin_va_list a; __builtin_va_start(a, format); PlatformDebugPrint(format, a); __builtin_va_end(a);)
 }
-
-inline void
-debugstub(const char *format, ...)
-{
-} // 0x192AA8, name ours

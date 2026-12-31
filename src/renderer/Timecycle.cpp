@@ -16,7 +16,7 @@ CTimeCycle *pTimeCycle = &TimeCycle;
 float fBloomLimitScale = 1.0f; // 0x48683C, names ours
 float fBloomIntensityScale = 1.0f;
 
-static float interp_c0, interp_c1, interp_c2, interp_c3;
+static float interp_c0, interp_c2, interp_c1, interp_c3;
 
 float
 CTimeCycle::Interpolate(uint8 *a, uint8 *b)

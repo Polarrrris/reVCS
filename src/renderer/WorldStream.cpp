@@ -107,6 +107,8 @@ GetSectorX(float x, int32 y)
 }
 CVector GetSectorPosition(float x, float y);
 
+// names of these ours
+uint32 gMinLevelList = 256;  // 0x487010, shorter display lists are not kept
 int32 gFadeForever = false; // 0x487014, names of these ours: the two sectors are faded to and fro
 int32 gFadeSpeed = 6; // 0x487018
 
@@ -1121,8 +1123,6 @@ cWorldStream::ResetPassState()
 	PS2AlphaFunc(GU_GEQUAL, 16, 255, false);
 }
 
-// names of these ours
-uint32 gMinLevelList = 256;  // 0x487010, shorter display lists are not kept
 sInstance *gSkipInstance = nil;  // 0x48701C, never written
 float gBoundScale = 1.02f;  // 0x487020
 int32 gFullAmbient = true;  // 0x487024

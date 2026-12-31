@@ -17,13 +17,13 @@
 #include "carctrl.h"
 #include "pathfind.h"
 
+float HIGHSPEED_ELASTICITY_MULT_PED = 2.0f, HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
 float gMaxSpringDamping = 0.25f, gMaxDampingImpulse = 0.999f; // names not known: 3d7518, 3d751c
 
 #define MAX_SPEED 4.0f
-int32 gGravityCheat = 0;
+extern int32 gGravityCheat;
 enum { MAX_COLLISION_POINTS = 32 };
-float HIGHSPEED_ELASTICITY_MULT_PED = 2.0f, HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 // how many steps of at most x units the distance of this frame makes
 inline float
 Max(float a, const int32 &b)
@@ -2413,4 +2413,10 @@ CPhysical::WaitForCollision()
 	if (bUnkE8_55 || bIsFrozen || bIsGripping)
 		return nil;
 	return CEntity::WaitForCollision();
+}
+
+bool
+CPhysical::MovesWithoutCollision()
+{
+	return false;
 }

@@ -39,7 +39,6 @@ GetTexList(int32 slot)
 {
 	return CTexListStore::ms_pTexListPool->GetSlot(slot);
 } // name ours
-void debugstub(const char *fmt, ...); // name ours: empty function with variable arguments
 const char *GetLevelSplashScreen(int level);
 void LoadSplash(const char *name);
 void LoadingIslandScreen(const char *name);
@@ -47,7 +46,6 @@ void gpuFlush(); // name ours
 extern "C" int sprintf(char *str, const char *fmt, ...);
 extern char gString[];
 extern char gPlayerModelName[]; // 0x487408 "plr", name ours: the clothes of the player
-extern int32 gNumBlocksMoved; // name ours: set by cMemoryManager::Defragment
 extern bool gbLoadingSplash; // 0x486de4, Main.cpp: cleared by CCamera::Fade
 #ifdef LCS_64
 #include "../rw/DiscObjects.h"
@@ -69,15 +67,12 @@ Fill(T *first, T *last, const T &value)
 }
 RslElement *SetElementModelId(RslElement *element, void *data); // 0x3C7660, name ours
 
+CStreamingData *CStreaming::mspInst = nil;
 const char *gLevelSplashNames[] /* 0x48A000, name ours */ = { "", "IND_ZON", "COM_ZON", "IND_ZON" };
 int32 gTimeToStreamZoneModels = 0; // 0x48A010, name ours
 
-CStreamingData *CStreaming::mspInst = nil;
-
-const char *IGnames[] /* 0x48A048 */ = { "plr", "plr2", "plr3", "plr4", "plr5", "plr6", "plr7", "plr8", "plr9", "plr10",
-	"plr11", "plr12", "plr13", "plr14", "plr15", "plr16", "" };
-const char *CSnames[] /* 0x48A090 */ = { "csplr", "csplr2", "csplr3", "csplr4", "csplr5", "csplr6", "csplr7", "csplr8",
-	"csplr9", "csplr10", "csplr11", "csplr12", "csplr13", "csplr14", "csplr15", "csplr16", "" };
+extern const char *IGnames[];
+extern const char *CSnames[];
 
 CStreamingRequest::CStreamingRequest(int32 streamId, uint32 size)
 {
@@ -1083,6 +1078,8 @@ CStreamingData::StreamVehiclesAndPeds()
 	} else
 		timeBeforeNextLoad--;
 }
+
+int32 unk_48A018 = 0; // not used
 
 void
 CStreamingData::StreamZoneModels(const CVector &pos)

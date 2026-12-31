@@ -36,16 +36,10 @@
 
 #define FAKESUSPENSION (99999.992f)
 
-float fBikeBurstForceMult = 0.02f;
-float fBikeBurstFallSpeed = 0.4f;
-float fBikeBurstFallSpeedPlayer = 0.55f;
-
-float fSubwayKillSpeed = 0.00001f; // squared; name ours
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 float fDAxisX = 1.0f, fDAxisXExtra = 100.0f, fInAirXRes = 0.98f, fDAxisY = 1000.0f;
 float fMinWheelDirtSize = 0.02f;
 float fMaxWheelDirtSize = 0.04f;
-extern bool gMultiplayerSuperBrakeOnPause;
 extern float gBikeWheelCheat; // 0x487A68, Pad.cpp
 
 CBike::CBike(int32 id, uint8 CreatedBy) : CVehicle(CreatedBy)
@@ -2629,6 +2623,9 @@ CBike::PreRender()
 			}
 		}
 }
+float fBikeBurstForceMult = 0.02f;
+float fBikeBurstFallSpeed = 0.4f;
+float fBikeBurstFallSpeedPlayer = 0.55f;
 
 void
 CBike::Render()

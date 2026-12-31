@@ -4,6 +4,13 @@
 #include "netped.h"
 #include "world.h"
 
+int32 unk_4891b0 = 0; // only ever written: 1 while things are removed that the other players know
+inline void *
+StatesType()
+{
+	return (void *)StatesType;
+}
+
 bool
 cNetZones::IsInside(CVector pos)
 {

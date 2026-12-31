@@ -21,9 +21,6 @@
 #include "fire.h"
 #include "pickups.h"
 
-bool gbPedsUsePathSeek = true; // 0x486DCC
-bool gbPedsUseFollowPathSeek = false; // 0x486DD0
-bool gbPathSeekForAll = false; // 0x48A638
 extern char gPlayerModelName[]; // 0x487408, name ours
 extern "C" void FlushCache(int32 mode);
 #include "phones.h"
@@ -56,7 +53,7 @@ extern "C" void FlushCache(int32 mode);
 #include "zones.h"
 #include "garages.h"
 #include "colstore.h"
-#include "seektarget.h"
+#include "seekway.h"
 #include "obstacleway.h"
 #include "gridwalk.h"
 #include "gangs.h"
@@ -66,17 +63,16 @@ void PushSwimmerBack(CPed *ped); // WaterBorder.cpp
 bool IsBikerGang(ePedType type); // 0x219A68
 // variables of this file (read through $gp)
 bool CPed::bNastyLimbsCheat = false; // 0x3D4E88
+int32 unk_486D94 = 0; // not used
+int32 unk_486D98 = 0; // not used
+int32 CPed::nCloseBlockedLosWaitTime = 1500; // 0x3D4E94
+int32 CPed::nFarBlockedLosWaitTime = 3000; // 0x3D4E98
 bool CPed::bFannyMagnetCheat; // 0x3D4E8C
 CVector2D CPed::ms_vec2DFleePosition; // 0x3D9860
 //! GUESS: nobody reads it any more, only its value is certain
 CVector gUnk4FE9A0 = CVector(0.0f, 0.0f, -0.5f);
 CColPoint aTempPedColPts[32]; // 0x426F60
 CVector vecTestTemp = CVector(-1.0f, -1.0f, -1.0f);
-
-// adjustments of the turning part of the minigun, names ours
-float fMinigunTopAngle = 6.431f; // 0x486DC0
-float fMinigunTopZ = 0.046f; // 0x486DC4
-float fMinigunTopX = 0.9f; // 0x486DC8
 
 extern CColPoint aTempPedColPts[32];
 extern float gfTommyFatness;
@@ -85,6 +81,8 @@ static void particleProduceFootDust(CPed *ped, const CVector &pos, float size, i
 static float fWindShake1 = 0.2f; // 0x3D4EB4, names of these three ours
 static float fWindShake2 = 0.1f; // 0x3D4EB8
 static float fWindShake3 = 0.2f; // 0x3D4EBC
+float unk_486DB0 = 0.7f; // not used
+float unk_486DB4 = 0.65f; // not used
 
 //! FAKE: the compiler's tables show that 24 to 27 more instructions stood in this constructor, all of which it then
 //! removed. Setting the 12 flags twice gives that number; what really stood there is not known
@@ -1997,6 +1995,12 @@ CPed::ProcessBuoyancy()
 	}
 	UpdateBreath();
 }
+// adjustments of the turning part of the minigun, names ours
+float fMinigunTopAngle = 6.431f; // 0x486DC0
+float fMinigunTopZ = 0.046f; // 0x486DC4
+float fMinigunTopX = 0.9f; // 0x486DC8
+bool gbPedsUsePathSeek = true; // 0x486DCC
+bool gbPedsUseFollowPathSeek = false; // 0x486DD0
 
 bool
 CPed::IsPlayingFullBodyAnim(CAnimBlendAssociation *except)
@@ -11575,5 +11579,3 @@ CPed::CanReach(CPed *other) // 0x21A158
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CPed::unk_3d4e84; // 0x3D4E84
 bool CPed::bPedCheat3; // 0x3D4E90
-int32 CPed::nCloseBlockedLosWaitTime = 1500; // 0x3D4E94
-int32 CPed::nFarBlockedLosWaitTime = 3000; // 0x3D4E98

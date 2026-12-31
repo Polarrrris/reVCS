@@ -2,7 +2,7 @@
 #include "pathgrid.h"
 
 // row and column of each neighbour
-static int32 aDirections[] = { 0, -1, -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1 };
+static const int32 aDirections[] = { 0, -1, -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1 };
 
 bool
 CPathGrid::GetNeighbour(int16 cell, int32 dir, uint16 *neighbour)

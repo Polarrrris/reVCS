@@ -45,12 +45,12 @@
 #define GARAGE_CENTER_Y ((m_fInfY + m_fSupY) / 2)
 #define SQR(x) ((x) * (x))
 
-extern const int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS]; // 0x38E310
+extern int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS]; // 0x48A688
 extern int32 hGarages;
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 // negative: models that VCS does not have
-extern const int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS] = {
+int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS] = {
 	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
 	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },
 	{ -965, 229, 232, -941, 201, -942, -944, -949, -953, 212, 211, 270, 175, 209, -967, 200 },

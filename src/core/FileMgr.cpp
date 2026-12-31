@@ -16,7 +16,7 @@ int32 RslfSeek(void *file, long offset, int32 whence);
 int32 RslfClose(void *file);
 
 static char ms_rootDirName[] = "cdrom0:/";
-static char ms_dirName[128];
+char CFileMgr::ms_dirName[128];
 
 void
 CFileMgr::Initialise()
@@ -27,13 +27,13 @@ CFileMgr::Initialise()
 void
 CFileMgr::SetDir(const char *dir)
 {
-	strcpy(ms_dirName, ms_rootDirName);
+	strcpy(CFileMgr::ms_dirName, ms_rootDirName);
 	if (*dir != '\0') {
-		strcat(ms_dirName, dir);
+		strcat(CFileMgr::ms_dirName, dir);
 		if (dir[strlen(dir) - 1] != '\\')
-			strcat(ms_dirName, "\\");
+			strcat(CFileMgr::ms_dirName, "\\");
 	}
-	SkySetDirectory(ms_dirName);
+	SkySetDirectory(CFileMgr::ms_dirName);
 }
 
 int32
@@ -78,9 +78,6 @@ CFileMgr::CloseFile(uint32 fd)
 {
 	return RslfClose((void *)fd);
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 gModulesFromHost; // 0x3D91FC
 
 void
 unk_146F10()

@@ -22,7 +22,7 @@ struct sGsState {
 	sGsContext context[2];
 	uint64 fogColour, prim;
 };
-const sGsState &GetGsState(); // takes over the registers that wait in gaGSRegisters first
+const sGsState &GetGsState(); // takes over the registers that wait in cDisplay::ms_registers first
 
 // ----- for everything that the game draws in coordinates of the screen: DrawImmediate, PictureEffects, PictureManager,
 // Noise ----- One vertex as the GS gets it. x and y are pixels of the picture that is drawn to (0..640, 0..448),

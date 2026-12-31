@@ -43,7 +43,7 @@ int32 CPopulation::m_AllRandomPedsThisType = -1;
 bool CPopulation::ms_bGivePedsWeapons = false;
 int32 CPopulation::MaxNumberOfPedsInUse = 25; // 0x488004
 int32 CPopulation::MaxNumberOfPedsInUseInterior = 30; // 0x488008
-PedGroup *CPopulation::ms_pPedGroups = nil;
+int32 unk_48800C = 0; // not used
 int32 CPopulation::ms_nNumCivMale, CPopulation::ms_nNumCivFemale, CPopulation::ms_nNumCop,
 	CPopulation::ms_nNumEmergency;
 int32 CPopulation::ms_nNumGang1, CPopulation::ms_nNumGang2, CPopulation::ms_nNumGang3, CPopulation::ms_nNumGang4,
@@ -55,28 +55,23 @@ bool CPopulation::bZoneChangeHasHappened;
 int32 CPopulation::ms_nTotalMissionPeds, CPopulation::ms_nTotalCarPassengerPeds;
 uint8 CPopulation::m_CountDownToPedsAtStart;
 int32 gLastSelectedCivilianIndex;
-//! GUESS: names as in Vice City; the original has the constructor of some object here that stores nothing, these fit
-static CVector RegenerationPoint_a;
-static CVector RegenerationPoint_b;
-static CVector RegenerationForward;
+//! GUESS: the original has the constructor of some object here that stores nothing, of which kind is not known
+CVector2D unk_51CFB8;
 
 // Zones with their own rules (new in VCS; names ours, except those of the zones)
 enum { POPZONE_BEACH, POPZONE_FAIR, POPZONE_ARMYBASE };
 enum { COP_LAW_119 = 6 }; // new kind of cop, model 119, name ours
-struct tPopulationZone {
-	int16 type;
-	uint16 zone;
-};
 static int16 NumPopulationZones = 0;
-static tPopulationZone aPopulationZones[24];
+PedGroup *CPopulation::ms_pPedGroups = nil;
+tPopulationZone CPopulation::aPopulationZones[24];
 
 void
 AddPopulationZone(char *name, int32 type)
 {
 	int16 zone = gpTheZones->FindZoneByLabelAndReturnIndex(name, (eZoneType)2);
 	while (zone >= 0) {
-		aPopulationZones[NumPopulationZones].type = type;
-		aPopulationZones[NumPopulationZones].zone = zone;
+		CPopulation::aPopulationZones[NumPopulationZones].type = type;
+		CPopulation::aPopulationZones[NumPopulationZones].zone = zone;
 		NumPopulationZones++;
 		zone = gpTheZones->FindNextZoneByLabelAndReturnIndex(name, (eZoneType)2);
 	}
@@ -86,8 +81,8 @@ CZone *
 FindPopulationZone(const CVector &coors, int32 type)
 {
 	for (int32 i = 0; i < NumPopulationZones; i++)
-		if (aPopulationZones[i].type == type) {
-			CZone *zone = gpTheZones->GetInfoZone(aPopulationZones[i].zone);
+		if (CPopulation::aPopulationZones[i].type == type) {
+			CZone *zone = gpTheZones->GetInfoZone(CPopulation::aPopulationZones[i].zone);
 			if (gpTheZones->PointLiesWithinZone(&coors, zone))
 				return zone;
 		}
@@ -160,7 +155,7 @@ CPopulation::Initialise()
 	bZoneChangeHasHappened = false; // GTA III leftover
 	PedDensityMultiplier = 1.0f;
 	m_AllRandomPedsThisType = -1;
-	memset(aPopulationZones, 0, sizeof(aPopulationZones));
+	memset(CPopulation::aPopulationZones, 0, sizeof(CPopulation::aPopulationZones));
 	NumPopulationZones = 0;
 	AddPopulationZone("BEACH1", POPZONE_BEACH);
 	AddPopulationZone("BEACH2", POPZONE_BEACH);
@@ -1732,4 +1727,3 @@ CPopulation::PlaceCouple(ePedType manType, int32 man, ePedType womanType, int32 
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 CPopulation::NumMiamiViceCops; // 0x3D7CF0
-float CIniFile::PedNumberMultiplier = 0.4f; // 0x48A67C

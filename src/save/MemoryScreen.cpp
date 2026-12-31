@@ -22,7 +22,11 @@ void *memcpy(void *to, const void *from, size_t size);
 
 enum { NUM_NOTES = 20, NOTE_SIZE = 128, NUM_FRAMES = 4 };
 static int32 sNumNotes = 0; // 0x4818A8
-static char sNotes[NUM_NOTES][NOTE_SIZE]; // 0x728A80
+class cMemoryScreen {
+public:
+	static char ms_notes[NUM_NOTES][NOTE_SIZE];
+};
+char cMemoryScreen::ms_notes[NUM_NOTES][NOTE_SIZE]; // 0x728A80
 
 static void BeginMemoryScreen(uint8 red, uint8 green, uint8 blue, const char *title);
 static void PrintLine(const char *text, int32 x, int32 y);
@@ -143,9 +147,9 @@ WaitForStart(const char *note)
 		if (StartJustUp(CPad::GetPad(0)))
 			return true;
 		if (note && SelectJustUp(CPad::GetPad(0)) && sNumNotes < NUM_NOTES) {
-			memset(sNotes[sNumNotes], 0, NOTE_SIZE);
+			memset(cMemoryScreen::ms_notes[sNumNotes], 0, NOTE_SIZE);
 			int32 length = strlen(note);
-			memcpy(sNotes[sNumNotes], note, length <= NOTE_SIZE ? length : NOTE_SIZE);
+			memcpy(cMemoryScreen::ms_notes[sNumNotes], note, length <= NOTE_SIZE ? length : NOTE_SIZE);
 			sNumNotes++;
 			return true;
 		}

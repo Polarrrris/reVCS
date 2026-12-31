@@ -16,6 +16,19 @@ cControlPadMenuItem::cControlPadMenuItem()
 {
 }
 
+sPadPicture &
+sPadPicture::operator=(const sPadPicture &other)
+{
+	config = other.config;
+	x = other.x;
+	y = other.y;
+	width = other.width;
+	height = other.height;
+	texture = other.texture;
+	textureName = other.textureName;
+	return *this;
+}
+
 cControlPadMenuItem::~cControlPadMenuItem()
 {
 	if (m_texture)

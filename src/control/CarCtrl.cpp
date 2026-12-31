@@ -61,6 +61,7 @@ uint32 CCarCtrl::LastTimeAmbulanceCreated = 0;
 uint32 CCarCtrl::LastTimeFireTruckCreated = 0;
 uint32 CCarCtrl::LastTimeLawEnforcerCreated = 0;
 uint8 CCarCtrl::CountDownToCarsAtStart = 0;
+int32 unk_48A998 = 0; // not used
 uint32 CCarCtrl::MsBeforeNextCreateCar = 0;
 int32 *CCarCtrl::TotalNumOfCarsOfRating = nil;
 bool CCarCtrl::bCarsGeneratedAroundCamera = false;
@@ -68,7 +69,6 @@ int32 CCarCtrl::MaxNumberOfCarsInUse = 16;
 int32 CCarCtrl::MiamiViceCycle = 0;
 uint32 CCarCtrl::LastTimeMiamiViceGenerated = 0;
 bool CCarCtrl::bMadDriversCheat = false;
-bool CCarCtrl::bGenerateBoats = true;
 
 enum {
 	POOR = 1,
@@ -3436,6 +3436,7 @@ CanGenerateRandomCar(const CVector &position)
 // Two settings of the multiplayer scripts that nothing reads
 int32 gMaxAmbientCars = 20; // 0x48A9B8
 bool gbScriptControlsMpCarLimit = false; // 0x48A9BC
+bool CCarCtrl::bGenerateBoats = true;
 
 // 43c948
 void
@@ -3450,6 +3451,10 @@ SetScriptControlsMpCarLimit(bool on)
 {
 	gbScriptControlsMpCarLimit = on;
 }
+
+// the copies of the two functions of CAutoPilot that the calls above need: only visible here, or the compiler expands
+// them
+#include "autopilotinl.h"
 
 inline void
 CCarCtrl::WeaveForOtherCar(
@@ -3571,9 +3576,6 @@ CCarCtrl::WeaveForObject(CEntity *pOtherEntity, CVehicle *pVehicle, float *pAngl
 		*pAngleToWeaveRight = CGeneral::LimitRadianAngle(angleBetweenVehicleAndObject + lengthToEvade);
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-bool gbEmergencyVehiclesEnabled = true; // 0x3D91F4
-float CIniFile::CarNumberMultiplier = 0.7f; // 0x48A680
 int32 (*CCarCtrl::CarArrays)[25]; // 0x3D9B98
 int32 CCarCtrl::NumRequestsOfCarRating[13]; // 0x661960
 int32 CCarCtrl::NumOfLoadedCarsOfRating[13]; // 0x667258
@@ -3755,7 +3757,3 @@ CCarCtrl::SteerAIHeliFleeingPlayer(CAutomobile *pHeli)
 		FindPlayerCoors().x - pHeli->GetPosition().x, FindPlayerCoors().y - pHeli->GetPosition().y);
 	SteerAIHeliToHeading(pHeli, false, angle + PI, 1000.0f);
 }
-
-// the copies of the two functions of CAutoPilot that the calls above need: only visible here, or the compiler expands
-// them
-#include "autopilotinl.h"

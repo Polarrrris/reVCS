@@ -24,6 +24,8 @@ struct tCommentWaitTime {
 };
 extern tCommentWaitTime CommentWaitTime[58]; // 0x47FCB8 (LCS: 56), see PedAudioData in pedmisc.h
 
+#include "pedtalk.h"
+cPedTalk PedTalk;
 cAudioManager::cAudioManager()
 {
 	m_bIsInitialised = FALSE;

@@ -18,8 +18,8 @@
 #define RUBBISH_MAX_DIST (23.0f)
 #define RUBBISH_FADE_DIST (20.0f)
 
-uint16 RubbishIndexList[6];
 RslTexture *gpRubbishTexture[4];
+uint16 RubbishIndexList[6];
 bool CRubbish::bRubbishInvisible;
 int32 CRubbish::RubbishVisibility;
 COneSheet CRubbish::aSheets[NUM_RUBBISH_SHEETS];

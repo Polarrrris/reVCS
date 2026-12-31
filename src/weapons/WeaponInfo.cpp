@@ -50,6 +50,15 @@ extern const CVector aStrikeWeaponOffset[WEAPONTYPE_TOTALWEAPONS] = {
 
 CWeaponTables *gpWeaponTables; // 0x3D9B48
 
+// clang-format off
+int32 CWeaponInfo::ms_aMaxAmmoForWeapon[WEAPONTYPE_TOTALWEAPONS] = {
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+};	// 0x48A4C0
+uint16 CWeaponInfo::ms_aReloadSampleTime[WEAPONTYPE_TOTALWEAPONS] = {
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250, 250, 150, 650, 150, 400, 400, 400, 400, 400, 250,
+	423, 423, 400, 0, 300, 300, 0, 0, 0, 0
+};	// 0x48A560
 void
 SetWeaponTables(CWeaponTables *tables)
 {

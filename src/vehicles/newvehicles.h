@@ -43,11 +43,11 @@ public: // size at least 0x858
 	virtual void PreRender();   // 0x4027E8
 	virtual void ProcessControlInputs(uint8 pad); // 0x4026E8
 	virtual void PedStartOpeningDoor(CPed *ped, eDoors door); // 0x402E70
-	virtual void ProcessOpenDoor(uint32, uint32, float) {} // 0x47F4F8
 	virtual void PedStartGettingInAfterPullOut(CPed *ped); // 0x403640
 	virtual bool ProcessStatus(int32 *, bool); // vtable 0xBC, name ours, 0x4022D8
 	virtual AssocGroupId GetAnimGroupId() { return m_rideAnim.m_animGroup; } // 0x47F4E8
 	virtual tBikeHandlingData *GetBikeHandling() { return pBikeHandling; } // 0x47F4F0
+	virtual void ProcessOpenDoor(uint32, uint32, float) {} // 0x47F4F8
 	virtual void SetupSuspension();   // vtable 0xE0, 0x401C90; the names of the new ones ours
 	virtual void ResetQuadSuspension();  // 0xE4, 0x401CB8
 	virtual void ProcessRider(CPed *rider, int32 unk); // 0xE8, 0x4027A0

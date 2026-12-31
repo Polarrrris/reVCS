@@ -11,6 +11,7 @@ int16 COcclusion::ListWalkThroughFA = -1;
 int16 COcclusion::PreviousListWalkThroughFA = -1;
 CActiveOccluder COcclusion::aActiveOccluders[NUMACTIVEOCCLUDERS];
 
+bool gOccluderCoorsValid[8];  // 43bb70
 extern float gMinXInOccluder;
 extern float gMaxXInOccluder;
 extern float gMinYInOccluder;
@@ -18,7 +19,6 @@ extern float gMaxYInOccluder;
 CVector gOccluderCoors[8];  // 43ba60
 CVector gCenterOnScreen;  // 43bae0
 CVector gOccluderCoorsOnScreen[8]; // 43baf0
-bool gOccluderCoorsValid[8];  // 43bb70
 
 bool DoesInfiniteLineTouchScreen(float lineX, float lineY, float lineDX, float lineDY);
 
@@ -441,10 +441,10 @@ COcclusion::IsAABoxOccluded(const CVector &pos, float width, float length, float
 }
 
 // defined here because the functions above reach them by absolute address
-int32 COcclusion::NumOccludersOnMap = 0;
-int32 COcclusion::NumActiveOccluders = 0;
-COccluder *COcclusion::aOccluders = nil;
-float gMinXInOccluder = 0.0f;
-float gMaxXInOccluder = 0.0f;
-float gMinYInOccluder = 0.0f;
-float gMaxYInOccluder = 0.0f;
+int32 COcclusion::NumOccludersOnMap;
+int32 COcclusion::NumActiveOccluders;
+COccluder *COcclusion::aOccluders;
+float gMinXInOccluder;
+float gMaxXInOccluder;
+float gMinYInOccluder;
+float gMaxYInOccluder;

@@ -48,6 +48,7 @@ struct sPadPicture // size 0x28 ok
 	int32 x, y, width, height;
 	RslTexture *texture; // 0x14
 	_STL::string textureName; // 0x18
+	sPadPicture &operator=(const sPadPicture &other); // 0x42DC00
 };
 struct sPadText // size 0x18 ok
 {
@@ -80,11 +81,11 @@ public: // size 0x14C ok, vtable 0x491F68
 	MENU_CLASS_FROM(cControlPadMenuItem, cMenuItem)
 	virtual ~cControlPadMenuItem(); // 0x42DE70
 	virtual void Draw(); // 0x42E238
+	virtual void DrawFocused() { Draw(); }
 	virtual void Update() {}
 	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x42E8A8
 	virtual void LoadTextures(); // 0x42FFF0
-	virtual void DrawFocused() { Draw(); }
 	virtual void Next(); // 0x42E720
 	virtual void Previous(); // 0x42E760
 	virtual void UpdateValue(); // 0x42E790
@@ -166,12 +167,12 @@ public: // size 0x134 ok, vtable 0x491FB0
 	virtual ~cTracksMenuItem(); // 0x43FB88
 	virtual void Draw(); // 0x43FC50
 	virtual void Update(); // 0x43FCE0
-	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x43FE58
 	virtual void DrawFocused(); // 0x43FCB8
 	virtual void Next() {}
 	virtual void Previous() {}
 	virtual void UpdateValue() {}
+	virtual void Open() {}
 	virtual void HandleInput(int32 input); // 0x440C80
 	void unk_43FEB0(); // empty
 	float GetScrollOffset(); // 43feb8, names of these ours
@@ -200,11 +201,11 @@ public: // size 0xDC ok, vtable 0x491F00
 	virtual ~cMultiplayerMenuItem(); // 0x42D568
 	virtual void Draw(); // 0x42D590
 	virtual void Update(); // 0x42D610
-	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x42D650
 	virtual void DrawFocused(); // 0x42D5D0
 	virtual void Next() {}
 	virtual void Previous() {}
+	virtual void Open() {}
 	virtual void UpdateValue() {}
 };
 
@@ -222,12 +223,12 @@ public: // size 0xFC ok, vtable 0x4905A0
 	virtual ~cScreenPosMenuItem(); // 0x262FE8
 	virtual void Draw(); // 0x263038
 	virtual void Update(); // 0x2630A8
-	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x2630E0
 	virtual void DrawFocused(); // 0x263070
 	virtual void Next() {}
 	virtual void Previous() {}
 	virtual void UpdateValue() {}
+	virtual void Open() {}
 	void DrawBorder(); // 0x263100
 	void Move(); // 0x263220
 };
@@ -243,11 +244,11 @@ public: // size 0xE0 ok, vtable 0x48F4B0
 	virtual ~cSaveSlotMenuItem(); // 0x107480
 	virtual void Draw(); // 0x1077D8
 	virtual void Update(); // 0x107500
-	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x1079E0
 	virtual void DrawFocused(); // 0x107810
 	virtual void Next() {}
 	virtual void Previous() {}
+	virtual void Open() {}
 	virtual void UpdateValue() {}
 	void SetSlotTextState(); // 0x107720
 	void DrawSlot(); // 0x107880
@@ -291,11 +292,11 @@ public: // size 0x194 ok, vtable 0x48FDC8
 	virtual ~cRadioIconsMenuItem(); // 0x1A9590
 	virtual void Draw(); // 0x1A9660
 	virtual void Update(); // 0x1A9808
-	virtual void Open() {}
 	virtual bool Load(TiXmlElement *element); // 0x1A9858
 	virtual void LoadTextures(); // 0x1A9878
 	virtual void DrawFocused(); // 0x1A97E8
 	virtual void Next() {}
 	virtual void Previous() {}
+	virtual void Open() {}
 	virtual void UpdateValue() {}
 };

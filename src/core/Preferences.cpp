@@ -27,6 +27,8 @@ cLanguage::cLanguage()
 
 cPreferences::cPreferences() { SetDefaults(); }
 
+cPreferences::~cPreferences() {}
+
 void
 cPreferences::SetDefaults()
 {

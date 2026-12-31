@@ -3,6 +3,12 @@
 #include "net2d.h"
 #include "stlalgo.h"
 
+inline void *
+Net2dType()
+{
+	return (void *)Net2dType;
+}
+
 static _STL::vector<cNet2dStates *> sNet2dStates; // 0x51E4F8, all that there are
 
 // Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this

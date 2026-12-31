@@ -6,7 +6,7 @@
 #include "camera.h"
 #include "pad.h"
 #include "netped.h"
-static int32 gNumPlayerMovesStarting; // 0x488764: depth of StartMove; not read anywhere else
+static int32 gNumPlayerMovesStarting = 0; // 0x488764: depth of StartMove; not read anywhere else
 
 cPedFightPlayer::cPedFightPlayer()
 {

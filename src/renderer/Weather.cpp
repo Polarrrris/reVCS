@@ -13,7 +13,20 @@
 #include "dmaudio.h"
 #include "world.h"
 
+extern RslTexture *gpRainDropTex;
+
 static bool startStreamAfterRain = false;
+static float Windyness[] = {
+	0.25f, // WEATHER_SUNNY
+	0.7f, // WEATHER_CLOUDY
+	1.0f, // WEATHER_RAINY
+	0.0f, // WEATHER_FOGGY
+	0.0f, // WEATHER_EXTRA_SUNNY
+	2.0f, // WEATHER_HURRICANE
+	0.0f, // WEATHER_EXTRACOLOURS
+	0.0f, // WEATHER_SNOW
+};
+int32 unk_48A118 = 0; // not used
 int32 CWeather::SoundHandle = -5;
 int32 CWeather::StreamAfterRainTimer = 800;
 
@@ -46,17 +59,6 @@ float CWeather::Stored_Rain;
 bool CWeather::Stored_StateStored;
 int16 *CWeather::TypesList;
 CVector CWeather::WindVector;
-
-const float Windyness[] = {
-	0.25f, // WEATHER_SUNNY
-	0.7f, // WEATHER_CLOUDY
-	1.0f, // WEATHER_RAINY
-	0.0f, // WEATHER_FOGGY
-	0.0f, // WEATHER_EXTRA_SUNNY
-	2.0f, // WEATHER_HURRICANE
-	0.0f, // WEATHER_EXTRACOLOURS
-	0.0f, // WEATHER_SNOW
-};
 
 tRainStreak Streaks[NUM_RAIN_STREAKS];
 

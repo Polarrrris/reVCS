@@ -20,7 +20,7 @@
 #include "camera.h"
 
 // the same as in Automobile.cpp
-static const float fNetSpeedMult[] = { 0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f };
+static float fNetSpeedMult[] = { 0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f };
 static CVector vecNET_DAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 static CVector vecNET_DAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 static float fDamagePosSpeedShift = 0.4f;
@@ -151,7 +151,6 @@ AddWheelDirtAndWater(CColPoint &colpoint, int32 drawParticles)
 {
 	return false;
 }
-static float speedSq;
 void
 CNetCar::PreRender()
 {
@@ -280,6 +279,7 @@ CNetCar::PreRender()
 				// Sparks for friction of burst wheels
 				if (states.m_damage.m_wheelStatus[i] == WHEEL_STATUS_BURST &&
 					states.m_aSuspensionSpringRatio[i] < 1.0f) {
+					static float speedSq;
 					speedSq = GetMoveSpeed().MagnitudeSqr();
 					if (speedSq > 0.01f &&
 						((cNetCarState *)states.Get())->m_aWheelColPoints[i].GetSurfaceB() != SURFACE_GRASS &&

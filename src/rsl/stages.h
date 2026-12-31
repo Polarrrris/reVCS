@@ -238,6 +238,10 @@ public: // size 0x140
 	void SetLit(bool lit);  // 0x151468: makes the list; the name is not good, lit: do not load the first stage again
 	int32 Find(void *function, void **data); // 0x151728
 };
+struct sShaderFunction {
+	uint32 function;
+	void *data;
+};
 class cShader {
 public: // size 0x60; begins with its display list
 	uint64 tag;   // 0x00
@@ -255,6 +259,8 @@ public: // size 0x60; begins with its display list
 	void Begin();   // 0x104C18
 	void AddStage(void *function); // 0x104C20
 	void End();   // 0x104C80
+	static sShaderFunction ms_calls[8]; // 0x728A48, size not known
+	static uint32 ms_numCalls; // 0x4CD108
 };
 struct cVertexFormat { // size 0x40
 	uint32 commands[12];  // 0x00; 0x10: address of each of the 6 streams

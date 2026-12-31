@@ -1687,7 +1687,7 @@ public: // size 0x920; offsets from the constructor (0x2E48E0 in LCS)
 	int32 field_1360; // 0x910
 	bool m_bStartedToCPR : 1; // 0x914
 	CEmergencyPed(uint32);
-	~CEmergencyPed() {}
+	~CEmergencyPed();
 	bool InRange(CPed *);
 	void ProcessControl();
 	void FiremanAI();

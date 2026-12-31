@@ -48,7 +48,7 @@ IsWithinDistance(const CVector &a, const CVector &b, float dist)
 #define EFFECT_PI 3.13f // the turning objects use 6.26 for a full circle
 
 int32 CPickups::PlayerOnWeaponPickup = 0;
-int32 CollectPickupBuffer = 0;
+extern int32 CollectPickupBuffer;
 uint16 CPickups::NumMessages;
 uint16 CPickups::CollectedPickUpIndex;
 bool CPickups::bPickUpcamActivated;
@@ -1383,6 +1383,8 @@ int16 CostOfWeapon[42] = {
 	0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 360, 1000, 3000, 3000, 1000, 400, 9000, 240, 400, 1500, 1500,
 	1250, 800, 600, 650, 1200, 5400, 4200, 6000, 10000, 8000, 5500, 8000, 10000, 1000, 11000, 500, 500, 20, 240
 };	// 0x486930
+int32 unk_486984 = 0; // not used
+int32 CollectPickupBuffer = 0;
 // clang-format on
 tPickupColor aPickupColors[47] = { { 128, 128, 128, 1.0f }, { 128, 128, 128, 1.0f }, { 97, 194, 247, 1.0f },
 	{ 97, 194, 247, 1.0f }, { 97, 194, 247, 1.0f }, { 97, 194, 247, 1.0f }, { 97, 194, 247, 1.0f },

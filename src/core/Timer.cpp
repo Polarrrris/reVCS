@@ -4,8 +4,6 @@
 
 #define CYCLES_PER_MILLISECOND 147456
 
-extern uint32 suspendDepth;
-
 // 0x3D72B8.. in this order: the file's initialised data
 uint32 CTimer::m_snTimeInMillisecondsPauseMode = 1;
 int32 unk_3D72BC = 0; // not referenced here
@@ -25,6 +23,7 @@ extern "C" int32 RemoveIntcHandler(int32 cause, int32 id); // 0x4673A0, system c
 extern "C" int32 EnableIntc(int32 cause); // 0x467F78
 extern "C" int32 DisableIntc(int32 cause); // 0x467F10
 static int32 numInterruptHandlers[16]; // 0x520648
+uint32 suspendDepth; // 0x3D99EC
 
 int32
 AddInterruptHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg)
@@ -194,7 +193,6 @@ GetTimeInSeconds() // 0x2B5118
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint32 CTimer::m_snTotalTimePlayedInMilliseconds; // 0x488284, saved
-uint32 suspendDepth; // 0x3D99EC
 uint32 CTimer::m_FrameCounter; // 0x3D9B6C
 uint32 CTimer::m_snTimeInMilliseconds; // 0x3D9B70
 float CTimer::ms_fTimeStep; // 0x3D9B8C

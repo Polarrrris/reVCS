@@ -266,3 +266,9 @@ public:
 	static bool ConvertTextureBufferChunk(uint8 *buf, int32 streamId, bool isStreamId); // see CTexListStore::LoadChunk
 	static void CheckPointer(void *pointer); // 0x2E6218, empty; called before a registered pointer is used, name ours
 };
+
+// 0x192AA8, name ours: a second empty function with variable arguments
+inline void
+debugstub(const char *format, ...)
+{
+}
