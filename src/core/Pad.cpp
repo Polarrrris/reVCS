@@ -798,19 +798,7 @@ CPad::AddToCheatString(char c)
 		GlassCarsCheat();
 	}
 }
-void
-CPad::UpdatePads()
-{
-	GetPad(0)->Update(0);
-	GetPad(1)->NewState.Clear();
-	GetPad(1)->OldState.Clear();
-}
-// 16f870, "OS_GamepadButton" in the table: pressure of a button, four times as sensitive
-void
-unk_16f870(int16 *button)
-{
-	*button = Min(255, *button * 4);
-}
+
 static unsigned char act_direct[6];
 static unsigned char act_align[6];
 // 16f7e8
@@ -823,6 +811,22 @@ unk_16f7e8(int16 *axis)
 	else
 		*axis = v > 0 ? Max(0, v - 42) * 127 / 85 : Min(0, v + 42) * 127 / 85;
 }
+
+// 16f870, "OS_GamepadButton" in the table: pressure of a button, four times as sensitive
+void
+unk_16f870(int16 *button)
+{
+	*button = Min(255, *button * 4);
+}
+
+void
+CPad::UpdatePads()
+{
+	GetPad(0)->Update(0);
+	GetPad(1)->NewState.Clear();
+	GetPad(1)->OldState.Clear();
+}
+
 #define ANY_BUTTON_PRESSED(s) \
 	(s.RightStickX || s.RightStickY || s.LeftStickX || s.LeftStickY || s.DPadUp || s.DPadDown || s.DPadLeft || \
 		s.DPadRight || s.Triangle || s.Cross || s.Circle || s.Square || s.Start || s.Select || s.LeftShoulder1 || \
@@ -1924,6 +1928,48 @@ CPad::ResetAverageWeapon()
 	AverageWeapon = GetWeapon();
 	AverageEntries = 1;
 }
+
+// 286e90: the message that no controller, or the wrong one, is in port 1; behind it stays only a dark box
+bool gbControllerMessageShown; // 0x487A60, name ours
+void
+CPad::PrintErrorMessage()
+{
+	static uint8 bShow = false; // 0x487A7A
+	static uint32 nLastTime = 2000; // 0x487A7C
+	gbControllerMessageShown = false;
+	if (CPad::GetPad(0)->DisablePlayerControls && CPad::GetPad(0)->DisablePlayerControls != 0x20)
+		return;
+	if (TheCamera.m_WideScreenOn && CPad::GetPad(0)->DisablePlayerControls != 0x20)
+		return;
+	bool change = false;
+	if (bDisplayNoControllerMessage || bObsoleteControllerMessage) {
+		nLastTime = CTimer::GetTimeInMillisecondsPauseMode();
+		change = true;
+	} else if (CTimer::GetTimeInMillisecondsPauseMode() - nLastTime > 2000) {
+		nLastTime = CTimer::GetTimeInMillisecondsPauseMode();
+		change = true;
+	}
+	if (change) {
+		if (bDisplayNoControllerMessage || bObsoleteControllerMessage)
+			bShow = true;
+		else
+			bShow = false;
+	}
+	gbControllerMessageShown = bShow != 0;
+	if (bShow && !CGame::playingIntro) {
+		CSprite2d::DrawRect(CRect(0.0f, 76.0f, 480.0f, 196.0f), CRGBA(50, 50, 50, 210), true);
+		CFont::SetScale(0.75f);
+		CFont::SetFontStyle(1);
+		CFont::Reset();
+		CFont::SetJustify(2);
+		CFont::SetColour(cColour(255, 255, 200, 200));
+		CFont::SetRect(cTextRect(20.0f, 0.0f, 460.0f, 272.0f));
+		int32 lines = CFont::GetNumberLines(TheText.Get("NOCONT"), 0, cTextRect(20.0f, 0.0f, 460.0f, 272.0f), true);
+		float height = lines * CFont::GetHeight() * 0.5f;
+		CFont::PrintString(TheText.Get("NOCONT"), 240, 136.0f - height);
+	}
+}
+
 void
 CPad::ResetCheats()
 {
@@ -2100,47 +2146,6 @@ CPad::GetLeftStickY()
 	if (m_bSwapNippleAndDPad)
 		return (NewState.DPadDown - NewState.DPadUp) / 2;
 	return NewState.LeftStickY;
-}
-
-// 286e90: the message that no controller, or the wrong one, is in port 1; behind it stays only a dark box
-bool gbControllerMessageShown; // 0x487A60, name ours
-void
-CPad::PrintErrorMessage()
-{
-	static uint8 bShow = false; // 0x487A7A
-	static uint32 nLastTime = 2000; // 0x487A7C
-	gbControllerMessageShown = false;
-	if (CPad::GetPad(0)->DisablePlayerControls && CPad::GetPad(0)->DisablePlayerControls != 0x20)
-		return;
-	if (TheCamera.m_WideScreenOn && CPad::GetPad(0)->DisablePlayerControls != 0x20)
-		return;
-	bool change = false;
-	if (bDisplayNoControllerMessage || bObsoleteControllerMessage) {
-		nLastTime = CTimer::GetTimeInMillisecondsPauseMode();
-		change = true;
-	} else if (CTimer::GetTimeInMillisecondsPauseMode() - nLastTime > 2000) {
-		nLastTime = CTimer::GetTimeInMillisecondsPauseMode();
-		change = true;
-	}
-	if (change) {
-		if (bDisplayNoControllerMessage || bObsoleteControllerMessage)
-			bShow = true;
-		else
-			bShow = false;
-	}
-	gbControllerMessageShown = bShow != 0;
-	if (bShow && !CGame::playingIntro) {
-		CSprite2d::DrawRect(CRect(0.0f, 76.0f, 480.0f, 196.0f), CRGBA(50, 50, 50, 210), true);
-		CFont::SetScale(0.75f);
-		CFont::SetFontStyle(1);
-		CFont::Reset();
-		CFont::SetJustify(2);
-		CFont::SetColour(cColour(255, 255, 200, 200));
-		CFont::SetRect(cTextRect(20.0f, 0.0f, 460.0f, 272.0f));
-		int32 lines = CFont::GetNumberLines(TheText.Get("NOCONT"), 0, cTextRect(20.0f, 0.0f, 460.0f, 272.0f), true);
-		float height = lines * CFont::GetHeight() * 0.5f;
-		CFont::PrintString(TheText.Get("NOCONT"), 240, 136.0f - height);
-	}
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)

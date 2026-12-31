@@ -9,7 +9,7 @@
 #include "native.h"
 #include "replay.h"
 
-void VuSetPlanes(uint32 program, const cVuMatrix *planes); // VuMath.cpp: the tests of visibility
+void VuSetPlanes(uint32 program, const cVuMatrix *planes); // VuTest.cpp: the tests of visibility
 void VuSetMatrix(uint32 program, const cVuMatrix *matrix);
 void VuTestSphere(uint32 program, const CVuVector *sphere, int32 *outside, int32 *inside);
 void VuTestBox(uint32 program, const CVuVector *box, int32 *outside, int32 *inside);

@@ -54,6 +54,28 @@ CRunningScript::CommandRequestModel(int32 command)
 	return 0;
 }
 
+// 41A REQUEST_MODEL_BY_NAME
+// name: Sanny Builder library
+int32
+CRunningScript::CommandRequestModelName(int32 command)
+{
+	int32 model = -1;
+	CModelInfo::GetModelInfo(GetTextParam(), &model);
+	if (m_bIsMissionScript)
+		CStreaming::RequestModel(
+			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE, m_abScriptName);
+	else
+		CStreaming::RequestModel(
+			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_AMBIENT_SCRIPT_OWNED | STREAMFLAGS_NOFADE, m_abScriptName);
+	CStreaming::SetScriptOfModel(model, m_nId);
+	if (model == 362)
+		CStreaming::RequestModel(
+			366, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE, m_abScriptName);
+	ScriptParams[0] = model;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 // 161 HAS_MODEL_LOADED
 int32
 CRunningScript::CommandHasModelLoaded(int32 command)
@@ -119,28 +141,6 @@ CRunningScript::CommandIsModelAvailable(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	UpdateCompareFlag(CModelInfo::GetModelInfo(ScriptParams[0]) != nil);
-	return 0;
-}
-
-// 41A REQUEST_MODEL_BY_NAME
-// name: Sanny Builder library
-int32
-CRunningScript::CommandRequestModelName(int32 command)
-{
-	int32 model = -1;
-	CModelInfo::GetModelInfo(GetTextParam(), &model);
-	if (m_bIsMissionScript)
-		CStreaming::RequestModel(
-			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE, m_abScriptName);
-	else
-		CStreaming::RequestModel(
-			model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_AMBIENT_SCRIPT_OWNED | STREAMFLAGS_NOFADE, m_abScriptName);
-	CStreaming::SetScriptOfModel(model, m_nId);
-	if (model == 362)
-		CStreaming::RequestModel(
-			366, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE, m_abScriptName);
-	ScriptParams[0] = model;
-	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 

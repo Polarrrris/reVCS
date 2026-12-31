@@ -16,24 +16,6 @@ CRunningScript::CommandIsMultiplayerActive(int32 command)
 	return 0;
 }
 
-// 3CB RETURN_FALSE_1572
-// name: Sanny Builder library
-int32
-CRunningScript::CommandIsMultiplayerServer(int32 command)
-{
-	UpdateCompareFlag(cUnk48F520::Instance()->unk_31BC60() != false);
-	return 0;
-}
-
-// 3CC RETURN_FALSE_1573
-// name: Sanny Builder library
-int32
-CRunningScript::CommandIsMultiplayerTeamGame(int32 command)
-{
-	UpdateCompareFlag((gNetGame.m_flags >> 1) & 1);
-	return 0;
-}
-
 // 3C9 RETURN_ZERO_3C9
 // name: Sanny Builder library
 int32
@@ -53,6 +35,24 @@ CRunningScript::CommandMultiplayerScriptDone(int32 command)
 	return 0;
 }
 
+// 3CB RETURN_FALSE_1572
+// name: Sanny Builder library
+int32
+CRunningScript::CommandIsMultiplayerServer(int32 command)
+{
+	UpdateCompareFlag(cUnk48F520::Instance()->unk_31BC60() != false);
+	return 0;
+}
+
+// 3CC RETURN_FALSE_1573
+// name: Sanny Builder library
+int32
+CRunningScript::CommandIsMultiplayerTeamGame(int32 command)
+{
+	UpdateCompareFlag((gNetGame.m_flags >> 1) & 1);
+	return 0;
+}
+
 // 3CD RETURN_ZERO_3CD
 // name: Sanny Builder library
 int32
@@ -62,13 +62,3 @@ CRunningScript::CommandGetMultiplayerTeamId(int32 command)
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
-
-// always false: nothing of it is left in this version
-bool
-cUnk48F520::unk_31BC60()
-{
-	return false;
-} // 0x31BC60
-
-//! GUESS: nothing uses this any more, only its constructor is left
-base::cStringT<char> gUnk6EDE10("PSP build only");

@@ -7,6 +7,10 @@
 #include "fontface.h"
 #include "text.h"
 #include "preferences.h"
+#include "onscreentimer.h"
+
+CRGBA COnscreenTimer::ms_nextColour(255, 255, 255, 255); // 0x356220, no colour set
+CRGBA COnscreenTimer::ms_nextColour2(255, 255, 255, 255);
 
 cMenuItem::cMenuItem()
 	: m_option(0), m_optionType(0), m_bLabel(false), m_label(""), m_labelX(0), m_labelY(0),
@@ -21,6 +25,66 @@ cMenuItem::~cMenuItem()
 			delete m_actions[i][j];
 		m_actions[i].clear();
 	}
+}
+
+void
+cMenuItem::Draw()
+{
+	if (m_bLabel) {
+		SetTextState();
+		DrawLabel();
+	}
+}
+
+void
+cMenuItem::DrawFocused()
+{
+	if (m_bLabel) {
+		SetTextState();
+		CRGBA colour = m_focusColour;
+		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
+		DrawLabel();
+	}
+}
+
+bool
+cMenuItem::AddAction(int32 input, int32 type, const _STL::string &target, const _STL::string &value)
+{
+	cMenuAction *action = new cMenuAction(type, target, value);
+	for (uint32 i = 0; i < m_actions[input].size(); i++)
+		if (m_actions[input][i] == action)
+			return true;
+	m_actions[input].push_back(action);
+	return true;
+}
+
+void
+cMenuItem::ClearActions(int32 input)
+{
+	for (uint32 i = 0; i < m_actions[input].size(); i++)
+		delete m_actions[input][i];
+	m_actions[input].clear();
+}
+
+bool
+cMenuItem::HasFocus()
+{
+	return cMenu::Instance()->GetPageWithFocus()->m_focus == this;
+}
+
+void
+cMenuItem::SetValue(int32 value)
+{
+	if (m_option)
+		cPreferences::Instance()->Set(m_option, value);
+}
+
+int32
+cMenuItem::GetValue(_STL::string *text)
+{
+	if (m_option == 0)
+		return -1;
+	return cPreferences::Instance()->Get(m_option, text);
 }
 
 bool
@@ -124,66 +188,6 @@ cMenuItem::Load(TiXmlElement *element)
 			m_justifyVertical = atoi(text);
 	}
 	return true;
-}
-
-void
-cMenuItem::Draw()
-{
-	if (m_bLabel) {
-		SetTextState();
-		DrawLabel();
-	}
-}
-
-void
-cMenuItem::DrawFocused()
-{
-	if (m_bLabel) {
-		SetTextState();
-		CRGBA colour = m_focusColour;
-		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
-		DrawLabel();
-	}
-}
-
-bool
-cMenuItem::AddAction(int32 input, int32 type, const _STL::string &target, const _STL::string &value)
-{
-	cMenuAction *action = new cMenuAction(type, target, value);
-	for (uint32 i = 0; i < m_actions[input].size(); i++)
-		if (m_actions[input][i] == action)
-			return true;
-	m_actions[input].push_back(action);
-	return true;
-}
-
-void
-cMenuItem::ClearActions(int32 input)
-{
-	for (uint32 i = 0; i < m_actions[input].size(); i++)
-		delete m_actions[input][i];
-	m_actions[input].clear();
-}
-
-bool
-cMenuItem::HasFocus()
-{
-	return cMenu::Instance()->GetPageWithFocus()->m_focus == this;
-}
-
-void
-cMenuItem::SetValue(int32 value)
-{
-	if (m_option)
-		cPreferences::Instance()->Set(m_option, value);
-}
-
-int32
-cMenuItem::GetValue(_STL::string *text)
-{
-	if (m_option == 0)
-		return -1;
-	return cPreferences::Instance()->Get(m_option, text);
 }
 
 void

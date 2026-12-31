@@ -338,45 +338,31 @@ CRunningScript::CommandIsFinalGame(int32 command)
 	return 0;
 }
 
-// 12F START_KILL_FRENZY
+// 4DC IS_PLAYING_ON_PS2: name ours: always true here; probably false on the PSP
 int32
-CRunningScript::CommandStartKillFrenzy(int32 command)
+CRunningScript::CommandIsPlayingOnPs2(int32 command)
 {
-	uint16 *text;
-	text = GetTextByKeyFromScript();
-	CollectParameters(&m_nIp, 8);
-	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], text,
-		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, false);
+	UpdateCompareFlag(true);
 	return 0;
 }
 
-// 130 READ_KILL_FRENZY_STATUS
+// 40C GET_SCREEN_COORDS
+// name: Sanny Builder library
 int32
-CRunningScript::CommandReadKillFrenzyStatus(int32 command)
+CRunningScript::CommandCalcScreenCoords(int32 command)
 {
-	ScriptParams[0] = CDarkel::ReadStatus();
-	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-// 21B START_KILL_FRENZY_HEADSHOT
-int32
-CRunningScript::CommandStartKillFrenzyHeadshot(int32 command)
-{
-	uint16 *text;
-	text = GetTextByKeyFromScript();
-	CollectParameters(&m_nIp, 8);
-	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], text,
-		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, true);
-	return 0;
-}
-
-// 280 SET_TOTAL_NUMBER_OF_KILL_FRENZIES
-int32
-CRunningScript::CommandSetTotalNumberOfKillFrenzies(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CStats::SetTotalNumberKillFrenzies(ScriptParams[0]);
+	CVector pos, out;
+	float w, h;
+	CollectParameters(&m_nIp, 3);
+	pos.x = GET_FLOAT_PARAM(0);
+	pos.y = GET_FLOAT_PARAM(1);
+	pos.z = GET_FLOAT_PARAM(2);
+	CSprite::CalcScreenCoors(pos, &out, &w, &h, true);
+	out.x *= 480.0f / 640.0f;
+	out.y *= 272.0f / 448.0f;
+	ScriptParams[0] = out.x;
+	ScriptParams[1] = out.y;
+	StoreParameters(&m_nIp, 2);
 	return 0;
 }
 
@@ -419,34 +405,6 @@ CRunningScript::CommandGetFerrisWheelSeat(int32 command)
 	else
 		ScriptParams[0] = -1;
 	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-// 4DC IS_PLAYING_ON_PS2: name ours: always true here; probably false on the PSP
-int32
-CRunningScript::CommandIsPlayingOnPs2(int32 command)
-{
-	UpdateCompareFlag(true);
-	return 0;
-}
-
-// 40C GET_SCREEN_COORDS
-// name: Sanny Builder library
-int32
-CRunningScript::CommandCalcScreenCoords(int32 command)
-{
-	CVector pos, out;
-	float w, h;
-	CollectParameters(&m_nIp, 3);
-	pos.x = GET_FLOAT_PARAM(0);
-	pos.y = GET_FLOAT_PARAM(1);
-	pos.z = GET_FLOAT_PARAM(2);
-	CSprite::CalcScreenCoors(pos, &out, &w, &h, true);
-	out.x *= 480.0f / 640.0f;
-	out.y *= 272.0f / 448.0f;
-	ScriptParams[0] = out.x;
-	ScriptParams[1] = out.y;
-	StoreParameters(&m_nIp, 2);
 	return 0;
 }
 
@@ -498,5 +456,47 @@ CRunningScript::CommandAllowPauseInWidescreen(int32 command)
 		gPlayerWasted = true;
 	else
 		gPlayerWasted = false;
+	return 0;
+}
+
+// 12F START_KILL_FRENZY
+int32
+CRunningScript::CommandStartKillFrenzy(int32 command)
+{
+	uint16 *text;
+	text = GetTextByKeyFromScript();
+	CollectParameters(&m_nIp, 8);
+	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], text,
+		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, false);
+	return 0;
+}
+
+// 130 READ_KILL_FRENZY_STATUS
+int32
+CRunningScript::CommandReadKillFrenzyStatus(int32 command)
+{
+	ScriptParams[0] = CDarkel::ReadStatus();
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
+// 21B START_KILL_FRENZY_HEADSHOT
+int32
+CRunningScript::CommandStartKillFrenzyHeadshot(int32 command)
+{
+	uint16 *text;
+	text = GetTextByKeyFromScript();
+	CollectParameters(&m_nIp, 8);
+	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], text,
+		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7] != 0, true);
+	return 0;
+}
+
+// 280 SET_TOTAL_NUMBER_OF_KILL_FRENZIES
+int32
+CRunningScript::CommandSetTotalNumberOfKillFrenzies(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CStats::SetTotalNumberKillFrenzies(ScriptParams[0]);
 	return 0;
 }

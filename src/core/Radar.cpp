@@ -150,17 +150,6 @@ ColourToRGB(const CRGBA &c)
 	return (c.r << 16) + (c.g << 8) + c.b;
 } // name ours
 
-void
-CRadar::SetData(void *data)
-{
-	m_pTiles = (void **)data;
-} // 110a88
-void
-CRadar::SetFixedRange(float range)
-{
-	m_fixedRange = range;
-} // 111128
-
 CRadar::CRadar() : MapLegendCounter(1), m_bMenuMap(false), m_mapCentre(0.0f, 0.0f), m_mapSize(0.0f) { m_pTiles = nil; }
 void
 CRadar::Initialise()
@@ -191,6 +180,13 @@ CRadar::Initialise()
 	m_entrance = CVector(0.0f, 0.0f, 0.0f);
 	m_interiorOrigin = CVector(0.0f, 0.0f, 0.0f);
 }
+
+void
+CRadar::SetData(void *data)
+{
+	m_pTiles = (void **)data;
+} // 110a88
+
 void
 CRadar::LoadTextures()
 {
@@ -306,6 +302,13 @@ CRadar::DrawMap()
 		CHud::Instance()->m_cameraDontDisplayRadar != 1)
 		DrawRadarMap();
 }
+
+void
+CRadar::SetFixedRange(float range)
+{
+	m_fixedRange = range;
+} // 111128
+
 void
 CRadar::InitFrontEndMap()
 {

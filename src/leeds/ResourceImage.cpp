@@ -48,9 +48,7 @@ struct sFightMoves;
 class cFightStyles;
 extern sFightMoves *gpFightMoves; // 0x481960
 extern cFightStyles *gpFightStyles; // 0x4860E0
-
 enum { RESOURCE_IMAGE_SIZE = 0x68B000, CHUNK_GAME = 0x47544147 /* 'GTAG' */ };
-
 struct CPedAnimInfo;
 #ifdef LCS_LIBRW
 // fakersl/NativeImage.cpp
@@ -125,23 +123,6 @@ void SetPedStats(CPedStats **stats); // 0x3DA460
 void SetOccluders(void *a, void *b);
 void SetWaterLevel(int32 unk, CWaterLevel *water);
 void SetWeaponTables(CWeaponTables *tables);
-cModelPoints::cModelPoints() { data = nil; }
-void
-cModelPoints::SetData(void *p)
-{
-	data = (sData *)p;
-}
-// These stand in the files of their classes
-void
-CAnimManager::SetData(Data *p)
-{
-	data = p;
-} // 0x224D80
-void
-cColourPalette::SetData(void *colours)
-{
-	m_colours = (tColour *)colours;
-} // 0x3297A8
 
 // The original copies the object as one block; our CVector has an operator=, which keeps the compiler from that
 struct sTimeCycleCopy {

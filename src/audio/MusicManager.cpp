@@ -1622,10 +1622,6 @@ cMusicManager::RemoveAmbientZone(CVector *pos)
 	return false;
 }
 
-void
-cMusicStreamer::Initialise()
-{
-}
 bool
 cMusicStreamer::IsFilePlaying()
 {
@@ -1660,6 +1656,11 @@ void
 cMusicStreamer::PlayPreLoadedFile()
 {
 	SampleManager.StartPreloadedStreamedFile();
+}
+
+void
+cMusicStreamer::Initialise()
+{
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)

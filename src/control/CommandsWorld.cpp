@@ -20,6 +20,15 @@ CRunningScript::CommandSwapNearestBuildingModel(int32 command)
 	return 0;
 }
 
+// 3C7 UNUSED_3C7
+// name: Sanny Builder library
+int32
+CRunningScript::CommandStoreBuildingSwap(int32 command)
+{
+	CollectParameters(&m_nIp, 4);
+	return 0;
+}
+
 // 3DA SWAP_BUILDING
 // Sanny Builder library: SWAP_BUILDINGS
 int32
@@ -46,6 +55,13 @@ CRunningScript::CommandIsWorldStreamingComplete(int32 command)
 	return 0;
 }
 
+// 3DD UNUSED_3DD
+int32
+CRunningScript::CommandUnused3dd(int32 command)
+{
+	return 0;
+}
+
 // 3FE SET_VALUES_3D9BF0_3D9BF4
 // name: Sanny Builder library
 int32
@@ -66,22 +82,6 @@ CRunningScript::CommandBuildWorldGeometry(int32 command)
 	CollectParameters(&m_nIp, 1);
 	bResult = false;
 	UpdateCompareFlag(bResult);
-	return 0;
-}
-
-// 3C7 UNUSED_3C7
-// name: Sanny Builder library
-int32
-CRunningScript::CommandStoreBuildingSwap(int32 command)
-{
-	CollectParameters(&m_nIp, 4);
-	return 0;
-}
-
-// 3DD UNUSED_3DD
-int32
-CRunningScript::CommandUnused3dd(int32 command)
-{
 	return 0;
 }
 

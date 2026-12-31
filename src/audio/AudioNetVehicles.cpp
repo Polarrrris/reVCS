@@ -1,6 +1,6 @@
 // cAudioManager: sounds of the vehicles of the other players in a network game (entity type 7, new in VCS; the PS2
 // version has no network game). Name of the file ours; the code stands between CPhysical and CRenderer in the
-// executable. Copies of the functions in AudioVehicles.cpp that take everything from the received state: what the state
+// executable. Copies of the functions in AudioLogic.cpp that take everything from the received state: what the state
 // does not have (engine on or off, alarm, bombs, one-shots) is missing here
 #include "audiomanager.h"
 #include "audiosamples.h"
@@ -11,7 +11,7 @@
 #include "surface.h"
 #include "vehicle.h"
 #include "game.h"
-extern const bool8 HornPattern[8][44]; // AudioVehicles.cpp
+extern const bool8 HornPattern[8][44]; // AudioLogic.cpp
 
 // not 0: on the ground
 inline uint8
@@ -30,7 +30,7 @@ Surface(CNetVehicle *veh)
 	return veh->GetState()->m_aWheelColPoints[0].surfaceA.type;
 }
 
-// 0x4B86A0, index is the sample bank - 4. Not the table of AudioVehicles.cpp
+// 0x4B86A0, index is the sample bank - 4. Not the table of AudioLogic.cpp
 static const struct {
 	int32 m_nIdle, m_nRev;
 } aNetEngineSamples[] = {

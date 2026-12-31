@@ -63,6 +63,7 @@
 #include "worldstream.h"
 #include "script.h"
 #include "garages.h"
+
 #ifdef LCS_LIBRW
 #include "native.h"
 #include "../extras/settings.h"
@@ -93,15 +94,6 @@ void unk_2C9700(); // calls MakeEnvironmentTexture
 void unk_325C98(); // empty
 void unk_1CAF30(); // empty, probably CFluff::Render or snow
 void CdStreamUpdateError();
-void
-MemoryCardVersionCheck()
-{
-}
-void
-MemoryCardShit()
-{
-}
-
 RslCamera *RslCameraBeginUpdate(RslCamera *camera);
 RslCamera *RslCameraEndUpdate(RslCamera *camera);
 void RenderScene();
@@ -110,7 +102,6 @@ void RenderEffects();
 void Render2dStuff();
 void RenderMenus();
 void Render2dStuffAfterFade();
-
 void LoadResourceImage();
 bool UnloadResourceImage(); // 0x104970, name ours
 // 0x2D9420
@@ -885,6 +876,11 @@ LoadingIslandScreen(const char *)
 	gpuFlush();
 }
 
+void
+MemoryCardVersionCheck()
+{
+}
+
 // stands still until start or select of the second controller is pressed
 void
 ProcessSlowMode()
@@ -904,6 +900,11 @@ ProcessSlowMode()
 	}
 	CPad::GetPad(0)->OldState = state;
 	CPad::GetPad(0)->NewState = state;
+}
+
+void
+MemoryCardShit()
+{
 }
 
 // the parts that draw the scene are left out when the display list is nearly full

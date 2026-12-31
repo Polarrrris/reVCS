@@ -210,6 +210,21 @@ CRunningScript::CommandSetCharCoordinates(int32 command)
 	return 0;
 }
 
+// 423 SET_CHAR_COORDINATES_NO_LOAD
+// Sanny Builder library: SET_CHAR_COORDINATES_NO_OFFSET
+int32
+CRunningScript::CommandSetCharCoordinatesNoLoad(int32 command)
+{
+	CollectParameters(&m_nIp, 4);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	float x = GET_FLOAT_PARAM(1);
+	float y = GET_FLOAT_PARAM(2);
+	float z = GET_FLOAT_PARAM(3);
+	z = GetGroundZ(x, y, z);
+	SetCharCoordinates(this, pPed, x, y, z, m_abScriptName, true);
+	return 0;
+}
+
 // 45 IS_CHAR_STILL_ALIVE
 int32
 CRunningScript::CommandIsCharStillAlive(int32 command)
@@ -570,6 +585,23 @@ CRunningScript::CommandSetCharHeading(int32 command)
 		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(GET_FLOAT_PARAM(1));
 		pPed->SetHeading(DEGTORAD(GET_FLOAT_PARAM(1)));
 	}
+	return 0;
+}
+
+// 0D4 IS_CHAR_TOUCHING_OBJECT
+int32
+CRunningScript::CommandIsCharTouchingObject(int32 command)
+{
+	CPed *pPed;
+	bool bResult;
+	CollectParameters(&m_nIp, 2);
+	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
+	if (pPed->InVehicle() && pPed->m_pMyVehicle)
+		bResult = pPed->m_pMyVehicle->GetHasCollidedWith(pObject) != false;
+	else
+		bResult = pPed->GetHasCollidedWith(pObject) != false;
+	UpdateCompareFlag(bResult != false);
 	return 0;
 }
 
@@ -1666,6 +1698,16 @@ CRunningScript::CommandClearThreatForPedType(int32 command)
 	return 0;
 }
 
+// 4C3 CLEAR_THREATS_OF_PED_TYPE
+// name: Sanny Builder library
+int32
+CRunningScript::CommandClearAllThreatsForPedType(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CPedType::SetThreats(ScriptParams[0], 0);
+	return 0;
+}
+
 // 276 SET_CHARS_CHATTING
 int32
 CRunningScript::CommandSetCharsChatting(int32 command)
@@ -1706,6 +1748,70 @@ CRunningScript::CommandSetCharUsePednodeSeek(int32 command)
 		pPed->bUsePedNodeSeek = false;
 		pPed->m_seek.SetDistances(15, 30);
 	}
+	return 0;
+}
+
+// 4B6 SET_CHAR_USES_FOLLOW_PATH_SEEK
+int32
+CRunningScript::CommandSetCharUsesFollowPathSeek(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (ScriptParams[1])
+		pPed->bUsesFollowPathSeek = true;
+	else
+		pPed->bUsesFollowPathSeek = false;
+	return 0;
+}
+
+// 4B7 SET_CHAR_USES_PATH_SEEK
+int32
+CRunningScript::CommandSetCharUsesPathSeek(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (ScriptParams[1])
+		pPed->bUsesPathSeek = true;
+	else
+		pPed->bUsesPathSeek = false;
+	return 0;
+}
+
+// 4B9 SET_CHAR_USE_PEDNODE_SEEK_FLAGS: like SET_CHAR_USE_PEDNODE_SEEK, with two more flags
+int32
+CRunningScript::CommandSetCharUsePednodeSeekFlags(int32 command)
+{
+	CollectParameters(&m_nIp, 4);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (ScriptParams[1]) {
+		pPed->ClearNextPathNode();
+		pPed->bUsePedNodeSeek = true;
+		pPed->m_seek.SetDistances(2, 15);
+	} else {
+		pPed->bUsePedNodeSeek = false;
+		pPed->m_seek.SetDistances(15, 30);
+	}
+	if (ScriptParams[2])
+		pPed->bUsesPathSeek = true;
+	else
+		pPed->bUsesPathSeek = false;
+	if (ScriptParams[3])
+		pPed->bUsesFollowPathSeek = true;
+	else
+		pPed->bUsesFollowPathSeek = false;
+	return 0;
+}
+
+// 4E4 SET_CHAR_FLAG1C833
+int32
+CRunningScript::CommandSetCharFlag1c833(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (ScriptParams[1])
+		pPed->bUnk1C8_33 = true;
+	else
+		pPed->bUnk1C8_33 = false;
 	return 0;
 }
 
@@ -1929,6 +2035,19 @@ CRunningScript::CommandDetachCharFromCar(int32 command)
 	return 0;
 }
 
+// 2B8 SET_CHAR_STAY_IN_HEADING
+int32
+CRunningScript::CommandSetCharStayInHeading(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (pPed && pPed->m_attachedTo && pPed->IsPlayer()) {
+		((CPlayerPed *)pPed)->m_fAttachedCamMaxAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
+		((CPlayerPed *)pPed)->m_fAttachedCamMinAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
+	}
+	return 0;
+}
+
 // 2BA CLEAR_CHAR_LAST_WEAPON_DAMAGE
 int32
 CRunningScript::CommandClearCharLastWeaponDamage(int32 command)
@@ -2105,6 +2224,24 @@ CRunningScript::CommandRemoveAllCharWeapons(int32 command)
 	}
 	pPed->ClearWeapons();
 	pPed->bIsAimingGun = false;
+	return 0;
+}
+
+// 42A REMOVE_WEAPON_FROM_CHAR
+// name: Sanny Builder library
+int32
+CRunningScript::CommandRemoveCharWeaponInSlot(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (!pPed->IsPlayer()) {
+		pPed->SetVehicleAnim(nil);
+		pPed->RestartNonPartialAnims();
+		RslAnimBlendElementGroupRemoveAllAssociations(pPed->GetClump());
+		pPed->m_animGroup = ASSOCGRP_STD;
+		pPed->AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE);
+	}
+	pPed->m_weapons[ScriptParams[1]].Shutdown();
 	return 0;
 }
 
@@ -2930,6 +3067,40 @@ CRunningScript::CommandGetRandomCharInAreaAnyType(int32 command)
 	return 0;
 }
 
+// 419 GET_RANDOM_CHAR_ON_FOOT_IN_AREA
+// name: Sanny Builder library
+int32
+CRunningScript::CommandGetAnyCharInArea(int32 command)
+{
+	float playerZ;
+	CPed *pPed;
+	CollectParameters(&m_nIp, 4);
+	float infX = GET_FLOAT_PARAM(0);
+	float infY = GET_FLOAT_PARAM(1);
+	float supX = GET_FLOAT_PARAM(2);
+	float supY = GET_FLOAT_PARAM(3);
+	int32 i = CPools::GetPedPool()->GetSize();
+	playerZ = FindPlayerCoors().z;
+	int32 ped_handle = -1;
+	while (i-- && ped_handle == -1) {
+		pPed = CPools::GetPedPool()->GetSlot(i);
+		if (pPed && pPed->bRemoveFromWorld == false && !pPed->IsPlayer() && !pPed->bFadeOut &&
+			pPed->m_nWaitState == WAITSTATE_FALSE && !pPed->InVehicle() && pPed->IsWithinArea(infX, infY, supX, supY) &&
+			playerZ - PED_FIND_Z_OFFSET <= pPed->GetPosition().z &&
+			playerZ + PED_FIND_Z_OFFSET >= pPed->GetPosition().z) {
+			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
+			CTheScripts::LastRandomPedId = ped_handle;
+			pPed->SetCharCreatedBy(MISSION_CHAR);
+			pPed->bRespondsToThreats = false;
+			if (m_bIsMissionScript)
+				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR, this);
+		}
+	}
+	ScriptParams[0] = ped_handle;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 // 3A5 SET_CHAR_FLAG_1A4_0
 // name: Sanny Builder library
 int32
@@ -2966,6 +3137,23 @@ CRunningScript::CommandSetCharEvasiveDive(int32 command)
 	CVehicle *car = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	pPed->bRespondsToThreats = true;
 	pPed->SetEvasiveDive(car, 1);
+	return 0;
+}
+
+// 429 GET_CHAR_POINTED_GUN_AT: the ped at which a ped points its gun, or -1
+// name: Sanny Builder library
+int32
+CRunningScript::CommandGetCharCharIsTargetting(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	ScriptParams[0] = -1;
+	if (pPed) {
+		CEntity *pTarget = pPed->m_pPointGunAt;
+		if (pTarget && pTarget->IsPed())
+			ScriptParams[0] = CPools::GetPedPool()->GetIndex((CPed *)pTarget);
+	}
+	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 
@@ -3088,194 +3276,6 @@ CRunningScript::CommandIsCharWanderPathClear(int32 command)
 	z = GET_FLOAT_PARAM(3);
 	bResult = CWorld::IsWanderPathClear(pPed->GetPosition(), CVector(x, y, z), GET_FLOAT_PARAM(4), 4);
 	UpdateCompareFlag(bResult != false);
-	return 0;
-}
-
-// 423 SET_CHAR_COORDINATES_NO_LOAD
-// Sanny Builder library: SET_CHAR_COORDINATES_NO_OFFSET
-int32
-CRunningScript::CommandSetCharCoordinatesNoLoad(int32 command)
-{
-	CollectParameters(&m_nIp, 4);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	float x = GET_FLOAT_PARAM(1);
-	float y = GET_FLOAT_PARAM(2);
-	float z = GET_FLOAT_PARAM(3);
-	z = GetGroundZ(x, y, z);
-	SetCharCoordinates(this, pPed, x, y, z, m_abScriptName, true);
-	return 0;
-}
-
-// 0D4 IS_CHAR_TOUCHING_OBJECT
-int32
-CRunningScript::CommandIsCharTouchingObject(int32 command)
-{
-	CPed *pPed;
-	bool bResult;
-	CollectParameters(&m_nIp, 2);
-	pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-	if (pPed->InVehicle() && pPed->m_pMyVehicle)
-		bResult = pPed->m_pMyVehicle->GetHasCollidedWith(pObject) != false;
-	else
-		bResult = pPed->GetHasCollidedWith(pObject) != false;
-	UpdateCompareFlag(bResult != false);
-	return 0;
-}
-
-// 4C3 CLEAR_THREATS_OF_PED_TYPE
-// name: Sanny Builder library
-int32
-CRunningScript::CommandClearAllThreatsForPedType(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CPedType::SetThreats(ScriptParams[0], 0);
-	return 0;
-}
-
-// 4B6 SET_CHAR_USES_FOLLOW_PATH_SEEK
-int32
-CRunningScript::CommandSetCharUsesFollowPathSeek(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (ScriptParams[1])
-		pPed->bUsesFollowPathSeek = true;
-	else
-		pPed->bUsesFollowPathSeek = false;
-	return 0;
-}
-
-// 4B7 SET_CHAR_USES_PATH_SEEK
-int32
-CRunningScript::CommandSetCharUsesPathSeek(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (ScriptParams[1])
-		pPed->bUsesPathSeek = true;
-	else
-		pPed->bUsesPathSeek = false;
-	return 0;
-}
-
-// 4B9 SET_CHAR_USE_PEDNODE_SEEK_FLAGS: like SET_CHAR_USE_PEDNODE_SEEK, with two more flags
-int32
-CRunningScript::CommandSetCharUsePednodeSeekFlags(int32 command)
-{
-	CollectParameters(&m_nIp, 4);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (ScriptParams[1]) {
-		pPed->ClearNextPathNode();
-		pPed->bUsePedNodeSeek = true;
-		pPed->m_seek.SetDistances(2, 15);
-	} else {
-		pPed->bUsePedNodeSeek = false;
-		pPed->m_seek.SetDistances(15, 30);
-	}
-	if (ScriptParams[2])
-		pPed->bUsesPathSeek = true;
-	else
-		pPed->bUsesPathSeek = false;
-	if (ScriptParams[3])
-		pPed->bUsesFollowPathSeek = true;
-	else
-		pPed->bUsesFollowPathSeek = false;
-	return 0;
-}
-
-// 4E4 SET_CHAR_FLAG1C833
-int32
-CRunningScript::CommandSetCharFlag1c833(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (ScriptParams[1])
-		pPed->bUnk1C8_33 = true;
-	else
-		pPed->bUnk1C8_33 = false;
-	return 0;
-}
-
-// 2B8 SET_CHAR_STAY_IN_HEADING
-int32
-CRunningScript::CommandSetCharStayInHeading(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (pPed && pPed->m_attachedTo && pPed->IsPlayer()) {
-		((CPlayerPed *)pPed)->m_fAttachedCamMaxAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
-		((CPlayerPed *)pPed)->m_fAttachedCamMinAlpha = DEGTORAD(GET_FLOAT_PARAM(1));
-	}
-	return 0;
-}
-
-// 42A REMOVE_WEAPON_FROM_CHAR
-// name: Sanny Builder library
-int32
-CRunningScript::CommandRemoveCharWeaponInSlot(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	if (!pPed->IsPlayer()) {
-		pPed->SetVehicleAnim(nil);
-		pPed->RestartNonPartialAnims();
-		RslAnimBlendElementGroupRemoveAllAssociations(pPed->GetClump());
-		pPed->m_animGroup = ASSOCGRP_STD;
-		pPed->AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE);
-	}
-	pPed->m_weapons[ScriptParams[1]].Shutdown();
-	return 0;
-}
-
-// 419 GET_RANDOM_CHAR_ON_FOOT_IN_AREA
-// name: Sanny Builder library
-int32
-CRunningScript::CommandGetAnyCharInArea(int32 command)
-{
-	float playerZ;
-	CPed *pPed;
-	CollectParameters(&m_nIp, 4);
-	float infX = GET_FLOAT_PARAM(0);
-	float infY = GET_FLOAT_PARAM(1);
-	float supX = GET_FLOAT_PARAM(2);
-	float supY = GET_FLOAT_PARAM(3);
-	int32 i = CPools::GetPedPool()->GetSize();
-	playerZ = FindPlayerCoors().z;
-	int32 ped_handle = -1;
-	while (i-- && ped_handle == -1) {
-		pPed = CPools::GetPedPool()->GetSlot(i);
-		if (pPed && pPed->bRemoveFromWorld == false && !pPed->IsPlayer() && !pPed->bFadeOut &&
-			pPed->m_nWaitState == WAITSTATE_FALSE && !pPed->InVehicle() && pPed->IsWithinArea(infX, infY, supX, supY) &&
-			playerZ - PED_FIND_Z_OFFSET <= pPed->GetPosition().z &&
-			playerZ + PED_FIND_Z_OFFSET >= pPed->GetPosition().z) {
-			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-			CTheScripts::LastRandomPedId = ped_handle;
-			pPed->SetCharCreatedBy(MISSION_CHAR);
-			pPed->bRespondsToThreats = false;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR, this);
-		}
-	}
-	ScriptParams[0] = ped_handle;
-	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-// 429 GET_CHAR_POINTED_GUN_AT: the ped at which a ped points its gun, or -1
-// name: Sanny Builder library
-int32
-CRunningScript::CommandGetCharCharIsTargetting(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CPed *pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	ScriptParams[0] = -1;
-	if (pPed) {
-		CEntity *pTarget = pPed->m_pPointGunAt;
-		if (pTarget && pTarget->IsPed())
-			ScriptParams[0] = CPools::GetPedPool()->GetIndex((CPed *)pTarget);
-	}
-	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 

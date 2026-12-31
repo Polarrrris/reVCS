@@ -4,26 +4,6 @@
 
 float floorf(float x);
 
-cTextRect::cTextRect()
-{
-	left = 1000000.0f;
-	right = -1000000.0f;
-	bottom = -1000000.0f;
-	top = 1000000.0f;
-}
-cTextRect::cTextRect(float l, float t, float r, float b)
-{
-	left = l;
-	top = t;
-	right = r;
-	bottom = b;
-}
-void
-sFontGlyph::SetWidth(int16 w)
-{
-	width = w;
-}
-
 static sFontList *gFonts = nil; // 0x48A1D8
 static int32 gStyle = 0; // 0x48A1DC
 static cColour gColour(255, 255, 255, 255); // 0x711F30

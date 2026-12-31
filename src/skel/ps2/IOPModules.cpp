@@ -149,6 +149,12 @@ FindIOPModule(const char *name, char *path)
 	return false;
 }
 
+bool
+unk_10AFA8()
+{
+	return true;
+} // not called by anything
+
 extern "C" void
 InitIOPModules(int32 mode, int32 reboot, const char *directories, const char *device)
 {
@@ -259,9 +265,3 @@ CallIOPLoadCallback(int32 arg)
 {
 	return gIOPLoadCallback(arg);
 }
-
-bool
-unk_10AFA8()
-{
-	return true;
-} // not called by anything

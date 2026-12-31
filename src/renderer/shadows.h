@@ -123,7 +123,7 @@ public:
 		CPed *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY);
 	static void StoreShadowForPedObject(
 		CEntity *ped, float displacementX, float displacementY, float frontX, float frontY, float sideX, float sideY);
-	// gone in VCS; still declared for EntityEffects.cpp
+	// gone in VCS; still declared for Coronas.cpp
 	static void StoreShadowForPole(
 		CEntity *entity, float offsetX, float offsetY, float offsetZ, float poleHeight, float poleWidth, uint32 id);
 	static void SetRenderModeForShadowType(uint8 type);

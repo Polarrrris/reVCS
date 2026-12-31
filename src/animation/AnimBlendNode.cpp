@@ -1,5 +1,6 @@
 // CAnimBlendNode (0x2805D0-0x281350). Shape after animation/AnimBlendNode.cpp of reVC, code from LCS
 #include "animblend.h"
+
 void InitSlerp(const CQuaternion &q1, const CQuaternion &q2, float *theta, float *invSin);
 
 void
@@ -257,35 +258,4 @@ CAnimBlendNode::GetSequence()
 		CStreaming::CheckPointer(&sequence);
 		return sequence;
 	}
-}
-
-// the rotation turned over to the other side of the body; the root and the pelvis have other axes than the rest.
-// 0x2F1D38, far behind this file
-CQuaternion
-GetMirroredRotation(CAnimBlendSequence *sequence, KeyFrame *frame)
-{
-	CQuaternion q = frame->rotation;
-	if (sequence->boneTag == 0) {
-		CQuaternion r;
-		q.y = -q.y;
-		q.w = -q.w;
-		r.x = -q.y;
-		r.y = q.x;
-		r.z = q.w;
-		r.w = -q.z;
-		return r;
-	}
-	if (sequence->boneTag == 1) {
-		CQuaternion r;
-		q.w = -q.w;
-		q.z = -q.z;
-		r.x = -q.w;
-		r.y = q.z;
-		r.z = -q.y;
-		r.w = q.x;
-		return r;
-	}
-	q.z = -q.z;
-	q.w = -q.w;
-	return q;
 }

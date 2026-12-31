@@ -466,6 +466,15 @@ CCivilianPed::EnterVacantNearbyCars()
 	}
 }
 
+bool
+CCivilianPed::IsOnStealWishList(int32 model) // 0x266198
+{
+	for (int32 i = 0; i < 16; i++)
+		if (model == m_nStealWishList[i])
+			return true;
+	return false;
+}
+
 static inline bool
 IsDrowning(CPed *ped)
 {
@@ -670,4 +679,22 @@ CCivilianPed::CivilianAI()
 			break;
 		}
 	}
+}
+
+bool
+CPed::RunToReportCrime(eCrimeType crimeToReport)
+{
+	if (m_nPedState != PED_SEEK_POS) {
+		CVector pos = GetPosition();
+		int32 phoneId = gPhoneInfo.FindNearestFreePhone(&pos);
+		if (phoneId != -1 && gPhoneInfo.m_aPhones[phoneId].m_nState == PHONE_STATE_FREE) {
+			bRunningToPhone = true;
+			SetMoveState(PEDMOVE_RUN);
+			SetSeek(CVector(gPhoneInfo.m_aPhones[phoneId].m_vecPos), 0.3f);
+			m_phoneId = phoneId;
+			m_crimeToReportOnPhone = crimeToReport;
+			return true;
+		}
+	}
+	return false;
 }

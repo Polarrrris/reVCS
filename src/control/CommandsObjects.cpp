@@ -34,6 +34,58 @@ CRunningScript::CommandCreateObject(int32 command)
 	return 0;
 }
 
+// 43E CREATE_PROJECTILE
+// name: Sanny Builder library
+int32
+CRunningScript::CommandFireProjectileFromChar(int32 command)
+{
+	CPed *pPed;
+	CollectParameters(&m_nIp, 7);
+	eWeaponType weapon = (eWeaponType)ScriptParams[0];
+	float x = GET_FLOAT_PARAM(1);
+	float y = GET_FLOAT_PARAM(2);
+	float z = GET_FLOAT_PARAM(3);
+	z = GetGroundZ(x, y, z);
+	float angle = GET_FLOAT_PARAM(4);
+	int32 handle = *(int32 *)&ScriptParams[5];
+	pPed = handle != -1 ? CPools::GetPedPool()->GetAt(handle) : nil;
+	bool flag = *(bool *)&ScriptParams[6];
+	int32 index = CProjectileInfo::AddProjectile(nil, weapon, CVector(x, y, z), angle, flag);
+	ScriptParams[0] = index;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
+// 43F REMOVE_PROJECTILE
+// Sanny Builder library: REMOVE_PROJECTILE_DO_EXPLOSION
+int32
+CRunningScript::CommandRemoveProjectile(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CProjectileInfo::RemoveProjectile(ScriptParams[0], ScriptParams[1] != 0);
+	return 0;
+}
+
+// 440 IS_PROJECTILE_OF_TYPE
+// Sanny Builder library: IS_PROJECTILE_OF_TYPE_WEAPON_TYPE
+int32
+CRunningScript::CommandIsProjectileOfType(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	UpdateCompareFlag((gaProjectileInfo[ScriptParams[0]].m_eWeaponType == ScriptParams[1]) != false);
+	return 0;
+}
+
+// 441 IS_PROJECTILE_ACTIVE
+// Sanny Builder library: IS_PROJECTILE_DESTROYED
+int32
+CRunningScript::CommandIsProjectileActive(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	UpdateCompareFlag(gaProjectileInfo[ScriptParams[0]].m_bInUse);
+	return 0;
+}
+
 // 93 DELETE_OBJECT
 int32
 CRunningScript::CommandDeleteObject(int32 command)
@@ -364,6 +416,120 @@ CRunningScript::CommandSlideObject(int32 command)
 	return 0;
 }
 
+// 4F1 SLIDE_OBJECT_RELATIVE: like SLIDE_OBJECT, with the distances in the space of the object
+int32
+CRunningScript::CommandSlideObjectRelative(int32 command)
+{
+	CVector cp1, cp2, cp3, cp4;
+	CVector min, max;
+	CMatrix tmp_matrix;
+	CVector pos;
+	CObject *pObject;
+	float infX, infY, supX, supY;
+	float x, y, z;
+	int16 collisions;
+	bool bResult;
+	CollectParameters(&m_nIp, 8);
+	pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	float targetX = GET_FLOAT_PARAM(1);
+	float targetY = GET_FLOAT_PARAM(2);
+	float targetZ = GET_FLOAT_PARAM(3);
+	CVector slide;
+	float slideX = GET_FLOAT_PARAM(4);
+	float slideY = GET_FLOAT_PARAM(5);
+	float slideZ = GET_FLOAT_PARAM(6);
+	slide.x = slideX;
+	slide.y = slideY;
+	slide.z = slideZ;
+	slide.w = 0.0f;
+	CMatrix rotation;
+	//! @bug the position is not taken out, so that it is added to the distances
+	*(RslMatrix *)&rotation = *(RslMatrix *)pObject;
+	slide = rotation * slide;
+	slideX = Abs(slide.x);
+	slideY = Abs(slide.y);
+	slideZ = Abs(slide.z);
+	pos = pObject->GetPosition();
+	if (pos.x == targetX && pos.y == targetY && pos.z == targetZ)
+		bResult = true;
+	else {
+		float diffX = pos.x - targetX;
+		float diffY = pos.y - targetY;
+		float diffZ = pos.z - targetZ;
+		if (diffX >= 0.0f) {
+			if (slideX < diffX)
+				pos.x -= slideX;
+			else
+				pos.x = targetX;
+		} else {
+			diffX = -diffX;
+			if (slideX < diffX)
+				pos.x += slideX;
+			else
+				pos.x = targetX;
+		}
+		if (diffY >= 0.0f) {
+			if (slideY < diffY)
+				pos.y -= slideY;
+			else
+				pos.y = targetY;
+		} else {
+			diffY = -diffY;
+			if (slideY < diffY)
+				pos.y += slideY;
+			else
+				pos.y = targetY;
+		}
+		if (diffZ >= 0.0f) {
+			if (slideZ < diffZ)
+				pos.z -= slideZ;
+			else
+				pos.z = targetZ;
+		} else {
+			diffZ = -diffZ;
+			if (slideZ < diffZ)
+				pos.z += slideZ;
+			else
+				pos.z = targetZ;
+		}
+		bool obstacleInPath = false;
+		if (ScriptParams[7] != 0) {
+			tmp_matrix = *pObject;
+			tmp_matrix.px = pos.x;
+			tmp_matrix.py = pos.y;
+			tmp_matrix.pz = pos.z;
+			min = pObject->GetColModel()->boundingBox.min;
+			max = pObject->GetColModel()->boundingBox.max;
+			cp1 = CVector(min.x, min.y, min.z);
+			cp2 = CVector(max.x, min.y, max.z);
+			cp3 = CVector(max.x, max.y, min.z);
+			cp4 = CVector(min.x, max.y, max.z);
+			cp1 = tmp_matrix * cp1;
+			cp2 = tmp_matrix * cp2;
+			cp3 = tmp_matrix * cp3;
+			cp4 = tmp_matrix * cp4;
+			infX = FMin(FMin(FMin(cp1.x, cp2.x), cp3.x), cp4.x);
+			supX = FMax(FMax(FMax(cp1.x, cp2.x), cp3.x), cp4.x);
+			infY = FMin(FMin(FMin(cp1.y, cp2.y), cp3.y), cp4.y);
+			supY = FMax(FMax(FMax(cp1.y, cp2.y), cp3.y), cp4.y);
+			CWorld::FindObjectsIntersectingAngledCollisionBox(pObject->GetColModel()->boundingBox, tmp_matrix, pos,
+				infX, infY, supX, supY, &collisions, 2, nil, false, true, true, false, false);
+			if (collisions > 0)
+				obstacleInPath = true;
+		}
+		if (obstacleInPath)
+			bResult = true;
+		else {
+			pObject->Teleport(pos);
+			bResult = false;
+			if (pos.x == targetX && pos.y == targetY && pos.z == targetZ)
+				bResult = true;
+		}
+	}
+	UpdateCompareFlag(bResult != false);
+	return 0;
+}
+
 // 211 PLACE_OBJECT_RELATIVE_TO_CAR
 int32
 CRunningScript::CommandPlaceObjectRelativeToCar(int32 command)
@@ -616,6 +782,29 @@ CRunningScript::CommandHasObjectCollidedWithAnything(int32 command)
 	CollectParameters(&m_nIp, 1);
 	pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	UpdateCompareFlag(pObject->m_nCollisionRecords != 0);
+	return 0;
+}
+
+// 4B8 HAS_OBJECT_COLLIDED_WITH_CAR
+// Sanny Builder library: HAS_OBJECT_COLLIDED_WITH_CAR_CAR
+int32
+CRunningScript::CommandHasObjectCollidedWithCar(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	UpdateCompareFlag(pObject->GetHasCollidedWith(pVehicle) != false);
+	return 0;
+}
+
+// 4BA SET_OBJECT_UNK136
+// name: Sanny Builder library
+int32
+CRunningScript::CommandResetObjectNumCollidedEntities(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	pObject->m_nCollisionRecords = 0;
 	return 0;
 }
 
@@ -905,81 +1094,6 @@ CRunningScript::CommandIsObjectInArea2d(int32 command)
 	return 0;
 }
 
-// 43E CREATE_PROJECTILE
-// name: Sanny Builder library
-int32
-CRunningScript::CommandFireProjectileFromChar(int32 command)
-{
-	CPed *pPed;
-	CollectParameters(&m_nIp, 7);
-	eWeaponType weapon = (eWeaponType)ScriptParams[0];
-	float x = GET_FLOAT_PARAM(1);
-	float y = GET_FLOAT_PARAM(2);
-	float z = GET_FLOAT_PARAM(3);
-	z = GetGroundZ(x, y, z);
-	float angle = GET_FLOAT_PARAM(4);
-	int32 handle = *(int32 *)&ScriptParams[5];
-	pPed = handle != -1 ? CPools::GetPedPool()->GetAt(handle) : nil;
-	bool flag = *(bool *)&ScriptParams[6];
-	int32 index = CProjectileInfo::AddProjectile(nil, weapon, CVector(x, y, z), angle, flag);
-	ScriptParams[0] = index;
-	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-// 43F REMOVE_PROJECTILE
-// Sanny Builder library: REMOVE_PROJECTILE_DO_EXPLOSION
-int32
-CRunningScript::CommandRemoveProjectile(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CProjectileInfo::RemoveProjectile(ScriptParams[0], ScriptParams[1] != 0);
-	return 0;
-}
-
-// 440 IS_PROJECTILE_OF_TYPE
-// Sanny Builder library: IS_PROJECTILE_OF_TYPE_WEAPON_TYPE
-int32
-CRunningScript::CommandIsProjectileOfType(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	UpdateCompareFlag((gaProjectileInfo[ScriptParams[0]].m_eWeaponType == ScriptParams[1]) != false);
-	return 0;
-}
-
-// 441 IS_PROJECTILE_ACTIVE
-// Sanny Builder library: IS_PROJECTILE_DESTROYED
-int32
-CRunningScript::CommandIsProjectileActive(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	UpdateCompareFlag(gaProjectileInfo[ScriptParams[0]].m_bInUse);
-	return 0;
-}
-
-// 4B8 HAS_OBJECT_COLLIDED_WITH_CAR
-// Sanny Builder library: HAS_OBJECT_COLLIDED_WITH_CAR_CAR
-int32
-CRunningScript::CommandHasObjectCollidedWithCar(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	UpdateCompareFlag(pObject->GetHasCollidedWith(pVehicle) != false);
-	return 0;
-}
-
-// 4BA SET_OBJECT_UNK136
-// name: Sanny Builder library
-int32
-CRunningScript::CommandResetObjectNumCollidedEntities(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	pObject->m_nCollisionRecords = 0;
-	return 0;
-}
-
 // 421 GET_RANDOM_OBJECT_IN_AREA
 // name: Sanny Builder library
 int32
@@ -1141,119 +1255,5 @@ CRunningScript::CommandSetObjectRenderWithAlpha(int32 command)
 	CollectParameters(&m_nIp, 1);
 	CObject *pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	pObject->bRenderWithAlpha = true;
-	return 0;
-}
-
-// 4F1 SLIDE_OBJECT_RELATIVE: like SLIDE_OBJECT, with the distances in the space of the object
-int32
-CRunningScript::CommandSlideObjectRelative(int32 command)
-{
-	CVector cp1, cp2, cp3, cp4;
-	CVector min, max;
-	CMatrix tmp_matrix;
-	CVector pos;
-	CObject *pObject;
-	float infX, infY, supX, supY;
-	float x, y, z;
-	int16 collisions;
-	bool bResult;
-	CollectParameters(&m_nIp, 8);
-	pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-	float targetX = GET_FLOAT_PARAM(1);
-	float targetY = GET_FLOAT_PARAM(2);
-	float targetZ = GET_FLOAT_PARAM(3);
-	CVector slide;
-	float slideX = GET_FLOAT_PARAM(4);
-	float slideY = GET_FLOAT_PARAM(5);
-	float slideZ = GET_FLOAT_PARAM(6);
-	slide.x = slideX;
-	slide.y = slideY;
-	slide.z = slideZ;
-	slide.w = 0.0f;
-	CMatrix rotation;
-	//! @bug the position is not taken out, so that it is added to the distances
-	*(RslMatrix *)&rotation = *(RslMatrix *)pObject;
-	slide = rotation * slide;
-	slideX = Abs(slide.x);
-	slideY = Abs(slide.y);
-	slideZ = Abs(slide.z);
-	pos = pObject->GetPosition();
-	if (pos.x == targetX && pos.y == targetY && pos.z == targetZ)
-		bResult = true;
-	else {
-		float diffX = pos.x - targetX;
-		float diffY = pos.y - targetY;
-		float diffZ = pos.z - targetZ;
-		if (diffX >= 0.0f) {
-			if (slideX < diffX)
-				pos.x -= slideX;
-			else
-				pos.x = targetX;
-		} else {
-			diffX = -diffX;
-			if (slideX < diffX)
-				pos.x += slideX;
-			else
-				pos.x = targetX;
-		}
-		if (diffY >= 0.0f) {
-			if (slideY < diffY)
-				pos.y -= slideY;
-			else
-				pos.y = targetY;
-		} else {
-			diffY = -diffY;
-			if (slideY < diffY)
-				pos.y += slideY;
-			else
-				pos.y = targetY;
-		}
-		if (diffZ >= 0.0f) {
-			if (slideZ < diffZ)
-				pos.z -= slideZ;
-			else
-				pos.z = targetZ;
-		} else {
-			diffZ = -diffZ;
-			if (slideZ < diffZ)
-				pos.z += slideZ;
-			else
-				pos.z = targetZ;
-		}
-		bool obstacleInPath = false;
-		if (ScriptParams[7] != 0) {
-			tmp_matrix = *pObject;
-			tmp_matrix.px = pos.x;
-			tmp_matrix.py = pos.y;
-			tmp_matrix.pz = pos.z;
-			min = pObject->GetColModel()->boundingBox.min;
-			max = pObject->GetColModel()->boundingBox.max;
-			cp1 = CVector(min.x, min.y, min.z);
-			cp2 = CVector(max.x, min.y, max.z);
-			cp3 = CVector(max.x, max.y, min.z);
-			cp4 = CVector(min.x, max.y, max.z);
-			cp1 = tmp_matrix * cp1;
-			cp2 = tmp_matrix * cp2;
-			cp3 = tmp_matrix * cp3;
-			cp4 = tmp_matrix * cp4;
-			infX = FMin(FMin(FMin(cp1.x, cp2.x), cp3.x), cp4.x);
-			supX = FMax(FMax(FMax(cp1.x, cp2.x), cp3.x), cp4.x);
-			infY = FMin(FMin(FMin(cp1.y, cp2.y), cp3.y), cp4.y);
-			supY = FMax(FMax(FMax(cp1.y, cp2.y), cp3.y), cp4.y);
-			CWorld::FindObjectsIntersectingAngledCollisionBox(pObject->GetColModel()->boundingBox, tmp_matrix, pos,
-				infX, infY, supX, supY, &collisions, 2, nil, false, true, true, false, false);
-			if (collisions > 0)
-				obstacleInPath = true;
-		}
-		if (obstacleInPath)
-			bResult = true;
-		else {
-			pObject->Teleport(pos);
-			bResult = false;
-			if (pos.x == targetX && pos.y == targetY && pos.z == targetZ)
-				bResult = true;
-		}
-	}
-	UpdateCompareFlag(bResult != false);
 	return 0;
 }

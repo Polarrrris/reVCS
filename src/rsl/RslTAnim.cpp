@@ -1,6 +1,23 @@
 // 0x3332D8 - 0x333844: RslTAnim (RpHAnim of RenderWare)
 #include "rsllib.h"
 
+RslSkin *
+RslSkinGeometryGetSkin(RslGeometry *geometry)
+{
+	return geometry->skin;
+}
+RslGeometry *
+RslSkinGeometrySetSkin(RslGeometry *geometry, RslSkin *skin)
+{
+	geometry->skin = skin;
+	return geometry;
+}
+int32
+RslSkinGetNumBones(RslSkin *skin)
+{
+	return skin->numBones;
+}
+
 RslTAnimTree *
 RslTAnimTreeCreate(int32 numNodes, uint32 *nodeFlags, int32 *nodeIDs, RslTAnimTreeFlag flags)
 {
@@ -136,6 +153,19 @@ RslTAnimTreeUpdateMatrices(RslTAnimTree *tree)
 	return 1;
 }
 
+RslTAnimAnimation *
+RslTAnimAnimationDestroy(RslTAnimAnimation *anim)
+{
+	delete[] (uint8 *)anim;
+	return nil;
+}
+
+RslMatrix *
+RslSkinGetSkinToBoneMatrices(RslSkin *skin)
+{
+	return skin->skinToBoneMatrices;
+}
+
 RslTAnimTree *
 RslTAnimFrameGetTree(RslNode *node)
 {
@@ -149,9 +179,15 @@ RslTAnimTreeSetCurrentAnim(RslTAnimTree *tree, RslTAnimAnimation *anim)
 	return 1;
 }
 
-RslTAnimAnimation *
-RslTAnimAnimationDestroy(RslTAnimAnimation *anim)
+RslTAnimTree *
+RslSkinElementGetTAnimTree(const RslElement *element)
 {
-	delete[] (uint8 *)anim;
-	return nil;
+	return element->animTree;
+}
+
+RslElement *
+RslSkinElementSetTAnimTree(RslElement *element, RslTAnimTree *tree) // 0x333850
+{
+	RslElementSetTAnimTree(element, tree);
+	return element;
 }

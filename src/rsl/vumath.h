@@ -1,5 +1,6 @@
-// Vectors and matrices of the display library. The originals are VU0 code; VuMath.cpp has plain C++ that computes the
-// same. tNoise, Transform and the operators in Noise.cpp are the same functions
+// Vectors and matrices of the display library. The originals are VU0 code; VuMatrixOps.cpp, VuVectorOps.cpp and
+// VuTest.cpp have plain C++ that computes the same. tNoise, Transform and the operators in Noise.cpp are the same
+// functions
 #pragma once
 #include "vector.h"
 #include "rsl.h"

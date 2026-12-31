@@ -21,23 +21,6 @@ ToLower(int32 c)
 #endif
 CEntity *GetEntityOfScriptHandle(int32 handle);
 
-sModelPoint *
-cModelPoints::Find(int32 list, int32 nth, int32 type, int32 number, int32 letter)
-{
-	sList *pList = &data->lists[list];
-	int32 found = 0;
-	for (int32 i = 0; i < pList->num; i++) {
-		sModelPoint *pPoint = pList->GetPoint(i);
-		if (pPoint->type == type && (pPoint->number == number || number < 0) &&
-			(ToLower(pPoint->letter) == ToLower(letter) || letter < 0)) {
-			if (found == nth)
-				return pPoint;
-			found++;
-		}
-	}
-	return nil;
-}
-
 inline int32
 cModelPoints::Count(int32 list, int32 type, int32 number)
 {

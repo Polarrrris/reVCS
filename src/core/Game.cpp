@@ -71,8 +71,8 @@
 #include "skidmarks.h"
 #include "empire.h"
 #include "audiomanager.h"
-extern CTempColModels *gpTempColModels;
 
+extern CTempColModels *gpTempColModels;
 void ResetLoadingScreenBar();
 // 1f5270, the tables call it CMenuManager::MessageScreen
 void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 unused);
@@ -88,7 +88,6 @@ void DebugInitTextBuffer();  // 1f2ea8
 uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
 void unk_18B718(int32);   // empty
 void unk_2E2A58();   // empty
-
 extern bool b_FoundRecentSavedGameWantToLoad;
 extern bool gbLoadCancelled;  // 3da198, name ours
 extern bool4 gMemoryStickLoadOK; // 0x486DF0
@@ -115,6 +114,12 @@ RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
 void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
 extern int32 gbInitialisingLanguage; // 3d5084, in Main.cpp
 GlobalScene Scene; // 3d9920
+
+void
+unk_3B99C0()
+{
+	char text[288];
+} // 0x3B99C0, not used
 
 // 0x2FAC78
 bool

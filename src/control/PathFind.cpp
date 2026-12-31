@@ -29,25 +29,6 @@ uint8 aSpawnRates[] = { 0, 4, 7, 15 }; // 0x487498, name ours: the four values o
 
 inline int32 RandomIndex(int32 n);
 
-void
-CPathFind::FindNodesOfLink(CCarPathLink *link, uint16 *i, CCarPathLinkNodes *result)
-{
-	int32 linkId = link - m_carPathLinks;
-	result->link = link;
-	result->linkId = linkId;
-	result->nodeId1 = link->pathNodeIndex;
-	result->node1 = &m_pathNodes[result->nodeId1];
-	for (*i = 0; *i < result->node1->numLinks; (*i)++) {
-		if (m_carPathConnections[result->node1->firstLink + *i] == result->linkId) {
-			result->nodeId2 = ConnectedNode(result->node1->firstLink + *i);
-			result->node2 = &m_pathNodes[result->nodeId2];
-			return;
-		}
-	}
-	result->nodeId2 = 0;
-	result->node2 = nil;
-}
-
 uint8
 CCarPathLink::GetWidth()
 {
@@ -766,6 +747,25 @@ CPathFind::FindNodeOrientationForCarPlacement(uint32 nodeId)
 }
 
 void
+CPathFind::FindNodesOfLink(CCarPathLink *link, uint16 *i, CCarPathLinkNodes *result)
+{
+	int32 linkId = link - m_carPathLinks;
+	result->link = link;
+	result->linkId = linkId;
+	result->nodeId1 = link->pathNodeIndex;
+	result->node1 = &m_pathNodes[result->nodeId1];
+	for (*i = 0; *i < result->node1->numLinks; (*i)++) {
+		if (m_carPathConnections[result->node1->firstLink + *i] == result->linkId) {
+			result->nodeId2 = ConnectedNode(result->node1->firstLink + *i);
+			result->node2 = &m_pathNodes[result->nodeId2];
+			return;
+		}
+	}
+	result->nodeId2 = 0;
+	result->node2 = nil;
+}
+
+void
 CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
 {
 	for (int32 i = 0; i < m_numCarPathNodes; i++) {
@@ -887,18 +887,6 @@ CPathFind::TestForPedTrafficLight(CPathNode *n1, CPathNode *n2)
 	return false;
 }
 
-bool
-CPathFind::TestCrossesRoad(CPathNode *n1, CPathNode *n2)
-{
-	for (int16 i = 0; i < n1->numLinks; i++)
-		if (&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2) {
-			if (ConnectionCrossesRoad(n1->firstLink + i))
-				return true;
-			return false;
-		}
-	return false;
-}
-
 // 0x26AF98: in the original it lies in PathFind.cpp, between TestForPedTrafficLight and FindNodeCoorsForScript
 bool
 CAutomobile::HasCarStoppedBecauseOfLight()
@@ -932,6 +920,18 @@ CAutomobile::HasCarStoppedBecauseOfLight()
 				return true;
 		}
 	}
+	return false;
+}
+
+bool
+CPathFind::TestCrossesRoad(CPathNode *n1, CPathNode *n2)
+{
+	for (int16 i = 0; i < n1->numLinks; i++)
+		if (&m_pathNodes[ConnectedNode(n1->firstLink + i)] == n2) {
+			if (ConnectionCrossesRoad(n1->firstLink + i))
+				return true;
+			return false;
+		}
 	return false;
 }
 

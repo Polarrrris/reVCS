@@ -1,4 +1,4 @@
-// CPedSeek: the way of a ped, new in VCS (0x17A858 to 0x17C2A8); names ours. The targets lie in CSeekTargetPool, linked
+// CPedSeek: the way of a ped, new in VCS (0x17A830 to 0x17C2DF); names ours. The targets lie in CSeekTargetPool, linked
 // by their indices
 #include "ped.h"
 #include "seektarget.h"

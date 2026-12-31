@@ -339,7 +339,7 @@ public: // size 0x54
 	bool LoadFile(const char *filename, TiXmlEncoding encoding); // 0x388428
 	virtual const char *Parse(const char *p, TiXmlParsingData *data, TiXmlEncoding encoding); // 0x1E47E0
 	TiXmlElement *RootElement() const { return FirstChildElement(); }
-	bool Error() const { return error; }
+	bool Error() const;
 	int TabSize() const { return tabsize; }
 	void ClearError()
 	{

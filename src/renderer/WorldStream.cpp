@@ -90,7 +90,6 @@ SetDiffuse(uint8 r, uint8 g, uint8 b)
 }
 static const float FLT_MAX = 3.402823466e+38f; // 0x4ADB9C
 enum { GU_NEVER, GU_ALWAYS, GU_EQUAL, GU_NOTEQUAL, GU_LESS, GU_LEQUAL, GU_GREATER, GU_GEQUAL };
-
 extern CVector gCurrentViewOffs;
 
 #define SECTOR_WIDTH (125.0f)
@@ -1152,6 +1151,17 @@ cWorldStream::AddSorted(sInstance *instance, int32 pass, int32 alpha, bool old)
 	}
 }
 
+void
+EnableAlphaBlending(int32 on)
+{
+	SetPrimitiveBits(0, 0x40, on);
+} // 0x200760
+void
+EnableTextureMapping(int32 on)
+{
+	SetPrimitiveBits(0, 0x10, on);
+} // 0x200788
+
 inline void
 cWorldStream::RenderIfVisible(sInstance *instance)
 {
@@ -2136,15 +2146,6 @@ cWorldStream::ProcessLightsForEntities()
 		for (int32 i = 0; i < m_level->numSwapBuildings; i++)
 			if (m_level->swapBuildings[i].building)
 				m_level->swapBuildings[i].building->unk_32E750();
-}
-
-cGuList::cGuList()
-{
-	unk_0[0] = 0;
-	unk_0[5] = 0xFF;
-	unk_0[1] = 0;
-	unk_0[2] = 0;
-	unk_0[3] = 0;
 }
 
 //! GUESS: vectors of the C++ library, of what is not known: nothing reads them, only the constructors are left

@@ -115,12 +115,6 @@ CHud::Initialise(void *)
 }
 
 void
-CHud::SetDrawItem(uint8 item, int32 on)
-{
-	m_bDrawItem[item] = on;
-} // place in the file not known
-
-void
 CHud::ReInitialise()
 {
 	for (int32 i = 0; i < NUMBIGMESSAGES; i++)
@@ -1074,6 +1068,12 @@ CHud::SetItemToFlash(int16 item)
 		bar->m_count = 40;
 	}
 }
+
+void
+CHud::SetDrawItem(uint8 item, int32 on)
+{
+	m_bDrawItem[item] = on;
+} // place in the file not known
 
 uint16 *
 CHud::GetLastPrintForeverString()

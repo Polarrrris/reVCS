@@ -1,4 +1,21 @@
 #include "matrix.h"
+
+void
+RotateVector(CQuaternion *q, CVector *v) // 0x404BE0, name ours
+{
+	float x = q->w * v->x + q->y * v->z - q->z * v->y;
+	float y = q->w * v->y - q->x * v->z + q->z * v->x;
+	float z = q->w * v->z + q->x * v->y - q->y * v->x;
+	float w = -(q->x * v->x) - q->y * v->y - q->z * v->z;
+	float ix = -q->x;
+	float iy = -q->y;
+	float iz = -q->z;
+	v->x = w * ix + x * q->w + y * iz - z * iy;
+	v->y = w * iy - x * iz + y * q->w + z * ix;
+	v->z = w * iz + x * iy - y * ix + z * q->w;
+	v->w = 1.0f;
+}
+
 void
 CQuaternion::Set(CVector *axis, float angle)
 {
@@ -149,20 +166,4 @@ CQuaternion::Copy(const CQuaternion &q)
 	y = q.y;
 	z = q.z;
 	w = q.w;
-}
-
-void
-RotateVector(CQuaternion *q, CVector *v) // 0x404BE0, name ours
-{
-	float x = q->w * v->x + q->y * v->z - q->z * v->y;
-	float y = q->w * v->y - q->x * v->z + q->z * v->x;
-	float z = q->w * v->z + q->x * v->y - q->y * v->x;
-	float w = -(q->x * v->x) - q->y * v->y - q->z * v->z;
-	float ix = -q->x;
-	float iy = -q->y;
-	float iz = -q->z;
-	v->x = w * ix + x * q->w + y * iz - z * iy;
-	v->y = w * iy - x * iz + y * q->w + z * ix;
-	v->z = w * iz + x * iy - y * ix + z * q->w;
-	v->w = 1.0f;
 }

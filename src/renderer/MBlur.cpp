@@ -9,13 +9,9 @@
 #include "particle.h"
 #include "main.h"
 #include "mblur.h"
+#include "picture.h"
 
 // not identified
-void DrawGlow(int32, int32, int32, CRGBA colour, float, float);
-void DrawLastPicture(CRGBA colour);
-void unk_32D880(int32 intensity, int32 limit); // in PictureEffects.cpp
-void ClearDepth();
-void WaitForVU1();
 void MakeEnvironmentTexture();
 
 int32 CMBlur::BlurOn = 1;

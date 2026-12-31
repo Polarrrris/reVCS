@@ -275,6 +275,35 @@ CRunningScript::CommandSwitchEmergencyVehicles(int32 command)
 	return 0;
 }
 
+// 4EC EXTINGUISH_FIRE_AT_POINT
+// Sanny Builder library: EXTINGUISH_FIRE_AT_POINT_RADIUS_USE_WATER
+int32
+CRunningScript::CommandExtinguishFireAtPoint(int32 command)
+{
+	float x, y, z;
+	CollectParameters(&m_nIp, 5);
+	x = GET_FLOAT_PARAM(0);
+	y = GET_FLOAT_PARAM(1);
+	z = GET_FLOAT_PARAM(2);
+	z = GetGroundZ(x, y, z);
+	float radius = GET_FLOAT_PARAM(3);
+	if (ScriptParams[4])
+		gFireManager.ExtinguishPointWithWater(CVector(x, y, z), radius);
+	else
+		gFireManager.ExtinguishPoint(CVector(x, y, z), radius);
+	return 0;
+}
+
+// 4EF SET_FLAG_487048
+// name: Sanny Builder library
+int32
+CRunningScript::CommandSetTonightsEvent(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	gScrollBarConcertState = ScriptParams[0];
+	return 0;
+}
+
 // 30B REQUEST_ANIMATION
 int32
 CRunningScript::CommandRequestAnimation(int32 command)
@@ -324,35 +353,6 @@ CRunningScript::CommandUnloadNonStandardPedAnim(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	RemoveScriptAnimBlock(ScriptParams[0]);
-	return 0;
-}
-
-// 4EC EXTINGUISH_FIRE_AT_POINT
-// Sanny Builder library: EXTINGUISH_FIRE_AT_POINT_RADIUS_USE_WATER
-int32
-CRunningScript::CommandExtinguishFireAtPoint(int32 command)
-{
-	float x, y, z;
-	CollectParameters(&m_nIp, 5);
-	x = GET_FLOAT_PARAM(0);
-	y = GET_FLOAT_PARAM(1);
-	z = GET_FLOAT_PARAM(2);
-	z = GetGroundZ(x, y, z);
-	float radius = GET_FLOAT_PARAM(3);
-	if (ScriptParams[4])
-		gFireManager.ExtinguishPointWithWater(CVector(x, y, z), radius);
-	else
-		gFireManager.ExtinguishPoint(CVector(x, y, z), radius);
-	return 0;
-}
-
-// 4EF SET_FLAG_487048
-// name: Sanny Builder library
-int32
-CRunningScript::CommandSetTonightsEvent(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	gScrollBarConcertState = ScriptParams[0];
 	return 0;
 }
 

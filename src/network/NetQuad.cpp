@@ -114,6 +114,13 @@ cNetQuadStates::FindNodes()
 // 0x2B64B0
 CNetQuad::CNetQuad(cNetPedStates *states) : CNetFourWheeler(states) { m_vehicleType = VEHICLE_TYPE_QUAD; }
 CNetQuad::~CNetQuad() {}
+
+void
+CNetQuad::Render()
+{
+	CNetFourWheeler::Render();
+}
+
 void
 CNetQuad::PreRender()
 {
@@ -151,9 +158,4 @@ CNetQuad::PreRender()
 		mat.Translate(pos);
 		mat.UpdateRW();
 	}
-}
-void
-CNetQuad::Render()
-{
-	CNetFourWheeler::Render();
 }

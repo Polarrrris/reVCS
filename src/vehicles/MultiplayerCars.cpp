@@ -3,25 +3,9 @@
 #include "vehicle.h"
 #include "stats.h"
 
-// 3d02dc..3d02e8
+int32 GetLevelOfCompleteness();
 bool gMultiplayerCheat1 = false, gMultiplayerCheat2 = false, gMultiplayerCheat3 = false, gMultiplayerCheat4 = false;
 bool gDeveloperFlag = false; // 0x48A624
-
-// 0 at the start, 1 to 3 after each island, 4 with 100 %
-int32
-GetLevelOfCompleteness()
-{
-	int32 level = 0;
-	if (CStats::IndustrialPassed || gMultiplayerCheat1)
-		level = 1;
-	if (CStats::CommercialPassed || gMultiplayerCheat2)
-		level = 2;
-	if (CStats::SuburbanPassed || gMultiplayerCheat3)
-		level = 3;
-	if (CStats::GetPercentageProgress() >= 100.0f || gMultiplayerCheat4 || gDeveloperFlag)
-		level = 4;
-	return level;
-}
 
 bool
 IsCarAllowedInMultiplayer(uint32 model, bool special)

@@ -51,6 +51,7 @@
 #include "zones.h"
 #include "garages.h"
 #include "game.h"
+
 bool CPlayerPed::bDontAllowWeaponChange = false; // 0x3D9034
 static uint8 playerWeaponAccuracy = 95; // 0x3D904C, name ours
 static float attackButtonDecay = 0.94f; // 0x3D9050, name ours
@@ -153,20 +154,6 @@ CPlayerPed::CPlayerPed(int32 model)
 	InitAimPriorities(this);
 }
 
-CPlayerPed::~CPlayerPed()
-{
-	m_Wanted.ClearCops();
-	delete m_pFight;
-	m_pFight = NULL;
-	if (m_pFreeAimTarget) {
-		CWorld::Remove(m_pFreeAimTarget);
-		gbDeletingObject = true;
-		delete m_pFreeAimTarget;
-		gbDeletingObject = false;
-		m_pFreeAimTarget = NULL;
-	}
-}
-
 static inline cPedFightPlayer *
 GetPlayerFight(CPlayerPed *ped)
 {
@@ -179,6 +166,20 @@ CPlayerPed::SetFightStyles()
 {
 	GetPlayerFight(this)->SetStyle(this);
 	m_fight.SetStyle(this);
+}
+
+CPlayerPed::~CPlayerPed()
+{
+	m_Wanted.ClearCops();
+	delete m_pFight;
+	m_pFight = NULL;
+	if (m_pFreeAimTarget) {
+		CWorld::Remove(m_pFreeAimTarget);
+		gbDeletingObject = true;
+		delete m_pFreeAimTarget;
+		gbDeletingObject = false;
+		m_pFreeAimTarget = NULL;
+	}
 }
 
 void
@@ -1489,43 +1490,6 @@ CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType weapon, bool onlyIfSlotIsEmpty)
 	return true;
 }
 
-bool
-CPlayerPed::SetFirstPersonWeaponMode()
-{
-	bool isSpecial = false;
-	if (GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER) {
-		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
-		isSpecial = true;
-	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_SNIPERRIFLE ||
-		GetWeapon()->GetWeaponType() == WEAPONTYPE_LASERSCOPE) {
-		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
-		isSpecial = true;
-	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNK_38) {
-		TheCamera.SetNewPlayerWeaponMode(46, 0, 0);
-		isSpecial = true;
-	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CAMERA) {
-		TheCamera.SetNewPlayerWeaponMode(47, 0, 0);
-		isSpecial = true;
-	} else
-		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
-	return isSpecial;
-}
-
-void
-CPlayerPed::TurnToTarget()
-{
-	if (m_pPointGunAt == nil)
-		return;
-	CVector dist = GetPosition() - m_pPointGunAt->GetPosition();
-	float angle = atan2f(dist.y, dist.x);
-	if (angle < 0.0f)
-		angle += TWOPI;
-	float heading = angle + HALFPI;
-	if (heading > TWOPI)
-		heading -= TWOPI;
-	m_fRotationDest = heading;
-}
-
 // The opponent of the fight system follows the target of the player; then the pad moves the fight on
 void
 CPlayerPed::ProcessFight(CPad *padUsed)
@@ -1584,6 +1548,28 @@ CPlayerPed::ProcessFight(CPad *padUsed)
 		oldMove != gpFightMoves->GetSpecial(SPECIALMOVE_IDLE) && unk_23ad18() && !InVehicle() &&
 		m_nPedState != PED_DRIVING && m_pMyVehicle == nil)
 		SetIdleAndResetAnim();
+}
+
+bool
+CPlayerPed::SetFirstPersonWeaponMode()
+{
+	bool isSpecial = false;
+	if (GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER) {
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
+		isSpecial = true;
+	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_SNIPERRIFLE ||
+		GetWeapon()->GetWeaponType() == WEAPONTYPE_LASERSCOPE) {
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
+		isSpecial = true;
+	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNK_38) {
+		TheCamera.SetNewPlayerWeaponMode(46, 0, 0);
+		isSpecial = true;
+	} else if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CAMERA) {
+		TheCamera.SetNewPlayerWeaponMode(47, 0, 0);
+		isSpecial = true;
+	} else
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
+	return isSpecial;
 }
 
 // The PS2 game has no multiplayer vehicle lookup.
@@ -1858,6 +1844,21 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 }
 
 void
+CPlayerPed::TurnToTarget()
+{
+	if (m_pPointGunAt == nil)
+		return;
+	CVector dist = GetPosition() - m_pPointGunAt->GetPosition();
+	float angle = atan2f(dist.y, dist.x);
+	if (angle < 0.0f)
+		angle += TWOPI;
+	float heading = angle + HALFPI;
+	if (heading > TWOPI)
+		heading -= TWOPI;
+	m_fRotationDest = heading;
+}
+
+void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 {
 	// a kill frenzy with the detonator grenades lets the player switch to the detonator
@@ -1987,6 +1988,13 @@ CPlayerPed::UpdateCameraWeaponModes(CPad *padUsed)
 }
 
 void
+CPlayerPed::MakeChangesForNewWeapon(int32 slot)
+{
+	if (slot != -1)
+		MakeChangesForNewWeapon(m_weapons[slot].m_eWeaponType);
+}
+
+void
 CPlayerPed::MakeChangesForNewWeapon(eWeaponType weapon)
 {
 	if (GetPedState() == PED_SNIPER_MODE || GetPedState() == PED_ROCKET_MODE) {
@@ -2009,13 +2017,6 @@ CPlayerPed::MakeChangesForNewWeapon(eWeaponType weapon)
 		weaponAnim->flags |= ASSOC_FADEOUTWHENDONE;
 	}
 	TheCamera.ClearPlayerWeaponMode();
-}
-
-void
-CPlayerPed::MakeChangesForNewWeapon(int32 slot)
-{
-	if (slot != -1)
-		MakeChangesForNewWeapon(m_weapons[slot].m_eWeaponType);
 }
 
 void
@@ -2057,59 +2058,6 @@ CPlayerPed::ProcessAnimGroups()
 }
 
 void
-CPlayerPed::ClearWeaponTarget(bool unk)
-{
-	if (m_nPedType == PEDTYPE_PLAYER1) {
-		SetWeaponLockOnTarget(NULL);
-		if (!GetFight(this)->bIsHeld)
-			GetFight(this)->SetOpponent(this, nil, false);
-		TheCamera.ClearPlayerWeaponMode();
-		CWeaponEffects::ClearCrossHair();
-	}
-	ClearPointGunAt();
-	m_bFreeAim = 0;
-	if (!unk)
-		m_pLastTarget = 0;
-	if (bAimsFromVehicle) {
-		m_pLookTarget = NULL;
-		bAimsFromVehicle = false;
-	}
-}
-
-void
-CPlayerPed::RotatePlayerToTrackTarget()
-{
-	if (CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-		return;
-	if (GetPedState() == PED_FIGHT)
-		return;
-	if (GetFight(this)->GetLookMode(this) != 5)
-		return;
-	float maxAngle = DEGTORAD(25.0f);
-	float angleDiff = CGeneral::LimitRadianAngle(m_fRotationCur -
-		atan2f(GetPosition().x - m_pPointGunAt->GetPosition().x, m_pPointGunAt->GetPosition().y - GetPosition().y));
-	if (angleDiff < -maxAngle) {
-		float correction = angleDiff + maxAngle;
-		m_fRotationCur -= correction;
-		m_fRotationDest -= correction;
-	} else if (angleDiff > maxAngle) {
-		float correction = angleDiff - maxAngle;
-		m_fRotationCur -= correction;
-		m_fRotationDest -= correction;
-	}
-}
-
-bool
-CPlayerPed::MovementDisabledBecauseOfTargeting()
-{
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) && m_pPointGunAt)
-		return true;
-	if (m_bFreeAim)
-		return true;
-	return false;
-}
-
-void
 CPlayerPed::SetWantedLevel(int32 level)
 {
 	m_Wanted.SetWantedLevel(level);
@@ -2146,50 +2094,6 @@ CPlayerPed::RunningLand(CPad *padUsed)
 		if (Jumping())
 			RestorePreviousState();
 	}
-}
-
-void
-CPlayerPed::MakeObjectTargettable(int32 handle)
-{
-	for (int32 i = 0; i < 4; i++)
-		if (m_nTargettableObjects[i] == handle)
-			return;
-	for (int32 i = 0; i < 4; i++)
-		if (!CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i])) {
-			m_nTargettableObjects[i] = handle;
-			return;
-		}
-}
-
-bool
-CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
-{
-	if (m_bFreeAim)
-		return false;
-	CVector distVec = target - GetPosition();
-	if (distVec.Magnitude() > CWeaponInfo::GetWeaponInfo(weaponUsed->m_eWeaponType)->m_fRange)
-		return true;
-	return false;
-}
-
-bool
-CPlayerPed::CanIKReachThisTarget(CVector target, CWeapon *weapon, bool zRotImportant)
-{
-	if (zRotImportant) {
-		float angle = CGeneral::LimitRadianAngle(
-			CGeneral::GetRadianAngleBetweenPoints(target.x, target.y, GetPosition().x, GetPosition().y) -
-			m_fRotationCur);
-		if (!CWeaponInfo::GetWeaponInfo(weapon->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) &&
-			Abs(angle) > HALFPI)
-			return false;
-	}
-	if (!CWeaponInfo::GetWeaponInfo(weapon->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
-		float dist = Sqrt(SQR(target.x - GetMatrix().px) + SQR(target.y - GetMatrix().py));
-		bool tooHigh = Abs(target.z - GetMatrix().pz) > dist;
-		if (tooHigh)
-			return false;
-	}
-	return true;
 }
 
 void
@@ -2540,17 +2444,6 @@ CPlayerPed::SetNearbyPedsToInteractWithPlayer()
 	}
 }
 
-bool
-CPlayerPed::HasQuadDamage() const
-{
-	return m_multiplayerFlags & 1;
-}
-
-void
-CPlayerPed::GiveCarHandling(uint32 type)
-{
-}
-
 uint8 *
 CPlayerPed::GetMultiplayerFlags()
 {
@@ -2563,6 +2456,12 @@ CPlayerPed::HasBonus() const
 	if (HasQuadDamage() || HasBonus2() || HasBonus4() || CDarkel::FrenzyOnGoing() || (m_multiplayerFlags >> 4 & 1))
 		return true;
 	return false;
+}
+
+bool
+CPlayerPed::HasQuadDamage() const
+{
+	return m_multiplayerFlags & 1;
 }
 
 bool
@@ -2600,6 +2499,11 @@ CPlayerPed::unk_2394b0(int32 time)
 }
 void
 CPlayerPed::unk_2394b8(int32 time)
+{
+}
+
+void
+CPlayerPed::GiveCarHandling(uint32 type)
 {
 }
 
@@ -2704,9 +2608,113 @@ CPlayerPed::GetInitialFreeAimPosition() const
 }
 
 void
+CPlayerPed::Render()
+{
+	if (!bIsHidden)
+		CPed::Render();
+}
+
+void
 CPlayerPed::CheatWantedLevel(int32 level)
 {
 	m_Wanted.CheatWantedLevel(level);
+}
+
+void
+CPlayerPed::ClearWeaponTarget(bool unk)
+{
+	if (m_nPedType == PEDTYPE_PLAYER1) {
+		SetWeaponLockOnTarget(NULL);
+		if (!GetFight(this)->bIsHeld)
+			GetFight(this)->SetOpponent(this, nil, false);
+		TheCamera.ClearPlayerWeaponMode();
+		CWeaponEffects::ClearCrossHair();
+	}
+	ClearPointGunAt();
+	m_bFreeAim = 0;
+	if (!unk)
+		m_pLastTarget = 0;
+	if (bAimsFromVehicle) {
+		m_pLookTarget = NULL;
+		bAimsFromVehicle = false;
+	}
+}
+
+void
+CPlayerPed::RotatePlayerToTrackTarget()
+{
+	if (CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+		return;
+	if (GetPedState() == PED_FIGHT)
+		return;
+	if (GetFight(this)->GetLookMode(this) != 5)
+		return;
+	float maxAngle = DEGTORAD(25.0f);
+	float angleDiff = CGeneral::LimitRadianAngle(m_fRotationCur -
+		atan2f(GetPosition().x - m_pPointGunAt->GetPosition().x, m_pPointGunAt->GetPosition().y - GetPosition().y));
+	if (angleDiff < -maxAngle) {
+		float correction = angleDiff + maxAngle;
+		m_fRotationCur -= correction;
+		m_fRotationDest -= correction;
+	} else if (angleDiff > maxAngle) {
+		float correction = angleDiff - maxAngle;
+		m_fRotationCur -= correction;
+		m_fRotationDest -= correction;
+	}
+}
+
+bool
+CPlayerPed::MovementDisabledBecauseOfTargeting()
+{
+	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) && m_pPointGunAt)
+		return true;
+	if (m_bFreeAim)
+		return true;
+	return false;
+}
+
+bool
+CPlayerPed::CanIKReachThisTarget(CVector target, CWeapon *weapon, bool zRotImportant)
+{
+	if (zRotImportant) {
+		float angle = CGeneral::LimitRadianAngle(
+			CGeneral::GetRadianAngleBetweenPoints(target.x, target.y, GetPosition().x, GetPosition().y) -
+			m_fRotationCur);
+		if (!CWeaponInfo::GetWeaponInfo(weapon->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM) &&
+			Abs(angle) > HALFPI)
+			return false;
+	}
+	if (!CWeaponInfo::GetWeaponInfo(weapon->m_eWeaponType)->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
+		float dist = Sqrt(SQR(target.x - GetMatrix().px) + SQR(target.y - GetMatrix().py));
+		bool tooHigh = Abs(target.z - GetMatrix().pz) > dist;
+		if (tooHigh)
+			return false;
+	}
+	return true;
+}
+
+void
+CPlayerPed::MakeObjectTargettable(int32 handle)
+{
+	for (int32 i = 0; i < 4; i++)
+		if (m_nTargettableObjects[i] == handle)
+			return;
+	for (int32 i = 0; i < 4; i++)
+		if (!CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i])) {
+			m_nTargettableObjects[i] = handle;
+			return;
+		}
+}
+
+bool
+CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
+{
+	if (m_bFreeAim)
+		return false;
+	CVector distVec = target - GetPosition();
+	if (distVec.Magnitude() > CWeaponInfo::GetWeaponInfo(weaponUsed->m_eWeaponType)->m_fRange)
+		return true;
+	return false;
 }
 
 void *
@@ -2870,13 +2878,6 @@ CPlayerPed::IsPlayingFullSwimAnim()
 			if (!(((CAnimBlendAssociation *)link)->flags & ASSOC_PARTIAL))
 				return true;
 	return false;
-}
-
-void
-CPlayerPed::Render()
-{
-	if (!bIsHidden)
-		CPed::Render();
 }
 
 inline CPlayerFight::~CPlayerFight() {}

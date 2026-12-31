@@ -1,4 +1,4 @@
-// CAirplane: the planes that can be flown, new in VCS (0x3F4C68 to 0x3F9DAF, between DamageManager and ResidentList).
+// CAirplane: the planes that can be flown, new in VCS (0x3F4C68 to 0x3F9D8B, between DamageManager and ResidentList).
 // Written from the machine code. The names of the file, of the class, of its functions and of the variables are ours;
 // many follow CPlane of San Andreas, which has the same functions
 #include "vehicle.h"

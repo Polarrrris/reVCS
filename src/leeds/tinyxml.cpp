@@ -321,7 +321,7 @@ TiXmlDocument::LoadFile(const char *filename, TiXmlEncoding encoding)
 		delete[] buf;
 		UmdClose(file);
 		Parse(data.c_str(), nil, encoding);
-		if (Error())
+		if (error)
 			return false;
 		return true;
 	}

@@ -1,5 +1,6 @@
-// Functions that are empty (or nearly) in the PS2 version, and others of a line or two that stand alone. Addresses at
-// the functions; the names unk_... and those marked are ours. The files they belong to are not known
+// Small functions of the display library, and functions that are empty (or nearly) in the PS2 version: nothing calls
+// those without an address in functions.csv, the original does not contain them. The names unk_... and those marked are
+// ours
 #include "camera.h"
 #include "entity.h"
 #include "debug.h"
@@ -32,26 +33,12 @@ CMemoryHeap::RegisterMemPointer(void *ptr)
 void
 CMemoryHeap::PushMemId(int32 id)
 {
-}  // 0x1CC5B8
+} // 0x1CC5B8
 void
 CMemoryHeap::PopMemId()
 {
-}    // 0x1CC5C0
+} // 0x1CC5C0
 
-static int16 numDebugLines = 0; // 0x3D9DC8, name ours, never read
-void
-DebugInitTextBuffer()
-{
-	numDebugLines = 0;
-} // 0x1F2EA8
-void
-unk_1F2EB0()
-{
-}
-void
-unk_18B718(int32)
-{
-}
 void
 unk_1CAF28()
 {
@@ -64,10 +51,7 @@ void
 unk_1CC5D0()
 {
 }
-void
-unk_2E2A58()
-{
-}
+
 void
 unk_325C98()
 {
@@ -89,11 +73,6 @@ CCam::unk_2999d0()
 {
 	return false;
 }
-bool
-DefaultElementGroupVisibilityCB(RslElementGroup *group)
-{
-	return true;
-} // 0x2D7A10
 
 // For the version for the developers' machine: other data from the memory card
 bool
@@ -109,26 +88,11 @@ RslTextureDestroyDispList(RslTexture *texture, void *data)
 	return texture;
 } // 0x3506A8
 
-extern "C" const char *
-GetNodeNodeName(RslNode *node) // 0x2BA220
-{
-	if (RslNodeGetName(node))
-		return RslNodeGetName(node);
-	return "";
-}
-
-RslElement *
-RslSkinElementSetTAnimTree(RslElement *element, RslTAnimTree *tree) // 0x333850
-{
-	RslElementSetTAnimTree(element, tree);
-	return element;
-}
-
 void
-RsSetScreenOffset(int32 x, int32 y)
+DebugBreak(int32)
 {
-	SetPictureOffset(x, y);
-} // 0x100448
+	BREAKPOINT();
+} // 0x408F20, name ours; the only caller passes a value
 
 // 0x408F30. VCS looks whether the pointer can be one
 void
@@ -138,61 +102,6 @@ SetTexture(C_Texture *texture, float scale)
 		gGSDevice.SetTextureStage(texture, 0, 0);
 }
 
-extern "C" int vsprintf(char *buffer, const char *format, va_list args);
-extern "C" int puts(const char *string);
-static char gHeapDumpText[256]; // 0x633450, size and name ours
-void
-HeapDumpPrintf(const char *format, ...) // 0x3561B8
-{
-	va_list args;
-	va_start(args, format);
-	vsprintf(gHeapDumpText, format, args);
-	va_end(args);
-	puts(gHeapDumpText);
-}
-
-void
-EnableAlphaBlending(int32 on)
-{
-	SetPrimitiveBits(0, 0x40, on);
-} // 0x200760
-void
-EnableTextureMapping(int32 on)
-{
-	SetPrimitiveBits(0, 0x10, on);
-} // 0x200788
-
-// loads the first modules of the second processor (0x112E60, SDK level: left out). mode 2: from the DVD
-extern "C" void InitIOPModules(int32 mode, int32 reset, const char *directory, int32 unk);
-extern int32 gModulesFromHost; // 0x3D91FC, name ours
-void
-unk_146F10()
-{
-	InitIOPModules(2, gModulesFromHost ^ 1, "MODULES", 0);
-}
-int32
-unk_179268()
-{
-	PC_ONLY(return 0;)
-} // 0x179268
-void
-unk_3A6858()
-{
-} // 0x3A6858
-void
-unk_3A6860()
-{
-} // 0x3A6860
-void
-unk_3B99C0()
-{
-	char text[288];
-} // 0x3B99C0, not used
-void
-DebugBreak(int32)
-{
-	BREAKPOINT();
-} // 0x408F20, name ours; the only caller passes a value
 void
 unk_146F48()
 {
@@ -206,6 +115,3 @@ FindCdImage(const char *name, uint32 *offset, uint32 *size)
 {
 	return FindCdFile(name, nil, offset, size) != 0;
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 gModulesFromHost; // 0x3D91FC

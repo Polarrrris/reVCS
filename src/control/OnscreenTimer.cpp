@@ -11,7 +11,6 @@ extern "C" char *strncpy(char *dst, const char *src, size_t n);
 
 #define NUMONSCREENCLOCKS 1
 #define SCRIPTVAR(offset) ((int32 *)&CTheScripts::ScriptSpace[offset])
-
 #define COLOUR_SET(c) (*(uint32 *)&(c) != 0xFFFFFFFF)
 
 void
@@ -259,6 +258,3 @@ COnscreenTimer::ChangeCounterPrefix(uint32 offset, bool prefix)
 			return;
 		}
 }
-
-CRGBA COnscreenTimer::ms_nextColour(255, 255, 255, 255); // 0x356220, no colour set
-CRGBA COnscreenTimer::ms_nextColour2(255, 255, 255, 255);

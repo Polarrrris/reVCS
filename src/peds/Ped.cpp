@@ -484,6 +484,18 @@ CPed::~CPed()
 	}
 }
 
+// 0x1D2DD0, the tables call it operator delete
+void *
+CPed::operator new(size_t size)
+{
+	return CPools::GetPedPool()->New();
+}
+void
+CPed::operator delete(void *p)
+{
+	CPools::GetPedPool()->Delete((CPed *)p);
+} // 0x1D2E00
+
 void
 CPed::SetModelIndex(uint32 mi)
 {
@@ -808,6 +820,22 @@ CPed::SetMoveAnim(CAnimBlendAssociation *except)
 	}
 }
 
+// The association of the walking animations that is playing, NULL when the ped stands
+CAnimBlendAssociation *
+CPed::GetWalkAnim()
+{
+	CAnimBlendAssociation *assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_WALK);
+	if (assoc)
+		return assoc;
+	assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_3);
+	if (assoc)
+		return assoc;
+	assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_RUN);
+	if (assoc)
+		return assoc;
+	return GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_RUNFAST);
+}
+
 void
 CPed::StopNonPartialAnims()
 {
@@ -824,73 +852,6 @@ CPed::RestartNonPartialAnims()
 		assoc; assoc = assoc->next)
 		if (!(assoc->flags & ASSOC_PARTIAL))
 			assoc->flags |= ASSOC_RUNNING;
-}
-
-void
-CPed::SetStoredState()
-{
-	if (m_nLastPedState != PED_NONE || !CanPedReturnToState())
-		return;
-	if (GetPedState() == PED_WANDER_PATH) {
-		bFindNewNodeAfterStateRestore = true;
-		if (GetMoveState() <= PEDMOVE_STILL)
-			SetMoveState(PEDMOVE_WALK);
-	}
-	if (GetPedState() != PED_IDLE) {
-		SetLastPedState(GetPedState());
-		if (GetMoveState() >= m_nPrevMoveState)
-			SetPrevMoveState(GetMoveState());
-	}
-}
-
-void
-CPed::RestorePreviousState()
-{
-	if (!CanSetPedState() || GetPedState() == PED_FALL)
-		return;
-	if (GetPedState() == PED_GETUP && !bGetUpAnimStarted)
-		return;
-	if (m_nLastPedState == PED_NONE) {
-		if (!IsPlayer() && GetPedState() == PED_FIGHT && GetFight(this)->m_opponent) {
-			GetFight(this)->SetOpponent(this, NULL, false);
-			return;
-		}
-		if (!IsPlayer() && CharCreatedBy != MISSION_CHAR && GetObjective() == OBJECTIVE_NONE) {
-			if (SetWanderPath(CGeneral::GetRandomNumber() & 7))
-				return;
-		}
-		SetIdle();
-		return;
-	}
-	if (IsPlayer() && m_nLastPedState == PED_WANDER_PATH)
-		SetLastPedState(PED_IDLE);
-	PedState lastState = m_nLastPedState;
-	switch (lastState) {
-	case PED_IDLE: SetIdle(); break;
-	case PED_WANDER_PATH: {
-		PedState oldState = m_nPedState;
-		SetPedState(PED_WANDER_PATH);
-		bIsRunning = false;
-		if (bFindNewNodeAfterStateRestore) {
-			if (HasNextPathNode()) {
-				CVector diff = GetNextPathNodeOffsetPos() - GetPosition();
-				if (diff.MagnitudeSqr() < sq(7.0f)) {
-					SetMoveState(PEDMOVE_WALK);
-					break;
-				}
-			}
-		}
-		if (!SetWanderPath(oldState == PED_FOLLOW_PATH ? m_nPathDir : CGeneral::GetRandomNumber() & 7))
-			return;
-		break;
-	}
-	case PED_FIGHT: SetPedState(PED_FIGHT); break;
-	default:
-		SetPedState(lastState);
-		SetMoveState((eMoveState)m_nPrevMoveState);
-		break;
-	}
-	SetLastPedState(PED_NONE);
 }
 
 uint32
@@ -1444,22 +1405,6 @@ CPed::WillChat(CPed *stranger)
 	if ((IsGangMember() || stranger->IsGangMember()) && m_nPedType != stranger->m_nPedType)
 		return false;
 	return true;
-}
-
-// The association of the walking animations that is playing, NULL when the ped stands
-CAnimBlendAssociation *
-CPed::GetWalkAnim()
-{
-	CAnimBlendAssociation *assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_WALK);
-	if (assoc)
-		return assoc;
-	assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_3);
-	if (assoc)
-		return assoc;
-	assoc = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_RUN);
-	if (assoc)
-		return assoc;
-	return GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_RUNFAST);
 }
 
 void
@@ -3290,6 +3235,16 @@ CPed::SetWeaponLockOnTarget(CEntity *target)
 		m_pPointGunAt->RegisterReference(&m_pPointGunAt);
 }
 
+void
+CPed::SetScriptTarget(CEntity *entity)
+{
+	if (m_pScriptTarget)
+		m_pScriptTarget->CleanUpOldReference(&m_pScriptTarget);
+	m_pScriptTarget = entity;
+	if (entity)
+		entity->RegisterReference(&m_pScriptTarget);
+}
+
 static void
 particleProduceFootSplash(CPed *ped, CVector const &pos, float size, int times)
 {
@@ -3327,14 +3282,20 @@ particleProduceFootDust(CPed *ped, CVector const &pos, float size, int times)
 	}
 }
 
-void
-CPed::SetScriptTarget(CEntity *entity)
+CVector &
+CPed::GetBonePosition(CVector &pos, uint32 node) // 0x1DC0F8
 {
-	if (m_pScriptTarget)
-		m_pScriptTarget->CleanUpOldReference(&m_pScriptTarget);
-	m_pScriptTarget = entity;
-	if (entity)
-		entity->RegisterReference(&m_pScriptTarget);
+	TransformToNode(pos, node);
+	return pos;
+}
+
+// Place of a bone in the skeleton of the ped (CPed, 0x1FA7D0)
+RslMatrix *
+CPed::GetBoneMatrix(int32 bone)
+{
+	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup *)m_rslObject);
+	int32 index = RslTAnimIDGetIndex(tree, bone);
+	return RslTAnimTreeGetMatrixArray(tree) + index;
 }
 
 bool
@@ -5861,6 +5822,76 @@ CPed::ClearSeek()
 	bRunningToPhone = false;
 }
 
+// Slows a ped down that comes near the end of its way
+void
+CPed::LimitSeekSpeed(float distance, eMoveState *move)
+{
+	if (gbPathSeekForAll && !m_seek.IsAtEnd()) {
+		float doneDistance = m_seek.GetDoneDistance();
+		if (distance < doneDistance) {
+			if (*move > PEDMOVE_STILL)
+				*move = PEDMOVE_STILL;
+		} else if (distance < doneDistance * 2.0f) {
+			if (*move > PEDMOVE_WALK)
+				*move = PEDMOVE_WALK;
+		}
+	}
+}
+
+int32
+CPed::FindPathDir(const CVector &from, const CVector &to)
+{
+	CVector dist = to - from;
+	float angle = Atan2(-dist.x, dist.y);
+	angle -= DEGTORAD(22.5f);
+	angle += PI;
+	angle *= 1.0f / TWOPI;
+	if (angle < 0.0f)
+		angle += 1.0f;
+	angle *= 7.999999f;
+	return ((int32)angle + 5) % 8;
+}
+
+void
+CPed::SetPathDirTo(const CVector &pos)
+{
+	m_nWalkAroundDir = FindPathDir(GetPosition(), pos);
+}
+
+bool
+CPed::UsesPathSeek()
+{
+	bool result = false;
+	if (!DyingOrDead() && !InVehicle()) {
+		if ((CharCreatedBy == RANDOM_CHAR && gbPedsUsePathSeek) ||
+			(CharCreatedBy == MISSION_CHAR && (IsPlayer() || bUsesPathSeek)))
+			result = true;
+	}
+	return result;
+}
+
+bool
+CPed::UsesUnk1C8_33()
+{
+	bool result = false;
+	if (!DyingOrDead() && !InVehicle()) {
+		if (bUnk1C8_33)
+			result = true;
+	}
+	return result;
+}
+
+bool
+CPed::UsesFollowPathSeek()
+{
+	bool result = false;
+	if (!DyingOrDead() && !InVehicle()) {
+		if (bUsesFollowPathSeek || gbPedsUseFollowPathSeek)
+			result = true;
+	}
+	return result;
+}
+
 // Looks for path nodes to the place the ped wants to go to, not more than once in some seconds
 void
 CPed::FindSeekNodes()
@@ -6480,93 +6511,6 @@ CPed::SeekFollowingPath()
 	return NULL;
 }
 
-// The direction of the way between two points as a number from 0 to 7
-// The third parameter is not used
-bool
-IsWayClear(const CVector &from, const CVector &to, sSeekWayHit *hit)
-{
-	CVector dir = from - to;
-	dir *= 1.0f / __builtin_sqrtf(dir.MagnitudeSqr()); // not used
-	//! GUESS: unused, inferred from the size of the frame
-	CVector unused;
-	CSeekTargetPoint start, end;
-	start.SetPosition(from);
-	end.SetPosition(to);
-	CSeekWay way(0.3f);
-	way.SetEnds(&start, &end);
-	return way.GetHit(way.m_radius)->IsFree();
-}
-
-// Slows a ped down that comes near the end of its way
-void
-CPed::LimitSeekSpeed(float distance, eMoveState *move)
-{
-	if (gbPathSeekForAll && !m_seek.IsAtEnd()) {
-		float doneDistance = m_seek.GetDoneDistance();
-		if (distance < doneDistance) {
-			if (*move > PEDMOVE_STILL)
-				*move = PEDMOVE_STILL;
-		} else if (distance < doneDistance * 2.0f) {
-			if (*move > PEDMOVE_WALK)
-				*move = PEDMOVE_WALK;
-		}
-	}
-}
-
-int32
-CPed::FindPathDir(const CVector &from, const CVector &to)
-{
-	CVector dist = to - from;
-	float angle = Atan2(-dist.x, dist.y);
-	angle -= DEGTORAD(22.5f);
-	angle += PI;
-	angle *= 1.0f / TWOPI;
-	if (angle < 0.0f)
-		angle += 1.0f;
-	angle *= 7.999999f;
-	return ((int32)angle + 5) % 8;
-}
-
-void
-CPed::SetPathDirTo(const CVector &pos)
-{
-	m_nWalkAroundDir = FindPathDir(GetPosition(), pos);
-}
-
-bool
-CPed::UsesPathSeek()
-{
-	bool result = false;
-	if (!DyingOrDead() && !InVehicle()) {
-		if ((CharCreatedBy == RANDOM_CHAR && gbPedsUsePathSeek) ||
-			(CharCreatedBy == MISSION_CHAR && (IsPlayer() || bUsesPathSeek)))
-			result = true;
-	}
-	return result;
-}
-
-bool
-CPed::UsesUnk1C8_33()
-{
-	bool result = false;
-	if (!DyingOrDead() && !InVehicle()) {
-		if (bUnk1C8_33)
-			result = true;
-	}
-	return result;
-}
-
-bool
-CPed::UsesFollowPathSeek()
-{
-	bool result = false;
-	if (!DyingOrDead() && !InVehicle()) {
-		if (bUsesFollowPathSeek || gbPedsUseFollowPathSeek)
-			result = true;
-	}
-	return result;
-}
-
 //! MAYBE: a helper of ours, whether the original had one is not known
 static inline const CVector &
 FollowPathPosition(CEntity *targetEnt, const CVector &dest)
@@ -6622,6 +6566,23 @@ CPed::SetFollowPath(
 	if (UsesFollowPathSeek())
 		return true;
 	return SetFollowPathDynamic();
+}
+
+// The direction of the way between two points as a number from 0 to 7
+// The third parameter is not used
+bool
+IsWayClear(const CVector &from, const CVector &to, sSeekWayHit *hit)
+{
+	CVector dir = from - to;
+	dir *= 1.0f / __builtin_sqrtf(dir.MagnitudeSqr()); // not used
+	//! GUESS: unused, inferred from the size of the frame
+	CVector unused;
+	CSeekTargetPoint start, end;
+	start.SetPosition(from);
+	end.SetPosition(to);
+	CSeekWay way(0.3f);
+	way.SetEnds(&start, &end);
+	return way.GetHit(way.m_radius)->IsFree();
 }
 
 static inline bool
@@ -7093,6 +7054,15 @@ CPed::SetFollowPathDynamic()
 	SetPedState(PED_FOLLOW_PATH);
 	SetMoveState(m_followPathMoveState);
 	return true;
+}
+
+void
+CPed::ClearFollowPath() // 0x1E8538
+{
+	for (int32 i = 0; i < 8; i++)
+		m_pathNodesToGo[i] = nil;
+	m_nNumPathNodes = 0;
+	m_nCurPathNodeId = 0;
 }
 
 void
@@ -10115,6 +10085,18 @@ CPed::HoldPosition()
 	unk_78B = 2;
 }
 
+void
+LoadScriptAnimBlock(int32 id)
+{
+	CStreaming::RequestAnim(0, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
+	CStreaming::LoadAllRequestedModels(false);
+}
+
+void
+RemoveScriptAnimBlock(int32 id)
+{
+}
+
 struct CTrackNode {
 	float x, y, z, t;
 }; // names ours, was CTrainNode; there are no trains in VCS
@@ -10140,11 +10122,1454 @@ CPed::NailToSubwayTracks()
 	}
 }
 
-// 0x3A6868: what is left of CTrain::GetNearestTrainNode, always without a result
-CTrackNode *
-GetNearestTrackNode(CVector pos)
+void
+CPed::FadeOutWrongAnims(RslElementGroup *clump)
 {
-	return NULL;
+	CAnimBlendAssociation *next = RslAnimBlendElementGroupGetFirstAssociation(clump);
+	while (next) {
+		CAnimBlendAssociation *assoc = next;
+		next = next->next;
+		switch (assoc->animId) {
+		case ANIM_STD_HIGHIMPACT_FRONT:
+		case ANIM_STD_HIGHIMPACT_LEFT:
+		case ANIM_STD_HIGHIMPACT_BACK:
+		case ANIM_STD_HIGHIMPACT_RIGHT:
+		case ANIM_STD_DROWN: break;
+		case ANIM_SWIM_IDLE:
+		case ANIM_SWIM_WALK:
+		case ANIM_SWIM_RUN:
+		case ANIM_SWIM_RUNFAST:
+		case ANIM_SWIM_RUNSTOP1:
+		case ANIM_SWIM_RUNSTOP2:
+		case ANIM_SWIM_STARTWALK:
+		case 257:
+		case 258:
+		case 259:
+		case 260:
+			if (!GetIsInWater() && !IsPlayer()) {
+				assoc->SetBlendDelta(-8.0f);
+				assoc->flags |= ASSOC_DELETEFADEDOUT;
+			}
+			break;
+		case ANIM_STD_WALK:
+		case ANIM_STD_RUN:
+		case ANIM_STD_RUNFAST:
+		case ANIM_STD_IDLE:
+		case ANIM_STD_STARTWALK:
+		case ANIM_STD_RUNSTOP1:
+		case ANIM_STD_RUNSTOP2:
+		case ANIM_STD_FIGHT_IDLE:
+			if (GetIsInWater() && !IsPlayer()) {
+				assoc->SetBlendDelta(-8.0f);
+				assoc->flags |= ASSOC_DELETEFADEDOUT;
+			}
+			break;
+		default:
+			if (GetIsInWater() && !assoc->HasFlag(ASSOC_SWIM)) {
+				assoc->SetBlendDelta(-1000.0f);
+				assoc->flags |= ASSOC_DELETEFADEDOUT;
+			}
+			break;
+		}
+	}
+}
+
+void
+CPed::MapSwimAnim(RslElementGroup *clump, AssocGroupId *group, AnimationId *anim)
+{
+	switch (*anim) {
+	case ANIM_STD_IDLE:
+	case ANIM_STD_FIGHT_IDLE:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_IDLE;
+		break;
+	case ANIM_STD_WALK:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_WALK;
+		break;
+	case ANIM_STD_RUN:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_RUN;
+		break;
+	case ANIM_STD_RUNFAST:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_RUNFAST;
+		break;
+	case ANIM_STD_STARTWALK:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_STARTWALK;
+		break;
+	case ANIM_STD_RUNSTOP1:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_RUNSTOP1;
+		break;
+	case ANIM_STD_RUNSTOP2:
+		*group = ASSOCGRP_SWIM;
+		*anim = ANIM_SWIM_RUNSTOP2;
+		break;
+	}
+}
+
+void
+CPed::UnmapSwimAnim(RslElementGroup *clump, AssocGroupId *group, AnimationId *anim)
+{
+	IsPlayer(); // not used
+	if (!IsPlayer())
+		*group = ASSOCGRP_STD;
+	else
+		*group = GetGroupForWeapon();
+	switch (*anim) {
+	case ANIM_SWIM_IDLE: *anim = ANIM_STD_IDLE; break;
+	case ANIM_SWIM_WALK: *anim = ANIM_STD_WALK; break;
+	case ANIM_SWIM_RUN: *anim = ANIM_STD_RUN; break;
+	case ANIM_SWIM_RUNFAST: *anim = ANIM_STD_RUNFAST; break;
+	case ANIM_SWIM_STARTWALK: *anim = ANIM_STD_STARTWALK; break;
+	case ANIM_SWIM_RUNSTOP1:
+		*group = ASSOCGRP_STD;
+		*anim = ANIM_STD_RUNSTOP1;
+		break;
+	case ANIM_SWIM_RUNSTOP2:
+		*group = ASSOCGRP_STD;
+		*anim = ANIM_STD_RUNSTOP2;
+		break;
+	}
+}
+
+void
+CPed::ResolveAnim(RslElementGroup *clump, AssocGroupId *group, AnimationId *anim)
+{
+	if (GetIsInWater())
+		MapSwimAnim(clump, group, anim);
+	if (GetPedState() == PED_FIGHT && (GetWeaponBit() & WEAPONBIT(UNARMED)) && *anim == ANIM_STD_IDLE) {
+		*group = ASSOCGRP_STD;
+		*anim = ANIM_STD_FIGHT_IDLE;
+	}
+	if (!IsPlayer() &&
+		(GetWeaponBit() &
+			(WEAPONBIT(SHOTGUN) | WEAPONBIT(SPAS12_SHOTGUN) | WEAPONBIT(STUBBY_SHOTGUN) | WEAPONBIT(M4) |
+				WEAPONBIT(RUGER) | WEAPONBIT(M60) | WEAPONBIT(MINIGUN))) &&
+		(uint32)*anim <= ANIM_STD_STARTWALK && (uint32)*anim >= ANIM_STD_WALK)
+		*group = ASSOCGRP_PLAYER2ARMED;
+	if (!IsPlayer() && m_nPedType != PEDTYPE_COP && (GetWeaponBit() & WEAPONBIT(COLT45)) && *anim == ANIM_STD_IDLE)
+		*group = ASSOCGRP_PLAYER1ARMED;
+	if (IsPlayer() && *group == ASSOCGRP_UZI && *anim == ANIM_WEAPON_FIRE &&
+		(GetWeapon()->m_eWeaponType == WEAPONTYPE_SILENCED_INGRAM || GetWeapon()->m_eWeaponType == WEAPONTYPE_TEC9))
+		*group = (AssocGroupId)122;
+}
+
+CAnimBlendAssociation *
+CPed::BlendAnimation(RslElementGroup *clump, AssocGroupId group, AnimationId anim, float delta)
+{
+	FadeOutWrongAnims(clump);
+	ResolveAnim(clump, &group, &anim);
+	CAnimBlendAssociation *assoc = GetVehicleAnim();
+	if (assoc && (assoc->animId != anim || assoc->groupId != group))
+		SetVehicleAnim(nil);
+	return CAnimManager::Instance()->BlendAnimation(clump, group, anim, delta);
+}
+
+CAnimBlendAssociation *
+CPed::AddAnimation(RslElementGroup *clump, AssocGroupId group, AnimationId anim)
+{
+	FadeOutWrongAnims(clump);
+	ResolveAnim(clump, &group, &anim);
+	return CAnimManager::Instance()->AddAnimation(clump, group, anim);
+}
+
+CAnimBlendAssociation *
+CPed::GetAnimAssociation(RslElementGroup *clump, int32 anim)
+{
+	AssocGroupId group = ASSOCGRP_STD;
+	ResolveAnim(clump, &group, (AnimationId *)&anim);
+	return RslAnimBlendElementGroupGetAssociation(clump, anim);
+}
+
+// The arguments of this one were still copied in the original, the lines themselves were not drawn any more. Name ours
+static inline void
+DebugLine(CVector from, CVector to)
+{
+}
+
+// Something in front of the ped to jump onto: a steep wall not too far away, room above the ped, and a flat top (or a
+// vehicle) behind the edge
+void
+CPed::FindLedge(sLedge *ledge)
+{
+	CColPoint point;
+	float height = GetColModel()->boundingSphere.radius * 0.5f;
+	CVector from = GetPosition() + GetUp() * height + GetForward() * 0.24f;
+	bool miss;
+	CVector dir = GetForward() * 1.5f;
+	if ((miss = !CWorld::ProcessLineOfSight(
+			 from, from + dir, point, ledge->entity, true, true, false, true, false, false))) {
+		from = GetPosition() + GetForward() * 0.24f;
+		if ((miss = !CWorld::ProcessLineOfSight(
+				 from, from + dir, point, ledge->entity, true, true, false, true, false, false))) {
+			ledge->found = false;
+			return;
+		}
+	}
+	CVector toWall = point.point - from;
+	ledge->distance = toWall.Magnitude2D();
+	toWall.Normalise();
+	CVector normal = point.GetNormal();
+	normal.z = 0.0f;
+	normal.Normalise();
+	float dot;
+	{
+		dot = DotProduct(-normal, toWall);
+		bool facing = false;
+		CVector side = CrossProduct(normal, CVector(0.0f, 0.0f, 1.0f));
+		if (DotProduct(side, toWall) > 0.0f) {
+			if (dot > 0.88f)
+				facing = true;
+		} else if (dot > 0.939f)
+			facing = true;
+		if (!facing) {
+			ledge->found = false;
+			return;
+		}
+	}
+	if (ledge->entity->IsVehicle())
+		DebugLine(from, point.point);
+	else
+		DebugLine(from, point.point);
+
+	CVector above = GetUp() * 2.0f;
+	if ((miss = !CWorld::GetIsLineOfSightClear(from, from + above, true, true, false, true, false, false))) {
+		DebugLine(from, from + above);
+		ledge->found = false;
+		return;
+	}
+	DebugLine(from, from + above);
+	dir = GetForward() * (ledge->distance + 0.1f) + from;
+	CEntity *entity;
+	if ((miss = !CWorld::ProcessVerticalLine(
+			 above + dir, dir.z, point, entity, true, true, false, true, false, false, nil))) {
+		DebugLine(above + dir, dir);
+		ledge->found = false;
+		return;
+	}
+	DebugLine(above + dir, point.point);
+	if (entity == nil || !entity->IsVehicle()) {
+		dot = DotProduct(point.GetNormal(), CVector(0.0f, 0.0f, 1.0f));
+		if (dot < 0.866f) {
+			ledge->found = false;
+			return;
+		}
+	}
+	ledge->pos = point.point;
+	ledge->pos -= GetForward() * 0.1f;
+	ledge->found = true;
+}
+
+void
+VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg)
+{
+	CPed *ped = (CPed *)arg;
+
+	if (!ped->bAimsFromVehicle)
+		return;
+	if (ped->IsPlayer()) {
+		ped->ClearLookFlag();
+		ped->SetPointGunAt(((CPlayerPed *)ped)->GetFreeAimTarget());
+	}
+	CAnimBlendAssociation *next = NULL;
+	if (assoc->animId == ANIM_VEHICLEAIM_RHS_START) {
+		next = ped->BlendAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_RHS_RIGHT, 4.0f);
+		next->SetCurrentTime(next->hierarchy->totalLength * 0.5f);
+		next->speed = 0.0f;
+	} else if (assoc->animId == ANIM_VEHICLEAIM_LHS_START) {
+		next = ped->BlendAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_LHS_LEFT, 4.0f);
+		next->SetCurrentTime(next->hierarchy->totalLength * 0.5f);
+		next->speed = 0.0f;
+	} else {
+		if (assoc->animId == ANIM_VEHICLEAIM_RHS_TOLEFT_BACK || assoc->animId == ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT)
+			next = ped->AddAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_RHS_LEFT);
+		if (assoc->animId == ANIM_VEHICLEAIM_RHS_TORIGHT_BACK || assoc->animId == ANIM_VEHICLEAIM_RHS_TORIGHT_FRONT)
+			next = ped->AddAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_RHS_RIGHT);
+		if (assoc->animId == ANIM_VEHICLEAIM_LHS_TORIGHT_BACK || assoc->animId == ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT)
+			next = ped->AddAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_LHS_RIGHT);
+		if (assoc->animId == ANIM_VEHICLEAIM_LHS_TOLEFT_BACK || assoc->animId == ANIM_VEHICLEAIM_LHS_TOLEFT_FRONT)
+			next = ped->AddAnimation(ped->GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_LHS_LEFT);
+		if (next)
+			next->speed = 0.0f;
+		assoc->blendDelta = -1000.0f;
+	}
+}
+
+void
+CPed::Die()
+{
+}
+
+static inline bool
+HasDriveByWeapon(CPed *ped)
+{
+	CWeapon *weapon = ped->GetWeapon();
+	// not used: the original reads the type before it tests the pointer (and compares four times, so through the
+	// accessor)
+	uint32 type = weapon->GetWeaponType();
+	return weapon &&
+		(weapon->GetWeaponType() == WEAPONTYPE_TEC9 || weapon->GetWeaponType() == WEAPONTYPE_UZI ||
+			weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5);
+}
+
+void
+CPed::ProcessVehicleAim()
+{
+	if (m_pMyVehicle && m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
+		return;
+
+	bool shoot = false;
+	if (bMayShootFromVehicle)
+		shoot = true;
+	if (m_pMyVehicle) {
+		if (m_pMyVehicle->bIsVan)
+			shoot = false;
+		if (m_pMyVehicle->IsDriver(this))
+			shoot = false;
+	}
+	if (!HasDriveByWeapon(this))
+		shoot = false;
+	ScanForThreats();
+	if (!GetThreatEntity())
+		shoot = false;
+
+	if (shoot) {
+		GetThreatEntity();
+		GetThreatEntity();
+		GetThreatEntity();
+		if (!bAimsFromVehicle)
+			StartVehicleAim();
+		if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE)
+			AimFromBike(GetThreatEntity()->GetPosition());
+		else if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUAD)
+			AimFromQuad(GetThreatEntity()->GetPosition());
+		else
+			AimFromCar(GetThreatEntity()->GetPosition());
+		if (!IsPlayer())
+			ShootFromVehicle();
+	} else if (bAimsFromVehicle)
+		StopVehicleAim();
+}
+
+void
+CPed::RemoveVehicleAimAnims()
+{
+	int32 anims[] = { ANIM_VEHICLEAIM_RHS_START, ANIM_VEHICLEAIM_RHS_RIGHT, ANIM_VEHICLEAIM_RHS_LEFT,
+		ANIM_VEHICLEAIM_RHS_TOLEFT_BACK, ANIM_VEHICLEAIM_RHS_TORIGHT_BACK, ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT,
+		ANIM_VEHICLEAIM_RHS_TORIGHT_FRONT, ANIM_VEHICLEAIM_LHS_START, ANIM_VEHICLEAIM_LHS_LEFT,
+		ANIM_VEHICLEAIM_LHS_RIGHT, ANIM_VEHICLEAIM_LHS_TORIGHT_BACK, ANIM_VEHICLEAIM_LHS_TOLEFT_BACK,
+		ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT, ANIM_VEHICLEAIM_LHS_TOLEFT_FRONT, ANIM_VEHICLEAIM_QUAD,
+		ANIM_BIKE_DRIVEBY_LHS, ANIM_BIKE_DRIVEBY_RHS, ANIM_BIKE_DRIVEBY_FORWARD, ANIM_STD_NUM };
+	for (int32 i = 0; anims[i] != ANIM_STD_NUM; i++) {
+		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), anims[i]);
+		if (assoc)
+			assoc->Remove();
+	}
+}
+
+bool
+CPed::IsVehicleShootTime()
+{
+	if (m_shootTimer == 0) {
+		if (m_attackTimer == 0) {
+			if (!CGeneral::GetRandomOneInTwo())
+				m_attackTimer = 1;
+			else
+				m_shootTimer = 1;
+		} else if (CTimer::GetTimeInMilliseconds() > m_attackTimer) {
+			SetShootTimer(CGeneral::GetRandomNumberInRange(500, 1000));
+			m_attackTimer = 0;
+		}
+		return false;
+	}
+	if (CTimer::GetTimeInMilliseconds() > m_shootTimer) {
+		SetAttackTimer(500);
+		m_shootTimer = 0;
+	}
+	return true;
+}
+
+void
+CPed::ShootFromVehicle()
+{
+	CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_RHS_START);
+	if (assoc && assoc->flags & ASSOC_RUNNING)
+		return;
+	assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_LHS_START);
+	if (assoc && assoc->flags & ASSOC_RUNNING)
+		return;
+
+	bool shoot = IsVehicleShootTime();
+	CWeaponInfo *info = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
+	if (info && GetThreatEntity()) {
+		CVector pos = info->m_vecFireOffset;
+		RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup(GetClump());
+		int32 idx = RslTAnimIDGetIndex(tree, m_pFrames[PED_HANDR]->nodeID);
+		RslMatrix *matrix = &RslTAnimTreeGetMatrixArray(tree)[idx];
+		SetWeaponLockOnTarget(GetThreatEntity());
+		if (shoot) {
+			RslV3TransformPoints(&pos, &pos, 1, matrix);
+			GetWeapon()->Fire(this, &pos);
+		}
+		SetWeaponLockOnTarget(NULL);
+	}
+}
+
+void
+CPed::ShootFromVehicleAt(CEntity *target)
+{
+	bool shoot = IsVehicleShootTime();
+	CWeaponInfo *info = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
+	if (info) {
+		CVector pos = info->m_vecFireOffset;
+		RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup(GetClump());
+		int32 idx = RslTAnimIDGetIndex(tree, m_pFrames[PED_HANDR]->nodeID);
+		RslMatrix *matrix = &RslTAnimTreeGetMatrixArray(tree)[idx];
+		SetWeaponLockOnTarget(target);
+		if (shoot) {
+			RslV3TransformPoints(&pos, &pos, 1, matrix);
+			GetWeapon()->Fire(this, &pos);
+		}
+		SetWeaponLockOnTarget(NULL);
+	}
+}
+
+void
+CPed::StartVehicleAim()
+{
+	SetVehicleAnim(NULL);
+	if (m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_BIKE) {
+		if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUAD) {
+			RslAnimBlendElementGroupRemoveAssociations(GetClump(), 0);
+			CAnimBlendAssociation *assoc = AddAnimation(GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_QUAD);
+			if (assoc)
+				assoc->flags &= ~ASSOC_RUNNING;
+		} else {
+			CAnimBlendAssociation *assoc;
+			if (m_pMyVehicle->GetPassenger(1) == this || m_pMyVehicle->GetPassenger(3) == this) {
+				bSitsLeft = true;
+				assoc = AddAnimation(GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_LHS_START);
+			} else {
+				bSitsLeft = false;
+				assoc = AddAnimation(GetClump(), ASSOCGRP_VEHICLEAIM, ANIM_VEHICLEAIM_RHS_START);
+			}
+			assoc->SetFinishCallback(VehicleAimAnimCB, this);
+		}
+	}
+	bAimsFromVehicle = true;
+	if (bSitsLeft)
+		bAimsLeft = true;
+	else
+		bAimsLeft = false;
+	bAimsForward = true;
+	m_attackTimer = 0;
+	m_shootTimer = 0;
+}
+
+void
+CPed::AimFromCar(const CVector &target)
+{
+	CVector dir = target;
+	CAnimBlendAssociation *start = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_RHS_START);
+	if (start && start->flags & ASSOC_RUNNING)
+		return;
+
+	CMatrix inverse;
+	Invert(m_pMyVehicle->GetMatrix(), inverse);
+	CVector forward(0.0f, 1.0f, 0.0f);
+	dir = inverse * dir;
+	dir.Normalise();
+	float dot = DotProduct(forward, dir);
+	CVector right(1.0f, 0.0f, 0.0f);
+	bool toLeft = dir.x < 0.0f;
+	bool toFront = dot >= 0.0f;
+	int32 anim = ANIM_STD_WALK;
+
+	if (!bSitsLeft) {
+		if (bAimsLeft && !toLeft)
+			anim = toFront ? ANIM_VEHICLEAIM_RHS_TORIGHT_FRONT : ANIM_VEHICLEAIM_RHS_TORIGHT_BACK;
+		else if (!bAimsLeft && toLeft == true)
+			anim = toFront ? ANIM_VEHICLEAIM_RHS_TOLEFT_FRONT : ANIM_VEHICLEAIM_RHS_TOLEFT_BACK;
+		else {
+			CAnimBlendAssociation *assoc = NULL;
+			if (bAimsLeft)
+				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_RHS_LEFT);
+			else
+				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_RHS_RIGHT);
+			if (assoc) {
+				float low = -1.2f;
+				float high = 1.2f;
+				if (!bAimsLeft) {
+					low = -1.4f;
+					high = 1.1f;
+				}
+				dot = Clamp(dot, low, high);
+				dot = 1.0f - (dot - low) / (high - low);
+				assoc->SetCurrentTime(assoc->hierarchy->totalLength * dot);
+			}
+		}
+	} else {
+		if (!bAimsLeft && toLeft == true)
+			anim = toFront ? ANIM_VEHICLEAIM_LHS_TOLEFT_FRONT : ANIM_VEHICLEAIM_LHS_TOLEFT_BACK;
+		else if (bAimsLeft && !toLeft)
+			anim = toFront ? ANIM_VEHICLEAIM_LHS_TORIGHT_FRONT : ANIM_VEHICLEAIM_LHS_TORIGHT_BACK;
+		else {
+			CAnimBlendAssociation *assoc = NULL;
+			if (bAimsLeft)
+				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_LHS_LEFT);
+			else
+				assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_LHS_RIGHT);
+			if (assoc) {
+				float low = -1.2f;
+				float high = 1.2f;
+				if (!bAimsLeft) {
+					low = -1.4f;
+					high = 1.1f;
+				}
+				dot = Clamp(dot, low, high);
+				dot = 1.0f - (dot - low) / (high - low);
+				assoc->SetCurrentTime(assoc->hierarchy->totalLength * dot);
+			}
+		}
+	}
+	if (anim != ANIM_STD_WALK && !GetAnimAssociation(GetClump(), anim)) {
+		m_pedIK.ClearFlag(4);
+		ClearLookFlag();
+		ClearAimFlag();
+		RslAnimBlendElementGroupRemoveAssociations(GetClump(), 0);
+		CAnimBlendAssociation *assoc = AddAnimation(GetClump(), ASSOCGRP_VEHICLEAIM, (AnimationId)anim);
+		assoc->speed = 0.6f;
+		assoc->SetFinishCallback(VehicleAimAnimCB, this);
+	}
+	bIsAimingGun = false;
+	bAimsLeft = toLeft;
+	bAimsForward = toFront;
+}
+
+void
+CPed::AimFromBike(const CVector &target)
+{
+	CVector dir = target;
+	CMatrix inverse;
+	Invert(m_pMyVehicle->GetMatrix(), inverse);
+	CVector forward(0.0f, 1.0f, 0.0f);
+	dir = inverse * dir;
+	dir.Normalise();
+	float dot = DotProduct(forward, dir);
+	CVector right(1.0f, 0.0f, 0.0f);
+	bool toRight = dir.x >= 0.0f;
+	bool toFront = dot >= 0.5f;
+
+	if (toFront) {
+		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_FORWARD);
+		if (!assoc || assoc->blendDelta < 0.0f) {
+			AssocGroupId group = m_pMyVehicle->GetAnimGroupId();
+			BlendAnimation(GetClump(), group, ANIM_BIKE_DRIVEBY_FORWARD, 8.0f);
+		}
+	} else if (toRight) {
+		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_RHS);
+		if (!assoc || assoc->blendDelta < 0.0f) {
+			AssocGroupId group = m_pMyVehicle->GetAnimGroupId();
+			BlendAnimation(GetClump(), group, ANIM_BIKE_DRIVEBY_RHS, 8.0f);
+		}
+	} else {
+		CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_LHS);
+		if (!assoc || assoc->blendDelta < 0.0f) {
+			AssocGroupId group = m_pMyVehicle->GetAnimGroupId();
+			BlendAnimation(GetClump(), group, ANIM_BIKE_DRIVEBY_LHS, 8.0f);
+		}
+	}
+	bIsAimingGun = true;
+}
+
+void
+CPed::AimFromQuad(const CVector &target)
+{
+	CVector dir = target;
+	CMatrix inverse;
+	Invert(m_pMyVehicle->GetMatrix(), inverse);
+	CVector forward(0.0f, 1.0f, 0.0f);
+	dir = inverse * dir;
+	dir.Normalise();
+	float dot = DotProduct(forward, dir);
+	float side = dir.x;
+	CVector right(1.0f, 0.0f, 0.0f);
+	bool toFront = dot > 0.0f;
+
+	CAnimBlendAssociation *assoc = GetAnimAssociation(GetClump(), ANIM_VEHICLEAIM_QUAD);
+	if (assoc && !assoc->IsRunning() && !toFront) {
+		float time = (side + 1.0f) * 0.5f;
+		assoc->SetCurrentTime(time * assoc->hierarchy->totalLength);
+	}
+}
+
+void
+CPed::StopVehicleAim()
+{
+	if (m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_QUAD) {
+		if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE) {
+			CAnimBlendAssociation *front = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_FORWARD);
+			CAnimBlendAssociation *left = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_LHS);
+			CAnimBlendAssociation *right = GetAnimAssociation(GetClump(), ANIM_BIKE_DRIVEBY_RHS);
+			if (front)
+				front->blendDelta = -1000.0f;
+			if (left)
+				left->blendDelta = -1000.0f;
+			if (right)
+				right->blendDelta = -1000.0f;
+			BlendAnimation(GetClump(), m_pMyVehicle->GetAnimGroupId(), ANIM_BIKE_RIDE_P, 1.0f);
+		} else
+			BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P, 4.0f);
+	}
+	bAimsFromVehicle = false;
+	bIsAimingGun = false;
+}
+
+bool
+CPed::IsShootingPassenger()
+{
+	if (m_pMyVehicle && m_pMyVehicle->bIsVan)
+		return false;
+	if (bMayShootFromVehicle && m_pMyVehicle && m_pMyVehicle->IsPassenger(this))
+		return true;
+	return false;
+}
+
+void
+CPed::AttackUsingFlyby(CEntity *target, int32 aim)
+{
+	if (!bPlaysAnim414) {
+		RslAnimBlendElementGroupRemoveAllAssociations(GetClump());
+		SetVehicleAnim(CAnimManager::Instance()->AddAnimation(GetClump(), (AssocGroupId)89, (AnimationId)414));
+		bPlaysAnim414 = true;
+	}
+	if (!aim) {
+		if (GetVehicleAnim() && GetVehicleAnim()->animId == 413) {
+			GetVehicleAnim()->blendDelta = -1000.0f;
+			SetVehicleAnim(
+				CAnimManager::Instance()->BlendAnimation(GetClump(), (AssocGroupId)89, (AnimationId)414, 1.0f));
+		}
+	} else if (target) {
+		CVector dir = target->GetPosition() - GetPosition();
+		dir.Normalise();
+		dir.z = 0.0f;
+		if (GetVehicleAnim() && GetVehicleAnim()->animId == 414)
+			GetVehicleAnim()->blendDelta = -1000.0f;
+		SetVehicleAnim(CAnimManager::Instance()->BlendAnimation(GetClump(), (AssocGroupId)89, (AnimationId)413, 1.0f));
+		if (GetVehicleAnim()) {
+			float time = (DotProduct(dir, GetRight()) + 1.0f) * 0.5f;
+			time *= GetVehicleAnim()->hierarchy->totalLength;
+			float currentTime = GetVehicleAnim()->currentTime;
+			GetVehicleAnim()->SetCurrentTime(currentTime + (time - currentTime) * 0.1f);
+			GetVehicleAnim()->flags &= ~ASSOC_RUNNING;
+		}
+		if (DotProduct(dir, GetForward()) > 0.0f)
+			ShootFromVehicleAt(target);
+	}
+}
+
+CVector
+CPed::GetGripPosition()
+{
+	if (m_pGripEntity == NULL)
+		return m_gripPos;
+	return Multiply3x3(m_pGripEntity->GetMatrix(), m_gripPos) + m_pGripEntity->GetPosition();
+}
+
+void
+CPed::SetGripPosition(CEntity *entity, const CVector &pos)
+{
+	if (m_pGripEntity)
+		m_pGripEntity->CleanUpOldReference(&m_pGripEntity);
+	m_pGripEntity = entity;
+	if (entity) {
+		entity->RegisterReference(&m_pGripEntity);
+		m_gripPos = pos - m_pGripEntity->GetPosition();
+		m_gripPos = Multiply3x3(m_gripPos, m_pGripEntity->GetMatrix());
+	} else {
+		m_gripPos = pos;
+		m_pGripEntity = NULL;
+	}
+}
+
+void
+CPed::MoveNodeToGrip(int32 node)
+{
+	CVector pos;
+	if (m_pGripEntity) {
+		pos = Multiply3x3(m_pGripEntity->GetMatrix(), m_gripPos);
+		pos += m_pGripEntity->GetPosition();
+	} else
+		pos = m_gripPos;
+	CVector bone;
+	GetPedBoneWorldPosition(bone, node);
+	CVector newPos = GetPosition();
+	newPos -= bone - pos;
+	SetTranslateOnly(newPos);
+}
+
+void
+CPed::MoveToGrip()
+{
+	CVector pos;
+	if (m_pGripEntity) {
+		pos = Multiply3x3(m_pGripEntity->GetMatrix(), m_gripPos);
+		pos += m_pGripEntity->GetPosition();
+	} else
+		pos = m_gripPos;
+	SetTranslateOnly(pos);
+}
+
+void
+CPed::SetGripFromNode(int32 node)
+{
+	CVector bone;
+	GetPedBoneWorldPosition(bone, node);
+	SetGripPosition(m_pGripEntity, bone);
+}
+
+void
+CPed::SetDistanceToCountSeekDone(float distance)
+{
+	m_distanceToCountSeekDone = distance;
+	if (gbPathSeekForAll) {
+		CSeekTargetEntity target(this);
+		m_seek.m_nDoneDistance = distance / target.GetRadius() * 4.0f;
+	}
+}
+
+void
+CPed::SetSeekTarget(CEntity *target)
+{
+	if (m_pSeekTarget)
+		m_pSeekTarget->CleanUpOldReference(&m_pSeekTarget);
+	m_pSeekTarget = target;
+	if (target) {
+		SetPathDirTo(target->GetPosition());
+		if (m_pSeekTarget)
+			m_pSeekTarget->RegisterReference(&m_pSeekTarget);
+	}
+	if (gbPathSeekForAll && target == NULL)
+		m_seek.Clear();
+}
+
+void
+CPed::SetSeekPos(const CVector &pos)
+{
+	m_vecSeekPos = pos;
+	SetPathDirTo(pos);
+	if (gbPathSeekForAll) {
+		if (pos.x != 0.0f || pos.y != 0.0f) {
+			CPedSeek *seek = &m_seek;
+			if (seek->m_nKind) {
+				CVector nextPos = seek->GetPos();
+				CVector targetPos = seek->GetTargetPos();
+			}
+		} else
+			m_seek.Clear();
+	}
+}
+
+void
+CPed::SetFleeFrom(CEntity *entity)
+{
+	if (m_fleeFrom)
+		m_fleeFrom->CleanUpOldReference(&m_fleeFrom);
+	m_fleeFrom = entity;
+	if (entity)
+		entity->RegisterReference(&m_fleeFrom);
+	if (gbPathSeekForAll && entity == NULL)
+		m_seek.Clear();
+}
+
+void
+CPed::SetFleeFromPos(const CVector2D &pos)
+{
+	m_fleeFromPos.x = pos.x;
+	m_fleeFromPos.y = pos.y;
+	if (gbPathSeekForAll && pos.x == 0.0f && pos.y == 0.0f)
+		m_seek.Clear();
+}
+
+void
+CPed::SetNextPathNode(CPathNode *node)
+{
+	m_pNextPathNode = node;
+	if (gbPathSeekForAll && node == NULL)
+		m_seek.Clear();
+}
+
+void
+CPed::SetThreatEntity(CEntity *entity)
+{
+	if (m_threatEntity)
+		m_threatEntity->CleanUpOldReference(&m_threatEntity);
+	m_threatEntity = entity;
+	if (entity)
+		entity->RegisterReference(&m_threatEntity);
+}
+
+void
+CPed::SetEventOrThreat(const CVector2D &pos)
+{
+	m_eventOrThreat.x = pos.x;
+	m_eventOrThreat.y = pos.y;
+}
+
+void
+CPed::ClearNextPathNode()
+{
+	m_pNextPathNode = NULL;
+}
+
+bool
+CPed::HasNextPathNode()
+{
+	if (gbPathSeekForAll)
+		return !m_seek.IsFinished();
+	return m_pNextPathNode != NULL;
+}
+
+void
+CPed::GetNextPathNodePos(CVector2D &pos)
+{
+	if (gbPathSeekForAll)
+		pos = CVector2D(m_seek.GetPos());
+	else
+		m_pNextPathNode->GetPosition2D(pos);
+}
+
+void
+CPed::GetNextPathNodePos(CVector &pos)
+{
+	if (gbPathSeekForAll)
+		pos = m_seek.GetPos();
+	else
+		m_pNextPathNode->GetPosition(pos);
+}
+
+void
+CPed::SetPathNodeTimer(uint32 time)
+{
+	m_pathNodeTimer = time;
+}
+
+uint32
+CPed::GetPathNodeTimer()
+{
+	return m_pathNodeTimer;
+}
+
+CVector
+CPed::GetFollowPathDestPos()
+{
+	if (gbPathSeekForAll)
+		return m_seek.GetPos();
+	return m_followPathDestPos;
+}
+
+void
+CPed::SetFollowPathDestPos(const CVector &pos)
+{
+	if (!gbPathSeekForAll)
+		m_followPathDestPos = pos;
+}
+
+CEntity *
+CPed::GetSeekTarget()
+{
+	if (gbPathSeekForAll)
+		return m_seek.GetTarget();
+	return m_pSeekTarget;
+}
+
+CVector
+CPed::GetSeekPos()
+{
+	if (gbPathSeekForAll)
+		return m_seek.GetTargetPos();
+	return m_vecSeekPos;
+}
+
+CEntity *
+CPed::GetFleeFrom()
+{
+	if (gbPathSeekForAll)
+		return m_seek.GetTarget();
+	return m_fleeFrom;
+}
+
+CVector2D
+CPed::GetFleeFromPos()
+{
+	if (gbPathSeekForAll)
+		return CVector2D(m_seek.GetTargetPos());
+	return m_fleeFromPos;
+}
+
+void
+CPed::SetSeekPosFromTarget()
+{
+	if (!gbPathSeekForAll)
+		m_vecSeekPos = m_pSeekTarget->GetPosition();
+}
+
+CEntity *
+CPed::GetThreatEntity()
+{
+	return m_threatEntity;
+}
+
+CVector2D
+CPed::GetEventOrThreat()
+{
+	return m_eventOrThreat;
+}
+
+void
+CPed::SetFollowPathWalkAroundEnt(CEntity *entity)
+{
+	if (m_followPathWalkAroundEnt)
+		m_followPathWalkAroundEnt->CleanUpOldReference(&m_followPathWalkAroundEnt);
+	m_followPathWalkAroundEnt = entity;
+	if (entity)
+		entity->RegisterReference(&m_followPathWalkAroundEnt);
+}
+
+CEntity *
+CPed::GetFollowPathWalkAroundEnt()
+{
+	if (gbPathSeekForAll)
+		return NULL;
+	return m_followPathWalkAroundEnt;
+}
+
+CVector
+CPed::GetNextPathNodeOffsetPos()
+{
+	if (gbPathSeekForAll)
+		return m_seek.GetPos();
+	return CPathFind::TakeWidthIntoAccountForWandering(m_pNextPathNode, m_randomSeed);
+}
+
+CVector2D
+CPed::GetFollowPathNodePos()
+{
+	if (gbPathSeekForAll)
+		return CVector2D(m_seek.GetPos());
+	return CVector2D(m_pathNodesToGo[m_nCurPathNodeId]->GetPosition());
+}
+
+void
+CPed::SetSeekPosFromFollowPathNode()
+{
+	if (!gbPathSeekForAll) {
+		CVector2D pos = GetFollowPathNodePos();
+		SetSeekPos(CVector(pos.x, pos.y, GetPosition().z));
+	}
+}
+
+bool
+CPed::NextPathNodeCrossesRoad()
+{
+	if (gbPathSeekForAll)
+		return m_seek.CrossesRoad();
+	if (m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
+		gpThePaths->TestCrossesRoad(m_pLastPathNode, m_pNextPathNode))
+		return true;
+	return false;
+}
+
+bool
+CPed::NextPathNodeHasTrafficLight()
+{
+	if (gbPathSeekForAll)
+		return m_seek.HasTrafficLight();
+	if (m_pLastPathNode && m_pNextPathNode && m_pLastPathNode != m_pNextPathNode &&
+		gpThePaths->TestForPedTrafficLight(m_pLastPathNode, m_pNextPathNode))
+		return true;
+	return false;
+}
+
+void
+CPed::SetLastPathNodeFromNext()
+{
+	if (!gbPathSeekForAll)
+		m_pLastPathNode = m_pNextPathNode;
+}
+
+void
+CPed::unk_218e38(CPathNode *node)
+{
+}
+
+void
+CPed::unk_218e40(CPathNode *node)
+{
+}
+
+bool
+CPed::IsNextPathNodeOther(CPathNode *node)
+{
+	if (gbPathSeekForAll)
+		return false;
+	if (m_pNextPathNode == NULL || m_pNextPathNode == node || m_pNextPathNode == m_pLastPathNode)
+		return true;
+	return false;
+}
+
+bool
+CPed::FindNextWanderNode(uint8 oldDir, uint8 *newDir, bool skateable)
+{
+	if (gbPathSeekForAll)
+		*newDir = 0;
+	else {
+		gpThePaths->FindNextNodeWandering(
+			PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, oldDir, newDir, skateable);
+		if (!m_pNextPathNode)
+			return false;
+	}
+	return true;
+}
+
+void
+CPed::SetFollowPathAbortDist(float dist)
+{
+	if (gbPathSeekForAll)
+		m_seek.SetDistances(dist, dist + 2.0f);
+	else
+		m_followPathAbortDist = dist;
+}
+
+float
+CPed::GetFollowPathAbortDist()
+{
+	if (gbPathSeekForAll)
+		return m_seek.m_nDistance;
+	return m_followPathAbortDist;
+}
+
+bool
+CPed::IsFollowPathFinished()
+{
+	if (gbPathSeekForAll)
+		return m_seek.IsFinished();
+	return m_nNumPathNodes == 0 || m_nCurPathNodeId >= m_nNumPathNodes || m_pathNodesToGo[m_nCurPathNodeId] == NULL;
+}
+
+void
+CPed::SetFollowPathReached()
+{
+	if (gbPathSeekForAll)
+		m_seek.SetReached();
+}
+
+void
+CPed::SetSeekPosFromNextPathNode(float z)
+{
+	if (!gbPathSeekForAll) {
+		CVector pos = GetNextPathNodeOffsetPos();
+		pos.z += z;
+		SetSeekPos(pos);
+	}
+}
+
+void
+CPed::SetPedInObjective(CPed *ped)
+{
+	if (gbPathSeekForAll)
+		SetSeekTarget(ped);
+	m_pedInObjective = ped;
+}
+
+void
+CPed::SetLastPedState(PedState state)
+{
+	m_nLastPedState = state;
+}
+
+bool
+CPed::CanBeInterrupted()
+{
+	bool result = false;
+	if (GetPedState() != PED_FIGHT || !GetFight(this)->GetFightMove().CannotBeInterrupted())
+		result = true;
+	return result;
+}
+
+void
+CPed::ChooseWalkAroundSide()
+{
+	bWalkAroundLeft = CGeneral::GetRandomNumberInRange(0, 2) == 0;
+}
+
+int32
+CPed::WrapPathDir(int32 dir)
+{
+	if (dir >= 8)
+		return 0;
+	if (dir < 0)
+		return 7;
+	return dir;
+}
+
+void
+CPed::TurnPathDir()
+{
+	int32 dir;
+	if (bWalkAroundLeft)
+		dir = WrapPathDir(m_nWalkAroundDir + 1);
+	else
+		dir = WrapPathDir(m_nWalkAroundDir - 1);
+	m_nWalkAroundDir = dir;
+}
+
+void
+CPed::TurnPathDirBack()
+{
+	int32 dir;
+	if (bWalkAroundLeft)
+		dir = WrapPathDir(m_nWalkAroundDir - 1);
+	else
+		dir = WrapPathDir(m_nWalkAroundDir + 1);
+	m_nWalkAroundDir = dir;
+}
+
+bool
+CPed::IsLyingOnGround()
+{
+	if (IsDead())
+		return false;
+	if (GetPedState() == PED_ARRESTED)
+		return true;
+	if (GetPedState() != PED_FALL)
+		return false;
+	return bFallenDown && !bGetUpAnimStarted;
+}
+
+void
+CPed::SetPedState(PedState state)
+{
+	if (state == m_nPedState)
+		return;
+	switch (m_nPedState) {
+	case PED_UNK_44: LeaveGrip(); break;
+	case PED_FOLLOW_PATH:
+		if (m_followPathTargetEnt) {
+			m_followPathTargetEnt->CleanUpOldReference(&m_followPathTargetEnt);
+			m_followPathTargetEnt = NULL;
+		}
+		ClearFollowPath();
+		break;
+	}
+	if (state == PED_UNK_50)
+		SetLastPedState(PED_UNK_50);
+	if (state == PED_FIGHT)
+		GetFight(this)->Start(this);
+	m_nPedState = state;
+	SetMoveAnim();
+}
+
+void
+CPed::SetVehicleAnim(CAnimBlendAssociation *anim)
+{
+	m_pVehicleAnim = anim;
+	if (anim) {
+		m_nVehicleAnimGroup = anim->groupId;
+		m_nVehicleAnimId = anim->animId;
+	}
+}
+
+CAnimBlendAssociation *
+CPed::GetVehicleAnim()
+{
+	return m_pVehicleAnim;
+}
+
+void
+CPed::SetObstacle(const tPlayerTarget &target)
+{
+	if (m_obstacle.m_pEntity)
+		m_obstacle.m_pEntity->CleanUpOldReference(&m_obstacle.m_pEntity);
+	m_obstacle = target;
+	if (m_obstacle.m_pEntity)
+		m_obstacle.m_pEntity->RegisterReference(&m_obstacle.m_pEntity);
+}
+
+void
+CPed::SetCharCreatedBy(uint32 createdBy)
+{
+	if (createdBy == CharCreatedBy)
+		return;
+	if (createdBy == MISSION_CHAR)
+		CPopulation::ms_nTotalMissionPeds++;
+	else if (CharCreatedBy == MISSION_CHAR)
+		CPopulation::ms_nTotalMissionPeds--;
+	CharCreatedBy = createdBy;
+}
+
+void
+CPed::SetMyVehicle(CVehicle *vehicle)
+{
+	if (vehicle == m_pMyVehicle)
+		return;
+	CVehicle *oldVehicle = m_pMyVehicle;
+	if (oldVehicle && vehicle) {
+		if (oldVehicle->pDriver == this)
+			oldVehicle->RemoveDriver();
+		else
+			oldVehicle->RemovePassenger(this);
+		if (m_pMyVehicle)
+			m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
+		m_pMyVehicle = NULL;
+	}
+	if (m_pMyVehicle)
+		m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
+	m_pMyVehicle = vehicle;
+	if (vehicle)
+		vehicle->RegisterReference((CEntity **)&m_pMyVehicle);
+}
+
+void
+CPed::SetCarInObjective(CVehicle *vehicle)
+{
+	if (m_carInObjective)
+		m_carInObjective->CleanUpOldReference((CEntity **)&m_carInObjective);
+	m_carInObjective = vehicle;
+	if (vehicle)
+		vehicle->RegisterReference((CEntity **)&m_carInObjective);
+}
+
+void
+CPed::StopFight(CEntity *)
+{
+	if (!Fleeing() && !GetFight(this)->GetFightMove().bCannotBeInterrupted && GetPedState() == PED_FIGHT) {
+		GetFight(this)->SetOpponent(this, nil, true);
+		SetIdle();
+	}
+}
+
+void
+CPed::TalkInFight()
+{
+	if (GetFight(this)->m_opponent && GetFight(this)->m_opponent->IsPed()) {
+		CPed *opponent = (CPed *)GetFight(this)->m_opponent;
+		bool dead = opponent->DyingOrDead();
+		if ((FindPlayerPed() == this || FindPlayerPed() == opponent) && !dead)
+			Say(SOUND_PED_ATTACK);
+	}
+}
+
+// A ped in a fight is put back when one of its spheres is in a wall: to the last place where the feet were free, or
+// where all of it was
+void
+CPed::KeepFightOutOfWalls()
+{
+	if (m_nPedState == PED_FIGHT || GetFight(this)->m_opponent) {
+		CEntity *hit = NULL;
+		int32 sphere = FindCollidingSphere(&hit);
+		if (hit && hit != m_pMyVehicle && m_nPedState != PED_DRIVING && !InVehicle()) {
+			if (sphere >= 3) {
+				if (GetFight(this)->bIsHolding)
+					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
+				else
+					m_vecLastPosOutOfWalls = GetPosition();
+			} else {
+				if (GetFight(this)->bIsHolding)
+					SetTranslateOnly(m_vecLastHoldPosOutOfWalls);
+				else
+					SetTranslateOnly(m_vecLastPosOutOfWalls);
+			}
+			return;
+		}
+	}
+	m_vecLastPosOutOfWalls = GetPosition();
+	m_vecLastHoldPosOutOfWalls = GetPosition();
+}
+
+CSector *
+CPed::WaitForCollision()
+{
+	if (m_attachedTo)
+		return NULL;
+	return CPhysical::WaitForCollision();
+}
+
+bool
+IsBikerGang(ePedType type)
+{
+	return type == PEDTYPE_GANG4;
+}
+
+bool
+CPed::IsFreeToAttack(CPed *victim)
+{
+	if (m_nPedType == PEDTYPE_COP)
+		return true;
+	if (CharCreatedBy == MISSION_CHAR && bIsFreeToAttack)
+		return true;
+	bool notMelee = !GetWeapon()->IsTypeMelee();
+	if (notMelee)
+		return true;
+	if (!victim->IsPlayer())
+		return true;
+	for (int i = 0; i < victim->m_numNearPeds; i++) {
+		CPed *ped = victim->m_nearPeds[i];
+		if (ped) {
+			CVector dist = ped->GetPosition() - victim->GetPosition();
+			if (dist.MagnitudeSqr() < 900.0f && ped->GetWeapon() && ped->GetWeapon()->IsTypeGun() &&
+				ped->m_pPointGunAt == victim)
+				return false;
+		}
+	}
+	return true;
+}
+
+void
+CPed::RemoveUnloadedAnims()
+{
+	CAnimBlendElementGroupData *data = RslElementGroupGetAnimBlend((RslElementGroup *)m_rslObject);
+	CAnimBlendAssociation *assoc = (CAnimBlendAssociation *)data->link.next;
+	while (assoc) {
+		CAnimBlock *block = CAnimManager::Instance()->GetGroup(assoc->groupId)->animBlock;
+		if (block == NULL || !block->isLoaded) {
+			assoc->Remove();
+			assoc = (CAnimBlendAssociation *)data->link.next;
+		} else
+			assoc = assoc->next;
+	}
+}
+
+void
+CPed::SetInVehicle(bool)
+{
+}
+
+bool
+CPed::IsInVehicleState()
+{
+	switch (GetPedState()) {
+	case PED_ATTACK:
+	case 22: return m_pMyVehicle && m_pMyVehicle->IsPassenger(this);
+	case 65: return m_objective != OBJECTIVE_LEAVE_CAR && m_objective != 38;
+	case 50:
+	case 51:
+	case 55:
+	case 57:
+	case 58:
+	case 60:
+	case 63:
+	case 69: return true;
+	}
+	return false;
+}
+
+bool
+CPed::InVehicle()
+{
+	bool result;
+	if (m_pMyVehicle)
+		result = IsInVehicleState();
+	else
+		result = false;
+	return result;
+}
+
+bool
+CPed::unk_219d80()
+{
+	if (CGame::nastyGame)
+		return true;
+	if (GetPedType() == PEDTYPE_GANG1 || GetPedType() == PEDTYPE_GANG2 || GetPedType() == PEDTYPE_GANG3 ||
+		GetPedType() == PEDTYPE_GANG6 || GetPedType() == PEDTYPE_GANG7 || GetPedType() == PEDTYPE_GANG9)
+		return true;
+	else
+		return false;
+}
+
+void
+CPed::MoveToRootBone()
+{
+	RslTAnimTree *tree = GetAnimTreeFromSkinElementGroup((RslElementGroup *)m_rslObject);
+	int32 index = RslTAnimIDGetIndex(tree, m_pFrames[PED_MID]->nodeID);
+	RslMatrix *mat = &RslTAnimTreeGetMatrixArray(tree)[index];
+	CMatrix matrix(mat, false);
+	CVector pos = matrix.GetPosition();
+	pos.z = GetPosition().z;
+	SetTranslateOnly(pos);
+}
+
+void
+CPed::RemoveFromVehicle(PedState state)
+{
+	if (m_pMyVehicle) {
+		if (m_pMyVehicle->pDriver == this) {
+			m_pMyVehicle->RemoveDriver();
+			CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_LF);
+		} else {
+			m_pMyVehicle->RemovePassenger(this);
+			if (m_pMyVehicle->GetPassenger(0) == this)
+				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_RF);
+			if (m_pMyVehicle->GetPassenger(1) == this)
+				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_LR);
+			if (m_pMyVehicle->GetPassenger(2) == this)
+				CVehicleDoorInfo door(m_pMyVehicle, CAR_DOOR_RR);
+		}
+		SetPedState(state);
+		SetMyVehicle(NULL);
+	}
+}
+
+void
+CPed::unk_219ff8()
+{
+}
+
+AssocGroupId
+CPed::GetGroupForWeapon()
+{
+	CWeapon *weapon = GetWeapon();
+	if (weapon->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
+		return ASSOCGRP_PLAYERROCKET;
+	if (weapon->GetWeaponType() == WEAPONTYPE_COLT45 || weapon->GetWeaponType() == WEAPONTYPE_PYTHON ||
+		weapon->GetWeaponType() == WEAPONTYPE_TEC9 || weapon->GetWeaponType() == WEAPONTYPE_UZI ||
+		weapon->GetWeaponType() == WEAPONTYPE_SILENCED_INGRAM || weapon->GetWeaponType() == WEAPONTYPE_MP5 ||
+		weapon->GetWeaponType() == WEAPONTYPE_GOLFCLUB || weapon->GetWeaponType() == WEAPONTYPE_KATANA ||
+		weapon->GetWeaponType() == WEAPONTYPE_BASEBALLBAT || weapon->GetWeaponType() == WEAPONTYPE_MACHETE)
+		return ASSOCGRP_PLAYER1ARMED;
+	if (weapon->GetWeaponType() == WEAPONTYPE_CHAINSAW || weapon->GetWeaponType() == WEAPONTYPE_FLAMETHROWER ||
+		weapon->GetWeaponType() == WEAPONTYPE_MINIGUN)
+		return ASSOCGRP_PLAYERCHAINSAW;
+	if (weapon->IsType2Handed())
+		return ASSOCGRP_PLAYER2ARMED;
+	return ASSOCGRP_PLAYER;
+}
+
+// 0x21A0D8, between functions of CPed; here because only the police and gang cars above use it
+bool
+CPed::IsNotFlyingAbove(float z)
+{
+	if (InVehicle()) {
+		CVehicle *vehicle = m_pMyVehicle;
+		if (!vehicle)
+			return true;
+		if (vehicle->m_vehType != VEHICLE_TYPE_PLANE)
+			if (vehicle->m_vehType != VEHICLE_TYPE_HELI)
+				return true;
+		if (GetPosition().z - z > 3.0f)
+			return false;
+	}
+	return true;
+}
+
+// False when the other ped is in the air high above this one
+bool
+CPed::CanReach(CPed *other) // 0x21A158
+{
+	return other->IsNotFlyingAbove(GetMatrix().pz);
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)

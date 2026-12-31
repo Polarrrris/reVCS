@@ -371,7 +371,7 @@ class CModelInfo {
 public:
 	static CBaseModelInfo **ms_modelInfoPtrs;
 	static int32 ms_numModelInfos; // name ours
-	// name ours; the loops over all models read the number through it (ModelFromName.cpp)
+	// name ours; the loops over all models read the number through it (AnimBlendAssocGroup.cpp)
 	static int32 GetNumModelInfos() { return ms_numModelInfos; }
 	static C2dEffect *ms_2dEffects; // name ours
 	static CBaseModelInfo *GetModelInfo(int id) { return id < ms_numModelInfos ? ms_modelInfoPtrs[id] : nil; }

@@ -1,4 +1,4 @@
-// What the texts and meters of the Lua scripts in a network game have in common (0x2DFE10 to 0x2E07D7, new in VCS, a
+// What the texts and meters of the Lua scripts in a network game have in common (0x2DFE10 to 0x2E09B3, new in VCS, a
 // remainder of the PSP version). All names ours
 #include "net2d.h"
 #include "stlalgo.h"

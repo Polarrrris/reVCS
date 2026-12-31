@@ -147,6 +147,8 @@ extern bool4 gbLighting; // 0x4864c8
 extern int32 gFans2D; // 3d71f0, DrawImmediate.cpp: set to 1 while the particles are drawn
 extern int32 gClipping2D; // 3d71ec, DrawImmediate.cpp: set for the smoke types
 
+CParticle::CParticle() {} // 0x1CC6A8
+
 void
 CParticle::ReloadConfig()
 {
@@ -1454,7 +1456,31 @@ CParticle::AddJetExplosion(const CVector &vecPos, float fPower, float fSize)
 	}
 }
 
+// 0x1EC068: a line of particles that drift down slowly or rise, four steps for each unit of length
+void
+unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size)
+{
+	RslRGBA colour = { 240, 240, 240, 255 };
+	if (length < 1.0f)
+		length = 1.0f;
+	CVector pos = from;
+	int32 num = length * 4.0f;
+	for (int32 i = 0; i < num; i++) {
+		CParticle::AddParticle((tParticleType)type, pos,
+			CVector(CGeneral::GetRandomNumberInRange(-0.02f, 0.02f), CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
+				CGeneral::GetRandomNumberInRange(-0.02f, 0.0f)),
+			nil, size, colour);
+		CParticle::AddParticle((tParticleType)type, pos,
+			CVector(CGeneral::GetRandomNumberInRange(-0.04f, 0.04f), CGeneral::GetRandomNumberInRange(-0.04f, 0.04f),
+				CGeneral::GetRandomNumberInRange(0.0f, 0.07f)),
+			nil, size, colour);
+		CParticle::AddParticle((tParticleType)type, pos,
+			CVector(CGeneral::GetRandomNumberInRange(-0.04f, 0.04f), CGeneral::GetRandomNumberInRange(-0.04f, 0.04f),
+				CGeneral::GetRandomNumberInRange(0.0f, 0.07f)),
+			nil, size, colour);
+		pos += step;
+	}
+}
+
 // at the end of the file: the functions reach it by absolute address
 CParticle *CParticle::m_pUnusedListHead = nil;
-
-CParticle::CParticle() {} // 0x1CC6A8

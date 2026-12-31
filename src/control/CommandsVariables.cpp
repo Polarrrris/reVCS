@@ -511,6 +511,16 @@ CRunningScript::CommandReturnFalseIfTrue(int32 command)
 	return 0;
 }
 
+// 006 SET_VAR_TEXT_LABEL
+int32
+CRunningScript::CommandSetVarTextLabel(int32 command)
+{
+	int32 *pVar = GetPointerToScriptVariable(&m_nIp, VAR_ANY);
+	CollectParameters(&m_nIp, 1);
+	*pVar = ScriptParams[0];
+	return 0;
+}
+
 // 477 IS_MISSION_SCRIPT_ACTIVE
 // Gives the name of the running mission script as a string parameter, 0 without one
 // name: Sanny Builder library
@@ -542,15 +552,5 @@ CRunningScript::CommandIsThisScriptAMission(int32 command)
 		return 0;
 	}
 	UpdateCompareFlag(false);
-	return 0;
-}
-
-// 006 SET_VAR_TEXT_LABEL
-int32
-CRunningScript::CommandSetVarTextLabel(int32 command)
-{
-	int32 *pVar = GetPointerToScriptVariable(&m_nIp, VAR_ANY);
-	CollectParameters(&m_nIp, 1);
-	*pVar = ScriptParams[0];
 	return 0;
 }

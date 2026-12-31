@@ -1,6 +1,7 @@
 // The menu (0x3b4580-0x3b89c8). VCS replaced CMenuManager of Liberty City Stories; the pages are read from XML files.
 // The names in this file are ours unless a comment says something else
 #include "menu.h"
+
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
 #endif
@@ -1051,34 +1052,6 @@ cMenu::GetPageChoice(const char *page, const char *item)
 	_STL::string name;
 	name = _STL::string(item);
 	return MenuCast<cMultiStateMenuItem>(cMenu::Instance()->FindPage(page)->FindItem(name))->m_choice;
-}
-
-// 0x3FB290: takes the "~x~" out of a text; used by the statistics
-void
-CMenuManager::FilterOutColorMarkersFromString(uint16 *string)
-{
-	uint16 copy[256];
-	UnicodeStrcpy(copy, string);
-	uint16 *src = copy;
-	int32 length = 0;
-	while (*src != '\0') {
-		if (*src == '~') {
-			src++;
-			if (*src != '~') {
-				src++;
-				uint16 c;
-				do
-					c = *src++;
-				while (c != '~');
-				continue;
-			}
-		} else {
-			string[length] = *src;
-			length++;
-		}
-		src++;
-	}
-	string[length] = '\0';
 }
 
 // Data that other files use (values and addresses from the original program)

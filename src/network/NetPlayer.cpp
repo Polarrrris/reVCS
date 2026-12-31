@@ -1,4 +1,4 @@
-// The receivers of the messages in a network game (0x366008 to 0x3663AF, new in VCS, a remainder of the PSP version). A
+// The receivers of the messages in a network game (0x366008 to 0x3663FF, new in VCS, a remainder of the PSP version). A
 // receiver is the number of a player, -1 for all, or the number of a set of players. All names ours
 #include "netmessages.h"
 #include "netped.h"

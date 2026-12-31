@@ -1,4 +1,4 @@
-// CSeekTargetEntity: the way of a ped to an entity, new in VCS (0x3CF618 to 0x3D0354); names ours
+// CSeekTargetEntity: the way of a ped to an entity, new in VCS (0x3CF618 to 0x3D036F); names ours
 #include "seektarget.h"
 #include "ped.h"
 #include "vehicle.h"

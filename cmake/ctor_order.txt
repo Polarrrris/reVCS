@@ -1,12 +1,12 @@
 # Files with constructors of global variables, in the order in which the original runs them (its table .ctors from the end to the beginning); all other files follow behind
 NetMsgText.cpp
 SetPieces.cpp
-OnscreenTimer.cpp
+MenuItem.cpp
 PointLights.cpp
 RoadBlocks.cpp
 Accident.cpp
 Skidmarks.cpp
-PedFight.cpp
+WeaponInfo.cpp
 Quad.cpp
 PedAttractor.cpp
 UnitMatrix.cpp
@@ -50,7 +50,7 @@ NetMessages.cpp
 MloModelInfo.cpp
 RelocatableChunk.cpp
 NetGame.cpp
-CommandsMultiplayer.cpp
+NetOtherPlayers.cpp
 Treadable.cpp
 WeaponEffects.cpp
 DisplayList.cpp
@@ -91,7 +91,7 @@ WorldStream.cpp
 UserDisplay.cpp
 ParticleObject.cpp
 Ropes.cpp
-PedAI.cpp
+PedReact.cpp
 Main.cpp
 Ped.cpp
 Particle.cpp
@@ -100,7 +100,7 @@ XtraCompsModelInfo.cpp
 TimeModelInfo.cpp
 Pickups.cpp
 Timecycle.cpp
-AudioVehicles.cpp
+AudioLogic.cpp
 TempColModels.cpp
 WaterBorder.cpp
 Font.cpp

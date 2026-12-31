@@ -211,3 +211,11 @@ RslCameraShowPixelData(RslCamera *camera, void *window, uint32 flags)
 	gpuReleaseReferences();
 	return camera;
 }
+
+#ifdef GTA_VCS
+void
+RsSetScreenOffset(int32 x, int32 y)
+{
+	SetPictureOffset(x, y);
+}
+#endif

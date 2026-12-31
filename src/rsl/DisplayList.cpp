@@ -1,6 +1,7 @@
 // The display lists and the state of the texture unit (0x2B51B0-0x2B5BE0). Names of the functions mostly ours, see
 // display.h
 #include "display.h"
+#include "picture.h"
 
 extern "C" void *memset(void *, int, size_t);
 extern "C" void FlushCache(int32 mode);
@@ -16,10 +17,6 @@ bool DmaWait(int32 channel, int32 timeout); // 1: finished
 void WaitForVBlank();
 void AddVBlankCallback(int32 (*function)(void *), void *data);
 void SwapPictures();
-int32 GetDrawnPictureAddress();
-int32 GetShownPictureAddress();
-int32 GetScreenWidth();
-int32 GetScreenHeight();
 extern "C" void sceGsResetGraph(int16 mode, int16 inter, int16 omode, int16 ffmode);
 extern "C" void sceGsResetPath();
 

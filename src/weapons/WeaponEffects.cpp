@@ -13,9 +13,8 @@
 #include "camera.h"
 #include "frontend.h"
 #include "math_vu.h"
+#include "picture.h"
 
-int32 GetScreenWidth();  // names ours
-int32 GetScreenHeight();
 extern RslRaster *gpFlame5Raster;
 
 static float gfRedScreen = -1.0f; // name ours: a red screen that fades out. Nothing in the game ever starts it

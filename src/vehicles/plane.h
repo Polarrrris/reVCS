@@ -49,7 +49,7 @@ public: // size 0x3D0
 	static void UpdatePlanes();
 	static bool TestRocketCollision(CVector *rocketPos);
 };
-// Members that NetAirplane.cpp, AudioVehicles.cpp and Vehicle.cpp still use as unk_OFFSET have both names
+// Members that NetAirplane.cpp, AudioLogic.cpp and Vehicle.cpp still use as unk_OFFSET have both names
 class CAirplane : public CAutomobile {
 public: // size 0x8B0 (operator new in DoPlaneGenerationAndRemoval)
 	float m_fYawInput;    // 0x820 to 0x82C: the control inputs, names ours as in CHeli

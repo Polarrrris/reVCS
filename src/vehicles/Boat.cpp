@@ -35,10 +35,6 @@
 extern RslPixelData *gpWaterPixelData;
 
 float CBoat::MAX_WAKE_LENGTH = 50.0f;
-float CBoat::MIN_WAKE_INTERVAL = 2.0f;
-float CBoat::WAKE_LIFETIME = 150.0f;
-
-CVehicle *CBoat::apNodeWakeGeneratingBoats[4];
 
 static uint16 KeepWaterOutIndices[6];
 static cVertex3D KeepWaterOutVertices[4];
@@ -1452,109 +1448,6 @@ CBoat::BlowUpCar(CEntity *culprit, bool unk)
 	RslNodeForAllObjects(m_aBoatNodes[BOAT_MOVING], GetBoatElementObjectCB, data);
 	if (element)
 		RslElementSetFlags(element, 0);
-}
-
-void
-PruneWakeTrail(CWakeTrail *trail) // of CBoat in LCS
-{
-	for (uint16 i = 0; i < 32; i++) {
-		if (trail->lifeTime[i] > 0.0f) {
-			if (trail->lifeTime[i] > CTimer::GetTimeStep()) {
-				trail->lifeTime[i] -= CTimer::GetTimeStep();
-				continue;
-			}
-			trail->lifeTime[i] = 0.0f;
-		}
-		trail->numPoints = i;
-		return;
-	}
-}
-
-void
-CWakeTrail::AddPoint(CVehicle *vehicle)
-{
-	float minInterval = SQR(CBoat::MIN_WAKE_INTERVAL);
-	if (vehicle->CEntity::GetModelIndex() == MI_170)
-		minInterval *= 0.125f;
-	if (lifeTime[0] <= 0.0f) {
-		points[0].x = vehicle->GetPosition().x;
-		points[0].y = vehicle->GetPosition().y;
-		lifeTime[0] = CBoat::WAKE_LIFETIME;
-		numPoints = 1;
-	} else if (SQR(vehicle->GetPosition().x - points[0].x) + SQR(vehicle->GetPosition().y - points[0].y) >
-		minInterval) {
-		uint16 i;
-		if (vehicle->GetStatus() == STATUS_PLAYER) {
-			int32 n = numPoints, max = 31;
-			i = n < max ? n : max;
-		} else if (vehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-			int32 n = numPoints, max = 20;
-			i = n < max ? n : max;
-		} else {
-			int32 n = numPoints, max = 15;
-			i = n < max ? n : max;
-		}
-		for (; i != 0; i--) {
-			points[i] = points[i - 1];
-			lifeTime[i] = lifeTime[i - 1];
-		}
-		points[0].x = vehicle->GetPosition().x;
-		points[0].y = vehicle->GetPosition().y;
-		lifeTime[0] = CBoat::WAKE_LIFETIME;
-		if (numPoints < 32)
-			numPoints++;
-	}
-}
-
-void
-CBoat::FillBoatList()
-{
-	int16 frameId;
-	for (frameId = 0; frameId < 4; frameId++)
-		apNodeWakeGeneratingBoats[frameId] = 0;
-	frameId = 0;
-	float camPosX = TheCamera.GetPosition().x;
-	float camPosY = TheCamera.GetPosition().y;
-	float camFwdX = TheCamera.GetForward().x;
-	float camFwdY = TheCamera.GetForward().y;
-	float camDist = Sqrt(SQR(camFwdX) + SQR(camFwdY));
-	if (camDist > 0.0f) {
-		camFwdX /= camDist;
-		camFwdY /= camDist;
-	}
-	CVehiclePool *pool = CPools::GetVehiclePool();
-	int32 i = pool->GetSize();
-	while (i--) {
-		CVehicle *boat = pool->GetSlot(i);
-		if (boat && boat->m_pWakeTrail && boat->m_pWakeTrail->numPoints != 0) {
-			float dx = boat->GetPosition().x - camPosX;
-			float dy = boat->GetPosition().y - camPosY;
-			float distToCam = camFwdX * dx + camFwdY * dy;
-			if (distToCam > 100.0f || distToCam < -15.0f)
-				continue;
-			float distSq = SQR(dx) + SQR(dy);
-			if (distSq > SQR(100.0f))
-				continue;
-			if (frameId < 4) {
-				apNodeWakeGeneratingBoats[frameId] = boat;
-				frameId++;
-			} else {
-				float nearest = 999999.9f;
-				int16 frameId2 = -1;
-				for (int16 j = 0; j < 4; j++) {
-					float ddx = apNodeWakeGeneratingBoats[j]->GetPosition().x - camPosX;
-					float ddy = apNodeWakeGeneratingBoats[j]->GetPosition().y - camPosY;
-					float tmpDistSq = SQR(ddx) + SQR(ddy);
-					if (tmpDistSq < nearest) {
-						nearest = tmpDistSq;
-						frameId2 = j;
-					}
-				}
-				if (frameId2 != -1 && (distSq < nearest || boat->GetStatus() == STATUS_PLAYER))
-					apNodeWakeGeneratingBoats[frameId2] = boat;
-			}
-		}
-	}
 }
 
 void

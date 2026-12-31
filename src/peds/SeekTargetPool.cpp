@@ -1,4 +1,4 @@
-// CSeekTargetPool: the memory for the targets of the ways of the peds, new in VCS (0x24AC48 to 0x24B0EC); names ours
+// CSeekTargetPool: the memory for the targets of the ways of the peds, new in VCS (0x24AC48 to 0x24B12F); names ours
 #include "seektarget.h"
 
 template<class T> inline T *

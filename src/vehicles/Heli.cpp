@@ -1,6 +1,6 @@
 // CHeli. In VCS made from CAutomobile, so that helicopters can be flown; the three fixed helicopters of LCS (random,
 // script, Catalina) are gone, police helicopters are ordinary vehicles with a driver that CCarCtrl steers. Written from
-// the machine code (0x2E62E8 to 0x2EBA08); the text of LCS is in ref/lcs
+// the machine code (0x2E62E8 to 0x2EBA6F); the text of LCS is in ref/lcs
 #include "vehicle.h"
 #include "heli.h"
 #include "handling.h"

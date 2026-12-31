@@ -50,24 +50,6 @@
 #include "garages.h"
 
 bool
-CPed::RunToReportCrime(eCrimeType crimeToReport)
-{
-	if (m_nPedState != PED_SEEK_POS) {
-		CVector pos = GetPosition();
-		int32 phoneId = gPhoneInfo.FindNearestFreePhone(&pos);
-		if (phoneId != -1 && gPhoneInfo.m_aPhones[phoneId].m_nState == PHONE_STATE_FREE) {
-			bRunningToPhone = true;
-			SetMoveState(PEDMOVE_RUN);
-			SetSeek(CVector(gPhoneInfo.m_aPhones[phoneId].m_vecPos), 0.3f);
-			m_phoneId = phoneId;
-			m_crimeToReportOnPhone = crimeToReport;
-			return true;
-		}
-	}
-	return false;
-}
-
-bool
 CPed::ServiceTalkingWhenDead()
 {
 	return m_speech.m_queuedSound == SOUND_PED_DEATH;

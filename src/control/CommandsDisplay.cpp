@@ -172,6 +172,15 @@ CRunningScript::CommandDisplayHud(int32 command)
 	return 0;
 }
 
+// 4E1 IS_HUD_DRAWN
+// name: Sanny Builder library
+int32
+CRunningScript::CommandDoesGameWantToDrawHud(int32 command)
+{
+	UpdateCompareFlag(CHud::Instance()->GetWantsToDrawHud() != false);
+	return 0;
+}
+
 // 3CF SET_COUNTER_COLOUR
 // Sanny Builder library: SET_ONSCREEN_COUNTER_COLOUR
 int32
@@ -244,6 +253,19 @@ CRunningScript::CommandClearMultiplayerSplashScreen(int32 command)
 	return 0;
 }
 
+// 401 SET_MENU_FLAG: the object of the pause menu
+// name: Sanny Builder library
+int32
+CRunningScript::CommandDisablePauseMenu(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	if (ScriptParams[0])
+		cMenu::Instance()->SetDisabled(true);
+	else
+		cMenu::Instance()->SetDisabled(false);
+	return 0;
+}
+
 // 403 FREEZE_TIME
 // name: Sanny Builder library
 int32
@@ -256,28 +278,6 @@ CRunningScript::CommandSetClockEventWarning(int32 command)
 		CHud::Instance()->SetFreezeDuration(ScriptParams[2]);
 		CHud::Instance()->SetFreezeState(0);
 	}
-	return 0;
-}
-
-// 4E1 IS_HUD_DRAWN
-// name: Sanny Builder library
-int32
-CRunningScript::CommandDoesGameWantToDrawHud(int32 command)
-{
-	UpdateCompareFlag(CHud::Instance()->GetWantsToDrawHud() != false);
-	return 0;
-}
-
-// 401 SET_MENU_FLAG: the object of the pause menu
-// name: Sanny Builder library
-int32
-CRunningScript::CommandDisablePauseMenu(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	if (ScriptParams[0])
-		cMenu::Instance()->SetDisabled(true);
-	else
-		cMenu::Instance()->SetDisabled(false);
 	return 0;
 }
 

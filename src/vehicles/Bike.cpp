@@ -1696,6 +1696,381 @@ CBike::ProcessControl()
 }
 
 void
+CBike::Teleport(CVector pos)
+{
+	CWorld::Remove(this, 2);
+
+	SetPosition(pos);
+	SetOrientation(0.0f, 0.0f, 0.0f);
+	SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	SetTurnSpeed(0.0f, 0.0f, 0.0f);
+
+	ResetSuspension();
+
+	CWorld::Add(this);
+}
+
+void
+CBike::ResetSuspension()
+{
+	int i;
+	for (i = 0; i < 2; i++) {
+		m_aWheelRotation[i] = 0.0f;
+		m_aWheelState[i] = WHEEL_STATE_NORMAL;
+	}
+	for (i = 0; i < 4; i++) {
+		m_aSuspensionSpringRatio[i] = 1.0f;
+		m_aWheelTimer[i] = 0.0f;
+	}
+}
+
+void
+CBike::AddDamagedVehicleParticles()
+{
+	if (this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
+		return;
+	if (this != FindPlayerVehicle() && (CTimer::GetFrameCounter() + m_randomSeed) & 1)
+		return;
+	if (m_fHealth < 650.0f) {
+		CVector direction = 0.5f * GetMoveSpeed();
+		CVector damagePos =
+			((CVehicleModelInfo *)CModelInfo::GetModelInfo(CEntity::GetModelIndex()))->GetFrontSeatPosn();
+
+		damagePos.z -= 0.4f;
+		damagePos = GetMatrix() * damagePos;
+
+		CalculateLeanMatrix();
+
+		if (m_fHealth < 250.0f) {
+			// fire, done in ProcessControl
+		} else if (m_fHealth < 320.0f) {
+			direction = direction * 0.2f;
+			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, direction + 0.02f * m_leanMatrix.GetRight());
+		} else if (m_fHealth < 390.0f) {
+			if (((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 0 ||
+				((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 2)
+				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.05f * m_leanMatrix.GetRight());
+			direction = direction * 0.3f;
+			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, direction + 0.04f * m_leanMatrix.GetRight());
+		} else if (m_fHealth < 460.0f) {
+			if (((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 0 ||
+				((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 2)
+				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos + 0.06f * m_leanMatrix.GetRight(), direction);
+		} else {
+			int32 rnd = (CTimer::GetFrameCounter() + m_randomSeed) & 0xFF;
+			if (rnd < 10 || rnd < 70 && rnd > 25 || rnd < 160 && rnd > 100 || rnd < 200 && rnd > 175 || rnd > 235)
+				return;
+			direction.z += 0.05f;
+			if (TheCamera.GetLookDirection() != LOOKING_FORWARD) {
+				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.08f * m_leanMatrix.GetRight(),
+					nil, 0.1f, 0, 0, 0, 1000);
+			} else if (((CTimer::GetFrameCounter() + m_randomSeed) & 1) == 0) {
+				direction = 0.8f * GetMoveSpeed();
+				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.07f * m_leanMatrix.GetRight(),
+					nil, 0.1f, 0, 0, 0, 1000);
+			}
+		}
+	}
+}
+
+int32
+CBike::AddWheelDirtAndWater(CColPoint &colpoint, uint32 belowEffectSpeed)
+{
+	if (!belowEffectSpeed && colpoint.GetSurfaceB() != SURFACE_SAND && colpoint.GetSurfaceB() != SURFACE_SAND_BEACH)
+		return 0;
+
+	switch (colpoint.GetSurfaceB()) {
+	case SURFACE_GRASS: {
+		CVector pos = colpoint.point;
+		CVector dir;
+		dir.x = -0.05f * GetMoveSpeed().x;
+		dir.y = -0.05f * GetMoveSpeed().y;
+		RslRGBA colour = { 8, 24, 8, 255 };
+		for (int32 i = 0; i < 4; i++) {
+			float minSize = fMinWheelDirtSize;
+			float maxSize = fMaxWheelDirtSize;
+			float size = CGeneral::GetRandomNumberInRange(minSize, maxSize);
+			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
+			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
+		}
+		return 0;
+	}
+	case SURFACE_GRAVEL: {
+		CVector pos = colpoint.point;
+		CVector dir;
+		dir.x = -0.05f * GetMoveSpeed().x;
+		dir.y = -0.05f * GetMoveSpeed().y;
+		RslRGBA colour = { 64, 64, 64, 255 };
+		for (int32 i = 0; i < 4; i++) {
+			float minSize = fMinWheelDirtSize;
+			float maxSize = fMaxWheelDirtSize;
+			float size = CGeneral::GetRandomNumberInRange(minSize, maxSize);
+			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
+			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
+		}
+		return 1;
+	}
+	case SURFACE_MUD_DRY: {
+		CVector pos = colpoint.point;
+		CVector dir;
+		dir.x = -0.05f * GetMoveSpeed().x;
+		dir.y = -0.05f * GetMoveSpeed().y;
+		RslRGBA colour = { 64, 32, 16, 255 };
+		for (int32 i = 0; i < 4; i++) {
+			float minSize = fMinWheelDirtSize;
+			float size = CGeneral::GetRandomNumberInRange(minSize, minSize);
+			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
+			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
+		}
+		return 0;
+	}
+	case SURFACE_SAND:
+	case SURFACE_SAND_BEACH: {
+		if (CTimer::GetFrameCounter() & 2)
+			return 0;
+		CVector pos = colpoint.point;
+		CVector dir;
+		dir.x = 0.75f * GetMoveSpeed().x;
+		dir.y = 0.75f * GetMoveSpeed().y;
+		RslRGBA colour = { 170, 165, 140, 255 };
+		for (int32 i = 0; i < 1; i++) {
+			float size = 0.8f * GetMoveSpeed().Magnitude();
+			dir.z = CGeneral::GetRandomNumberInRange(0.02f, 0.055f);
+			CParticle::AddParticle(PARTICLE_SAND, pos, dir, 0, size, colour);
+		}
+		return 0;
+	}
+	default:
+		if (CWeather::WetRoads > 0.01f) {
+			CVector pos = colpoint.point;
+			pos.z += 0.25f;
+			RslRGBA colour = { 48, 48, 64, 0 };
+			CVector sprayPos = pos;
+			sprayPos.z += 0.25f;
+			CVector dir(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.005f, 0.04f));
+			CParticle::AddParticle(
+				PARTICLE_WATERSPRAY, sprayPos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.5f), colour);
+			return 0;
+		}
+		return 1;
+	}
+}
+
+// How a rider sits and leans on a bicycle or a quad. CPed::DriveVehicle does the same for bikes
+void
+CVehicle::ProcessRiderAnims(CPed *rider, CVehicle *vehicle, CRideAnimData *rideAnim, tBikeHandlingData *handling, int32)
+{
+	bool isPlayer = rider->IsPlayer();
+	CBike *bike = nil;
+	CAutomobile *car = nil;
+	int32 wheelsOnGround = 0;
+	if (vehicle->m_vehType == VEHICLE_TYPE_BIKE || vehicle->m_vehType == VEHICLE_TYPE_BICYCLE) {
+		bike = (CBike *)vehicle;
+		wheelsOnGround = bike->m_nWheelsOnGround;
+	} else if (vehicle->m_vehType == VEHICLE_TYPE_CAR || vehicle->m_vehType == VEHICLE_TYPE_QUAD) {
+		car = (CAutomobile *)vehicle;
+		wheelsOnGround = car->m_nWheelsOnGround;
+	}
+
+	float blendDelta = 1.0f;
+	float targetLRLean = 0.0f;
+	float targetUDLean = 0.0f;
+	float toughness = 0.0f;
+	CAnimBlendAssociation *leftAssoc =
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEFT);
+	CAnimBlendAssociation *rightAssoc =
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_RIGHT);
+	CAnimBlendAssociation *stillAssoc =
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, vehicle->GetReadyAnim());
+	CAnimBlendAssociation *fwdAssoc, *backAssoc;
+	if (isPlayer) {
+		fwdAssoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEANF);
+		backAssoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEANB);
+	}
+	CAnimBlendAssociation *walkbackAssoc =
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, vehicle->GetWalkBackAnim());
+	CAnimBlendAssociation *drivebyAssoc =
+		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_LHS);
+	if (!drivebyAssoc)
+		drivebyAssoc =
+			RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_RHS);
+	if (!drivebyAssoc)
+		drivebyAssoc =
+			RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_FORWARD);
+	float forwardSpeed = DotProduct(vehicle->GetMoveSpeed(), vehicle->GetForward());
+
+	if (vehicle->m_vehType == VEHICLE_TYPE_BICYCLE && (walkbackAssoc || drivebyAssoc))
+		((CBike *)vehicle)->unk_5E8[1] = 0;
+
+	float maxTurnSpeed = (toughness + 1.0f) * 0.3f;
+	if (vehicle->m_vecTurnSpeed.MagnitudeSqr() > maxTurnSpeed * maxTurnSpeed) {
+		vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, rider, false);
+		if (vehicle->GetPassenger(0) && vehicle->GetPassenger(0) != rider)
+			vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, vehicle->GetPassenger(0), false);
+	}
+
+	if (!drivebyAssoc && Abs(forwardSpeed) < 0.02f && vehicle->m_vehType != VEHICLE_TYPE_QUAD) {
+		if (!stillAssoc || stillAssoc->blendAmount < 1.0f && stillAssoc->blendDelta <= 0.0f)
+			stillAssoc = CAnimManager::Instance()->BlendAnimation(
+				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, vehicle->GetReadyAnim(), 2.0f);
+	} else if (forwardSpeed < 0.0f) {
+		float maxReverseMult = (toughness + 1.0f) * 3.5f;
+		if (vehicle->m_vehType == VEHICLE_TYPE_QUAD)
+			maxReverseMult *= 2.0f;
+		if (forwardSpeed < maxReverseMult * vehicle->pHandling->Transmission.fMaxReverseVelocity &&
+			(wheelsOnGround > 0 ||
+				vehicle->GetUp().z < -0.5f && CTimer::GetTimeInMilliseconds() - vehicle->m_nLastTimeCollided < 100)) {
+			vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, rider, false);
+			if (vehicle->GetPassenger(0) && vehicle->GetPassenger(0) != rider)
+				vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, vehicle->GetPassenger(0), false);
+		} else if (vehicle->m_fGasPedal < 0.0f &&
+			forwardSpeed > vehicle->pHandling->Transmission.fMaxReverseVelocity * 1.5f) {
+			if (!walkbackAssoc || walkbackAssoc->blendAmount < 1.0f && walkbackAssoc->blendDelta <= 0.0f)
+				walkbackAssoc = CAnimManager::Instance()->BlendAnimation(
+					(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, vehicle->GetWalkBackAnim(), 4.0f);
+		} else {
+			if (isPlayer && forwardSpeed < vehicle->pHandling->Transmission.fMaxReverseVelocity * 1.5f)
+				targetUDLean = -1.0f;
+			if (stillAssoc && stillAssoc->blendDelta >= 0.0f)
+				stillAssoc->blendDelta = -4.0f;
+			if (walkbackAssoc && walkbackAssoc->blendDelta >= 0.0f)
+				walkbackAssoc->blendDelta = -4.0f;
+		}
+	} else {
+		if (stillAssoc && stillAssoc->blendDelta >= 0.0f)
+			stillAssoc->blendDelta = -4.0f;
+		if (walkbackAssoc && walkbackAssoc->blendDelta >= 0.0f)
+			walkbackAssoc->blendDelta = -4.0f;
+	}
+
+	if (stillAssoc)
+		blendDelta -=
+			Min(1.0f, stillAssoc->blendAmount + stillAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
+	if (drivebyAssoc)
+		blendDelta -= Min(blendDelta,
+			drivebyAssoc->blendAmount + drivebyAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
+	if (walkbackAssoc)
+		blendDelta -= Min(blendDelta,
+			walkbackAssoc->blendAmount + walkbackAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
+
+	float timeBlend, neededAngForWheelie;
+
+	// Smooth the lean amount
+	targetLRLean = rideAnim->m_fLeanLRAngle / handling->fFullAnimLean;
+	if (targetUDLean == -1.0f)
+		targetLRLean = 0.0f;
+	if (targetLRLean > 1.0f)
+		targetLRLean = 1.0f;
+	else if (targetLRLean < -1.0f)
+		targetLRLean = -1.0f;
+	timeBlend = Pow(0.86f, CTimer::GetTimeStep());
+	rideAnim->m_fPedLeanAmountLR = targetLRLean * (1.0f - timeBlend) + rideAnim->m_fPedLeanAmountLR * timeBlend;
+
+	if (!isPlayer || vehicle->GetPassenger(0)) {
+		targetUDLean = 0.0f;
+		if (bike)
+			bike->bWheelieCam = false;
+	} else if (targetUDLean > -1.0f) {
+		targetUDLean = rideAnim->m_fLeanInput;
+		neededAngForWheelie = 1.0f;
+		if (bike) {
+			bike->bWheelieCam = false;
+			if (bike->m_aWheelTimer[0] <= 0.0f && bike->m_aWheelTimer[1] <= 0.0f && bike->GetForward().z > 0.0f &&
+				(bike->m_aWheelTimer[2] > 0.0f || bike->m_aWheelTimer[3] > 0.0f)) {
+				neededAngForWheelie = handling->fWheelieAng - bike->GetForward().z;
+				if (neededAngForWheelie < handling->fWheelieAng * 0.5f)
+					bike->bWheelieCam = true;
+			} else if (bike->m_aWheelTimer[2] <= 0.0f && bike->m_aWheelTimer[3] <= 0.0f &&
+				bike->GetForward().z < 0.0f && (bike->m_aWheelTimer[0] > 0.0f || bike->m_aWheelTimer[1] > 0.0f)) {
+				if (handling->fStoppieAng - bike->GetForward().z > handling->fStoppieAng * 0.6f)
+					bike->bWheelieCam = true;
+			}
+		} else if (car) {
+			if (car->m_aWheelTimer[0] <= 0.0f && car->m_aWheelTimer[1] <= 0.0f && car->GetForward().z > 0.0f &&
+				(car->m_aWheelTimer[2] > 0.0f || car->m_aWheelTimer[3] > 0.0f))
+				neededAngForWheelie = handling->fWheelieAng - car->GetForward().z;
+		}
+		if (neededAngForWheelie < 0.15f)
+			targetUDLean = Max(targetUDLean, 0.25f);
+		else if (vehicle->m_fBrakePedal > 0.5f && forwardSpeed > 0.01f)
+			targetUDLean = Max(targetUDLean, 0.1f);
+		else if (vehicle->m_fGasPedal > 0.5f && targetUDLean <= 0.0f &&
+			forwardSpeed < vehicle->pHandling->Transmission.fMaxCruiseVelocity * 0.3f)
+			targetUDLean = Min(targetUDLean, 0.1f);
+
+		if (Abs(targetLRLean) > 0.3f)
+			targetUDLean *= Max(0.0f, 1.0f - (Abs(targetLRLean) - 0.3f) * (50.0f / 13.0f));
+	}
+
+	if (isPlayer) {
+		float timeBlend = Pow(0.89f, CTimer::GetTimeStep());
+		rideAnim->m_fPedLeanAmountUD = targetUDLean * (1.0f - timeBlend) + rideAnim->m_fPedLeanAmountUD * timeBlend;
+	} else
+		rideAnim->m_fPedLeanAmountUD = 0.0f;
+
+	float leftRightLeanAmount, fwdBackLeanAmount;
+	if (Abs(rideAnim->m_fPedLeanAmountLR) > 0.56f || !isPlayer) {
+		fwdBackLeanAmount = 0.0f;
+		leftRightLeanAmount = 1.0f;
+	} else if (Abs(rideAnim->m_fPedLeanAmountUD) > 0.56f) {
+		fwdBackLeanAmount = 1.0f;
+		leftRightLeanAmount = 0.0f;
+	} else {
+		fwdBackLeanAmount = rideAnim->m_fPedLeanAmountUD;
+		leftRightLeanAmount = rideAnim->m_fPedLeanAmountLR;
+		float smoothLeanMag = Sqrt(fwdBackLeanAmount * fwdBackLeanAmount + leftRightLeanAmount * leftRightLeanAmount);
+		if (smoothLeanMag > 0.01f) {
+			fwdBackLeanAmount = Abs(fwdBackLeanAmount / smoothLeanMag);
+			leftRightLeanAmount = Abs(leftRightLeanAmount / smoothLeanMag);
+		} else {
+			fwdBackLeanAmount = Abs(fwdBackLeanAmount);
+			leftRightLeanAmount = Abs(leftRightLeanAmount);
+		}
+	}
+	fwdBackLeanAmount *= blendDelta;
+	leftRightLeanAmount *= blendDelta;
+
+	if (isPlayer) {
+		if (!fwdAssoc)
+			fwdAssoc = CAnimManager::Instance()->AddAnimation(
+				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEANF);
+		if (!backAssoc)
+			backAssoc = CAnimManager::Instance()->AddAnimation(
+				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEANB);
+
+		if (rideAnim->m_fPedLeanAmountUD >= 0.0f) {
+			fwdAssoc->blendAmount = fwdBackLeanAmount;
+			fwdAssoc->SetCurrentTime(fwdAssoc->hierarchy->totalLength * rideAnim->m_fPedLeanAmountUD);
+			fwdAssoc->flags &= ~ASSOC_RUNNING;
+			backAssoc->blendAmount = 0.0f;
+		} else {
+			backAssoc->blendAmount = fwdBackLeanAmount;
+			backAssoc->SetCurrentTime(backAssoc->hierarchy->totalLength * -rideAnim->m_fPedLeanAmountUD);
+			backAssoc->flags &= ~ASSOC_RUNNING;
+			fwdAssoc->blendAmount = 0.0f;
+		}
+	}
+
+	if (!leftAssoc)
+		leftAssoc = CAnimManager::Instance()->AddAnimation(
+			(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEFT);
+	if (!rightAssoc)
+		rightAssoc = CAnimManager::Instance()->AddAnimation(
+			(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_RIGHT);
+	if (rideAnim->m_fPedLeanAmountLR >= 0.0f) {
+		rightAssoc->blendAmount = leftRightLeanAmount;
+		rightAssoc->SetCurrentTime(rightAssoc->hierarchy->totalLength * rideAnim->m_fPedLeanAmountLR);
+		rightAssoc->flags &= ~ASSOC_RUNNING;
+		leftAssoc->blendAmount = 0.0f;
+	} else {
+		leftAssoc->blendAmount = leftRightLeanAmount;
+		leftAssoc->SetCurrentTime(leftAssoc->hierarchy->totalLength * -rideAnim->m_fPedLeanAmountLR);
+		leftAssoc->flags &= ~ASSOC_RUNNING;
+		rightAssoc->blendAmount = 0.0f;
+	}
+}
+
+void
 CBike::PreRender()
 {
 	CVehicle::PreRender();
@@ -2256,381 +2631,6 @@ CBike::PreRender()
 }
 
 void
-CBike::Teleport(CVector pos)
-{
-	CWorld::Remove(this, 2);
-
-	SetPosition(pos);
-	SetOrientation(0.0f, 0.0f, 0.0f);
-	SetMoveSpeed(0.0f, 0.0f, 0.0f);
-	SetTurnSpeed(0.0f, 0.0f, 0.0f);
-
-	ResetSuspension();
-
-	CWorld::Add(this);
-}
-
-void
-CBike::ResetSuspension()
-{
-	int i;
-	for (i = 0; i < 2; i++) {
-		m_aWheelRotation[i] = 0.0f;
-		m_aWheelState[i] = WHEEL_STATE_NORMAL;
-	}
-	for (i = 0; i < 4; i++) {
-		m_aSuspensionSpringRatio[i] = 1.0f;
-		m_aWheelTimer[i] = 0.0f;
-	}
-}
-
-void
-CBike::AddDamagedVehicleParticles()
-{
-	if (this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
-		return;
-	if (this != FindPlayerVehicle() && (CTimer::GetFrameCounter() + m_randomSeed) & 1)
-		return;
-	if (m_fHealth < 650.0f) {
-		CVector direction = 0.5f * GetMoveSpeed();
-		CVector damagePos =
-			((CVehicleModelInfo *)CModelInfo::GetModelInfo(CEntity::GetModelIndex()))->GetFrontSeatPosn();
-
-		damagePos.z -= 0.4f;
-		damagePos = GetMatrix() * damagePos;
-
-		CalculateLeanMatrix();
-
-		if (m_fHealth < 250.0f) {
-			// fire, done in ProcessControl
-		} else if (m_fHealth < 320.0f) {
-			direction = direction * 0.2f;
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, direction + 0.02f * m_leanMatrix.GetRight());
-		} else if (m_fHealth < 390.0f) {
-			if (((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 0 ||
-				((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 2)
-				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.05f * m_leanMatrix.GetRight());
-			direction = direction * 0.3f;
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, direction + 0.04f * m_leanMatrix.GetRight());
-		} else if (m_fHealth < 460.0f) {
-			if (((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 0 ||
-				((CTimer::GetFrameCounter() + m_randomSeed) & 3) == 2)
-				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos + 0.06f * m_leanMatrix.GetRight(), direction);
-		} else {
-			int32 rnd = (CTimer::GetFrameCounter() + m_randomSeed) & 0xFF;
-			if (rnd < 10 || rnd < 70 && rnd > 25 || rnd < 160 && rnd > 100 || rnd < 200 && rnd > 175 || rnd > 235)
-				return;
-			direction.z += 0.05f;
-			if (TheCamera.GetLookDirection() != LOOKING_FORWARD) {
-				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.08f * m_leanMatrix.GetRight(),
-					nil, 0.1f, 0, 0, 0, 1000);
-			} else if (((CTimer::GetFrameCounter() + m_randomSeed) & 1) == 0) {
-				direction = 0.8f * GetMoveSpeed();
-				CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction + 0.07f * m_leanMatrix.GetRight(),
-					nil, 0.1f, 0, 0, 0, 1000);
-			}
-		}
-	}
-}
-
-// How a rider sits and leans on a bicycle or a quad. CPed::DriveVehicle does the same for bikes
-void
-CVehicle::ProcessRiderAnims(CPed *rider, CVehicle *vehicle, CRideAnimData *rideAnim, tBikeHandlingData *handling, int32)
-{
-	bool isPlayer = rider->IsPlayer();
-	CBike *bike = nil;
-	CAutomobile *car = nil;
-	int32 wheelsOnGround = 0;
-	if (vehicle->m_vehType == VEHICLE_TYPE_BIKE || vehicle->m_vehType == VEHICLE_TYPE_BICYCLE) {
-		bike = (CBike *)vehicle;
-		wheelsOnGround = bike->m_nWheelsOnGround;
-	} else if (vehicle->m_vehType == VEHICLE_TYPE_CAR || vehicle->m_vehType == VEHICLE_TYPE_QUAD) {
-		car = (CAutomobile *)vehicle;
-		wheelsOnGround = car->m_nWheelsOnGround;
-	}
-
-	float blendDelta = 1.0f;
-	float targetLRLean = 0.0f;
-	float targetUDLean = 0.0f;
-	float toughness = 0.0f;
-	CAnimBlendAssociation *leftAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEFT);
-	CAnimBlendAssociation *rightAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_RIGHT);
-	CAnimBlendAssociation *stillAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, vehicle->GetReadyAnim());
-	CAnimBlendAssociation *fwdAssoc, *backAssoc;
-	if (isPlayer) {
-		fwdAssoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEANF);
-		backAssoc = RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_LEANB);
-	}
-	CAnimBlendAssociation *walkbackAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, vehicle->GetWalkBackAnim());
-	CAnimBlendAssociation *drivebyAssoc =
-		RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_LHS);
-	if (!drivebyAssoc)
-		drivebyAssoc =
-			RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_RHS);
-	if (!drivebyAssoc)
-		drivebyAssoc =
-			RslAnimBlendElementGroupGetAssociation((RslElementGroup *)rider->m_rslObject, ANIM_BIKE_DRIVEBY_FORWARD);
-	float forwardSpeed = DotProduct(vehicle->GetMoveSpeed(), vehicle->GetForward());
-
-	if (vehicle->m_vehType == VEHICLE_TYPE_BICYCLE && (walkbackAssoc || drivebyAssoc))
-		((CBike *)vehicle)->unk_5E8[1] = 0;
-
-	float maxTurnSpeed = (toughness + 1.0f) * 0.3f;
-	if (vehicle->m_vecTurnSpeed.MagnitudeSqr() > maxTurnSpeed * maxTurnSpeed) {
-		vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, rider, false);
-		if (vehicle->GetPassenger(0) && vehicle->GetPassenger(0) != rider)
-			vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, vehicle->GetPassenger(0), false);
-	}
-
-	if (!drivebyAssoc && Abs(forwardSpeed) < 0.02f && vehicle->m_vehType != VEHICLE_TYPE_QUAD) {
-		if (!stillAssoc || stillAssoc->blendAmount < 1.0f && stillAssoc->blendDelta <= 0.0f)
-			stillAssoc = CAnimManager::Instance()->BlendAnimation(
-				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, vehicle->GetReadyAnim(), 2.0f);
-	} else if (forwardSpeed < 0.0f) {
-		float maxReverseMult = (toughness + 1.0f) * 3.5f;
-		if (vehicle->m_vehType == VEHICLE_TYPE_QUAD)
-			maxReverseMult *= 2.0f;
-		if (forwardSpeed < maxReverseMult * vehicle->pHandling->Transmission.fMaxReverseVelocity &&
-			(wheelsOnGround > 0 ||
-				vehicle->GetUp().z < -0.5f && CTimer::GetTimeInMilliseconds() - vehicle->m_nLastTimeCollided < 100)) {
-			vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, rider, false);
-			if (vehicle->GetPassenger(0) && vehicle->GetPassenger(0) != rider)
-				vehicle->KnockOffRider(WEAPONTYPE_FALL, 0, vehicle->GetPassenger(0), false);
-		} else if (vehicle->m_fGasPedal < 0.0f &&
-			forwardSpeed > vehicle->pHandling->Transmission.fMaxReverseVelocity * 1.5f) {
-			if (!walkbackAssoc || walkbackAssoc->blendAmount < 1.0f && walkbackAssoc->blendDelta <= 0.0f)
-				walkbackAssoc = CAnimManager::Instance()->BlendAnimation(
-					(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, vehicle->GetWalkBackAnim(), 4.0f);
-		} else {
-			if (isPlayer && forwardSpeed < vehicle->pHandling->Transmission.fMaxReverseVelocity * 1.5f)
-				targetUDLean = -1.0f;
-			if (stillAssoc && stillAssoc->blendDelta >= 0.0f)
-				stillAssoc->blendDelta = -4.0f;
-			if (walkbackAssoc && walkbackAssoc->blendDelta >= 0.0f)
-				walkbackAssoc->blendDelta = -4.0f;
-		}
-	} else {
-		if (stillAssoc && stillAssoc->blendDelta >= 0.0f)
-			stillAssoc->blendDelta = -4.0f;
-		if (walkbackAssoc && walkbackAssoc->blendDelta >= 0.0f)
-			walkbackAssoc->blendDelta = -4.0f;
-	}
-
-	if (stillAssoc)
-		blendDelta -=
-			Min(1.0f, stillAssoc->blendAmount + stillAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
-	if (drivebyAssoc)
-		blendDelta -= Min(blendDelta,
-			drivebyAssoc->blendAmount + drivebyAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
-	if (walkbackAssoc)
-		blendDelta -= Min(blendDelta,
-			walkbackAssoc->blendAmount + walkbackAssoc->blendDelta * CTimer::GetTimeStepNonClippedInSeconds());
-
-	float timeBlend, neededAngForWheelie;
-
-	// Smooth the lean amount
-	targetLRLean = rideAnim->m_fLeanLRAngle / handling->fFullAnimLean;
-	if (targetUDLean == -1.0f)
-		targetLRLean = 0.0f;
-	if (targetLRLean > 1.0f)
-		targetLRLean = 1.0f;
-	else if (targetLRLean < -1.0f)
-		targetLRLean = -1.0f;
-	timeBlend = Pow(0.86f, CTimer::GetTimeStep());
-	rideAnim->m_fPedLeanAmountLR = targetLRLean * (1.0f - timeBlend) + rideAnim->m_fPedLeanAmountLR * timeBlend;
-
-	if (!isPlayer || vehicle->GetPassenger(0)) {
-		targetUDLean = 0.0f;
-		if (bike)
-			bike->bWheelieCam = false;
-	} else if (targetUDLean > -1.0f) {
-		targetUDLean = rideAnim->m_fLeanInput;
-		neededAngForWheelie = 1.0f;
-		if (bike) {
-			bike->bWheelieCam = false;
-			if (bike->m_aWheelTimer[0] <= 0.0f && bike->m_aWheelTimer[1] <= 0.0f && bike->GetForward().z > 0.0f &&
-				(bike->m_aWheelTimer[2] > 0.0f || bike->m_aWheelTimer[3] > 0.0f)) {
-				neededAngForWheelie = handling->fWheelieAng - bike->GetForward().z;
-				if (neededAngForWheelie < handling->fWheelieAng * 0.5f)
-					bike->bWheelieCam = true;
-			} else if (bike->m_aWheelTimer[2] <= 0.0f && bike->m_aWheelTimer[3] <= 0.0f &&
-				bike->GetForward().z < 0.0f && (bike->m_aWheelTimer[0] > 0.0f || bike->m_aWheelTimer[1] > 0.0f)) {
-				if (handling->fStoppieAng - bike->GetForward().z > handling->fStoppieAng * 0.6f)
-					bike->bWheelieCam = true;
-			}
-		} else if (car) {
-			if (car->m_aWheelTimer[0] <= 0.0f && car->m_aWheelTimer[1] <= 0.0f && car->GetForward().z > 0.0f &&
-				(car->m_aWheelTimer[2] > 0.0f || car->m_aWheelTimer[3] > 0.0f))
-				neededAngForWheelie = handling->fWheelieAng - car->GetForward().z;
-		}
-		if (neededAngForWheelie < 0.15f)
-			targetUDLean = Max(targetUDLean, 0.25f);
-		else if (vehicle->m_fBrakePedal > 0.5f && forwardSpeed > 0.01f)
-			targetUDLean = Max(targetUDLean, 0.1f);
-		else if (vehicle->m_fGasPedal > 0.5f && targetUDLean <= 0.0f &&
-			forwardSpeed < vehicle->pHandling->Transmission.fMaxCruiseVelocity * 0.3f)
-			targetUDLean = Min(targetUDLean, 0.1f);
-
-		if (Abs(targetLRLean) > 0.3f)
-			targetUDLean *= Max(0.0f, 1.0f - (Abs(targetLRLean) - 0.3f) * (50.0f / 13.0f));
-	}
-
-	if (isPlayer) {
-		float timeBlend = Pow(0.89f, CTimer::GetTimeStep());
-		rideAnim->m_fPedLeanAmountUD = targetUDLean * (1.0f - timeBlend) + rideAnim->m_fPedLeanAmountUD * timeBlend;
-	} else
-		rideAnim->m_fPedLeanAmountUD = 0.0f;
-
-	float leftRightLeanAmount, fwdBackLeanAmount;
-	if (Abs(rideAnim->m_fPedLeanAmountLR) > 0.56f || !isPlayer) {
-		fwdBackLeanAmount = 0.0f;
-		leftRightLeanAmount = 1.0f;
-	} else if (Abs(rideAnim->m_fPedLeanAmountUD) > 0.56f) {
-		fwdBackLeanAmount = 1.0f;
-		leftRightLeanAmount = 0.0f;
-	} else {
-		fwdBackLeanAmount = rideAnim->m_fPedLeanAmountUD;
-		leftRightLeanAmount = rideAnim->m_fPedLeanAmountLR;
-		float smoothLeanMag = Sqrt(fwdBackLeanAmount * fwdBackLeanAmount + leftRightLeanAmount * leftRightLeanAmount);
-		if (smoothLeanMag > 0.01f) {
-			fwdBackLeanAmount = Abs(fwdBackLeanAmount / smoothLeanMag);
-			leftRightLeanAmount = Abs(leftRightLeanAmount / smoothLeanMag);
-		} else {
-			fwdBackLeanAmount = Abs(fwdBackLeanAmount);
-			leftRightLeanAmount = Abs(leftRightLeanAmount);
-		}
-	}
-	fwdBackLeanAmount *= blendDelta;
-	leftRightLeanAmount *= blendDelta;
-
-	if (isPlayer) {
-		if (!fwdAssoc)
-			fwdAssoc = CAnimManager::Instance()->AddAnimation(
-				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEANF);
-		if (!backAssoc)
-			backAssoc = CAnimManager::Instance()->AddAnimation(
-				(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEANB);
-
-		if (rideAnim->m_fPedLeanAmountUD >= 0.0f) {
-			fwdAssoc->blendAmount = fwdBackLeanAmount;
-			fwdAssoc->SetCurrentTime(fwdAssoc->hierarchy->totalLength * rideAnim->m_fPedLeanAmountUD);
-			fwdAssoc->flags &= ~ASSOC_RUNNING;
-			backAssoc->blendAmount = 0.0f;
-		} else {
-			backAssoc->blendAmount = fwdBackLeanAmount;
-			backAssoc->SetCurrentTime(backAssoc->hierarchy->totalLength * -rideAnim->m_fPedLeanAmountUD);
-			backAssoc->flags &= ~ASSOC_RUNNING;
-			fwdAssoc->blendAmount = 0.0f;
-		}
-	}
-
-	if (!leftAssoc)
-		leftAssoc = CAnimManager::Instance()->AddAnimation(
-			(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_LEFT);
-	if (!rightAssoc)
-		rightAssoc = CAnimManager::Instance()->AddAnimation(
-			(RslElementGroup *)rider->m_rslObject, rideAnim->m_animGroup, ANIM_BIKE_RIGHT);
-	if (rideAnim->m_fPedLeanAmountLR >= 0.0f) {
-		rightAssoc->blendAmount = leftRightLeanAmount;
-		rightAssoc->SetCurrentTime(rightAssoc->hierarchy->totalLength * rideAnim->m_fPedLeanAmountLR);
-		rightAssoc->flags &= ~ASSOC_RUNNING;
-		leftAssoc->blendAmount = 0.0f;
-	} else {
-		leftAssoc->blendAmount = leftRightLeanAmount;
-		leftAssoc->SetCurrentTime(leftAssoc->hierarchy->totalLength * -rideAnim->m_fPedLeanAmountLR);
-		leftAssoc->flags &= ~ASSOC_RUNNING;
-		rightAssoc->blendAmount = 0.0f;
-	}
-}
-
-int32
-CBike::AddWheelDirtAndWater(CColPoint &colpoint, uint32 belowEffectSpeed)
-{
-	if (!belowEffectSpeed && colpoint.GetSurfaceB() != SURFACE_SAND && colpoint.GetSurfaceB() != SURFACE_SAND_BEACH)
-		return 0;
-
-	switch (colpoint.GetSurfaceB()) {
-	case SURFACE_GRASS: {
-		CVector pos = colpoint.point;
-		CVector dir;
-		dir.x = -0.05f * GetMoveSpeed().x;
-		dir.y = -0.05f * GetMoveSpeed().y;
-		RslRGBA colour = { 8, 24, 8, 255 };
-		for (int32 i = 0; i < 4; i++) {
-			float minSize = fMinWheelDirtSize;
-			float maxSize = fMaxWheelDirtSize;
-			float size = CGeneral::GetRandomNumberInRange(minSize, maxSize);
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
-		}
-		return 0;
-	}
-	case SURFACE_GRAVEL: {
-		CVector pos = colpoint.point;
-		CVector dir;
-		dir.x = -0.05f * GetMoveSpeed().x;
-		dir.y = -0.05f * GetMoveSpeed().y;
-		RslRGBA colour = { 64, 64, 64, 255 };
-		for (int32 i = 0; i < 4; i++) {
-			float minSize = fMinWheelDirtSize;
-			float maxSize = fMaxWheelDirtSize;
-			float size = CGeneral::GetRandomNumberInRange(minSize, maxSize);
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
-		}
-		return 1;
-	}
-	case SURFACE_MUD_DRY: {
-		CVector pos = colpoint.point;
-		CVector dir;
-		dir.x = -0.05f * GetMoveSpeed().x;
-		dir.y = -0.05f * GetMoveSpeed().y;
-		RslRGBA colour = { 64, 32, 16, 255 };
-		for (int32 i = 0; i < 4; i++) {
-			float minSize = fMinWheelDirtSize;
-			float size = CGeneral::GetRandomNumberInRange(minSize, minSize);
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.04f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, pos, dir, 0, size, colour);
-		}
-		return 0;
-	}
-	case SURFACE_SAND:
-	case SURFACE_SAND_BEACH: {
-		if (CTimer::GetFrameCounter() & 2)
-			return 0;
-		CVector pos = colpoint.point;
-		CVector dir;
-		dir.x = 0.75f * GetMoveSpeed().x;
-		dir.y = 0.75f * GetMoveSpeed().y;
-		RslRGBA colour = { 170, 165, 140, 255 };
-		for (int32 i = 0; i < 1; i++) {
-			float size = 0.8f * GetMoveSpeed().Magnitude();
-			dir.z = CGeneral::GetRandomNumberInRange(0.02f, 0.055f);
-			CParticle::AddParticle(PARTICLE_SAND, pos, dir, 0, size, colour);
-		}
-		return 0;
-	}
-	default:
-		if (CWeather::WetRoads > 0.01f) {
-			CVector pos = colpoint.point;
-			pos.z += 0.25f;
-			RslRGBA colour = { 48, 48, 64, 0 };
-			CVector sprayPos = pos;
-			sprayPos.z += 0.25f;
-			CVector dir(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.005f, 0.04f));
-			CParticle::AddParticle(
-				PARTICLE_WATERSPRAY, sprayPos, dir, 0, CGeneral::GetRandomNumberInRange(0.1f, 0.5f), colour);
-			return 0;
-		}
-		return 1;
-	}
-}
-
-void
 CBike::Render()
 {
 	CVehicleModelInfo *mi = GetModelInfo();
@@ -2702,15 +2702,6 @@ CBike::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		return numCollisions;
 	}
 	return 0;
-}
-
-void
-CBike::RemoveRefsToVehicle(CEntity *ent)
-{
-	int i;
-	for (i = 0; i < 4; i++)
-		if (m_aGroundPhysical[i] == ent)
-			m_aGroundPhysical[i] = nil;
 }
 
 void
@@ -2833,6 +2824,15 @@ CBike::BlowUpCar(CEntity *culprit, bool unk)
 		offset.y = -offset.y;
 	CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition() + offset, 0, true, true, false);
 	CDarkel::RegisterCarBlownUpByPlayer(this);
+}
+
+void
+CBike::RemoveRefsToVehicle(CEntity *ent)
+{
+	int i;
+	for (i = 0; i < 4; i++)
+		if (m_aGroundPhysical[i] == ent)
+			m_aGroundPhysical[i] = nil;
 }
 
 bool
@@ -3227,16 +3227,3 @@ CBike::CanPedJumpOutCar()
 		return false;
 	return true;
 }
-
-CRideAnimData::CRideAnimData()
-{
-	m_animGroup = (AssocGroupId)0;
-	m_fWheelAngle = 0.0f;
-	m_fLeanLRAngle = 0.0f;
-	m_fLeanLRAngle2 = 0.0f;
-	m_fLeanInput = 0.0f;
-	m_fPedLeanAmountLR = 0.0f;
-	m_fPedLeanAmountUD = 0.0f;
-}
-
-CRideAnimData::~CRideAnimData() {}

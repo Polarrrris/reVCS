@@ -315,3 +315,30 @@ CTimeCycle::StopExtraColour(bool fade)
 	CWeather::ExtraColourLightDir = CVector(0.7f, 0.7f, 1.0f);
 	CWeather::ExtraColourLightDir.Normalise();
 }
+
+// 0x1CE738, belongs to TimeCycle.cpp; here because only the splashes of vehicles use it
+RslRGBA
+CTimeCycle::GetSplashColour(float scale, float directional, int32 minAlpha, int32 maxAlpha)
+{
+	float fRed = (pTimeCycle->m_fCurrentAmbientRed_Obj + pTimeCycle->GetDirectionalRed() * directional) * 255.0f;
+	float fGreen = (pTimeCycle->m_fCurrentAmbientGreen_Obj + pTimeCycle->GetDirectionalGreen() * directional) * 255.0f;
+	float fBlue = (pTimeCycle->m_fCurrentAmbientBlue_Obj + pTimeCycle->GetDirectionalBlue() * directional) * 255.0f;
+	int32 red = scale * fRed;
+	int32 green = scale * fGreen;
+	int32 blue = scale * fBlue;
+	if (red < 0)
+		red = 0;
+	else if (red > 255)
+		red = 255;
+	if (green < 0)
+		green = 0;
+	else if (green > 255)
+		green = 255;
+	if (blue < 0)
+		blue = 0;
+	else if (blue > 255)
+		blue = 255;
+	int32 alpha = CGeneral::GetRandomNumberInRange(minAlpha, maxAlpha);
+	RslRGBA colour = { red, green, blue, alpha };
+	return colour;
+}

@@ -1,4 +1,4 @@
-// cParticleSystemMgr (0x3B9938 to 0x3B9967), a file of its own as in Vice City
+// cParticleSystemMgr (0x3B9938 to 0x3B9997), a file of its own as in Vice City
 #include "types.h"
 #include "particle.h"
 

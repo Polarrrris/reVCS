@@ -1,4 +1,4 @@
-// The groups of the network game by their numbers (0x21BF50 to 0x21C163, new in VCS, a remainder of the PSP version).
+// The groups of the network game by their numbers (0x21BF50 to 0x21C1DB, new in VCS, a remainder of the PSP version).
 // All names ours
 #include "netped.h"
 

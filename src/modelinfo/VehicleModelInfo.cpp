@@ -8,6 +8,7 @@
 #include "modelindices.h"
 #include "palette.h"
 #include "chunkclassinfo.h"
+
 #ifdef LCS_LIBRW
 #include "native.h"
 #else
@@ -1050,6 +1051,12 @@ CVehicleModelInfo::GetAlternateColour2(uint8 n)
 		return CRGBA(m_ownColours[c - 0xF0][0], m_ownColours[c - 0xF0][1], m_ownColours[c - 0xF0][2], 255);
 	return cColourPalette::Instance()->GetColour(c + 0x80);
 }
+
+void
+SetVehicleModelInfoData(void *data)
+{
+	CVehicleModelInfo::mspInfo = (CVehicleModelInfo::Info *)data;
+} // 0x2B9B70
 
 static CVehicleModelInfo sInstance; // 60bc40, see SimpleModelInfo.cpp
 static base::cRelocatableChunkClassInfo sClassInfo("CVehicleModelInfo", &sInstance, 0x28); // 60bdd0

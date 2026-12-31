@@ -7,6 +7,7 @@
 #include "pedattractor.h"
 #include "general.h"
 #include "heap.h"
+
 // variable names ours
 static CPedAttractorManager *pedAttrMgr = 0; // 0x3D8A14
 _STL::vector<CVector> CPedShelterAttractor::ms_displacements;
@@ -871,14 +872,7 @@ CPedAtmAttractor::UpdatePedStateOnDeparture(CPed *ped) const
 {
 	ped->m_nPedMoney += 20 * CGeneral::GetRandomNumberInRange(1, 51);
 }
-void
-CPedPizzaAttractor::UpdatePedStateOnDeparture(CPed *ped) const
-{
-	if (ped->m_nPedMoney > 10)
-		ped->m_nPedMoney -= 10;
-	else
-		ped->m_nPedMoney = 0;
-}
+
 void
 CPedStopAttractor::UpdatePedStateOnDeparture(CPed *ped) const
 {
@@ -895,6 +889,16 @@ void
 CPedIceCreamVanAttractor::UpdatePedStateOnDeparture(CPed *ped) const
 {
 } // 0x401958
+
+void
+CPedPizzaAttractor::UpdatePedStateOnDeparture(CPed *ped) const
+{
+	if (ped->m_nPedMoney > 10)
+		ped->m_nPedMoney -= 10;
+	else
+		ped->m_nPedMoney = 0;
+}
+
 // defined at the end: the code above reads them with lui/lo, only the inline functions behind it through $gp
 int32 gnMaxAtmQueue = 5;
 float gfAtmQueueDist = 1.0f, gfAtmWaitTime = 30000.0f, gfAtmApproachTime = 3000.0f, gfAtmDistance = 0.2f,

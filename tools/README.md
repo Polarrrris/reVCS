@@ -24,11 +24,13 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 | `NOT COMPILED` | the file has an error for this compiler |
 | `ADDRESS/DATA` | the instructions are the same, but a call, a variable or a value is another one |
 
-Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, the order of functions and variables in the executable, and variables that no compared function uses. So the result is not a byte-identical executable yet. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`); this is so in the original and is an exception in the tool.
+Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, the order of variables in the executable, and variables that no compared function uses. So the result is not a byte-identical executable yet. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`); this is so in the original and is an exception in the tool.
 
 About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions; they need the Lua library, so the build leaves them out and only `compare.py` compiles them.
 
 `functions.csv` holds address, number of instructions, file and name (as GCC 2.95 writes it) of each function. The names of files follow GTA III and Vice City where the executable doesn't show them.
+
+Every source file is one piece of the executable without gaps, and its functions stand in the order of their addresses. Three things show where a file of the original ended: the function that initialises its global variables is always the last one, the order of its constants is that of its functions, and the linker sorts inline functions by the first file that uses them. Where neighbouring files leave no such trace, the border is a judgement of ours. Inline functions lie behind the code of all files; their order is right for 577 of 669 so far.
 
 ## The compiler
 

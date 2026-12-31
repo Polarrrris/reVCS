@@ -295,7 +295,7 @@ public: // size 0x80 ok, the straight way between two targets
 	float GetDistance(); // 0x396E00
 	const CVector &GetDir(); // 0x396E60
 	void UpdateDir(); // 0x3977A8
-	// SeekWayTargets.cpp
+	// the kinds of targets
 	bool TestShortcut(bool test, CSeekWay *shortcut); // 0x3978C8
 	bool ProcessChanged(CPedSeek *seek); // 0x397A38
 	void CopyResults(CSeekWay *other); // 0x397C40

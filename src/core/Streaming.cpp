@@ -2092,6 +2092,11 @@ CStreaming::RemoveBuildingsNotInArea(int32 area)
 }
 
 void
+unk_18B718(int32)
+{
+}
+
+void
 CStreaming::RemoveUnusedBigBuildings(int32 level)
 {
 }

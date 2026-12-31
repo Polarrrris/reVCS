@@ -2,31 +2,7 @@
 #include "commands.h"
 #include "flyingdollars.h"
 
-// 0x1EC068: a line of particles that drift down slowly or rise, four steps for each unit of length
-void
-unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size)
-{
-	RslRGBA colour = { 240, 240, 240, 255 };
-	if (length < 1.0f)
-		length = 1.0f;
-	CVector pos = from;
-	int32 num = length * 4.0f;
-	for (int32 i = 0; i < num; i++) {
-		CParticle::AddParticle((tParticleType)type, pos,
-			CVector(CGeneral::GetRandomNumberInRange(-0.02f, 0.02f), CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
-				CGeneral::GetRandomNumberInRange(-0.02f, 0.0f)),
-			nil, size, colour);
-		CParticle::AddParticle((tParticleType)type, pos,
-			CVector(CGeneral::GetRandomNumberInRange(-0.04f, 0.04f), CGeneral::GetRandomNumberInRange(-0.04f, 0.04f),
-				CGeneral::GetRandomNumberInRange(0.0f, 0.07f)),
-			nil, size, colour);
-		CParticle::AddParticle((tParticleType)type, pos,
-			CVector(CGeneral::GetRandomNumberInRange(-0.04f, 0.04f), CGeneral::GetRandomNumberInRange(-0.04f, 0.04f),
-				CGeneral::GetRandomNumberInRange(0.0f, 0.07f)),
-			nil, size, colour);
-		pos += step;
-	}
-}
+void unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size);
 extern float gParticleValue556; // 0x489EC4, name ours
 
 // 231 ADD_MOVING_PARTICLE_EFFECT

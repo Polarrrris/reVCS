@@ -1,6 +1,10 @@
-// The other players of a network game (0x31B6A0 to 0x31BC37, new in VCS, a remainder of the PSP version). All names
+// The other players of a network game (0x31B6A0 to 0x31BCC7, new in VCS, a remainder of the PSP version). All names
 // ours
 #include "netplayers.h"
+#include "multiplayer.h"
+
+//! GUESS: nothing uses this any more, only its constructor is left
+base::cStringT<char> gUnk6EDE10("PSP build only");
 
 extern int32 unk_4891b0; // only ever written: 1 while things are removed that the other players know
 
@@ -100,3 +104,10 @@ cNetOtherPlayers::unk_31BC00(int32 number)
 		return false;
 	return player->unk_31B868();
 }
+
+// always false: nothing of it is left in this version
+bool
+cUnk48F520::unk_31BC60()
+{
+	return false;
+} // 0x31BC60

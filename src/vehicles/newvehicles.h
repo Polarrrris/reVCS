@@ -53,5 +53,5 @@ public: // size at least 0x858
 	virtual void ProcessRider(CPed *rider, int32 unk); // 0xE8, 0x4027A0
 	virtual void Fix();    // 0xEC, 0x402D28
 	virtual void LoseBody();   // 0xF0, 0x402E18
-	virtual void DoDriveByShootings();  // 0xF4, 0x2CF840, in CarGun.cpp
+	virtual void DoDriveByShootings();  // 0xF4, 0x2CF840, in Weapon.cpp
 };

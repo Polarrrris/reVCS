@@ -272,6 +272,15 @@ CWanted::NumOfHelisRequired()
 	}
 }
 
+// Wanted.cpp (peds)
+void
+CWanted::ClearCops()
+{
+	for (int32 i = 0; i < MAX_COPS; i++)
+		m_pCops[i] = nil;
+	m_CurrentCops = 0;
+}
+
 void
 CWanted::ResetPolicePursuit()
 {

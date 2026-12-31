@@ -85,7 +85,7 @@ void debug(const char *fmt, ...);
 void Error(const char *fmt, ...);
 int DebugPrintf(const char *fmt, ...);
 void debugstub(const char *fmt, ...); // name ours: a second empty function with variable arguments (0x192AA8)
-// 0x30C984, assembler (VuMath.cpp); also what the compiler calls for (uint32)float. Called explicitly the memory is
+// 0x30C984, assembler (VuTest.cpp); also what the compiler calls for (uint32)float. Called explicitly the memory is
 // read again after it (CPlayerPed::PlayerControlSniper, PlayerControlM16)
 extern "C" uint32 fptoui(float f);
 namespace base {

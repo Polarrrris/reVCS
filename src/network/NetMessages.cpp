@@ -1,4 +1,4 @@
-// The messages of the network game (0x328978 to 0x328A1F, new in VCS, a remainder of the PSP version). Only the one
+// The messages of the network game (0x328978 to 0x328CD7, new in VCS, a remainder of the PSP version). Only the one
 // that the pickups use
 #include "netmessages.h"
 

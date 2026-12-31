@@ -279,6 +279,21 @@ CRunningScript::CommandSetCarCoordinates(int32 command)
 	return 0;
 }
 
+// 422 SET_CAR_COORDINATES_NO_LOAD
+// Sanny Builder library: SET_CAR_COORDINATES_NO_OFFSET
+int32
+CRunningScript::CommandSetCarCoordinatesNoLoad(int32 command)
+{
+	CollectParameters(&m_nIp, 4);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	float x = GET_FLOAT_PARAM(1);
+	float y = GET_FLOAT_PARAM(2);
+	float z = GET_FLOAT_PARAM(3);
+	z = GetGroundZ(x, y, z);
+	SetCarCoordinates(this, pVehicle, x, y, z, true);
+	return 0;
+}
+
 // 4F IS_CAR_STILL_ALIVE
 int32
 CRunningScript::CommandIsCarStillAlive(int32 command)
@@ -305,6 +320,16 @@ CRunningScript::CommandSetCarCruiseSpeed(int32 command)
 	pVehicle->GetAutoPilot()->SetCruiseSpeed((int8)GET_FLOAT_PARAM(1));
 	pVehicle->GetAutoPilot()->SetCruiseSpeed(Min(
 		(float)pVehicle->GetAutoPilot()->m_nCruiseSpeed, 60.0f * pVehicle->pHandling->Transmission.fMaxCruiseVelocity));
+	return 0;
+}
+
+// 4FA SET_CAR_FLAG26828
+int32
+CRunningScript::CommandSetCarFlag26828(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	pVehicle->bUnk268_28 = (uint8)ScriptParams[1];
 	return 0;
 }
 
@@ -403,6 +428,17 @@ CRunningScript::CommandGiveCarAlarm(int32 command)
 	CollectParameters(&m_nIp, 1);
 	pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	pVehicle->m_nAlarmState = -1;
+	return 0;
+}
+
+// 4D1 START_CAR_ALARM
+// name: Sanny Builder library
+int32
+CRunningScript::CommandTriggerCarAlarm(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	pVehicle->m_nAlarmState = 15000;
 	return 0;
 }
 
@@ -614,6 +650,24 @@ CRunningScript::CommandSetCarHeavy(int32 command)
 	}
 	if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->GetVehicleType() == VEHICLE_TYPE_JETSKI)
 		pVehicle->m_fBuoyancy = pVehicle->m_fMass * 0.8f / pVehicle->pHandling->nPercentSubmerged;
+	return 0;
+}
+
+// 4BE SET_CAR_MASS_MULTIPLIERS: 1.0 = the mass of the handling data
+// name: Sanny Builder library
+int32
+CRunningScript::CommandSetCarMassCoefficientValues(int32 command)
+{
+	CollectParameters(&m_nIp, 3);
+	float mass = GET_FLOAT_PARAM(1);
+	float turnMass = GET_FLOAT_PARAM(2);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	if (mass != 1.0f || turnMass != 1.0f)
+		pVehicle->bIsHeavy = true;
+	else
+		pVehicle->bIsHeavy = false;
+	pVehicle->m_fMass = mass * pVehicle->pHandling->fMass;
+	pVehicle->m_fTurnMass = turnMass * pVehicle->pHandling->fTurnMass;
 	return 0;
 }
 
@@ -1595,6 +1649,20 @@ CRunningScript::CommandSetAllOccupantsOfCarLeaveCar(int32 command)
 	return 0;
 }
 
+// 2B9 SET_CAR_STAY_IN_FAST_LANE
+int32
+CRunningScript::CommandSetCarStayInFastLane(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	//! @bug the wrong way round
+	if (ScriptParams[1])
+		pVehicle->GetAutoPilot()->SetStayInFastLane(false);
+	else
+		pVehicle->GetAutoPilot()->SetStayInFastLane(true);
+	return 0;
+}
+
 // 2BB CLEAR_CAR_LAST_WEAPON_DAMAGE
 int32
 CRunningScript::CommandClearCarLastWeaponDamage(int32 command)
@@ -2459,74 +2527,6 @@ CRunningScript::CommandSetCarIsReward(int32 command)
 		car->bIsReward = true;
 	else
 		car->bIsReward = false;
-	return 0;
-}
-
-// 422 SET_CAR_COORDINATES_NO_LOAD
-// Sanny Builder library: SET_CAR_COORDINATES_NO_OFFSET
-int32
-CRunningScript::CommandSetCarCoordinatesNoLoad(int32 command)
-{
-	CollectParameters(&m_nIp, 4);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	float x = GET_FLOAT_PARAM(1);
-	float y = GET_FLOAT_PARAM(2);
-	float z = GET_FLOAT_PARAM(3);
-	z = GetGroundZ(x, y, z);
-	SetCarCoordinates(this, pVehicle, x, y, z, true);
-	return 0;
-}
-
-// 4FA SET_CAR_FLAG26828
-int32
-CRunningScript::CommandSetCarFlag26828(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	pVehicle->bUnk268_28 = (uint8)ScriptParams[1];
-	return 0;
-}
-
-// 4D1 START_CAR_ALARM
-// name: Sanny Builder library
-int32
-CRunningScript::CommandTriggerCarAlarm(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	pVehicle->m_nAlarmState = 15000;
-	return 0;
-}
-
-// 4BE SET_CAR_MASS_MULTIPLIERS: 1.0 = the mass of the handling data
-// name: Sanny Builder library
-int32
-CRunningScript::CommandSetCarMassCoefficientValues(int32 command)
-{
-	CollectParameters(&m_nIp, 3);
-	float mass = GET_FLOAT_PARAM(1);
-	float turnMass = GET_FLOAT_PARAM(2);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	if (mass != 1.0f || turnMass != 1.0f)
-		pVehicle->bIsHeavy = true;
-	else
-		pVehicle->bIsHeavy = false;
-	pVehicle->m_fMass = mass * pVehicle->pHandling->fMass;
-	pVehicle->m_fTurnMass = turnMass * pVehicle->pHandling->fTurnMass;
-	return 0;
-}
-
-// 2B9 SET_CAR_STAY_IN_FAST_LANE
-int32
-CRunningScript::CommandSetCarStayInFastLane(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CVehicle *pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	//! @bug the wrong way round
-	if (ScriptParams[1])
-		pVehicle->GetAutoPilot()->SetStayInFastLane(false);
-	else
-		pVehicle->GetAutoPilot()->SetStayInFastLane(true);
 	return 0;
 }
 

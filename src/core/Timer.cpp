@@ -149,11 +149,7 @@ CTimer::GetCyclesPerMillisecond()
 {
 	return CYCLES_PER_MILLISECOND;
 }
-uint64
-CTimer::GetCyclesPerFrame()
-{
-	return ReadCycleCounter();
-}
+
 bool
 CTimer::GetIsSlowMotionActive()
 {
@@ -173,6 +169,12 @@ void
 CTimer::EndUserPause()
 {
 	m_UserPause = false;
+}
+
+uint64
+CTimer::GetCyclesPerFrame()
+{
+	return ReadCycleCounter();
 }
 
 // Not in Vice City, names ours

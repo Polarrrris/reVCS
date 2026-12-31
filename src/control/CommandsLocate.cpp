@@ -10,6 +10,14 @@ CRunningScript::CommandLocateCharAnyMeans2d(int32 command)
 	return 0;
 }
 
+// 4A2 IS_CHAR_IN_ANGLED_AREA
+int32
+CRunningScript::CommandIsCharInAngledArea(int32 command)
+{
+	CharInAngledAreaCheckCommand(command, &m_nIp);
+	return 0;
+}
+
 // 89 LOCATE_CHAR_ANY_MEANS_3D, 8A LOCATE_CHAR_ON_FOOT_3D, 8B LOCATE_CHAR_IN_CAR_3D, 8C
 // LOCATE_STOPPED_CHAR_ANY_MEANS_3D, 8D LOCATE_STOPPED_CHAR_ON_FOOT_3D, 8E LOCATE_STOPPED_CHAR_IN_CAR_3D
 int32
@@ -66,13 +74,5 @@ int32
 CRunningScript::CommandLocateObject2d(int32 command)
 {
 	LocateObjectCommand(command, &m_nIp);
-	return 0;
-}
-
-// 4A2 IS_CHAR_IN_ANGLED_AREA
-int32
-CRunningScript::CommandIsCharInAngledArea(int32 command)
-{
-	CharInAngledAreaCheckCommand(command, &m_nIp);
 	return 0;
 }

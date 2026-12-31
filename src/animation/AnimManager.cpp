@@ -9,6 +9,13 @@
 #include "general.h"
 #include "streaming.h"
 
+// These stand in the files of their classes
+void
+CAnimManager::SetData(Data *p)
+{
+	data = p;
+} // 0x224D80
+
 CAnimBlock *
 CAnimManager::GetAnimationBlock(const char *name)
 {

@@ -11,6 +11,8 @@
 #include "world.h"
 #include "netped.h"
 #include "collective.h"
+#include "effects.h"
+#include "pedmisc.h"
 
 // until collective.h of the scripts group is here
 
@@ -110,6 +112,12 @@ CEntity::SetModelIndexNoCreate(uint32 id)
 	bHasPreRenderEffects = HasPreRenderEffects();
 }
 
+int32
+CEntity::GetModelIndex2()
+{
+	return m_modelIndex2;
+}
+
 // a leftover: always true, the caller does not look at the result
 bool
 IsTextureLoaded(int id, CBaseModelInfo *mi)
@@ -141,12 +149,6 @@ CEntity::CreateRslObject()
 		IsTextureLoaded(m_modelIndex, mi);
 		mi->AddRef();
 	}
-}
-
-int32
-CEntity::GetModelIndex2()
-{
-	return m_modelIndex2;
 }
 
 void
@@ -291,6 +293,96 @@ CEntity::IsTree()
 	if (m_type == ENTITY_TYPE_BUILDING && bIsTreeModel == true)
 		return true;
 	return ::IsTreeModel(m_modelIndex);
+}
+
+void
+CEntity::PreRender()
+{
+	if (bWaitsForCollision)
+		return;
+
+	if (CModelInfo::GetModelInfo(GetModelIndex())->m_num2dEffects != 0)
+		ProcessLightsForEntity();
+
+	if (bHasPreRenderEffects == false)
+		return;
+
+	switch (m_type) {
+	case ENTITY_TYPE_BUILDING:
+		if (bIsTreeModel == true) {
+			float dx = TheCamera.px - px;
+			float dy = TheCamera.py - py;
+			float dist = sqrtf(dx * dx + dy * dy);
+			CObject::fDistToNearestTree = Min(CObject::fDistToNearestTree, dist);
+			ModifyMatrixForTreeInWind();
+		}
+		break;
+	case ENTITY_TYPE_OBJECT:
+		if (GetModelIndex() == gpModelIndices->MI_COLLECTABLE1) {
+			CPickups::DoCollectableEffects(this);
+			UpdateRW();
+			UpdateRslNode();
+		} else if (GetModelIndex() == gpModelIndices->MI_MONEY) {
+			CPickups::DoMoneyEffects(this);
+			UpdateRW();
+			UpdateRslNode();
+		} else if (GetModelIndex() == gpModelIndices->MI_CARMINE ||
+			GetModelIndex() == gpModelIndices->MI_NAUTICALMINE || GetModelIndex() == gpModelIndices->MI_BRIEFCASE) {
+			if (((CObject *)this)->bIsPickup) {
+				UpdateRW();
+				UpdateRslNode();
+			}
+		} else if (GetModelIndex() == MI_MISSILE) {
+			CVector pos = GetPosition();
+			float flicker = (base::Random() & 0xF) / (float)0x10;
+			CShadows::StoreShadowToBeRendered(CShadows::SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 8.0f, 0.0f,
+				0.0f, -8.0f, 255, 200.0f * flicker, 160.0f * flicker, 120.0f * flicker, 20.0f, false, 1.0f);
+			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f), 8.0f, 1.0f * flicker,
+				0.8f * flicker, 0.6f * flicker, CPointLights::FOG_NONE, true);
+			CCoronas::RegisterCorona((uint32)this, 255.0f * flicker, 220.0f * flicker, 190.0f * flicker, 255, pos,
+				6.0f * flicker, 80.0f, gpCoronaTexture[CCoronas::TYPE_STAR], CCoronas::FLARE_NONE,
+				CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		} else if (IsGlass(GetModelIndex())) {
+			PreRenderForGlassWindow();
+		} else if (((CObject *)this)->bIsPickup) {
+			CPickups::DoPickUpEffects(this);
+			UpdateRW();
+			UpdateRslNode();
+		} else if (GetModelIndex() == MI_GRENADE) {
+			CVector left, right;
+			left = GetPosition() - 0.07f * TheCamera.GetRight();
+			right = GetPosition() + 0.07f * TheCamera.GetRight();
+			CMotionBlurStreaks::RegisterStreak((uint32)this, 100, 100, 100, 255, left, right);
+		} else if (GetModelIndex() == gpModelIndices->unk_130) {
+			CVector left, right;
+			left = GetPosition() - 0.07f * TheCamera.GetRight();
+			right = GetPosition() + 0.07f * TheCamera.GetRight();
+			CMotionBlurStreaks::RegisterStreak((uint32)this, 100, 100, 100, 255, left, right);
+		} else if (GetModelIndex() == MI_MOLOTOV) {
+			CVector left, right;
+			left = GetPosition() - 0.07f * TheCamera.GetRight();
+			right = GetPosition() + 0.07f * TheCamera.GetRight();
+			CMotionBlurStreaks::RegisterStreak((uint32)this, 0, 100, 0, 255, left, right);
+		} else if (GetModelIndex() == gpModelIndices->MI_BEACHBALL) {
+			if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 50.0f) {
+				CVector pos = GetPosition();
+				CShadows::StoreShadowToBeRendered(CShadows::SHADOWTYPE_DARK, gpShadowPedTex, &pos, 0.4f, 0.0f, 0.0f,
+					0.4f, pTimeCycle->m_nCurrentShadowStrength, pTimeCycle->m_nCurrentShadowStrength,
+					pTimeCycle->m_nCurrentShadowStrength, pTimeCycle->m_nCurrentShadowStrength, 20.0f, false, 1.0f);
+			}
+		}
+		// fall through
+	case ENTITY_TYPE_DUMMY:
+		if (GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS)
+			CTrafficLights::DisplayActualLight(this);
+		else if (GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_VERTICAL)
+			CTrafficLights::DisplayActualLight(this);
+		else if (GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_MIAMI)
+			CTrafficLights::DisplayActualLight(this);
+		else if (GetModelIndex() == gpModelIndices->MI_TRAFFICLIGHTS_TWOVERTICAL)
+			CTrafficLights::DisplayActualLight(this);
+		break;
+	}
 }
 
 void
@@ -649,6 +741,61 @@ CEntity::WaitForCollision()
 	if (bWaitsForCollision)
 		return CWorld::GetSector(GetSectorIndexX(pos.x), GetSectorIndexY(pos.y));
 	return nil;
+}
+
+bool
+CVehicle::IsSphereTouchingVehicle(float sx, float sy, float sz, float radius)
+{
+	float x, y, z;
+	// quick and dirty check
+	CVector dist(sx - GetPosition().x, sy - GetPosition().y, sz - GetPosition().z);
+
+	x = DotProduct(dist, GetRight());
+	if (x < GetColModel()->boundingBox.GetMin().x - radius)
+		return false;
+	if (x > GetColModel()->boundingBox.GetMax().x + radius)
+		return false;
+	x = DotProduct(dist, GetForward());
+	if (x < GetColModel()->boundingBox.GetMin().y - radius)
+		return false;
+	if (x > GetColModel()->boundingBox.GetMax().y + radius)
+		return false;
+	x = DotProduct(dist, GetUp());
+	if (x < GetColModel()->boundingBox.GetMin().z - radius)
+		return false;
+	if (x > GetColModel()->boundingBox.GetMax().z + radius)
+		return false;
+	return true;
+}
+
+//! MAYBE: a helper of ours, whether the original had one is not known
+static inline cPedFight *
+GetFightIfPed(CEntity *ped)
+{
+	cPedFight *fight;
+	if (ped->IsPed())
+		fight = GetFight((CPed *)ped);
+	else
+		fight = nil;
+	return fight;
+}
+
+// Which sphere of the ped touches something of the world, and what is it?
+int32
+CPed::FindCollidingSphere(CEntity **hit) // 0x3C6000
+{
+	CColModel *colModel = (CColModel *)gpTempColModels + 2; // after ms_colModelPed1
+	GetFightIfPed(this);
+	for (int32 i = 0; i < colModel->numSpheres; i++) {
+		CVector pos = GetPosition() + Multiply3x3(GetMatrix(), colModel->GetSphere(i).center);
+		CEntity *entity = CWorld::TestSphereAgainstWorld(
+			pos, colModel->GetSphere(i).radius, this, true, true, false, true, true, false);
+		if (entity) {
+			*hit = entity;
+			return i;
+		}
+	}
+	return 0;
 }
 
 // Puts the entity on the ground at the point and turns it by the normal there

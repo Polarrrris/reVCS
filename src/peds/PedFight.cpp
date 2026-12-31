@@ -55,6 +55,7 @@
 #include "newvehicles.h"
 #include "pedfight.h"
 
+extern const CVector aStrikeWeaponOffset[WEAPONTYPE_TOTALWEAPONS];
 extern "C" void FlushCache(int32);
 bool unk_199b68(CPed *ped); // a ped of a mission with one of certain models
 int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
@@ -76,6 +77,15 @@ GetNearPed(CPed *ped, uint8 i)
 	if (i < ped->m_numNearPeds)
 		return ped->m_nearPeds[i];
 	return (CPed *)((cNetObjectStates *)ped->m_nearNetPeds[i - ped->m_numNearPeds])->m_pNetEntity;
+}
+
+int32
+GetPedState(CPhysical *ped) // 0x1BA200
+{
+	if (ped->IsPed())
+		return ((CPed *)ped)->m_nPedState;
+	else
+		return ((CNetPed *)ped)->GetState()->m_nPedState;
 }
 
 PedOnGroundState
@@ -152,102 +162,6 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround)
 	return NO_PED;
 }
 
-// 0x1D4320
-void
-CPed::StartFight(CEntity *opponent)
-{
-	cPedFight *fight = GetFight(this);
-	if (IsPlayer()) {
-		if (GetPedState() == PED_ROCKET_MODE || GetPedState() == PED_SNIPER_MODE)
-			return;
-		SetPedState(PED_FIGHT);
-		if (!fight->m_opponent) {
-			fight->SetOpponent(this, opponent, false);
-			sFightKeys keys(0, 0, 0);
-			CPad *pad = GetPadFromPlayer((CPlayerPed *)this);
-			cPedFightPlayer *playerFight = (cPedFightPlayer *)GetFight(this);
-			playerFight->GetKeys(this, pad, &keys);
-			playerFight->UpdateKeys(this, &keys);
-			playerFight->Process(&keys, this, false);
-		}
-	} else {
-		if (opponent && opponent->IsPed() && ((CPed *)opponent)->IsPlayer()) {
-			if (fight->m_opponent == opponent)
-				return;
-		} else if (fight->m_opponent)
-			return;
-		fight->SetOpponent(this, opponent, false);
-		SetPedState(PED_FIGHT);
-	}
-}
-
-// new in VCS: like StartFight, and the ped may shout
-void
-CPed::StartFightWithNoise(CEntity *opponent, bool noise)
-{
-	IsPlayer();
-	if (IsPedInControl()) {
-		MakeFightNoise(noise);
-		StartFight(opponent);
-	}
-}
-
-int32
-GetMinHitsBeforeNoise(CPed *ped)
-{
-	return 1;
-}
-int32
-GetMaxHitsBeforeNoise(CPed *ped)
-{
-	return 4;
-}
-bool
-AlwaysMakesFightNoise(CPed *ped)
-{
-	return false;
-}
-
-// every second to fourth time
-void
-CPed::MakeFightNoise(bool noise)
-{
-	if (!noise && !AlwaysMakesFightNoise(this))
-		return;
-	if (m_nHitsBeforeNoise <= 0 || AlwaysMakesFightNoise(this)) {
-		int32 min = GetMinHitsBeforeNoise(this);
-		int32 max = GetMaxHitsBeforeNoise(this);
-		m_nHitsBeforeNoise = CGeneral::GetRandomNumberInRange(min, max);
-		if (CGeneral::GetRandomNumberInRange(0, 100) < 5 && !AlwaysMakesFightNoise(this))
-			Say(0x8A);
-		else {
-			float speed = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-			if (!IsFemale()) {
-				int32 sound = CGeneral::GetRandomNumberInRange(208, 215);
-				DMAudio.PlayOneShot(m_audioEntityId, sound, 0.0f, speed);
-			} else {
-				int32 sound = CGeneral::GetRandomNumberInRange(216, 223);
-				DMAudio.PlayOneShot(m_audioEntityId, sound, 0.0f, speed);
-			}
-		}
-	} else
-		m_nHitsBeforeNoise--;
-}
-
-// true: this move cannot hit anybody now
-bool
-CPed::IsNotStriking()
-{
-	cPedFight *fight = GetFight(this);
-	if (gpFightMoves->IsIdle(this))
-		return true;
-	if (fight->GetFightMove().GetWeapon(this)->m_damage == 0 && !fight->GetFightMove().bHold)
-		return true;
-	if (fight->IsOutsideHitTime(this))
-		return true;
-	return false;
-}
-
 // is the weapon in the hand one of these?
 static inline uint64
 HasWeaponOf(CPed *ped, uint64 weapons)
@@ -291,244 +205,6 @@ template<> struct __type_traits<sStrikeCandidate> {
 	typedef __false_type is_trivial;
 };
 }
-// by weapon type, name ours: from the hand to the part that hits
-static const CVector aStrikeWeaponOffset[WEAPONTYPE_TOTALWEAPONS] = {
-	// 0x7124F0
-	CVector(0.0f, 0.0f, 0.0f), // unarmed
-	CVector(0.0f, 0.01f, 0.0f), // brass knuckles
-	CVector(0.0f, 0.1f, 0.0f), // screwdriver
-	CVector(0.0f, 0.7f, 0.3f), // golf club
-	CVector(0.0f, 0.5f, 0.2f), // nightstick
-	CVector(0.0f, 0.1f, 0.0f), // knife
-	CVector(0.0f, 0.5f, 0.2f), // baseball bat
-	CVector(0.0f, 0.4f, 0.1f), // hammer
-	CVector(0.0f, 0.4f, 0.2f), // cleaver
-	CVector(0.0f, 0.4f, 0.2f), // machete
-	CVector(0.0f, 0.6f, 0.3f), // katana
-	CVector(0.0f, 0.8f, 0.3f), // chainsaw
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-	CVector(0.0f, 0.0f, 0.0f),
-};
-
-// who is hit by the move of this ped, with the sphere at a bone; FightStrike of LCS
-bool
-CPed::FightStrike()
-{
-	if (IsNotStriking())
-		return false;
-
-	sStrikeCandidate candidate;
-	eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-	CWeaponInfo::GetWeaponInfo(weaponType);
-	cPedFight *fight = GetFight(this);
-	uint8 phaseIndex = fight->m_phase;
-	sFightMove *move = &fight->GetFightMove();
-	sFightMoveWeapon *moveWeapon = move->GetWeapon(this);
-	uint8 group = moveWeapon->m_phases[phaseIndex].m_group;
-	uint16 anim = moveWeapon->m_phases[phaseIndex].m_anim;
-	_STL::vector<sStrikeCandidate> candidates;
-	CVector dist;
-	CVector pos = GetPosition();
-	int32 bone = gpFightMoves->m_anims.GetBone(group, anim);
-	float radius = gpFightMoves->m_anims.GetRadius(group, anim);
-	CVector strikePos;
-	GetPedBoneWorldPosition(strikePos, bone);
-	CVector weaponOffset = Multiply3x3(GetMatrix(), aStrikeWeaponOffset[weaponType]);
-	strikePos += weaponOffset;
-	int32 onlyOpponent = gpFightMoves->m_anims.GetOnlyOpponent(group, anim);
-
-	int32 i; // for both loops
-	for (i = 0; i < m_numNearPeds + m_numNearNetPeds; i++) {
-		if (i >= m_numNearPeds)
-			candidate.m_ped = (CPed *)((cNetObjectStates *)m_nearNetPeds[i - m_numNearPeds])->m_pNetEntity;
-		else
-			candidate.m_ped = m_nearPeds[i];
-		if (fight->m_opponent == candidate.m_ped || !onlyOpponent) {
-			dist = candidate.m_ped->GetPosition() - pos;
-			if (dist.MagnitudeSqr() < sq(candidate.m_ped->GetBoundRadius() + GetBoundRadius() + 4.0f)) {
-				CVehicle *vehicle;
-				candidate.bOnBike = false;
-				if (i >= m_numNearPeds) {
-					cNetPedStates *states = ((CNetPed *)candidate.m_ped)->m_pStates;
-					candidate.m_state = ((cNetPedState *)states->Get())->m_nPedState;
-					candidate.bInVehicle = ((cNetPedState *)states->Get())->InVehicle();
-					if (candidate.bInVehicle)
-						// not used, bOnBike is never set for the peds of others
-						vehicle = candidate.m_ped->m_pMyVehicle;
-				} else {
-					candidate.m_state = candidate.m_ped->GetPedState();
-					candidate.bInVehicle = candidate.m_ped->InVehicle();
-					if (candidate.bInVehicle) {
-						vehicle = candidate.m_ped->m_pMyVehicle;
-						candidate.bOnBike = vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE;
-					}
-				}
-				if (!GetFight(this)->HasHit(candidate.m_ped) || IsWeaponIn(weaponType, 1 << WEAPONTYPE_CHAINSAW)) {
-					if ((candidate.m_ped->GetUsesCollision() || candidate.m_state == PED_DEAD || candidate.bOnBike) &&
-						(GetPedInObjective() != FindPlayerPed() || candidate.m_ped == FindPlayerPed())) {
-						candidate.bHit = false;
-						candidates.push_back(candidate);
-					}
-				}
-			}
-		}
-	}
-
-	CEntity *entity =
-		CWorld::TestSphereAgainstWorld(strikePos, radius, nil, false, true, false, true, false, false, false, false);
-	if (entity) {
-		if (entity->IsVehicle()) {
-			CVehicle *vehicle = (CVehicle *)entity;
-			if (!GetFight(this)->HasHit(vehicle)) {
-				if (vehicle->m_vehType == VEHICLE_TYPE_CAR || vehicle->m_vehType == VEHICLE_TYPE_BIKE ||
-					vehicle->m_vehType == VEHICLE_TYPE_BOAT || vehicle->m_vehType == VEHICLE_TYPE_JETSKI ||
-					vehicle->m_vehType == VEHICLE_TYPE_HELI || vehicle->m_vehType == VEHICLE_TYPE_BICYCLE ||
-					vehicle->m_vehType == VEHICLE_TYPE_QUAD || vehicle->m_vehType == VEHICLE_TYPE_PLANE) {
-					if (vehicle->m_vehType == VEHICLE_TYPE_BICYCLE)
-						DMAudio.PlayOneShot(m_audioEntityId, 204, GetWeapon()->m_eWeaponType << 8);
-					else
-						DMAudio.PlayOneShot(m_audioEntityId, 45, GetWeapon()->m_eWeaponType << 8);
-					float damage = moveWeapon->m_damage * 0.01f;
-					vehicle->VehicleDamage(
-						vehicle->pHandling->GetMass() * damage, gaTempSphereColPoints[0].surfaceB.piece);
-					vehicle->OccupantsReactToDamage(this);
-					GetFight(this)->AddHit(vehicle);
-				}
-			}
-		} else if (entity->IsObject()) {
-			CObject *object = (CObject *)entity;
-			if (!GetFight(this)->HasHit(object) && !object->bInfiniteMass &&
-				object->m_fCollisionDamageMultiplier < 99.9f) {
-				if (object->GetIsStatic()) {
-					if (object->m_fUprootLimit <= 0.0f) {
-						object->bIsStatic = false;
-						object->AddToMovingList();
-					}
-				}
-				if (!object->GetIsStatic()) {
-					CVector dir = object->GetPosition() - strikePos;
-					dir.Normalise();
-					object->ApplyMoveForce((float)moveWeapon->m_damage * dir);
-					GetFight(this)->AddHit(object);
-				}
-			} else if (((int32)object->GetCollisionDamageEffect() >= (int32)DAMAGE_EFFECT_SMASH_COMPLETELY ||
-						   object->m_nHealth != 0) &&
-				!object->bMeleeProof) {
-				object->ObjectDamage(moveWeapon->m_damage, nil);
-				GetFight(this)->AddHit(object);
-			}
-			object->m_nLastWeaponToDamage = weaponType;
-		}
-	}
-
-	if (candidates.size() == 0)
-		return false;
-
-	bool useLine = move->GetHitMode() == 2;  // the hit goes on in front of the ped
-	bool lineHit = false; // never set back
-	int32 lineIndex;
-	CColLine line;
-	if (useLine) {
-		line.p0 = strikePos;
-		CVector side = strikePos - pos;
-		side = DotProduct(side, GetRight()) * GetRight();
-		line.p1 = line.p0 + GetForward() * gpFightMoves->m_anims.GetReach(group, anim) - side;
-	}
-	CColSphere sphere, lineSphere;
-	for (i = 0; i < candidates.size(); i++) {
-		if (candidates[i].bHit)
-			continue;
-		bool hit = false;
-		CColModel *colModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(candidates[i].m_ped->m_modelIndex))
-								  ->AnimatePedColModelSkinnedWorld((RslElementGroup *)candidates[i].m_ped->m_rslObject);
-		float minDist = 999999.0f;
-		for (int32 j = 0; j < colModel->numSpheres && !candidates[i].bHit; j++) {
-			const CColSphere &modelSphere = colModel->spheres[j];
-			sphere = modelSphere;
-			CVector center = sphere.center;
-			float combinedRadius = sphere.radius + radius;
-			CVector dist = center - strikePos;
-			bool touching = dist.MagnitudeSqr() <= sq(combinedRadius);
-			if (touching) {
-				hit = true;
-				break;
-			}
-			if (useLine) {
-				CColPoint point;
-				if (CCollision::ProcessLineSphere(line, sphere, point, minDist)) {
-					lineHit = true;
-					lineSphere = sphere;
-					lineIndex = i;
-				}
-			}
-		}
-		if (lineHit) {
-			hit = true;
-			sphere = lineSphere;
-			i = lineIndex;
-		}
-		if (hit) {
-			CVector hitPos = sphere.center;
-			CVector dir = GetPosition() - candidates[i].m_ped->GetPosition();
-			int32 direction = GetDirection(candidates[i].m_ped->GetMatrix(), dir);
-			FightHitPed(candidates[i].m_ped, strikePos, hitPos, direction, sphere.surface.piece, radius);
-			candidates[i].bHit = true;
-		}
-	}
-	return false;
-}
-
-// true: a hit does not start the answer of the fight move, only ReactToAttack
-bool
-CPed::OnlyReactsToHit(CPed *attacker, uint32 *byPlayer)
-{
-	bool result = false;
-	if (!m_attachedTo || m_attachedTo->IsPed())
-		result = true;
-	if (attacker->IsPlayer())
-		*byPlayer = 1;
-	else
-		*byPlayer = 0;
-	if (attacker->IsGangMember() && !CanBeDamagedByThisGangMember(attacker))
-		result = false;
-	if (m_nPedType == attacker->m_nPedType && this != attacker->GetSeekTarget() || this == attacker->m_leader)
-		result = (CGeneral::GetRandomNumber() & 0x1F) == 0;
-	if (!IsPedInControl() && GetPedState() != PED_DRIVING) {
-		*byPlayer = 0;
-		result = false;
-	}
-	if (m_leader == attacker)
-		result = false;
-	if (CharCreatedBy == MISSION_CHAR && attacker->IsPlayer() && bIsPlayerFriend)
-		result = false;
-	return result;
-}
 
 // what the other players are told of a hit; nothing sends it any more
 struct tNetHitMessage {
@@ -545,212 +221,6 @@ static inline bool
 CannotBeHitInFight(CPed *ped)
 {
 	return ped->bCannotBeHitInFight;
-}
-
-// a ped or the ped of another player is hit by the move of this one; FightHitPed of LCS
-void
-CPed::FightHitPed(
-	CPhysical *entity, const CVector &strikePos, const CVector &hitPos, int32 direction, int16 piece, float radius)
-{
-	cPedFight *fight = GetFight(this);
-	sFightMove *move = &fight->GetFightMove();
-	sFightMoveWeapon *moveWeapon = move->GetWeapon(this);
-	CPed *ped = nil;
-	cNetPedStates *states = nil;
-	if (entity->Is7())
-		states = ((CNetPed *)entity)->m_pStates;
-	else
-		ped = (CPed *)entity;
-	if (ped && CannotBeHitInFight(ped))
-		return;
-	eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-	CWeaponInfo::GetWeaponInfo(weaponType);
-	if (ped) {
-		if (ped->GetPedState() == PED_GETUP)
-			return;
-		int32 hisMove = GetFight(ped)->GetMove();
-		if (gpFightMoves->GetMove(hisMove)->bCannotBeHit)
-			return;
-		if (gpFightMoves->IsInGroup(0, hisMove) && fight->m_next && !fight->m_next->IsOpponentGroup(0))
-			return;
-	}
-	if (move->bHold && !fight->CanHold(this, ped))
-		return;
-
-	GetFight(this)->AddHit(entity);
-	float damage = GetFight(this)->GetFightMove().GetWeapon(this)->m_damage;
-	if (IsPlayer() && damage > 0.0f)
-		CPad::GetPad(0)->StartShake(120, 120);
-	if (!HasWeaponOf(this, 0xFFF))
-		weaponType = WEAPONTYPE_UNARMED;
-	uint8 answer = GetFight(this)->GetAnswer(this, moveWeapon, false);
-	uint8 moveIndex = fight->GetMove();
-	CVector push(0.0f, 0.0f, 0.0f);
-	if (move->m_push != CVector(0.0f, 0.0f, 0.0f) && !move->bPush) {
-		push = move->m_push;
-		push = Multiply3x3(GetMatrix(), push);
-		if (states)
-			GetFight(this)->bWasPushed = true;
-	}
-
-	if (ped) {
-		sFightMove *hitMove = gpFightMoves->GetMove(moveIndex);
-		if (ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD) {
-			if (GetFight(ped)->GetFightMove().bBlock)
-				damage *= 0.1f;
-			ped->InflictDamage(this, weaponType, damage, (ePedPieceTypes)piece, direction, &strikePos);
-		} else if (CGame::nastyGame && HasWeaponOf(this, 1 << WEAPONTYPE_CHAINSAW)) {
-			CVector dir = GetPosition() - ped->GetPosition();
-			CVector pos = strikePos;
-			dir /= dir.Magnitude() * 20.0f;
-			for (int32 i = 0; i < 2; i++) {
-				CVector bloodDir = dir / (dir.Magnitude() * 10.0f);
-				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-				bloodDir.z += CGeneral::GetRandomNumberInRange(0.1f, 0.2f);
-				CParticle::AddParticle((tParticleType)6, pos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
-				CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
-			}
-		}
-		uint32 byPlayer = 0;
-		if (!ped->OnlyReactsToHit(this, &byPlayer)) {
-			if (answer == 0xFF || !gpFightMoves->GetMove(answer)->bHold)
-				GetFight(ped)->GetHit(ped, hitMove, weaponType, direction, true, this);
-			if (byPlayer)
-				ped->unk_219ff8();
-		} else {
-			ped->ReactToAttack(this);
-			if (!ped->InVehicle()) {
-				((cFightAttackers *)GetFightAttackers())->Force(ped);
-				if (push != CVector(0.0f, 0.0f, 0.0f)) {
-					ped->bIsStanding = false;
-					ped->ApplyMoveForce(push);
-				}
-				if (fight->m_opponent == ped || !fight->GetFightMove().bHold) {
-					if (GetFight(ped)->bIsHolding) {
-						int32 hisAnswer = GetFight(ped)->GetAnswer(ped, moveWeapon, true);
-						if (hisAnswer != 0xFF && hisAnswer != GetFight(ped)->GetMove())
-							GetFight(ped)->EndHold(ped, true);
-					}
-					GetFight(this)->GetHit(this, hitMove, weaponType, 4, false, this);
-					fight->GetFightMove().GetWeapon(this);
-					GetFight(ped)->GetHit(ped, hitMove, weaponType, direction, true, this);
-				}
-				sFightMove *newMove = &fight->GetFightMove();
-				sFightMoveWeapon *newWeapon = newMove->GetWeapon(this);
-				GetFight(ped)->GetMove();
-				if (newMove->bHold && newWeapon->m_damage == 0 && !fight->bIsHolding && fight->m_opponent == ped) {
-					fight->StartHold(this);
-					if (ped->GetPedState() != PED_FIGHT)
-						ped->SetPedState(PED_FIGHT);
-				}
-				ped->StartFightWithNoise(this, moveWeapon->m_damage != 0);
-			}
-		}
-		fight->PlaySound(this, fight->GetMove(), weaponType, true);
-		CVector dir = strikePos - hitPos;
-		dir.Normalise();
-		fight->DoHitEffects(ped, fight->GetMove(), weaponType, strikePos, dir, radius);
-	} else if (states) {
-		GetFight(this)->GetHit(this, move, weaponType, 4, false, this);
-		fight->PlaySound(this, fight->GetMove(), weaponType, true);
-		CVector dir = strikePos - hitPos;
-		dir.Normalise();
-		fight->DoHitEffects(entity, fight->GetMove(), weaponType, strikePos, dir, radius);
-		tNetHitMessage message;
-		message.m_size = sizeof(message);
-		message.m_type = gNetMsgFightHitPed.m_number;
-		message.m_damage = damage;
-		message.m_victim = states->m_nNumber;
-		message.m_attacker = gNetGame.FindStates(this)->m_nNumber;
-		message.m_piece = piece;
-		message.m_direction = direction;
-		message.m_weapon = weaponType;
-		message.m_answer = answer;
-		message.m_move = moveIndex;
-		message.m_strikePos.x = strikePos.x;
-		message.m_strikePos.y = strikePos.y;
-		message.m_strikePos.z = strikePos.z;
-		message.m_hitPos.x = hitPos.x;
-		message.m_hitPos.y = hitPos.y;
-		message.m_hitPos.z = hitPos.z;
-		message.m_push.x = push.x;
-		message.m_push.y = push.y;
-		message.m_push.z = push.z;
-		message.m_radius = radius;
-	}
-}
-
-// new in VCS: ties the opponent to this ped, hand to body, by the bones of the two animations
-void
-CPed::HoldPed(CPed *opponent)
-{
-	if (!opponent)
-		return;
-	if (GetPedState() != PED_FIGHT) {
-		GetFight(this)->SetSpecialMove(SPECIALMOVE_IDLE, this, true);
-		GetFight(opponent)->SetSpecialMove(SPECIALMOVE_IDLE, opponent, true);
-		return;
-	}
-	cPedFight *fight = GetFight(this);
-	if (!fight->m_assoc)
-		return;
-	uint8 phaseIndex = fight->m_phase;
-	sFightMoveWeapon *moveWeapon = fight->GetFightMove().GetWeapon(this);
-	uint8 group = moveWeapon->m_phases[phaseIndex].m_group;
-	uint16 anim = moveWeapon->m_phases[phaseIndex].m_anim;
-	int32 bone = gpFightMoves->m_anims.GetBone(group, anim);
-	sFightAnim *fightAnim = gpFightMoves->m_anims.Find(group, anim);
-	if (!bone || !fightAnim)
-		return;
-	CVector pos;
-	GetPedBoneWorldPosition(pos, bone);
-
-	cPedFight *hisFight = GetFight(opponent);
-	if (!hisFight->m_assoc)
-		return;
-	uint8 hisPhaseIndex = hisFight->m_phase;
-	sFightMoveWeapon *hisMoveWeapon = hisFight->GetFightMove().GetWeapon(opponent);
-	uint8 hisGroup = hisMoveWeapon->m_phases[hisPhaseIndex].m_group;
-	uint16 hisAnim = hisMoveWeapon->m_phases[hisPhaseIndex].m_anim;
-	int32 hisBone = gpFightMoves->m_anims.GetBone(hisGroup, hisAnim);
-	sFightAnim *hisFightAnim = gpFightMoves->m_anims.Find(hisGroup, hisAnim);
-	if (!hisBone || !hisFightAnim)
-		return;
-	CVector hisPos;
-	opponent->GetPedBoneWorldPosition(hisPos, hisBone);
-
-	opponent->m_attachedTo = this;
-	CVector hisPosition = opponent->GetPosition();
-	CVector hisOffset = hisPos - hisPosition;
-	CVector handOffset = Multiply3x3(opponent->GetMatrix(), hisFightAnim->m_offset);
-	hisOffset += handOffset;
-	hisOffset = Multiply3x3(hisOffset, GetMatrix());
-	CVector myOffset = pos - GetPosition();
-	myOffset = Multiply3x3(myOffset, GetMatrix());
-	myOffset += fightAnim->m_offset;
-	myOffset = myOffset - hisOffset;
-	opponent->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-	opponent->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-	opponent->m_vecAttachOffset = myOffset;
-	opponent->m_attachRotStep = 0.0f;
-	int32 lookMode = GetFight(opponent)->GetLookMode(opponent);
-	if (lookMode != 5)
-		if (lookMode & 1)
-			opponent->m_attachType = 0;
-		else
-			opponent->m_attachType = 2;
-}
-
-// called at the end of the animation of a move
-void
-FightAnimCB(CAnimBlendAssociation *assoc, void *arg)
-{
-	CPed *ped = (CPed *)arg;
-	if (!ped->IsPlayer() && ped->GetPedState() != PED_FIGHT && !ped->IsPlayingFullBodyAnim(assoc))
-		ped->SetMoveAnim(assoc);
-	if (GetFight(ped)->m_assoc == assoc && assoc->flags & ASSOC_PARTIAL)
-		GetFight(ped)->StopPartial(ped);
 }
 
 void *
@@ -1750,6 +1220,502 @@ CPed::Attack()
 			}
 		}
 	}
+}
+
+// 0x1D4320
+void
+CPed::StartFight(CEntity *opponent)
+{
+	cPedFight *fight = GetFight(this);
+	if (IsPlayer()) {
+		if (GetPedState() == PED_ROCKET_MODE || GetPedState() == PED_SNIPER_MODE)
+			return;
+		SetPedState(PED_FIGHT);
+		if (!fight->m_opponent) {
+			fight->SetOpponent(this, opponent, false);
+			sFightKeys keys(0, 0, 0);
+			CPad *pad = GetPadFromPlayer((CPlayerPed *)this);
+			cPedFightPlayer *playerFight = (cPedFightPlayer *)GetFight(this);
+			playerFight->GetKeys(this, pad, &keys);
+			playerFight->UpdateKeys(this, &keys);
+			playerFight->Process(&keys, this, false);
+		}
+	} else {
+		if (opponent && opponent->IsPed() && ((CPed *)opponent)->IsPlayer()) {
+			if (fight->m_opponent == opponent)
+				return;
+		} else if (fight->m_opponent)
+			return;
+		fight->SetOpponent(this, opponent, false);
+		SetPedState(PED_FIGHT);
+	}
+}
+
+// new in VCS: like StartFight, and the ped may shout
+void
+CPed::StartFightWithNoise(CEntity *opponent, bool noise)
+{
+	IsPlayer();
+	if (IsPedInControl()) {
+		MakeFightNoise(noise);
+		StartFight(opponent);
+	}
+}
+
+int32
+GetMinHitsBeforeNoise(CPed *ped)
+{
+	return 1;
+}
+int32
+GetMaxHitsBeforeNoise(CPed *ped)
+{
+	return 4;
+}
+bool
+AlwaysMakesFightNoise(CPed *ped)
+{
+	return false;
+}
+
+// every second to fourth time
+void
+CPed::MakeFightNoise(bool noise)
+{
+	if (!noise && !AlwaysMakesFightNoise(this))
+		return;
+	if (m_nHitsBeforeNoise <= 0 || AlwaysMakesFightNoise(this)) {
+		int32 min = GetMinHitsBeforeNoise(this);
+		int32 max = GetMaxHitsBeforeNoise(this);
+		m_nHitsBeforeNoise = CGeneral::GetRandomNumberInRange(min, max);
+		if (CGeneral::GetRandomNumberInRange(0, 100) < 5 && !AlwaysMakesFightNoise(this))
+			Say(0x8A);
+		else {
+			float speed = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+			if (!IsFemale()) {
+				int32 sound = CGeneral::GetRandomNumberInRange(208, 215);
+				DMAudio.PlayOneShot(m_audioEntityId, sound, 0.0f, speed);
+			} else {
+				int32 sound = CGeneral::GetRandomNumberInRange(216, 223);
+				DMAudio.PlayOneShot(m_audioEntityId, sound, 0.0f, speed);
+			}
+		}
+	} else
+		m_nHitsBeforeNoise--;
+}
+
+// true: this move cannot hit anybody now
+bool
+CPed::IsNotStriking()
+{
+	cPedFight *fight = GetFight(this);
+	if (gpFightMoves->IsIdle(this))
+		return true;
+	if (fight->GetFightMove().GetWeapon(this)->m_damage == 0 && !fight->GetFightMove().bHold)
+		return true;
+	if (fight->IsOutsideHitTime(this))
+		return true;
+	return false;
+}
+
+// who is hit by the move of this ped, with the sphere at a bone; FightStrike of LCS
+bool
+CPed::FightStrike()
+{
+	if (IsNotStriking())
+		return false;
+
+	sStrikeCandidate candidate;
+	eWeaponType weaponType = GetWeapon()->m_eWeaponType;
+	CWeaponInfo::GetWeaponInfo(weaponType);
+	cPedFight *fight = GetFight(this);
+	uint8 phaseIndex = fight->m_phase;
+	sFightMove *move = &fight->GetFightMove();
+	sFightMoveWeapon *moveWeapon = move->GetWeapon(this);
+	uint8 group = moveWeapon->m_phases[phaseIndex].m_group;
+	uint16 anim = moveWeapon->m_phases[phaseIndex].m_anim;
+	_STL::vector<sStrikeCandidate> candidates;
+	CVector dist;
+	CVector pos = GetPosition();
+	int32 bone = gpFightMoves->m_anims.GetBone(group, anim);
+	float radius = gpFightMoves->m_anims.GetRadius(group, anim);
+	CVector strikePos;
+	GetPedBoneWorldPosition(strikePos, bone);
+	CVector weaponOffset = Multiply3x3(GetMatrix(), aStrikeWeaponOffset[weaponType]);
+	strikePos += weaponOffset;
+	int32 onlyOpponent = gpFightMoves->m_anims.GetOnlyOpponent(group, anim);
+
+	int32 i; // for both loops
+	for (i = 0; i < m_numNearPeds + m_numNearNetPeds; i++) {
+		if (i >= m_numNearPeds)
+			candidate.m_ped = (CPed *)((cNetObjectStates *)m_nearNetPeds[i - m_numNearPeds])->m_pNetEntity;
+		else
+			candidate.m_ped = m_nearPeds[i];
+		if (fight->m_opponent == candidate.m_ped || !onlyOpponent) {
+			dist = candidate.m_ped->GetPosition() - pos;
+			if (dist.MagnitudeSqr() < sq(candidate.m_ped->GetBoundRadius() + GetBoundRadius() + 4.0f)) {
+				CVehicle *vehicle;
+				candidate.bOnBike = false;
+				if (i >= m_numNearPeds) {
+					cNetPedStates *states = ((CNetPed *)candidate.m_ped)->m_pStates;
+					candidate.m_state = ((cNetPedState *)states->Get())->m_nPedState;
+					candidate.bInVehicle = ((cNetPedState *)states->Get())->InVehicle();
+					if (candidate.bInVehicle)
+						// not used, bOnBike is never set for the peds of others
+						vehicle = candidate.m_ped->m_pMyVehicle;
+				} else {
+					candidate.m_state = candidate.m_ped->GetPedState();
+					candidate.bInVehicle = candidate.m_ped->InVehicle();
+					if (candidate.bInVehicle) {
+						vehicle = candidate.m_ped->m_pMyVehicle;
+						candidate.bOnBike = vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE;
+					}
+				}
+				if (!GetFight(this)->HasHit(candidate.m_ped) || IsWeaponIn(weaponType, 1 << WEAPONTYPE_CHAINSAW)) {
+					if ((candidate.m_ped->GetUsesCollision() || candidate.m_state == PED_DEAD || candidate.bOnBike) &&
+						(GetPedInObjective() != FindPlayerPed() || candidate.m_ped == FindPlayerPed())) {
+						candidate.bHit = false;
+						candidates.push_back(candidate);
+					}
+				}
+			}
+		}
+	}
+
+	CEntity *entity =
+		CWorld::TestSphereAgainstWorld(strikePos, radius, nil, false, true, false, true, false, false, false, false);
+	if (entity) {
+		if (entity->IsVehicle()) {
+			CVehicle *vehicle = (CVehicle *)entity;
+			if (!GetFight(this)->HasHit(vehicle)) {
+				if (vehicle->m_vehType == VEHICLE_TYPE_CAR || vehicle->m_vehType == VEHICLE_TYPE_BIKE ||
+					vehicle->m_vehType == VEHICLE_TYPE_BOAT || vehicle->m_vehType == VEHICLE_TYPE_JETSKI ||
+					vehicle->m_vehType == VEHICLE_TYPE_HELI || vehicle->m_vehType == VEHICLE_TYPE_BICYCLE ||
+					vehicle->m_vehType == VEHICLE_TYPE_QUAD || vehicle->m_vehType == VEHICLE_TYPE_PLANE) {
+					if (vehicle->m_vehType == VEHICLE_TYPE_BICYCLE)
+						DMAudio.PlayOneShot(m_audioEntityId, 204, GetWeapon()->m_eWeaponType << 8);
+					else
+						DMAudio.PlayOneShot(m_audioEntityId, 45, GetWeapon()->m_eWeaponType << 8);
+					float damage = moveWeapon->m_damage * 0.01f;
+					vehicle->VehicleDamage(
+						vehicle->pHandling->GetMass() * damage, gaTempSphereColPoints[0].surfaceB.piece);
+					vehicle->OccupantsReactToDamage(this);
+					GetFight(this)->AddHit(vehicle);
+				}
+			}
+		} else if (entity->IsObject()) {
+			CObject *object = (CObject *)entity;
+			if (!GetFight(this)->HasHit(object) && !object->bInfiniteMass &&
+				object->m_fCollisionDamageMultiplier < 99.9f) {
+				if (object->GetIsStatic()) {
+					if (object->m_fUprootLimit <= 0.0f) {
+						object->bIsStatic = false;
+						object->AddToMovingList();
+					}
+				}
+				if (!object->GetIsStatic()) {
+					CVector dir = object->GetPosition() - strikePos;
+					dir.Normalise();
+					object->ApplyMoveForce((float)moveWeapon->m_damage * dir);
+					GetFight(this)->AddHit(object);
+				}
+			} else if (((int32)object->GetCollisionDamageEffect() >= (int32)DAMAGE_EFFECT_SMASH_COMPLETELY ||
+						   object->m_nHealth != 0) &&
+				!object->bMeleeProof) {
+				object->ObjectDamage(moveWeapon->m_damage, nil);
+				GetFight(this)->AddHit(object);
+			}
+			object->m_nLastWeaponToDamage = weaponType;
+		}
+	}
+
+	if (candidates.size() == 0)
+		return false;
+
+	bool useLine = move->GetHitMode() == 2;  // the hit goes on in front of the ped
+	bool lineHit = false; // never set back
+	int32 lineIndex;
+	CColLine line;
+	if (useLine) {
+		line.p0 = strikePos;
+		CVector side = strikePos - pos;
+		side = DotProduct(side, GetRight()) * GetRight();
+		line.p1 = line.p0 + GetForward() * gpFightMoves->m_anims.GetReach(group, anim) - side;
+	}
+	CColSphere sphere, lineSphere;
+	for (i = 0; i < candidates.size(); i++) {
+		if (candidates[i].bHit)
+			continue;
+		bool hit = false;
+		CColModel *colModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(candidates[i].m_ped->m_modelIndex))
+								  ->AnimatePedColModelSkinnedWorld((RslElementGroup *)candidates[i].m_ped->m_rslObject);
+		float minDist = 999999.0f;
+		for (int32 j = 0; j < colModel->numSpheres && !candidates[i].bHit; j++) {
+			const CColSphere &modelSphere = colModel->spheres[j];
+			sphere = modelSphere;
+			CVector center = sphere.center;
+			float combinedRadius = sphere.radius + radius;
+			CVector dist = center - strikePos;
+			bool touching = dist.MagnitudeSqr() <= sq(combinedRadius);
+			if (touching) {
+				hit = true;
+				break;
+			}
+			if (useLine) {
+				CColPoint point;
+				if (CCollision::ProcessLineSphere(line, sphere, point, minDist)) {
+					lineHit = true;
+					lineSphere = sphere;
+					lineIndex = i;
+				}
+			}
+		}
+		if (lineHit) {
+			hit = true;
+			sphere = lineSphere;
+			i = lineIndex;
+		}
+		if (hit) {
+			CVector hitPos = sphere.center;
+			CVector dir = GetPosition() - candidates[i].m_ped->GetPosition();
+			int32 direction = GetDirection(candidates[i].m_ped->GetMatrix(), dir);
+			FightHitPed(candidates[i].m_ped, strikePos, hitPos, direction, sphere.surface.piece, radius);
+			candidates[i].bHit = true;
+		}
+	}
+	return false;
+}
+
+// true: a hit does not start the answer of the fight move, only ReactToAttack
+bool
+CPed::OnlyReactsToHit(CPed *attacker, uint32 *byPlayer)
+{
+	bool result = false;
+	if (!m_attachedTo || m_attachedTo->IsPed())
+		result = true;
+	if (attacker->IsPlayer())
+		*byPlayer = 1;
+	else
+		*byPlayer = 0;
+	if (attacker->IsGangMember() && !CanBeDamagedByThisGangMember(attacker))
+		result = false;
+	if (m_nPedType == attacker->m_nPedType && this != attacker->GetSeekTarget() || this == attacker->m_leader)
+		result = (CGeneral::GetRandomNumber() & 0x1F) == 0;
+	if (!IsPedInControl() && GetPedState() != PED_DRIVING) {
+		*byPlayer = 0;
+		result = false;
+	}
+	if (m_leader == attacker)
+		result = false;
+	if (CharCreatedBy == MISSION_CHAR && attacker->IsPlayer() && bIsPlayerFriend)
+		result = false;
+	return result;
+}
+
+// a ped or the ped of another player is hit by the move of this one; FightHitPed of LCS
+void
+CPed::FightHitPed(
+	CPhysical *entity, const CVector &strikePos, const CVector &hitPos, int32 direction, int16 piece, float radius)
+{
+	cPedFight *fight = GetFight(this);
+	sFightMove *move = &fight->GetFightMove();
+	sFightMoveWeapon *moveWeapon = move->GetWeapon(this);
+	CPed *ped = nil;
+	cNetPedStates *states = nil;
+	if (entity->Is7())
+		states = ((CNetPed *)entity)->m_pStates;
+	else
+		ped = (CPed *)entity;
+	if (ped && CannotBeHitInFight(ped))
+		return;
+	eWeaponType weaponType = GetWeapon()->m_eWeaponType;
+	CWeaponInfo::GetWeaponInfo(weaponType);
+	if (ped) {
+		if (ped->GetPedState() == PED_GETUP)
+			return;
+		int32 hisMove = GetFight(ped)->GetMove();
+		if (gpFightMoves->GetMove(hisMove)->bCannotBeHit)
+			return;
+		if (gpFightMoves->IsInGroup(0, hisMove) && fight->m_next && !fight->m_next->IsOpponentGroup(0))
+			return;
+	}
+	if (move->bHold && !fight->CanHold(this, ped))
+		return;
+
+	GetFight(this)->AddHit(entity);
+	float damage = GetFight(this)->GetFightMove().GetWeapon(this)->m_damage;
+	if (IsPlayer() && damage > 0.0f)
+		CPad::GetPad(0)->StartShake(120, 120);
+	if (!HasWeaponOf(this, 0xFFF))
+		weaponType = WEAPONTYPE_UNARMED;
+	uint8 answer = GetFight(this)->GetAnswer(this, moveWeapon, false);
+	uint8 moveIndex = fight->GetMove();
+	CVector push(0.0f, 0.0f, 0.0f);
+	if (move->m_push != CVector(0.0f, 0.0f, 0.0f) && !move->bPush) {
+		push = move->m_push;
+		push = Multiply3x3(GetMatrix(), push);
+		if (states)
+			GetFight(this)->bWasPushed = true;
+	}
+
+	if (ped) {
+		sFightMove *hitMove = gpFightMoves->GetMove(moveIndex);
+		if (ped->GetPedState() != PED_DIE && ped->GetPedState() != PED_DEAD) {
+			if (GetFight(ped)->GetFightMove().bBlock)
+				damage *= 0.1f;
+			ped->InflictDamage(this, weaponType, damage, (ePedPieceTypes)piece, direction, &strikePos);
+		} else if (CGame::nastyGame && HasWeaponOf(this, 1 << WEAPONTYPE_CHAINSAW)) {
+			CVector dir = GetPosition() - ped->GetPosition();
+			CVector pos = strikePos;
+			dir /= dir.Magnitude() * 20.0f;
+			for (int32 i = 0; i < 2; i++) {
+				CVector bloodDir = dir / (dir.Magnitude() * 10.0f);
+				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+				bloodDir.z += CGeneral::GetRandomNumberInRange(0.1f, 0.2f);
+				CParticle::AddParticle((tParticleType)6, pos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+				CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
+			}
+		}
+		uint32 byPlayer = 0;
+		if (!ped->OnlyReactsToHit(this, &byPlayer)) {
+			if (answer == 0xFF || !gpFightMoves->GetMove(answer)->bHold)
+				GetFight(ped)->GetHit(ped, hitMove, weaponType, direction, true, this);
+			if (byPlayer)
+				ped->unk_219ff8();
+		} else {
+			ped->ReactToAttack(this);
+			if (!ped->InVehicle()) {
+				((cFightAttackers *)GetFightAttackers())->Force(ped);
+				if (push != CVector(0.0f, 0.0f, 0.0f)) {
+					ped->bIsStanding = false;
+					ped->ApplyMoveForce(push);
+				}
+				if (fight->m_opponent == ped || !fight->GetFightMove().bHold) {
+					if (GetFight(ped)->bIsHolding) {
+						int32 hisAnswer = GetFight(ped)->GetAnswer(ped, moveWeapon, true);
+						if (hisAnswer != 0xFF && hisAnswer != GetFight(ped)->GetMove())
+							GetFight(ped)->EndHold(ped, true);
+					}
+					GetFight(this)->GetHit(this, hitMove, weaponType, 4, false, this);
+					fight->GetFightMove().GetWeapon(this);
+					GetFight(ped)->GetHit(ped, hitMove, weaponType, direction, true, this);
+				}
+				sFightMove *newMove = &fight->GetFightMove();
+				sFightMoveWeapon *newWeapon = newMove->GetWeapon(this);
+				GetFight(ped)->GetMove();
+				if (newMove->bHold && newWeapon->m_damage == 0 && !fight->bIsHolding && fight->m_opponent == ped) {
+					fight->StartHold(this);
+					if (ped->GetPedState() != PED_FIGHT)
+						ped->SetPedState(PED_FIGHT);
+				}
+				ped->StartFightWithNoise(this, moveWeapon->m_damage != 0);
+			}
+		}
+		fight->PlaySound(this, fight->GetMove(), weaponType, true);
+		CVector dir = strikePos - hitPos;
+		dir.Normalise();
+		fight->DoHitEffects(ped, fight->GetMove(), weaponType, strikePos, dir, radius);
+	} else if (states) {
+		GetFight(this)->GetHit(this, move, weaponType, 4, false, this);
+		fight->PlaySound(this, fight->GetMove(), weaponType, true);
+		CVector dir = strikePos - hitPos;
+		dir.Normalise();
+		fight->DoHitEffects(entity, fight->GetMove(), weaponType, strikePos, dir, radius);
+		tNetHitMessage message;
+		message.m_size = sizeof(message);
+		message.m_type = gNetMsgFightHitPed.m_number;
+		message.m_damage = damage;
+		message.m_victim = states->m_nNumber;
+		message.m_attacker = gNetGame.FindStates(this)->m_nNumber;
+		message.m_piece = piece;
+		message.m_direction = direction;
+		message.m_weapon = weaponType;
+		message.m_answer = answer;
+		message.m_move = moveIndex;
+		message.m_strikePos.x = strikePos.x;
+		message.m_strikePos.y = strikePos.y;
+		message.m_strikePos.z = strikePos.z;
+		message.m_hitPos.x = hitPos.x;
+		message.m_hitPos.y = hitPos.y;
+		message.m_hitPos.z = hitPos.z;
+		message.m_push.x = push.x;
+		message.m_push.y = push.y;
+		message.m_push.z = push.z;
+		message.m_radius = radius;
+	}
+}
+
+// new in VCS: ties the opponent to this ped, hand to body, by the bones of the two animations
+void
+CPed::HoldPed(CPed *opponent)
+{
+	if (!opponent)
+		return;
+	if (GetPedState() != PED_FIGHT) {
+		GetFight(this)->SetSpecialMove(SPECIALMOVE_IDLE, this, true);
+		GetFight(opponent)->SetSpecialMove(SPECIALMOVE_IDLE, opponent, true);
+		return;
+	}
+	cPedFight *fight = GetFight(this);
+	if (!fight->m_assoc)
+		return;
+	uint8 phaseIndex = fight->m_phase;
+	sFightMoveWeapon *moveWeapon = fight->GetFightMove().GetWeapon(this);
+	uint8 group = moveWeapon->m_phases[phaseIndex].m_group;
+	uint16 anim = moveWeapon->m_phases[phaseIndex].m_anim;
+	int32 bone = gpFightMoves->m_anims.GetBone(group, anim);
+	sFightAnim *fightAnim = gpFightMoves->m_anims.Find(group, anim);
+	if (!bone || !fightAnim)
+		return;
+	CVector pos;
+	GetPedBoneWorldPosition(pos, bone);
+
+	cPedFight *hisFight = GetFight(opponent);
+	if (!hisFight->m_assoc)
+		return;
+	uint8 hisPhaseIndex = hisFight->m_phase;
+	sFightMoveWeapon *hisMoveWeapon = hisFight->GetFightMove().GetWeapon(opponent);
+	uint8 hisGroup = hisMoveWeapon->m_phases[hisPhaseIndex].m_group;
+	uint16 hisAnim = hisMoveWeapon->m_phases[hisPhaseIndex].m_anim;
+	int32 hisBone = gpFightMoves->m_anims.GetBone(hisGroup, hisAnim);
+	sFightAnim *hisFightAnim = gpFightMoves->m_anims.Find(hisGroup, hisAnim);
+	if (!hisBone || !hisFightAnim)
+		return;
+	CVector hisPos;
+	opponent->GetPedBoneWorldPosition(hisPos, hisBone);
+
+	opponent->m_attachedTo = this;
+	CVector hisPosition = opponent->GetPosition();
+	CVector hisOffset = hisPos - hisPosition;
+	CVector handOffset = Multiply3x3(opponent->GetMatrix(), hisFightAnim->m_offset);
+	hisOffset += handOffset;
+	hisOffset = Multiply3x3(hisOffset, GetMatrix());
+	CVector myOffset = pos - GetPosition();
+	myOffset = Multiply3x3(myOffset, GetMatrix());
+	myOffset += fightAnim->m_offset;
+	myOffset = myOffset - hisOffset;
+	opponent->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	opponent->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	opponent->m_vecAttachOffset = myOffset;
+	opponent->m_attachRotStep = 0.0f;
+	int32 lookMode = GetFight(opponent)->GetLookMode(opponent);
+	if (lookMode != 5)
+		if (lookMode & 1)
+			opponent->m_attachType = 0;
+		else
+			opponent->m_attachType = 2;
+}
+
+// called at the end of the animation of a move
+void
+FightAnimCB(CAnimBlendAssociation *assoc, void *arg)
+{
+	CPed *ped = (CPed *)arg;
+	if (!ped->IsPlayer() && ped->GetPedState() != PED_FIGHT && !ped->IsPlayingFullBodyAnim(assoc))
+		ped->SetMoveAnim(assoc);
+	if (GetFight(ped)->m_assoc == assoc && assoc->flags & ASSOC_PARTIAL)
+		GetFight(ped)->StopPartial(ped);
 }
 
 // StartFightAttack, StartFightDefend, StartFightMove, Fight, ChooseAttackAI, ChooseAttackPlayer, EndFight,

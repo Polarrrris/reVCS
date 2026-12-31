@@ -209,61 +209,58 @@ float TEXTURE_ADDU2 = 0.0f, TEXTURE_ADDV2 = 0.0f; // 0x487550, no reader found
 // 0x487558, not moved any more: BoatWakes.cpp has its own
 static float _TEXTURE_WAKE_ADDU = 0.0f, _TEXTURE_WAKE_ADDV = 0.0f;
 
-void
-CWaterLevel::CreateWavyElement()
-{
-	float step = 2.0f;
-	float uvStep = 1.0f / 16.0f;
-	msWavyWaterModel = new WaterBlock(17, 17, 100, true);
-	gpWaterNoise = new CNoise(3, 3, RandomFunc, 0.25f);
-
-	for (int32 n = 0; n < 2; n++) {
-		float y = 0.0f, v = 0.0f;
-		msWavyWaterModel->BeginVertices();
-		for (int32 j = 0; j < 17; j++, y += step, v += uvStep) {
-			float x = 0.0f, u = 0.0f;
-			for (int32 i = 0; i < 17; i++, x += step, u += uvStep) {
-				msWavyWaterModel->SelectVertex(i, j);
-				msWavyWaterModel->SetPosition(x, y, 0.0f);
-				msWavyWaterModel->SetUV(u, v);
-				msWavyWaterModel->SetNormal(0.0f, 1.0f, 0.0f);
-			}
-		}
-		msWavyWaterModel->EndVertices();
-		msWavyWaterModel->FlipBuffers();
-	}
-	CVuVector min(0.0f, 0.0f, -10.0f, 0.0f);
-	CVuVector max(32.0f, 32.0f, 10.0f, 0.0f);
-	msWavyWaterModel->SetBoundingBox((CVector &)min, (CVector &)max);
-
-	msWaterModel[0] = new WaterBlock(2, 2, 150, false);
-	msWaterModel[1] = new WaterBlock(2, 2, 200, false);
-	int32 size = 32;
-	msWaterModel[2] = new WaterBlock(2, 2, 150, false);
-	msWaterModel[3] = new WaterBlock(2, 2, 50, false);
-	for (int32 m = 0; m < 4; m++) {
-		float scale = size / SMALL_SECTOR_SIZE;
-		for (int32 n = 0; n < 2; n++) {
-			msWaterModel[m]->BeginVertices();
-			for (int32 i = 0; i < 2; i++)
-				for (int32 j = 0; j < 2; j++) {
-					msWaterModel[m]->SelectVertex(i, j);
-					msWaterModel[m]->SetPosition(i * size, j * size, 0.0f);
-					msWaterModel[m]->SetUV(i * scale, j * scale);
-				}
-			msWaterModel[m]->EndVertices();
-			msWaterModel[m]->FlipBuffers();
-		}
-		CVuVector min(0.0f, 0.0f, -1.2f, 1.0f);
-		CVuVector max(size, size, 1.2f, 1.0f);
-		msWaterModel[m]->SetBoundingBox((CVector &)min, (CVector &)max);
-		size *= 2;
-	}
-}
-
 #define WATER_TO_SMALL_SECTOR(x) ((x) / SMALL_SECTOR_SIZE)
 #define WATER_TO_HUGE_SECTOR(x) ((x) / HUGE_SECTOR_SIZE)
 #define WATER_ANGLE ((CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f))
+
+void WaterLevelInitialise2();
+
+void
+SetWaterLevel(int32 unk, CWaterLevel *water) // the first argument is not used
+{
+	CWaterLevel::mspInst = water;
+	WaterLevelInitialise2();
+}
+
+// Name ours
+void
+CreateWaterSurface()
+{
+	CWaterLevel::mspGrid = new CWaterGrid(SMALL_SECTOR_SIZE);
+	CWaterLevel::mspSurface = new CWaterSurface(SMALL_SECTOR_SIZE, SMALL_SECTOR_SIZE);
+}
+
+void
+WaterLevelInitialise2()
+{
+	CreateWaterSurface();
+	CWaterLevel::DoCodeForAmbienceVolume();
+#ifndef LCS_PC
+	cVolatileRam::Instance().AddCallBack(cVolatileCallBack(CWaterLevel::SuspendHandler));
+#else
+	cVolatileRam::msInstance.AddCallback(MakeVolatileCallback(CWaterLevel::SuspendHandler));
+#endif
+
+	CTexListStore::PushCurrentTexList();
+	CTexListStore::SetCurrentTexList(CTexListStore::FindTexListSlot("particle"));
+	if (gpWaterTex == nil)
+		gpWaterTex = RslTextureRead("waterclear256", nil);
+	gpWaterPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterTex);
+	if (gpWaterSandTex == nil)
+		gpWaterSandTex = RslTextureRead("sand", nil);
+	gpWaterSandPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterSandTex);
+	if (gpWaterEnvTex == nil)
+		gpWaterEnvTex = RslTextureRead("waterreflection2", nil);
+	gpWaterEnvPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterEnvTex);
+	if (gpWaterWakeTex == nil)
+		gpWaterWakeTex = RslTextureRead("waterwake", nil);
+	gpWaterWakePixelData = (RslPixelData *)RslTextureGetRaster(gpWaterWakeTex);
+	if (gpWaterBoatWakeTex == nil)
+		gpWaterBoatWakeTex = RslTextureRead("boatwake", nil);
+	gpBoatWakePixelData = (RslPixelData *)RslTextureGetRaster(gpWaterBoatWakeTex);
+	CTexListStore::PopCurrentTexList();
+	CWaterLevel::CreateWavyElement();
+}
 
 bool
 CWaterLevel::GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool bDontCheckZ)
@@ -581,6 +578,11 @@ void
 CWaterLevel::DoCodeForAmbienceVolume()
 {
 }
+
+void
+unk_26FF38()
+{
+} // empty in the game, called by MattRenderer
 
 bool
 CWaterLevel::IsNearMapEdge(const CVector &pos, int32 border)
@@ -957,11 +959,6 @@ RegisterWaterBlock(int32 model, float fX, float fY, float fZ)
 }
 
 void
-CWaterLevel::RenderOneFlatLargeWaterPoly(float fX, float fY, float fZ, const RslRGBA &color)
-{
-	RegisterWaterBlock(1, fX, fY, fZ);
-}
-void
 CWaterLevel::RenderOneFlatHugeWaterPoly(float fX, float fY, float fZ, const RslRGBA &color)
 {
 	RegisterWaterBlock(2, fX, fY, fZ);
@@ -973,43 +970,9 @@ CWaterLevel::RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, const
 }
 
 void
-unk_271fe0()
+CWaterLevel::RenderOneFlatLargeWaterPoly(float fX, float fY, float fZ, const RslRGBA &color)
 {
-} // 0x271FE0, empty
-
-void
-CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, const RslRGBA &color, bool bDontRender)
-{
-	mRecentlyRenderedWavySector = 20;
-	if (!WavesCalculatedThisFrame) {
-		if (gbMoveWaves)
-			mspSurface->CalcWaves(CWeather::WindClipped);
-		uint32 packed = (uint32 &)color;
-		mspSurface->m_colour = (packed >> 24 << 24) + (packed & 0xFF0000) + (packed & 0xFF00) + (packed & 0xFF);
-		WavesCalculatedThisFrame = 1;
-		unk_271fe0();
-		CRGBA blockColour(color.r, color.g, color.b, color.a);
-		blockColour.r /= 2;
-		blockColour.g /= 2;
-		blockColour.b /= 2;
-		msWavyWaterModel->SetColour(
-			(blockColour.a << 24) + (blockColour.b << 16) + (blockColour.g << 8) | blockColour.r);
-		msWavyWaterModel->SetAlphaRef(blockColour.a);
-		msWavyWaterModel->Begin();
-	}
-
-	CVector pos(fX + SMALL_SECTOR_SIZE / 2, fY + SMALL_SECTOR_SIZE / 2, fZ + 2.0f);
-	if (COcclusion::IsAABoxOccluded(pos, SMALL_SECTOR_SIZE, SMALL_SECTOR_SIZE, 4.0f))
-		return;
-	cVuMatrix mat;
-	mat.SetIdentity();
-	pos.x = fX + gCurrentViewOffs.x;
-	pos.y = fY + gCurrentViewOffs.y;
-	pos.z = fZ + gCurrentViewOffs.z;
-	pos.w = 1.0f;
-	mat.SetTranslate(pos);
-	msWavyWaterModel->RegisterInstance((CMatrix &)mat);
-	unk_489EAC = 0;
+	RegisterWaterBlock(1, fX, fY, fZ);
 }
 
 void
@@ -1105,51 +1068,94 @@ CWaterLevel::RandomFunc()
 	return CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
 }
 
-void WaterLevelInitialise2();
-
 void
-SetWaterLevel(int32 unk, CWaterLevel *water) // the first argument is not used
+CWaterLevel::CreateWavyElement()
 {
-	CWaterLevel::mspInst = water;
-	WaterLevelInitialise2();
+	float step = 2.0f;
+	float uvStep = 1.0f / 16.0f;
+	msWavyWaterModel = new WaterBlock(17, 17, 100, true);
+	gpWaterNoise = new CNoise(3, 3, RandomFunc, 0.25f);
+
+	for (int32 n = 0; n < 2; n++) {
+		float y = 0.0f, v = 0.0f;
+		msWavyWaterModel->BeginVertices();
+		for (int32 j = 0; j < 17; j++, y += step, v += uvStep) {
+			float x = 0.0f, u = 0.0f;
+			for (int32 i = 0; i < 17; i++, x += step, u += uvStep) {
+				msWavyWaterModel->SelectVertex(i, j);
+				msWavyWaterModel->SetPosition(x, y, 0.0f);
+				msWavyWaterModel->SetUV(u, v);
+				msWavyWaterModel->SetNormal(0.0f, 1.0f, 0.0f);
+			}
+		}
+		msWavyWaterModel->EndVertices();
+		msWavyWaterModel->FlipBuffers();
+	}
+	CVuVector min(0.0f, 0.0f, -10.0f, 0.0f);
+	CVuVector max(32.0f, 32.0f, 10.0f, 0.0f);
+	msWavyWaterModel->SetBoundingBox((CVector &)min, (CVector &)max);
+
+	msWaterModel[0] = new WaterBlock(2, 2, 150, false);
+	msWaterModel[1] = new WaterBlock(2, 2, 200, false);
+	int32 size = 32;
+	msWaterModel[2] = new WaterBlock(2, 2, 150, false);
+	msWaterModel[3] = new WaterBlock(2, 2, 50, false);
+	for (int32 m = 0; m < 4; m++) {
+		float scale = size / SMALL_SECTOR_SIZE;
+		for (int32 n = 0; n < 2; n++) {
+			msWaterModel[m]->BeginVertices();
+			for (int32 i = 0; i < 2; i++)
+				for (int32 j = 0; j < 2; j++) {
+					msWaterModel[m]->SelectVertex(i, j);
+					msWaterModel[m]->SetPosition(i * size, j * size, 0.0f);
+					msWaterModel[m]->SetUV(i * scale, j * scale);
+				}
+			msWaterModel[m]->EndVertices();
+			msWaterModel[m]->FlipBuffers();
+		}
+		CVuVector min(0.0f, 0.0f, -1.2f, 1.0f);
+		CVuVector max(size, size, 1.2f, 1.0f);
+		msWaterModel[m]->SetBoundingBox((CVector &)min, (CVector &)max);
+		size *= 2;
+	}
 }
 
-// Name ours
 void
-CreateWaterSurface()
+unk_271fe0()
 {
-	CWaterLevel::mspGrid = new CWaterGrid(SMALL_SECTOR_SIZE);
-	CWaterLevel::mspSurface = new CWaterSurface(SMALL_SECTOR_SIZE, SMALL_SECTOR_SIZE);
-}
+} // 0x271FE0, empty
 
 void
-WaterLevelInitialise2()
+CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, const RslRGBA &color, bool bDontRender)
 {
-	CreateWaterSurface();
-	CWaterLevel::DoCodeForAmbienceVolume();
-#ifndef LCS_PC
-	cVolatileRam::Instance().AddCallBack(cVolatileCallBack(CWaterLevel::SuspendHandler));
-#else
-	cVolatileRam::msInstance.AddCallback(MakeVolatileCallback(CWaterLevel::SuspendHandler));
-#endif
+	mRecentlyRenderedWavySector = 20;
+	if (!WavesCalculatedThisFrame) {
+		if (gbMoveWaves)
+			mspSurface->CalcWaves(CWeather::WindClipped);
+		uint32 packed = (uint32 &)color;
+		mspSurface->m_colour = (packed >> 24 << 24) + (packed & 0xFF0000) + (packed & 0xFF00) + (packed & 0xFF);
+		WavesCalculatedThisFrame = 1;
+		unk_271fe0();
+		CRGBA blockColour(color.r, color.g, color.b, color.a);
+		blockColour.r /= 2;
+		blockColour.g /= 2;
+		blockColour.b /= 2;
+		msWavyWaterModel->SetColour(
+			(blockColour.a << 24) + (blockColour.b << 16) + (blockColour.g << 8) | blockColour.r);
+		msWavyWaterModel->SetAlphaRef(blockColour.a);
+		msWavyWaterModel->Begin();
+	}
 
-	CTexListStore::PushCurrentTexList();
-	CTexListStore::SetCurrentTexList(CTexListStore::FindTexListSlot("particle"));
-	if (gpWaterTex == nil)
-		gpWaterTex = RslTextureRead("waterclear256", nil);
-	gpWaterPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterTex);
-	if (gpWaterSandTex == nil)
-		gpWaterSandTex = RslTextureRead("sand", nil);
-	gpWaterSandPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterSandTex);
-	if (gpWaterEnvTex == nil)
-		gpWaterEnvTex = RslTextureRead("waterreflection2", nil);
-	gpWaterEnvPixelData = (RslPixelData *)RslTextureGetRaster(gpWaterEnvTex);
-	if (gpWaterWakeTex == nil)
-		gpWaterWakeTex = RslTextureRead("waterwake", nil);
-	gpWaterWakePixelData = (RslPixelData *)RslTextureGetRaster(gpWaterWakeTex);
-	if (gpWaterBoatWakeTex == nil)
-		gpWaterBoatWakeTex = RslTextureRead("boatwake", nil);
-	gpBoatWakePixelData = (RslPixelData *)RslTextureGetRaster(gpWaterBoatWakeTex);
-	CTexListStore::PopCurrentTexList();
-	CWaterLevel::CreateWavyElement();
+	CVector pos(fX + SMALL_SECTOR_SIZE / 2, fY + SMALL_SECTOR_SIZE / 2, fZ + 2.0f);
+	if (COcclusion::IsAABoxOccluded(pos, SMALL_SECTOR_SIZE, SMALL_SECTOR_SIZE, 4.0f))
+		return;
+	cVuMatrix mat;
+	mat.SetIdentity();
+	pos.x = fX + gCurrentViewOffs.x;
+	pos.y = fY + gCurrentViewOffs.y;
+	pos.z = fZ + gCurrentViewOffs.z;
+	pos.w = 1.0f;
+	mat.SetTranslate(pos);
+	msWavyWaterModel->RegisterInstance((CMatrix &)mat);
+	unk_489EAC = 0;
 }

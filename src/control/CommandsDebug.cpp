@@ -93,6 +93,21 @@ CRunningScript::Command1490(int32 command)
 	return 0;
 }
 
+// 39F UNUSED_39F
+int32
+CRunningScript::CommandUnused39f(int32 command)
+{
+	return 0;
+}
+
+// 3A0 UNUSED_3A0
+int32
+CRunningScript::CommandUnused3a0(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	return 0;
+}
+
 // 3BA IS_FLAG_3D8BA3_SET
 // name: Sanny Builder library
 int32
@@ -124,21 +139,6 @@ CRunningScript::CommandSetDeveloperFlag(int32 command)
 int32
 CRunningScript::CommandUnused1627(int32 command)
 {
-	return 0;
-}
-
-// 39F UNUSED_39F
-int32
-CRunningScript::CommandUnused39f(int32 command)
-{
-	return 0;
-}
-
-// 3A0 UNUSED_3A0
-int32
-CRunningScript::CommandUnused3a0(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
 	return 0;
 }
 

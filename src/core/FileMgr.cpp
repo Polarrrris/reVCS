@@ -2,6 +2,10 @@
 #include "types.h"
 #include "filemgr.h"
 
+// loads the first modules of the second processor (0x112E60, SDK level: left out). mode 2: from the DVD
+extern "C" void InitIOPModules(int32 mode, int32 reset, const char *directory, int32 unk);
+extern int32 gModulesFromHost; // 0x3D91FC, name ours
+
 extern "C" {
 void SkySetDirectory(const char *dir);
 char *strcat(char *, const char *);
@@ -74,3 +78,17 @@ CFileMgr::CloseFile(uint32 fd)
 {
 	return RslfClose((void *)fd);
 }
+
+// Data that is declared elsewhere; values from the original executable (pc/data.py)
+int32 gModulesFromHost; // 0x3D91FC
+
+void
+unk_146F10()
+{
+	InitIOPModules(2, gModulesFromHost ^ 1, "MODULES", 0);
+}
+int32
+unk_179268()
+{
+	PC_ONLY(return 0;)
+} // 0x179268

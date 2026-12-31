@@ -2352,6 +2352,29 @@ CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *other, CPhysical *phy
 	CWorld::Add(phys);
 }
 
+// Where something in the direction dir is, seen from the matrix: the borders lie at 45 degrees (PedFight.cpp)
+int32
+GetDirection(const CMatrix &matrix, const CVector &dir)
+{
+	CVector frontRight = matrix.GetForward() + matrix.GetRight();
+	CVector frontLeft = matrix.GetForward() - matrix.GetRight();
+	float right = DotProduct(dir, frontRight);
+	float left = DotProduct(dir, frontLeft);
+	int32 result;
+	if (right > 0.0f) {
+		if (left > 0.0f)
+			result = FIGHTDIR_FRONT;
+		else
+			result = FIGHTDIR_RIGHT;
+	} else {
+		if (left > 0.0f)
+			result = FIGHTDIR_LEFT;
+		else
+			result = FIGHTDIR_BEHIND;
+	}
+	return result;
+}
+
 void
 CPhysical::SetMoveSpeed(float x, float y, float z)
 {
@@ -2390,27 +2413,4 @@ CPhysical::WaitForCollision()
 	if (bUnkE8_55 || bIsFrozen || bIsGripping)
 		return nil;
 	return CEntity::WaitForCollision();
-}
-
-// Where something in the direction dir is, seen from the matrix: the borders lie at 45 degrees (PedFight.cpp)
-int32
-GetDirection(const CMatrix &matrix, const CVector &dir)
-{
-	CVector frontRight = matrix.GetForward() + matrix.GetRight();
-	CVector frontLeft = matrix.GetForward() - matrix.GetRight();
-	float right = DotProduct(dir, frontRight);
-	float left = DotProduct(dir, frontLeft);
-	int32 result;
-	if (right > 0.0f) {
-		if (left > 0.0f)
-			result = FIGHTDIR_FRONT;
-		else
-			result = FIGHTDIR_RIGHT;
-	} else {
-		if (left > 0.0f)
-			result = FIGHTDIR_LEFT;
-		else
-			result = FIGHTDIR_BEHIND;
-	}
-	return result;
 }

@@ -570,6 +570,26 @@ GetLocalsStart(CRunningScript *script, int32 type)
 {
 	return script->m_nLocalsPointer - type;
 }
+
+int32
+CRunningScript::GetScriptOffset(void *p)
+{
+// only names of zones and scripts come here. They may lie further away than 32 bits can say: a copy beside the heap of
+// the game, one for each name
+#ifdef LCS_64
+	static char names[1025][12]; // the last one stays empty
+	for (int32 i = *(const char *)p ? 0 : 1024; i < 1025; i++) {
+		if (names[i][0] == '\0')
+			strncpy(names[i], (const char *)p, 11);
+		if (strncmp(names[i], (const char *)p, 11) == 0)
+			return (uint8 *)names[i] - CTheScripts::ScriptSpace;
+	}
+	return 0;
+#else
+	return (uint8 *)p - CTheScripts::ScriptSpace;
+#endif
+}
+
 int32 *
 GetPointerToScriptVariable(CRunningScript *script, uint32 *pIp)
 {
@@ -604,25 +624,6 @@ GetPointerToScriptVariable(CRunningScript *script, uint32 *pIp)
 		index += ((type - ARGUMENT_GLOBAL_ARRAY) << 8) + element;
 	}
 	return (int32 *)&CTheScripts::ScriptSpace[index * 4];
-}
-
-int32
-CRunningScript::GetScriptOffset(void *p)
-{
-// only names of zones and scripts come here. They may lie further away than 32 bits can say: a copy beside the heap of
-// the game, one for each name
-#ifdef LCS_64
-	static char names[1025][12]; // the last one stays empty
-	for (int32 i = *(const char *)p ? 0 : 1024; i < 1025; i++) {
-		if (names[i][0] == '\0')
-			strncpy(names[i], (const char *)p, 11);
-		if (strncmp(names[i], (const char *)p, 11) == 0)
-			return (uint8 *)names[i] - CTheScripts::ScriptSpace;
-	}
-	return 0;
-#else
-	return (uint8 *)p - CTheScripts::ScriptSpace;
-#endif
 }
 
 int32 *

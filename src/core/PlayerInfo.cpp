@@ -27,6 +27,12 @@
 #include "messages.h"
 #include "remote.h"
 
+bool
+IsNetVehicle(CEntity *entity) // 0x247258, name ours
+{
+	return entity->Is7() && ((CNetVehicle *)entity)->m_pStates->IsA(VehicleType);
+}
+
 void
 CPlayerInfo::Clear()
 {
@@ -539,6 +545,40 @@ CPlayerInfo::IsPlayerInRemoteMode()
 	return m_bInRemoteMode != false;
 }
 
+void
+CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
+{
+	cNetVehicleStates *states = (cNetVehicleStates *)veh->GetStates();
+#define NETSTATE ((cNetVehicleState *)states->Get())
+	if (NETSTATE->IsDrivenByPlayer()) {
+		CVector doorPos;
+		if (veh->GetModelIndex() == 246 || veh->GetModelIndex() == MI_HUNTER)
+			return;
+		if (NETSTATE->m_matrix.GetUp().z < 0.7f && veh->GetVehicleType() != VEHICLE_TYPE_BIKE)
+			return;
+		if (m_pPed->GetNearestDoor(veh, &doorPos) != CAR_DOOR_LF)
+			return;
+		if (!m_pPed->IsRoomToEnterNetVehicle(veh, &doorPos))
+			return;
+		cNetVehicleState *state = NETSTATE;
+		if (Sqrt(SQR(state->m_vecMoveSpeed.x) + SQR(state->m_vecMoveSpeed.y)) > 0.0125f)
+			return;
+		if (states->GetKind() == 2) {
+			cNetVehicleStates *vehicleStates = states;
+			int32 team = FindPlayerPed()->GetTeam();
+			if (team == 1 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 7)
+				return;
+			if (team == 2 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 8)
+				return;
+		}
+	} else if (NETSTATE->m_nLastDriver >= 0)
+		return;
+	if (NETSTATE->unk_C1)
+		return;
+	if (m_nCarTransferTimer == 0)
+		m_nCarTransferTimer = 20;
+}
+
 #define CopyFromBuf(buf, data) (memcpy(&data, buf, sizeof(data)), buf += sizeof(data))
 #define CopyToBuf(buf, data) (memcpy(buf, &data, sizeof(data)), buf += sizeof(data))
 void
@@ -594,51 +634,12 @@ CPlayerInfo::LoadPlayerInfo(uint8 *buf, uint32 size)
 #undef PLAYER
 }
 
-void
-CPlayerInfo::StealNetVehicle(CNetVehicle *veh)
-{
-	cNetVehicleStates *states = (cNetVehicleStates *)veh->GetStates();
-#define NETSTATE ((cNetVehicleState *)states->Get())
-	if (NETSTATE->IsDrivenByPlayer()) {
-		CVector doorPos;
-		if (veh->GetModelIndex() == 246 || veh->GetModelIndex() == MI_HUNTER)
-			return;
-		if (NETSTATE->m_matrix.GetUp().z < 0.7f && veh->GetVehicleType() != VEHICLE_TYPE_BIKE)
-			return;
-		if (m_pPed->GetNearestDoor(veh, &doorPos) != CAR_DOOR_LF)
-			return;
-		if (!m_pPed->IsRoomToEnterNetVehicle(veh, &doorPos))
-			return;
-		cNetVehicleState *state = NETSTATE;
-		if (Sqrt(SQR(state->m_vecMoveSpeed.x) + SQR(state->m_vecMoveSpeed.y)) > 0.0125f)
-			return;
-		if (states->GetKind() == 2) {
-			cNetVehicleStates *vehicleStates = states;
-			int32 team = FindPlayerPed()->GetTeam();
-			if (team == 1 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 7)
-				return;
-			if (team == 2 && ((cNetVehicleState *)vehicleStates->Get())->m_nObjectType == 8)
-				return;
-		}
-	} else if (NETSTATE->m_nLastDriver >= 0)
-		return;
-	if (NETSTATE->unk_C1)
-		return;
-	if (m_nCarTransferTimer == 0)
-		m_nCarTransferTimer = 20;
-}
-
 // name ours
 inline CVector
 GetCarCentre(CEntity *car)
 {
 	CVector centre(CModelInfo::GetColModel(car->m_modelIndex)->boundingSphere.center);
 	return *car * centre;
-}
-bool
-IsNetVehicle(CEntity *entity) // 0x247258, name ours
-{
-	return entity->Is7() && ((CNetVehicle *)entity)->m_pStates->IsA(VehicleType);
 }
 
 void

@@ -141,3 +141,12 @@ RslTAnimTreeUpdateMatrices(RslTAnimTree *tree)
 	}
 	return 1;
 }
+
+#ifdef GTA_VCS
+RslElement *
+RslSkinElementSetTAnimTree(RslElement *element, RslTAnimTree *tree)
+{
+	RslElementSetTAnimTree(element, tree);
+	return element;
+}
+#endif

@@ -1,5 +1,5 @@
 // cSmallHeap: the heap of everything that is streamed, and the part of CStreaming that moves its blocks and corrects
-// the pointers to them (0x2E5658 to 0x2E621F)
+// the pointers to them (0x2E5658 to 0x2E62C7)
 #include "stl.h"
 #include "streaming.h"
 #include "pools.h"
@@ -70,17 +70,17 @@ CStreaming::RegisterInstance(RslElement *element, void *data)
 	return element;
 }
 
-void
-CStreaming::RegisterInstance(RslElementGroup *group)
-{
-	RslElementGroupForAllElements(group, RegisterInstance, nil);
-}
-
 RslElement *
 CStreaming::UnregisterInstance(RslElement *element, void *data)
 {
 	UnregisterPointer(&element->geometry, 2);
 	return element;
+}
+
+void
+CStreaming::RegisterInstance(RslElementGroup *group)
+{
+	RslElementGroupForAllElements(group, RegisterInstance, nil);
 }
 
 void

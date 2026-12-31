@@ -2,66 +2,12 @@
 // all of it with one fixed list for the DMA controller. Nothing in the game calls it; names ours
 #include "display.h"
 #include "rgba.h"
+#include "drawtarget.h"
 
 extern "C" void sceGsResetPath(void); // 0x447548
 extern "C" void sceGsResetGraph(int16 mode, int16 interlace, int16 videoMode, int16 fieldMode); // 0x447670
-struct sGsList;
-// 0x2667B0
-sGsList *CreateRectangleList(uint32 width, uint32 height, uint32 a, uint32 b, uint32 g, uint32 r, uint32 x, uint32 y);
-// 0x40C400
-sGsList *CreateTexturedRectangleList(
-	const sDisplayRect *source, const sDisplayRect *dest, uint32 x, uint32 y, uint64 primitive, CRGBA colour);
-
-enum { GS_CONTEXT_PRMODECONT = 0x1A, GS_XYOFFSET_1 = 0x18, PSM_CT32 = 0, PSM_CT24 = 1, PSM_CT16S = 10 };
-enum {
-	DMA_REF_NEXT = 0x30000000,
-	DMA_CALL_TAG = 0x50000000,
-	DMA_CNT_TAG = 0x10000000,
-	DMA_RET_TAG = 0x60000000,
-	DMA_END_TAG = 0x70000000
-};
-enum { VIF_MARK_CODE = 0x07000000, VIF_FLUSHA_CODE = 0x13000000, VIF_DIRECT_CODE = 0x50000000 };
-#define GIF_REGISTERS(num) (1ULL << 60 | 1 << 15 | (num))
+enum { GS_CONTEXT_PRMODECONT = 0x1A, PSM_CT32 = 0, PSM_CT24 = 1, PSM_CT16S = 10 };
 #define TEST_DEPTH(test) ((test) << 17 | 1 << 16 | 2) // ZTST: 1 always, 2 not farther away
-
-struct sGifTag {
-	uint64 tag, regs;
-	// the numbers of the registers are in the data
-	void Set(uint32 numRegisters)
-	{
-		tag = GIF_REGISTERS(numRegisters);
-		regs = 0xE;
-	}
-};
-struct sListTag {
-	uint64 dma;
-	uint32 vif0, vif1;
-	void Set(uint64 dma_, uint32 count, uint32 vif0_, uint32 vif1_)
-	{
-		dma = dma_ | count;
-		vif0 = vif0_;
-		vif1 = vif1_;
-	}
-	//! MAYBE: a helper of ours, whether the original had one is not known
-	void SetCall(sGsList *next, uint32 count, uint32 vif0_, uint32 vif1_)
-	{
-		uint32 tag = DMA_CALL_TAG | count;
-		Set((uint64)(uint32)next << 32 | tag, 0, vif0_, vif1_);
-	}
-};
-
-// Registers of the GS that say where a context draws
-struct sDrawTarget { // size 0x70
-	sListTag m_tag;  // 0x00
-	sGifTag m_gif;  // 0x10
-	tGSRegister m_frame, m_zbuf, m_offset, m_scissor, m_test; // 0x20
-
-	// 0x408840
-	void Set(uint32 context, uint32 address, int32 format, uint32 width, uint32 height, uint32 mask,
-		uint32 depthAddress, uint32 depthFormat, int32 depthWrite, uint64 test, int32 forCall);
-	uint32 GetOffsetX(); // 0x4089C0
-	uint32 GetOffsetY(); // 0x4089D8
-};
 
 // Registers for the picture on the screen
 struct sPMode {
@@ -319,39 +265,3 @@ GetBytesPerPixel(int32 format) // 0x332168
 	}
 	return size;
 }
-
-// ---- 0x408840
-void
-sDrawTarget::Set(uint32 context, uint32 address, int32 format, uint32 width, uint32 height, uint32 mask,
-	uint32 depthAddress, uint32 depthFormat, int32 depthWrite, uint64 test, int32 forCall)
-{
-	if (forCall)
-		m_tag.Set(DMA_RET_TAG, 6, 0, VIF_DIRECT_CODE | 6);
-	else
-		m_tag.Set(DMA_CNT_TAG, 6, 0, VIF_DIRECT_CODE | 6);
-	m_gif.Set(5);
-	m_frame.reg = context + GS_FRAME_1;
-	m_frame.value = (uint64)mask << 32 | format << 24 | (width >> 6) << 16 | address >> 11;
-	m_zbuf.reg = context + GS_ZBUF_1;
-	if (depthWrite)
-		m_zbuf.value = (uint64)depthFormat << 24 | depthAddress >> 11;
-	else
-		m_zbuf.value = (uint64)depthFormat << 24 | 1ULL << 32 | depthAddress >> 11;
-	m_offset.reg = context + GS_XYOFFSET_1;
-	m_offset.value = (uint64)((2048 - (height >> 1)) << 4) << 32 | (2048 - (width >> 1)) << 4;
-	m_scissor.reg = context + GS_SCISSOR_1;
-	m_scissor.value = (uint64)height << 48 | (uint64)width << 16;
-	m_test.reg = context + GS_TEST_1;
-	m_test.value = test;
-}
-
-uint32
-sDrawTarget::GetOffsetX()
-{
-	return m_offset.value >> 4;
-} // 0x4089C0
-uint32
-sDrawTarget::GetOffsetY()
-{
-	return m_offset.value >> 36;
-} // 0x4089D8

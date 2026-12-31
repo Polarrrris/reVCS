@@ -20,3 +20,9 @@ const char *TiXmlBase::errorString[TIXML_ERROR_STRING_COUNT] = {
 	"Error document empty.",
 	"Error null (0) or unexpected EOF found in input stream.",
 };
+
+bool
+TiXmlDocument::Error() const // 0x2DC040
+{
+	return error;
+}

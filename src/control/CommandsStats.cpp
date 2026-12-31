@@ -740,16 +740,6 @@ CRunningScript::CommandRegisterStatBsst(int32 command)
 	return 0;
 }
 
-// 53D REGISTER_STAT_BSSA
-// Sanny Builder library: REGISTER_SHRANGE_ACCURACY
-int32
-CRunningScript::CommandRegisterStatBssa(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CStats::BestAccuracyShootingRange = Max(CStats::BestAccuracyShootingRange, ScriptParams[0]);
-	return 0;
-}
-
 // 53E REGISTER_STAT_BSSR
 // Sanny Builder library: REGISTER_SHRANGE_SCORE
 int32
@@ -757,6 +747,16 @@ CRunningScript::CommandRegisterStatBssr(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CStats::BestScoreShootingRange = Max(CStats::BestScoreShootingRange, ScriptParams[0]);
+	return 0;
+}
+
+// 53D REGISTER_STAT_BSSA
+// Sanny Builder library: REGISTER_SHRANGE_ACCURACY
+int32
+CRunningScript::CommandRegisterStatBssa(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CStats::BestAccuracyShootingRange = Max(CStats::BestAccuracyShootingRange, ScriptParams[0]);
 	return 0;
 }
 
@@ -906,16 +906,6 @@ CRunningScript::CommandRegisterStatMF2(int32 command)
 	return 0;
 }
 
-// 560 REGISTER_FASTEST_GOLF_LAP_TIME
-// Sanny Builder library: REGISTER_GTRIAL_BEST_LAP
-int32
-CRunningScript::CommandRegisterFastestGolfLapTime(int32 command)
-{
-	CollectParameters(&m_nIp, 1);
-	CStats::RegisterFastestGolfLapTime(ScriptParams[0]);
-	return 0;
-}
-
 // 561 REGISTER_GOLF_MAX_AIR
 // Sanny Builder library: REGISTER_GTRIAL_FURTHEST_HOOP
 int32
@@ -933,5 +923,15 @@ CRunningScript::CommandRegisterFastestGolfTime(int32 command)
 {
 	CollectParameters(&m_nIp, 1);
 	CStats::RegisterFastestGolfTime(ScriptParams[0]);
+	return 0;
+}
+
+// 560 REGISTER_FASTEST_GOLF_LAP_TIME
+// Sanny Builder library: REGISTER_GTRIAL_BEST_LAP
+int32
+CRunningScript::CommandRegisterFastestGolfLapTime(int32 command)
+{
+	CollectParameters(&m_nIp, 1);
+	CStats::RegisterFastestGolfLapTime(ScriptParams[0]);
 	return 0;
 }

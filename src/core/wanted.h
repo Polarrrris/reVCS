@@ -48,7 +48,7 @@ public:
 	void ResetPolicePursuit();
 	static int32 WorkOutPolicePresence(CVector posn, float radius);
 	void ClearQdCrimes();
-	void ClearCops(); // 0x3AAEB0, PedMisc2.cpp
+	void ClearCops(); // 0x3AAEB0
 	bool AddCrimeToQ(eCrimeType type, uint32 id, const CVector &coors, bool reported, bool policeDontCare);
 	void UpdateCrimesQ();
 	void ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDontCare);

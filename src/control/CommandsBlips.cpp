@@ -10,6 +10,15 @@ CRunningScript::CommandRemoveBlip(int32 command)
 	return 0;
 }
 
+// 4BB CLEAR_ALL_BLIPS
+// name: Sanny Builder library
+int32
+CRunningScript::CommandClearAllRadarBlips(int32 command)
+{
+	CRadar::Instance()->ClearAllBlips();
+	return 0;
+}
+
 // BC CHANGE_BLIP_COLOUR
 int32
 CRunningScript::CommandChangeBlipColour(int32 command)
@@ -125,6 +134,15 @@ CRunningScript::CommandAddBlipForCoord(int32 command)
 	return 0;
 }
 
+// 0C4 CHANGE_BLIP_DISPLAY_NOW
+int32
+CRunningScript::CommandChangeBlipDisplayNow(int32 command)
+{
+	CollectParameters(&m_nIp, 2);
+	CRadar::Instance()->ChangeBlipDisplay(ScriptParams[0], (eBlipDisplay)ScriptParams[1]);
+	return 0;
+}
+
 // C5 ADD_SPRITE_BLIP_FOR_CONTACT_POINT
 int32
 CRunningScript::CommandAddSpriteBlipForContactPoint(int32 command)
@@ -221,24 +239,6 @@ CRunningScript::CommandAddShortRangeSpriteBlipForContactPoint(int32 command)
 	CRadar::Instance()->SetBlipSprite(blip, ScriptParams[3]);
 	ScriptParams[0] = blip;
 	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-// 4BB CLEAR_ALL_BLIPS
-// name: Sanny Builder library
-int32
-CRunningScript::CommandClearAllRadarBlips(int32 command)
-{
-	CRadar::Instance()->ClearAllBlips();
-	return 0;
-}
-
-// 0C4 CHANGE_BLIP_DISPLAY_NOW
-int32
-CRunningScript::CommandChangeBlipDisplayNow(int32 command)
-{
-	CollectParameters(&m_nIp, 2);
-	CRadar::Instance()->ChangeBlipDisplay(ScriptParams[0], (eBlipDisplay)ScriptParams[1]);
 	return 0;
 }
 

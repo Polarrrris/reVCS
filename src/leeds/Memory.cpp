@@ -1,10 +1,36 @@
-// base::cMemoryBlock, base::cMemoryManager (0x14f3a0-0x150f00), base::cMemoryPool (0x2bb238)
+// base::cMemoryBlock, base::cMemoryManager (0x14f3a0-0x150f00)
 #include "types.h"
 #include "heap.h"
 
 void HeapDumpPrintf(const char *format, ...); // 3561b8, name ours: formats into a buffer
-
 extern int32 gNumBlocksMoved; // 3d9ca0
+
+// The memory of the game: everything between the end of the program and the stack
+extern uint8 gProgramEnd[]; // 0x673168, a symbol of the linker script (name ours)
+extern uint8 gStackEnd[]; // 0x1FE0000, the same
+static bool gMainMemoryInitialised = false; // 0x3D03EC, name ours
+
+cMainMemoryManager *
+cMainMemoryManager::Instance()
+{
+	static cMainMemoryManager instance; // 0x406D50
+	return &instance;
+}
+
+cMainMemoryManager::cMainMemoryManager()
+{
+	if (!gMainMemoryInitialised) {
+		gMainMemoryInitialised = true;
+		Init(gProgramEnd, gStackEnd - gProgramEnd);
+	}
+}
+
+void
+cMainMemoryManager::Init(void *memory, uint32 size)
+{
+	// 1 MB with 64 bits: the objects are larger
+	Instance()->base::cMemoryManager::Init(memory, size, sizeof(void *) == 4 ? 0x80000 : 0x100000);
+}
 
 namespace base {
 
@@ -78,6 +104,16 @@ cMemoryManager::Init(void *memory, uint32 size, uint32 maxPoolSize)
 		}
 	} while (i <= 256);
 	m_poolsEnd = (uint8 *)ShrinkHeap(((uintptr)m_end + 8) & 0x3FF);
+}
+
+void
+cMemoryManager::Shutdown()
+{
+	m_tree = nil;
+	m_start = nil;
+	m_end = nil;
+	m_poolsEnd = nil;
+	m_freePages = nil;
 }
 
 uint32
@@ -485,22 +521,6 @@ cMemoryManager::AllocatePages(uint32 size, cMemoryPool *pool)
 	return page;
 }
 
-// makes free blocks of a page; the last one is followed by those that were free before
-void
-cMemoryPool::Add(void *page, uint32 bytes) // 0x39CD08
-{
-	void **next = free;
-	free = (void **)page;
-	total += bytes;
-	uint8 *p = (uint8 *)page;
-	while (p <= (uint8 *)page + bytes - size * 2) {
-		uint8 *q = p + size;
-		*(void **)p = q;
-		p = q;
-	}
-	*(void **)p = next;
-}
-
 // takes memory from the end of the heap
 void *
 cMemoryManager::ShrinkHeap(uint32 size)
@@ -803,66 +823,6 @@ cMemoryManager::ReservePool(uint32 blockSize, uint32 size)
 		pool->Add(AllocatePages(bytes, pool), bytes);
 }
 
-void
-cMemoryManager::Shutdown()
-{
-	m_tree = nil;
-	m_start = nil;
-	m_end = nil;
-	m_poolsEnd = nil;
-	m_freePages = nil;
-}
-
-// 1 or 2 KB more; the first element is returned
-void *
-cMemoryPool::Grow(cMemoryManager *manager)
-{
-	uint32 bytes = 1024;
-	if (size > 64 && size != 128 && size != 256)
-		bytes = 2048;
-	uint8 *page = (uint8 *)manager->AllocatePages(bytes, this);
-	if (page == nil)
-		return manager->AllocateFromHeap(size);
-	uint8 *end = page + bytes;
-	total += bytes;
-	free = (void **)(page + size);
-	uint8 *p = page + size;
-	while (p <= end - size * 2) {
-		uint8 *next = p + size;
-		*(void **)p = next;
-		p = next;
-	}
-	*(void **)p = nil;
-	return page;
-}
-
-}
-
-// The memory of the game: everything between the end of the program and the stack
-extern uint8 gProgramEnd[]; // 0x673168, a symbol of the linker script (name ours)
-extern uint8 gStackEnd[]; // 0x1FE0000, the same
-static bool gMainMemoryInitialised = false; // 0x3D03EC, name ours
-
-cMainMemoryManager *
-cMainMemoryManager::Instance()
-{
-	static cMainMemoryManager instance; // 0x406D50
-	return &instance;
-}
-
-cMainMemoryManager::cMainMemoryManager()
-{
-	if (!gMainMemoryInitialised) {
-		gMainMemoryInitialised = true;
-		Init(gProgramEnd, gStackEnd - gProgramEnd);
-	}
-}
-
-void
-cMainMemoryManager::Init(void *memory, uint32 size)
-{
-	// 1 MB with 64 bits: the objects are larger
-	Instance()->base::cMemoryManager::Init(memory, size, sizeof(void *) == 4 ? 0x80000 : 0x100000);
 }
 
 // zeros first: the original reads members that it never sets, for example wake points of a boat; 0xFF from the heap is
@@ -933,6 +893,12 @@ MainMemoryAllocateCleared(uint32 num, uint32 size) // 0x150F70, as calloc
 }
 
 void *
+LibraryAllocate(void *, uint32 size)
+{
+	return MainMemoryAllocate(size);
+} // 0x2BD2D0, called by 0x45E058
+
+void *
 ZlibAllocate(void *opaque, uint32 num, uint32 size)
 {
 	return MainMemoryAllocateCleared(num, size);
@@ -942,11 +908,6 @@ MainMemoryFree2(void *p)
 {
 	cMainMemoryManager::Instance()->Free(p);
 } // 0x150FE8
-void *
-LibraryAllocate(void *, uint32 size)
-{
-	return MainMemoryAllocate(size);
-} // 0x2BD2D0, called by 0x45E058
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 gNumBlocksMoved; // 0x3D9CA0

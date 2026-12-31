@@ -886,20 +886,3 @@ CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 		}
 	}
 }
-
-// 0x21A0D8, between functions of CPed; here because only the police and gang cars above use it
-bool
-CPed::IsNotFlyingAbove(float z)
-{
-	if (InVehicle()) {
-		CVehicle *vehicle = m_pMyVehicle;
-		if (!vehicle)
-			return true;
-		if (vehicle->m_vehType != VEHICLE_TYPE_PLANE)
-			if (vehicle->m_vehType != VEHICLE_TYPE_HELI)
-				return true;
-		if (GetPosition().z - z > 3.0f)
-			return false;
-	}
-	return true;
-}

@@ -4,6 +4,7 @@
 #include "surface.h"
 #include "menu.h"
 #include "chunkclassinfo.h"
+
 #ifdef LCS_LIBRW
 #include "native.h"
 #endif
@@ -35,6 +36,63 @@ CPedModelInfo::DeleteRslObject()
 	}
 #endif
 	m_hitColModel = nil;
+}
+
+#ifdef LCS_64
+// The model of the file has spheres and nothing else, and it moves in the streaming heap
+static CColModel *
+HitColModel(const uint8 *file)
+{
+	if (file == nil)
+		return nil;
+	CColModel *model = new CColModel;
+	model->boundingSphere = *(const CSphere *)file;
+	model->boundingBox = *(const CBox *)(file + 0x10);
+	model->numSpheres = file[0x34];
+	model->level = file[0x37];
+	model->spheres = new CColSphere[model->numSpheres];
+	memcpy(model->spheres, FromDisc(*(const uint32 *)(file + 0x38)), model->numSpheres * sizeof(CColSphere));
+	return model;
+}
+#endif
+
+void
+CPedModelInfo::LoadModel(void *data, const void *chunk)
+{
+	// name ours
+	struct PedModelData {
+		CColModel *hitColModel;
+		RslElementGroup *group;
+		RslMaterial *materials[NUM_COLOURS];
+	};
+	PedModelData *d = (PedModelData *)data;
+#ifdef LCS_64
+	const uint32 *file = (const uint32 *)data;
+	PedModelData native = { HitColModel(FromDisc(file[0])), (RslElementGroup *)FromDisc(file[1]) };
+	for (uint32 i = 0; i < NUM_COLOURS; i++)
+		native.materials[i] = (RslMaterial *)FromDisc(file[2 + i]);
+	d = &native;
+#endif
+#ifndef LCS_LIBRW
+	for (uint32 i = 0; i < NUM_COLOURS; i++) {
+		m_materials[i].m_material = d->materials[i];
+		if (m_materials[i].m_material)
+			CStreaming::RegisterPointer(&m_materials[i].m_material, 2, true);
+	}
+#endif
+	m_hitColModel = d->hitColModel;
+	CStreaming::RegisterPointer(&m_hitColModel, 2, true);
+#ifndef LCS_LIBRW
+	CElementGroupModelInfo::LoadModel(d->group, chunk);
+#else
+	cNativeReader reader(data);
+	SetGroup(reader.Group(d->group), chunk);
+	for (uint32 i = 0; i < NUM_COLOURS; i++) { // those that are drawn, not those of the chunk
+		m_materials[i].m_material = reader.Material(d->materials[i]);
+		if (m_materials[i].m_material)
+			CStreaming::RegisterPointer(&m_materials[i].m_material, 2, true);
+	}
+#endif
 }
 
 bool
@@ -105,63 +163,6 @@ CPedModelInfo::AnimatePedColModelSkinnedWorld(RslElementGroup *group)
 		*(RslV3 *)&m_hitColModel->spheres[i].center = center;
 	}
 	return m_hitColModel;
-}
-
-#ifdef LCS_64
-// The model of the file has spheres and nothing else, and it moves in the streaming heap
-static CColModel *
-HitColModel(const uint8 *file)
-{
-	if (file == nil)
-		return nil;
-	CColModel *model = new CColModel;
-	model->boundingSphere = *(const CSphere *)file;
-	model->boundingBox = *(const CBox *)(file + 0x10);
-	model->numSpheres = file[0x34];
-	model->level = file[0x37];
-	model->spheres = new CColSphere[model->numSpheres];
-	memcpy(model->spheres, FromDisc(*(const uint32 *)(file + 0x38)), model->numSpheres * sizeof(CColSphere));
-	return model;
-}
-#endif
-
-void
-CPedModelInfo::LoadModel(void *data, const void *chunk)
-{
-	// name ours
-	struct PedModelData {
-		CColModel *hitColModel;
-		RslElementGroup *group;
-		RslMaterial *materials[NUM_COLOURS];
-	};
-	PedModelData *d = (PedModelData *)data;
-#ifdef LCS_64
-	const uint32 *file = (const uint32 *)data;
-	PedModelData native = { HitColModel(FromDisc(file[0])), (RslElementGroup *)FromDisc(file[1]) };
-	for (uint32 i = 0; i < NUM_COLOURS; i++)
-		native.materials[i] = (RslMaterial *)FromDisc(file[2 + i]);
-	d = &native;
-#endif
-#ifndef LCS_LIBRW
-	for (uint32 i = 0; i < NUM_COLOURS; i++) {
-		m_materials[i].m_material = d->materials[i];
-		if (m_materials[i].m_material)
-			CStreaming::RegisterPointer(&m_materials[i].m_material, 2, true);
-	}
-#endif
-	m_hitColModel = d->hitColModel;
-	CStreaming::RegisterPointer(&m_hitColModel, 2, true);
-#ifndef LCS_LIBRW
-	CElementGroupModelInfo::LoadModel(d->group, chunk);
-#else
-	cNativeReader reader(data);
-	SetGroup(reader.Group(d->group), chunk);
-	for (uint32 i = 0; i < NUM_COLOURS; i++) { // those that are drawn, not those of the chunk
-		m_materials[i].m_material = reader.Material(d->materials[i]);
-		if (m_materials[i].m_material)
-			CStreaming::RegisterPointer(&m_materials[i].m_material, 2, true);
-	}
-#endif
 }
 
 // Colours. 0x329330
@@ -242,6 +243,12 @@ CPedModelInfo::GetScriptColour(int32 set, int32 n)
 	result.a = 255;
 	return result;
 }
+
+void
+cColourPalette::SetData(void *colours)
+{
+	m_colours = (tColour *)colours;
+} // 0x3297A8
 
 static CPedModelInfo sInstance; // 426eb0, see SimpleModelInfo.cpp
 static base::cRelocatableChunkClassInfo sClassInfo("CPedModelInfo", &sInstance, 0x28); // 426ef8

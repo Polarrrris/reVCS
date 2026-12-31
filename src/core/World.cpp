@@ -2403,6 +2403,52 @@ CWorld::CameraToIgnoreThisObject(CEntity *ent)
 	return !avoid;
 }
 
+bool
+unk_199b68(CPed *ped) // 0x199B68, a ped of a mission with one of certain models
+{
+	if (ped->CharCreatedBy != MISSION_CHAR)
+		return false;
+	switch (ped->GetModelIndex()) {
+	case 120:
+	case 121:
+	case 122:
+	case 123:
+	case 124:
+	case 125:
+	case 127:
+	case 128:
+	case 129:
+	case 130:
+	case 131:
+	case 132:
+	case 134:
+	case 135:
+	case 136:
+	case 137:
+	case 138:
+	case 139:
+	case 140:
+	case 141:
+	case 142:
+	case 143:
+	case 144:
+	case 145:
+	case 146:
+	case 147:
+	case 148:
+	case 149:
+	case 151:
+	case 153: return true;
+	}
+	return false;
+}
+
+bool
+unk_199bb8() // 0x199BB8
+{
+	return TheCamera.m_WideScreenOn;
+}
+
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint8 CWorld::PlayerInFocus; // 0x3D9BC8
 uint8 CWorld::bForceProcessControl; // 0x3D9C8D
@@ -2421,22 +2467,6 @@ CPtrList CWorld::ms_listMovingEntityPtrs; // 0x3D9720
 CColPoint CWorld::m_aTempColPts[32]; // 0x408FD0
 CColPoint gaTempSphereColPoints[32]; // 0x4097D0
 CVehicle *gapSirenVehicles[20]; // 0x409FD0
-
-void
-CSector::HideEntityAgain()
-{
-	CPtrNode *node = m_lists[ENTITYLIST_BUILDINGS].first;
-	m_lists[ENTITYLIST_BUILDINGS].RemoveNode(node);
-	m_lists[ENTITYLIST_11].InsertNode(node);
-}
-
-void
-CSector::ShowHiddenEntity()
-{
-	CPtrNode *node = m_lists[ENTITYLIST_11].first;
-	m_lists[ENTITYLIST_11].RemoveNode(node);
-	m_lists[ENTITYLIST_BUILDINGS].InsertNode(node);
-}
 
 // 0x472698
 PC_ONLY(__attribute__((used))) inline CSector *CWorld::GetSector(int32 x, int32 y)

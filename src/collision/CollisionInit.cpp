@@ -1,4 +1,4 @@
-// The part of the collision that the game calls (0x3E5CB0 to 0x3E5D27), in the original far from the rest of
+// The part of the collision that the game calls (0x3E5CB0 to 0x3E5D4F), in the original far from the rest of
 // CCollision. File name ours
 #include "collision.h"
 #include "colstore.h"

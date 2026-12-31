@@ -30,6 +30,7 @@
 #include "script.h"
 #include "particleobject.h"
 #include "general.h"
+
 #define GAME_SPEED_TO_CARAI_SPEED 60.0f
 #define DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE 35000
 #define DAMAGE_HEALTH_TO_CATCH_FIRE 250.0f
@@ -48,18 +49,6 @@ static inline bool
 IsLimo(int32 model)
 {
 	return model == MI_STRETCH || model == MI_LOVEFIST;
-}
-
-void *
-CVehicle::operator new(size_t size)
-{
-	return CPools::GetVehiclePool()->New();
-}
-
-void
-CVehicle::operator delete(void *p)
-{
-	CPools::GetVehiclePool()->Delete((CVehicle *)p);
 }
 
 CVehicle::CVehicle(uint8 CreatedBy)
@@ -228,6 +217,18 @@ CVehicle::~CVehicle()
 	}
 	if (GetAutoPilot()->m_pTargetCar)
 		GetAutoPilot()->m_pTargetCar->CleanUpOldReference((CEntity **)&GetAutoPilot()->m_pTargetCar);
+}
+
+void *
+CVehicle::operator new(size_t size)
+{
+	return CPools::GetVehiclePool()->New();
+}
+
+void
+CVehicle::operator delete(void *p)
+{
+	CPools::GetVehiclePool()->Delete((CVehicle *)p);
 }
 
 int32
@@ -1247,31 +1248,6 @@ CVehicle::ProcessCarAlarm()
 		m_nAlarmState -= (uint32)(CTimer::GetTimeStep() * 20.0f);
 }
 
-bool
-CVehicle::IsSphereTouchingVehicle(float sx, float sy, float sz, float radius)
-{
-	float x, y, z;
-	// quick and dirty check
-	CVector dist(sx - GetPosition().x, sy - GetPosition().y, sz - GetPosition().z);
-
-	x = DotProduct(dist, GetRight());
-	if (x < GetColModel()->boundingBox.GetMin().x - radius)
-		return false;
-	if (x > GetColModel()->boundingBox.GetMax().x + radius)
-		return false;
-	x = DotProduct(dist, GetForward());
-	if (x < GetColModel()->boundingBox.GetMin().y - radius)
-		return false;
-	if (x > GetColModel()->boundingBox.GetMax().y + radius)
-		return false;
-	x = DotProduct(dist, GetUp());
-	if (x < GetColModel()->boundingBox.GetMin().z - radius)
-		return false;
-	if (x > GetColModel()->boundingBox.GetMax().z + radius)
-		return false;
-	return true;
-}
-
 void
 DestroyVehicleAndDriverAndPassengers(CVehicle *vehicle)
 {
@@ -2269,11 +2245,6 @@ CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed *ped1, CPed *ped2, CPlayerPed *&pl
 }
 
 void
-CVehicle::PreRender()
-{
-}
-
-void
 CVehicle::HeliDustGenerate(CEntity *heli, float radius, float ground, int32 rnd)
 {
 	CColPoint point;
@@ -2388,6 +2359,11 @@ CVehicle::HeliDustGenerate(CEntity *heli, float radius, float ground, int32 rnd)
 			n--;
 		}
 	}
+}
+
+void
+CVehicle::PreRender()
+{
 }
 
 void
@@ -3108,6 +3084,24 @@ CVehicle::HasOpenSeats()
 	return false;
 }
 
+CEntity *
+CVehicle::GetEntityOnRope()
+{
+	CRope *rope = CRopes::FindRope((uint32)this);
+	if (rope)
+		return rope->m_pAttached;
+	return nil;
+}
+
+CObject *
+CVehicle::GetRopeHook()
+{
+	CRope *rope = CRopes::FindRope((uint32)this);
+	if (rope)
+		return rope->m_pHook;
+	return nil;
+}
+
 int8
 CVehicle::ChooseColours()
 {
@@ -3245,21 +3239,3 @@ bool CVehicle::bCheat10; // 0x3D88DC
 bool CVehicle::bDisableRemoteDetonation; // 0x3D88E0
 bool CVehicle::bDisableRemoteDetonationOnContact; // 0x3D88E4
 bool gMultiplayerSuperBrakeOnPause = true; // 0x3D920C
-
-CEntity *
-CVehicle::GetEntityOnRope()
-{
-	CRope *rope = CRopes::FindRope((uint32)this);
-	if (rope)
-		return rope->m_pAttached;
-	return nil;
-}
-
-CObject *
-CVehicle::GetRopeHook()
-{
-	CRope *rope = CRopes::FindRope((uint32)this);
-	if (rope)
-		return rope->m_pHook;
-	return nil;
-}

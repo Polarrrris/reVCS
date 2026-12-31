@@ -167,3 +167,10 @@ RslMatrixMultiply(RslMatrix *dst, const RslMatrix *a, const RslMatrix *b)
 	dst->pos.z = x * xz + y * yz + z * zz + b->pos.z;
 	return dst;
 }
+
+RslMatrix *
+RslMatrixInvert(RslMatrix *dst, const RslMatrix *src) // 0x32FA90
+{
+	Invert(*(const CMatrix *)src, *(CMatrix *)dst);
+	return dst;
+}

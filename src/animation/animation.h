@@ -277,7 +277,7 @@ enum AnimationId {
 	ANIM_STRIP_E,
 	ANIM_STRIP_F,
 	ANIM_STRIP_G,
-	// 235 to 249: a ped aims out of a vehicle (PedVehicleAim.cpp), names ours. RHS and LHS: where the ped sits; then
+	// 235 to 249: a ped aims out of a vehicle (Ped.cpp), names ours. RHS and LHS: where the ped sits; then
 	// where the gun points 235
 	ANIM_VEHICLEAIM_RHS_START,
 	ANIM_VEHICLEAIM_RHS_RIGHT,
