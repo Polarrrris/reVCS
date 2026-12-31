@@ -152,3 +152,6 @@ cSingleton<CMattRenderer>::CreateInstance()
 	cResidentList::Instance()->Add(mspInstance);
 }
 }
+
+//! GUESS: some object whose constructor stores nothing stood here, of which kind is not known
+CVector gUnkMattRenderer;

@@ -719,6 +719,8 @@ static float fPlaneMinVol = 70.0f, fPlaneMaxVol = 140.0f, fPlaneMinFreq = 0.8f, 
 			 fPlaneTiltFreq = 0.15f;
 static float fPlaneVolRange = fPlaneMaxVol - fPlaneMinVol; // 4E71B4
 static float fPlaneFreqRange = fPlaneMaxFreq - fPlaneMinFreq; // 4E71B8
+//! GUESS: nobody reads these two places any more, only their values are certain
+CVector gUnk4E71C0[2] = { CVector(-1042.546f, 88.794f, 11.324f), CVector(-1004.476f, 181.697f, 11.324f) };
 
 // The RC plane: volume and frequency follow the propeller and the tilt
 void

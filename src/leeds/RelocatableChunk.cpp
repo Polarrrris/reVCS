@@ -145,3 +145,9 @@ cRelocatableChunk::Fixup(const sChunkHeader &header, void *data)
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 base::cRelocatableChunkClassInfo *base::gChunkClasses[32]; // 0x42CC40
 void *base::gChunkFunctions[64]; // 0x42CCC0
+
+//! GUESS: an object of which only the constructor is left: it sets one byte to 0
+struct sUnk6EE040 {
+	uint8 unk_0;
+	sUnk6EE040() { unk_0 = 0; }
+} gUnk6EE040;

@@ -1,5 +1,6 @@
 // The receivers of the messages in a network game (0x366008 to 0x3663AF, new in VCS, a remainder of the PSP version). A
 // receiver is the number of a player, -1 for all, or the number of a set of players. All names ours
+#include "netmessages.h"
 #include "netped.h"
 #include "stlalgo.h"
 
@@ -63,3 +64,7 @@ cNetPlayer::IsReceiver(int32 id, int32 player)
 	const tNetReceivers *receivers = FindReceivers(id);
 	return _STL::find(receivers->m_players.begin(), receivers->m_players.end(), player) != receivers->m_players.end();
 }
+
+// messages of the network game, only registered; names ours
+static cNetMessageType gNetMsgAck("ACK", 1);
+static cNetMessageType gNetMsgInfo("INFO", 2);

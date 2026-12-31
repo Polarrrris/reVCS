@@ -59,10 +59,10 @@ public:
 	bool IsFloatingPackage() { return m_eType >= PICKUP_FLOATINGPACKAGE && m_eType <= PICKUP_FLOATINGPACKAGE_FLOATING; }
 }; // size 0x40 ok
 struct tPickupMessage {
-	CVector2D m_pos;
+	RslV2 m_pos;
 	eWeaponType m_weaponType; // 0x08
-	CVector2D m_dist; // 0x0C
-	CRGBA m_color;  // 0x14
+	RslV2 m_dist; // 0x0C
+	RslRGBA m_color;  // 0x14
 	uint8 m_bOutOfStock : 1; // 0x18
 	uint8 m_quantity; // 0x19
 	uint16 money;  // 0x1A

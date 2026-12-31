@@ -5,19 +5,6 @@
 #include "colstore.h"
 enum { DIR_X_POS, DIR_X_NEG, DIR_Y_POS, DIR_Y_NEG, DIR_Z_POS, DIR_Z_NEG };
 
-extern int32 gUnk3D9E10; // never read, defined at the end
-static int32 gUnk3D9E14; // the same
-
-void
-CCollision::Init()
-{
-	gUnk3D9E10 = 0;
-	gUnk3D9E14 = 0;
-	ms_colModelCache.Init(50);
-	ms_collisionInMemory = 0;
-	CColStore::Initialise();
-}
-
 void
 CCollision::CalculateTrianglePlanes(CColModel *model)
 {
@@ -774,9 +761,3 @@ CCollision::ProcessLineTriangle(const CColLine &line, const CompressedVector *ve
 	}
 	return false;
 }
-
-int32 gUnk3D9E10 = 0;
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-int32 CCollision::ms_collisionInMemory; // 0x3D9E18
-CLinkList<CColModel *> CCollision::ms_colModelCache; // 0x42B4A0

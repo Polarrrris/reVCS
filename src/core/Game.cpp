@@ -623,12 +623,5 @@ bool gbClockStopped; // name ours: CGame::Process does not update the clock
 bool gbLoadCancelled; // 0x3DA198
 char gaDatFile[544]; // 0x670A78
 
-void
-LoadCollisionAtCamera()
-{
-	CColStore::LoadCollision(TheCamera.GetPosition(), LEVEL_GENERIC);
-	CStreaming::LoadAllRequestedModels(false);
-}
-
 // Data that other files use (values and addresses from the original program)
 int32 unk_489F0C = 0; // 0x489F0C, set to 0 at the end of a pause

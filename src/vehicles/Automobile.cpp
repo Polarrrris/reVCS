@@ -82,11 +82,9 @@ extern bool gMultiplayerSuperBrakeOnPause;
 uint8 CAutomobile::m_sAllTaxiLights = false;
 int16 nLastControlInput = 0;
 const float fSpeedMult[] = { 0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f };
-CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
+CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 float fTrainKillSpeed = 0.00001f; // squared; name ours
-CVector vecHunterRocketPos(2.5f, 1.0f, -0.5f);
-CVector vecSeaSparrowGunPos(-0.5f, 2.4f, -0.785f);
 float HELI_ROTOR_DOTPROD_LIMIT = 0.95f;
 float CAR_BALANCE_MULT = 0.3f;
 bool bAllCarCheat = false;
@@ -96,8 +94,6 @@ float fSteerLimitMult = 4.0f;
 float fHeadLightRadius = 25.0f;
 float fTaxiLightRadius = 1.1f;
 extern float fCabbieLightOffset; // -0.0, names ours
-CVector vecHeadLightColour(0.86f, 0.82f, 1.0f);
-CVector vecTaxiLightColour(1.0f, 1.0f, 0.5f);
 extern float fWheelspinOnGround, fWheelspinInAir, fWheelspinRise, fWheelspinDecay;
 float fDamagePosSpeedShift = 0.4f;
 float fBurstForceMult = 0.03f;

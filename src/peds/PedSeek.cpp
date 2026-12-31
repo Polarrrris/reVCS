@@ -507,3 +507,6 @@ CPedSeek::GetTargetPos()
 {
 	return CSeekTargetPool::GetInstance()->Get(m_last)->GetPosition();
 }
+
+//! GUESS: nothing uses this any more, only its constructor is left
+CPathGraph gUnk4E3440;

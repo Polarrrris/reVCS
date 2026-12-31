@@ -5,18 +5,18 @@
 #include "stl.h"
 
 // 0x51E1F0
-cNetMessageType gNetMsgFightHitPed(27, "FIGHTHITPED");
-cNetMessageType gNetMsgShotPed(28, "SHOTPED");
-cNetMessageType gNetMsgFireInstantHit(29, "FIREINSTANTHIT");
-cNetMessageType gNetMsgFireSniper(30, "FIRESNIPER");
-cNetMessageType gNetMsgFireShotgun(31, "FIRESHOTGUN");
-cNetMessageType gNetMsgFireProjectile(32, "FIREPROJECTILE");
-cNetMessageType gNetMsgUseDetonator(33, "USEDETONATOR");
-cNetMessageType gNetMsgFireAreaEffect(34, "FIREAREAEFFECT");
-cNetMessageType gNetMsgShotPedFromCar(35, "SHOTPEDFROMCAR");
-cNetMessageType gNetMsgFireInstantHitCar(36, "FIREINSTANTHITCAR");
-cNetMessageType gNetMsgKillPlayerPed(37, "KILLPLAYERPED");
-cNetMessageType gNetMsgShotVehicle(38, "SHOTVEHICLE");
-cNetMessageType gNetMsgMelee(39, "MELEE");
-cNetMessageType gNetMsgPlayerBeenHit(40, "PLAYERBEENHIT");
+cNetMessageType gNetMsgFightHitPed("FIGHTHITPED", 27);
+cNetMessageType gNetMsgShotPed("SHOTPED", 28);
+cNetMessageType gNetMsgFireInstantHit("FIREINSTANTHIT", 29);
+cNetMessageType gNetMsgFireSniper("FIRESNIPER", 30);
+cNetMessageType gNetMsgFireShotgun("FIRESHOTGUN", 31);
+cNetMessageType gNetMsgFireProjectile("FIREPROJECTILE", 32);
+cNetMessageType gNetMsgUseDetonator("USEDETONATOR", 33);
+cNetMessageType gNetMsgFireAreaEffect("FIREAREAEFFECT", 34);
+cNetMessageType gNetMsgShotPedFromCar("SHOTPEDFROMCAR", 35);
+cNetMessageType gNetMsgFireInstantHitCar("FIREINSTANTHITCAR", 36);
+cNetMessageType gNetMsgKillPlayerPed("KILLPLAYERPED", 37);
+cNetMessageType gNetMsgShotVehicle("SHOTVEHICLE", 38);
+cNetMessageType gNetMsgMelee("MELEE", 39);
+cNetMessageType gNetMsgPlayerBeenHit("PLAYERBEENHIT", 40);
 _STL::vector<int32> gNetShots; // 0x51E260, always empty, the type of its elements is not known

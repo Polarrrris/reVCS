@@ -820,11 +820,27 @@ LookForRecentSave()
 	return 0;
 }
 
+extern CVector gUnk70EE40; // names ours
+extern bool gbUnk489EFC;
+extern int32 gUnk489F00;
+// notes a position and two values that nothing reads
+void
+unk_3AE8F8(CVector pos, bool flag, int32 value)
+{
+	gUnk70EE40 = pos;
+	gbUnk489EFC = flag;
+	gUnk489F00 = value;
+}
+
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 float CTimeStep::ms_fTimeStep = 1.0f; // 0x3D8298
 
 // Data that other files use (values and addresses from the original program)
-// 0x489EFC, set by 0x3AE8F8 (CommandsPlayer.cpp) with the two below, names ours; nothing reads them
-bool gbUnk489EFC = false;
+bool gbUnk489EFC = false; // set by unk_3AE8F8 with the two below, names ours; nothing reads them
 int32 gUnk489F00 = 0; // 0x489F00
 CVector gUnk70EE40; // 0x70EE40
+//! GUESS: an object of which only the constructor is left
+struct sUnk70EE50 {
+	int32 unk_0[7];
+	sUnk70EE50() { memset(this, 0, sizeof(*this)); }
+} gUnk70EE50;

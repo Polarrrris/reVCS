@@ -4,29 +4,29 @@
 
 const char *gNetMessageNames[66]; // 0x72A590, other files with messages of their own fill it too
 // 0x6EE218
-cNetMessageType gNetMsgSyncPeerGroup(61, "SYNC_PEER_GROUP");
-cNetMessageType gNetMsgPlayRemoteSound(15, "PLAYREMOTESOUND");
-cNetMessageType gNetMsgSetTeamScore(6, "SETTEAMSCORE");
-cNetMessageType gNetMsgSendMpGameEvent(7, "SENDMPGAMEEVENT");
-cNetMessageType gNetMsgForcePedFromVehicle(8, "FORCEPEDFROMVEHICLE");
-cNetMessageType gNetMsgSetVehicleEmergencyBrakeState(9, "SETVEHICLEEMERGENCYBRAKESTATE");
-cNetMessageType gNetMsgSetCarLockedState(10, "SETCARLOCKEDSTATE");
-cNetMessageType gNetMsgRepairCar(11, "REPAIRCAR");
-cNetMessageType gNetMsgDeleteVehicle(13, "DELETEVEHICLE");
-cNetMessageType gNetMsgSetTyresNoBurst(12, "SETTYRESNOBURST");
-cNetMessageType gNetMsgGameTime(19, "GAMETIME");
-cNetMessageType gNetMsgTargetPlayer(20, "TARGETPLAYER");
-cNetMessageType gNetMsgKickPlayer(4, "KICKPLAYER");
-cNetMessageType gNetMsgAckEntityCreate(60, "ACK_ENTITY_CREATE");
-cNetMessageType gNetMsgDebugBreak(62, "DEBUGBREAK");
-cNetMessageType gNetMsgVehicleImpact(58, "VEHICLEIMPACT");
-cNetMessageType gNetMsgSetVehiclePosition(57, "MSG_SET_VEHICLE_POSITION");
-cNetMessageType gNetMsgBlowUpVehicle(63, "MSG_BLOWUP_VEHICLE");
-cNetMessageType gNetMsgSetVehicleHealth(56, "SET_VEHICLE_HEATH");
-cNetMessageType gNetMsgSpawnCarDebris(55, "SPAWNCARDEBRIS");
-cNetMessageType gNetMsgSetVehicleInfiniteMass(26, "SETVEHICLEINFINITEMASS");
-cNetMessageType gNetMsgCreateLuaObject(64, "MSG_CREATELUAOBJECT");
-cNetMessageType gNetMsgServerReadyToGo(65, "MSG_SERVER_READY_TO_GO");
+static cNetMessageType gNetMsgSyncPeerGroup("SYNC_PEER_GROUP", 61);
+static cNetMessageType gNetMsgPlayRemoteSound("PLAYREMOTESOUND", 15);
+static cNetMessageType gNetMsgSetTeamScore("SETTEAMSCORE", 6);
+static cNetMessageType gNetMsgSendMpGameEvent("SENDMPGAMEEVENT", 7);
+static cNetMessageType gNetMsgForcePedFromVehicle("FORCEPEDFROMVEHICLE", 8);
+static cNetMessageType gNetMsgSetVehicleEmergencyBrakeState("SETVEHICLEEMERGENCYBRAKESTATE", 9);
+static cNetMessageType gNetMsgSetCarLockedState("SETCARLOCKEDSTATE", 10);
+cNetMessageType gNetMsgRepairCar("REPAIRCAR", 11);
+static cNetMessageType gNetMsgDeleteVehicle("DELETEVEHICLE", 13);
+static cNetMessageType gNetMsgSetTyresNoBurst("SETTYRESNOBURST", 12);
+static cNetMessageType gNetMsgGameTime("GAMETIME", 19);
+static cNetMessageType gNetMsgTargetPlayer("TARGETPLAYER", 20);
+static cNetMessageType gNetMsgKickPlayer("KICKPLAYER", 4);
+static cNetMessageType gNetMsgAckEntityCreate("ACK_ENTITY_CREATE", 60);
+static cNetMessageType gNetMsgDebugBreak("DEBUGBREAK", 62);
+cNetMessageType gNetMsgVehicleImpact("VEHICLEIMPACT", 58);
+static cNetMessageType gNetMsgSetVehiclePosition("MSG_SET_VEHICLE_POSITION", 57);
+static cNetMessageType gNetMsgBlowUpVehicle("MSG_BLOWUP_VEHICLE", 63);
+static cNetMessageType gNetMsgSetVehicleHealth("SET_VEHICLE_HEATH", 56);
+static cNetMessageType gNetMsgSpawnCarDebris("SPAWNCARDEBRIS", 55);
+static cNetMessageType gNetMsgSetVehicleInfiniteMass("SETVEHICLEINFINITEMASS", 26);
+static cNetMessageType gNetMsgCreateLuaObject("MSG_CREATELUAOBJECT", 64);
+static cNetMessageType gNetMsgServerReadyToGo("MSG_SERVER_READY_TO_GO", 65);
 
 void
 SendNetVehicleMessage(const tNetVehicleMessage &, int32, const tNetTime &, bool)

@@ -22,8 +22,8 @@ static float gfRedScreen = -1.0f; // name ours: a red screen that fades out. Not
 static bool gbGunFlash = false;  // 0x4883D8, name ours
 static int32 gbGunFlashMirrored = false; // 0x4883DC, name ours
 CWeaponEffects gCrossHair;
-static CVector gGunFlashPos(0.0f, 0.0f, 0.0f); // 0x6EDD70, name ours
-static CVector gGunFlashDir(0.0f, 0.0f, 0.0f); // 0x6EDD80, name ours
+static CVector gGunFlashPos = CVector(0.0f, 0.0f, 0.0f); // 0x6EDD70, name ours
+static CVector gGunFlashDir = CVector(0.0f, 0.0f, 0.0f); // 0x6EDD80, name ours
 RslTexture *gpCrossHairTex;
 RslTexture *gpCrossHairTexFirstPerson; // name ours
 

@@ -33,6 +33,7 @@ public:
 	cWaveLog(int32 size, int32 unk);
 	uint32 unk_0;
 };
+cSampleManager SampleManager; // 0x4CDA08
 cWaveLog gWaveLog(16384, 32); // 0x4CDA20
 uint32 BankStartOffset[MAX_SFX_BANKS]; // 0x4CDB00, only written
 tChannelTable gChannels; // 0x4CDC40
@@ -608,5 +609,3 @@ SampManCommand(uint32 command, int32 arg)
 	sceSifCallRpc(&gSampleClient, command, 0, &gSampleBuffer, 16, &gSampleBuffer, 64, nil, nil);
 	return gSampleBuffer.data[0];
 }
-
-cSampleManager SampleManager; // 0x4CDA08

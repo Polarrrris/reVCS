@@ -1,4 +1,4 @@
-// CParticle (0x1cc6a8-0x1d0368) and CParticle::HandleShootableBirdsStuff (0x2a7518)
+// CParticle; CParticle::HandleShootableBirdsStuff is in Weapon.cpp
 #include "types.h"
 #include "particle.h"
 #include "coronas.h"
@@ -173,15 +173,6 @@ CParticle::ReloadConfig()
 		gParticleArray[i].m_nRotation = 0;
 		gParticleArray[i].m_nRotationStep = 0;
 	}
-}
-
-cParticleSystemMgr::cParticleSystemMgr() {}
-
-void
-cParticleSystemMgr::Initialise()
-{
-	for (int32 i = 0; i < MAX_PARTICLES; i++)
-		m_aParticles[i].m_pParticles = nil;
 }
 
 void
@@ -1463,62 +1454,7 @@ CParticle::AddJetExplosion(const CVector &vecPos, float fPower, float fSize)
 	}
 }
 
-// a second version from before; the one of the original (code identical) is in Weapon.cpp. Without it the count of the
-// PS2 check changes, a program can only have one
-#ifndef LCS_PC
-void
-CParticle::HandleShootableBirdsStuff(CEntity *entity, const CVector &camPos)
-{
-	float fHeadingRad = entity->GetHeading();
-	float fHeading = RADTODEG(fHeadingRad);
-	CParticle *prevParticle = nil;
-	float fBirdAngle = ::Cos(DEGTORAD(1.5f));
-
-	tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[PARTICLE_BIRD_FRONT];
-	CParticle *particle = psystem->m_pParticles;
-	bool bRemoveParticle;
-
-	for (; particle != nil; particle = _Next(particle, prevParticle, psystem, bRemoveParticle)) {
-		bRemoveParticle = false;
-
-		CVector2D vecDist(particle->m_vecPosition - camPos);
-		vecDist.Normalise();
-
-		float fHead = fHeading * 0.0174532162f; // 3c8efa0c, not the usual constant
-		CVector2D vecDir(-::Sin(fHead), ::Cos(fHead));
-		vecDir.Normalise();
-
-		float fDot = DotProduct2D(vecDir, vecDist);
-		if (fDot > 0.0f && fDot > fBirdAngle) {
-			CVector vecToCam = camPos - particle->m_vecPosition;
-			if (vecToCam.MagnitudeSqr() < 40000.0f) {
-				CStats::SeagullsKilled++;
-				bRemoveParticle = true;
-
-				RslRGBA color = particle->m_Color;
-				uint8 alpha = particle->m_nAlpha;
-				for (int32 i = 0; i < 8; i++) {
-					int32 frame = CGeneral::GetRandomNumber() & 3;
-					int32 rotationSpeed = CGeneral::GetRandomNumberInRange(20, 40);
-					CVector vecVel;
-					vecVel.x = CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-					vecVel.y = CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-					vecVel.z = CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-					CParticle *pDebris = AddParticle(PARTICLE_BIRD_DEBRIS, particle->m_vecPosition, vecVel, nil, 0.3f,
-						color, rotationSpeed, 0, frame, 200);
-					if (pDebris)
-						pDebris->m_nAlpha = alpha;
-				}
-			}
-		}
-	}
-}
-#endif
-
 // at the end of the file: the functions reach it by absolute address
 CParticle *CParticle::m_pUnusedListHead = nil;
 
 CParticle::CParticle() {} // 0x1CC6A8
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
-cParticleSystemMgr mod_ParticleSystemManager; // 0x3D9AF8

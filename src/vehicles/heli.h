@@ -14,7 +14,7 @@ struct CHeliSearchLight { // 0x60 ok
 	float m_fIntensity;  // 0x24
 	uint32 m_nId;   // 0x28
 	uint8 unk_2C, unk_2D;
-	CVector unk_30[3];
+	float unk_30[3][4]; // no constructor runs for it
 };
 enum { NUM_HELI_SEARCHLIGHTS = 4 };
 class CHeli : public CAutomobile {

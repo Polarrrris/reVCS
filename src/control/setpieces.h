@@ -22,6 +22,7 @@ public: // size 0x38 ok
 	RslV2 m_vTriggerInf, m_vTriggerSup; // 0x08
 	CVector2D m_vSpawn1, m_vSpawn2; // 0x18
 	CVector2D m_vTarget1, m_vTarget2; // 0x28
+	CSetPiece() : m_nType(SETPIECE_NONE), m_nLastTimeCreated(0) {}
 	CVehicle *TryToGenerateCopCar(CVector2D spawn, CVector2D target);
 	CCopPed *TryToGenerateCopPed(CVector2D spawn);
 	void Update();

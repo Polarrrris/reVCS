@@ -6,7 +6,7 @@ extern const char *gNetMessageNames[66]; // 0x72A590, by number; nothing reads i
 class cNetMessageType {
 public: // one object for each kind of message
 	uint8 m_number;
-	cNetMessageType(uint8 number, const char *name) : m_number(number) { gNetMessageNames[number] = name; }
+	cNetMessageType(const char *name, uint8 number) : m_number(number) { gNetMessageNames[m_number] = name; }
 };
 extern cNetMessageType gNetMsgRepairCar; // 0x6EE250
 extern cNetMessageType gNetMsgVehicleImpact; // 0x6EE290

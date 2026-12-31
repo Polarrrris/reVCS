@@ -1168,6 +1168,7 @@ CShinyTexts::RenderOutGeometryBuffer()
 
 // CShinyTexts::RegisterOne is gone in VCS: nothing fills the list any more
 
+C3dMarker C3dMarkers::m_aMarkerArray[NUM3DMARKERS];
 CMoneyMessage CMoneyMessages::aMoneyMessages[NUMMONEYMESSAGES];
 
 void
@@ -1315,7 +1316,6 @@ C3dMarker::Render()
 	sphere[3] = radius;
 }
 
-C3dMarker C3dMarkers::m_aMarkerArray[NUM3DMARKERS];
 int32 C3dMarkers::NumActiveMarkers;
 RslElementGroup **C3dMarkers::m_pRslElementGroupArray;
 

@@ -556,10 +556,19 @@ template<class T> struct _Hashtable_node {
 template<class T> struct hash {
 	uint32 operator()(uint32 x) const { return x; }
 };
-template<class T> struct _Identity {
+template<class A, class R> struct unary_function {
+	typedef A argument_type;
+	typedef R result_type;
+};
+template<class A, class B, class R> struct binary_function {
+	typedef A first_argument_type;
+	typedef B second_argument_type;
+	typedef R result_type;
+};
+template<class T> struct _Identity : public unary_function<T, T> {
 	const T &operator()(const T &x) const { return x; }
 };
-template<class T> struct equal_to {
+template<class T> struct equal_to : public binary_function<T, T, bool> {
 	bool operator()(const T &a, const T &b) const { return a == b; }
 };
 template<class T> class hashtable;
@@ -579,11 +588,6 @@ template<class T> struct _Ht_iterator {
 		_M_cur = n != 0 ? n : _M_skip_to_next();
 		return *this;
 	}
-};
-template<class A, class B, class R> struct binary_function {
-	typedef A first_argument_type;
-	typedef B second_argument_type;
-	typedef R result_type;
 };
 template<class T> struct less : public binary_function<T, T, bool> {
 	bool operator()(const T &a, const T &b) const { return a < b; }

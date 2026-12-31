@@ -436,7 +436,7 @@ public:
 	uint8 m_bRestoreVolumeAfterWideScreen; // 0xB05, set when the script turns the wide screen off
 	CMatrix m_viewMatrix __attribute__((aligned(16))); // 0xB10
 	const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
-	CVector m_vecFrustumNormals[4]; // 0xB60
+	CPlainVector m_vecFrustumNormals[4]; // 0xB60
 	float m_fFLOATingFadeMusic; // 0xBA0
 	float m_fTimeToFadeOut; // 0xBA4
 	float m_fTimeToFadeMusic; // 0xBA8

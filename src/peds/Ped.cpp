@@ -68,7 +68,10 @@ bool IsBikerGang(ePedType type); // 0x219A68
 bool CPed::bNastyLimbsCheat = false; // 0x3D4E88
 bool CPed::bFannyMagnetCheat; // 0x3D4E8C
 CVector2D CPed::ms_vec2DFleePosition; // 0x3D9860
-CVector vecTestTemp(-1.0f, -1.0f, -1.0f);
+//! GUESS: nobody reads it any more, only its value is certain
+CVector gUnk4FE9A0 = CVector(0.0f, 0.0f, -0.5f);
+CColPoint aTempPedColPts[32]; // 0x426F60
+CVector vecTestTemp = CVector(-1.0f, -1.0f, -1.0f);
 
 // adjustments of the turning part of the minigun, names ours
 float fMinigunTopAngle = 6.431f; // 0x486DC0
@@ -10152,4 +10155,3 @@ bool CPed::unk_3d4e84; // 0x3D4E84
 bool CPed::bPedCheat3; // 0x3D4E90
 int32 CPed::nCloseBlockedLosWaitTime = 1500; // 0x3D4E94
 int32 CPed::nFarBlockedLosWaitTime = 3000; // 0x3D4E98
-CColPoint aTempPedColPts[32]; // 0x426F60

@@ -7,12 +7,6 @@
 #include "streaming.h"
 #include "wanted.h"
 
-// Streaming.cpp (world)
-void
-CStreaming::CheckPointer(void *pointer)
-{
-}
-
 // Wanted.cpp (peds)
 void
 CWanted::ClearCops()

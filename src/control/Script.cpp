@@ -92,6 +92,8 @@ uint8 CTheScripts::UseTextCommands;
 uint16 CTheScripts::NumberOfIntroRectanglesThisFrame;
 CRunningScript *CTheScripts::pCurrent;
 int32 tScriptCorona::NextId; // 0x4CD408
+//! GUESS: nobody reads it any more, only its three zeros are certain
+CVector gUnk50C960 = CVector(0.0f, 0.0f, 0.0f);
 // 0x50C970
 CMissionCleanup CTheScripts::MissionCleanUp;
 CStuckCarCheck CTheScripts::StuckCars;

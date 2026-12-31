@@ -6404,3 +6404,6 @@ CPedAnimInfo::GetOffset(int32 groupId, int32 animId)
 			return &entries[i].offset;
 	return &entries[0].offset;
 }
+
+//! GUESS: a vector of the C++ library, of what is not known: nothing reads it, only the constructor is left
+_STL::vector<CPed *> gUnk4FF880;

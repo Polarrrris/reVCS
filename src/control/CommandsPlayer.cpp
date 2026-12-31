@@ -2,18 +2,7 @@
 #include "commands.h"
 
 extern int32 gUnk740C08; // names ours
-// 0x3AE8F8, notes a position and two values that nothing reads (in the program it lies behind LookForRecentSave, in the
-// code of the memory card)
-extern CVector gUnk70EE40; // names ours
-extern bool gbUnk489EFC;
-extern int32 gUnk489F00;
-void
-unk_3AE8F8(CVector pos, bool flag, int32 value)
-{
-	gUnk70EE40 = pos;
-	gbUnk489EFC = flag;
-	gUnk489F00 = value;
-}
+void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp
 #include "menu.h"
 
 extern char gPlayerModelName[KEY_LENGTH_IN_SCRIPT]; // 0x487408, Streaming.cpp

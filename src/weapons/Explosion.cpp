@@ -23,7 +23,7 @@
 #define ARRAY_SIZE(array) (int32)(sizeof(array) / sizeof(array[0]))
 
 CExplosion gaExplosion[NUM_EXPLOSIONS];
-cNetMessageType gNetMsgAddExplosion(50, "ADDEXPLOSION"); // 0x51F410, nothing reads it
+cNetMessageType gNetMsgAddExplosion("ADDEXPLOSION", 50); // 0x51F410, nothing reads it
 int32 AudioHandle = AEHANDLE_NONE;
 
 inline void

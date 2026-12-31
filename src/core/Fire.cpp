@@ -23,7 +23,7 @@
 	(((a).x - (b).x) * ((a).x - (b).x) + ((a).y - (b).y) * ((a).y - (b).y) + ((a).z - (b).z) * ((a).z - (b).z))
 
 CFireManager gFireManager;
-cNetMessageType gNetMsgStartFire(0, "STARTFIRE"); // 0x51E1E0, nothing reads it
+cNetMessageType gNetMsgStartFire("STARTFIRE", 0); // 0x51E1E0, nothing reads it
 
 CFire::CFire()
 {

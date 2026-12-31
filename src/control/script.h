@@ -27,11 +27,14 @@ enum {
 enum { CLEANUP_UNUSED, CLEANUP_CAR, CLEANUP_CHAR, CLEANUP_OBJECT };
 
 struct intro_script_rectangle { // 0x18
-	CRect m_sRect;
+	struct {
+		float left, bottom, right, top; // no constructor of CRect runs here
+	} m_sRect;
 	CRGBA m_sColor; // 0x10
 	uint8 m_bIsUsed; // 0x14
 	uint8 m_bBeforeFade;
 	int16 m_nTextureId; // 0x16
+	intro_script_rectangle() {}
 };
 struct intro_text_line { // 0xA8
 	CRGBA m_sColor;

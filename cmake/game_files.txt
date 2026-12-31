@@ -48,6 +48,7 @@ collision/ColSphere.cpp
 collision/ColStore.cpp
 collision/ColTriangle.cpp
 collision/Collision.cpp
+collision/CollisionInit.cpp
 collision/CollisionVu.cpp
 collision/TempColModels.cpp
 collision/collision.h
@@ -200,7 +201,6 @@ core/StatLines.cpp
 core/StatPage.cpp
 core/Stats.cpp
 core/Streaming.cpp
-core/StreamingPointers.cpp
 core/Stubs.cpp
 core/Surface.cpp
 core/Timer.cpp
@@ -310,6 +310,7 @@ leeds/volatilestate.h
 math/Matrix.cpp
 math/Quaternion.cpp
 math/Rect.cpp
+math/UnitMatrix.cpp
 math/VectorMath.cpp
 math/math_vu.h
 math/matrix.h
@@ -344,6 +345,15 @@ network/NetHalos.cpp
 network/NetHeli.cpp
 network/NetMemory.cpp
 network/NetMessages.cpp
+network/NetMsgBlips.cpp
+network/NetMsgCamera.cpp
+network/NetMsgCutscene.cpp
+network/NetMsgGame.cpp
+network/NetMsgMarkers.cpp
+network/NetMsgPickups.cpp
+network/NetMsgPlayers.cpp
+network/NetMsgRoads.cpp
+network/NetMsgText.cpp
 network/NetOtherPlayers.cpp
 network/NetPlayer.cpp
 network/NetQuad.cpp
@@ -458,6 +468,7 @@ renderer/NavArrow.cpp
 renderer/Noise.cpp
 renderer/Occlusion.cpp
 renderer/Particle.cpp
+renderer/ParticleMgr.cpp
 renderer/ParticleTexList.cpp
 renderer/PictureEffects.cpp
 renderer/PointLights.cpp

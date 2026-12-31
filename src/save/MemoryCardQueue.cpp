@@ -584,3 +584,16 @@ UpdateMemoryCardQueue(int32 port, int32 slot, sCardInfo *info)
 		*info = gCardInfo;
 	return gCardCommand;
 }
+
+//! GUESS: an object of which only the constructor is left
+struct sUnk511940 {
+	int32 unk_0;
+	float x, y, z, w;
+	sUnk511940(float a, float b, float c, float d)
+	{
+		x = a;
+		y = b;
+		z = c;
+		w = d;
+	}
+} gUnk511940(0.0f, 0.0f, 0.0f, 1.0f);

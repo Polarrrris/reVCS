@@ -87,3 +87,6 @@ cUnk48F520::unk_31BC60()
 {
 	return false;
 } // 0x31BC60
+
+//! GUESS: nothing uses this any more, only its constructor is left
+base::cStringT<char> gUnk6EDE10("PSP build only");

@@ -68,7 +68,6 @@ FightMove *tFightMoves = NULL; // 0x3D4B14, filled from the level data
 uint16 nPlayerInComboMove = 0; // 0x3D4B18
 float particleRightLen = 0.05f; // 0x3D4B20, static of FightHitPed in the original (names as in reVC)
 float particleUpLen = 0.05f; // 0x3D4B24
-extern const CVector aFightStrikeOffset[]; // 0x410110, by hit level, name ours
 PedOnGroundState CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround);
 
 static inline CPed *
@@ -3589,9 +3588,6 @@ extern const uint16 aHitSounds[17][10] = {
 	{ 37, 46, 46, 46, 37, 46, 40, 37, 43, 46 },
 	{ 43, 43, 43, 43, 43, 43, 43, 43, 43, 43 },
 }; // 0x3B3E80
-// 0x410110, by a constructor
-extern const CVector aFightStrikeOffset[5] = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.7f, -1.0f),
-	CVector(0.0f, 0.7f, 0.0f), CVector(0.0f, 0.7f, 0.2f), CVector(0.0f, 0.7f, 0.5f) };
 
 // Data that other files use (values and addresses from the original program)
 sFightMoves *gpFightMoves = nil; // 0x481960, set by LoadResourceImage

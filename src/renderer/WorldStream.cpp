@@ -2164,3 +2164,7 @@ cGuList::cGuList()
 	unk_0[2] = 0;
 	unk_0[3] = 0;
 }
+
+//! GUESS: vectors of the C++ library, of what is not known: nothing reads them, only the constructors are left
+_STL::vector<CEntity *> gUnk50ABC0;
+_STL::vector<CEntity *> gUnk50ABD0;

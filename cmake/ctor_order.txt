@@ -1,4 +1,5 @@
-# Order of the objects of the program: files with constructors of global variables, in the order in which the original runs them. From work/trees/base/notes/ctors.txt; all other files follow behind
+# Files with constructors of global variables, in the order in which the original runs them (its table .ctors from the end to the beginning); all other files follow behind
+NetMsgText.cpp
 SetPieces.cpp
 OnscreenTimer.cpp
 PointLights.cpp
@@ -8,14 +9,18 @@ Skidmarks.cpp
 PedFight.cpp
 Quad.cpp
 PedAttractor.cpp
+UnitMatrix.cpp
 Occlusion.cpp
 WeaponModelInfo.cpp
 Airplane.cpp
 FontText.cpp
 Vehicle.cpp
-Game.cpp
+CollisionInit.cpp
 Weather.cpp
+NetMsgGame.cpp
 BulletInfo.cpp
+ParticleMgr.cpp
+NetMsgCutscene.cpp
 GenericGameStorage.cpp
 RouteNode.cpp
 Dummy.cpp
@@ -30,11 +35,14 @@ Restart.cpp
 VisibilityPlugins.cpp
 Buoyancy.cpp
 LevelMemory.cpp
+NetPlayer.cpp
 Gangs.cpp
 NetCar.cpp
 Renderer.cpp
+NetWaypoints.cpp
 RslTexture.cpp
 Bike.cpp
+NetMsgMarkers.cpp
 Building.cpp
 TextureUpload.cpp
 PedModelInfo.cpp
@@ -42,20 +50,22 @@ NetMessages.cpp
 MloModelInfo.cpp
 RelocatableChunk.cpp
 NetGame.cpp
+CommandsMultiplayer.cpp
 Treadable.cpp
 WeaponEffects.cpp
 DisplayList.cpp
 AudioCollision.cpp
-DrawImmediate.cpp
+NetMsgPickups.cpp
 Tweaker.cpp
 DMAudio.cpp
 Display.cpp
 Phones.cpp
 Heli.cpp
 SmallHeap.cpp
-StreamingPointers.cpp
 Explosion.cpp
 Net2d.cpp
+NetMsgPlayers.cpp
+NetMsgRoads.cpp
 WindModifiers.cpp
 NetShots.cpp
 Fire.cpp
@@ -68,9 +78,11 @@ Pad.cpp
 PolRadio.cpp
 Coronas.cpp
 EventList.cpp
+MemoryCardQueue.cpp
 MemoryCard.cpp
 Credits.cpp
 RslStream.cpp
+DisplayState.cpp
 Garages.cpp
 Script.cpp
 GameLogic.cpp
@@ -83,6 +95,7 @@ PedAI.cpp
 Main.cpp
 Ped.cpp
 Particle.cpp
+NetMsgCamera.cpp
 XtraCompsModelInfo.cpp
 TimeModelInfo.cpp
 Pickups.cpp
@@ -102,6 +115,7 @@ ShotInfo.cpp
 SpecialFX.cpp
 Automobile.cpp
 Glass.cpp
+NetMsgBlips.cpp
 PedFightMoves.cpp
 Radar.cpp
 SampMan.cpp

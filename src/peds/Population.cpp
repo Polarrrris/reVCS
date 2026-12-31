@@ -59,6 +59,10 @@ bool CPopulation::bZoneChangeHasHappened;
 int32 CPopulation::ms_nTotalMissionPeds, CPopulation::ms_nTotalCarPassengerPeds;
 uint8 CPopulation::m_CountDownToPedsAtStart;
 int32 gLastSelectedCivilianIndex;
+//! GUESS: names as in Vice City; the original has the constructor of some object here that stores nothing, these fit
+static CVector RegenerationPoint_a;
+static CVector RegenerationPoint_b;
+static CVector RegenerationForward;
 
 // Zones with their own rules (new in VCS; names ours, except those of the zones)
 enum { POPZONE_BEACH, POPZONE_FAIR, POPZONE_ARMYBASE };

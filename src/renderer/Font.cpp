@@ -249,3 +249,6 @@ CFont::ParseToken(uint16 *str)
 		s++;
 	return s + 1;
 }
+
+//! GUESS: name as in Vice City; nothing uses them any more, only the constructors are left
+CSprite2d gUnk4E5C90[3];

@@ -346,7 +346,7 @@ Draw2DIndexedPrimitive(uint32 type, cVertex2D *vertices, int32 numVertices, uint
 	return true;
 }
 
-static cVuMatrix gMatrix3D; // 0x520D98, name ours: written here and never read
+static RslMatrix gMatrix3D; // 0x520D98, name ours: written here and never read
 
 void
 CopyMatrix(cVuMatrix *dst, const RslMatrix *src) // 0x2FBED8, name ours
@@ -421,7 +421,7 @@ Draw3DBegin(cVertex3D *vertices, uint32 numVertices, RslMatrix *matrix, uint32 f
 	SetClipping(true);
 	SetVertexFormat(0xD);
 	SetBatchMode(1);
-	CopyMatrix(&gMatrix3D, matrix);
+	CopyMatrix((cVuMatrix *)&gMatrix3D, matrix);
 	return true;
 }
 

@@ -15,6 +15,8 @@ public:
 
 #define PLAYERINFO CWorld::Players[CWorld::PlayerInFocus]
 
+CPlaceName::CPlaceName() { Init(); }
+
 void
 CPlaceName::Init()
 {
@@ -72,6 +74,8 @@ CPlaceName::Display()
 	CHud::Instance()->SetZoneName(text);
 }
 
+CCurrentVehicle::CCurrentVehicle() { Init(); }
+
 void
 CCurrentVehicle::Init()
 {
@@ -120,7 +124,7 @@ CUserDisplay::Process()
 }
 
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
-CCurrentVehicle CUserDisplay::CurrentVehicle; // 0x3D9898
 CPlaceName CUserDisplay::PlaceName; // 0x42AA38
 COnscreenTimer CUserDisplay::OnscnTimer; // 0x42AA48
 CPager CUserDisplay::Pager; // 0x664F28
+CCurrentVehicle CUserDisplay::CurrentVehicle; // 0x3D9898

@@ -77,6 +77,7 @@ public:
 	CZone *m_pZone;   // 0x00
 	CZone *m_pZone2;  // 0x04
 	uint16 m_nAdditionalTimer; // 0x08
+	CPlaceName();
 	void Init();
 	void Process();
 	void ProcessAfterFrontEndShutDown();
@@ -85,7 +86,7 @@ public:
 class CCurrentVehicle {
 public:
 	class CVehicle *m_pCurrentVehicle; // 0x00
-	CCurrentVehicle() { Init(); } // 0x23B090
+	CCurrentVehicle();
 	void Init();
 	void Process();
 	void Display();

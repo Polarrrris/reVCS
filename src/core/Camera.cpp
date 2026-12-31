@@ -2862,10 +2862,10 @@ CCamera::IsSphereVisible(const CVector &center, float radius, const CMatrix *mat
 		return false;
 	if (c.x * m_vecFrustumNormals[1].x + c.y * m_vecFrustumNormals[1].y > radius)
 		return false;
-	const CVector *normal2 = &m_vecFrustumNormals[2];
+	const CPlainVector *normal2 = &m_vecFrustumNormals[2];
 	if (c.y * normal2->y + c.z * normal2->z > radius)
 		return false;
-	const CVector *normal3 = &m_vecFrustumNormals[3];
+	const CPlainVector *normal3 = &m_vecFrustumNormals[3];
 	if (c.y * normal3->y + c.z * normal3->z > radius)
 		return false;
 	return true;

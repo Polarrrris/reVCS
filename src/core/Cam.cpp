@@ -44,17 +44,8 @@ float fWheelCamBikeXOffset = 0.2f;
 CVector vecWheelCamBoatOffset(-0.5f, -0.8f, 0.3f); // 514a40
 CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f); // 514a50
 CVector unk_514A60(0.0f, 0.0f, 0.0f); // no reader
-struct CamUnk70 { // 514a70, no reader: only the constructor is left
-	int32 unk_0, unk_4;
-	int32 unk_8; // not set
-	int32 unk_C;
-	CamUnk70()
-	{
-		unk_0 = 0;
-		unk_4 = 0;
-		unk_C = 0;
-	}
-} unk_514A70;
+//! GUESS: a vector of the C++ library, of what is not known: nothing reads it, only the constructor is left
+_STL::vector<CVector> unk_514A70;
 enum {
 	ARRESTCAM_OVERSHOULDER = 1,
 	ARRESTCAM_ALONGGROUND,
