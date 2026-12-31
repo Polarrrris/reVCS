@@ -432,6 +432,9 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int32 playerId)
 			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) +
 				(FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
 			if (dist > 100.0f || m_eType == PICKUP_IN_SHOP && dist > 2.4f) {
+				//! GUESS: an empty macro, shown by the alignment of the next label
+				do {
+				} while (0);
 				GiveUsAPickUpObject(&m_pObject, &m_pExtraObject, -1, -1);
 				if (m_pObject) {
 					CWorld::Add(m_pObject);
@@ -778,7 +781,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		if (maxDimension <= 0.0f)
 			return;
 
-		float scale = FMax(1.2f / maxDimension, 1.0f);
+		float scale = Max(1.0f, 1.2f / maxDimension);
 		scale = (scale - 1.0f) * 0.6f + 1.0f;
 		if (model == MI_MINIGUN || model == MI_MINIGUN2)
 			scale = 1.2f;

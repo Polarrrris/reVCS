@@ -221,9 +221,8 @@ CCam::GetVectorsReadyForRsl()
 			RotateVector(&Rot, &BoatUp);
 			Up = BoatUp;
 		}
-		//! GUESS: debug code was here, inferred from the order of the instructions
-		do {
-		} while (0);
+		//! GUESS: some statement without an effect was here, inferred from the order of the instructions
+		Angle = MaxAngle;
 	} else if (CSpecialFX::DrunkLevel) {
 		right = CrossProduct(Front, Up);
 		right.Normalise();
@@ -1964,7 +1963,8 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		else {
 			CVector ToSource = TargetCoors - Source;
 			float Dist = ToTarget.Magnitude();
-			float ratio = (Min(ToSource.Magnitude(), gAimCamData[type].distBase) + Dist) / Dist;
+			float ratio = Min(ToSource.Magnitude(), gAimCamData[type].distBase) + Dist;
+			ratio /= Dist;
 			AlphaOffset *= ratio;
 			BetaOffset *= ratio;
 		}
@@ -2409,7 +2409,8 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		TargetBeta -= TWOPI;
 	else if (TargetBeta < Beta - PI)
 		TargetBeta += TWOPI;
-	float BetaInput = (TargetBeta - Beta) / MaxOp(CTimer::GetTimeStep(), 1.0f);
+	float TimeStep = MaxOp(CTimer::GetTimeStep(), 1.0f);
+	float BetaInput = (TargetBeta - Beta) / TimeStep;
 
 	float TargetAlpha = Asin(MaxOp(MinOp(Front.z, 1.0f), -1.0f));
 	if (Abs(PlayerBeta - TargetBeta) > HALFPI && player->m_vecMoveSpeed.MagnitudeSqr() > 0.002f) {
@@ -2725,7 +2726,8 @@ CCam::Process_FollowCar_SA(const CVector &cameraTarget, float, float, float)
 		TargetBeta -= TWOPI;
 	else if (TargetBeta < Beta - PI)
 		TargetBeta += TWOPI;
-	float BetaInput = (TargetBeta - Beta) / MaxOp(CTimer::GetTimeStep(), 1.0f);
+	float TimeStep = MaxOp(CTimer::GetTimeStep(), 1.0f);
+	float BetaInput = (TargetBeta - Beta) / TimeStep;
 
 	float TargetAlpha = Asin(MaxOp(MinOp(Front.z, 1.0f), -1.0f));
 	if (Length < Dist && DistMin < Dist)

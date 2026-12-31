@@ -59,7 +59,7 @@ CCutsceneObject::ProcessControl()
 		if (CTimer::GetTimeStep() < 0.5f)
 			SetMoveSpeed(2.0f * GetMoveSpeed());
 		else
-			SetMoveSpeed(1.0f / CTimer::GetTimeStep() * GetMoveSpeed());
+			SetMoveSpeed(GetMoveSpeed() / CTimer::GetTimeStep());
 		CVector pos;
 		m_vecMoved += GetMoveSpeed() * CTimer::GetTimeStep();
 		pos = m_vecOffset + m_vecMoved;

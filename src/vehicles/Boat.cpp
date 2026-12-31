@@ -1815,7 +1815,7 @@ CBoat::VehicleDamage(float impulse, uint16 damagedPiece, CEntity *, CVector *, C
 		impulse = m_fDamageImpulse * pHandling->GetCollisionDamageMultiplier();
 
 	if (GetStatus() == STATUS_PLAYER && impulse > 50.0f) {
-		uint8 freq = MinF(impulse * 800.0f / m_fMass + 100.0f, 250.0f);
+		uint8 freq = MinOp(impulse * 800.0f / m_fMass + 100.0f, 250.0f);
 		uint16 dur = 40000 / freq;
 		CPad::GetPad(0)->StartShake(dur, freq);
 	}

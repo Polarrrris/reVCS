@@ -444,7 +444,8 @@ cAudioManager::ComputeVolume(uint8 emittingVolume, float maxDistance, float dist
 	if (minDistance > distance)
 		;
 	else {
-		float ratio = (maxDistance - minDistance - (distance - minDistance)) / (maxDistance - minDistance);
+		float range = maxDistance - minDistance;
+		float ratio = (range - (distance - minDistance)) / range;
 		if (ratio < 0.0f)
 			ratio = 0.0f;
 		uint8 vol = SQR(ratio) * emittingVolume;

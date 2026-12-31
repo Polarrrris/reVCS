@@ -602,9 +602,9 @@ CPed::FightHitPed(
 		} else if (CGame::nastyGame && HasWeaponOf(this, 1 << WEAPONTYPE_CHAINSAW)) {
 			CVector dir = GetPosition() - ped->GetPosition();
 			CVector pos = strikePos;
-			dir *= 1.0f / (dir.Magnitude() * 20.0f);
+			dir /= dir.Magnitude() * 20.0f;
 			for (int32 i = 0; i < 2; i++) {
-				CVector bloodDir = 1.0f / (dir.Magnitude() * 10.0f) * dir;
+				CVector bloodDir = dir / (dir.Magnitude() * 10.0f);
 				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
 				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
 				bloodDir.z += CGeneral::GetRandomNumberInRange(0.1f, 0.2f);
@@ -2029,6 +2029,9 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 		damage *= 0.33f;
 	else
 		damage *= m_pedStats->m_defendWeakness;
+	//! GUESS: an empty macro, shown by the alignment of the next label
+	do {
+	} while (0);
 	if (!IsPlayer() &&
 		(method == WEAPONTYPE_SCREWDRIVER || method == WEAPONTYPE_KNIFE || method == WEAPONTYPE_CLEAVER ||
 			method == WEAPONTYPE_MACHETE || method == WEAPONTYPE_KATANA || method == WEAPONTYPE_CHAINSAW))
@@ -2326,15 +2329,8 @@ CPed::InflictDamage(void *damagedByPtr, eWeaponType method, float damage, ePedPi
 		//! in FightHitPed
 		if (CGame::nastyGame && method == WEAPONTYPE_CHAINSAW) {
 			pos = *hitPos + 0.5f * dir;
-			dir *= 1.0f / (dir.Magnitude() * 20.0f);
-			for (int32 i = 0; i < 2; i++) {
-				CVector bloodDir = 1.0f / (dir.Magnitude() * 10.0f) * dir;
-				bloodDir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-				bloodDir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-				bloodDir.z += CGeneral::GetRandomNumberInRange(0.1f, 0.2f);
-				CParticle::AddParticle((tParticleType)6, pos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
-				CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
-			}
+			dir /= dir.Magnitude() * 20.0f;
+			CParticle::AddParticle((tParticleType)8, pos, dir, nil, 0.0f, 0, 0, 0, 0);
 		}
 	}
 	RegisterAttack(method, damagedBy);
@@ -2898,7 +2894,8 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 					carHighestZ = highest.z;
 					carLength = CModelInfo::ms_modelInfoPtrs[car->GetModelIndex()]->GetColModel()->boundingBox.max.y;
 				}
-				float jumpSpeed = (carHighestZ - GetPosition().z) / (carLength / car->GetMoveSpeed().Magnitude());
+				float time = carLength / car->GetMoveSpeed().Magnitude();
+				float jumpSpeed = (carHighestZ - GetPosition().z) / time;
 				jumpSpeed *= (CGeneral::GetRandomNumber() & 0xFF) * 0.002f + 1.5f;
 				distVec = car->GetMoveSpeed();
 				distVec.Normalise();

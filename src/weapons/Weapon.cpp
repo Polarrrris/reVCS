@@ -672,7 +672,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		}
 
 		if (CGame::nastyGame && nearPed->GetIsOnScreen()) {
-			CVector dir = (1.0f / (collisionDist.Magnitude() * 10.0f)) * collisionDist;
+			CVector dir = collisionDist / (collisionDist.Magnitude() * 10.0f);
 
 			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
 			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
@@ -1379,7 +1379,7 @@ BulletHitEffects(CColPoint &point, const CVector &source)
 	CRGBA colour;
 	CVector dist = point.point - source;
 	float distMagnitude = dist.Magnitude();
-	CVector smokePos = point.point - 1.0f / distMagnitude * (Max(0.2f, distMagnitude * 0.1f) * dist);
+	CVector smokePos = point.point - Max(0.2f, distMagnitude * 0.1f) * dist / distMagnitude;
 
 	switch (point.surfaceB.type) {
 	case SURFACE_GRASS:
@@ -1446,8 +1446,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVec
 				float distWithAim = aimDir.Magnitude();
 				float distWithBullet = bulletDir.Magnitude();
 				if (distWithAim > 0.1f && distWithBullet > 0.1f) {
-					aimDir *= 1.0f / distWithAim;
-					bulletDir *= 1.0f / distWithBullet;
+					aimDir /= distWithAim;
+					bulletDir /= distWithBullet;
 					float aimAndBulletAngle = DotProduct(aimDir, bulletDir);
 					if (aimAndBulletAngle > 0.35f)
 						aimAndBulletAngle = Acos(aimAndBulletAngle);
@@ -1895,8 +1895,8 @@ CWeapon::DoShotgunFire(eWeaponType weaponType, float shooterAngle, CEntity *shoo
 					float distWithAim = aimDir.Magnitude();
 					float distWithBullet = bulletDir.Magnitude();
 					if (distWithAim > 0.1f && distWithBullet > 0.1f) {
-						aimDir *= 1.0f / distWithAim;
-						bulletDir *= 1.0f / distWithBullet;
+						aimDir /= distWithAim;
+						bulletDir /= distWithBullet;
 						float aimAndBulletAngle = DotProduct(aimDir, bulletDir);
 						if (aimAndBulletAngle > 0.35f)
 							aimAndBulletAngle = Acos(aimAndBulletAngle);
@@ -2155,6 +2155,9 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x,
 			FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
+	//! GUESS: an empty macro, shown by the alignment of the next label
+	do {
+	} while (0);
 	return true;
 }
 
@@ -2260,7 +2263,7 @@ CWeapon::FireAreaEffect(CEntity *shooter, CVector *fireSource)
 		CVector camSource;
 		TheCamera.Find3rdPersonCamTargetVector(info->m_fRange, source, camSource, target);
 		dir = target - camSource;
-		dir = dir * (1.0f / info->m_fRange);
+		dir = dir / info->m_fRange;
 	} else {
 		if (shooter->IsPed() && ((CPed *)shooter)->m_pPointGunAt) {
 			// new in VCS: towards the target instead of straight ahead
@@ -2780,6 +2783,10 @@ CWeapon::FireInstantHitFromCar(CVehicle *shooter, bool left, bool right)
 	if (shooter == FindPlayerVehicle())
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x,
 			FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+
+	//! GUESS: an empty macro, shown by the alignment of the next label
+	do {
+	} while (0);
 	return true;
 }
 
@@ -2904,9 +2911,10 @@ CWeapon::DoDriveByAutoAiming(CEntity *driver, CVehicle *vehicle, CVector *source
 		if (driver != victim && state != PED_DIE && state != PED_DEAD &&
 			(!victim->IsPed() || victim->m_attachedTo != vehicle)) {
 			float pedDist = CCollision::DistToLine(source, target, &victim->GetPosition());
-			if (vehicle->GetModelIndex() == MI_HUNTER || (int16)vehicle->GetModelIndex() == -996)
-				pedDist /= MaxOp(Distance(peds[i]->GetPosition(), vehicle->GetPosition()), 5.0f);
-			else
+			if (vehicle->GetModelIndex() == MI_HUNTER || (int16)vehicle->GetModelIndex() == -996) {
+				float vehicleDist = MaxOp(Distance(peds[i]->GetPosition(), vehicle->GetPosition()), 5.0f);
+				pedDist /= vehicleDist;
+			} else
 				pedDist += Distance(peds[i]->GetPosition(), driver->GetPosition()) * 0.15f;
 
 			CVector aim = *target - *source;
@@ -2997,12 +3005,13 @@ CWeapon::Update(int32 audioEntity, CPed *pedToAdjustSound)
 				case ASSOCGRP_M60: soundStart = fReloadAnimSampleFraction[4]; break;
 				default: break;
 				}
-				if (reloadAssoc->GetProgress() >= soundStart &&
-					(reloadAssoc->currentTime - reloadAssoc->timeStep) / reloadAssoc->hierarchy->totalLength <
+				if (reloadAssoc->GetCurrentTime() / reloadAssoc->GetTotalLength() >= soundStart &&
+					(reloadAssoc->GetCurrentTime() - reloadAssoc->GetTimeStep()) / reloadAssoc->GetTotalLength() <
 						soundStart)
 					DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, m_eWeaponType);
 
-				if (CTimer::GetTimeInMilliseconds() > m_nTimer && reloadAssoc->GetProgress() < 0.9f)
+				if (CTimer::GetTimeInMilliseconds() > m_nTimer &&
+					reloadAssoc->currentTime / reloadAssoc->hierarchy->totalLength < 0.9f)
 					m_nTimer = CTimer::GetTimeInMilliseconds();
 			} else {
 				uint32 timePassed = m_nTimer - CWeaponInfo::ms_aReloadSampleTime[m_eWeaponType];

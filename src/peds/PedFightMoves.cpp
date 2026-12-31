@@ -1177,7 +1177,7 @@ cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 					if (weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
 						DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);
 				} else if (m_assoc) {
-					uint8 time = m_assoc->GetProgress() * 255.0f;
+					uint8 time = m_assoc->currentTime / m_assoc->hierarchy->totalLength * 255.0f;
 					if (time >= weapon->m_sounds[i].m_time) {
 						if (weapon->m_sounds[i].m_sound != 0x35 && weapon->m_sounds[i].m_sound != 0x36)
 							DMAudio.PlayOneShot(ped->m_audioEntityId, weapon->m_sounds[i].m_sound, 3.0f);

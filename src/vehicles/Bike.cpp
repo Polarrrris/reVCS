@@ -776,10 +776,7 @@ CBike::ProcessControl()
 			} else if (m_aWheelTimer[BIKESUSP_R1] == 0.0f && m_aWheelTimer[BIKESUSP_R2] == 0.0f) {
 				fDx = fDAxisXExtra;
 				if (GetForward().z < 0.0f) {
-					//! GUESS: an empty macro, inferred from the order of the instructions
-					do {
-					} while (0);
-					res.x *= MinF(0.3f * Abs(pBikeHandling->fStoppieAng - GetForward().z), 0.1f) + 0.9f;
+					res.x *= Min(0.1f, 0.3f * Abs(pBikeHandling->fStoppieAng - GetForward().z)) + 0.9f;
 				}
 			}
 		}
@@ -2074,7 +2071,8 @@ CBike::PreRender()
 	// Rear fork
 	if (m_aBikeNodes[BIKE_FORKS_REAR]) {
 		float angle =
-			-Asin((m_aWheelPosition[BIKEWHEEL_REAR] - m_aWheelBasePosition[BIKEWHEEL_REAR]) / m_fRearForkLength);
+			-asinf(Clamp((m_aWheelPosition[BIKEWHEEL_REAR] - m_aWheelBasePosition[BIKEWHEEL_REAR]) / m_fRearForkLength,
+				-1.0f, 1.0f));
 		mat.Attach(RslNodeGetMatrix(m_aBikeNodes[BIKE_FORKS_REAR]));
 		pos = mat.GetPosition();
 		mat.SetRotate(angle, 0.0f, 0.0f);

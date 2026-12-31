@@ -1095,8 +1095,12 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		speedVecB = B->GetSpeed(pointposB);
 		speedA = DotProduct(speedVecA, colpoint.GetNormal());
 		speedB = DotProduct(speedVecB, colpoint.GetNormal());
-		mA = A->GetMassTweak(pointposA, colpoint.GetNormal(), comA, massFactorA);
-		mB = B->GetMassTweak(pointposB, colpoint.GetNormal(), comB, massFactorB);
+		mA = 1.0f /
+			(1.0f / (A->m_fMass * massFactorA) +
+				CrossProduct(pointposA - comA, colpoint.GetNormal()).MagnitudeSqr() / (A->m_fTurnMass * massFactorA));
+		mB = 1.0f /
+			(1.0f / (B->m_fMass * massFactorB) +
+				CrossProduct(pointposB - comB, colpoint.GetNormal()).MagnitudeSqr() / (B->m_fTurnMass * massFactorB));
 		speedSum = (mA * speedA + mB * speedB) / (mA + mB);
 		if (speedA - speedSum < 0.0f) {
 			elasticity = (A->m_fElasticity + B->m_fElasticity) / 2.0f;
@@ -1824,8 +1828,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 
 					if (numResponses) {
-						SetMoveSpeed(GetMoveSpeed() + moveSpeed * (1.0f / numResponses));
-						m_vecTurnSpeed += turnSpeed * (1.0f / numResponses);
+						SetMoveSpeed(GetMoveSpeed() + moveSpeed / numResponses);
+						m_vecTurnSpeed += turnSpeed / numResponses;
 						if (!CWorld::bNoMoreCollisionTorque && A->IsPlayerStatus() && A->IsVehicle() &&
 							Abs(A->m_vecMoveSpeed.x) > 0.2f && Abs(A->m_vecMoveSpeed.y) > 0.2f && !A->bIsInWater) {
 							A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / (float)numCollisions;

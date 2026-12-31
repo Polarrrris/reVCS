@@ -291,8 +291,9 @@ CNetBike::PreRender()
 
 	// Rear fork
 	if (states->m_aNodes[BIKE_FORKS_REAR]) {
-		float angle = -Asin(
-			(state->m_aWheelPosition[BIKEWHEEL_REAR] - states->m_aWheelZ[BIKEWHEEL_REAR]) / states->m_fRearForkLength);
+		float angle = -asinf(Clamp(
+			(state->m_aWheelPosition[BIKEWHEEL_REAR] - states->m_aWheelZ[BIKEWHEEL_REAR]) / states->m_fRearForkLength,
+			-1.0f, 1.0f));
 		mat.Attach(RslNodeGetMatrix(states->m_aNodes[BIKE_FORKS_REAR]));
 		pos = mat.GetPosition();
 		mat.SetRotate(angle, 0.0f, 0.0f);

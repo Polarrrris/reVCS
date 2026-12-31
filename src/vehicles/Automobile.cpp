@@ -1089,7 +1089,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece, CEntity *, CVecto
 		}
 
 		if (GetStatus() == STATUS_PLAYER && impulse > 50.0f) {
-			uint8 freq = MinF(impulse * 800.0f / m_fMass + 100.0f, 250.0f);
+			uint8 freq = MinOp(impulse * 800.0f / m_fMass + 100.0f, 250.0f);
 			uint16 dur = 40000 / freq;
 			CPad::GetPad(0)->StartShake(dur, freq);
 		}
@@ -2618,7 +2618,8 @@ CAutomobile::ProcessControl()
 				point.SetSurfaceB(SURFACE_TARMAC);
 				float adhesion = CSurfaceTable::GetAdhesiveLimit(point);
 				float wheelTraction = traction * 4.0f;
-				f = MinF(fSteerLimitMult * wheelTraction * adhesion / SQR(fwdSpeed), 1.0f);
+				float sideForce = fSteerLimitMult * wheelTraction * adhesion;
+				f = MinF(sideForce / SQR(fwdSpeed), 1.0f);
 				f = Asin(f) / DEGTORAD(pHandling->fSteeringLock);
 				if (m_fSteerAngle < 0.0f && sideSpeed > 0.05f || m_fSteerAngle > 0.0f && sideSpeed < -0.05f ||
 					bIsHandbrakeOn)
@@ -6023,8 +6024,7 @@ CAutomobile::ProcessAmphibious()
 		dir = -1.0f;
 	}
 
-	float mass = m_fTurnMass * 0.0001f;
-	float limit = MinF(3000.0f / m_fTurnMass, 1.0f);
+	float mass = m_fTurnMass * 0.0001f, limit = Min(1.0f, 3000.0f / m_fTurnMass);
 	float strength = pAmphibiousHandling->fTurnForce * mass * limit;
 	float steer = CPad::GetPad(0)->GetSteeringLeftRight();
 	float turn = dir * (1.0f / 128.0f);

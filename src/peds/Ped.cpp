@@ -1762,8 +1762,7 @@ CPed::SwapSwimAnims()
 			newAssoc->flags = flags;
 			newAssoc->blendAmount = blendAmount;
 			newAssoc->blendDelta = blendDelta;
-			newAssoc->SetCurrentTime(
-				newAssoc->hierarchy->totalLength * (assoc->currentTime / assoc->hierarchy->totalLength));
+			newAssoc->SetCurrentTime(newAssoc->hierarchy->totalLength * assoc->GetProgress());
 			newAssoc->speed = assoc->speed;
 			assoc->blendDelta = -8.0f;
 			assoc->flags |= ASSOC_DELETEFADEDOUT | ASSOC_FADEOUTWHENDONE;
@@ -3194,13 +3193,13 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 							m_vecDamageNormal = intersectionPoint.GetNormal();
 						}
 					}
-					float speed, damage;
+					float damage;
 					CAnimBlendAssociation *fallAnim = GetAnimAssociation((RslElementGroup *)m_rslObject, ANIM_STD_FALL);
 					if (!bWasStanding &&
-						(((damage = speed = GetMoveSpeed().Magnitude2D()) > 0.66f && !bPushedAlongByCar) ||
+						(((damage = GetMoveSpeed().Magnitude2D()) > 0.66f && !bPushedAlongByCar) ||
 							(GetMoveSpeed().z < -0.25f)) &&
 						m_pCollidingEntity != collidingEnt) {
-						float damage2 = 100.0f * Max(0.0f, speed - 0.25f);
+						float damage2 = 100.0f * Max(0.0f, damage - 0.25f);
 						damage = damage2;
 						if (GetMoveSpeed().z < -0.25f)
 							damage += (-0.25f - GetMoveSpeed().z) * 300.0f;
@@ -3262,7 +3261,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 					if (sphereNormal.z < 0.0f && sphereNormal.z > -1.0f)
 						sphereNormal.z = 0.0f;
 				} else {
-					normalLength = sphereNormal.Magnitude2D();
+					normalLength = Sqrt(sphereNormal.x * sphereNormal.x + sphereNormal.y * sphereNormal.y);
 					if (normalLength != 0.0f) {
 						sphereNormal.x = sphereNormal.x / normalLength;
 						sphereNormal.y = sphereNormal.y / normalLength;
@@ -3283,6 +3282,9 @@ CPed::SetWeaponLockOnTarget(CEntity *target)
 {
 	if (m_pPointGunAt)
 		m_pPointGunAt->CleanUpOldReference(&m_pPointGunAt);
+	//! GUESS: an empty macro, shown by the alignment of the next label
+	do {
+	} while (0);
 	m_pPointGunAt = target;
 	if (m_pPointGunAt)
 		m_pPointGunAt->RegisterReference(&m_pPointGunAt);
@@ -10093,7 +10095,8 @@ CPed::KillPedWithNetVehicle(CEntity *entity, float)
 		carHighestZ = highest.z;
 		carLength = CModelInfo::ms_modelInfoPtrs[veh->GetModelIndex()]->GetColModel()->boundingBox.max.y;
 	}
-	float jumpSpeed = (carHighestZ - GetPosition().z) / (carLength / veh->GetMoveSpeed().Magnitude());
+	float time = carLength / veh->GetMoveSpeed().Magnitude();
+	float jumpSpeed = (carHighestZ - GetPosition().z) / time;
 	jumpSpeed *= (CGeneral::GetRandomNumber() & 0xFF) * 0.002f + 1.5f;
 	CVector newSpeed;
 	newSpeed = veh->GetMoveSpeed();

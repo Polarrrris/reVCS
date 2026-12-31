@@ -940,14 +940,6 @@ CCarCtrl::RemoveDistantCars()
 	}
 }
 
-//! FAKE: in PossiblyRemoveVehicle the branches to the removals take their delay slots from the target, as after the
-//! block of its own of such a macro; name ours
-#define REMOVE_VEHICLE(vehicle) \
-	do { \
-		CWorld::Remove(vehicle); \
-		delete vehicle; \
-	} while (0)
-
 void
 CCarCtrl::RemoveCarsIfThePoolGetsFull()
 {
@@ -978,9 +970,18 @@ CCarCtrl::RemoveCarsIfThePoolGetsFull()
 		} while (i--);
 	}
 	if (pClosestVehicle) {
-		REMOVE_VEHICLE(pClosestVehicle);
+		CWorld::Remove(pClosestVehicle);
+		delete pClosestVehicle;
 	}
 }
+
+//! FAKE: at two places in PossiblyRemoveVehicle the branches to the removals take their delay slots from the target, as
+//! after the block of its own of such a macro; name ours
+#define REMOVE_VEHICLE(vehicle) \
+	do { \
+		CWorld::Remove(vehicle); \
+		delete vehicle; \
+	} while (0)
 
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
@@ -991,7 +992,8 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 		!CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle)) {
 		if (pVehicle->bFadeOut &&
 			CVisibilityComponents::GetElementGroupAlpha((RslElementGroup *)pVehicle->m_rslObject) == 0) {
-			REMOVE_VEHICLE(pVehicle);
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
 			return;
 		}
 		vecPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -1047,7 +1049,8 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 				if (dist.MagnitudeSqr() > SQR(6.5f)) {
 					pos = pVehicle->GetPosition();
 					if (!CGarages::IsPointWithinHideOutGarage(pos)) {
-						REMOVE_VEHICLE(pVehicle);
+						CWorld::Remove(pVehicle);
+						delete pVehicle;
 					}
 				}
 			}
@@ -2818,7 +2821,7 @@ CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(
 	float projection = Min(distanceToPlayer / 20.0f, 2.0f);
 	float forwardX = pVehicle->GetForward().x;
 	float forwardY = pVehicle->GetForward().y;
-	float length = Sqrt(forwardX * forwardX + forwardY * forwardY);
+	float length = sqrtf(forwardX * forwardX + forwardY * forwardY);
 	if (length != 0.0f) {
 		forwardX /= length;
 		forwardY /= length;
@@ -3483,9 +3486,9 @@ CCarCtrl::WeaveForOtherCar(
 	float widthProjection = Abs(Cos(angleDiff) * maxA.x);
 	CVector &maxB = pOtherCar->GetColModel()->boundingBox.max;
 	float lenProjection = Abs(Sin(angleDiff) * maxB.y);
-	float lengthToEvade =
-		(2.0f * (widthProjection + lenProjection) + 1.2f * 2.0f * pVehicle->GetColModel()->boundingBox.max.x) /
-		distance;
+	float widthToEvade =
+		2.0f * (widthProjection + lenProjection) + 1.2f * 2.0f * pVehicle->GetColModel()->boundingBox.max.x;
+	float lengthToEvade = widthToEvade / distance;
 	float diffToLeftAngle = CGeneral::LimitRadianAngle(angleBetweenVehicles - *pAngleToWeaveLeft);
 	diffToLeftAngle = Abs(diffToLeftAngle);
 	lengthToEvade /= 2.0f;

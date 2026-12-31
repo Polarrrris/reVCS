@@ -26,7 +26,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 ROOT = os.path.dirname(HERE)
 LOCAL = os.path.join(HERE, "local")
 PROGRAM_SHA256 = "3b43be57d60a29df35e41504d67bbf728d5ce2fc5aab6bbf928cbbc5963fe547"
-FLAGS = "-O2 -G0 -ffast-math -fno-exceptions -fno-rtti -fopt-stack -fno-static-dtors -fvtable-thunks".split()
+# -g: the labels of the source lines decide where the assembler puts nops
+FLAGS = "-O2 -g -G0 -ffast-math -fno-exceptions -fno-rtti -fopt-stack -fno-static-dtors -fvtable-thunks".split()
 INITIALISER = (
     "__static_initialization_and_destruction_0"  # GCC's name for the function that sets up the globals of a file
 )
@@ -66,7 +67,7 @@ def compile_file(source, folders, count, work):
     """source -> object file, by the steps of the original: preprocessor, compiler, assembler"""
     include = [x for f in folders for x in ("-I", f)]
     r = subprocess.run(
-        ["cpp", "-nostdinc", *include, "-P", "-x", "c++", source, work + "/a.ii"], capture_output=True, text=True
+        ["cpp", "-nostdinc", *include, "-x", "c++", source, work + "/a.ii"], capture_output=True, text=True
     )
     if r.returncode:
         raise RuntimeError(r.stderr)
@@ -118,8 +119,8 @@ def signed(x):
 
 
 def real_instructions(code):
-    """[(index, instruction, target)] without the nops that only pad: this assembler writes fewer of them than the one of
-    the original. A nop in the delay slot of a branch stays. Branches get the number of the instruction they go to"""
+    """[(index, instruction, target)] without the nops that only pad: they are compared on their own, by the index. A nop in
+    the delay slot of a branch stays. Branches get the number of the instruction they go to"""
     keep = [k for k, x in enumerate(code) if x or (k and (is_branch(code[k - 1]) or is_jump(code[k - 1])))]
     out = []
     for k in keep:
@@ -153,7 +154,7 @@ class File:
     def __init__(self, name, obj, program, table):
         self.name, self.obj, self.program, self.table = name, obj, program, table
         self.others = []  # functions of our source that functions.csv does not know: copies of inline functions and the like
-        self.functions = []  # name, address, length in the original, instructions that differ
+        self.functions = []  # name, address, length in the original, instructions that differ, same padding
         self.references = {}  # symbol -> (address in the original, function): checked over all files at the end
         self.problems = []
         self.placed = collections.defaultdict(list)  # code section -> (start, end, address, position ours -> original)
@@ -196,7 +197,8 @@ class File:
         original = real_instructions([self.program.word(address + 4 * k) for k in range(length)])
         ours = real_instructions(code)
         different = differences(original, ours, relocated)
-        self.functions.append((s.name, address, length, len(different)))
+        padded = [o[0] for o in original] == [u[0] for u in ours]
+        self.functions.append((s.name, address, length, len(different), padded))
         if different:
             self.text[s.name] = different, relocated
             return
@@ -519,6 +521,7 @@ def main():
     results.sort(key=lambda r: r.file)
 
     bad = False
+    padded = 0
     ordinary = [0, 0, 0, 0]
     initialisers = [0, 0]
     for r in results:
@@ -531,8 +534,12 @@ def main():
             if name not in found:
                 bad = True
                 print("MISSING      %06x %s (%s)" % (address, name, r.file))
-        for name, address, length, different in r.functions:
+        for name, address, length, different, padding in r.functions:
             same = not different
+            padded += same and padding
+            if same and not padding:
+                bad = True
+                print("PADDING      %06x %s (%s)" % (address, name, r.file))
             if name == INITIALISER:
                 initialisers[0] += same
                 initialisers[1] += 1
@@ -554,6 +561,7 @@ def main():
         "%d of %d functions are the same (%d of %d instructions), %d of %d initialisers of global variables; %d files"
         % (*ordinary, *initialisers, len(results))
     )
+    print("%d of these %d have the nops for padding at the same places too" % (padded, ordinary[1] + initialisers[1]))
     others = {n for r in results for n in r.others}
     if a.v:
         for n in sorted(others):

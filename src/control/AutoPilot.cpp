@@ -38,7 +38,8 @@ void
 CAutoPilot::ModifySpeed(float speed)
 {
 	speed = Max(speed, 0.01f);
-	float positionBetweenNodes = GetCurveProgress();
+	float positionBetweenNodes =
+		((float)CTimer::GetTimeInMilliseconds() - m_nTimeEnteredCurve) / m_nTimeToSpendOnCurrentCurve;
 	m_fMaxTrafficSpeed = speed;
 	CalculateCurveTime();
 	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - positionBetweenNodes * m_nTimeToSpendOnCurrentCurve;

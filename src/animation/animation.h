@@ -557,6 +557,8 @@ public: // size 0x44
 	bool IsMovement() { return !!(flags & ASSOC_MOVEMENT); }
 	void SetRun() { flags |= ASSOC_RUNNING; }
 	float GetCurrentTime() const { return currentTime; } // name ours
+	float GetTotalLength() const { return hierarchy->totalLength; } // name ours
+	float GetTimeStep() const { return timeStep; } // name ours
 	float GetTimeLeft() { return hierarchy->totalLength - currentTime; }
 	float GetProgress() { return currentTime / hierarchy->totalLength; }
 	CAnimBlendAssociation();

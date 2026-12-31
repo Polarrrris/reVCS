@@ -776,8 +776,8 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 				}
 				if (!e->GetIsStatic()) {
 					damageMultiplier = Min((radius - distance) * 2.0f / radius, 1.0f);
-					float impulse = damageMultiplier / 1400.0f;
-					CVector forceDir = diff * (power * e->m_fMass * impulse / Max(0.01f, distance));
+					float mult = damageMultiplier / 1400.0f, force = power * e->m_fMass * mult / Max(0.01f, distance);
+					CVector forceDir = diff * force;
 					if (forceDir.z < 0.0f)
 						forceDir.z = 0.0f;
 					if (e == FindPlayerPed())

@@ -376,7 +376,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 				rideAssoc->SetCurrentTime(angle * rideAssoc->hierarchy->totalLength);
 				m_fCrankAngle = angle;
 			} else
-				m_fCrankAngle = -(rideAssoc->currentTime * TWOPI / rideAssoc->hierarchy->totalLength);
+				m_fCrankAngle = -(rideAssoc->currentTime * TWOPI / rideAssoc->GetTotalLength());
 		} else
 			m_fCrankAngle *= Pow(0.97f, CTimer::GetTimeStep());
 
@@ -404,7 +404,7 @@ CBicycle::ProcessRiderAnimation(CPed *rider, int32)
 		if (rideAssoc || sprintAssoc) {
 			if (!rideAssoc)
 				rideAssoc = sprintAssoc;
-			m_fCrankAngle = -(rideAssoc->currentTime * TWOPI / rideAssoc->hierarchy->totalLength);
+			m_fCrankAngle = -(rideAssoc->currentTime * TWOPI / rideAssoc->GetTotalLength());
 		} else
 			m_fCrankAngle = 0.0f;
 
@@ -669,7 +669,8 @@ CBicycle::PreRender()
 	// Rear fork
 	if (m_aBikeNodes[BIKE_FORKS_REAR]) {
 		float angle =
-			-Asin((m_aWheelPosition[BIKEWHEEL_REAR] - m_aWheelBasePosition[BIKEWHEEL_REAR]) / m_fRearForkLength);
+			-asinf(Clamp((m_aWheelPosition[BIKEWHEEL_REAR] - m_aWheelBasePosition[BIKEWHEEL_REAR]) / m_fRearForkLength,
+				-1.0f, 1.0f));
 		mat.Attach(RslNodeGetMatrix(m_aBikeNodes[BIKE_FORKS_REAR]));
 		pos = mat.GetPosition();
 		mat.SetRotate(angle, 0.0f, 0.0f);

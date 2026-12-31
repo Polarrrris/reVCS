@@ -90,9 +90,9 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 
 	float limit;
 	if (Gears[gear].fMaxVelocity < 0.0f && fVelocity < (limit = fCheat * Gears[gear].fMaxVelocity))
-		fAcceleration *= 1.0f - MinF((limit - fVelocity) / GEAR_SPEED_LIMIT_RANGE, 1.0f);
+		fAcceleration *= 1.0f - MinOp((limit - fVelocity) / GEAR_SPEED_LIMIT_RANGE, 1.0f);
 	else if (Gears[gear].fMaxVelocity > 0.0f && fVelocity > (limit = fCheat * Gears[gear].fMaxVelocity))
-		fAcceleration *= 1.0f - MinF((fVelocity - limit) / GEAR_SPEED_LIMIT_RANGE, 1.0f);
+		fAcceleration *= 1.0f - MinOp((fVelocity - limit) / GEAR_SPEED_LIMIT_RANGE, 1.0f);
 	return fAcceleration;
 }
 

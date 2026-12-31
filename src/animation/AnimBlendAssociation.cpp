@@ -161,7 +161,7 @@ CAnimBlendAssociation::SetCurrentTime(float time)
 void
 CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation *other)
 {
-	SetCurrentTime(other->currentTime / other->hierarchy->totalLength * hierarchy->totalLength);
+	SetCurrentTime(other->GetProgress() * hierarchy->totalLength);
 }
 
 CAnimBlendNode *

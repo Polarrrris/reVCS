@@ -1759,11 +1759,11 @@ CPed::ProcessObjective()
 							CVector ourSpeed = GetSpeed();
 							*/
 							vehDistVec = nearVeh->GetPosition() - GetPosition();
-							if (vehDistVec.Magnitude() < closestVehDist &&
+							if (Sqrt(vehDistVec.MagnitudeSqr()) < closestVehDist &&
 								GetPedInObjective()->m_pMyVehicle != nearVeh && nearVeh->CanPedOpenLocks(this) &&
 								nearVeh->m_fHealth > 250.0f && nearVeh->GetStatus() != STATUS_WRECKED) {
 								foundVeh = nearVeh;
-								closestVehDist = vehDistVec.Magnitude();
+								closestVehDist = Sqrt(vehDistVec.MagnitudeSqr());
 							}
 						}
 						SetMyVehicle(foundVeh);
@@ -2155,7 +2155,9 @@ CPed::ProcessObjective()
 							reloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
 							reloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 						} else {
-							if (reloadAssoc && (!reloadAssoc->IsRunning() || reloadAssoc->GetProgress() > 0.8f)) {
+							if (reloadAssoc &&
+								(!reloadAssoc->IsRunning() ||
+									reloadAssoc->currentTime / reloadAssoc->hierarchy->totalLength > 0.8f)) {
 								reloadAssoc = BlendAnimation(
 									(RslElementGroup *)m_rslObject, ASSOCGRP_UNARMED, ANIM_MELEE_ATTACK, 8.0f);
 								reloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
@@ -3056,9 +3058,8 @@ CPed::LineUpPedWithCar(uint32 phase)
 		}
 		if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() == ANIM_BIKE_HIT) {
 			if (autoZPos.z > GetPosition().z) {
-				zBlend = GetVehicleAnim()->currentTime;
-				zBlend /= GetVehicleAnim()->hierarchy->totalLength;
-				GetMatrix().pz += (autoZPos.z - GetMatrix().pz) * zBlend;
+				GetMatrix().pz += (autoZPos.z - GetMatrix().pz) *
+					(GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength());
 			}
 		} else if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() == ANIM_BIKE_GETOFF_BACK) {
 			float blendTime = 0.35f;
@@ -3066,7 +3067,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 				m_pMyVehicle->GetModelIndex() == 231)
 				blendTime = 0.55f;
 			if (autoZPos.z > GetPosition().z)
-				GetMatrix().pz += (autoZPos.z - GetMatrix().pz) * (GetVehicleAnim()->currentTime / blendTime);
+				GetMatrix().pz += (autoZPos.z - GetMatrix().pz) * (GetVehicleAnim()->GetCurrentTime() / blendTime);
 		}
 		return;
 	}
@@ -3108,7 +3109,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 			if (veh && veh->GetVehicleType() == VEHICLE_TYPE_CAR && veh->bIsBig) {
 				multExtractedFromAnimBus = true;
 				zBlend = GetVehicleAnim()->currentTime;
-				zBlend /= GetVehicleAnim()->hierarchy->totalLength;
+				zBlend /= GetVehicleAnim()->GetTotalLength();
 				zBlend = Min(fGetInBlendTime, zBlend);
 				zBlend /= fGetInBlendTime;
 			}
@@ -3118,20 +3119,20 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_STD_CAR_GET_IN_LO_RHS:
 		case ANIM_STD_BOAT_DRIVE:
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			animTime = animLength - animTime;
 			seatPosMult = animTime / animLength;
 			break;
 		case ANIM_STD_CAR_JUMP_IN_LO_LHS:
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			animTime = Max(0.0f, animLength * 0.5f - animTime);
 			seatPosMult = animTime / animLength;
 			break;
 		case ANIM_STD_80:
 		case ANIM_STD_81:
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			animTime = Max(0.0f, animLength * 0.5f - animTime);
 			seatPosMult = 1.0f - animTime / animLength;
 			break;
@@ -3140,7 +3141,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_STD_VAN_GET_IN_REAR_LHS:
 		case ANIM_STD_VAN_GET_IN_REAR_RHS:
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			seatPosMult = 1.0f - animTime / animLength;
 			break;
 		case ANIM_STD_JACKEDCAR_RHS:
@@ -3149,8 +3150,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_STD_JACKEDCAR_LO_LHS:
 			multExtractedFromAnim = true;
 			zBlend =
-				Max(0.0f,
-					GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength - fJackedBlendTime) /
+				Max(0.0f, GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength() - fJackedBlendTime) /
 				(1.0f - fJackedBlendTime);
 			// fall through
 		case ANIM_STD_QUICKJACKED:
@@ -3160,9 +3160,9 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_STD_GETOUT_LO_RHS:
 			if (!multExtractedFromAnim) {
 				multExtractedFromAnim = true;
-				zBlend = Max(0.0f,
-							 GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength -
-								 fGetInBlendTime) /
+				zBlend =
+					Max(0.0f,
+						GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength() - fGetInBlendTime) /
 					(1.0f - fGetInBlendTime);
 			}
 			// fall through
@@ -3175,7 +3175,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 		case ANIM_212:
 		case ANIM_213:
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			seatPosMult = animTime / animLength;
 			break;
 		case ANIM_STD_CAR_CLOSE_DOOR_LHS:
@@ -3242,10 +3242,9 @@ CPed::LineUpPedWithCar(uint32 phase)
 				bikeBlend = 0.0f;
 			else if (GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_LHS ||
 				GetVehicleAnim()->GetAnimId() == ANIM_BIKE_JUMPON_RHS)
-				bikeBlend =
-					Min(1.0f, 2.0f * GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength);
+				bikeBlend = Min(1.0f, 2.0f * GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength());
 			else if (GetVehicleAnim()->GetAnimId() == ANIM_BIKE_KICK)
-				bikeBlend = GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength;
+				bikeBlend = GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength();
 			else {
 				bikeBlend = 0.0f;
 				if (GetVehicleAnim()->GetAnimId() == ANIM_BIKE_RIDE && veh->GetVehicleType() != VEHICLE_TYPE_JETSKI)
@@ -3264,7 +3263,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 		} else if (GetVehicleAnim() && GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS &&
 			GetVehicleAnim()->GetAnimId() != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS) {
 			animTime = GetVehicleAnim()->currentTime;
-			animLength = GetVehicleAnim()->hierarchy->totalLength;
+			animLength = GetVehicleAnim()->GetTotalLength();
 			animTime = animLength - animTime;
 			animFraction = animTime / animLength;
 			neededPos.z += animFraction * (autoZPos.z - neededPos.z);
@@ -3282,7 +3281,7 @@ CPed::LineUpPedWithCar(uint32 phase)
 					GetVehicleAnim()->GetAnimId() == ANIM_STD_VAN_GET_IN_REAR_LHS ||
 					GetVehicleAnim()->GetAnimId() == ANIM_STD_VAN_GET_IN_REAR_RHS)) {
 				animTime = GetVehicleAnim()->currentTime;
-				animLength = GetVehicleAnim()->hierarchy->totalLength;
+				animLength = GetVehicleAnim()->GetTotalLength();
 				animTime = animLength - animTime;
 				animFraction = animTime / Max(0.1f, GetVehicleAnim()->timeStep);
 				neededPos.z = GetPosition().z + (neededPos.z - GetPosition().z) / animFraction;
@@ -6300,20 +6299,20 @@ CPed::PlaceBeingJacked()
 		AdjustFrontSeatPosition(pos);
 	} else
 		pos = m_vecJackedOffset;
-	pos.x += Max(0.0f, GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength) * m_fJackedMove;
+	float time = GetVehicleAnim()->GetCurrentTime();
+	float progress = time / GetVehicleAnim()->GetTotalLength();
+	pos.x += Max(0.0f, progress) * m_fJackedMove;
 	offset = Multiply3x3(matrix, pos);
 	matrix.Translate(offset);
 	float ground = 1.0f;
 	if (m_nJackedKind != 6) {
 		if (GetVehicleAnim()->animId != ANIM_STD_JACKEDCAR_LO_LHS)
 			ground =
-				Max(0.0f,
-					GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength - fGetInBlendTime) /
+				Max(0.0f, GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength() - fGetInBlendTime) /
 				(1.0f - fGetInBlendTime);
 		else
 			ground =
-				Max(0.0f,
-					GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->hierarchy->totalLength - fJackedBlendTime) /
+				Max(0.0f, GetVehicleAnim()->GetCurrentTime() / GetVehicleAnim()->GetTotalLength() - fJackedBlendTime) /
 				(1.0f - fJackedBlendTime);
 	}
 	CVector groundPos = matrix.GetPosition();

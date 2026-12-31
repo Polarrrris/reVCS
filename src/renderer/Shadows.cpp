@@ -285,7 +285,8 @@ CShadows::StoreShadowForVehicle(CVehicle *vehicle, VEH_SHD_TYPE type)
 			if (dist < drawDist * 0.75f)
 				strength = pTimeCycle->GetShadowStrength();
 			else
-				strength = pTimeCycle->GetShadowStrength() * (1.0f - (dist - drawDist * 0.75f) / (drawDist * 0.25f));
+				strength =
+					pTimeCycle->m_nCurrentShadowStrength * (1.0f - (dist - drawDist * 0.75f) / (drawDist * 0.25f));
 
 			uint32 model = vehicle->GetModelIndex();
 			CColModel *colModel = CModelInfo::GetColModel(model);
@@ -594,10 +595,11 @@ CShadows::RenderStoredShadows()
 					// new in VCS: fades out in the last quarter of the distance
 					if (nearest > asShadowsStored[j].m_fZDistance * 0.75f &&
 						nearest < asShadowsStored[j].m_fZDistance) {
-						float fade = 1.0f -
-							(nearest - asShadowsStored[j].m_fZDistance * 0.75f) /
-								(asShadowsStored[j].m_fZDistance * 0.23f);
-						asShadowsStored[j].m_nIntensity *= FMin(FMax(fade, 0.0f), 1.0f);
+						asShadowsStored[j].m_nIntensity *= Min(1.0f,
+							Max(0.0f,
+								1.0f -
+									(nearest - asShadowsStored[j].m_fZDistance * 0.75f) /
+										(asShadowsStored[j].m_fZDistance * 0.23f)));
 					}
 					REPLAY(ReplayMoves((uintptr)asShadowsStored[j].m_pTexture, &shadowPos.x);)
 					FinishStoringShadowAndRender(asShadowsStored[j].m_nIntensity << 24 |

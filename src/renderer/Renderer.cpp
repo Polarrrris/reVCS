@@ -977,6 +977,9 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 	} else if (mi->GetModelType() != MITYPE_SIMPLE && mi->GetModelType() != MITYPE_WEAPON) {
 		CCam *cam;
+		//! GUESS: an empty macro, shown by the alignment of the next label
+		do {
+		} while (0);
 		if (FindPlayerVehicle() == ent && (cam = &TheCamera.Cams[TheCamera.ActiveCam])->Mode == CCam::MODE_1STPERSON &&
 			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == nil) {
 			// Player's vehicle in first person mode

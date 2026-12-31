@@ -79,8 +79,8 @@ CWaterLevel::RenderBoatWakes()
 			bool bRender = true;
 
 			float lifeTime = trail->lifeTime[wake];
-			fSizeB = fSize + (CBoat::WAKE_LIFETIME - lifeTime) * 3.8f / CBoat::WAKE_LIFETIME;
-			fSizeB -= fWakeLifeTimeMult * MaxF(CBoat::WAKE_LIFETIME - lifeTime, 0.0f);
+			fSizeB = fSize + (CBoat::WAKE_LIFETIME - lifeTime) * 3.8f / CBoat::WAKE_LIFETIME -
+				fWakeLifeTimeMult * Max(0.0f, CBoat::WAKE_LIFETIME - lifeTime);
 			fSizeB /= CBoat::MIN_WAKE_INTERVAL;
 			if (fSizeB < 0.0f)
 				fSizeB = 1.0f;

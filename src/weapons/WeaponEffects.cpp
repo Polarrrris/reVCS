@@ -147,7 +147,7 @@ CWeaponEffects::Render()
 				if (entity->IsPed()) {
 					((CPed *)entity)->GetPedBoneWorldPosition(pos, 2);
 					float maxHealth = ((CPed *)entity)->m_fMaxHealth;
-					health = FMax(((CPed *)entity)->m_fHealth / maxHealth, 0.0f);
+					health = Max(0.0f, ((CPed *)entity)->m_fHealth / maxHealth);
 				} else if (entity->Is7()) {
 					CNetEntity *net = (CNetEntity *)entity;
 					cNetPedStates *states = net->m_pStates;

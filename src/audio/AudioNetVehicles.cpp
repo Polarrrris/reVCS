@@ -238,12 +238,11 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 					do {
 					} while (0);
 					if (isMoped || isGolfCart)
-						modificator = MinF(Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity), 1.0f);
+						modificator = Min(1.0f, Abs(params.m_fVelocityChange / params.m_pTransmission->fMaxVelocity));
 					else if (currentGear != 0) {
+						float shift = params.m_pTransmission->Gears[currentGear].fShiftDownVelocity;
 						modificator = MinF(
-							(params.m_fVelocityChange - params.m_pTransmission->Gears[currentGear].fShiftDownVelocity) /
-								params.m_pTransmission->fMaxVelocity * 2.5f,
-							1.0f);
+							(params.m_fVelocityChange - shift) / params.m_pTransmission->fMaxVelocity * 2.5f, 1.0f);
 						if (traction == 0.0f && params.m_pVehicle->GetState()->m_nStatus != STATUS_SIMPLE &&
 							params.m_fVelocityChange < params.m_pTransmission->Gears[1].fShiftUpVelocity)
 							traction = 0.7f;
@@ -341,7 +340,8 @@ cAudioManager::ProcessNetReverseGear(cNetVehicleParams &params)
 			return true;
 		if (params.m_pVehicle->GetState()->m_fGasPedal < 0.0f || params.m_pVehicle->GetState()->m_nCurrentGear == 0) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			float modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+			float maxVelocity = params.m_pTransmission->fMaxReverseVelocity;
+			float modificator = params.m_fVelocityChange / maxVelocity;
 			if (modificator < 0.0f)
 				modificator = -modificator;
 			uint8 vol = modificator * 24.0f;

@@ -7,7 +7,8 @@
 inline float
 CAutoPilot::GetCurveProgress()
 {
-	return ((float)CTimer::GetTimeInMilliseconds() - m_nTimeEnteredCurve) / m_nTimeToSpendOnCurrentCurve;
+	float timeInCurve = (float)CTimer::GetTimeInMilliseconds() - m_nTimeEnteredCurve;
+	return timeInCurve / m_nTimeToSpendOnCurrentCurve;
 }
 // 0x47FCC8
 inline void

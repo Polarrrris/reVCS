@@ -510,6 +510,9 @@ CollectAimTargets(CPlayerPed *player)
 						AddAimTarget(player, ped, range);
 				}
 			}
+			//! GUESS: an empty macro, shown by the alignment of the next label
+			do {
+			} while (0);
 		}
 	}
 	for (int32 i = 0; i < 4; i++) {

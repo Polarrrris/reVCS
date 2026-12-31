@@ -27,6 +27,8 @@ CHANGES = [
     (0x78A20, "538b5c", "31c0c3"),  # alias.c: no rule "fixed scalar and varying structure"
     (0x10ED85, "75", "eb"),  # mips.md, extv: no 64-bit load of a structure with an alignment of 4
 ]
+# offset in Ps2EeAs.exe: a loop is filled up to 5 instructions before the delay slot, not to 6
+ASSEMBLER_CHANGES = [(0x4DB6, "6683fefa", "6683fefb"), (0x4DE9, "8d7006", "8d7005")]
 REGISTER_COUNT = 0x157B71, "892d84046200"
 COUNT_63 = "83ed01909090"  # usable registers for the threshold of loop.c lowered by 1: nearly all files
 COUNT_64 = "83ed00909090"  # as it was: the files in register_count_64.txt
@@ -79,7 +81,7 @@ def main():
     offset, before = REGISTER_COUNT
     write("cc1plus-63.exe", changed(cc1plus, CHANGES + [(offset, before, COUNT_63)]))
     write("cc1plus-64.exe", changed(cc1plus, CHANGES + [(offset, before, COUNT_64)]))
-    write("Ps2EeAs.exe", checked("Ps2EeAs.exe", assembler))
+    write("Ps2EeAs.exe", changed(checked("Ps2EeAs.exe", assembler), ASSEMBLER_CHANGES))
     write("wibo", checked("wibo", wibo))
     print("ready:", LOCAL)
 

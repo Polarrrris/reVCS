@@ -12,13 +12,14 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 
 ## What is compared
 
-- **Instructions** of the 8,584 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. `nop`s that only pad are left out, because our assembler sets fewer of them than the original one.
+- **Instructions** of the 8,584 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
 - **Addresses.** A call has to go to the right function, and a name has to stand for the same address in all files.
 - **Data that these functions use**: constants, strings, tables of `switch`, first values of variables.
 
 | Output | Meaning |
 |---|---|
 | `DIFFERENT` | the instructions of a function are not the same |
+| `PADDING` | only the `nop`s are at other places |
 | `MISSING` | a function of the table is not in its file (renamed, moved, or its parameters changed: the names in the table contain them) |
 | `NOT COMPILED` | the file has an error for this compiler |
 | `ADDRESS/DATA` | the instructions are the same, but a call, a variable or a value is another one |
@@ -39,5 +40,7 @@ The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Bu
 | Functions with arguments on the stack save registers with 16 bytes each and not 8 | `stackframe.py`, in the assembly text | 49 |
 | Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 10, and 8 in those files with it |
 | A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `cc1plus.exe`, 1 byte | 5 |
+
+The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places.
 
 The repository contains no part of the compiler and none of the game.

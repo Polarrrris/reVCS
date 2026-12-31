@@ -326,7 +326,8 @@ CRope::AttachVehicle()
 				float height = hookPos.z - top.z;
 				if (height > 0.0f) {
 					float length = GetRopeLength(m_type);
-					m_fLength = FMax(0.01f, m_fLength - height / length - length / 32.0f / length);
+					float segment = length / 32.0f;
+					m_fLength = FMax(0.01f, m_fLength - height / length - segment / length);
 				}
 				return;
 			}
@@ -532,7 +533,8 @@ CRope::AttachObject()
 				float height = hookPos.z - top.z;
 				if (height > 0.0f) {
 					float length = GetRopeLength(m_type);
-					m_fLength = FMax(0.01f, m_fLength - height / length - GetRopeLength(m_type) / 32.0f / length);
+					float segment = GetRopeLength(m_type) / 32.0f;
+					m_fLength = FMax(0.01f, m_fLength - height / length - segment / length);
 				}
 				return;
 			}
