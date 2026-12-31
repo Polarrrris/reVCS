@@ -35,7 +35,7 @@ CDraw::CalculateAspectRatio()
 uint8 CDraw::FadeRed; // 0x3D5410
 uint8 CDraw::FadeGreen; // 0x3D5411
 uint8 CDraw::FadeBlue; // 0x3D5412
-uint8 CDraw::FadeValue = 255; // 0x3D5413, set by a constructor in the original (a CRGBA?)
+uint8 CDraw::FadeValue; // 0x3D5413
 float CDraw::ms_fLODDistance; // 0x3D9E1C
 float CDraw::ms_fNearClipZ; // 0x3D9E20
 float CDraw::ms_fFarClipZ; // 0x3D9E24
