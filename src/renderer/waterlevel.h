@@ -182,3 +182,7 @@ public:
 extern RslPixelData *gpWaterPixelData;
 extern class CNoise *gpWaterNoise;
 extern float TEXTURE_ADDU, TEXTURE_ADDV;
+extern float gfUnk486520; // 0x486520
+extern RslPixelData *gpWaterWakePixelData;
+extern float fWaveWindOffset;
+extern RslPixelData *gpBoatWakePixelData;

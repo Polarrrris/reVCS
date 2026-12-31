@@ -3,6 +3,7 @@
 #include "animblend.h"
 #include "general.h"
 #include "modelinfo.h"
+#include "gamelogic.h"
 
 extern const char *IGnames[]; // 0x48A048: "plr", "plr2" ... "plr16"
 extern const char *CSnames[]; // 0x48A090: "csplr" ... "csplr12" and more, ends with an empty text; names ours
@@ -16,8 +17,6 @@ CAnimBlendAssocGroup::CAnimBlendAssocGroup()
 }
 
 CAnimBlendAssocGroup::~CAnimBlendAssocGroup() { DestroyAssociations(); }
-
-extern char gPlayerModelName[8];
 
 CBaseModelInfo *
 GetModelFromName(const char *name)

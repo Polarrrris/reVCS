@@ -3,8 +3,6 @@
 #include "types.h"
 #include "script.h"
 
-extern const tScriptCommand ScriptCommands[];
-
 // The table of the script commands (0x4BEAF0): the number of a command in the script is the index. The gaps belong to
 // commands of the first games of the series
 const tScriptCommand ScriptCommands[1381] = {

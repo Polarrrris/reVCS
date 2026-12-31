@@ -17,10 +17,10 @@
 #include "netped.h"
 #include "game.h"
 #include "collision.h"
+#include "inifile.h"
 
 #define ASSOC_HIDDEN_BY_PARTIAL 0x80000 // a partial animation of its own plays over this one
 
-extern const float gfHoldDistance; // 0x4AC864, PedFight.cpp
 int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
 void FightAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x1D6D48
 
@@ -190,8 +190,6 @@ cPedFight::DoSpecialMove(CPed *ped, sFightPhase *phase)
 	}
 	return false;
 }
-
-extern bool4 gbSlowFights;
 
 float
 cPedFight::GetPhaseSpeed(CPed *ped)
@@ -1049,8 +1047,6 @@ cPedFight::GetHit(CPed *ped, sFightMove *move, eWeaponType type, int32 dir, bool
 		StartMove(answer, ped, dir, true, attacker, false);
 }
 
-extern const int32 aKeyFlags[]; // PedFightNames.cpp
-
 bool
 cPedFight::SetKey(sFightKeys *keys, int32 key, bool down)
 {
@@ -1258,7 +1254,7 @@ cPedFight::DoHitEffects(
 	int32 victimMove; // not set for any other entity
 	uint8 state = 0;
 	if (victim->IsPed()) {
-		victimMove = ((cPedFight *)((CPed *)victim)->unk_vt74())->GetMove();
+		victimMove = ((CPed *)victim)->unk_vt74()->GetMove();
 		state = ((CPed *)victim)->GetPedState();
 	} else if (victim->Is7()) {
 		if (((CNetPed *)victim)->m_pStates)

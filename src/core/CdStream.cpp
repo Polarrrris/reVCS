@@ -5,6 +5,7 @@
 #include "cdfile.h"
 #include "text.h"
 #include "timer.h"
+#include "sifrpc.h"
 
 int32 CdStreamGetError();
 enum { CDSTREAM_RPC_ID = 0x65686577 };
@@ -12,11 +13,6 @@ enum { CDSTREAM_RPC_ID = 0x65686577 };
 enum { CDSTREAM_INIT, CDSTREAM_READ, CDSTREAM_GETSTATUS, CDSTREAM_SYNC, CDSTREAM_GETLASTPOSN, CDSTREAM_GETERROR };
 enum { DISCERROR_FIRST = 251 };
 
-struct sceSifClientData {
-	int32 rpc[9];
-	void *serve;
-	int32 unk[2];
-}; // serve at 0x24
 struct sCdStreamRequest {
 	int32 channel;
 	void *buffer;
@@ -31,16 +27,7 @@ struct sCdStreamResult {
 	int32 pad[2];
 };
 
-extern "C" {
-void sceSifInitRpc(uint32 mode);
-int sceSifBindRpc(sceSifClientData *client, uint32 id, uint32 mode);
-int sceSifCallRpc(sceSifClientData *client, uint32 function, uint32 mode, void *send, int sendSize, void *receive,
-	int receiveSize, void (*end)(void *), void *endParam);
-void sceSifWriteBackDCache(void *start, void *end); // as the table's AddToQueue
-}
 void SetDiscError(int32 error);
-extern int32 gDiscError; // in CdFile.cpp
-extern uint16 *gDiscErrorText;
 
 int32 unk_505B40; // not used
 sceSifClientData gCdStreamClient; // 0x505B48

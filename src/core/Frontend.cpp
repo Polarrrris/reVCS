@@ -3,6 +3,8 @@
 #include "tinyxml.h"
 #include "formats.h"
 #include "menu.h"
+#include "script.h"
+#include "inifile.h"
 
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
@@ -44,9 +46,6 @@ void DefinedState();
 void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 final);
 void setLoadingScreenMsg(int32 msg);
 void ClearLoadBuffer();
-extern bool gPlayerWasted; // 0x487424, name ours
-extern bool gbControllerMessageShown;
-extern int32 unk_489F0C;
 
 #define MENU_TEXLIST "frontend1"
 #define NO_PAGE ""
@@ -59,7 +58,6 @@ int32 gPadMessageTimer = 0; // 0x489F60
 int32 gBlankTimer = 0; // 0x489F64
 uint32 gCardCheckTimer = 0; // 0x489F68, frames since the last look at the memory card
 uint32 gLastCardState = 4; // 0x489F6C
-extern int32 gMemoryCardAnswer;
 int32 gLastHelpBar; // 0x70F310
 uint8 gLastTab;  // 0x70F308
 
@@ -226,7 +224,8 @@ cMenu::Process()
 {
 	ProcessRequests();
 	if ((!TheCamera.m_WideScreenOn || gPlayerWasted) && !m_bInputBlocked && !gbControllerMessageShown &&
-		((!(CPad::GetPad(0)->DisablePlayerControls & 0x200) && CPad::GetPad(0)->GetStartJustDown()) ||
+		((!(CPad::GetPad(0)->DisablePlayerControls & PLAYERCONTROL_CHANGE_LANGUAGE) &&
+			 CPad::GetPad(0)->GetStartJustDown()) ||
 			(CPad::GetPad(0)->GetTriangleJustUp() && m_bTabsHaveFocus && IsActive()) || gbOpenSaveMenu ||
 			m_bControllerMessage)) {
 		if (!IsActive()) {
@@ -308,7 +307,7 @@ cMenu::Draw()
 bool
 cMenu::GetInput(int32 *input)
 {
-	if (gbControllerMessageShown || CPad::GetPad(0)->DisablePlayerControls & 0x200) {
+	if (gbControllerMessageShown || CPad::GetPad(0)->DisablePlayerControls & PLAYERCONTROL_CHANGE_LANGUAGE) {
 		*input = TRIGGER_NONE;
 		return false;
 	}
@@ -751,7 +750,7 @@ cMenu::OpenPages()
 void
 cMenu::ChangeLanguage()
 {
-	CPad::GetPad(0)->DisablePlayerControls |= 0x200;
+	CPad::GetPad(0)->DisablePlayerControls |= PLAYERCONTROL_CHANGE_LANGUAGE;
 	setLoadingScreenMsg(1);
 	LoadingScreen(nil, nil, nil, 0);
 	LoadingScreen(nil, nil, nil, 0);
@@ -766,7 +765,7 @@ cMenu::ChangeLanguage()
 	cMenu::Instance()->FindPage("DISPLAY_PAGE")->UpdateValues();
 	for (int32 i = 9; i >= 0; i--)
 		CPad::UpdatePads();
-	CPad::GetPad(0)->DisablePlayerControls &= ~0x200;
+	CPad::GetPad(0)->DisablePlayerControls &= ~PLAYERCONTROL_CHANGE_LANGUAGE;
 }
 
 void

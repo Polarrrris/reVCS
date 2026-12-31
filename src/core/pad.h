@@ -212,3 +212,11 @@ CPad::GetSwapNippleAndDPad()
 {
 	return m_bSwapNippleAndDPad;
 } // 0x3300D0
+extern bool gMultiplayerCheat2;
+extern bool gMultiplayerCheat3;
+extern bool gMultiplayerCheat4;
+extern bool gbControllerMessageShown;
+extern bool gbSlowMode; // 487a48, name ours; never set
+extern bool gMultiplayerCheat1;
+extern int32 gGravityCheat;
+extern float gBikeWheelCheat; // 0x487A68, Pad.cpp

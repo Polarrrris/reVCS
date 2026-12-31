@@ -51,7 +51,7 @@ cPedFightAI::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *attack
 	bool result = StartPhase(ped, phase, busy, index, &dir);
 	m_nextMove = 0xFF;
 	if (m_opponent && m_opponent->IsPed())
-		((cFightAttackers *)((CPed *)m_opponent)->GetFightAttackers())->Add(ped);
+		((CPed *)m_opponent)->GetFightAttackers()->Add(ped);
 	m_style = gpFightStyles->GetStyle(ped);
 	cPedFight::StartMove(move, ped, dir, unk1, attacker, false);
 	PlaceOpponent(ped);

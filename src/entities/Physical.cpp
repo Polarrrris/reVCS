@@ -1,6 +1,7 @@
 #include "formats.h"
 #include "netmessages.h"
 #include "effects.h"
+#include "glass.h"
 #include "particle.h"
 #include "stats.h"
 #include "dmaudio.h"
@@ -23,7 +24,6 @@ float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
 float gMaxSpringDamping = 0.25f, gMaxDampingImpulse = 0.999f; // names not known: 3d7518, 3d751c
 
 #define MAX_SPEED 4.0f
-extern int32 gGravityCheat;
 // how many steps of at most x units the distance of this frame makes
 inline float
 Max(float a, const int32 &b)

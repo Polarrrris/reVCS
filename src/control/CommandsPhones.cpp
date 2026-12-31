@@ -28,5 +28,3 @@ CRunningScript::CommandTurnPhoneOn(int32 command)
 	gPhoneInfo.m_aPhones[ScriptParams[0]].m_nState = PHONE_STATE_9;
 	return 0;
 }
-
-//@@TODO

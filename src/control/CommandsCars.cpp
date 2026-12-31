@@ -5,15 +5,12 @@
 #include "commands.h"
 #include "ropes.h"
 
-// belongs into CAutoPilot (notes/requests.md)
 // Decides a chance, name ours
 static inline bool
 HasChance(float fProbability)
 {
 	return base::RandomReal() <= fProbability;
 }
-
-extern bool gbHidePlaneTrails; // 0x48A678, set and cleared by script command 534
 
 // A vehicle that no longer exists, is wrecked or sinks (0x3D0370, name ours)
 bool

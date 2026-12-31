@@ -15,7 +15,6 @@
 #include "modelindices.h"
 #include "frontend.h"
 #include "mblur.h"
-#include "entityext.h"
 #include "waterlevel.h"
 #include "ZoneCull.h"
 #include "preferences.h"
@@ -56,7 +55,6 @@ enum {
 };
 // names of the next block ours, except AIMWEAPON_STICK_SENS
 static const float AIMWEAPON_STICK_SENS = 0.007f;
-extern int32 gDWLastModeForCineyCam; // 0x489084, Camera.cpp: the camera of the film mode that ran last
 struct AimCamData {
 	float distBase, distAlpha, alphaMult, alphaStart, height, alphaMax, alphaMin;
 }; // names ours

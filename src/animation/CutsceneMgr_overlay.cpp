@@ -1,3 +1,4 @@
+#include "main.h"
 // CCutsceneMgr, the part that is needed only around a cutscene: loading, playing and removing it. The rest is
 // CutsceneMgr.cpp
 #define ISLOWER_FUNCTION
@@ -9,7 +10,6 @@
 #include "camera.h"
 #include "carctrl.h"
 #include "dmaudio.h"
-#include "entityext.h"
 #include "filemgr.h"
 #include "game.h"
 #include "general.h"
@@ -44,7 +44,6 @@ IsCutsceneModel(int32 id)
 // 4e63d0, 10 models (TempColModels.cpp). The code has the address of model 0 (4dd550)
 // in this form the subtraction goes into the address, as in the original
 #define CUTOBJ_COLMODEL(id) (CTempColModels::ms_colModelCutObj - MI_CUTOBJ01)[id]
-extern char gString[];
 // 145d88, name ours; 145e90 is the same with the key of the name
 AnimBlendNodeData *RslAnimBlendElementGroupFindNodeByName(RslElementGroup *group, const char *name);
 
@@ -92,7 +91,6 @@ ReadCutsceneLine(char *src, char *dst, int32 size)
 }
 
 #define CUTSCENE_IMAGE "RUNDATA\\%s\\MOCAP%s.IMG"
-extern const char gLevelName[]; // 4b8038, "PS2", name ours: also used by CStreaming
 enum {
 	SECTION_NONE,
 	SECTION_INFO,

@@ -193,3 +193,5 @@ public:
 	void DrawSight(); // 323018
 	void DrawTunnelVision(); // 323fe8
 };
+extern uint16 *prevChaseString;
+extern float BigMessageInUse[CHud::NUMBIGMESSAGES]; // 6ede28, in Hud.cpp

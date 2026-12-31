@@ -10,7 +10,6 @@
 #include "game.h"
 #include "garages.h"
 #include "crime.h"
-#include "entityext.h"
 
 enum { NUMEVENTS = 64 };
 enum { EVENT_STATE_0, EVENT_STATE_CANDELETE, EVENT_STATE_CLEAR };

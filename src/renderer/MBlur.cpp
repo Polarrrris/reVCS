@@ -13,8 +13,6 @@
 #include "mblur.h"
 #include "picture.h"
 
-extern RslRaster *gpDotRaster, *gpHeatHazeRaster, *gpRainDripRaster[2], *gpRainDripDarkRaster[2], *gpCarSplashRaster[4];
-
 // not identified
 void MakeEnvironmentTexture();
 

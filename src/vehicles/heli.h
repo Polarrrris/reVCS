@@ -90,3 +90,5 @@ public: // vtable 0x490968; size at least 0x8B4, the pool element is 0x8C0
 	static bool TestSniperCollision(CVector *line0, CVector *line1);
 };
 CHeli *GenerateHeli(CEntity *target, bool catalina); // 0x2EA060
+extern CVector vecHunterGunPos;
+extern bool gbHeliAlternativeControls; // Heli.cpp

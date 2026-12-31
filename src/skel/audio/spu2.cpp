@@ -1,5 +1,5 @@
 // The sound chip. Written from the public description of the hardware (ADPCM, envelope, pitch); the interpolation table
-// is our own, see notes/audio.md
+// is our own
 #include <stdint.h>
 #include "spu2.h"
 #include <math.h>

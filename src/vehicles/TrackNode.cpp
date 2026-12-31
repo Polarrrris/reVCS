@@ -1,10 +1,5 @@
 // The node of a railway that is nearest to a point; the two empty functions stand before it
-#include "vector.h"
-
-struct CTrackNode {
-	float x, y, z, t;
-}; // names ours, was CTrainNode; there are no trains in VCS
-CTrackNode *GetNearestTrackNode(CVector pos);
+#include "tracknode.h"
 
 void
 unk_3A6858()

@@ -3,6 +3,7 @@
 #include "types.h"
 #include "zones.h"
 #include "pedtype.h"
+#include "streaming.h"
 class CGangInfo {
 public: // size 0x1C ok
 	int32 m_nVehicleMI; // 0x00 ok
@@ -19,7 +20,7 @@ public:
 	static void Initialise();
 	static CGangInfo Gang[NUM_GANGS];
 	static bool GangAttackWithCops[NUM_GANGS];
-	static bool HaveGangModelsLoaded(int32 gang); // inline, in carctrlext.h
+	static bool HaveGangModelsLoaded(int32 gang);
 	static CGangInfo *GetGangInfo(int32 gang) { return Gang + gang; }
 	static int32 ChooseGangPedModel(int16 gang);
 	static void SetGangPedModels(int16 gang, int32 mi1, int32 mi2);
@@ -36,3 +37,9 @@ public:
 	static int32 GetGangPedModel1(int32 gang) { return Gang[gang].m_nPedModel1MI; }
 	static int32 GetGangPedModel2(int32 gang) { return Gang[gang].m_nPedModel2MI; }
 };
+inline bool
+CGangs::HaveGangModelsLoaded(int32 gang)
+{
+	CGangInfo *info = &Gang[gang];
+	return CStreaming::HasModelLoaded(info->m_nPedModel1MI) && CStreaming::HasModelLoaded(info->m_nPedModel2MI);
+}

@@ -28,6 +28,7 @@ public: // size 0x160
 	static void operator delete(void *p); // 0x17EF38
 	virtual bool CanBeDeleted() { return false; } // vtable 0x70 (0x473DC0), name as in CObject
 };
+bool IsEntity5PointerValid(CEntity *entity); // 0x17EF60, name ours: pool of the empire buildings (0x487AA8)
 struct sEmpireSite { // 0x50 bytes, one property on the map
 	int32 m_owner; // 0x00, gang, -1: nobody; index of cEmpireManager::m_gang
 	int32 m_business; // 0x04
@@ -83,3 +84,4 @@ public: // size 0x150
 	// 0x120: the script writes colours there (command 486)
 	void SetOwnerColour(int32 owner, const CRGBA &colour) { m_colours[owner] = colour; }
 };
+extern bool4 gbEmpiresEnabled; // 488060, name ours

@@ -4057,7 +4057,7 @@ address,function,source,class,note
 2abcf0,__10cFadeStage,ours,ours,named after its class
 2abd80,SetColour__10cFadeStageScScSc,ours,ours,
 2abde8,SetRange__10cFadeStageffff,ours,ours,
-2abea0,SetTimes__10cFadeStageff,ours,ours,
+2abea0,SetLimits__10cFadeStageff,ours,ours,
 2abef0,Attach__10cFadeStageP10cStageList,ours,ours,
 2abf68,SendFade__FUiP10cFadeStage,ours,,
 2ac048,SendChangedFade__FUiP10cFadeStage,ours,,

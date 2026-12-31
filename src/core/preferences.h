@@ -43,7 +43,7 @@ enum ePreference {
 	PREF_WIDESCREEN,
 	PREF_LANGUAGE,
 	PREF_16, // nothing behind it
-	PREF_7C,
+	PREF_MONO,
 	PREF_VIBRATION,
 	PREF_TRAILS,
 	NUM_PREFERENCES

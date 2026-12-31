@@ -34,6 +34,7 @@
 #include "empire.h"
 #include "onscreentimer.h"
 #include "musicmanager.h"
+#include "inifile.h"
 extern "C" int sprintf(char *, const char *, ...);
 void gpuFlush(); // 0x31ED18, name ours
 
@@ -54,7 +55,6 @@ CVector CGameLogic::AfterDeathStartPoints[NUM_SHORTCUT_START_POINTS];
 float CGameLogic::AfterDeathStartPointOrientation[NUM_SHORTCUT_START_POINTS];
 CVector CGameLogic::ShortCutDropOffForMission;
 float CGameLogic::ShortCutDropOffOrientationForMission;
-extern bool gbGameRestarted; // 0x48A650, Game.cpp
 bool CGameLogic::MissionDropOffReadyToBeUsed;
 
 char gPlayerModelName[8] = "plr"; // 0x487408, the clothes of the player; name ours

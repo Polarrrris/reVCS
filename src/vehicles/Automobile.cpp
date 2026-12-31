@@ -83,7 +83,6 @@ extern int16 nLastControlInput;
 CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 float fTrainKillSpeed = 0.00001f; // squared; name ours
-extern float fWheelspinOnGround, fWheelspinInAir, fWheelspinRise, fWheelspinDecay;
 extern float fBurstForceMult;
 
 RslObject *
@@ -141,8 +140,8 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy, bool setupSuspension) : CVeh
 	}
 
 	m_auto_unused1 = 20.0f;
-	unk_6A4 = 0;
-	unk_6A8 = 0;
+	m_fEngineRev = 0;
+	m_fEngineForce = 0;
 	m_auto_unused2 = 0;
 
 	ChooseColours();
@@ -285,7 +284,7 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy, bool setupSuspension) : CVeh
 	} else if (m_modelIndex == MI_HUNTER) {
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LB]), 0);
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RB]), 0);
-	} else if (pHandling->ModelFlags & HANDLING_IS_HELI || mi->m_flags & 0x40) {
+	} else if (pHandling->ModelFlags & HANDLING_IS_HELI || mi->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) {
 		RslElement *element;
 		if (element = (RslElement *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]))
 			RslElementSetFlags(element, 0);
@@ -380,7 +379,7 @@ CAutomobile::SetupSuspensionLines()
 	}
 
 	// lift the collision spheres of low cars off the ground
-	if (pHandling->Flags & 0x10000000 && newLines) {
+	if (pHandling->Flags & HANDLING_FORCE_GROUND_CLEARANCE && newLines) {
 		float minZ = 0.25f - m_fHeightAboveRoad;
 		for (int32 i = 0; i < colModel->numSpheres; i++) {
 			if (colModel->spheres[i].center.z - colModel->spheres[i].radius < minZ) {
@@ -1614,7 +1613,7 @@ CAutomobile::ProcessBuoyancy()
 
 		bool heliHitWaterHard = false;
 		if (pHandling->ModelFlags & HANDLING_IS_HELI && m_aWheelSpeed[1] > 0.15f) {
-			if (!(pHandling->Flags & HANDLING_UNK19)) {
+			if (!(pHandling->Flags & HANDLING_FLOATS)) {
 				float strength = 1.0f / MaxR(8.0f * impulseRatio, 1.0f);
 				ApplyMoveForce(strength * (-2.0f * impulse));
 				ApplyTurnForce(strength * -impulse, point);
@@ -1641,14 +1640,14 @@ CAutomobile::ProcessBuoyancy()
 		ApplyTurnForce(impulse, point);
 		CVector initialSpeed = GetMoveSpeed();
 
-		if (!heliHitWaterHard && pHandling->Flags & HANDLING_UNK19 && !bIsDrowning && impulseRatio < 3.0f &&
+		if (!heliHitWaterHard && pHandling->Flags & HANDLING_FLOATS && !bIsDrowning && impulseRatio < 3.0f &&
 			(GetUp().z > -0.5f || impulseRatio < 0.6f)) {
 			bIsInWater = true;
 			bIsDrowning = false;
 		} else if (CVehicle::bHoverCheat && GetStatus() == STATUS_PLAYER && GetUp().z > 0.1f) {
 			bIsInWater = false;
 			bIsDrowning = false;
-		} else if (GetModelInfo()->m_flags & 0x40 || m_modelIndex == MI_6ATV) {
+		} else if (GetModelInfo()->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT || m_modelIndex == MI_6ATV) {
 			// swims, but not upside down
 			bIsInWater = true;
 			bIsDrowning = false;
@@ -2536,8 +2535,9 @@ CAutomobile::ProcessControl()
 			}
 		}
 
-		float acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear,
-			m_fChangeGearTime, fwdSpeed, &unk_6A4, &unk_6A8, m_nDriveWheelsOnGround, strongGrip1 || CVehicle::bCheat3);
+		float acceleration =
+			pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed,
+				&m_fEngineRev, &m_fEngineForce, m_nDriveWheelsOnGround, strongGrip1 || CVehicle::bCheat3);
 		acceleration /= m_fForceMultiplier;
 
 		if (IsRealHeli() || IsRealPlane())
@@ -2549,7 +2549,8 @@ CAutomobile::ProcessControl()
 			m_fSummedAcceleration = 0.0f;
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
-		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40 &&
+		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+				CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT &&
 			(bIsHandbrakeOn || GetStatus() == STATUS_ABANDONED))
 			brake = 2000.0f;
 
@@ -2563,7 +2564,9 @@ CAutomobile::ProcessControl()
 		} else
 			traction = 0.0004f * 10.0f * pHandling->GetTractionMultiplier() * 0.25f;
 		traction /= m_fForceMultiplier;
-		if (CVehicle::bCheat3 || ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40)
+		if (CVehicle::bCheat3 ||
+			((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+				CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 			traction *= 4.0f;
 
 		if (FindPlayerVehicle() && FindPlayerVehicle() == this) {
@@ -3242,7 +3245,8 @@ CAutomobile::PreRender()
 		FireTruckControl();
 	CVehicle::PreRender();
 
-	if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40)
+	if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+		CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 		HeliDustGenerate(this, 1.0f, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
 
 	CVector sirenPos1, sirenPos2, sirenPos;
@@ -5066,7 +5070,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	if (found && upperZ > doorPos.z && upperZ < doorPos.z + 0.6f)
 		return false;
 	float lowerZ;
-	if (GetModelInfo()->m_flags & 0x40) {
+	if (GetModelInfo()->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) {
 		if (!CWaterLevel::GetWaterLevel(doorPos.x, doorPos.y, doorPos.z, &lowerZ, false)) {
 			if (!CWorld::ProcessVerticalLine(
 					doorPos, -1000.0f, colpoint, ent, true, false, false, true, false, false, nil, true))

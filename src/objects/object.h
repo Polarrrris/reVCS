@@ -183,6 +183,8 @@ public:
 	// size 0x60; the word of the references (0x44) is the entry list of the dummies (Add, Remove, IsDummyPointerValid)
 	CEntryInfoList &GetEntryInfoList() { return *(CEntryInfoList *)&m_pFirstReference; }
 };
+bool IsBuildingPointerValid(CBuilding *building);
+bool IsDummyPointerValid(CDummy *dummy);
 class CDummyObject : public CDummy {
 public:
 	CDummyObject();

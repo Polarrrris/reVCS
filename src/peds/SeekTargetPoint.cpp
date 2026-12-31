@@ -1,8 +1,6 @@
 // CSeekTargetPoint: a fixed point as target of a ped's way, new in VCS (0x1E3498 to 0x1E37BC); names ours
 #include "seekway.h"
 
-extern const float gSeekReplaceDistance; // 0x4C79E4
-
 CSeekTargetPoint::CSeekTargetPoint() : CSeekTarget(SEEK_TARGET_POINT), m_pos(0.0f, 0.0f, 0.0f) {}
 
 CSeekTargetPoint::CSeekTargetPoint(const CVector &pos) : CSeekTarget(SEEK_TARGET_POINT), m_pos(pos)

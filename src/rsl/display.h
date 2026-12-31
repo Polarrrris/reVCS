@@ -217,6 +217,8 @@ sDisplayList::Flush()
 } // appends VIF_FLUSHA to gDisplayList
 void SetWorldMatrix2(CMatrix &matrix); // 0x29D4E0
 void SetClipMatrix(const CMatrix *matrix, const CVector *viewOffset); // 0x29D520
+// sphere: radius in w; name ours
+int32 IsSphereInFrustum(const CVuVector *sphere, int32 mode);
 void SetWorldMatrix(const RslMatrix *matrix); // 0x29D5B0
 void SetSkinWorldMatrix(); // 0x29D600: the matrices of the bones contain it
 void SetViewMatrix(const CVuVector *axes, const CVuVector *position); // 0x29D620
@@ -392,3 +394,26 @@ sDisplayList::GetUsed() // 0x1D0318
 	uint8 *end = buffer + BUFFERSIZE;
 	return ((sQuad *)m_current - beforeStart) * sizeof(sQuad) + (end - m_end);
 }
+extern int32 gHalfColours2D; // 3d71c0, DrawImmediate.cpp
+extern bool gGlassCarsCheat;
+extern bool gTopsyTurvyCheat;
+extern int32 gClipping2D; // 3d71ec, DrawImmediate.cpp: set for the smoke types
+extern int32 gFans2D; // 3d71f0, DrawImmediate.cpp: set to 1 while the particles are drawn
+extern bool gbUseDepthOffset; // 0x489EB8, name ours, read by the geometry code (0x39F094)
+extern bool gbForceEnvOff;
+extern void *gpGlobalEnvironmentMap;
+extern int32 unk_489EAC;
+// RslCamera.cpp
+extern float gMipmapBias;
+extern int32 unk_4E487C;
+extern int32 gVideoMemoryStart;
+extern int32 gVideoMemoryStart2;
+extern int32 gClutMemory;
+extern float gMipmapBiasOpaque;
+extern float gMipmapBiasTransparent;
+extern uint32 gFogColour; // 0x3D96C8
+class cGuList {
+public:
+	int32 unk_0[6];
+	cGuList();
+}; // 0x192E80

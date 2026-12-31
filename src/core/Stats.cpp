@@ -43,7 +43,6 @@
 	} \
 	counter++
 #define METERS_TO_MILES 0.00059880241f
-extern bool4 gbEmpiresEnabled; // 488060, name ours
 
 #define INT_MAX 0x7FFFFFFF
 #define CopyToBuf(buf, data) (memcpy(buf, &data, sizeof(data)), buf += sizeof(data))

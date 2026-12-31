@@ -247,3 +247,4 @@ CWeapon::SetAddRotOffset(bool set)
 {
 	m_bAddRotOffset = set;
 } // 0x1F1A78
+extern const CVector aStrikeWeaponOffset[WEAPONTYPE_TOTALWEAPONS];

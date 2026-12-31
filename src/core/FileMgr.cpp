@@ -1,10 +1,10 @@
 // CFileMgr: thin layer over the file functions of the RSL library
 #include "types.h"
 #include "filemgr.h"
+#include "inifile.h"
 
 // loads the first modules of the second processor (0x112E60, SDK level: left out). mode 2: from the DVD
 extern "C" void InitIOPModules(int32 mode, int32 reset, const char *directory, int32 unk);
-extern int32 gModulesFromHost; // 0x3D91FC, name ours
 
 extern "C" {
 void SkySetDirectory(const char *dir);

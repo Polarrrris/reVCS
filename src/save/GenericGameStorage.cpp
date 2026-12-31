@@ -43,7 +43,6 @@ int strncmp(const char *, const char *, size_t);
 char *strcat(char *, const char *);
 }
 void RsSetScreenOffset(int32 x, int32 y); // 100448, name ours
-extern cMusicManager MusicManager;
 
 #define SAVE_BUFFER_SIZE 0x18000 // size of the file
 

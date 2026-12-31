@@ -148,3 +148,5 @@ extern cNetMessageType gNetMsgSet3dMarker, gNetMsgRemove3dMarker; // 0x6F2760, 0
 // NetMsgMarkers.cpp
 void ProcessSet3dMarker(const tNetVehicleMessage &message, int32 player, const tNetTime &time, bool b); // 0x331590
 void ProcessRemove3dMarker(const tNetVehicleMessage &message, int32 player, const tNetTime &time, bool b); // 0x3315F8
+extern cNetMessageType gNetMsgGameState;
+extern cNetMessageType gNetMsgAckEntityCreate;

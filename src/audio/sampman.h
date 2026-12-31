@@ -75,3 +75,15 @@ public:
 	void SetStereoOff(bool bOff); // 10E8F8, name ours: mono output
 };
 extern cSampleManager SampleManager;
+extern int32 unk_4CDA30[4];
+extern int32 gMissionAudioLoaded[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioReserved[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioPed[MISSION_AUDIO_SLOTS];
+extern char *gMissionAudioTextKey[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioKeep[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioTotalLength;
+extern int32 gMissionAudioDuck[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioLength[MISSION_AUDIO_SLOTS];
+extern int32 gMissionAudioReleasePending[MISSION_AUDIO_SLOTS];
+extern uint32 *gMissionAudioLookupTable; // SampMan.cpp
+extern int32 gbNoPspAudio; // name from the tables

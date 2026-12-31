@@ -82,9 +82,9 @@ cFightStyles::GetStyle(int32 pedStat)
 int32
 cFightStyles::GetStyle(CPed *ped)
 {
-	if (((cPedFight *)ped->unk_vt74())->m_opponent && ((cPedFight *)ped->unk_vt74())->m_opponent->IsPed()) {
-		CPed *opponent = (CPed *)((cPedFight *)ped->unk_vt74())->m_opponent;
-		if (((cFightAttackers *)opponent->GetFightAttackers())->Has(ped))
+	if (ped->unk_vt74()->m_opponent && ped->unk_vt74()->m_opponent->IsPed()) {
+		CPed *opponent = (CPed *)ped->unk_vt74()->m_opponent;
+		if (opponent->GetFightAttackers()->Has(ped))
 			return GetStyle(ped->m_pedStats->m_type);
 	}
 	return GetStyle(43); // the ped is not one of those who may attack now

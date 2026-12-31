@@ -1,6 +1,9 @@
 // Types and functions of the renderer library (Rsl) that the game code uses
 #pragma once
 #include "types.h"
+struct RslRect {
+	int32 x, y, w, h;
+};
 #ifdef LCS_LIBRW // `pc`: the types are those of librw
 #include "rslrw.h"
 #else // `ps2`, `pc-ref`: the types of the original

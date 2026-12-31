@@ -4,8 +4,6 @@
 #include "seeknodes.h"
 #include "seekway.h"
 
-extern const float gSeekReplaceDistance; // 0x4C79E4
-
 void
 GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
 {

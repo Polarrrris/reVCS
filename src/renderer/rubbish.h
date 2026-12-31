@@ -34,3 +34,4 @@ public:
 	static void StirUp(CVehicle *veh);
 	static void SetVisibility(bool visible);
 };
+extern RslTexture *gpRubbishTexture[4];

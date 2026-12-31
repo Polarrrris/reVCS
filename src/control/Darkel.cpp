@@ -24,9 +24,6 @@
 #include "pickups.h"
 #include "audio_enums.h"
 
-extern char gString[];
-extern uint16 gUString[];
-
 #define FRENZY_ANY_PED -1
 #define FRENZY_ANY_CAR -2
 

@@ -14,7 +14,6 @@
 #include "surface.h"
 #include "vehicle.h"
 #include "game.h"
-extern const bool8 HornPattern[8][44]; // AudioLogic.cpp
 
 // not 0: on the ground
 inline uint8
@@ -285,15 +284,15 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 		m_sQueueSample.m_nVolume = ComputeVolume(vol, 37.0f, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
 			if (!isGolfCart) {
-				CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
-				uint32 bank = SampleData(mi)->m_nBank - 4;
+				CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+				uint32 bank = mi->GetSampleData()->m_nBank - 4;
 				if (params.m_pVehicle->GetState()->m_nStatus == STATUS_SIMPLE) {
 					if (modificator < 0.02f) {
 						m_sQueueSample.m_nSampleIndex = aNetEngineSamples[bank].m_nIdle;
 						freq = (uint32)(modificator * 10000.0f) + 22050;
 						m_sQueueSample.m_nCounter = 52;
 					} else {
-						m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+						m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nAccelerationSampleIndex;
 						m_sQueueSample.m_nCounter = 2;
 					}
 				} else {
@@ -302,7 +301,7 @@ cAudioManager::ProcessNetVehicleEngine(cNetVehicleParams &params)
 						freq = (uint32)(modificator * 10000.0f) + 22050;
 						m_sQueueSample.m_nCounter = 52;
 					} else {
-						m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+						m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nAccelerationSampleIndex;
 						m_sQueueSample.m_nCounter = 2;
 					}
 				}
@@ -752,14 +751,14 @@ cAudioManager::ProcessNetVehicleHorn(cNetVehicleParams &params)
 			}
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(80, 40.0f, m_sQueueSample.m_fDistance);
-			CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+			CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 4;
-				m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
+				m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nHornSample;
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 2;
-				m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+				m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nHornFrequency;
 				m_sQueueSample.m_nLoopCount = 0;
 				m_sQueueSample.m_fSpeedMultiplier = 5.0f;
 				m_sQueueSample.m_MaxDistance = 40.0f;
@@ -784,7 +783,7 @@ cAudioManager::ProcessNetVehicleSiren(cNetVehicleParams &params)
 			if (params.m_pVehicle->GetState()->IsDrowning())
 				vol = 20;
 			m_sQueueSample.m_nVolume = ComputeVolume(vol, 110.0f, m_sQueueSample.m_fDistance);
-			CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+			CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 5;
 				if (NetVehicleUsesSiren(params)) {
@@ -802,12 +801,12 @@ cAudioManager::ProcessNetVehicleSiren(cNetVehicleParams &params)
 						m_sQueueSample.m_nSampleIndex = SFX_POLICE_SIREN_SLOW;
 						m_sQueueSample.m_nFrequency = 11440;
 					} else {
-						m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nSirenOrAlarmSample;
-						m_sQueueSample.m_nFrequency = SampleData(mi)->m_nSirenOrAlarmFrequency;
+						m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nSirenOrAlarmSample;
+						m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nSirenOrAlarmFrequency;
 					}
 				} else {
-					m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
-					m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+					m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nHornSample;
+					m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nHornFrequency;
 				}
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_nPriority = 1;

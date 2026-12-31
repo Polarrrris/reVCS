@@ -22,7 +22,6 @@
 #include "darkel.h"
 #include "debug.h"
 #include "dmaudio.h"
-#include "entityext.h"
 #include "explosion.h"
 #include "filemgr.h"
 #include "fire.h"
@@ -121,16 +120,13 @@ void InitMissionChar(CPed *pPed); // 0x412088, name ours
 void SetCharCoordinates(
 	CRunningScript *script, CPed *pPed, float x, float y, float z, const char *scriptName, bool bDontAddHeight);
 
-extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
-extern CPad Pads[2];
-extern CVector vecHunterGunPos;
 extern uint8 unk_3D8BA3 PC_NAME("_ZN12CMenuManager10unk_3d8ba3E"), unk_3D8BA4 PC_NAME("gbMenuActive");
 extern CVector vecUnk_3DBBF0;
 extern int32 unk_3CF0EC;
-extern bool gDeveloperFlag;
-extern bool gbEmergencyVehiclesEnabled;
 
 #include "setpieces.h"
+#include "inifile.h"
+#include "pedmisc.h"
 
 inline void
 BeforeScriptFade()
@@ -141,7 +137,6 @@ void RemoveAnimBlockReference(int32 block);
 void LoadScriptAnimBlock(int32 block);
 void RemoveScriptAnimBlock(int32 block);
 void ClearMultiplayerSplashScreen();
-bool IsPedPointerValid(CPed *ped);
 
 // Height of a position from the script: a height of -100 or below -250 means "on the ground"; name ours
 inline float

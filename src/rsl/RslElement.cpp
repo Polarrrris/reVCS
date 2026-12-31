@@ -12,6 +12,8 @@
 #include "modelinfo.h"
 #include "cutscenemgr.h"
 #include "vertexformats.h"
+#include "inifile.h"
+#include "main.h"
 
 // The geometry as the converter wrote it, from the bounding sphere on. Names ours
 struct sGeometryMesh { // size 0x30
@@ -40,7 +42,6 @@ struct sGeometryData { // 0x20 of RslGeometry
 };
 // 0x07 texture, colour and normals; 0x0D texture and colour; 0x17 with weights of bones, 0x27 and 0x47 for environment
 // maps
-extern int32 gbInitialisingLanguage;
 bool gbForceEnvOff = false, gGlassCarsCheat = false;
 void gpuAddReference(CBaseModelInfo *mi); // 0x31EAB0, name ours: keeps the model until the frame is drawn
 
@@ -175,7 +176,6 @@ RslElementDuplicate(RslElement *source, bool copyGeometry)
 	return element;
 }
 
-extern bool gbDrawNoMeshes;
 bool gbUseDepthOffset = false; // 0x489EB8
 void PS2SetDepthOffset(float offset); // WorldStream.cpp
 static uint32 sEnvironmentFrame; // 0x3D9AC8

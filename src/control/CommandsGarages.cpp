@@ -198,5 +198,3 @@ CRunningScript::CommandHasResprayHappened(int32 command)
 	UpdateCompareFlag(CGarages::HasResprayHappened(ScriptParams[0]) != false);
 	return 0;
 }
-
-//@@TODO

@@ -3,7 +3,6 @@
 #include "flyingdollars.h"
 
 void unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size);
-extern float gParticleValue556; // 0x489EC4, name ours
 
 // 231 ADD_MOVING_PARTICLE_EFFECT
 int32

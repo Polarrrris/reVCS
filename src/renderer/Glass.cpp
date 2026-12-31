@@ -19,7 +19,6 @@
 #include "timer.h"
 #include "world.h"
 
-extern RslRaster *gpCarSplashRaster[4];
 inline void
 GetTrianglePoints(const CColModel *col, int32 i, CVector &a, CVector &b, CVector &c) // name ours
 {
@@ -86,7 +85,6 @@ CGlass::Update()
 			aGlassPanes[i].Update();
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 // clang-format off
 float CoorsWithTriangle[5 * 6] = {
 	0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f,

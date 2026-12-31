@@ -9,14 +9,13 @@
 #include "timer.h"
 #include "weather.h"
 #include "world.h"
+#include "particle.h"
 
 int32 CPointLights::NumLights;
 CRegisteredPointLight CPointLights::aLights[NUMPOINTLIGHTS];
 CVector CPointLights::aCachedMapReads[32];
 float CPointLights::aCachedMapReadResults[32];
 int32 CPointLights::NextCachedValue = 0;
-
-extern RslRaster *gpPointlightPixelData;
 
 void
 CPointLights::Init()
@@ -298,5 +297,3 @@ CPointLights::ProcessVerticalLineUsingCache(CVector coors, float *groundZ)
 	}
 	return false;
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)

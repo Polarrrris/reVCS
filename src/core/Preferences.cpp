@@ -87,7 +87,7 @@ cPreferences::Get(int32 id, _STL::string *text)
 	case PREF_WIDESCREEN: value = GetWidescreen(); break;
 	case PREF_LANGUAGE: value = GetLanguage(); break;
 	case PREF_16: value = 0; break;
-	case PREF_7C: value = GetMono(); break;
+	case PREF_MONO: value = GetMono(); break;
 	case PREF_VIBRATION: value = GetUseVibration(); break;
 	case PREF_TRAILS:
 		value = GetTrails();
@@ -127,7 +127,7 @@ cPreferences::Set(int32 id, int32 value)
 		SetLanguage(value);
 		SetLanguageChanged(true);
 		break;
-	case PREF_7C: SetMono(value != 0); break;
+	case PREF_MONO: SetMono(value != 0); break;
 	case PREF_VIBRATION: SetUseVibration(value != 0); break;
 	case PREF_TRAILS:
 		SetTrails(value != 0);

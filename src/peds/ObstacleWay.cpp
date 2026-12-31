@@ -8,8 +8,6 @@
 #include "pools.h"
 #include "timer.h"
 
-extern const float gObstacleGroundOffset;
-
 CObstacleAvoider::CObstacleAvoider(CPed *ped, const CVector &target) : m_ped(ped), m_target(target) { m_flags = 0; }
 
 CVector &

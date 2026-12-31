@@ -2,12 +2,7 @@
 #pragma once
 #include "rsl.h"
 #include "rgba.h"
-
-#include "rsl.h"
 struct RslPixelData;
-struct RslRect {
-	int32 x, y, w, h;
-};
 struct cVertex2D;
 
 enum FxType {

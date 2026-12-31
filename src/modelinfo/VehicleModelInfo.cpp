@@ -851,12 +851,12 @@ CVehicleModelInfo::AvoidSameVehicleColour(CRGBA *col1, CRGBA *col2)
 static inline uint32
 HasTandemSeats(CVehicleModelInfo *mi)
 {
-	return mi->m_pHandling->ModelFlags & 0x200;
+	return mi->m_pHandling->ModelFlags & HANDLING_TANDEM_SEATS;
 }
 static inline uint32
-HasSingleSeat(CVehicleModelInfo *mi)
+HasMiddleSeat(CVehicleModelInfo *mi)
 {
-	return mi->m_pHandling->ModelFlags & 0x4000;
+	return mi->m_pHandling->ModelFlags & HANDLING_MIDDLE_SEAT;
 }
 
 int32
@@ -867,7 +867,7 @@ CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 id)
 
 	if (mi->GetVehicleType() == VEHICLE_TYPE_BICYCLE)
 		return 0;
-	if (HasTandemSeats(mi) || HasSingleSeat(mi))
+	if (HasTandemSeats(mi) || HasMiddleSeat(mi))
 		return 0;
 	if (mi->GetVehicleType() == VEHICLE_TYPE_BOAT)
 		return 1;

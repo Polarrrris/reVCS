@@ -75,8 +75,10 @@
 #include "skidmarks.h"
 #include "empire.h"
 #include "audiomanager.h"
+#include "inifile.h"
+#include "main.h"
+#include "genericgamestorage.h"
 
-extern CTempColModels *gpTempColModels;
 void ResetLoadingScreenBar();
 // 1f5270, the tables call it CMenuManager::MessageScreen
 void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 unused);
@@ -92,8 +94,6 @@ void DebugInitTextBuffer();  // 1f2ea8
 uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
 void unk_18B718(int32);   // empty
 void unk_2E2A58();   // empty
-extern bool b_FoundRecentSavedGameWantToLoad;
-extern bool4 gMemoryStickLoadOK; // 0x486DF0
 #include "empirehud.h"
 void unk_3B99C0(); // empty
 void unk_1AAA90();
@@ -101,8 +101,6 @@ void unk_3A6858(); // empty
 void unk_3A6860(); // empty
 void LoadCollisionAtCamera(); // 0x3E5CF8, name ours
 const char *GetRandomSplashScreen();
-extern int32 unk_489F08, gbHideHud, unk_48A640, unk_48A648;
-extern bool gbGameRestarted, gbWantToRestart, gbClockStopped;
 void ClearLoadBuffer();
 extern uint8 gaGifStart[];  // 3865f0
 
@@ -113,7 +111,6 @@ void LightsCreate();
 void LoadResourceImage();
 RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
 void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
-extern int32 gbInitialisingLanguage; // 3d5084, in Main.cpp
 
 void
 unk_3B99C0()
@@ -612,7 +609,6 @@ DoSettingsBeforeStartingAGame()
 	CTimer::m_snTotalTimePlayedInMilliseconds = 0;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CGame::bDemoMode = true; // 0x3D842C
 int32 CGame::currArea = AREA_MAIN_MAP;
 bool CGame::nastyGame = true; // 0x3D8434

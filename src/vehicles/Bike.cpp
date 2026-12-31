@@ -42,7 +42,6 @@ CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 float fDAxisX = 1.0f, fDAxisXExtra = 100.0f, fInAirXRes = 0.98f, fDAxisY = 1000.0f;
 float fMinWheelDirtSize = 0.02f;
 float fMaxWheelDirtSize = 0.04f;
-extern float gBikeWheelCheat; // 0x487A68, Pad.cpp
 
 CBike::CBike(int32 id, uint8 CreatedBy) : CVehicle(CreatedBy)
 {

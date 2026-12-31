@@ -93,5 +93,3 @@ CRunningScript::CommandGetPadAction(int32 command)
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
-
-//@@TODO

@@ -205,13 +205,13 @@ class cFadeStage {
 public: // size 0x34: the water
 	int32 r, g, b, a; // 0x00
 	float slope, offset; // 0x10
-	float unk_18, unk_1C; // 0x18
+	float smallest, largest; // 0x18, limits of the result
 	float value1, value2, distance1, distance2; // 0x20
 	int32 m_changed; // 0x30
 	cFadeStage();  // 0x2F5A50
 	void SetColour(int8 r, int8 g, int8 b); // 0x2F5AE0
 	void SetRange(float distance1, float value1, float distance2, float value2); // 0x2F5B48
-	void SetTimes(float a, float b); // 0x2F5C00
+	void SetLimits(float smallest, float largest); // 0x2F5C00
 	void Attach(cStageList *stages); // 0x2F5C50
 };
 class cStageList {

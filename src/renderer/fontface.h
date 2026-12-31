@@ -180,3 +180,4 @@ struct sFontList { // 0x14
 	cFontFace *fonts[4];
 	int32 num;
 };
+extern int32 gFontRedTokens; // 0x487480, FontFace.cpp: 1 while the big messages are printed

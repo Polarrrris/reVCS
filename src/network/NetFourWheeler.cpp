@@ -79,13 +79,13 @@ cNetFourWheelerStates::InitDoors()
 		m_doors[DOOR_REAR_LEFT].Init(-PI * 0.4f, 0.0f, 0, 2);
 		m_doors[DOOR_REAR_RIGHT].Init(0.0f, PI * 0.4f, 1, 2);
 	}
-	if (handling->ModelFlags & 0x10)
+	if (handling->ModelFlags & HANDLING_REV_BONNET)
 		m_doors[DOOR_BONNET].Init(-PI * 0.3f, 0.0f, 1, 0);
 	else
 		m_doors[DOOR_BONNET].Init(0.0f, PI * 0.3f, 1, 0);
-	if (handling->ModelFlags & 0x20)
+	if (handling->ModelFlags & HANDLING_HANGING_BOOT)
 		m_doors[DOOR_BOOT].Init(-PI * 0.4f, 0.0f, 0, 0);
-	else if (handling->ModelFlags & 0x40)
+	else if (handling->ModelFlags & HANDLING_TAILGATE_BOOT)
 		m_doors[DOOR_BOOT].Init(0.0f, HALFPI, 1, 0);
 	else
 		m_doors[DOOR_BOOT].Init(-PI * 0.3f, 0.0f, 1, 0);

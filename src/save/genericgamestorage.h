@@ -63,3 +63,6 @@ void skipDataBlock();
 void SetSaveData(SaveDataType *data);
 void LoadSaveData(const SaveDataType *data);
 bool OpenSlotFileForLoad(int32 *file, int32 *size); // 2f6f38, name ours
+extern int32 unk_489F0C;
+extern bool b_FoundRecentSavedGameWantToLoad;
+extern int32 unk_489F08;

@@ -1,6 +1,6 @@
 // What MODULES/CDSTREAM.IRX does with the sound: two RPC servers, the thread of the music (0x26E8), the thread of the
-// channels (0x4B8C) and the one that loads samples (0x5794). Numbers behind the functions: addresses in the module,
-// notes/audio.md. The third server (files, 0x65686577) belongs to the disc. Times of our own (assumptions): the drive
+// channels (0x4B8C) and the one that loads samples (0x5794). Numbers behind the functions: addresses in the module.
+// The third server (files, 0x65686577) belongs to the disc. Times of our own (assumptions): the drive
 // (audiolib.h), TRANSFER for copies into the memory of the sound chip. Everything else follows from the sound itself
 #include "audiolib.h"
 #include "spu2.h"

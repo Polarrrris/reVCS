@@ -10,8 +10,6 @@
 #include "menunames.h"
 #include "pad.h"
 
-extern bool gbControllerMessageShown;
-
 #define STICK_LIMIT 5.0f
 
 static inline float

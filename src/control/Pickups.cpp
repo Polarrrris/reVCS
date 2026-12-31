@@ -34,6 +34,7 @@
 #include "script.h"
 #include "debug.h"
 #include "netmessages.h"
+#include "main.h"
 
 // name ours
 inline bool
@@ -62,7 +63,6 @@ struct tPickupColor {
 	float unk;
 };
 extern tPickupColor aPickupColors[];
-extern char gString[];
 
 void
 CPickups::Init()
@@ -1368,7 +1368,6 @@ CPickups::CanPickUpInCar(uint32 model)
 	return false;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 // clang-format off
 uint16 AmmoForWeapon[40] = {
 	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 8, 8, 8, 68, 24, 32, 28, 20, 200, 120, 120, 120, 120, 120, 40,

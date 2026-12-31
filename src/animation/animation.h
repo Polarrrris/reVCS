@@ -1107,6 +1107,7 @@ void RslAnimBlendElementGroupSetBlendDeltas(RslElementGroup *group, uint32 mask,
 void RslAnimBlendElementGroupRemoveAssociations(RslElementGroup *group, uint32 mask);
 void RslAnimBlendElementGroupRemoveAllAssociations(RslElementGroup *group);
 void RslAnimBlendElementGroupInit(RslElementGroup *group);
+void RslAnimBlendElementGroupUpdateAnimations(RslElementGroup *group, float timeDelta, bool update);
 // the second argument is the key of the name in LCS
 AnimBlendNodeData *RslAnimBlendElementGroupFindNode(RslElementGroup *group, const char *name);
 AnimBlendNodeData *RslAnimBlendElementGroupFindBone(RslElementGroup *group, uint32 bone);

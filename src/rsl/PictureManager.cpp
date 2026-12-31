@@ -1,6 +1,6 @@
 // The pictures: size and place of the frame buffers, their swap at the end of a frame, copy to the picture that is
 // shown, clearing (0x2D81A8-0x2D9BA8). All names ours, apart from the table's CreateOffscreenTextures
-#include "types.h"
+#include "picture.h"
 
 #define REG64(address) (*(volatile uint64 *)IOREG(address))
 #define GS_PMODE REG64(0x12000000)
@@ -50,9 +50,6 @@ struct sScreen { // 0x80 bytes, 0x60E4C0, used uncached
 
 // Lists for the GS, made with the assembler of the vector unit (0x386DC0-0x3878B0): registers with their numbers, value
 // first
-struct sGsRegister {
-	uint64 value, reg;
-};
 struct sGifTag {
 	uint64 loop : 15, eop : 1, : 30, prim : 1, primValue : 11, mode : 2, numRegs : 4;
 	uint64 reg0 : 4, : 60;

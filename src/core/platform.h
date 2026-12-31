@@ -79,7 +79,7 @@ typedef bool bool4;
 #define SYNC() asm volatile("sync") // waits until everything is written
 #define ENABLE_INTERRUPTS() asm volatile("ei")
 // what only the PC program has: a defined result where the original has none (value or return missing, index outside of
-// an array). List: notes/pc.md
+// an array)
 #define PC_ONLY(...)
 #define REPLAY(...) // see below
 #define WIDE_LAYOUT(wanted) (wanted)

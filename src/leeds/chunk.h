@@ -49,3 +49,4 @@ enum {
 	CHUNK_CAM = 0x43414D,
 	CHUNK_AREA = 0x41524541 /* "AREA" */
 };
+extern const char gLevelName[]; // 4b8038, "PS2", name ours: also used by CStreaming

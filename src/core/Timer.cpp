@@ -191,7 +191,6 @@ GetTimeInSeconds() // 0x2B5118
 	return milliseconds / 1000.0f;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint32 CTimer::m_snTotalTimePlayedInMilliseconds; // 0x488284, saved
 uint32 CTimer::m_FrameCounter; // 0x3D9B6C
 uint32 CTimer::m_snTimeInMilliseconds; // 0x3D9B70

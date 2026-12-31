@@ -187,3 +187,11 @@ struct sDisplayState { // name ours, size 0x2C; made at the first call (0x20C598
 	~sDisplayState(); // 0x20C890
 };
 sDisplayState *GetDisplayState(); // 0x20C9A8
+extern bool4 gbLighting; // MattRenderer.cpp
+extern bool4 gbLightAlphaEntities;
+extern RslRGBAReal AmbientLightColourForFrame;
+extern RslRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
+extern RslRGBAReal DirectionalLightColourForFrame;
+extern RslRGBAReal AmbientLightColour;
+extern RslRGBAReal DirectionalLightColour;
+extern uint32 gWorldDiffuse; // 0x3D9730

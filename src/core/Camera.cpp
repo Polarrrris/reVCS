@@ -20,14 +20,14 @@
 #include "filemgr.h"
 #include "frontend.h"
 #include "mblur.h"
-#include "entityext.h"
+#include "pools.h"
 #include "waterlevel.h"
 #include "ZoneCull.h"
 #include "particle.h"
 #include "timecycle.h"
+#include "inifile.h"
+#include "main.h"
 
-extern bool gbModelViewer; // 48A658
-extern bool gbWantToRestart; // 48A654 (Frontend)
 // TransformPointBreak of vu0.h without the break instruction
 #ifndef LCS_PC
 static inline void
@@ -50,7 +50,6 @@ TransformPointUnaligned(CVector &out, const CMatrix &m, const CVector &in)
 
 const char *GetLevelSplashScreen(int level);
 void LoadSplash(const char *name);
-extern bool gbLoadingSplash; // 0x486de4, Main.cpp
 
 // the comparisons need the index as an int32; CPhysical::ProcessShiftSectorList needs GetModelIndex() as an int16
 // abbreviate a few things

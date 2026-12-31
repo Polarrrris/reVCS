@@ -130,7 +130,6 @@ control/autopilotinl.h
 control/bridge.h
 control/carai.h
 control/carctrl.h
-control/carctrlext.h
 control/collective.h
 control/commands.h
 control/curves.h
@@ -238,6 +237,7 @@ core/frontend.h
 core/game.h
 core/general.h
 core/hsv.h
+core/inifile.h
 core/main.h
 core/menu.h
 core/menuitem.h
@@ -267,7 +267,6 @@ entities/Dummy.cpp
 entities/Entity.cpp
 entities/Physical.cpp
 entities/entity.h
-entities/entityext.h
 entities/physical.h
 leeds/ColourQuantizer.cpp
 leeds/DeviceManager.cpp
@@ -598,6 +597,7 @@ rsl/drawtarget.h
 rsl/rsl.h
 rsl/rsllib.h
 rsl/stages.h
+rsl/textureupload.h
 rsl/texturematrix.h
 rsl/vertexlist.h
 rsl/vufunction.h
@@ -635,6 +635,7 @@ skel/ps2/VideoDecoder.cpp
 skel/ps2/VoBuffer.cpp
 skel/ps2/libmc.h
 skel/ps2/movie.h
+skel/ps2/sifrpc.h
 skel/skeleton.h
 text/Messages.cpp
 text/Pager.cpp
@@ -674,6 +675,7 @@ vehicles/heli.h
 vehicles/newvehicles.h
 vehicles/plane.h
 vehicles/train.h
+vehicles/tracknode.h
 vehicles/vehicle.h
 weapons/BulletInfo.cpp
 weapons/Explosion.cpp

@@ -13,8 +13,8 @@
 #include "coronas.h"
 #include "render.h"
 #include "display.h"
+#include "lights.h"
 
-extern bool4 gbLighting;
 inline void
 SetLighting(bool on)
 {
@@ -111,7 +111,7 @@ CMattRenderer::RenderWater()
 		CVehicle *veh = pool->GetSlot(i);
 		if (veh &&
 			(veh->GetVehicleType() == VEHICLE_TYPE_BOAT || veh->GetVehicleType() == VEHICLE_TYPE_JETSKI ||
-				veh->pHandling->Flags & 0x800000))
+				veh->pHandling->Flags & HANDLING_AMPHIBIOUS))
 			veh->RenderWakes();
 	}
 	gbLighting = true;

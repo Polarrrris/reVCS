@@ -891,8 +891,8 @@ FillConstants(gfx::Constants *c, const sShaderStages &stages)
 		c->fadeColour[2] = f->b;
 		c->fade[0] = f->slope;
 		c->fade[1] = f->offset;
-		c->fade[2] = f->unk_18;
-		c->fade[3] = f->unk_1C;
+		c->fade[2] = f->smallest;
+		c->fade[3] = f->largest;
 	}
 	if (stages.skin && stages.skin->matrices[0]) {
 		c->bones = (const float *)stages.skin->matrices[0];

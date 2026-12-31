@@ -7,6 +7,7 @@
 #include "game.h"
 #include "chunkclassinfo.h"
 #include "effects.h"
+#include "weather.h"
 
 CBuilding::CBuilding()
 {

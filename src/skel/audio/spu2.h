@@ -1,5 +1,4 @@
 // The sound chip (SPU2) as far as the game uses it: 48 voices with ADPCM, pitch, envelope, volumes, interrupt address.
-// notes/audio.md
 #pragma once
 #include "audiotypes.h"
 

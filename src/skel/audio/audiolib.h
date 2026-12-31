@@ -1,5 +1,5 @@
 // The sound of the PS2 on the PC: what the game's program on the second processor (MODULES/CDSTREAM.IRX) and the sound
-// chip do. notes/audio.md No threads, no sound device, no clock of its own: time goes on only in AudioMix (and in calls
+// chip do. No threads, no sound device, no clock of its own: time goes on only in AudioMix (and in calls
 // that block on the PS2 too)
 #pragma once
 #include "audiotypes.h"

@@ -1,4 +1,4 @@
-// PedChat.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// PedChat.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "ped.h"
 #include "animation.h"
@@ -49,6 +49,7 @@
 #include "clock.h"
 #include "zones.h"
 #include "garages.h"
+#include "pedtalk.h"
 
 bool
 CPed::ServiceTalkingWhenDead()
@@ -156,7 +157,6 @@ CPed::Say(uint16 audio)
 	}
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 PedAudioData CommentWaitTime[58] = {
 	{ 500, 800, 500, 2, 3000, 0 },
 	{ 500, 800, 500, 2, 1000, 0 },

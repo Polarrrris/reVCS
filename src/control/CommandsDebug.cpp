@@ -2,8 +2,6 @@
 #include "formats.h"
 #include "commands.h"
 
-extern bool gbUnk48A660;
-
 // 27 LINE
 int32
 CRunningScript::CommandLine(int32 command)

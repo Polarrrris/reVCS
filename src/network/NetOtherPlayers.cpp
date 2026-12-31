@@ -8,8 +8,6 @@
 //! GUESS: nothing uses this any more, only its constructor is left
 base::cStringT<char> gUnk6EDE10("PSP build only");
 
-extern int32 unk_4891b0; // only ever written: 1 while things are removed that the other players know
-
 cNetOtherPlayer::~cNetOtherPlayer()
 {
 	while (m_states.size() != 0) {

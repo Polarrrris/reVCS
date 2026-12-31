@@ -937,9 +937,9 @@ public: // size 0x900 ok
 	virtual ~CPed();
 	virtual class CSector *WaitForCollision(); // vtable 0x58, name ours, 0x219A38
 	virtual bool MovesWithoutCollision() { return bMovesWithoutCollision; } // vtable 0x60, name ours, 0x476940
-	virtual void *GetFightObject(); // vtable 0x70, new (CPlayerPed: its own object at 0xCEC)
-	virtual void *unk_vt74(); // vtable 0x74, new
-	virtual void *GetFightAttackers(); // vtable 0x78, new
+	virtual cPedFight *GetFightObject(); // vtable 0x70, new (CPlayerPed: its own object at 0xCEC)
+	virtual cPedFight *unk_vt74(); // vtable 0x74, new
+	virtual cFightAttackers *GetFightAttackers(); // vtable 0x78, new
 	virtual void SetWeaponLockOnTarget(CEntity *); // vtable 0x7C, virtual now
 	// vtable 0x80; the parameter is new in VCS, name ours: this animation does not count for IsPlayingFullBodyAnim
 	virtual void SetMoveAnim(CAnimBlendAssociation *except = 0);
@@ -1411,10 +1411,11 @@ public: // size 0x900 ok
 	// 0x1FDA30, name ours: whether the state of the ped allows an animation of the script
 	bool CanPlayAnim(CAnimBlendAssociation *assoc);
 };
+bool IsPedPointerValid(CPed *ped);
 inline cPedFight *
 GetFight(CPed *ped)
 {
-	return (cPedFight *)ped->GetFightObject();
+	return ped->GetFightObject();
 }
 #include "wanted.h"
 // COP_BIKE: new, model 119, armed as COP_STREET
@@ -1452,7 +1453,7 @@ public: // size 0x18B0 ok (constructor of CPlayerPed), name ours: the fight syst
 	struct {
 		CVector pos;
 		CPed *ped;
-		uint8 unk_0 : 1;
+		uint8 bBehindObject : 1; // name ours
 		uint8 unk_1 : 1;
 	} m_safePositions[6];
 	CPed *m_pMeleeList[6]; // 0x1890 ok
@@ -1605,9 +1606,9 @@ public:
 	CVector GetInitialFreeAimPosition() const;
 	void Render();
 	// 0x78, 0x74, 0x70 .. of the vtable, names ours
-	void *GetFightObject();
-	void *unk_vt74();
-	void *GetFightAttackers();
+	cPedFight *GetFightObject();
+	cPedFight *unk_vt74();
+	cFightAttackers *GetFightAttackers();
 	void SetWeaponLockOnTarget(CEntity *);
 	void ProcessVehicleAim();
 	void SetMoveAnim(CAnimBlendAssociation *except = 0) {}

@@ -149,3 +149,4 @@ extern RslTexture *gpShadowCarTex, *gpShadowPedTex, *gpShadowHeliTex, *gpShadowB
 	*gpShadowExplosionTex, *gpShadowHeadLightsTex;
 extern RslTexture *gpOutline1Tex, *gpOutline2Tex, *gpOutline3Tex, *gpBloodPoolTex, *gpFootPrintTex, *gpReflectionTex,
 	*gpFightRingTex, *gpWalkDontTex, *gpPostShadowTex;
+extern CVector gCurrentViewOffs;

@@ -153,7 +153,7 @@ CPedVehicleAnim::ChooseAction(int32 action)
 			} else if (m_vehicle->CanPedJumpOutCar()) {
 				if (m_vehicle->m_vehType == VEHICLE_TYPE_HELI)
 					return VEHICLEACTION_JUMP_OUT_HELI;
-				if (m_vehicle->m_vehType == VEHICLE_TYPE_PLANE && !m_vehicle->IsSeaplane())
+				if (m_vehicle->m_vehType == VEHICLE_TYPE_PLANE && !m_vehicle->IsHovercraft())
 					return VEHICLEACTION_GET_OUT;
 				if (m_vehicle->m_vehType == VEHICLE_TYPE_CAR)
 					((CAutomobile *)m_vehicle)->SetDoorSwinging(DOOR_FRONT_LEFT);

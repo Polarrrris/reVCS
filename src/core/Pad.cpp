@@ -34,15 +34,15 @@
 #include "effects.h"
 #include "handling.h"
 #include "damagemanager.h"
+#include "inifile.h"
+#include "main.h"
+#include "display.h"
 
 #define CHEATED \
 	CStats::CheatedCount += 1000; \
 	CPad::bHasPlayerCheated = true
 
-extern bool gMultiplayerCheat1, gMultiplayerCheat2, gMultiplayerCheat3, gMultiplayerCheat4; // 3d02dc..3d02e8
 #include "cheatkeys.h"
-extern bool gGlassCarsCheat, gTopsyTurvyCheat;
-extern bool gbFastTime, gbBlackCars, gbPinkCars;
 
 CPad Pads[2];
 bool gbSlowMode = false; // 0x487A48
@@ -64,7 +64,6 @@ Abs(const int16 &x)
 {
 	return x < 0 ? -x : x;
 }
-extern bool gbLoadingSplash; // Main.cpp
 
 void
 ActivatePedThreat()
@@ -2094,7 +2093,6 @@ CPad::GetLeftStickY()
 	return NewState.LeftStickY;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CPad::bOldDisplayNoControllerMessage;
 bool CPad::bObsoleteControllerMessage; // 0x3D9CD4
 bool CPad::bDisplayNoControllerMessage; // 0x3D9CDC

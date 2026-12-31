@@ -286,7 +286,7 @@ WaterBlock::SetEnvMapFade(float a, float b, float c)
 {
 	if (m_pFade) {
 		m_pFade->SetRange(b, a, c, 0.0f);
-		m_pFade->SetTimes(0.0f, a);
+		m_pFade->SetLimits(0.0f, a);
 	}
 }
 

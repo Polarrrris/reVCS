@@ -50,3 +50,4 @@ public:
 	static float ShortCutDropOffOrientationForMission;
 	static bool MissionDropOffReadyToBeUsed;
 };
+extern char gPlayerModelName[]; // 0x487408 "plr", name ours: the clothes of the player

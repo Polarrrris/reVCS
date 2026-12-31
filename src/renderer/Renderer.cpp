@@ -31,7 +31,6 @@
 #include "picture.h"
 
 static void FindBuildingsWithEffects();
-extern int32 gVideoMemoryStart;
 
 bool DrawVertices2D(
 	uint32 type, uint32 flags, uint32 num, uint16 *indices, cVertex2D *vertices, int32 context, int32 inPixels);
@@ -60,12 +59,6 @@ struct sEntityOwner {
 struct CEntity7 : public CPhysical {
 	sEntityOwner *m_owner;
 }; // 0x160
-
-extern bool4 gbLighting;
-extern bool4 gbLightAlphaEntities;
-extern bool gbUseDepthOffset; // 0x489EB8, name ours, read by the geometry code (0x39F094)
-extern bool gbForceEnvOff;
-extern void *gpGlobalEnvironmentMap;
 
 #define LOD_DISTANCE 300.0f
 #define FADE_DISTANCE 20.0f
@@ -1097,7 +1090,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 				uint32 model;
 				if (direction == LOOKING_FORWARD || (model = ent->GetModelIndex(), model == MI_RHINO) ||
 					model == MI_COACH || model == MI_BUS || TheCamera.m_bInATunnelAndABigVehicle ||
-					direction == LOOKING_BEHIND && veh->pHandling->ModelFlags & HANDLING_UNKNOWN) {
+					direction == LOOKING_BEHIND && veh->pHandling->ModelFlags & HANDLING_NO1FPS_LOOK_BEHIND) {
 					ent->bNoBrightHeadLights = true;
 					return VIS_OFFSCREEN;
 				}

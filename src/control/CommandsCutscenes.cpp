@@ -116,5 +116,3 @@ CRunningScript::CommandSetExtraColourLightDir(int32 command)
 	CWeather::ExtraColourLightDir.Normalise();
 	return 0;
 }
-
-//@@TODO

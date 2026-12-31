@@ -1,4 +1,4 @@
-// EmergencyPed.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// EmergencyPed.cpp. Follows Vice City, adapted to the LCS code
 #include "tostring.h"
 #include "ped.h"
 #include "animation.h"

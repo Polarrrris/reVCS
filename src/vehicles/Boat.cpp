@@ -34,7 +34,6 @@
 #include "dmaudio.h"
 
 #define INVALID_ORIENTATION (-9999.99f)
-extern RslPixelData *gpWaterPixelData;
 
 static uint16 KeepWaterOutIndices[6];
 static cVertex3D KeepWaterOutVertices[4];

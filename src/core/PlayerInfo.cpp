@@ -323,7 +323,7 @@ CPlayerInfo::Process()
 					m_pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
 					m_pPed->m_pMyVehicle->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE) {
 					bool canJumpOut = m_pPed->m_pMyVehicle->CanPedJumpOutCar();
-					if (m_pPed->m_pMyVehicle->IsSeaplane() &&
+					if (m_pPed->m_pMyVehicle->IsHovercraft() &&
 						(canJumpOut || m_pPed->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.4f)) {
 						m_pPed->SetObjective(OBJECTIVE_LEAVE_CAR, m_pPed->m_pMyVehicle);
 					} else if (m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI ||

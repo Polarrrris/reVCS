@@ -25,3 +25,5 @@ public: // 0x40 bytes
 	static void RenderGunFlash(); // 0x3199A8
 };
 extern CWeaponEffects gCrossHair; // 0x6EDD30
+extern RslTexture *gpCrossHairTex;
+extern RslTexture *gpCrossHairTexFirstPerson;

@@ -12,7 +12,6 @@ float fWaterLightA = 96.0f, fWaterLightB = 10.0f, fWaterLightC = 90.0f; // names
 float fNoiseUVScale = 0.0125f;
 float fNoiseNormalScale = 0.2f;
 float fNoisePersistence = 0.8f;
-extern float fWaveWindOffset;
 
 CWaterSurface::CWaterSurface(float sizeX, float sizeY)
 {

@@ -10,11 +10,10 @@
 #include "general.h"
 #include "vehicle.h"
 #include "modelinfo.h"
-#include "entityext.h"
+#include "pools.h"
 #include "modelids.h"
 
 extern "C" void *memset(void *, int, size_t);
-extern RslPixelData *gpWaterWakePixelData;
 void PruneWakeTrail(CWakeTrail *trail); // 0x35AE48, a method of CWakeTrail or CBoat
 
 // a method of CWakeTrail in the original, by the addresses

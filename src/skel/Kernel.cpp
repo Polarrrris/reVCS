@@ -1,6 +1,7 @@
 // Kernel of the PS2: time, vertical blank, timers, semaphores, event flags, calls to the second processor. The game has
 // only one thread
 #include "skel.h"
+#include "sifrpc.h"
 extern "C" {
 typedef __builtin_va_list va_list_;
 int vprintf(const char *, va_list_);
@@ -373,11 +374,6 @@ sceKernelPollEventFlag(uint32 flag, uint32 bits, uint32 mode, uint32 *result) //
 
 // Calls to the programs of the second processor: done at once, but they take a little time, so loops that ask again and
 // again come to an end
-struct sceSifClientData {
-	int32 rpc[9];
-	void *serve;
-	int32 unk[2];
-};
 extern "C" {
 void
 sceSifInitRpc(uint32 mode)

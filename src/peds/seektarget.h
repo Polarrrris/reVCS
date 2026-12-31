@@ -234,3 +234,5 @@ int32 WillPointsMeet(const CVector &pos1, const CVector &speed1, const CVector &
 bool TestMeetingWithObstacle(tPlayerTarget *own, tPlayerTarget *obstacle, const CVector &dir, const CVector &pos,
 	const CVector &obstaclePos, float *time, CVector *point, int32 kind, float radius, float obstacleRadius,
 	float distance);
+extern const float gObstacleGroundOffset;
+extern const float gSeekReplaceDistance; // 0x4C79E4, name ours

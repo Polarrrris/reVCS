@@ -5,7 +5,7 @@
 #include "types.h"
 #include "vehicle.h"
 #include "ped.h"
-#include "carctrlext.h"
+#include "world.h"
 #include "collision.h"
 #include "handling.h"
 #include "modelinfo.h"
@@ -43,14 +43,6 @@ cVehicleDebug::Draw(uint32 what)
 	}
 }
 
-// The tail of tBoatHandlingData, see Buoyancy.cpp
-struct tBoatBuoyancyData {
-	float unk_0[16];
-	float fVolumeDistribution[3][3]; // 0x40, stern to bow, left to right
-	CVector dimMaxScale;  // 0x70, z is added
-	CVector dimMinScale;  // 0x80
-};
-
 // The 3x3 parts of the floater as flat boxes (cBuoyancy::PreCalcSetup); what drew them is gone
 void
 cVehicleDebug::DrawFloater()
@@ -61,12 +53,12 @@ cVehicleDebug::DrawFloater()
 	CVector dimMax = colModel->boundingBox.max;
 	CVector partMin, partMax;
 	if (mi && mi->m_pHandling->ModelFlags & HANDLING_IS_BOAT) {
-		dimMin.x *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.x;
-		dimMax.x *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.x;
-		dimMin.y *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.y;
-		dimMax.y *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.y;
-		dimMin.z += ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.z;
-		dimMax.z += ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.z;
+		dimMin.x *= mi->m_pBoatHandling->dimMinScale.x;
+		dimMax.x *= mi->m_pBoatHandling->dimMaxScale.x;
+		dimMin.y *= mi->m_pBoatHandling->dimMinScale.y;
+		dimMax.y *= mi->m_pBoatHandling->dimMaxScale.y;
+		dimMin.z += mi->m_pBoatHandling->dimMinScale.z;
+		dimMax.z += mi->m_pBoatHandling->dimMaxScale.z;
 	}
 	float stepX = (dimMax.x - dimMin.x) / 3.0f;
 	float stepY = (dimMax.y - dimMin.y) / 3.0f;
@@ -80,7 +72,7 @@ cVehicleDebug::DrawFloater()
 			partMax.y = partMin.y + stepY - borderY;
 			partMin.z = dimMax.z;
 			if (mi->m_pHandling->ModelFlags & HANDLING_IS_BOAT)
-				partMax.z = dimMax.z + ((tBoatBuoyancyData *)mi->m_pBoatHandling)->fVolumeDistribution[iy][ix];
+				partMax.z = dimMax.z + mi->m_pBoatHandling->fVolumeDistribution[iy][ix];
 		}
 }
 

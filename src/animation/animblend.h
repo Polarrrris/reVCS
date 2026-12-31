@@ -104,6 +104,9 @@ bool RslElementGroupDestroy(RslElementGroup *group);
 RslElementGroup *RslElementGroupForAllElements(
 	RslElementGroup *group, RslElement *(*callback)(RslElement *, void *), void *data);
 RslElement *ElementRemoveAnimFromSkinCB(RslElement *element, void *data);
+void RslElementGroupRender(RslElementGroup *group);
+RslTAnimAnimation *RslTAnimAnimationDestroy(RslTAnimAnimation *anim);
+int32 RslTAnimTreeUpdateMatrices(RslTAnimTree *tree);
 RslNode *RslNodeForAllChildren(RslNode *node, RslNode *(*callback)(RslNode *, void *), void *data);
 RslNode *RslNodeUpdateObjects(RslNode *node);
 extern "C" const char *GetNodeNodeName(RslNode *node); // no mangled name in the table

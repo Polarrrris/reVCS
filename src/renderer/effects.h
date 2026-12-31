@@ -1,6 +1,6 @@
 // 2d effects (lights, steam, sun glare) and what the drawing code of CEntity calls
 #pragma once
-#include "entityext.h"
+#include "animblend.h"
 #include "effect2d.h"
 #include "rgba.h"
 #include "clock.h"

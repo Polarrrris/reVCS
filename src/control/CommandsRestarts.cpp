@@ -42,5 +42,3 @@ CRunningScript::CommandOverrideNextRestart(int32 command)
 	CRestart::OverrideNextRestart(CVector(x, y, z), GET_FLOAT_PARAM(3));
 	return 0;
 }
-
-//@@TODO

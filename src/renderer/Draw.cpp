@@ -31,7 +31,6 @@ CDraw::CalculateAspectRatio()
 	return ms_fAspectRatio;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint8 CDraw::FadeRed; // 0x3D5410
 uint8 CDraw::FadeGreen; // 0x3D5411
 uint8 CDraw::FadeBlue; // 0x3D5412

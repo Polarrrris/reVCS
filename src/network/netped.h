@@ -1050,3 +1050,4 @@ QuadType()
 {
 	return (void *)QuadType;
 }
+extern int32 unk_4891b0; // only ever written: 1 while things are removed that the other players know

@@ -909,6 +909,5 @@ MainMemoryFree2(void *p)
 	cMainMemoryManager::Instance()->Free(p);
 } // 0x150FE8
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 base::cMemoryManager::ms_numMovedBlocks; // 0x3D9CA0
 sMovedBlock base::cMemoryManager::ms_movedBlocks[256]; // 0x660BC0

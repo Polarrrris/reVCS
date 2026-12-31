@@ -1,4 +1,4 @@
-// Ped.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// Ped.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "tinyxml.h"
 #include "ped.h"
@@ -22,8 +22,9 @@
 #include "population.h"
 #include "fire.h"
 #include "pickups.h"
+#include "gamelogic.h"
+#include "tracknode.h"
 
-extern char gPlayerModelName[]; // 0x487408, name ours
 extern "C" void FlushCache(int32 mode);
 #include "phones.h"
 #include "accident.h"
@@ -408,7 +409,7 @@ CPed::CPed(uint32 pedType)
 	m_bNailedToSubwayTracks = 0;
 	m_nHitsBeforeNoise = 0;
 	m_lastComment = -1;
-	((cFightAttackers *)GetFightAttackers())->SetOwner(this);
+	GetFightAttackers()->SetOwner(this);
 	m_vecLastPosOutOfWalls = CVector(0.0f, 0.0f, 0.0f);
 	m_vecLastHoldPosOutOfWalls = CVector(0.0f, 0.0f, 0.0f);
 	if (CDarkel::FrenzyOnGoing() && CPopulation::m_AllRandomPedsThisType != -1 &&
@@ -455,7 +456,7 @@ CPed::LeaveVehicleAtOnce() // 0x1EE730
 
 CPed::~CPed()
 {
-	((cPedFight *)GetFightObject())->Release(this);
+	GetFightObject()->Release(this);
 	if (m_pGripEntity)
 		m_pGripEntity->CleanUpOldReference(&m_pGripEntity);
 	LeaveVehicleAtOnce();
@@ -2096,7 +2097,7 @@ CPed::ProcessControl()
 	}
 
 	TalkInFight();
-	((cFightAttackers *)GetFightAttackers())->Update();
+	GetFightAttackers()->Update();
 	if (doFightAI) {
 		cPedFightAI *fight = &m_fight;
 		fight->GetKeys(this, &fightKeys);
@@ -7813,7 +7814,7 @@ CPed::SeekCar()
 						(m_vehDoor == CAR_DOOR_LF && vehToSeek->pDriver ||
 							m_vehDoor == CAR_DOOR_RF &&
 								(vehToSeek->GetPassenger(0) ||
-									vehToSeek->pHandling->ModelFlags & HANDLING_MODEL_UNK14 && vehToSeek->pDriver) ||
+									vehToSeek->pHandling->ModelFlags & HANDLING_MIDDLE_SEAT && vehToSeek->pDriver) ||
 							m_vehDoor == CAR_DOOR_LR && vehToSeek->GetPassenger(1) ||
 							m_vehDoor == CAR_DOOR_RR && vehToSeek->GetPassenger(2)))
 						carJack = true;
@@ -10108,11 +10109,6 @@ RemoveScriptAnimBlock(int32 id)
 {
 }
 
-struct CTrackNode {
-	float x, y, z, t;
-}; // names ours, was CTrainNode; there are no trains in VCS
-CTrackNode *GetNearestTrackNode(CVector pos);
-
 void
 CPed::NailToSubwayTracks()
 {
@@ -11582,6 +11578,5 @@ CPed::CanReach(CPed *other) // 0x21A158
 	return other->IsNotFlyingAbove(GetMatrix().pz);
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool CPed::unk_3d4e84; // 0x3D4E84
 bool CPed::bPedCheat3; // 0x3D4E90

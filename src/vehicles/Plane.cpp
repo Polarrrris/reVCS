@@ -20,10 +20,9 @@
 #include "heap.h"
 #include "render.h"
 #include "game.h"
+#include "inifile.h"
 enum { PLANE_POS_LIGHT_LEFT, PLANE_POS_LIGHT_RIGHT, PLANE_POS_LIGHT_TAIL };
 #define MEMID_WORLD 2
-
-extern bool gbHidePlaneTrails;
 
 CPlaneData *CPlane::mspInst = nil;
 

@@ -15,6 +15,8 @@
 #include "timer.h"
 #include "weather.h"
 #include "world.h"
+#include "inifile.h"
+#include "rubbish.h"
 extern "C" size_t strlen(const char *s);
 #include "cranes.h"
 #include "escalator.h"
@@ -22,10 +24,8 @@ extern "C" size_t strlen(const char *s);
 #include "pools.h"
 #include "streaming.h"
 #include "worldstream.h"
-extern RslTexture *gpRubbishTexture[4];
 static float maxUpdateDists[6] = { 100.0f, 1500.0f, 400.0f, 100.0f, 2000.0f, 1500.0f };
 int32 gScrollBarConcertState = 0; // 0x487048, set by the script command 1263, name ours
-extern bool gbHidePlaneTrails;  // 0x48A678, Plane.cpp
 
 enum { SCROLL_HYMAN_MEMORIAL }; // name ours, the only type
 

@@ -25,7 +25,6 @@
 #include "playerinfo.h"
 #include "radar.h"
 #include "game.h"
-#include "entityext.h"
 #include "script.h"
 #include "debug.h"
 #include "palette.h"

@@ -112,3 +112,6 @@ public: // size 0x8B0 (operator new in DoPlaneGenerationAndRemoval)
 	static bool AreWeInNoBigPlaneZone(); // 0x3F8EB8
 	static void DoPlaneGenerationAndRemoval(); // 0x3F8FF0
 };
+extern float fPlane977TailAngle; // these three in Airplane.cpp
+extern int16 HARRIER_NOZZLE_ROTATE_LIMIT; // 0x48A238, 5000, name as in San Andreas
+extern int16 HARRIER_NOZZLE_SWITCH_LIMIT;

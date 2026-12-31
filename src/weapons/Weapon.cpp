@@ -1,4 +1,4 @@
-// Weapon.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// Weapon.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "ped.h"
 #include "animation.h"
@@ -3153,7 +3153,6 @@ IsProjectileObject(CObject *object)
 
 float fHunterAimingAngle = 30.0f; // 0x3D715C
 float fSeaSparrowAimingAngle = 10.0f; // 0x3D7160
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 float fReloadAnimSampleFraction[5] = { 0.5f, 0.7f, 0.75f, 0.75f, 0.7f }; // 0x3939F8
 // clang-format on
 bool CWeapon::bPhotographHasBeenTaken; // 0x3D9CFC

@@ -1,7 +1,7 @@
 // Switches and factors for the developers, all in one file of the original (0x48A618-0x48A683); its functions are not
 // in the game. Name of the file after CIniFile, whose two factors are the last ones
 #include "types.h"
-#include "carctrlext.h"
+#include "inifile.h"
 
 bool gbFastTime = false; // 0x3D91F0
 bool gbEmergencyVehiclesEnabled = true; // 0x3D91F4

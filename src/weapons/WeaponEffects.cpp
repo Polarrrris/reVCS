@@ -17,8 +17,6 @@
 #include "math_vu.h"
 #include "picture.h"
 
-extern RslRaster *gpFlame5Raster;
-
 static float gfRedScreen = -1.0f; // name ours: a red screen that fades out. Nothing in the game ever starts it
 static bool gbGunFlash = false;  // 0x4883D8, name ours
 static int32 gbGunFlashMirrored = false; // 0x4883DC, name ours

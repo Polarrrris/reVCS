@@ -3,7 +3,6 @@
 #include "preferences.h"
 #include "pad.h"
 
-extern bool gbControllerMessageShown;
 void RsSetScreenOffset(int32 x, int32 y);
 
 cScreenPosMenuItem::cScreenPosMenuItem()

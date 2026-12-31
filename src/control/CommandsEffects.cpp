@@ -1,8 +1,6 @@
 // Commands of the scripts: Effects. See Script.cpp for the table
 #include "commands.h"
 
-extern int32 gScrollBarConcertState; // 0x487048, name ours, read at 0x2447E4
-
 // 13C ADD_EXPLOSION
 int32
 CRunningScript::CommandAddExplosion(int32 command)

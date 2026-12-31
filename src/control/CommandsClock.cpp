@@ -1,6 +1,5 @@
 // Commands of the scripts: Clock. See Script.cpp for the table
 #include "commands.h"
-extern bool gbClockStopped; // Game.cpp
 
 // 5A GET_TIME_OF_DAY
 int32

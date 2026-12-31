@@ -24,6 +24,7 @@ enum {
 	MAX_UPSIDEDOWN_CAR_CHECKS = 6,
 	MAX_STUCK_CAR_CHECKS = 16
 };
+enum { SCRIPT_HANDLE_EMPIRE = 0x800000, SCRIPT_HANDLE_BUILDING = 0x1000000 }; // names ours: the pool of a handle
 enum { CLEANUP_UNUSED, CLEANUP_CAR, CLEANUP_CHAR, CLEANUP_OBJECT };
 
 struct intro_script_rectangle { // 0x18
@@ -496,3 +497,6 @@ MakeLowerCase(char *str) // name ours; the loop stands in every command that rea
 	}
 }
 extern int32 gScriptsFile; // 3cf0f0
+extern bool gPlayerWasted; // 0x487424, name ours, read at 0x3B5160
+extern int32 gUnk487414;
+extern const tScriptCommand ScriptCommands[]; // ScriptTable.cpp

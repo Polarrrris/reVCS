@@ -94,7 +94,7 @@ CCarGenerator::DoInternalProcessing()
 		pVehicle->bExtendedRange = true;
 	} else {
 		z = m_vecPos.z;
-		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(mi))->m_flags & 0x40)
+		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(mi))->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 			groundFound = true;
 		else if (z == -100.0f || z <= -250.0f) {
 			start.x = m_vecPos.x;

@@ -11,19 +11,8 @@
 #include "frontend.h"
 #include "menu.h"
 #include "cdfile.h"
+#include "sifrpc.h"
 
-extern "C" { // Sony's SIF RPC library
-void sceSifInitRpc(uint32 mode);
-int32 sceSifBindRpc(void *client, uint32 number, uint32 mode);
-int32 sceSifCallRpc(void *client, uint32 command, uint32 mode, void *send, int32 sendSize, void *receive,
-	int32 receiveSize, void *endFunc, void *endParam);
-}
-// Sony's structure, only `serve` is used here
-struct sceSifClientData {
-	uint8 unk_0[0x24];
-	void *serve;
-	uint8 unk_28[8];
-};
 struct tRpcBuffer {
 	int32 data[16];
 } __attribute__((aligned(64)));

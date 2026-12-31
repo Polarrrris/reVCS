@@ -30,7 +30,7 @@
 #include "pedmisc.h"
 #include "pedfight.h"
 #include "zones.h"
-#include "carctrlext.h"
+#include "inifile.h"
 
 #define MIN_CREATION_DIST 35.0f // not for the start of the game (see GeneratePedsAtStartOfGame)
 #define MAX_CREATION_DIST 60.0f
@@ -1729,5 +1729,4 @@ CPopulation::PlaceCouple(ePedType manType, int32 man, ePedType womanType, int32 
 	CVisibilityComponents::SetElementGroupAlpha((RslElementGroup *)womanPed->m_rslObject, 0);
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 CPopulation::NumMiamiViceCops; // 0x3D7CF0

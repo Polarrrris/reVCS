@@ -135,7 +135,6 @@ cRelocatableChunk::ReleaseRelocations(sChunkHeader *header)
 
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 base::cRelocatableChunkClassInfo *base::gChunkClasses[32]; // 0x42CC40
 void *base::gChunkFunctions[64]; // 0x42CCC0
 

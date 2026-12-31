@@ -1,4 +1,4 @@
-// PlayerPed.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// PlayerPed.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "netped.h"
 #include "ped.h"
@@ -52,6 +52,8 @@
 #include "zones.h"
 #include "garages.h"
 #include "game.h"
+#include "inifile.h"
+#include "fluff.h"
 
 int32 idleAnimBlockIndex = 0; // 0x3D902C
 int32 unk_486F74 = 0; // not used
@@ -61,7 +63,6 @@ static float attackButtonDecay = 0.94f; // 0x3D9050, name ours
 void AnimBlockRemoved(int32 animBlock); // 0x18A0F8, empty
 CPad *GetPadFromPlayer(CPlayerPed *);
 void VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x2161F8
-extern bool gbDeletingObject; // 0x4873F0, Fluff.cpp
 inline bool
 CPlayerPed::HasTarget()
 {
@@ -69,7 +70,6 @@ CPlayerPed::HasTarget()
 	bool hasTarget = m_pPointGunAt != nil;
 	return hasTarget || !CGame::nastyGame && m_pLastTarget;
 }
-extern bool4 gbOldFightSystem;
 
 static inline bool
 HasDriveByWeapon(CPed *ped) // name ours
@@ -126,7 +126,7 @@ CPlayerPed::CPlayerPed(int32 model)
 	for (int i = 0; i < 6; i++) {
 		m_pFight->m_safePositions[i].pos = CVector(0.0f, 0.0f, 0.0f);
 		m_pFight->m_safePositions[i].ped = NULL;
-		m_pFight->m_safePositions[i].unk_0 = false;
+		m_pFight->m_safePositions[i].bBehindObject = false;
 	}
 	for (int i = 0; i < 6; i++)
 		m_pFight->m_pMeleeList[i] = NULL;
@@ -140,7 +140,7 @@ CPlayerPed::CPlayerPed(int32 model)
 	m_nAimAgainFrames = 0;
 	//! @bug bAttackPointsSearched is set only in FindNewAttackPoints: the first time it is what the memory held
 	PC_ONLY(bAttackPointsSearched = false;)
-	((cFightAttackers *)GetFightAttackers())->SetOwner(this);
+	GetFightAttackers()->SetOwner(this);
 	SetFightStyles();
 	InitAimPriorities(this);
 }
@@ -2216,13 +2216,13 @@ CPlayerPed::FindNewAttackPoints()
 				m_pFight->m_safePositions[i].pos.y = 0.0f;
 				m_pFight->m_safePositions[i].pos.z = 0.0f;
 				m_pFight->m_safePositions[i].ped = nil;
-				m_pFight->m_safePositions[i].unk_0 = false;
+				m_pFight->m_safePositions[i].bBehindObject = false;
 			}
 		} else {
 			m_pFight->m_safePositions[i].pos.x = 0.0f;
 			m_pFight->m_safePositions[i].pos.y = 0.0f;
 			m_pFight->m_safePositions[i].pos.z = 0.0f;
-			m_pFight->m_safePositions[i].unk_0 = false;
+			m_pFight->m_safePositions[i].bBehindObject = false;
 		}
 	}
 	int32 numFound = 0;
@@ -2278,7 +2278,7 @@ CPlayerPed::FindNewAttackPoints()
 		attackerPos = entAttackPoint - dirTowardsUs; // to make cop farther from us
 		CPedPlacement::FindZCoorForPed(&attackerPos, false);
 		if (CPedPlacement::IsPositionClearForPed(attackerPos)) {
-			m_pFight->m_safePositions[numFound].unk_0 = true; // behind an object
+			m_pFight->m_safePositions[numFound].bBehindObject = true; // behind an object
 			m_pFight->m_safePositions[numFound].pos = attackerPos;
 			numFound++;
 		}
@@ -2300,7 +2300,7 @@ CPlayerPed::FindNewAttackPoints()
 			numTries++;
 			if (CPedPlacement::IsPositionClearForPed(attackerPos)) {
 				m_pFight->m_safePositions[i].pos = attackerPos;
-				m_pFight->m_safePositions[i].unk_0 = false;
+				m_pFight->m_safePositions[i].bBehindObject = false;
 				i++;
 				numTries = 0;
 			}
@@ -2318,7 +2318,7 @@ CPlayerPed::FindNewAttackPoints()
 			CPedPlacement::FindZCoorForPed(&attackerPos, false);
 			if (CPedPlacement::IsPositionClearForPed(attackerPos)) {
 				m_pFight->m_safePositions[i].pos = attackerPos;
-				m_pFight->m_safePositions[i].unk_0 = false;
+				m_pFight->m_safePositions[i].bBehindObject = false;
 				i++;
 				numTries = 0;
 			}
@@ -2721,7 +2721,7 @@ CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
 	return false;
 }
 
-void *
+cPedFight *
 CPlayerPed::GetFightObject()
 {
 	if (gbOldFightSystem)
@@ -2729,7 +2729,7 @@ CPlayerPed::GetFightObject()
 	return &m_pFight->m_fight;
 }
 
-void *
+cPedFight *
 CPlayerPed::unk_vt74()
 {
 	if (gbOldFightSystem)
@@ -2737,7 +2737,7 @@ CPlayerPed::unk_vt74()
 	return &m_pFight->m_fight;
 }
 
-void *
+cFightAttackers *
 CPlayerPed::GetFightAttackers()
 {
 	return &m_pFight->m_attackers;

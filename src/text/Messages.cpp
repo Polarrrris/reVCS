@@ -9,7 +9,6 @@
 #include "pad.h"
 #include "main.h"
 #include "onscreentimer.h"
-extern float BigMessageInUse[CHud::NUMBIGMESSAGES]; // 6ede28, in Hud.cpp
 
 extern "C" int sprintf(char *str, const char *format, ...);
 extern "C" size_t strlen(const char *str);

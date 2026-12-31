@@ -13,8 +13,6 @@
 #include "dmaudio.h"
 #include "world.h"
 
-extern RslTexture *gpRainDropTex;
-
 static bool startStreamAfterRain = false;
 static float Windyness[] = {
 	0.25f, // WEATHER_SUNNY
@@ -629,5 +627,4 @@ CWeather::AddBeastie()
 	CParticle::AddParticle(PARTICLE_BEASTIE, pos, CVector(0.0f, 0.0f, 0.0f));
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 CVector CWeather::ExtraColourLightDir; // 0x633CC0

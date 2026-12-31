@@ -2,7 +2,6 @@
 #include "tostring.h"
 #include "ped.h"
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 CPedType **CPedType::ms_apPedType; // 0x48A038
 
 void

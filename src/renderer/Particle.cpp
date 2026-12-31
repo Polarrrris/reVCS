@@ -19,6 +19,7 @@
 #include "audioscriptobject.h"
 #include "main.h"
 #include "stats.h"
+#include "lights.h"
 
 #define MAX_PARTICLES_ON_SCREEN 750
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -139,12 +140,9 @@ float CParticle::m_CosTable[SIN_COS_TABLE_SIZE];
 static int32 Randomizer = 0; // 3d4ce0
 int32 unk_486D6C = 0; // not used
 int32 unk_486D70 = 1; // not used
-extern bool4 gbLighting; // 0x4864c8
 
 // Buffers of the commands for the GS, see Sprite.cpp
 #include "display.h"
-extern int32 gFans2D; // 3d71f0, DrawImmediate.cpp: set to 1 while the particles are drawn
-extern int32 gClipping2D; // 3d71ec, DrawImmediate.cpp: set for the smoke types
 
 CParticle::CParticle() {} // 0x1CC6A8
 

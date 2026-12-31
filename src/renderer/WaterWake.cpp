@@ -8,7 +8,6 @@
 #include "waterlevel.h"
 
 extern "C" void *memset(void *, int, size_t);
-extern RslPixelData *gpBoatWakePixelData;
 
 float gWaterWakeSpeedDampingXY = 0.9f; // 0x486048
 float gWaterWakeEdgeSpeedDamping = 0.4f; // 0x48604C

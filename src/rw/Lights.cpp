@@ -19,7 +19,6 @@
 #define NEW_LIGHT(type) new RslLight(type) // not through RslLightCreate: LightsCreate matches only this way
 #endif
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 bool4 gbLighting = BOOL4(false); // 0x3D0B38
 bool4 gbLightAlphaEntities = BOOL4(false); // 0x4864CC, name ours: another ambient light (Lights.cpp 0x1A750C)
 RslLight *pAmbient = nil; // 3d0b3c
@@ -392,6 +391,5 @@ PSPLightsForElement(RslElement *element, bool unk)
 		AndysTurnOffTheLights();
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint32 gWorldDiffuse; // 0x3D9730
 int32 LightStrengths[NUMEXTRADIRECTIONALS]; // 40a1c0

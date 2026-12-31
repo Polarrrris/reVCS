@@ -9,6 +9,7 @@
 #include "text.h"
 #include "timer.h"
 #include "memorycard.h"
+#include "inifile.h"
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" char *strcat(char *dst, const char *src);
 extern "C" int strncmp(const char *a, const char *b, size_t n);
@@ -27,7 +28,6 @@ int32 gCardState = CARDSTATE_NONE; // 0x4818B4
 bool gbFormatWaiting = false; // 0x4818B8
 bool gbSaveWaiting = false; // 0x4818BC
 bool gbDeleteWaiting = false; // 0x4818C0
-extern bool gbCardBusy;
 
 // A macro, not an inline: only so the addresses of the names stay in registers as in the original
 #define IsPageOpen(name) (strncmp(cMenu::Instance()->GetPageWithFocus()->m_name.c_str(), name, strlen(name)) == 0)

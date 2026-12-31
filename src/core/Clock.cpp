@@ -2,8 +2,7 @@
 #include "timer.h"
 #include "game.h"
 #include "stats.h"
-
-extern bool gbFastTime;
+#include "inifile.h"
 
 // 0x1F8760
 void

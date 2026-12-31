@@ -206,5 +206,4 @@ CColStore::DoScriptsWantThisIn(int32 slot, const CVector &pos)
 	return false;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 CColModel nullCollision; // 0x3DF510

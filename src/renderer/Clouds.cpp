@@ -11,6 +11,7 @@
 #include "weather.h"
 #include "game.h"
 #include "texlist.h"
+#include "display.h"
 
 #define SMALLSTRIPHEIGHT 4.0f
 #define HORIZSTRIPHEIGHT 32.0f
@@ -27,7 +28,6 @@ CRGBA CClouds::ms_colourTop;
 CRGBA CClouds::ms_colourBottom;
 CRGBA CClouds::ms_colourBkGrd;
 // 0 while RenderBackground works, 1 otherwise. Defined in another file; the real name is not known.
-extern int32 gHalfColours2D; // 3d71c0, DrawImmediate.cpp
 
 static float LowCloudsX[12] = { 1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f };
 static float LowCloudsY[12] = { 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f };
@@ -448,5 +448,3 @@ CClouds::RenderHorizon()
 	}
 	REPLAY(ReplayKey(0);)
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)

@@ -1,5 +1,5 @@
-// Pads, keyboard and mouse (SDL2) as the pad of the PS2: the game reads the same data as from libpad. Default keys:
-// notes/controls.md
+// Pads, keyboard and mouse (SDL2) as the pad of the PS2: the game reads the same data as from libpad. The default
+// keys stand in SdlInput.cpp
 #pragma once
 #include <stdint.h>
 #include "window.h"

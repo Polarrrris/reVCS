@@ -14,7 +14,6 @@
 #include "timer.h"
 #include "stlalgo.h"
 
-extern cNetMessageType gNetMsgGameState, gNetMsgAckEntityCreate; // 0x710CD8, 0x6EE280
 void LuaRenameStates(int32 player, int32 number, int32 newPlayer, int32 newNumber); // 0x42BEB8
 
 // A ped of another player. The VCS of this console has nothing of it any more
@@ -60,8 +59,6 @@ struct tNetAckEntityMessage : public tNetMessageStart {
 	{
 	}
 };
-
-extern int32 unk_4891b0; // only ever written: 1 while things are removed that the other players know
 
 cNetGroup::cNetGroup(int32 id) : m_id(id), m_numBytes(0), unk_8(0) {}
 

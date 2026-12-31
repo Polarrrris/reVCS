@@ -1671,7 +1671,6 @@ cMusicStreamer::Init()
 {
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 // clang-format off
 const int32 aRadioStartPos[30] = {
 	1000000, 15000000, 22000000, 6000000, 19000000, 33000000, 18000000, 26000000, 2000000, 14000000, 29000000, 10000000,

@@ -45,13 +45,6 @@ void AreaCallback(cUmdRequest *request); // 0x2413F8, names of these ours
 void SectorCallback(cUmdRequest *request); // 0x241440
 void ScaleV4(RslV4 *v, float scale); // 0x2BB658, names of these ours
 void SetTextureScale(float u, float v); // 0x1FE3C8
-class cGuList {
-public:
-	int32 unk_0[6];
-	cGuList();
-}; // 0x192E80
-extern float gMipmapBias, gMipmapBiasOpaque, gMipmapBiasTransparent; // 0x3D940C, names ours
-extern uint32 gWorldDiffuse; // 0x3D9730
 static uint32 gWorldAmbient; // 0x3D98A4
 inline int32
 ClampInt(int32 v, int32 low, int32 high)
@@ -93,7 +86,6 @@ SetDiffuse(uint8 r, uint8 g, uint8 b)
 }
 static const float FLT_MAX = 3.402823466e+38f; // 0x4ADB9C
 enum { GU_NEVER, GU_ALWAYS, GU_EQUAL, GU_NOTEQUAL, GU_LESS, GU_LEQUAL, GU_GREATER, GU_GEQUAL };
-extern CVector gCurrentViewOffs;
 
 #define SECTOR_WIDTH (125.0f)
 #define SECTOR_HEIGHT (108.25f)

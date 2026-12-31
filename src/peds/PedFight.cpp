@@ -1,4 +1,4 @@
-// PedFight.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// PedFight.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "ped.h"
 #include "animation.h"
@@ -56,7 +56,6 @@
 #include "newvehicles.h"
 #include "pedfight.h"
 
-extern const CVector aStrikeWeaponOffset[WEAPONTYPE_TOTALWEAPONS];
 extern "C" void FlushCache(int32);
 bool unk_199b68(CPed *ped); // a ped of a mission with one of certain models
 int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
@@ -216,17 +215,17 @@ CannotBeHitInFight(CPed *ped)
 	return ped->bCannotBeHitInFight;
 }
 
-void *
+cPedFight *
 CPed::GetFightObject()
 {
 	return &m_fight;
 } // 0x1D0180
-void *
+cPedFight *
 CPed::unk_vt74()
 {
 	return &m_fight;
 } // 0x1D0188
-void *
+cFightAttackers *
 CPed::GetFightAttackers()
 {
 	return &m_attackers;
@@ -1581,7 +1580,7 @@ CPed::FightHitPed(
 		} else {
 			ped->ReactToAttack(this);
 			if (!ped->InVehicle()) {
-				((cFightAttackers *)GetFightAttackers())->Force(ped);
+				GetFightAttackers()->Force(ped);
 				if (push != CVector(0.0f, 0.0f, 0.0f)) {
 					ped->bIsStanding = false;
 					ped->ApplyMoveForce(push);
@@ -2958,15 +2957,6 @@ CPed::KillPedWithCar(CPhysical *entity, float impulse)
 		RegisterThreatWithGangPeds(car->pDriver);
 }
 
-// the virtual functions that CQuad adds to CAutomobile (vtable 0x491AC0), until they are in newvehicles.h
-class CQuadVirtuals : public CQuad {
-public:
-	CQuadVirtuals();
-	virtual void unk_vtE0(); // 0x401C90
-	virtual void unk_vtE4(); // 0x401CB8
-	virtual void ProcessRider(CPed *rider, int32 unk); // 0x4027A0
-};
-
 static inline CAnimBlendAssociation *
 GetRiderAnim(CPed *ped, AnimationId anim)
 {
@@ -3476,7 +3466,7 @@ CPed::DriveVehicle()
 	else if (m_pMyVehicle->m_vehType == VEHICLE_TYPE_JETSKI)
 		DriveJetSki();
 	else if (m_pMyVehicle->m_vehType == VEHICLE_TYPE_QUAD)
-		((CQuadVirtuals *)m_pMyVehicle)->ProcessRider(this, 0);
+		((CQuad *)m_pMyVehicle)->ProcessRider(this, 0);
 	else if (m_pMyVehicle->pDriver->IsPlayer())
 		DriveCar();
 }
@@ -3526,7 +3516,6 @@ CPed::CanStrikeLockonTarget() const
 	return false;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 extern const uint16 aHitSounds[17][10] = {
 	{ 37, 46, 41, 41, 46, 46, 40, 41, 43, 40 },
 	{ 46, 46, 46, 46, 37, 47, 37, 38, 43, 38 },

@@ -6,8 +6,6 @@
 #include "netped.h"
 #include "multiplayer.h"
 
-extern int32 gUnk487414;
-
 // 3C8 RETURN_FALSE_1569
 // name: Sanny Builder library
 int32

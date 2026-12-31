@@ -17,8 +17,6 @@
 #define WATERCANNON_GRAVITY 0.009f
 #define WATERCANNON_LIFETIME 150
 
-extern RslRaster *gpFireHoseRaster;
-
 uint16 WaterCannonIndexList[WATERCANNONINDEXES];
 cVertex3D WaterCannonVertices[WATERCANNONVERTS] __attribute__((aligned(16)));
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];

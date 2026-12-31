@@ -19,15 +19,6 @@ static float fWaterNormalFlatten = 2.0f;
 
 #define NUM_STEPS 2.0f // a member in LCS
 
-// The tail of tBoatHandlingData (0x90 bytes in VCS): handling.h of the vehicles group does not have it yet, see
-// notes/shared.md
-struct tBoatBuoyancyData {
-	float unk_0[16];
-	float fVolumeDistribution[3][3]; // 0x40, stern to bow, left to right; tables in this file in LCS
-	CVector dimMaxScale;  // 0x70, z is added
-	CVector dimMinScale;  // 0x80
-};
-
 bool
 cBuoyancy::ProcessBuoyancy(CPhysical *phys, float buoyancy, CVector *point, CVector *impulse)
 {
@@ -59,13 +50,13 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 	m_dimMin = colModel->boundingBox.min;
 	m_dimMax = colModel->boundingBox.max;
 
-	if (mi && mi->m_pHandling->ModelFlags & 0x8000000) {
-		m_dimMin.x *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.x;
-		m_dimMax.x *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.x;
-		m_dimMin.y *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.y;
-		m_dimMax.y *= ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.y;
-		m_dimMin.z += ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMinScale.z;
-		m_dimMax.z += ((tBoatBuoyancyData *)mi->m_pBoatHandling)->dimMaxScale.z;
+	if (mi && mi->m_pHandling->ModelFlags & HANDLING_IS_BOAT) {
+		m_dimMin.x *= mi->m_pBoatHandling->dimMinScale.x;
+		m_dimMax.x *= mi->m_pBoatHandling->dimMaxScale.x;
+		m_dimMin.y *= mi->m_pBoatHandling->dimMinScale.y;
+		m_dimMax.y *= mi->m_pBoatHandling->dimMaxScale.y;
+		m_dimMin.z += mi->m_pBoatHandling->dimMinScale.z;
+		m_dimMax.z += mi->m_pBoatHandling->dimMaxScale.z;
 	}
 
 	m_step.x = (m_dimMax.x - m_dimMin.x) / NUM_STEPS;
@@ -243,7 +234,7 @@ cBuoyancy::ProcessBuoyancyBoat(CVehicle *veh, float buoyancy, CVector *point, CV
 				FindWaterLevelNorm(m_positionZ, &waterLevel, &waterPosition, &waterNormal);
 				waterNormal = 1.0f / (fWaterNormalFlatten + 1.0f) *
 					(fWaterNormalFlatten * CVector(0.0f, 0.0f, 1.0f) + waterNormal);
-				fVolMultiplier = ((tBoatBuoyancyData *)mi->m_pBoatHandling)->fVolumeDistribution[iy][ix];
+				fVolMultiplier = mi->m_pBoatHandling->fVolumeDistribution[iy][ix];
 				if (waterPosition != FLOATER_ABOVE_WATER) {
 					float upImpulse = volDiv * SimpleSumBuoyancyData(waterLevel, waterPosition);
 					upImpulse = upImpulse * m_buoyancy * CTimer::GetTimeStep();

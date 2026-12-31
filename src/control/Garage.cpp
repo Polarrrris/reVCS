@@ -10,7 +10,8 @@
 #include "messages.h"
 #include "particle.h"
 #include "general.h"
-#include "entityext.h"
+#include "game.h"
+#include "world.h"
 #include "script.h"
 #include "newvehicles.h"
 #include "plane.h"
@@ -47,9 +48,7 @@
 #define SQR(x) ((x) * (x))
 
 extern int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS]; // 0x48A688
-extern int32 hGarages;
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 // negative: models that VCS does not have
 int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS] = {
 	{ MI_HEARSE, MI_FAGGIO, MI_FREEWAY, MI_SPIDER, MI_MANANA, MI_SHELBY, MI_PONTIAC, MI_ESPRIT, MI_HOTROD, MI_PCJ600,

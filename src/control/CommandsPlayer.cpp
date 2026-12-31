@@ -6,8 +6,6 @@
 void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp
 #include "menu.h"
 
-extern char gPlayerModelName[KEY_LENGTH_IN_SCRIPT]; // 0x487408, Streaming.cpp
-
 // 28 CREATE_PLAYER
 int32
 CRunningScript::CommandCreatePlayer(int32 command)

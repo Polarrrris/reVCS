@@ -2,8 +2,8 @@
 #include "tinyxml.h"
 #include "menuitem.h"
 #include "rsl.h"
+#include "display.h"
 extern "C" int atoi(const char *s);
-extern int32 gHalfColours2D; // DrawImmediate.cpp
 
 cSliderMenuItem::cSliderMenuItem() : m_position(0.0f), m_min(0), m_max(0), m_numSteps(0) {}
 

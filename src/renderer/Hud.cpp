@@ -29,6 +29,8 @@
 #include "pad.h"
 #include "onscreentimer.h"
 #include "preferences.h"
+#include "inifile.h"
+#include "main.h"
 
 extern "C" int sprintf(char *str, const char *format, ...);
 extern "C" int atoi(const char *str);
@@ -40,8 +42,6 @@ GetTexList(int32 slot)
 	return CTexListStore::ms_pTexListPool->GetSlot(slot);
 } // name ours
 RslTexture *RslTexListFindHashNamedTexture(RslTexList *texList, uint32 key);
-extern char gString[];
-extern uint16 gUString[];
 
 #define PLAYERINFO CWorld::Players[CWorld::PlayerInFocus]
 #define WIDESCREEN WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen())
@@ -79,8 +79,6 @@ float OddJob2XOffset, OddJob2OffTimer;
 int32 CounterOnLastFrame[NUMONSCREENCOUNTERS];
 int16 CounterFlashTimer[NUMONSCREENCOUNTERS];
 int32 TimerOnLastFrame;
-
-extern int32 gFontRedTokens; // 0x487480, FontFace.cpp: 1 while the big messages are printed
 
 CHud::CHud()
 {
@@ -336,8 +334,6 @@ CHud::DrawFadeState(DRAW_FADE_STATE fadingElement, int forceFadingIn)
 		alpha = 255.0f;
 	return alpha;
 }
-
-extern int32 gbHideHud; // nothing of the HUD is drawn while it is set
 
 void
 CHud::Draw()

@@ -18,9 +18,6 @@
 #include "surface.h"
 
 RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
-extern float fPlane977TailAngle; // these three in Airplane.cpp
-extern int16 HARRIER_NOZZLE_ROTATE_LIMIT;
-extern int16 HARRIER_NOZZLE_SWITCH_LIMIT;
 
 // the skirt of the hovercraft, the same numbers as in Airplane.cpp
 float NET_SKIRT_SPEED_MULT = 2.0f; // 0x481948
@@ -254,7 +251,7 @@ CNetAirplane::PreRender()
 	CVector axis;
 	CVector pos;
 
-	if (mi->m_flags & 0x40)
+	if (mi->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 		DoHoverSuspensionRatios();
 
 	m_fPropAngle += state->m_fPropSpeed * CTimer::GetTimeStep();
@@ -274,7 +271,7 @@ CNetAirplane::PreRender()
 			}
 			q.Set(&axis, state->m_fYawInput * DEGTORAD(40.0f));
 			q.Get(mat.m_attachment);
-			if (mi->m_flags & 0x40 && states->m_aNodes[PLANE_MISC_B]) {
+			if (mi->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT && states->m_aNodes[PLANE_MISC_B]) {
 				mat.Attach(RslNodeGetMatrix(states->m_aNodes[PLANE_MISC_B]));
 				mat.UpdateRW();
 				q.Get(mat.m_attachment);
@@ -417,7 +414,7 @@ CNetAirplane::PreRender()
 		if (state->bEngineOn && state->m_hydraulicState >= HARRIER_NOZZLE_SWITCH_LIMIT)
 			CVehicle::HeliDustGenerate(
 				this, 2.0f, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
-	} else if (mi->m_flags & 0x40 && states->m_aNodes[PLANE_MISC_A]) {
+	} else if (mi->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT && states->m_aNodes[PLANE_MISC_A]) {
 		// the skirt of the hovercraft follows the speed and the four corners
 		CColModel *colModel = mi->GetColModel();
 		CVector wheelPos;
@@ -459,7 +456,8 @@ CNetAirplane::PreRender()
 	}
 
 	// streaks behind the tips of the wings
-	if (!state->IsDrowning() && mi->m_flags & 0x40 && (uint32)GetModelIndex() != MI_RCBARON) {
+	if (!state->IsDrowning() && mi->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT &&
+		(uint32)GetModelIndex() != MI_RCBARON) {
 		float lift = DotProduct(GetMoveSpeed(), GetUp()) * 6400.0f;
 		uint8 alpha = MaxF(Abs(lift * state->m_fAttackLift) - 32.0f, 0.0f);
 		CVector tip = mi->m_positions[12];

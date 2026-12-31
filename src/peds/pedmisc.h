@@ -35,7 +35,6 @@ void FinishTalkingOnMobileCB(CAnimBlendAssociation *assoc, void *arg);
 void StartTalkingOnMobileCB(CAnimBlendAssociation *assoc, void *arg);
 void RemoveAnimsFromAnimationBlock(RslElementGroup *group, const char *block);
 bool IsEntityPointerValid(CEntity *entity);
-bool IsPedPointerValid(CPed *ped);
 bool IsPedPointerValid_NotInWorld(CPed *ped);
 void PlayRandomAnimationsFromAnimBlock(CPed *ped, AssocGroupId group, uint32 firstAnim, int32 numAnims);
 #define MYRAND_MAX 0x7FFFFFFF
@@ -126,21 +125,10 @@ extern const int32 gFrequencyOfAttractorAttempt; // 0x3D8AEC
 extern const float gDistanceToSeekAttractors, gMaxDistanceToAttract; // 0x3D8ADC, 0x3D8AE0
 extern float fReloadAnimSampleFraction[5]; // 0x3939F8
 extern float fPlayerAimScaleDist, fPlayerAimScale, fSeaSparrowAimingAngle, fHunterAimingAngle;
-// 24 bytes
-struct tPedCommentWaitTime {
-	uint32 m_nFixedTime, m_nMaxRandomTime, m_nMinDelay, m_nMaxDelay, m_nLastCommentedTime, m_nTime;
-};
 #include "tempcolmodels.h"
 #include "audioscriptobject.h"
 void CamShakeNoPos(CCamera *cam, float strength);
-// 0x18 ok (ServiceTalking); names of the last two and unk ours
-struct PedAudioData {
-	int32 m_nFixedDelayTime, m_nOverrideFixedDelayTime;
-	uint32 m_nOverrideMaxRandomDelayTime;
-	int32 m_nMaxRandomDelayTime;
-	uint32 m_nRepeatDelay, m_nNextTime;
-};
-extern PedAudioData CommentWaitTime[58]; // 0x485AA8
+// 24 bytes
 inline bool
 faststrcmp(const char *str1, const char *str2)
 {

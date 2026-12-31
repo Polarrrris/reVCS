@@ -15,18 +15,13 @@
 #include "general.h"
 #include "frontend.h"
 #include "menu.h"
+#include "inifile.h"
+#include "main.h"
 
 extern "C" void *memmove(void *, const void *, size_t);
-extern bool4 gMemoryStickLoadOK; // 0x486DF0, name from the tables
-extern bool gbWantToRestart; // 0x48A654, Game.cpp; was CMenuManager::m_bWantToRestart in LCS
 extern "C" int32 DelayThread(uint32 usec); // 0x468318
 void LoadingScreen(const char *str1, const char *str2, const char *splash, int32 final);
 const char *GetRandomSplashScreen();
-struct tCommentWaitTime {
-	int32 unk[5];
-	uint32 m_nNextTime;
-};
-extern tCommentWaitTime CommentWaitTime[58]; // 0x47FCB8 (LCS: 56), see PedAudioData in pedmisc.h
 
 #include "pedtalk.h"
 cPedTalk PedTalk;

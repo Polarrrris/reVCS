@@ -400,3 +400,5 @@ sFightMove::GetHold_()
 {
 	return bHold;
 }
+extern const float gfHoldDistance; // 0x4AC864, PedFight.cpp
+extern const int32 aKeyFlags[]; // PedFightNames.cpp

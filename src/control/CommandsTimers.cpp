@@ -131,5 +131,3 @@ CRunningScript::CommandDisplayNthOnscreenCounterWithString(int32 command)
 	CUserDisplay::OnscnTimer.AddCounter(var, ScriptParams[0], GetTextParam(), ScriptParams[1] - 1, -1, nil, 0);
 	return 0;
 }
-
-//@@TODO

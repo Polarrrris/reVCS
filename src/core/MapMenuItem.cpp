@@ -15,9 +15,8 @@
 #include "world.h"
 #include "pad.h"
 #include "dmaudio.h"
+#include "empire.h"
 
-extern bool gbControllerMessageShown;
-extern bool4 gbEmpiresEnabled; // 488060
 const char *pMapTextureName = "gta3_pause_map"; // 4874a0
 const char *pMapTexListName = "frontend1"; // 4874a4
 

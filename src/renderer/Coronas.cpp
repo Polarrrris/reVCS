@@ -11,8 +11,7 @@
 #include "texlist.h"
 #include "cutscenemgr.h"
 #include "effects.h"
-
-extern int32 gClipping2D; // DrawImmediate.cpp
+#include "display.h"
 
 RslTexture *gpCoronaTexture[CCoronas::NUM_TYPES] = { 0 };
 

@@ -189,3 +189,11 @@ public: // 0x51C650
 	uint32 GetCharacter28TalkSfx(CPed *ped, uint16 sound); // 166A08
 };
 extern cPedTalk PedTalk;
+// 0x18 ok (ServiceTalking); names of the last two and unk ours
+struct PedAudioData {
+	int32 m_nFixedDelayTime, m_nOverrideFixedDelayTime;
+	uint32 m_nOverrideMaxRandomDelayTime;
+	int32 m_nMaxRandomDelayTime;
+	uint32 m_nRepeatDelay, m_nNextTime;
+};
+extern PedAudioData CommentWaitTime[58]; // 0x485AA8

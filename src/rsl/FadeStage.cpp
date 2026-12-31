@@ -11,7 +11,7 @@ cFadeStage::cFadeStage()
 	m_changed = true;
 	SetColour(127, 127, 127);
 	SetRange(10.0f, 128.0f, 20.0f, 0.0f);
-	SetTimes(0.0f, 128.0f);
+	SetLimits(0.0f, 128.0f);
 }
 
 void
@@ -43,11 +43,11 @@ cFadeStage::SetRange(float d1, float v1, float d2, float v2)
 }
 
 void
-cFadeStage::SetTimes(float x, float y)
+cFadeStage::SetLimits(float low, float high)
 {
-	if (unk_18 != x || unk_1C != y) {
-		unk_18 = x;
-		unk_1C = y;
+	if (smallest != low || largest != high) {
+		smallest = low;
+		largest = high;
 		m_changed = true;
 		SetLightsDirty();
 	}

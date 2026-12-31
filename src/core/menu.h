@@ -126,3 +126,4 @@ cMenu::Instance()
 	return &instance;
 }
 extern bool gbOpenSaveMenu; // 0x48A65C, name ours
+extern const char *gErrorMessages[]; // 0x489F38, name ours: SVRLOST, MP_SUS .. MEMCRDF

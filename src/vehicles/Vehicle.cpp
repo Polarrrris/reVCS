@@ -42,7 +42,6 @@ RslGeometry *RslGeometryForAllMaterials(
 float fWheelspinOnGround = 1.0f; // 0x3D88A4
 float fWheelspinInAir = 10.0f; // 0x3D88A8
 float fWheelspinRise = 0.95f; // 0x3D88AC
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 float fWheelspinDecay = 0.7f; // 0x3D88B0
 float CVehicle::rcHeliHeightLimit = 60.0f; // 48a150, only written (command 394); GetHeightAboveCeiling has constants
 int32 unk_48A154 = 0; // not used
@@ -1207,7 +1206,8 @@ CVehicle::CanPedExitCar(bool jumpExit)
 	CVector up = GetUp();
 	if ((IsRealHeli() || IsRealPlane()) && GetHeightAboveGroundOrWater() > 2.0f)
 		return false;
-	if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40) {
+	if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+		CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) {
 		if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
 			return true;
 		return false;
@@ -1417,8 +1417,6 @@ CVehicle::CarHasRoof()
 }
 
 float fRCPlaneMaxFormLift = 0.5f;  // 0x48A1A8, name ours
-extern int16 HARRIER_NOZZLE_ROTATE_LIMIT; // 0x48A238, 5000, name as in San Andreas
-extern bool gbHeliAlternativeControls; // Heli.cpp
 
 static CColModel rotorColModel;
 static CColSphere rotorColSphere;
@@ -1520,11 +1518,15 @@ CVehicle::FlyingControl(
 			if (pad)
 				yawInput = pad->GetSteeringLeftRight() / 128.0f;
 		}
-		if (bNoControl && !(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40))
+		if (bNoControl &&
+			!(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+				CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT))
 			pitchInput = 0.0f;
 		if (pitchInput == -9999.99f) {
 			pitchInput = 0.0f;
-			if (pad && !(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40))
+			if (pad &&
+				!(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+					CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT))
 				pitchInput = pad->GetSteeringUpDown() / 128.0f;
 		}
 
@@ -1561,7 +1563,8 @@ CVehicle::FlyingControl(
 
 		bool bInTheAir = false;
 		if (m_vehClassType != 0 ||
-			!(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40) &&
+			!(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+				CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) &&
 				((CAutomobile *)this)->m_aSuspensionSpringRatio[0] == 1.0f &&
 				((CAutomobile *)this)->m_aSuspensionSpringRatio[1] == 1.0f &&
 				((CAutomobile *)this)->m_aSuspensionSpringRatio[2] == 1.0f &&
@@ -1570,7 +1573,8 @@ CVehicle::FlyingControl(
 			bInTheAir = true;
 
 		if (bInTheAir || throttleInput > 0.0f) {
-			if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40) {
+			if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+				CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) {
 				if (bIsInWater)
 					throttleInput = pFlyingHandling->fThrust * throttleInput * 2.0f;
 				else
@@ -1613,7 +1617,8 @@ CVehicle::FlyingControl(
 
 		force = GetRight();
 		fSideSpeed = -DotProduct(GetSpeed(vecTail), GetRight());
-		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40) {
+		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+			CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT) {
 			float fSteerSpeed = MaxF(throttleInput, fForwSpeed);
 			if (fForwSpeed <= 0.0f)
 				fSteerSpeed = MinF(throttleInput, fForwSpeed);
@@ -1647,7 +1652,8 @@ CVehicle::FlyingControl(
 		}
 		fStabilise *= (1.0f - DotProduct(GetRight(), force));
 		fStabilise *= (1.0f - Abs(GetMatrix().GetForward().z));
-		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40)
+		if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags &
+			CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 			fStabilise *= 10.0f;
 		ApplyTurnForce(
 			pFlyingHandling->fRollStab * fStabilise * m_fTurnMass * 0.5f * CTimer::GetTimeStep() * GetRight(),
@@ -2457,7 +2463,7 @@ bool
 CVehicle::UsesJumpInAnims()
 {
 	bool result = false;
-	if (pHandling->ModelFlags & HANDLING_MODEL_UNK14) {
+	if (pHandling->ModelFlags & HANDLING_MIDDLE_SEAT) {
 		uint32 tandem = pHandling->ModelFlags & HANDLING_TANDEM_SEATS;
 		result = !tandem;
 	}
@@ -2540,7 +2546,7 @@ CVehicle::PedStartOpeningDoor(CPed *ped, eDoors door)
 			CPed::PedAnimDoorOpenCB(nil, ped);
 	} else {
 		AutoPilot.m_nCruiseSpeed = 0;
-		if (ped->m_nPedState == PED_CARJACK || pHandling->ModelFlags & HANDLING_MODEL_UNK14 && pDriver ||
+		if (ped->m_nPedState == PED_CARJACK || pHandling->ModelFlags & HANDLING_MIDDLE_SEAT && pDriver ||
 			m_nNumMaxPassengers == 0 && pDriver && door == DOOR_FRONT_RIGHT) {
 			CPed::PedAnimDoorOpenCB(nil, ped);
 			return;
@@ -3203,8 +3209,8 @@ CVehicle::ChooseRadioStation()
 	case MI_BAGGAGE: m_nRadioStation = RADIO_OFF; break;
 	default: m_nRadioStation = CGeneral::GetRandomNumber() % NUM_RADIOS; break;
 	}
-	if (m_modelIndex >= 0 && GetModelInfo()->m_nRadioStation >= 0)
-		m_nRadioStation = GetModelInfo()->m_nRadioStation;
+	if (m_modelIndex >= 0 && GetModelInfo()->m_sampleData.m_nRadioStation >= 0)
+		m_nRadioStation = GetModelInfo()->m_sampleData.m_nRadioStation;
 }
 
 void

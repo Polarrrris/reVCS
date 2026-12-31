@@ -104,7 +104,10 @@ struct tBoatHandlingData { // size 0xB0
 	float fLook_L_R_BehindCamHeight; // 0x1C ok (CCam::GetBoatLook_L_R_HeightOffset)
 	CVector vecMoveRes; // 0x20 ok
 	CVector vecTurnRes; // 0x30 ok
-	float unk_40[20];
+	// tables in Buoyancy.cpp in LCS
+	float fVolumeDistribution[3][3]; // 0x40, stern to bow, left to right
+	CVector dimMaxScale; // 0x70, z is added
+	CVector dimMinScale; // 0x80
 	// the splashes at the bow (0x3F29D8), constants per model in LCS; names ours
 	float fSplashSize; // 0x90 ok
 	float fSplashDirMult, fSplashUpMult, fSplashSideMult; // 0x94 ok

@@ -127,3 +127,5 @@ cUmdRequest *CdFileRead(int32 file, void *buffer, int32 size, void (*callback)(c
 cUmdRequest *CdFileReadAsync(
 	int32 file, void *buffer, int32 size, uint32 time, void (*callback)(cUmdRequest *), void *data);
 void InitialiseDiscDirectory(); // 0x2E5E88
+extern int32 gDiscError; // in CdFile.cpp
+extern uint16 *gDiscErrorText; // 486e84, name ours

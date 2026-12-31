@@ -8,11 +8,10 @@
 #include "pad.h"
 #include "preferences.h"
 #include "memorycard.h"
+#include "inifile.h"
+#include "main.h"
 extern "C" int atoi(const char *s);
 extern "C" int strncmp(const char *a, const char *b, size_t n);
-extern volatile bool gbStartNewGame;
-extern bool gbGameRestarted;
-extern int32 gMemoryCardAnswer; // Frontend.cpp
 void DoSettingsBeforeStartingAGame(); // 0x3BAD28, the tables have it in CMenuManager
 
 cMenuAction::cMenuAction(int32 type, const _STL::string &target, const _STL::string &value)

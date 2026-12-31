@@ -4057,7 +4057,7 @@ address,instructions,file,name
 2abcf0,34,FadeStage,__10cFadeStage
 2abd80,26,FadeStage,SetColour__10cFadeStageScScSc
 2abde8,45,FadeStage,SetRange__10cFadeStageffff
-2abea0,20,FadeStage,SetTimes__10cFadeStageff
+2abea0,20,FadeStage,SetLimits__10cFadeStageff
 2abef0,29,FadeStage,Attach__10cFadeStageP10cStageList
 2abf68,56,FadeStage,SendFade__FUiP10cFadeStage
 2ac048,10,FadeStage,SendChangedFade__FUiP10cFadeStage

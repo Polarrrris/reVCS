@@ -1,8 +1,9 @@
 // Sound of the program: the calls that the game sends to the second processor of the PS2 go to the sound library
-// (skel/audio, notes/audio.md), its sound to SDL2. Two ways to run, chosen at the start:
+// (skel/audio), its sound to SDL2. Two ways to run, chosen at the start:
 //   device: the sound device drives the time of the library. A call that stops the game on the PS2 ("preload") makes
-//   the calling thread wait no device: the caller gives the time. For tests in virtual time, and what is left when no
-//   device can be opened
+//   the calling thread wait.
+//
+//   no device: the caller gives the time. For tests in virtual time, and what is left when no device can be opened
 #pragma once
 #include "audio/audiotypes.h"
 

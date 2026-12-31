@@ -28,7 +28,6 @@
 #include "messages.h"
 #include "genericgamestorage.h"
 #include "cranes.h"
-#include "entityext.h"
 #include "general.h"
 #include "modelinfo.h"
 #include "ped.h"
@@ -46,15 +45,13 @@
 #include "debug.h"
 #include "memorycard.h"
 #include "render.h"
+#include "pad.h"
+#include "pedmisc.h"
+#include "particle.h"
 
 #define ANGLED_AREA_MARGIN 0.2f // name ours
 #define DEFAULT_SCREEN_WIDTH 640.0f
 #define DEFAULT_SCREEN_HEIGHT 448.0f
-
-extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
-extern float gParticleValue556; // 0x489EC4, name ours: script command 0x556, 0.1 or 1.0
-extern CPad Pads[2];
-extern const tScriptCommand ScriptCommands[]; // ScriptTable.cpp
 
 int32 gUnk487414 = 0; // 0x487414, name ours
 // initialised data (0x3CF0F0)
@@ -1212,8 +1209,6 @@ CTheScripts::UndoEntityInvisibilitySettings()
 		}
 	}
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 
 uint32
 CRunningScript::CollectLocateParameters(uint32 *pIp, bool b3D)

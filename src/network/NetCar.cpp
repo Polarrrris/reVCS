@@ -121,7 +121,7 @@ cNetCarStates::FindNodes()
 	if (colModel->boundingSphere.radius < radius)
 		colModel->boundingSphere.radius = radius;
 
-	if (handling->Flags & 0x10000000) {
+	if (handling->Flags & HANDLING_FORCE_GROUND_CLEARANCE) {
 		float minZ = 0.25f - heightAboveRoad;
 		for (int32 i = 0; i < colModel->numSpheres; i++) {
 			if (colModel->spheres[i].center.z - colModel->spheres[i].radius < minZ) {
@@ -134,7 +134,7 @@ cNetCarStates::FindNodes()
 
 	tHandlingData *handling2 = mi->m_pHandling;
 	m_handlingFlags = handling2->Flags;
-	if (handling2->ModelFlags & 0x2000000) {
+	if (handling2->ModelFlags & HANDLING_IS_HELI) {
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aNodes[CAR_WHEEL_LF]), 0);
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aNodes[CAR_WHEEL_RF]), 0);
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aNodes[CAR_WHEEL_LB]), 0);

@@ -76,8 +76,6 @@ CWorld::Initialise()
 	bBuildingsBlockSniperBullets = 0;
 }
 
-extern int32 unk_4891b0;
-
 void
 CWorld::ClearForRestart()
 {
@@ -840,10 +838,10 @@ static void
 SetOpponentOf(CEntity *e)
 {
 	if (e->IsPed()) {
-		CEntity *opponent = ((cPedFight *)((CPed *)e)->GetFightObject())->m_opponent;
+		CEntity *opponent = ((CPed *)e)->GetFightObject()->m_opponent;
 		if (opponent && opponent->IsPed()) {
-			cPedFight *fight2 = (cPedFight *)((CPed *)opponent)->GetFightObject();
-			cPedFight *fight = (cPedFight *)((CPed *)e)->GetFightObject();
+			cPedFight *fight2 = ((CPed *)opponent)->GetFightObject();
+			cPedFight *fight = ((CPed *)e)->GetFightObject();
 			sFightMove &move = fight->GetFightMove();
 			sFightMove &move2 = fight2->GetFightMove();
 			if (fight2->bIsHolding || fight2->bIsHeld || fight2->IsInShovedFall() || fight2->bWasPushed ||
@@ -2450,7 +2448,6 @@ unk_199bb8() // 0x199BB8
 	return TheCamera.m_WideScreenOn;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 uint8 CWorld::PlayerInFocus; // 0x3D9BC8
 uint8 CWorld::bForceProcessControl; // 0x3D9C8D
 CEntity *CWorld::pIgnoreEntity; // 0x3D9CA4

@@ -1,4 +1,4 @@
-// CivilianPed.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// CivilianPed.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "ped.h"
 #include "pedfight.h"

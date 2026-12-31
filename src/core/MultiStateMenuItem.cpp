@@ -9,8 +9,6 @@
 extern "C" int atoi(const char *s);
 extern "C" int sprintf(char *s, const char *format, ...);
 
-extern const char *gErrorMessages[]; // 0x489F38, name ours: SVRLOST, MP_SUS .. MEMCRDF
-
 cMultiStateMenuItem::cMultiStateMenuItem() : m_numChoices(0), m_choice(0), m_lastChoice(0) {}
 
 cMultiStateMenuItem::~cMultiStateMenuItem() { m_choices.erase_elements(); }

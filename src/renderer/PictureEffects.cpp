@@ -106,7 +106,6 @@ SoftenPicture(CRGBA colour) // 0x2BA280
 
 // the bright parts of the picture are blurred and added to it. The work pictures are 256 x
 // 256
-extern int32 gVideoMemoryStart2;
 int32 gBloomFormat = 0; // 0x488780
 
 // The picture `source` becomes the texture and `dest` the target, which is cleared; what is drawn then is added

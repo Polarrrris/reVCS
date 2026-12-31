@@ -271,3 +271,4 @@ public:
 	}
 	static void DeActivateGarage(int16 garage) { aGarages[garage].m_bDeactivated = true; }
 };
+extern int32 hGarages;

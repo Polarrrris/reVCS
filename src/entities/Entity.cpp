@@ -5,7 +5,6 @@
 #include "modelindices.h"
 #include "cutscenemgr.h"
 #include "camera.h"
-#include "entityext.h"
 #include "colstore.h"
 #include "tempcolmodels.h"
 #include "waterlevel.h"
@@ -14,6 +13,9 @@
 #include "netped.h"
 #include "collective.h"
 #include "effects.h"
+#include "glass.h"
+#include "weather.h"
+#include "empire.h"
 #include "pedmisc.h"
 
 // until collective.h of the scripts group is here

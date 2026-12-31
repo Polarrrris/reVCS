@@ -8,7 +8,6 @@
 #include "netmessages.h"
 #include "world.h"
 #include "pathfind.h"
-#include "carctrlext.h"
 #include "carctrl.h"
 #include "fire.h"
 #include "explosion.h"

@@ -528,5 +528,3 @@ CRunningScript::CommandClearCharFollowPath(int32 command)
 	}
 	return 0;
 }
-
-//@@TODO

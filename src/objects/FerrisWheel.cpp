@@ -9,11 +9,10 @@
 #include "timer.h"
 #include "world.h"
 #include "worldstream.h"
+#include "fluff.h"
 
 #define ANGLE_BETWEEN_CABINS (TWOPI / NUM_FERRISWHEEL_CABINS)
 #define MAX_SPEED 0.05f
-
-extern bool gbDeletingObject;
 
 CEntity *CFerrisWheel::pWheel;
 float CFerrisWheel::Speed;

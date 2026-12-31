@@ -7,8 +7,6 @@
 // methods of CPedSeek (peds) that are not in ped.h yet
 #define SEEK(state) ((state)->m_seek)
 
-extern const float gSeekReplaceDistance; // 0x4C79E4, name ours
-
 CSeekTargetEntity::CSeekTargetEntity() : CSeekTarget(SEEK_TARGET_ENTITY)
 {
 	m_offset.x = 0.0f;

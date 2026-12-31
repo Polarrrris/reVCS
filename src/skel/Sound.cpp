@@ -1,4 +1,4 @@
-// The two sound programs of the second processor: their calls go to the sound library (audio/, notes/audio.md).
+// The two sound programs of the second processor: their calls go to the sound library (audio/).
 // Real clock (pc): the sound device gives the time. Virtual clock (pc-ref, tests): no device, the sound goes on with
 // gNow and every run is the same. LCS_WAV=FILE writes what is heard, LCS_CALLS=FILE a list of the calls
 // (pc/audio/compare.sh)

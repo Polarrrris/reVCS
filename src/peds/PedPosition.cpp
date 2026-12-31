@@ -125,7 +125,7 @@ CPed::PositionPedOutOfCollision()
 		newPos = vehPos + vehCol->boundingBox.GetMax().z * veh->GetUp();
 		newPos.z += FEET_OFFSET;
 		GetMatrix().SetTranslate(newPos);
-		foundAPos = !(int32)CheckCollision(); // returns int32, see notes/requests.md
+		foundAPos = !(int32)CheckCollision(); // it returns int32
 	}
 
 	CWorld::pIgnoreEntity = NULL;

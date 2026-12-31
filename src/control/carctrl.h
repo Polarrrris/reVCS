@@ -100,3 +100,7 @@ public: // 0x3D56A0
 	static void WeaveForPed(CEntity *, CVehicle *, float *, float *);
 	static void WeaveForObject(CEntity *, CVehicle *, float *, float *);
 };
+bool CanGenerateRandomCar(const CVector &position); // 0x43C938, not in the tables: name ours, always true
+void SetMaxAmbientCars(int32 number); // 0x43C948, name of the Lua binding, the only caller
+void SetScriptControlsMpCarLimit(bool on); // 0x43C958, likewise
+bool MayUseDisabledRoads(CVehicle *pVehicle); // 0x4300E0, name ours

@@ -53,10 +53,10 @@ cModelPoints::Count(int32 list, int32 type, int32 number, const char *letter)
 CEntity *
 GetEntityOfScriptHandle(int32 handle)
 {
-	if ((handle & 0x1000000) > 0)
-		return CPools::GetBuildingPool()->GetSlot(handle & 0x7FFFFF);
-	if ((handle & 0x800000) > 0)
-		return CPools::ms_pEmpirePool->GetSlot(handle & 0x7FFFFF);
+	if ((handle & SCRIPT_HANDLE_BUILDING) > 0)
+		return CPools::GetBuildingPool()->GetSlot(handle & (SCRIPT_HANDLE_EMPIRE - 1));
+	if ((handle & SCRIPT_HANDLE_EMPIRE) > 0)
+		return CPools::ms_pEmpirePool->GetSlot(handle & (SCRIPT_HANDLE_EMPIRE - 1));
 	return CPools::GetObjectPool()->GetSlot(handle >> 8);
 }
 

@@ -1,4 +1,4 @@
-// PedAI.cpp. Follows Vice City, adapted to the LCS code; state of every function: notes/progress.md
+// PedAI.cpp. Follows Vice City, adapted to the LCS code
 #include "formats.h"
 #include "tinyxml.h"
 #include "ped.h"
@@ -58,7 +58,6 @@
 // variables of this file (read through $gp)
 CPedAnimInfo *PedAnimInfo = NULL; // 0x4883A8
 int16 nEnterCarRangeMultiplier = 1; // 0x4883AC
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 int16 nThreatReactionRangeMultiplier = 1; // 0x3D862A
 
 float fGetInBlendTime = 0.5f; // 0x4883B0, name ours
@@ -471,8 +470,8 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (veh->Damage.GetDoorStatus(info.m_door) == DOOR_STATUS_SWINGING)
 		veh->Damage.SetDoorStatus(info.m_door, DOOR_STATUS_OK);
 	bool noShuffle = false;
-	uint32 rolling = veh->pHandling->ModelFlags & 0x4000;
-	if (rolling || veh->pHandling->ModelFlags & 0x200)
+	uint32 rolling = veh->pHandling->ModelFlags & HANDLING_MIDDLE_SEAT;
+	if (rolling || veh->pHandling->ModelFlags & HANDLING_TANDEM_SEATS)
 		noShuffle = true;
 	if (info.m_door == DOOR_FRONT_LEFT || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || noShuffle ||
 		veh->bIsBus || veh->m_nNumMaxPassengers == 0) {
@@ -495,7 +494,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 	} else {
 		if (animAssoc)
 			animAssoc->blendDelta = -1000.0f;
-		if (veh->pHandling->ModelFlags & 0x200) {
+		if (veh->pHandling->ModelFlags & HANDLING_TANDEM_SEATS) {
 			PedSetInCarCB(animAssoc, ped);
 			return;
 		}
@@ -945,7 +944,7 @@ CPed::SetCarJack(CVehicle *car)
 		return;
 	CVehicleDoorInfo info(car, m_vehDoor);
 	if (info.IsDoor(DOOR_FRONT_RIGHT) && info.m_occupant == NULL &&
-		(m_nPedType == PEDTYPE_COP || car->pHandling->ModelFlags & 0x4000))
+		(m_nPedType == PEDTYPE_COP || car->pHandling->ModelFlags & HANDLING_MIDDLE_SEAT))
 		info.m_occupant = car->pDriver;
 	if (car->bIsBus)
 		info.m_occupant = car->pDriver;
@@ -1270,7 +1269,7 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag, bool
 		}
 	} else if (car->m_vehType == VEHICLE_TYPE_BOAT) {
 		PedSetInCarCB(NULL, this);
-		if (car->pHandling->ModelFlags & 0x400)
+		if (car->pHandling->ModelFlags & HANDLING_SIT_IN_BOAT)
 			SetVehicleAnim(BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f));
 		else
 			SetVehicleAnim(BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_BOAT_DRIVE, 100.0f));
@@ -1712,7 +1711,7 @@ CPed::ExitCar()
 			LineUpPedWithCar(LINE_UP_TO_CAR_FALL);
 	} else if (exitAnim == ANIM_STD_ROLLOUT_LHS || exitAnim == ANIM_STD_ROLLOUT_RHS) {
 		if (animTime > 0.07f && m_pMyVehicle &&
-			(m_pMyVehicle->IsSeaplane() || m_pMyVehicle->m_vehType == VEHICLE_TYPE_CAR || m_pMyVehicle->bIsBus)) {
+			(m_pMyVehicle->IsHovercraft() || m_pMyVehicle->m_vehType == VEHICLE_TYPE_CAR || m_pMyVehicle->bIsBus)) {
 			if (exitAnim == ANIM_STD_ROLLOUT_LHS)
 				((CAutomobile *)m_pMyVehicle)->KnockPedOutCar(WEAPONTYPE_UNIDENTIFIED, CAR_DOOR_LF, this);
 			else
@@ -2046,7 +2045,7 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 			canEnter = true;
 		}
 	} else if (!bOnlySitsInRear && !veh->GetPassenger(0) && !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
-		veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, NULL) && !(veh->pHandling->ModelFlags & 0x4000)) {
+		veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, NULL) && !(veh->pHandling->ModelFlags & HANDLING_MIDDLE_SEAT)) {
 		rfPos = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF, this);
 		rfPosDist.x = rfPos.x - GetPosition().x;
 		rfPosDist.y = rfPos.y - GetPosition().y;
@@ -2544,7 +2543,7 @@ CPed::DuckAndCover()
 					duckingWithoutVeh = true;
 					if (GetSeekPos() != ((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].pos) {
 						SetSeek(((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].pos, 1.0f);
-						if (((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].unk_0)
+						if (((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].bBehindObject)
 							bCrouchWhenShooting = CGeneral::GetRandomNumberInRange(0, 100) < 15;
 						else
 							bCrouchWhenShooting = false;
@@ -2559,7 +2558,7 @@ CPed::DuckAndCover()
 						if (((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].ped == NULL &&
 							((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].pos.x != 0.0f) {
 							((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].ped = this;
-							if (((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].unk_0)
+							if (((CPlayerPed *)m_pedInObjective)->m_pFight->m_safePositions[i].bBehindObject)
 								bCrouchWhenShooting = CGeneral::GetRandomNumberInRange(0, 100) < 25;
 							else
 								bCrouchWhenShooting = false;
@@ -3007,7 +3006,7 @@ CPed::AddInCarAnims(CVehicle *car, bool isDriver)
 				SetVehicleAnim(BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P, 100.0f));
 		}
 	} else {
-		if (car->pHandling->ModelFlags & 0x400)
+		if (car->pHandling->ModelFlags & HANDLING_SIT_IN_BOAT)
 			SetVehicleAnim(BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f));
 		else
 			SetVehicleAnim(BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_BOAT_DRIVE, 100.0f));

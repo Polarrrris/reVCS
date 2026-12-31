@@ -165,7 +165,7 @@ IsAimTargetAttackingPlayer(tAimTarget *target)
 			if (pedInObjective == FindPlayerPed())
 				return true;
 		}
-		CPed *victim = ((CPed **)ped->GetFightObject())[3];
+		CPed *victim = (CPed *)ped->GetFightObject()->m_opponent;
 		if (victim == FindPlayerPed())
 			return true;
 	}

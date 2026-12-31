@@ -66,6 +66,8 @@
 #include "worldstream.h"
 #include "script.h"
 #include "garages.h"
+#include "inifile.h"
+#include "lights.h"
 
 #ifdef LCS_LIBRW
 #include "native.h"
@@ -135,9 +137,6 @@ void PS2AlphaFunc(int32 func, int32 ref, int32 mask, bool writeColour); // World
 CSprite2d *LoadSplash(const char *name);
 void UnloadSplash();
 #define SPLASH_TEXLIST "splash"
-extern bool gbGameRestarted, gbWantToRestart; // Game.cpp
-extern int32 gHalfColours2D; // DrawImmediate.cpp
-extern bool4 gbLighting;
 void RslTexListSetCurrent(RslTexList *list);
 RslTexture *TextureDefaultFind(const char *name);
 void SystemInit();
@@ -178,19 +177,11 @@ extern uint8 gSplashScreens[6][2]; // 486e40, name ours
 extern int32 gNextSplashScreen;
 extern const char *gLevelSplashScreen; // 486e54, name ours
 extern int32 gLoadingScreenMsg;
-extern bool gbSlowMode; // 487a48, name ours; never set
-extern int32 OS_Language, gbInitialisingLanguage;
-extern bool gbTexturesDestroyed;
-extern bool unk_48A62C;
 extern int32 gPointLightsUsed PC_NAME("_ZN12CPointLights9NumLightsE"); // CPointLights::NumLights
 extern CRGBA gColourTop; // 4ff858
 extern CRGBA unk_4FF860;
 extern CSprite2d gSplashSprite; // 4ff868, name ours
-extern char gStatString[256];
-extern uint16 gUString[256], gUString2[256];
-extern uint16 *gDiscErrorText; // 486e84, name ours
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 void
 unk_21C238()
 {

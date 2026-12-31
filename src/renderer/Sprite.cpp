@@ -2,7 +2,6 @@
 #include "render.h"
 #include "rgba.h"
 #include "particle.h"
-#include "entityext.h"
 
 float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
@@ -33,7 +32,6 @@ SetQuadIndices(uint16 *indices, uint16 first)
 
 // Buffers of the commands for the GS. Names ours.
 #include "display.h"
-extern int32 gFans2D; // 3d71f0, DrawImmediate.cpp: the particles are being drawn
 
 float
 CalcScreenZ(float z)

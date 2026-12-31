@@ -59,7 +59,9 @@ float PLANE_DAMAGE_SCALE_MASS = 10000.0f; // 0x48A290
 float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f; // 0x48A294
 CVector vecPlaneUnused(0.0f, 0.45f, 0.0f); // 0x711F60
 
-#define IS_AMPHIBIOUS (((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & 0x40)
+#define IS_HOVERCRAFT \
+	(((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->m_flags & \
+		CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 
 CAirplane::CAirplane(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 {
@@ -85,9 +87,9 @@ CAirplane::CAirplane(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	m_nStartedFlyingTime = 0;
 	m_nSteeringFactor = 0;
 	m_fEngineSoundFreq = -1.0f;
-	if (IS_AMPHIBIOUS)
+	if (IS_HOVERCRAFT)
 		m_pWakeTrail = new CWakeTrail;
-	if (!IS_AMPHIBIOUS)
+	if (!IS_HOVERCRAFT)
 		bDontCollideWithFlyers = true;
 	bIsBig = true;
 
@@ -101,7 +103,7 @@ CAirplane::CAirplane(int32 id, uint8 CreatedBy) : CAutomobile(id, CreatedBy)
 	} else if (id == MI_PLANE_976) {
 		Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_OK);
 		Doors[DOOR_FRONT_LEFT].Init(0.0f, DEGTORAD(-72.0f), 0, 2);
-	} else if (!IS_AMPHIBIOUS && id == MI_PLANE_982) {
+	} else if (!IS_HOVERCRAFT && id == MI_PLANE_982) {
 		Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_OK);
 		Doors[DOOR_FRONT_LEFT].Init(0.0f, DEGTORAD(108.0f), 0, 1);
 		RslElementSetFlags((RslElement *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LB]), 0);
@@ -161,7 +163,7 @@ CAirplane::ProcessControl()
 		m_pWakeTrail->AddPoint(this);
 	if (m_nStallTime)
 		m_nStallTime = 0;
-	if (IS_AMPHIBIOUS)
+	if (IS_HOVERCRAFT)
 		for (int32 i = 0; i < 4; i++)
 			m_aWheelState[i] = WHEEL_STATE_NORMAL;
 }
@@ -176,7 +178,7 @@ CAirplane::ProcessControlInputs(uint8 pad)
 	m_fPitchInput += (CPad::GetPad(pad)->GetSteeringUpDown() / 128.0f - m_fPitchInput) * 0.2f * CTimer::GetTimeStep();
 	m_fPitchInput = MinF(1.0f, MaxF(-1.0f, m_fPitchInput));
 
-	if (IS_AMPHIBIOUS) {
+	if (IS_HOVERCRAFT) {
 		m_fYawInput +=
 			(CPad::GetPad(pad)->GetSteeringLeftRight() / 128.0f - m_fYawInput) * 0.2f * CTimer::GetTimeStep();
 		m_fYawInput = MinF(1.0f, MaxF(-1.0f, m_fYawInput));
@@ -190,7 +192,7 @@ CAirplane::ProcessControlInputs(uint8 pad)
 
 	float steer = DEGTORAD(-m_fYawInput);
 	m_fSteerAngle = steer * pHandling->fSteeringLock * MaxF(1.0f - speed, 0.1f);
-	if (IS_AMPHIBIOUS && CPad::GetPad(pad)->GetHandBrake()) {
+	if (IS_HOVERCRAFT && CPad::GetPad(pad)->GetHandBrake()) {
 		m_fSteerAngle *= 1.5f;
 		m_fYawInput *= 1.5f;
 	}
@@ -398,7 +400,7 @@ CAirplane::PreRender()
 
 	CVehicle::PreRender();
 
-	if (IS_AMPHIBIOUS) {
+	if (IS_HOVERCRAFT) {
 		DoHoverSuspensionRatios();
 		AddDamagedVehicleParticles();
 		if (bEngineOn)
@@ -448,7 +450,7 @@ CAirplane::PreRender()
 			mat.SetRotateZ(m_fYawInput * DEGTORAD(40.0f));
 			mat.Translate(pos);
 			mat.UpdateRW();
-			if (IS_AMPHIBIOUS && m_aCarNodes[PLANE_MISC_B]) { // the second one
+			if (IS_HOVERCRAFT && m_aCarNodes[PLANE_MISC_B]) { // the second one
 				mat.Attach(RslNodeGetMatrix(m_aCarNodes[PLANE_MISC_B]));
 				pos = mat.GetPosition();
 				mat.SetRotateZ(m_fYawInput * DEGTORAD(40.0f));
@@ -594,7 +596,7 @@ CAirplane::PreRender()
 		SetNodeRotation(m_aCarNodes[CAR_WHEEL_RM], 0, true, angle);
 		if (bEngineOn && m_hydraulicState >= HARRIER_NOZZLE_SWITCH_LIMIT)
 			HeliDustGenerate(this, 2.0f, FindPlayerCoors().z, MaxF(16.0f - 4.0f * CTimer::GetTimeStep(), 2.0f));
-	} else if (IS_AMPHIBIOUS && m_aCarNodes[PLANE_MISC_A]) {
+	} else if (IS_HOVERCRAFT && m_aCarNodes[PLANE_MISC_A]) {
 		// the skirt of the hovercraft follows the speed and the four corners
 		CColModel *colModel = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetColModel();
 		CVector wheelPos;
@@ -627,7 +629,7 @@ CAirplane::PreRender()
 		mat.UpdateRW();
 	}
 
-	if (IS_AMPHIBIOUS)
+	if (IS_HOVERCRAFT)
 		CShadows::StoreShadowForVehicle(this, VEH_SHD_TYPE_CAR);
 	else if (GetModelIndex() == MI_PLANE_975 || GetModelIndex() == MI_PLANE_977)
 		CShadows::StoreShadowForVehicle(this, (VEH_SHD_TYPE)5);
@@ -673,7 +675,7 @@ CAirplane::VehicleDamage(
 	float threshold = PLANE_DAMAGE_THRESHHOLD;
 	float destroyThreshold = PLANE_DAMAGE_DESTROY_THRESHHOLD;
 
-	if (IS_AMPHIBIOUS) {
+	if (IS_HOVERCRAFT) {
 		CAutomobile::VehicleDamage(impulse, damagedPiece, culprit, from, to, weapon);
 		return;
 	}
@@ -1117,7 +1119,7 @@ CAirplane::IsDoorMissing(eDoors door)
 bool
 CAirplane::CanPedJumpOutCar()
 {
-	if (IS_AMPHIBIOUS)
+	if (IS_HOVERCRAFT)
 		return m_vecMoveSpeed.Magnitude2D() > 0.3f;
 	if (GetUp().z < 0.3f)
 		return false;

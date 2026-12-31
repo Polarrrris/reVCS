@@ -8,8 +8,6 @@
 #include "carctrl.h"
 
 // 0x30C984, name ours
-extern float gfUnk486520; // 0x486520
-enum { SCRIPT_HANDLE_BUILDING = 0x1000000 }; // name ours
 
 // 244 SWAP_NEAREST_BUILDING_MODEL
 int32

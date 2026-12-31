@@ -61,14 +61,6 @@ struct tVolumePoint {
 	float speed, volume;
 };
 
-extern int32 gMissionAudioKeep[MISSION_AUDIO_SLOTS];
-
-inline bool
-IsInWater(CPed *ped)
-{
-	return ped->bIsInWater;
-} // probably an accessor of CPhysical
-
 static inline bool
 DoorFree(const CDoor &door)
 {
@@ -81,17 +73,6 @@ UpTilt(const CVector &a, const CVector &b)
 	if (d < b.z)
 		d = -d;
 	return d;
-}
-static inline CPed *
-GetDriver(CVehicle *veh)
-{
-	return veh->pDriver;
-} // to become a member of CVehicle
-// CVehicle needs a GetModelIndex that returns uint32 (work/trees/vehicles has it)
-static inline uint32
-MODEL(CVehicle *veh)
-{
-	return veh->m_modelIndex;
 }
 
 static const struct {
@@ -493,7 +474,7 @@ cAudioManager::ProcessVehicle(CPhysical *phys)
 		ProcessVehicleOneShots(params);
 		break;
 	case VEHICLE_TYPE_PLANE:
-		switch (MODEL(veh)) {
+		switch (veh->GetModelIndex()) {
 		case MI_HOVERCR:
 			ProcessModelPlane(params);
 			ProcessVehicleHorn(params);
@@ -557,7 +538,7 @@ cAudioManager::ProcessVehicle(CPhysical *phys)
 	case VEHICLE_TYPE_CAR:
 	case VEHICLE_TYPE_QUAD:
 		UpdateGasPedalAudio(params.m_pVehicle, params.m_VehicleType);
-		switch (MODEL(veh)) {
+		switch (veh->GetModelIndex()) {
 		case (uint32)MI_RCBANDIT:
 		case (uint32)MI_RCBARON:
 			ProcessModelVehicle(params);
@@ -710,7 +691,7 @@ cAudioManager::ProcessCarHeli(cVehicleParams &params)
 				freq = MinV<uint32>(1300, tilt * 7000.0f);
 				if (FindPlayerVehicle() == params.m_pVehicle && (accelerateState > 0 || brakeState > 0) && freq < 1300)
 					freq = 1300;
-				if (MODEL(params.m_pVehicle) == MI_HUNTER) {
+				if (params.m_pVehicle->GetModelIndex() == MI_HUNTER) {
 					hunter = true;
 					if (SampleManager.IsSampleBankLoaded(SFX_BANK_HELI_APACHE) != true) {
 						CPlayerPed *ped = FindPlayerPed();
@@ -946,7 +927,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams &params)
 {
 	float modificator;
 	if (params.m_fDistance < 30.0f * 30.0f) {
-		if (MODEL(params.m_pVehicle) == MI_CADDY_VC)
+		if (params.m_pVehicle->GetModelIndex() == MI_CADDY_VC)
 			return true;
 		if (params.m_pVehicle->bEngineOn &&
 			(params.m_pVehicle->m_fGasPedal < 0.0f || params.m_pVehicle->m_nCurrentGear == 0)) {
@@ -1150,7 +1131,7 @@ cAudioManager::ProcessModelVehicle(cVehicleParams &params)
 	if (params.m_fDistance < 35.0f * 35.0f) {
 		if (SampleManager.IsSampleBankLoaded(SFX_BANK_RC) != true)
 			return;
-		uint32 modelIndex = MODEL(params.m_pVehicle);
+		uint32 modelIndex = params.m_pVehicle->GetModelIndex();
 		if (FindPlayerVehicle() == params.m_pVehicle)
 			isPlayerVeh = true;
 		else if (CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle != nil)
@@ -1410,14 +1391,14 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams &params)
 		}
 		if (params.m_pVehicle->bEngineOn) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			if (FindPlayerVehicle() == params.m_pVehicle && MODEL(params.m_pVehicle) != MI_CADDY_VC) {
+			if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetModelIndex() != MI_CADDY_VC) {
 				if (SampleManager.IsSampleBankLoaded(GetVehicleSampleData(params.m_pVehicle->m_modelIndex)->m_nBank) ==
 					true)
 					ProcessPlayersVehicleEngine(params, params.m_pVehicle);
 				return true;
 			}
 			if (params.m_pTransmission) {
-				switch (MODEL(params.m_pVehicle)) {
+				switch (params.m_pVehicle->GetModelIndex()) {
 				case MI_FAGGIO:
 				case (uint32)MI_SCOOTER_968:
 				case (uint32)MI_SCOOTER_969:
@@ -1545,15 +1526,15 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams &params)
 			m_sQueueSample.m_nVolume = ComputeVolume(vol, 37.0f, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				if (!isGolfCart) {
-					CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
-					uint32 bank = SampleData(mi)->m_nBank - 4;
+					CVehicleModelInfo *mi = params.m_pVehicle->GetModelInfo();
+					uint32 bank = mi->GetSampleData()->m_nBank - 4;
 					if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE) {
 						if (modificator < 0.02f) {
 							m_sQueueSample.m_nSampleIndex = aEngineSamples[bank].m_nIdle;
 							freq = (uint32)(modificator * 10000.0f) + 22050;
 							m_sQueueSample.m_nCounter = 52;
 						} else {
-							m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+							m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nAccelerationSampleIndex;
 							m_sQueueSample.m_nCounter = 2;
 						}
 					} else {
@@ -1562,7 +1543,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams &params)
 							freq = (uint32)(modificator * 10000.0f) + 22050;
 							m_sQueueSample.m_nCounter = 52;
 						} else {
-							m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nAccelerationSampleIndex;
+							m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nAccelerationSampleIndex;
 							m_sQueueSample.m_nCounter = 2;
 						}
 					}
@@ -1733,7 +1714,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 		nCruising = 0;
 		bAccelSampleStopped = TRUE;
 	}
-	if (MusicManager.PlayerInCar() && GetDriver(params.m_pVehicle) == FindPlayerPed()) {
+	if (MusicManager.PlayerInCar() && params.m_pVehicle->GetDriver() == FindPlayerPed()) {
 		accelerateState = Pads[0].GetAccelerate();
 		brakeState = Pads[0].GetBrake();
 	} else {
@@ -1746,7 +1727,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 	channelUsed = SampleManager.GetChannelUsedFlag(nChannel);
 	gasPedalAudio = MaxF(
 		MinF((params.m_fVelocityChange + params.m_fVelocityChange) / params.m_pTransmission->fMaxVelocity, 1.0f), 0.0f);
-	switch (MODEL(params.m_pVehicle)) {
+	switch (params.m_pVehicle->GetModelIndex()) {
 	case MI_BAGGAGE:
 	case MI_CADDY:
 	case MI_BOBO:
@@ -1809,7 +1790,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 		freqModifier +=
 			(int32)(nBikeLeanFreq * Abs(Sin(((CBike *)params.m_pVehicle)->GetRideAnimData()->m_fLeanLRAngle)));
 	}
-	engineSoundType = SampleData(CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex))->m_nBank;
+	engineSoundType = params.m_pVehicle->GetModelInfo()->GetSampleData()->m_nBank;
 	bank = engineSoundType - 4;
 	sprintf(buf, "Bank %d Vehicle Index = %i\n", engineSoundType, params.m_nIndex);
 	baseSample = gBankStartSample[engineSoundType] - gBankStartSample[4];
@@ -1951,9 +1932,11 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 			nCruising = 0;
 			if (wheelsOnGround == 0 || params.m_pVehicle->bIsHandbrakeOn || lostTraction ||
 				(params.m_fVelocityChange < 0.01f && *gasPedalAudioPtr > 0.2f)) {
-				if (MODEL(params.m_pVehicle) == MI_FAGGIO || MODEL(params.m_pVehicle) == MI_SCOOTER_968 ||
-					MODEL(params.m_pVehicle) == MI_SCOOTER_969 || MODEL(params.m_pVehicle) == MI_BAGGAGE ||
-					MODEL(params.m_pVehicle) == MI_CADDY || MODEL(params.m_pVehicle) == MI_BOBO)
+				if (params.m_pVehicle->GetModelIndex() == MI_FAGGIO ||
+					params.m_pVehicle->GetModelIndex() == MI_SCOOTER_968 ||
+					params.m_pVehicle->GetModelIndex() == MI_SCOOTER_969 ||
+					params.m_pVehicle->GetModelIndex() == MI_BAGGAGE ||
+					params.m_pVehicle->GetModelIndex() == MI_CADDY || params.m_pVehicle->GetModelIndex() == MI_BOBO)
 					gasPedalAudio = 0.0f;
 				else {
 					*gasPedalAudioPtr *= 0.6f;
@@ -2174,7 +2157,7 @@ cAudioManager::ProcessVehicleHorn(cVehicleParams &params)
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume =
 				ComputeVolume(params.m_pVehicle->bIsDrowning ? 20 : 80, 40.0f, m_sQueueSample.m_fDistance);
-			CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+			CVehicleModelInfo *mi = params.m_pVehicle->GetModelInfo();
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 4;
 				if (params.m_VehicleType == VEHICLE_TYPE_BICYCLE) {
@@ -2184,8 +2167,8 @@ cAudioManager::ProcessVehicleHorn(cVehicleParams &params)
 					m_sQueueSample.m_nFramesToPlay = 0;
 				} else {
 					m_sQueueSample.m_nFramesToPlay = 4;
-					m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
-					m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+					m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nHornSample;
+					m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nHornFrequency;
 					m_sQueueSample.m_nLoopCount = 0;
 				}
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -2224,7 +2207,7 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams &params)
 		return false;
 	if (CWorld::GetClosestSirenVehicle(0) != params.m_pVehicle && FindPlayerVehicle() != params.m_pVehicle)
 		return false;
-	CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+	CVehicleModelInfo *mi = params.m_pVehicle->GetModelInfo();
 	if (params.m_fDistance < 110.0f * 110.0f) {
 		if (!params.m_pVehicle->m_bSirenOrAlarm && !params.m_pVehicle->IsAlarmOn())
 			return true;
@@ -2255,12 +2238,12 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams &params)
 					m_sQueueSample.m_nSampleIndex = SFX_POLICE_SIREN_SLOW;
 					m_sQueueSample.m_nFrequency = 11440;
 				} else {
-					m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nSirenOrAlarmSample;
-					m_sQueueSample.m_nFrequency = SampleData(mi)->m_nSirenOrAlarmFrequency;
+					m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nSirenOrAlarmSample;
+					m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nSirenOrAlarmFrequency;
 				}
 			} else {
-				m_sQueueSample.m_nSampleIndex = SampleData(mi)->m_nHornSample;
-				m_sQueueSample.m_nFrequency = SampleData(mi)->m_nHornFrequency;
+				m_sQueueSample.m_nSampleIndex = mi->GetSampleData()->m_nHornSample;
+				m_sQueueSample.m_nFrequency = mi->GetSampleData()->m_nHornFrequency;
 			}
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nPriority = 1;
@@ -2416,7 +2399,7 @@ cAudioManager::ProcessEngineDamage(cVehicleParams &params)
 {
 	uint8 vol;
 	if (params.m_fDistance < 30.0f * 30.0f) {
-		if (MODEL(params.m_pVehicle) == MI_CADDY_VC)
+		if (params.m_pVehicle->GetModelIndex() == MI_CADDY_VC)
 			return true;
 		if (params.m_pVehicle->GetStatus() == STATUS_WRECKED)
 			return true;
@@ -2515,7 +2498,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 	float maxDist, eventRelVol, eventVol;
 	bool bLoop, stereo;
 	uint8 vol;
-	CBaseModelInfo *mi = CModelInfo::GetModelInfo(params.m_pVehicle->m_modelIndex);
+	CVehicleModelInfo *mi = params.m_pVehicle->GetModelInfo();
 	for (uint16 i = 0; i < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; i++) {
 		stereo = false;
 		m_sQueueSample.m_bReflections = FALSE;
@@ -2560,7 +2543,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 		case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
 			vol = m_anRandomTable[1] % 10 + 117;
 			maxDist = 50.0f * 50.0f;
-			switch (SampleData(mi)->m_bDoorType) {
+			switch (mi->GetSampleData()->m_bDoorType) {
 			case 0: m_sQueueSample.m_nSampleIndex = SFX_OLD_CAR_DOOR_OPEN; break;
 			case 2: m_sQueueSample.m_nSampleIndex = SFX_TRUCK_DOOR_OPEN; break;
 			case 3: m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES; break;
@@ -2586,7 +2569,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 		case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
 			vol = m_anRandomTable[2] % 5 + 122;
 			maxDist = 50.0f * 50.0f;
-			switch (SampleData(mi)->m_bDoorType) {
+			switch (mi->GetSampleData()->m_bDoorType) {
 			case 0: m_sQueueSample.m_nSampleIndex = SFX_OLD_CAR_DOOR_CLOSE; break;
 			case 2: m_sQueueSample.m_nSampleIndex = SFX_TRUCK_DOOR_CLOSE; break;
 			case 3: m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES; break;
@@ -2607,7 +2590,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 		case SOUND_CAR_ENGINE_START:
 			if (params.m_pVehicle->GetVehicleAppearance() != VEHICLE_APPEARANCE_CAR)
 				continue;
-			if (MODEL(params.m_pVehicle) == MI_CADDY_VC)
+			if (params.m_pVehicle->GetModelIndex() == MI_CADDY_VC)
 				continue;
 			vol = 60;
 			m_sQueueSample.m_nSampleIndex = SFX_CAR_STARTER;
@@ -2799,14 +2782,14 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams &params)
 			vol = m_anRandomTable[4] % 10 + 117;
 			break;
 		case SOUND_WEAPON_SHOT_FIRED:
-			switch (MODEL(params.m_pVehicle)) {
+			switch (params.m_pVehicle->GetModelIndex()) {
 			case MI_POLMAV:
 			case MI_HUNTER:
 			case (uint32)MI_SEASPAR_VC:
 			case (uint32)MI_SPARROW_VC:
 			case (uint32)MI_VCNMAV_VC:
 			case (uint32)MI_MAVERICK_VC: {
-				if (MODEL(params.m_pVehicle) != MI_HUNTER || CPad::GetPad(0)->GetHandBrake() ||
+				if (params.m_pVehicle->GetModelIndex() != MI_HUNTER || CPad::GetPad(0)->GetHandBrake() ||
 					FindVehicleOfPlayer() != params.m_pVehicle) {
 					m_sQueueSample.m_nSampleIndex = SFX_M60_LEFT;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -3009,7 +2992,7 @@ cAudioManager::ProcessBoatEngine(cVehicleParams &params)
 	if (params.m_fDistance < 120.0f * 120.0f) {
 		if (params.m_pVehicle->GetStatus() == STATUS_WRECKED)
 			return true;
-		uint32 modelIndex = MODEL(params.m_pVehicle);
+		uint32 modelIndex = params.m_pVehicle->GetModelIndex();
 		switch (modelIndex) {
 		case MI_MARQUIS:
 		case MI_TROPIC:
@@ -4984,7 +4967,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		case SOUND_WEAPON_CHAINSAW_IDLE:
 			if (FindVehicleOfPlayer())
 				continue;
-			if (IsInWater(params.m_pPed))
+			if (params.m_pPed->GetIsInWater())
 				continue;
 			if (!SampleManager.IsSampleBankLoaded(SFX_BANK_CAR_CHAINSAW)) {
 				SampleManager.LoadSampleBank(SFX_BANK_CAR_CHAINSAW);
@@ -7327,15 +7310,6 @@ cAudioManager::ProcessFireHydrant()
 
 // The five slots. Names ours
 uint8 g_bMissionAudioLoadFailed[MISSION_AUDIO_SLOTS] = { FALSE, FALSE, FALSE, FALSE, FALSE };
-extern int32 gMissionAudioLoaded[MISSION_AUDIO_SLOTS];
-extern int32 gMissionAudioReserved[MISSION_AUDIO_SLOTS];
-extern int32 gMissionAudioPed[MISSION_AUDIO_SLOTS];
-extern char *gMissionAudioTextKey[MISSION_AUDIO_SLOTS];
-extern int32 gMissionAudioTotalLength;
-extern int32 gMissionAudioDuck[MISSION_AUDIO_SLOTS];
-extern int32 gMissionAudioLength[MISSION_AUDIO_SLOTS];
-extern int32 gMissionAudioReleasePending[MISSION_AUDIO_SLOTS];
-extern uint32 *gMissionAudioLookupTable; // SampMan.cpp
 
 // AUDIO/M_LOOKUP.BIN holds the keys of the names; a name that is not in it plays "RENC1AA"
 uint32

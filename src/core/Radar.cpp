@@ -28,8 +28,9 @@
 #include "inflate.h"
 #include "game.h"
 #include "empire.h"
-#include "entityext.h"
+#include "animblend.h"
 #include "netped.h"
+#include "weaponeffects.h"
 
 #define NUM_MAP_LEGENDS 75
 #define RADAR_NUM_TILES 8
@@ -50,7 +51,6 @@ static RslTexList *gNativeRadarTiles[4]; // made from gRadarTiles
 #endif
 RslTexture *GetFirstTexture(RslTexList *texList);
 void RslTextureDestroyDispList(RslTexture *texture, void *data);
-extern RslTexture *gpCrossHairTex, *gpCrossHairTexFirstPerson; // 6edd90, 6edd94
 // 49a808, 49a810, 49a818, 49a820, names ours
 extern const RslRGBA gCylinderMarkerColour;
 extern const RslRGBA gCarBlipMarkerColour, gCarBlipMarkerColour2, gObjectBlipMarkerColour;

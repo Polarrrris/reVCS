@@ -7,8 +7,7 @@
 #include "empirehud.h"
 
 // names ours
-enum { EMPIRE_STATE_NO_BUSINESS = 5, SCRIPT_HANDLE_EMPIRE = 0x800000 };
-extern bool4 gbEmpiresEnabled; // 0x488060
+enum { EMPIRE_STATE_NO_BUSINESS = 5 };
 
 // 45E EMPIRE_CREATE_SITE
 // name: Sanny Builder library

@@ -30,9 +30,10 @@
 #include "cutscenemgr.h"
 #include "menu.h"
 #include "worldstream.h"
-#include "entityext.h"
 #include "colstore.h"
 #include "mattrenderer.h"
+#include "gamelogic.h"
+#include "main.h"
 
 void DebugBreak(int32 data); // Stubs.cpp
 
@@ -46,9 +47,6 @@ void LoadSplash(const char *name);
 void LoadingIslandScreen(const char *name);
 void gpuFlush(); // name ours
 extern "C" int sprintf(char *str, const char *fmt, ...);
-extern char gString[];
-extern char gPlayerModelName[]; // 0x487408 "plr", name ours: the clothes of the player
-extern bool gbLoadingSplash; // 0x486de4, Main.cpp: cleared by CCamera::Fade
 #ifdef LCS_64
 #include "../rw/DiscObjects.h"
 #define CHUNK_ADDRESS(p) cDiscObjects::Address(p) // a pointer as it stands in a chunk
@@ -2128,5 +2126,3 @@ CStreaming::SetScriptOfModel(int32 id, uint16 scriptId)
 {
 	mspInst->GetInfo(id)->m_scriptId = scriptId;
 }
-
-// Data that is declared elsewhere; values from the original executable (pc/data.py)

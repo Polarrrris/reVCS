@@ -517,5 +517,4 @@ CText::AreDiscMessagesLoaded()
 	return bDiscMessagesLoaded;
 }
 
-// Data that is declared elsewhere; values from the original executable (pc/data.py)
 CText *CText::msInstance; // 0x3D89B8

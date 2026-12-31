@@ -42,14 +42,10 @@
 #include "radar.h"
 #include "escalator.h"
 #include "modelpoints.h"
+#include "inifile.h"
+#include "pathfind.h"
+#include "pedfight.h"
 
-// not pathfind.h and pedfight.h: the two CPathNode in pathnode.h and ped.h clash
-class CPathFind;
-extern CPathFind *gpThePaths;
-struct sFightMoves;
-class cFightStyles;
-extern sFightMoves *gpFightMoves; // 0x481960
-extern cFightStyles *gpFightStyles; // 0x4860E0
 enum { RESOURCE_IMAGE_SIZE = 0x68B000, CHUNK_GAME = 0x47544147 /* 'GTAG' */ };
 struct CPedAnimInfo;
 #ifdef LCS_LIBRW
@@ -115,7 +111,6 @@ struct sResourceImage { // all names ours
 	void *radarTiles;   // 0xE0, new
 };
 
-extern int32 gbInitialisingLanguage; // 48a66c, in Main.cpp
 extern cParticleSystemMgr *gpParticleSystemMgr;
 // one line each: they set the pointer of their file
 void SetVehicleModelInfoData(void *data);

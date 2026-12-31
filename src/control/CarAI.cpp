@@ -13,6 +13,7 @@
 #include "fire.h"
 #include "population.h"
 #include "effects.h"
+#include "pools.h"
 
 #define TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING 100
 // a macro in the original too: the first argument is evaluated four times

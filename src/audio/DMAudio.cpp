@@ -6,8 +6,7 @@
 #include "audiomanager.h"
 #include "audioscriptobject.h"
 #include "musicmanager.h"
-
-extern int32 gbNoPspAudio; // name from the tables
+#include "sampman.h"
 
 void
 cDMAudio::Initialise()

@@ -201,8 +201,19 @@ struct tHandlingData;
 struct tBikeHandlingData;
 struct tFlyingHandlingData;
 struct tBoatHandlingData;
+struct tVehicleSampleData { // size 0x1C, how a vehicle sounds
+	uint32 m_nAccelerationSampleIndex; // 0x00
+	uint8 m_nBank;  // 0x04
+	uint32 m_nHornSample; // 0x08
+	int32 m_nHornFrequency; // 0x0C
+	uint32 m_nSirenOrAlarmSample; // 0x10
+	int32 m_nSirenOrAlarmFrequency; // 0x14
+	uint8 m_bDoorType; // 0x18
+	int8 m_nRadioStation; // 0x19, new, name ours: -1 for a random one (CVehicle::ChooseRadioStation)
+};
 class CVehicleModelInfo : public CElementGroupModelInfo {
-public: // size at least 0x280
+public: // size at least 0x2A0
+	enum { VEHICLE_FLAG_HOVERCRAFT = 0x40 }; // m_flags, name ours: only the hovercraft has it, a CAirplane
 	CVehicleModelInfo();
 	CRGBA m_lastColour1, m_lastColour2; // 0x30 ok, colours of the last car (AvoidSameVehicleColour)
 	tHandlingData *m_pHandling;  // 0x38 ok, in VCS the model info keeps the pointers to the handling data
@@ -247,9 +258,10 @@ public: // size at least 0x280
 	int8 m_levels;  // 0x276 ok, name ours: bit for each island on which the vehicle is used
 	int8 m_numComps; // 0x277 ok
 	uint8 m_lastColorVariation; // 0x278 ok
-	uint32 m_flags;  // 0x27C, new, name ours: 0x40 tested in the constructor of CAirplane (has a wake)
-	uint8 unk_280[0x1D];
-	int8 m_nRadioStation; // 0x29D, new, name ours: -1 for a random one (CVehicle::ChooseRadioStation)
+	uint32 m_flags;  // 0x27C, new, name ours
+	uint32 unk_280;
+	tVehicleSampleData m_sampleData; // 0x284
+	tVehicleSampleData *GetSampleData() { return &m_sampleData; } // name ours
 	void SetWheel(int16 id, float scale)
 	{
 		m_wheelId = id;
@@ -433,3 +445,5 @@ CVehicleModelInfo::GetAnimFileIndex()
 {
 	return m_vehAnimFileIndex;
 }
+extern bool gbBlackCars;
+extern bool gbPinkCars;

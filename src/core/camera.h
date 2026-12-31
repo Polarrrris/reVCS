@@ -553,3 +553,4 @@ void MakeAngleLessThan180(float &angle); // 0x277E28
 void CamShakeNoPos(CCamera *camera, float strength);
 void WellBufferMe(
 	float target, float *currentValue, float *currentSpeed, float maxSpeed, float acceleration, bool isAngle);
+extern int32 gDWLastModeForCineyCam; // 0x489084, Camera.cpp: the camera of the film mode that ran last

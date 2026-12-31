@@ -1,10 +1,4 @@
-#include "types.h"
-
-class cGuList {
-public:
-	int32 unk_0[6];
-	cGuList();
-}; // 0x192E80
+#include "display.h"
 
 cGuList::cGuList()
 {

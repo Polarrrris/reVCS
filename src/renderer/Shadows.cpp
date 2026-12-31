@@ -13,11 +13,10 @@
 #include "pointlights.h"
 #include "texlist.h"
 #include "3dmarkers.h"
-#include "entityext.h"
+#include "animblend.h"
 #include "rgba.h"
 #include "display.h"
-
-extern bool4 gbLighting; // MattRenderer.cpp
+#include "lights.h"
 
 RslTexture *gpShadowCarTex = nil;
 RslTexture *gpShadowPedTex = nil;

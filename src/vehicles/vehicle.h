@@ -27,12 +27,12 @@ enum {
 	HANDLING_REARWHEEL_STEER = 0x20,
 	HANDLING_NARROW_FRONTW = 0x200,
 	HANDLING_FAT_REARW = 0x4000,
-	HANDLING_UNK19 = 0x80000,
+	HANDLING_FLOATS = 0x80000, // name ours: only the Sea Sparrow
 	HANDLING_BAD_INSAND = 0x100000,
 	HANDLING_GOOD_INSAND = 0x200000,
 	HANDLING_HALOGEN_LIGHTS = 0x400000,
 	HANDLING_AMPHIBIOUS = 0x800000,
-	HANDLING_UNK28 = 0x10000000,
+	HANDLING_FORCE_GROUND_CLEARANCE = 0x10000000, // as in San Andreas
 	HANDLING_REARWHEEL_1ST = 0x20000000
 };
 // tHandlingData::ModelFlags
@@ -51,12 +51,12 @@ enum {
 	HANDLING_HAS_NO_ROOF = 0x800,
 	HANDLING_NO_EXHAUST = 0x1000,
 	HANDLING_DBL_EXHAUST = 0x2000,
-	HANDLING_MODEL_UNK14 = 0x4000,
+	HANDLING_MIDDLE_SEAT = 0x4000, // name ours: one can get in from both sides (Bulldozer, Hunter, jetski)
 	HANDLING_IS_BIKE = 0x1000000,
 	HANDLING_IS_HELI = 0x2000000,
 	HANDLING_IS_PLANE = 0x4000000,
 	HANDLING_IS_BOAT = 0x8000000,
-	HANDLING_UNKNOWN = 0x40000000
+	HANDLING_NO1FPS_LOOK_BEHIND = 0x40000000 // all helicopters; name as in San Andreas
 };
 // Component numbers from the tables of the game (cars 0x489258, planes 0x4895B8, helicopters 0x4897F8, quads 0x489C48)
 enum eCarNodes {
@@ -455,7 +455,7 @@ public:
 	bool HasNoSwingBoot() { return (pHandling->ModelFlags >> 7) & 1; }
 	// name ours; the condition is not folded with the next one in the original
 	uint32 IsAmphibious() { return pHandling->Flags & HANDLING_AMPHIBIOUS; }
-	uint32 HasFloats() { return pHandling->Flags & HANDLING_UNK19; } // name ours
+	uint32 HasFloats() { return pHandling->Flags & HANDLING_FLOATS; } // name ours
 	bool TestHandlingFlag(uint32 flag) { return !!(pHandling->Flags & flag); } // name ours
 	uint32 IsRealHeli() { return pHandling->ModelFlags & HANDLING_IS_HELI; }
 	void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
@@ -570,7 +570,7 @@ public:
 	CEntity *GetEntityOnRope(); // 0x3F3348, names ours: what hangs at the end of the vehicle's rope
 	class CObject *GetRopeHook(); // 0x3F3370
 	bool IsDoorReadyOrFullyOpen(eDoors door) { return IsDoorReady(door) || IsDoorFullyOpen(door); } // name ours
-	inline bool IsSeaplane(); // name ours
+	inline bool IsHovercraft(); // name ours
 	inline CVehicleModelInfo *GetVehicleModelInfo(); // 0x47EEE8
 }; // size 0x3B0
 
@@ -585,7 +585,7 @@ public:
 	float m_aSuspensionSpringRatioPrev[4]; // 0x680 ok
 	float m_aWheelTimer[4];  // 0x690 ok, set to 4.0 when the wheel is touching ground, then decremented
 	float m_auto_unused1;  // 0x6A0 ok
-	float unk_6A4, unk_6A8;  // 0x6A4 ok
+	float m_fEngineRev, m_fEngineForce; // 0x6A4 ok, names after cTransmission::CalculateDriveAcceleration
 	int32 m_aWheelSkidmarkType[4]; // 0x6AC ok
 	bool m_aWheelSkidmarkBloody[4]; // 0x6BC ok
 	bool m_aWheelSkidmarkUnk[4]; // 0x6CC ok
@@ -673,7 +673,10 @@ public:
 	void DamageOccupantsInWater(); // 0x139ED8, new, name ours
 	void ProcessAmphibious(); // 0x153F30, new, name ours
 	void SetDoorSwinging(int32 door); // 0x154468, new, name ours
-	bool IsHeliWithFloats() { return m_vehType == VEHICLE_TYPE_HELI && pHandling->Flags & HANDLING_UNK19; } // name ours
+	bool IsHeliWithFloats()
+	{
+		return m_vehType == VEHICLE_TYPE_HELI && pHandling->Flags & HANDLING_FLOATS;
+	} // name ours
 	void TankControl();
 	void HydraulicControl();
 	void ForkliftControl(); // 0x150078, name ours: MI_FORKLIFT
@@ -963,9 +966,9 @@ GetCarDoorFlag(int32 carnode) // ok
 
 // in front of GetVehicleModelInfo, as in the original (calls its copy)
 inline bool
-CVehicle::IsSeaplane()
+CVehicle::IsHovercraft()
 {
-	if (GetVehicleModelInfo()->m_flags & 0x40)
+	if (GetVehicleModelInfo()->m_flags & CVehicleModelInfo::VEHICLE_FLAG_HOVERCRAFT)
 		return true;
 	return false;
 }
@@ -1001,3 +1004,7 @@ GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
 			node = nil;
 	}
 }
+extern float fWheelspinOnGround;
+extern float fWheelspinInAir;
+extern float fWheelspinRise;
+extern float fWheelspinDecay;
