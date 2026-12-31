@@ -249,7 +249,7 @@ public:
 	_STL_alloc_proxy<uint32, T, allocator<T> > _M_map_size;
 	static uint32 buffer_size() { return sizeof(T) < 256 ? 256 / sizeof(T) : 1; }
 	_Deque_base(const allocator<T> &a, uint32 n)
-		: _M_start(), _M_finish(), _M_map(allocator<T *>(), (T **)0), _M_map_size(a, (uint32)0)
+		: _M_start(), _M_finish(), _M_map(__stl_alloc_create(a, (T **)0), (T **)0), _M_map_size(a, (uint32)0)
 	{
 		_M_initialize_map(n);
 	}

@@ -231,7 +231,6 @@ public: // vtable 0x48F288; constructor 0x367340
 	const CVector &GetMoveSpeed() const { return m_vecMoveSpeed; }
 	bool operator==(const cNetObjectState &other) const { return false; } // vehicles are not compared
 };
-//! GUESS: the compiler makes the destructor (0x475ED0). Ours calls that of cNetObjectState, the original contains it
 class cNetPedState : public cNetObjectState {
 public:
 	uint16 m_nVehicle; // 0xFFFF: not in a vehicle
@@ -339,6 +338,16 @@ public: // queue of the received states
 	virtual cNetState *CloneState(cNetState *state) = 0; // 0x1C
 	virtual bool Equals(cNetState *a, cNetState *b) = 0; // 0x20
 	int8 GetPlayerIndex() const { return m_nPlayer; }
+	// small functions, names ours: that they exist shows in cNetGroup::Update
+	int8 GetLastPlayer() const { return m_nLastPlayer; }
+	uint16 GetLastNumber() const { return m_nLastNumber; }
+	uint8 GetUnk1() const { return unk_1; }
+	tNetTime GetFirstTime() { return m_states.front().first; }
+	tNetTime GetSentTime() const { return unk_12; }
+	void SetSentTime(tNetTime t) { unk_12 = t; }
+	bool IsOwnedFromStart() const { return m_nLastPlayer == -1; }
+	void ForgetLastOwner() { m_nLastPlayer = -1; }
+	void SetLastPlayer(int32 player) { m_nLastPlayer = player; }
 	// vtable 0x24, name ours, 1: collides with vehicles (ProcessCollisionSectorList); 10 for a bicycle, 4 for a
 	// helicopter
 	virtual int32 GetKind() = 0;
@@ -406,7 +415,6 @@ struct tNetGroupPlayer {
 	tNetTime m_lastTime; // 0x38, of the last complete one
 	uint32 m_parts; // 0x3C, one bit for each part that has arrived
 	uint32 m_allParts; // 0x40, known when the last part has arrived
-	tNetGroupPlayer();
 }; // size 0x44
 namespace _STL {
 template<> struct __type_traits<tNetGroupPlayer> {
@@ -564,11 +572,18 @@ public: // vtable 0x4914D0
 class cNetWriter {
 public:
 	uint16 m_pos; // also counts itself
-	void WriteUint8(uint8 v) { ((uint8 *)this)[m_pos++] = v; }
+	// the small functions: names ours
+	uint16 GetPos() const { return m_pos; }
+	void SetPos(uint16 pos) { m_pos = pos; }
+	uint16 NextPos() { return m_pos++; }
+	void WriteUint8(uint8 v) { ((uint8 *)this)[NextPos()] = v; }
+	void WriteInt8(int8 v) { WriteUint8(v); }
+	static uint8 Low(uint16 v) { return v; }
+	static uint8 High(uint16 v) { return Low(v >> 8); }
 	void WriteUint16(uint16 v)
 	{
-		WriteUint8(v);
-		WriteUint8(v >> 8);
+		WriteUint8(Low(v));
+		WriteUint8(High(v));
 	}
 	void WriteUint32(uint32 v)
 	{
@@ -685,7 +700,7 @@ public:
 	virtual bool IsA(void *(*type)()) { return type == TYPE || BASE::IsA(type); }
 	virtual ~tNetStates() { Clear(); }
 	virtual cNetState *NewState() { return new STATE; }
-	virtual void DeleteState(cNetState *state) { delete state; }
+	virtual void DeleteState(cNetState *state) { delete (STATE *)state; }
 	virtual cNetState *CloneState(cNetState *state) { return new STATE(*(STATE *)state); }
 	virtual bool Equals(cNetState *a, cNetState *b) { return *(STATE *)a == *(STATE *)b; }
 	virtual int32 GetKind() { return KIND; } // vtable 0x24, name ours

@@ -162,7 +162,9 @@ struct __node_alloc {
 };
 template<class T> struct allocator {
 	allocator() {}
-	allocator(const allocator &) {}
+	template<class U> allocator(const allocator<U> &) {}
+	allocator(const allocator<T> &) {}
+	~allocator() {}
 	T *allocate(uint32 n) { return n != 0 ? (T *)__node_alloc::allocate(n * sizeof(T)) : 0; }
 	void deallocate(T *p, uint32 n)
 	{
@@ -170,6 +172,11 @@ template<class T> struct allocator {
 			__node_alloc::deallocate(p, n * sizeof(T));
 	}
 };
+template<class T, class U> inline allocator<U>
+__stl_alloc_create(const allocator<T> &a, const U *)
+{
+	return allocator<U>(a);
+}
 template<class Value, class Tp, class MaybeReboundAlloc> struct _STL_alloc_proxy : public MaybeReboundAlloc {
 	Value _M_data;
 	_STL_alloc_proxy(const MaybeReboundAlloc &a, Value p) : MaybeReboundAlloc(a), _M_data(p) {}
@@ -458,7 +465,7 @@ public:
 		_M_clear();
 		_M_set(new_start, new_finish, new_start + len);
 	}
-	void push_back(const T &x)
+	void push_back(const T &x = T())
 	{
 		if (_M_finish != _M_end_of_storage._M_data) {
 			_Construct(_M_finish, x);

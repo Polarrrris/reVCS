@@ -109,11 +109,10 @@ cNetGroup::AddPlayer(int32 number)
 {
 	if (HasPlayer(number))
 		return;
-	m_players.push_back(tNetGroupPlayer());
+	m_players.push_back();
 	m_players.back().m_number = number;
 }
 
-//! GUESS: 331 of 1210 instructions are not the same yet, mostly other registers
 void
 cNetGroup::Update(int32 active)
 {
@@ -180,43 +179,43 @@ cNetGroup::Update(int32 active)
 	for (_STL::vector<cNetPedStates *>::iterator i = m_things.begin(); i != m_things.end(); ++i) {
 		cNetPedStates *states = *i;
 		states->DropStatesBefore(shown);
-		if (!m_players.empty() && !states->unk_1) {
+		if (!m_players.empty() && !states->GetUnk1()) {
 			uint16 pos = message.m_pos;
 			uint32 interval = 4000;
 			if (states->GetKind() == 7)
-				interval = (states->m_nNumber & 63) * 64 + 2000;
+				interval = (states->GetNumber() & 63) * 64 + 2000;
 			bool written;
-			bool all = m_time >= now || m_time < states->m_states.front().first || now - states->unk_12 >= interval;
+			bool all = m_time >= now || m_time < states->GetFirstTime() || now - states->GetSentTime() >= interval;
 			if (all) {
-				message.WriteUint16(states->m_nNumber | 0x8000);
+				message.WriteUint16(states->GetNumber() | 0x8000);
 				uint8 kind = states->GetKind();
-				if (states->m_nLastPlayer != -1)
+				if (states->GetLastPlayer() != -1)
 					kind |= NETGROUP_NEW_OWNER;
 				message.WriteUint8(kind);
 				if (kind & NETGROUP_NEW_OWNER) {
-					message.WriteUint8(states->m_nLastPlayer);
-					message.WriteUint16(states->m_nLastNumber);
+					message.WriteInt8(states->GetLastPlayer());
+					message.WriteUint16(states->GetLastNumber());
 				}
-				written = states->Write(&message, now, GetTimeBefore(states->m_states.front().first));
-				states->unk_12 = tNetTime(now);
+				written = states->Write(&message, now, GetTimeBefore(states->GetFirstTime()));
+				states->SetSentTime(now);
 			} else {
-				message.WriteUint16(states->m_nNumber & 0x7FFF);
+				message.WriteUint16(states->GetNumber() & 0x7FFF);
 				states->m_nLastPlayer = -1;
 				written = states->Write(&message, now, m_time);
 				if (written)
-					states->unk_12 = tNetTime(now);
+					states->SetSentTime(now);
 			}
 			if (!written) {
 				states->Confirm(now);
-				message.m_pos = pos;
+				message.SetPos(pos);
 			} else {
 				const char *names[] = { "plyr", "ped ", "car ", "bike", "heli", "blip", "text", "pick" };
 			}
 			if (message.m_pos > NETGROUP_MAX_PART) {
 				uint16 end = message.m_pos;
-				message.m_pos = pos;
-				m_numBytes += message.m_pos;
-				message.m_pos = start + end - pos;
+				message.SetPos(pos);
+				m_numBytes += message.GetPos();
+				message.SetPos(start + end - pos);
 				memmove((uint8 *)&message + start, (uint8 *)&message + pos, end - pos);
 				message.m_part++;
 			}
@@ -240,9 +239,9 @@ cNetGroup::Update(int32 active)
 				++i;
 			if (message.m_pos > NETGROUP_MAX_PART) {
 				uint16 end = message.m_pos;
-				message.m_pos = pos;
-				m_numBytes += message.m_pos;
-				message.m_pos = start + end - pos;
+				message.SetPos(pos);
+				m_numBytes += message.GetPos();
+				message.SetPos(start + end - pos);
 				memmove((uint8 *)&message + start, (uint8 *)&message + pos, end - pos);
 				message.m_part++;
 			}
@@ -363,5 +362,3 @@ cNetGroup::Receive(int32 player, tNetTime time, cNetReader *reader)
 		}
 	}
 }
-
-inline tNetGroupPlayer::tNetGroupPlayer() {}

@@ -5,11 +5,19 @@
 #define METER "net2dMeter"
 
 // nothing finds the meter any more
-//! GUESS: the original has a useless move more
+//! MAYBE: inlined, only the test of the number is left of it; name ours
+static inline cNetMeterStates *
+FindMeter(int32)
+{
+	return nil;
+}
+
 static cNetMeterStates *
 LuaToMeter(lua_State *L, int32)
 {
-	luaL_checkudata(L, 1, METER);
+	int32 *number = (int32 *)luaL_checkudata(L, 1, METER);
+	if (number && *number != -1)
+		return FindMeter(*number);
 	return nil;
 }
 

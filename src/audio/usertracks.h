@@ -20,7 +20,7 @@ public:
 	_STL::vector<sEntry> m_entries; // 0x28
 	_STL::vector<int32> m_order; // 0x38, indices of m_songs
 	int32 unk_48, unk_4C; // 0x48, never written
-	// the destructor 473EA0 is made by the compiler
+	cUserTracks() {} // as empty as the other functions; the destructor 473EA0 is made by the compiler
 	void Clear() {}
 	void SetActive(bool active) {}
 	bool IsActive() { return false; }

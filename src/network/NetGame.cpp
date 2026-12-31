@@ -12,18 +12,17 @@
 
 cNetGame gNetGame;
 
-//! GUESS: two instructions stand in the other order in the original
 cNetVehicleStates *
 CreateNetVehicle(int32 model, CVector pos, float heading)
 {
-	CVehicle *vehicle = nil;
+	CAutomobile *car = nil;
 	CBike *bike = nil;
 	CBicycle *bicycle = nil;
-	CHeli *heli = nil;
-	CAutomobile *car = nil;
 	CQuad *quad = nil;
-	CAirplane *plane = nil;
 	CBoat *boat = nil;
+	CHeli *heli = nil;
+	CAirplane *plane = nil;
+	CVehicle *vehicle = nil;
 	CStreaming::FlushRequestList();
 	CStreaming::RequestModel(model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED | STREAMFLAGS_NOFADE);
 	CStreaming::LoadAllRequestedModels(false);

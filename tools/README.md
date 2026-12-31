@@ -25,7 +25,7 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 
 Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, the order of functions and variables in the executable, and variables that no compared function uses. So the result is not a byte-identical executable yet. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`); this is so in the original and is an exception in the tool.
 
-About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions; they need the Lua library, so the build leaves them out and only `compare.py` compiles them. Five functions are not the same yet: `cNetGroup::Update`, the destructor of `cNetPedState`, `CreateNetVehicle`, `LuaToMeter` and `LuaToTextSprite`.
+About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions; they need the Lua library, so the build leaves them out and only `compare.py` compiles them.
 
 `functions.csv` holds address, number of instructions, file and name (as GCC 2.95 writes it) of each function. The names of files follow GTA III and Vice City where the executable doesn't show them.
 

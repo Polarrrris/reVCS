@@ -516,11 +516,19 @@ PrintNow(lua_State *L)
 }
 
 // nothing finds the text any more
-//! GUESS: the original has a useless move more
+//! MAYBE: inlined, only the test of the number is left of it; name ours
+static inline cNetTextSpriteStates *
+FindTextSprite(int32)
+{
+	return nil;
+}
+
 static cNetTextSpriteStates *
 LuaToTextSprite(lua_State *L, int32)
 {
-	luaL_checkudata(L, 1, "textsprite");
+	int32 *number = (int32 *)luaL_checkudata(L, 1, "textsprite");
+	if (number && *number != -1)
+		return FindTextSprite(*number);
 	return nil;
 }
 
