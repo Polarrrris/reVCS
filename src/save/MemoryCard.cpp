@@ -10,12 +10,7 @@
 #include "streaming.h"
 #include "filemgr.h"
 #include "worldstream.h"
-
-extern "C" {
-int strncmp(const char *a, const char *b, size_t n);
-char *strncat(char *dst, const char *src, size_t n);
-bool LoadIOPModule(const char *name, int32 unk1, const char *arg, int32 unk2);
-}
+#include "iopmodules.h"
 
 char icon_one[12] = "vcsicon.ico";
 char icon_two[12] = "vcsicon.ico";

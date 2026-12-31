@@ -2,8 +2,7 @@
 #include "types.h"
 #include "vector.h"
 #include "lights.h"
-
-RslNode *RslNodeUpdateObjects(RslNode *node);
+#include "animblend.h"
 
 RslLight::RslLight(int type) : object(3) // the type is not used
 {

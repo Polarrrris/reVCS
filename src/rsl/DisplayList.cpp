@@ -2,21 +2,14 @@
 // display.h
 #include "display.h"
 #include "picture.h"
+#include "dma.h"
+#include "timer.h"
 
-extern "C" void *memset(void *, int, size_t);
 extern "C" void FlushCache(int32 mode);
 extern "C" int32 atexit(void (*)());
 
 // 0x212680-0x212930, DmaController.cpp
-void DmaInit();
-void DmaSetup(int32 channel, int32 fromMemory, int32 transferTag, int32 interrupt, int32 unk, int32 skip, int32 size);
-void DmaSendChainDouble(void *start, void *tag);
-void DmaSend(int32 channel, void *tag);
 bool DmaWait(int32 channel, int32 timeout); // 1: finished
-// 0x2D9360-0x2D9B80
-void WaitForVBlank();
-void AddVBlankCallback(int32 (*function)(void *), void *data);
-void SwapPictures();
 extern "C" void sceGsResetGraph(int16 mode, int16 inter, int16 omode, int16 ffmode);
 extern "C" void sceGsResetPath();
 

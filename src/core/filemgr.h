@@ -13,3 +13,5 @@ public:
 	static int32 LoadFile(const char *file, uint8 *buf, int32 maxlen, const char *mode);
 	static char ms_dirName[128]; // 0x72D288
 };
+void unk_146F10();
+int32 unk_179268();

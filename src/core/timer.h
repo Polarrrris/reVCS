@@ -51,3 +51,6 @@ uint64 ReadTimer(int32 handle);
 uint64 ReadCycleCounter();
 void SetupPerformanceCounters();
 void StartGameTimer();
+uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
+int32 AddInterruptHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg); // 0x2F46F8, Timer.cpp
+int32 RemoveInterruptHandler(int32 cause, int32 id); // 0x2F4758

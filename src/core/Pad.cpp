@@ -791,7 +791,7 @@ CPad::Update(int16 pad)
 	state = scePadGetState(pad, 0);
 	switch (Phase) {
 	case 0:
-		if (state != 6 && state != 2)
+		if (state != scePadStateStable && state != scePadStateFindCTP1)
 			break;
 		id = scePadInfoMode(pad, 0, 1, 0);
 		if (id == 0)
@@ -882,14 +882,14 @@ CPad::Update(int16 pad)
 		Phase++;
 		break;
 	case 81:
-		if (scePadGetState(pad, 0) != 5) {
+		if (scePadGetState(pad, 0) != scePadStateExecCmd) {
 			Phase = 99;
 		}
 		break;
 	default:
-		if (state == 7)
+		if (state == scePadStateError)
 			break;
-		if (state == 6 || state == 2) {
+		if (state == scePadStateStable || state == scePadStateFindCTP1) {
 			if (ShakeDur) {
 				if (cMenu::Instance()->IsActive()) {
 					ShakeDur -= CTimer::GetTimeInMillisecondsPauseMode() - LastTimeTouched;
@@ -1733,7 +1733,8 @@ CPad::SniperModeLookLeftRight()
 {
 	int16 axis = GetLeftStickX();
 	int16 dpad = (GetDPadRight() - GetDPadLeft()) / 2;
-	if (TheCamera.PlayerWeaponMode.Mode == 45 || TheCamera.PlayerWeaponMode.Mode == 11) {
+	if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
+		TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SYPHON) {
 		axis = axis * m_fLeftStickMultiplier;
 		dpad = dpad * m_fLeftStickMultiplier;
 	}
@@ -1882,9 +1883,9 @@ CPad::PrintErrorMessage()
 	static uint8 bShow = false; // 0x487A7A
 	static uint32 nLastTime = 2000; // 0x487A7C
 	gbControllerMessageShown = false;
-	if (CPad::GetPad(0)->DisablePlayerControls && CPad::GetPad(0)->DisablePlayerControls != 0x20)
+	if (CPad::GetPad(0)->DisablePlayerControls && CPad::GetPad(0)->DisablePlayerControls != PLAYERCONTROL_PLAYERINFO)
 		return;
-	if (TheCamera.m_WideScreenOn && CPad::GetPad(0)->DisablePlayerControls != 0x20)
+	if (TheCamera.m_WideScreenOn && CPad::GetPad(0)->DisablePlayerControls != PLAYERCONTROL_PLAYERINFO)
 		return;
 	bool change = false;
 	if (bDisplayNoControllerMessage || bObsoleteControllerMessage) {

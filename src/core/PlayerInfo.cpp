@@ -392,7 +392,7 @@ CPlayerInfo::Process()
 						canSteal = false;
 					//! @bug the second is a model number, not a type of vehicle
 					if (netVeh->GetState()->IsDrivenByPlayer() &&
-						(netVeh->GetVehicleType() == VEHICLE_TYPE_BOAT || netVeh->GetVehicleType() == 233))
+						(netVeh->GetVehicleType() == VEHICLE_TYPE_BOAT || netVeh->GetVehicleType() == MI_JETSKI))
 						canSteal = false;
 					if (canSteal)
 						StealNetVehicle((CNetVehicle *)carBelow);

@@ -12,9 +12,7 @@
 #include "main.h"
 #include "mblur.h"
 #include "picture.h"
-
-// not identified
-void MakeEnvironmentTexture();
+#include "renderer.h"
 
 static uint16 Index[6] = { 0, 1, 2, 0, 2, 3 };
 int32 CMBlur::BlurOn = 1;

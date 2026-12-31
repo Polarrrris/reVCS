@@ -100,6 +100,7 @@ int sceLseek(int fd, int offset, int whence);
 // 44ed60, 44f068, 44f040, 44e480
 int sceCdDiskReady(int mode);
 int sceCdStatus();
+enum { SCECdPS2CD = 0x12, SCECdPS2DVD = 0x14 }; // names of the library
 int sceCdGetDiskType();
 void *sceCdSearchFile(sCdFile *file, const char *name);
 // 44f2c0, 44f2f0, 44f338, 44f370

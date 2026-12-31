@@ -1048,11 +1048,11 @@ CTheScripts::DrawScriptSpheres()
 	for (uint32 i = 0; i < MAX_NUM_SCRIPT_SPHERES; i++) {
 		if (!ScriptSphereArray[i].m_bInUse)
 			continue;
-		if (ScriptSphereArray[i].m_nType == 6)
+		if (ScriptSphereArray[i].m_nType == MARKERTYPE_CYLINDER)
 			C3dMarkers::PlaceMarkerSet(ScriptSphereArray[i].m_Id, ScriptSphereArray[i].m_nType,
 				ScriptSphereArray[i].m_vecCenter, ScriptSphereArray[i].m_fRadius, gSphereColour6.r, gSphereColour6.g,
 				gSphereColour6.b, 228, 2048, 0.1f, 0);
-		else if (ScriptSphereArray[i].m_nType == 7)
+		else if (ScriptSphereArray[i].m_nType == MARKERTYPE_7)
 			C3dMarkers::PlaceMarker(ScriptSphereArray[i].m_Id, ScriptSphereArray[i].m_nType,
 				ScriptSphereArray[i].m_vecCenter, ScriptSphereArray[i].m_fRadius, gSphereColour7.r, gSphereColour7.g,
 				gSphereColour7.b, 228, 1024, 0.1f, 0, nil, 0.0f, false, false);
@@ -2834,8 +2834,8 @@ CRunningScript::ThisIsAValidRandomCop(uint32 mi, int cop, int swat, int fbi, int
 		if (army)
 			return true;
 		break;
-	case 117:
-	case 118:
+	case MI_VICE1:
+	case MI_VICE2:
 		if (miami)
 			return true;
 		break;

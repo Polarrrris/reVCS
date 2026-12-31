@@ -20,6 +20,8 @@
 #include "menu.h"
 #include "general.h"
 #include "vertexformats.h"
+#include "main.h"
+#include "vumath.h"
 
 #ifdef LCS_LIBRW
 #include "worldmodels.h" // fakersl: native objects in sResource::allocation instead of display lists
@@ -37,13 +39,9 @@ FreeModel(void *model)
 }
 #endif
 
-void SetViewOffset(const CVector &offset); // 0x100000, name ours
 void DelayThread(int32 usec);
-void CdStreamUpdate(); // 0x1F4B58, name ours
-void gpuFlush();
 void AreaCallback(cUmdRequest *request); // 0x2413F8, names of these ours
 void SectorCallback(cUmdRequest *request); // 0x241440
-void ScaleV4(RslV4 *v, float scale); // 0x2BB658, names of these ours
 void SetTextureScale(float u, float v); // 0x1FE3C8
 static uint32 gWorldAmbient; // 0x3D98A4
 inline int32

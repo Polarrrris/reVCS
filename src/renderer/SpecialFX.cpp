@@ -24,22 +24,9 @@
 
 #include "flyingdollars.h"
 #include "navarrow.h"
+#include "lights.h"
+#include "pedmisc.h"
 bool FredIsInFirstPersonCam();
-void EnableTextureMapping(int32 on); // 200788, name ours: writes state 0x10 of the renderer
-void ActivateDirectional();
-void SetBrightMarkerColours(float brightness); // the tables show a bool
-void ReSetAmbientAndDirectionalColours();
-RslMaterial *RslMaterialSetColor(RslMaterial *material, const RslRGBA *color);
-RslElement *RslElementDuplicate(RslElement *element, bool unk);
-bool RslElementDestroy(RslElement *element);
-RslElement *RslElementSetNode(RslElement *element, RslNode *node);
-RslElement *ElementDefaultRenderCallBack(RslElement *element);
-RslNode *RslNodeCreate();
-RslMatrix *RslNodeGetLTM(RslNode *node);
-bool RslNodeDestroy(RslNode *node);
-RslNode *RslNodeUpdateObjects(RslNode *node);
-RslElementGroup *RslElementGroupForAllElements(
-	RslElementGroup *group, RslElement *(*callback)(RslElement *, void *), void *data);
 
 #define SOUND_BULLETTRACE_1 185
 #define SOUND_BULLETTRACE_2 186

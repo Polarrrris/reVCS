@@ -1460,7 +1460,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			canJumpOut = veh->CanPedJumpOutCar();
 		if (!canJumpOut) {
 			if (veh->pDriver) {
-				if (!veh->pDriver->IsPlayer() && veh->GetAutoPilot()->m_nCarMission != 28) {
+				if (!veh->pDriver->IsPlayer() && veh->GetAutoPilot()->m_nCarMission != MISSION_HELI_OUTOFCONTROL) {
 					veh->GetAutoPilot()->m_nCruiseSpeed = 0;
 					veh->GetAutoPilot()->m_nCarMission = MISSION_NONE;
 				} else if (veh->pDriver != this) {

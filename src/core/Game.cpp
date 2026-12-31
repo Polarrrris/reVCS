@@ -78,39 +78,24 @@
 #include "inifile.h"
 #include "main.h"
 #include "genericgamestorage.h"
+#include "dma.h"
+#include "waterborder.h"
+#include "tracknode.h"
+#include "lights.h"
+#include "resourceimage.h"
+#include "skeleton.h"
+#include "debug.h"
+#include "memorycard.h"
 
-void ResetLoadingScreenBar();
 // 1f5270, the tables call it CMenuManager::MessageScreen
-void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 unused);
-RslTexture *LoadSplash(const char *name);
-bool DoRslStuffBeginFrame(
-	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
-void DoRslStuffEndFrame(bool);
-void InitRadioStationPositionList();
-bool RestoreForStartLoad();  // 2f7840
-void DmaStartChain(void *chain, uint32 mode); // 18a140, name ours
 void DmaWait();    // 18a120, name ours
-void DebugInitTextBuffer();  // 1f2ea8
-uint32 GetTimeInMicroseconds(); // 2b50d0, in Timer.cpp
-void unk_18B718(int32);   // empty
-void unk_2E2A58();   // empty
 #include "empirehud.h"
 void unk_3B99C0(); // empty
-void unk_1AAA90();
-void unk_3A6858(); // empty
-void unk_3A6860(); // empty
-void LoadCollisionAtCamera(); // 0x3E5CF8, name ours
-const char *GetRandomSplashScreen();
-void ClearLoadBuffer();
 extern uint8 gaGifStart[];  // 3865f0
 
 eLevelName CGame::currLevel;
 
 extern "C" void CdStreamInit(int32 numChannels);
-void LightsCreate();
-void LoadResourceImage();
-RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
-void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
 
 void
 unk_3B99C0()

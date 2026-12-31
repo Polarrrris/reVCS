@@ -18,7 +18,6 @@
 #include "../extras/menurows.h"
 #endif
 
-extern "C" int sprintf(char *, const char *, ...);
 // In VCS it returns a string by value (0x28a6b0); stats.h of the group `world` still has the LCS form
 
 cLanguage::cLanguage()

@@ -196,6 +196,14 @@ extern CPad Pads[2]; // 0x408C60, used directly in some places instead of CPad::
 // libpad (names of the library functions by their arguments, see CPad::Update)
 extern "C" {
 int scePadRead(int port, int slot, unsigned char *rdata); // 360760
+enum { // results of scePadGetState, names of the library
+	scePadStateDiscon,
+	scePadStateFindPad,
+	scePadStateFindCTP1,
+	scePadStateExecCmd = 5,
+	scePadStateStable,
+	scePadStateError
+};
 int scePadGetState(int port, int slot); // 3607d8
 int scePadGetReqState(int port, int slot); // 360910
 int scePadInfoAct(int port, int slot, int actno, int term); // 360970

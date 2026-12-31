@@ -433,8 +433,6 @@ SoftenPicture() // 0x2BA240
 }
 
 // ---- 0x2C9288
-bool DrawVertices2D(
-	uint32 type, uint32 flags, uint32 num, uint16 *indices, cVertex2D *vertices, int32 context, int32 inPixels);
 
 inline void
 SetVertexColour(cVertex2D *v, uint32 rgba)

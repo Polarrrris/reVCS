@@ -2,8 +2,6 @@
 #include "tinyxml.h"
 #include "menuitem.h"
 #include "math_vu.h"
-extern "C" int atoi(const char *s);
-extern "C" double atof(const char *s);
 
 cMenuElement::cMenuElement() : m_name(""), m_x(0), m_y(0), m_width(0), m_height(0), m_scale(1.0f), m_bVisible(true) {}
 cMenuElement::~cMenuElement() {}

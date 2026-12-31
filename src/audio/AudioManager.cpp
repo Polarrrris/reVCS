@@ -18,10 +18,7 @@
 #include "inifile.h"
 #include "main.h"
 
-extern "C" void *memmove(void *, const void *, size_t);
 extern "C" int32 DelayThread(uint32 usec); // 0x468318
-void LoadingScreen(const char *str1, const char *str2, const char *splash, int32 final);
-const char *GetRandomSplashScreen();
 
 #include "pedtalk.h"
 cPedTalk PedTalk;

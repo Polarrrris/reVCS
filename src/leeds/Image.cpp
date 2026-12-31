@@ -5,8 +5,6 @@
 #include "image.h"
 #include "colourquantizer.h"
 
-extern "C" float expf(float);
-
 namespace base {
 
 uint32

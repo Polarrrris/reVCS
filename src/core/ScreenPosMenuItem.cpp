@@ -2,8 +2,7 @@
 #include "custommenuitems.h"
 #include "preferences.h"
 #include "pad.h"
-
-void RsSetScreenOffset(int32 x, int32 y);
+#include "render.h"
 
 cScreenPosMenuItem::cScreenPosMenuItem()
 	: m_offsetX(240.0f), m_offsetY(107.0f), unk_E8(0.0f), unk_EC(0.0f), unk_F0(0.0f), m_speed(2.0f), unk_F8(0)

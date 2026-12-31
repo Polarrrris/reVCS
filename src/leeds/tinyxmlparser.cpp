@@ -2,7 +2,6 @@
 #define TIXML_DIR "tinyxml/"
 #include "tinyxml.h"
 
-extern "C" int strncmp(const char *, const char *, size_t);
 #ifdef LCS_LIBRW
 #include <string.h> // strchr, see types.h
 #endif

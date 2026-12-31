@@ -48,9 +48,6 @@ TransformPointUnaligned(CVector &out, const CMatrix &m, const CVector &in)
 }
 #endif
 
-const char *GetLevelSplashScreen(int level);
-void LoadSplash(const char *name);
-
 // the comparisons need the index as an int32; CPhysical::ProcessShiftSectorList needs GetModelIndex() as an int16
 // abbreviate a few things
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
@@ -110,8 +107,6 @@ extern uint32 SyphonDuration;
 const float ZOOM_ONE_DISTANCE[] = { -1.0f, -0.2f, -3.2f, 0.05f, -2.41f };
 const float ZOOM_TWO_DISTANCE[] = { 2.0f, 2.2f, 1.65f, 2.9f, 6.49f };
 const float ZOOM_THREE_DISTANCE[] = { 6.0f, 6.0f, 15.9f, 15.9f, 15.0f };
-
-void EnsureAsMuchOfStreamingMemIsAsMovableAsPossible();
 
 // 277cf8
 void

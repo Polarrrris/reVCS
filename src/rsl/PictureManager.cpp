@@ -1,6 +1,8 @@
 // The pictures: size and place of the frame buffers, their swap at the end of a frame, copy to the picture that is
 // shown, clearing (0x2D81A8-0x2D9BA8). All names ours, apart from the table's CreateOffscreenTextures
 #include "picture.h"
+#include "timer.h"
+#include "dma.h"
 
 #define REG64(address) (*(volatile uint64 *)IOREG(address))
 #define GS_PMODE REG64(0x12000000)
@@ -105,11 +107,6 @@ int32 CreateSema(sSemaphore *);
 void sceGsResetGraph(int16 mode, int16 interlace, int16 videoMode, int16 frameMode); // 0x35E948
 void sceGsResetPath();   // 0x35E820
 }
-int32 AddInterruptHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg); // 0x2F46F8, Timer.cpp
-int32 RemoveInterruptHandler(int32 cause, int32 id); // 0x2F4758
-void DmaFlush();   // 0x212610
-void DmaSendChainFirst(void *chain, void *tag); // 0x2126E8
-void RepeatPicture();   // 0x2B5370, DisplayList.cpp
 
 // static members, because they lie in the area for those; names ours
 class cPictureManager {

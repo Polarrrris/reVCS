@@ -1,8 +1,6 @@
 // basic_string of STLport 4 as the headers of VCS contain it (new in VCS: menu, statistics, texts of the preferences)
 #pragma once
 #include "stl.h"
-extern "C" void *memcpy(void *dst, const void *src, size_t n);
-extern "C" size_t strlen(const char *s);
 extern "C" int memcmp(const void *a, const void *b, size_t n);
 namespace _STL {
 template<class T> struct char_traits {

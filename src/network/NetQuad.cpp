@@ -7,8 +7,6 @@
 #include "newvehicles.h"
 #include "rsl.h"
 
-RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
-
 cNetQuadState::cNetQuadState() {}
 
 cNetQuadState::cNetQuadState(CQuad *vehicle) : cNetFourWheelerState(vehicle)

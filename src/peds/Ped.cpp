@@ -24,6 +24,7 @@
 #include "pickups.h"
 #include "gamelogic.h"
 #include "tracknode.h"
+#include "waterborder.h"
 
 extern "C" void FlushCache(int32 mode);
 #include "phones.h"
@@ -62,7 +63,6 @@ extern "C" void FlushCache(int32 mode);
 #include "gangs.h"
 #include "netped.h"
 
-void PushSwimmerBack(CPed *ped); // WaterBorder.cpp
 bool IsBikerGang(ePedType type); // 0x219A68
 // variables of this file (read through $gp)
 bool CPed::bNastyLimbsCheat = false; // 0x3D4E88
@@ -144,7 +144,7 @@ CPed::CPed(uint32 pedType)
 	m_acceptableHeadingOffset = 0.1f;
 	m_distanceToCountSeekDone = 1.0f;
 	m_wepSkills = 0;
-	m_walkAroundType = 0;
+	m_walkAroundType = WALKAROUND_ANY;
 	m_pSeekTarget = NULL;
 	m_fleeFrom = NULL;
 	m_followPathDestPos = CVector(0.0f, 0.0f, 0.0f);
@@ -3859,81 +3859,81 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		}
 
 		if (!collidingThingChanged) {
-			m_walkAroundType = 0;
+			m_walkAroundType = WALKAROUND_ANY;
 		} else if (AbsRef(angleDiffBtwObjCenterAndForward) < objTopRightHeading) {
 			// behind the object
 			if (goingToEnterCar && (GetVehDoor() == CAR_DOOR_LF || GetVehDoor() == CAR_DOOR_LR) ||
 				CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 				if (entityAt[BOTTOM_LEFT] == 1 ||
 					entityAt[BOTTOM_LEFT] && !entityAt[TOP_RIGHT] && !entityAt[BOTTOM_RIGHT])
-					m_walkAroundType = 2;
+					m_walkAroundType = WALKAROUND_BOTTOM_LEFT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			} else {
 				if (entityAt[BOTTOM_RIGHT] == 1 ||
 					entityAt[BOTTOM_RIGHT] && !entityAt[TOP_LEFT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 1;
+					m_walkAroundType = WALKAROUND_BOTTOM_RIGHT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			}
 		} else if (AbsRef(angleDiffBtwObjCenterAndForward) > PI - objTopRightHeading) {
 			// in front of it
 			if (goingToEnterCar && (GetVehDoor() == CAR_DOOR_LF || GetVehDoor() == CAR_DOOR_LR) ||
 				CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) < 0.0f) {
 				if (entityAt[TOP_LEFT] == 1 || entityAt[TOP_LEFT] && !entityAt[TOP_RIGHT] && !entityAt[BOTTOM_RIGHT])
-					m_walkAroundType = 3;
+					m_walkAroundType = WALKAROUND_TOP_LEFT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			} else {
 				if (entityAt[TOP_RIGHT] == 1 || entityAt[TOP_RIGHT] && !entityAt[TOP_LEFT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 4;
+					m_walkAroundType = WALKAROUND_TOP_RIGHT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			}
 		} else if (angleDiffBtwObjCenterAndForward > 0.0f && !objUpsideDown ||
 			angleDiffBtwObjCenterAndForward >= 0.0f && objUpsideDown) {
 			// on the left side
 			if (goingToEnterCar && (GetVehDoor() == CAR_DOOR_LF || GetVehDoor() == CAR_DOOR_LR)) {
-				m_walkAroundType = 0;
+				m_walkAroundType = WALKAROUND_ANY;
 			} else if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 				if (entityAt[TOP_LEFT] == 1 || entityAt[TOP_LEFT] && !entityAt[BOTTOM_RIGHT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 3;
+					m_walkAroundType = WALKAROUND_TOP_LEFT;
 				else if (entityAt[TOP_RIGHT] == 1 ||
 					entityAt[TOP_RIGHT] && !entityAt[BOTTOM_RIGHT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 3;
+					m_walkAroundType = WALKAROUND_TOP_LEFT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			} else {
 				if (entityAt[BOTTOM_LEFT] == 1 || entityAt[BOTTOM_LEFT] && !entityAt[TOP_LEFT] && !entityAt[TOP_RIGHT])
-					m_walkAroundType = 2;
+					m_walkAroundType = WALKAROUND_BOTTOM_LEFT;
 				else if (entityAt[BOTTOM_RIGHT] == 1 ||
 					entityAt[BOTTOM_RIGHT] && !entityAt[TOP_LEFT] && !entityAt[TOP_RIGHT])
-					m_walkAroundType = 2;
+					m_walkAroundType = WALKAROUND_BOTTOM_LEFT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			}
 		} else {
 			// on the right side
 			if (goingToEnterCar && (GetVehDoor() == CAR_DOOR_RF || GetVehDoor() == CAR_DOOR_RR)) {
-				m_walkAroundType = 0;
+				m_walkAroundType = WALKAROUND_ANY;
 			} else if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) < 0.0f) {
 				if (entityAt[TOP_RIGHT] == 1 ||
 					entityAt[TOP_RIGHT] && !entityAt[BOTTOM_RIGHT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 4;
+					m_walkAroundType = WALKAROUND_TOP_RIGHT;
 				else if (entityAt[TOP_LEFT] == 1 ||
 					entityAt[TOP_LEFT] && !entityAt[BOTTOM_RIGHT] && !entityAt[BOTTOM_LEFT])
-					m_walkAroundType = 4;
+					m_walkAroundType = WALKAROUND_TOP_RIGHT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			} else {
 				if (entityAt[BOTTOM_RIGHT] == 1 ||
 					entityAt[BOTTOM_RIGHT] && !entityAt[TOP_LEFT] && !entityAt[TOP_RIGHT])
-					m_walkAroundType = 1;
+					m_walkAroundType = WALKAROUND_BOTTOM_RIGHT;
 				else if (entityAt[BOTTOM_LEFT] == 1 ||
 					entityAt[BOTTOM_LEFT] && !entityAt[TOP_LEFT] && !entityAt[TOP_RIGHT])
-					m_walkAroundType = 1;
+					m_walkAroundType = WALKAROUND_BOTTOM_RIGHT;
 				else
-					m_walkAroundType = 0;
+					m_walkAroundType = WALKAROUND_ANY;
 			}
 		}
 
@@ -3959,8 +3959,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				localPosToHead.y = objColMin.y;
 				localPosToHead.z = 0.0f;
 			}
-		} else if (m_walkAroundType == 1 || m_walkAroundType == 4 ||
-			m_walkAroundType == 0 && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
+		} else if (m_walkAroundType == WALKAROUND_BOTTOM_RIGHT || m_walkAroundType == WALKAROUND_TOP_RIGHT ||
+			m_walkAroundType == WALKAROUND_ANY &&
+				CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 			m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + HALFPI);
 			localPosToHead.x = objColMin.x;
 			localPosToHead.y = objColMin.y;
@@ -3986,8 +3987,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				localPosToHead.y = objColMax.y;
 				localPosToHead.z = 0.0f;
 			}
-		} else if (m_walkAroundType == 2 || m_walkAroundType == 3 ||
-			m_walkAroundType == 0 && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
+		} else if (m_walkAroundType == WALKAROUND_BOTTOM_LEFT || m_walkAroundType == WALKAROUND_TOP_LEFT ||
+			m_walkAroundType == WALKAROUND_ANY &&
+				CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 			m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
 			localPosToHead.x = objColMax.x;
 			localPosToHead.y = objColMax.y;
@@ -4008,8 +4010,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			if (goingToEnterCar && (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR && !goingToEnterCarAndItsVan))
 				return;
 
-			if (m_walkAroundType == 1 || m_walkAroundType == 2 ||
-				m_walkAroundType == 0 && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
+			if (m_walkAroundType == WALKAROUND_BOTTOM_RIGHT || m_walkAroundType == WALKAROUND_BOTTOM_LEFT ||
+				m_walkAroundType == WALKAROUND_ANY &&
+					CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 				m_fRotationDest = dirToSet;
 				localPosToHead.x = objColMin.x;
 				localPosToHead.y = objColMax.y;
@@ -4031,8 +4034,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			if (goingToEnterCar && (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR && !goingToEnterCarAndItsVan))
 				return;
 
-			if (m_walkAroundType == 4 || m_walkAroundType == 3 ||
-				m_walkAroundType == 0 && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
+			if (m_walkAroundType == WALKAROUND_TOP_RIGHT || m_walkAroundType == WALKAROUND_TOP_LEFT ||
+				m_walkAroundType == WALKAROUND_ANY &&
+					CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
 				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + PI);
 				localPosToHead.x = objColMax.x;
 				localPosToHead.y = objColMin.y;

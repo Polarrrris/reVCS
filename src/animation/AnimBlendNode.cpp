@@ -1,8 +1,6 @@
 // CAnimBlendNode (0x2805D0-0x281350). Shape after animation/AnimBlendNode.cpp of reVC, code from LCS
 #include "animblend.h"
 
-void InitSlerp(const CQuaternion &q1, const CQuaternion &q2, float *theta, float *invSin);
-
 void
 CAnimBlendNode::Init()
 {

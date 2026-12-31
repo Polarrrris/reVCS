@@ -40,3 +40,5 @@ public:
 };
 bool CalcScreenCoors(const CVector &in, CVector *out, float *outw, float *outh);
 bool CalcScreenCoors(const CVector &in, CVector *out);
+void SetOccluders(void *a, void *b);
+bool DoesInfiniteLineTouchScreen(float lineX, float lineY, float lineDX, float lineDY);

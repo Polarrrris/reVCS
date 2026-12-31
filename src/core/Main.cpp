@@ -68,6 +68,11 @@
 #include "garages.h"
 #include "inifile.h"
 #include "lights.h"
+#include "picture.h"
+#include "resourceimage.h"
+#include "movie.h"
+#include "filemgr.h"
+#include "debug.h"
 
 #ifdef LCS_LIBRW
 #include "native.h"
@@ -82,66 +87,31 @@ bool DoRslStuffBeginFrame_Setup(
 	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
 void DoRslStuffEndFrame(bool flip);
 void DoRslRenderHorizon();
-void SetLightsWithTimeOfDayColour();
 void DoFade();
 void DrawLoadingText();
-void gpuFlush();
-void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);
-RslCamera *RslCameraClear(RslCamera *camera, void *colour, int32 mode); // 0x100740, empty; name after RenderWare
-RslCamera *RslCameraSetFogDistance(RslCamera *camera, float distance); // 0x100748, empty
 bool Initialise3D(void *param); // 0x1F4D80, name after Vice City, the tables call it CColModel::CalculateTrianglePlanes
 bool AttachInput(); // ComponentAttach
-int32 GetScreenX(); // 0x2D9AB0
-int32 GetTextureScissor(); // 0x2A1BA0
-void SetTextureScissor(int32 value); // 0x2A1B90, names ours: a register value for 2D drawing
-void WaitForVU1();
-void unk_2C9700(); // calls MakeEnvironmentTexture
 void unk_325C98(); // empty
 void unk_1CAF30(); // empty, probably CFluff::Render or snow
-void CdStreamUpdateError();
-RslCamera *RslCameraBeginUpdate(RslCamera *camera);
-RslCamera *RslCameraEndUpdate(RslCamera *camera);
 void RenderScene();
 void RenderDebugShit();
 void RenderEffects();
 void Render2dStuff();
 void RenderMenus();
 void Render2dStuffAfterFade();
-void LoadResourceImage();
-bool UnloadResourceImage(); // 0x104970, name ours
 // 0x2D9420
-void CreateOffscreenTextures(int32 interlace, int32 kind, int16 displayWidth, int16 displayHeight, int16 displayFormat,
-	int16 width, int16 height, int16 format, int16 depthFormat);
-bool DestroyOffscreenTextures(); // 0x2D95E8, name ours
-int32 GetVBlankCount(); // 0x2D9350, name ours
-float GetTimeInSeconds(); // 0x2B5118, name ours: from the cycle counter
-void PlayMovie(const char *name, int32 x, int32 y); // 0x35A020, name ours
-void BeginBatch();
 extern "C" void __main();
 bool ParseArguments(int32 argc, char **argv); // 0x21C260, name ours
 // empty or only for the log
-void unk_146F10();
 void unk_21C238();
 void unk_21C240();
 void unk_21C248();
-int32 unk_179268();
 void unk_1F3F90();
-void unk_1A7D60();
-void MoviePlayerOpen();
-void MoviePlayerClose(); // 0x359F40, 0x35A000, names ours: called around the films
-void InitialiseDiscDirectory();
-void unk_1F2EB0(); // empty
-bool IsCardWorkWaiting(); // the splash screen or the menu draws already
-void SoftenPicture();
-void PS2AlphaFunc(int32 func, int32 ref, int32 mask, bool writeColour); // WorldStream.cpp
 CSprite2d *LoadSplash(const char *name);
 void UnloadSplash();
 #define SPLASH_TEXLIST "splash"
-void RslTexListSetCurrent(RslTexList *list);
-RslTexture *TextureDefaultFind(const char *name);
 void SystemInit();
 void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 final);
-RslTexture *RslTexListFindNamedTexture(RslTexList *list, const char *name);
 void InitialiseLanguage();
 void PlayIntroMovies(); // 0x1F3728, name ours
 void GameInit(bool onlyRenderer);
@@ -611,10 +581,11 @@ DrawLoadingText()
 				CFont::GetHeight();
 			CFont::PrintString(gDiscErrorText, 0, 136.0f - height * 0.5f);
 			if (cMenu::Instance()->IsActive() && gSavedDrawState == 1) {
-				if (cMenu::Instance()->m_nDrawState == 0 || cMenu::Instance()->m_nDrawState == 3)
+				if (cMenu::Instance()->m_nDrawState == cMenu::DRAW_NORMAL ||
+					cMenu::Instance()->m_nDrawState == cMenu::DRAW_ONLY_PAGE)
 					gSavedDrawState = cMenu::Instance()->m_nDrawState;
 			}
-			cMenu::Instance()->SetDrawState(2);
+			cMenu::Instance()->SetDrawState(cMenu::DRAW_NOTHING);
 		}
 		if (gLoadingTextAlpha != 0.0f) {
 			CFont::SetJustify(TEXT_RIGHT);
@@ -627,7 +598,7 @@ DrawLoadingText()
 			CFont::PrintString(CText::GetInstance()->GetLoadingMessage(), 24, 16);
 		}
 	} else if (cMenu::Instance()->IsActive()) {
-		if (gSavedDrawState == 0 || gSavedDrawState == 3) {
+		if (gSavedDrawState == cMenu::DRAW_NORMAL || gSavedDrawState == cMenu::DRAW_ONLY_PAGE) {
 			cMenu::Instance()->SetDrawState(gSavedDrawState);
 			gSavedDrawState = 1;
 		}
@@ -1180,7 +1151,7 @@ Render2dStuff()
 	int32 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 	bool firstPerson = false;
 	if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER ||
-		mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_CAMERA || mode == 0x2F)
+		mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_CAMERA || mode == CCam::MODE_47)
 		firstPerson = true;
 	// black bars around the picture of the sight
 	if (((weapon == WEAPONTYPE_SNIPERRIFLE || weapon == WEAPONTYPE_ROCKET || weapon == WEAPONTYPE_LASERSCOPE ||

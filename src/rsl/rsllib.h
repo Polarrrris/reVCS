@@ -146,3 +146,8 @@ struct RslStream { // size 0x1C, as RwStream
 	uint8 *memory;  // 0x14
 	int32 unk_18;
 };
+extern "C" void SkySetDirectory(const char *dir);
+void *RslfOpen(const char *name, const char *mode); // the table has a third argument (int), which nobody passes
+uint32 RslfRead(void *buf, uint32 size, uint32 count, void *file); // 2daa90
+int32 RslfSeek(void *file, long offset, int32 whence);
+int32 RslfClose(void *file);

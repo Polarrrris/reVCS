@@ -3,7 +3,6 @@
 // Many files include these headers without using them, as the original did: see tools/README.md
 #pragma once
 #include "types.h"
-extern "C" int sprintf(char *buf, const char *format, ...);
 inline void
 IntToText(char *text, int32 value)
 {

@@ -10,9 +10,7 @@
 #include "memorycard.h"
 #include "inifile.h"
 #include "main.h"
-extern "C" int atoi(const char *s);
-extern "C" int strncmp(const char *a, const char *b, size_t n);
-void DoSettingsBeforeStartingAGame(); // 0x3BAD28, the tables have it in CMenuManager
+#include "game.h"
 
 cMenuAction::cMenuAction(int32 type, const _STL::string &target, const _STL::string &value)
 	: m_type(type), m_target(target), m_value(value)

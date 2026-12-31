@@ -8,8 +8,6 @@
 #include "vehicle.h"
 #include "surface.h"
 
-extern "C" void *memmove(void *, const void *, size_t);
-
 void
 cAudioManager::ReportCollision(
 	CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2)

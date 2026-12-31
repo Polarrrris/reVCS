@@ -10,8 +10,6 @@
 
 namespace base {
 
-uint32 CalcHashKey(const char *name);
-
 extern cRelocatableChunkClassInfo *gChunkClasses[]; // 0x42CC40, name ours
 int32 gNumChunkClasses = 0; // 0x3D5934, name ours
 int32 gNumChunkFunctions = 0; // 0x3D5938, name ours

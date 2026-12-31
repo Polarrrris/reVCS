@@ -148,9 +148,6 @@ struct AnimBlendUpdateData {
 	int32 hasPartial;
 	CAnimBlendNode *nodes[12];
 };
-extern "C" {
-char *strncpy(char *, const char *, size_t);
-}
 
 // before the one it calls, which is therefore not inline in it
 // returns nothing in the original ($2 is not set) and stores each part before the next call
@@ -167,3 +164,5 @@ CompressedFloatToFloat(CompressedFloat f)
 {
 	return f;
 }
+RslTexture *GetFirstTexture(RslTexList *texList);
+RslElement *ElementDefaultRenderCallBack(RslElement *element);

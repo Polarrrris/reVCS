@@ -14,7 +14,6 @@ operator new(size_t, void *p) throw()
 }
 #endif
 #endif
-extern "C" void *memmove(void *dst, const void *src, size_t n);
 extern "C" int puts(const char *);
 extern "C" void abort(); // 45F180, 4604F0
 namespace _STL { // this compiler treats std as the global namespace

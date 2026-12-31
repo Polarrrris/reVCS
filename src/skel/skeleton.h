@@ -42,3 +42,5 @@ void RslTerminate();
 bool RsInitialize();
 void RsCameraShowPixelData(RslCamera *camera);
 bool RsCameraBeginUpdate(RslCamera *camera);
+RslCamera *CameraCreate(int32 width, int32 height, int32 depth);
+void CameraSize(RslCamera *camera, void *rect, float viewWindow, float aspectRatio);

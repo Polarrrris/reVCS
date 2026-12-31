@@ -35,8 +35,6 @@
 #include "onscreentimer.h"
 #include "musicmanager.h"
 #include "inifile.h"
-extern "C" int sprintf(char *, const char *, ...);
-void gpuFlush(); // 0x31ED18, name ours
 
 enum { SHORTCUT_TAXI_COST = 9, TOTAL_BUSTED_AUDIO = 28 };
 enum { BUSTEDAUDIO_NONE, BUSTEDAUDIO_LOADING, BUSTEDAUDIO_DONE };

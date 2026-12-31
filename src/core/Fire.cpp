@@ -189,7 +189,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 			if (net->m_pVehicleFire)
 				return nil;
 			if (((cNetVehicleState *)net->m_pStates->Get())->m_fHealth < 250.0f &&
-				((cNetVehicleState *)net->m_pStates->Get())->m_nStatus != 5)
+				((cNetVehicleState *)net->m_pStates->Get())->m_nStatus != STATUS_WRECKED)
 				return nil;
 			break;
 		}

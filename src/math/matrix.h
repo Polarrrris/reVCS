@@ -822,3 +822,4 @@ CMatrix::SetTranslateOnly(float x, float y, float z)
 	py = y;
 	pz = z;
 }
+void InitSlerp(const CQuaternion &q1, const CQuaternion &q2, float *theta, float *invSin);

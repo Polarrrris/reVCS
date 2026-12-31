@@ -62,7 +62,6 @@ static uint8 playerWeaponAccuracy = 95; // 0x3D904C, name ours
 static float attackButtonDecay = 0.94f; // 0x3D9050, name ours
 void AnimBlockRemoved(int32 animBlock); // 0x18A0F8, empty
 CPad *GetPadFromPlayer(CPlayerPed *);
-void VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x2161F8
 inline bool
 CPlayerPed::HasTarget()
 {
@@ -2137,7 +2136,8 @@ CPlayerPed::KeepAreaAroundPlayerClear()
 		false, true, false, false, false);
 	for (i = 0; i < lastVehicle; i++) {
 		CVehicle *veh = (CVehicle *)vehicles[i];
-		if (veh->VehicleCreatedBy != MISSION_VEHICLE && veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != 13) {
+		if (veh->VehicleCreatedBy != MISSION_VEHICLE && veh->GetStatus() != STATUS_PLAYER &&
+			veh->GetStatus() != STATUS_PLAYER_DISABLED) {
 			distVec = veh->GetPosition() - playerPos;
 			if (distVec.MagnitudeSqr() > 25.0f) {
 				veh->GetAutoPilot()->SetTempAction(TEMPACT_WAIT, 5000);

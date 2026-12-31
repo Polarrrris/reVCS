@@ -10,7 +10,6 @@
 #include "render.h"
 #include "picture.h"
 
-extern "C" float atan2f(float, float);
 void SoftenPicture(CRGBA colour);
 
 static int32 gSoftenPicture = 1; // 3D7498

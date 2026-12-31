@@ -2,8 +2,6 @@
 #include "commands.h"
 #include "flyingdollars.h"
 
-void unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size);
-
 // 231 ADD_MOVING_PARTICLE_EFFECT
 int32
 CRunningScript::CommandAddMovingParticleEffect(int32 command)

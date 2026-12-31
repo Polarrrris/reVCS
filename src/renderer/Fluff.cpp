@@ -17,7 +17,6 @@
 #include "world.h"
 #include "inifile.h"
 #include "rubbish.h"
-extern "C" size_t strlen(const char *s);
 #include "cranes.h"
 #include "escalator.h"
 #include "object.h"

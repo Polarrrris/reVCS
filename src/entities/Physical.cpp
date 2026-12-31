@@ -1170,41 +1170,42 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 		if (normalSpeed < 0.0f) {
 			CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 			float mass = 1.0f / (1.0f / m_fMass + CrossProduct(pointpos - com, normal).MagnitudeSqr() / m_fTurnMass);
-			int32 elasticityType = 0;
+			enum { RESTING_NONE, RESTING_OBJECT, RESTING_UPSIDE_DOWN, RESTING_FALLEN_BIKE, RESTING_BOAT }; // names ours
+			int32 elasticityType = RESTING_NONE;
 			float minspeed = CTimer::GetTimeStep() * GRAVITY;
 
 			if (IsObject())
-				elasticityType = 1;
+				elasticityType = RESTING_OBJECT;
 			else if (IsVehicle() && !bIsInWater) {
 				if ((((CVehicle *)this)->m_vehType == VEHICLE_TYPE_BIKE ||
 						((CVehicle *)this)->m_vehType == VEHICLE_TYPE_BICYCLE) &&
 					(GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)) {
-					elasticityType = 3;
+					elasticityType = RESTING_FALLEN_BIKE;
 					minspeed *= 1.3f;
 				} else if (((CVehicle *)this)->m_vehType == VEHICLE_TYPE_BOAT) {
-					elasticityType = 4;
+					elasticityType = RESTING_BOAT;
 					minspeed *= 1.2f;
 				} else if (((CVehicle *)this)->m_vehType == VEHICLE_TYPE_JETSKI) {
-					elasticityType = 4;
+					elasticityType = RESTING_BOAT;
 					minspeed *= 1.2f;
 				} else if (GetUp().z < -0.3f) {
-					elasticityType = 2;
+					elasticityType = RESTING_UPSIDE_DOWN;
 					minspeed *= 1.1f;
 				}
 			}
 
-			if (elasticityType == 1 && !bHasContacted && Abs(GetMoveSpeed().x) < minspeed &&
+			if (elasticityType == RESTING_OBJECT && !bHasContacted && Abs(GetMoveSpeed().x) < minspeed &&
 				Abs(GetMoveSpeed().y) < minspeed && Abs(GetMoveSpeed().z) < 2.0f * minspeed)
 				impulse = -0.98f * normalSpeed * mass;
 			//! @bug an else is missing: the value above is always overwritten
-			if (elasticityType == 3 && Abs(GetMoveSpeed().x) < minspeed && Abs(GetMoveSpeed().y) < minspeed &&
-				Abs(GetMoveSpeed().z) < 2.0f * minspeed)
+			if (elasticityType == RESTING_FALLEN_BIKE && Abs(GetMoveSpeed().x) < minspeed &&
+				Abs(GetMoveSpeed().y) < minspeed && Abs(GetMoveSpeed().z) < 2.0f * minspeed)
 				impulse = -0.8f * normalSpeed * mass;
-			else if (elasticityType == 2 && Abs(GetMoveSpeed().x) < minspeed && Abs(GetMoveSpeed().y) < minspeed &&
-				Abs(GetMoveSpeed().z) < 2.0f * minspeed)
+			else if (elasticityType == RESTING_UPSIDE_DOWN && Abs(GetMoveSpeed().x) < minspeed &&
+				Abs(GetMoveSpeed().y) < minspeed && Abs(GetMoveSpeed().z) < 2.0f * minspeed)
 				impulse = -0.92f * normalSpeed * mass;
-			else if (elasticityType == 4 && Abs(GetMoveSpeed().x) < minspeed && Abs(GetMoveSpeed().y) < minspeed &&
-				Abs(GetMoveSpeed().z) < 2.0f * minspeed)
+			else if (elasticityType == RESTING_BOAT && Abs(GetMoveSpeed().x) < minspeed &&
+				Abs(GetMoveSpeed().y) < minspeed && Abs(GetMoveSpeed().z) < 2.0f * minspeed)
 				impulse = -0.8f * normalSpeed * mass;
 			else if (((IsVehicle() && ((CVehicle *)this)->m_vehType == VEHICLE_TYPE_BOAT) ||
 						 (IsVehicle() && ((CVehicle *)this)->m_vehType == VEHICLE_TYPE_JETSKI)) &&

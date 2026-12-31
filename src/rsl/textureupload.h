@@ -39,3 +39,8 @@ PackTransferSize(uint32 width, uint32 height)
 {
 	return (uint64)height << 32 | (uint64)width;
 }
+void UploadTexture(
+	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address);
+void UploadTextureQueued(
+	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address);
+void InitTextureQueue(uint32 size); // 0x321C28

@@ -32,8 +32,6 @@
 #include "inifile.h"
 #include "main.h"
 
-extern "C" int sprintf(char *str, const char *format, ...);
-extern "C" int atoi(const char *str);
 #include "display.h"
 #include "game.h"
 inline TexListDef *
@@ -41,7 +39,6 @@ GetTexList(int32 slot)
 {
 	return CTexListStore::ms_pTexListPool->GetSlot(slot);
 } // name ours
-RslTexture *RslTexListFindHashNamedTexture(RslTexList *texList, uint32 key);
 
 #define PLAYERINFO CWorld::Players[CWorld::PlayerInFocus]
 #define WIDESCREEN WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen())
@@ -2015,11 +2012,11 @@ CHud::DrawSight()
 		float scale = bright * (1.0f / 30.0f);
 		bright = scale * SpriteBrightness;
 		int32 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-		if (camMode == CCam::MODE_M16_1STPERSON || camMode == 42) {
+		if (camMode == CCam::MODE_M16_1STPERSON || camMode == CCam::MODE_M16_1STPERSON_RUNABOUT) {
 			Sprites[HUD_SITEM16].Draw(CRect(WIDESCREEN ? 208.0f : 240.0f - 128.0f / 3.0f, 104.0f,
 										  WIDESCREEN ? 272.0f : 240.0f + 128.0f / 3.0f, 168.0f),
 				CRGBA(255, 255, 255, 255), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
-		} else if (camMode == 45) {
+		} else if (camMode == CCam::MODE_HELICANNON_1STPERSON) {
 			if (playerPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER) {
 				CRadar::Instance()->DrawBlipsAroundSight(40.0f);
 				Sprites[HUD_SITEM16].Draw(CRect(WIDESCREEN ? 208.0f : 240.0f - 128.0f / 3.0f, 104.0f,
@@ -2036,12 +2033,13 @@ CHud::DrawSight()
 				RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 				RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)TRUE);
 			}
-		} else if (camMode == 41) {
+		} else if (camMode == CCam::MODE_1STPERSON_RUNABOUT) {
 			CRadar::Instance()->DrawBlipsAroundSight(130.0f);
 			Sprites[HUD_SITEM16].Draw(
 				CRect(WIDESCREEN ? 217.6f : 210.13333f, 113.6f, WIDESCREEN ? 262.4f : 269.86667f, 158.4f),
 				CRGBA(255, 255, 255, 255), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
-		} else if (vehicleSight || camMode == CCam::MODE_ROCKETLAUNCHER || camMode == 40) {
+		} else if (vehicleSight || camMode == CCam::MODE_ROCKETLAUNCHER ||
+			camMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) {
 			RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
 			RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDONE);
 			RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)FALSE);

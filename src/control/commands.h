@@ -132,7 +132,6 @@ inline void
 BeforeScriptFade()
 {
 } // name ours
-void LoadSplash(const char *name);
 void RemoveAnimBlockReference(int32 block);
 void LoadScriptAnimBlock(int32 block);
 void RemoveScriptAnimBlock(int32 block);

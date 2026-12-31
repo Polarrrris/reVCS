@@ -6,8 +6,6 @@
 #include "fontface.h"
 #include "text.h"
 #include "preferences.h"
-extern "C" int atoi(const char *s);
-extern "C" int sprintf(char *s, const char *format, ...);
 
 cMultiStateMenuItem::cMultiStateMenuItem() : m_numChoices(0), m_choice(0), m_lastChoice(0) {}
 

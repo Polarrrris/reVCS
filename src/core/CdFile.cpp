@@ -5,6 +5,8 @@
 #include "timer.h"
 #include "heap.h"
 #include "streaming.h"
+#include "main.h"
+#include "render.h"
 
 enum { MAX_DISC_FILES = 512, MAX_OPEN_FILES = 32, DISC_NAMES_SIZE = 16384 };
 enum { FIO_S_IFMT = 0xF000, FIO_S_IFDIR = 0x1000, FIO_S_IFREG = 0x2000 };
@@ -44,10 +46,8 @@ int sceCdSearchFile(sceCdlFILE *file, const char *name);
 #ifndef LCS_LIBRW
 char *strstr(const char *, const char *);
 #endif
-char *strcat(char *, const char *);
 void DelayThread(uint32);
 }
-void CdStreamUpdate(); // 0x1F4B58
 void ReadDiscDirectory(const char *directory); // 0x2E5EB8
 void MakeDiscName(char *out, const char *name); // 0x2E6048
 
@@ -433,8 +433,6 @@ CdFileReadAsync(int32 file, void *buffer, int32 size, uint32 time, void (*callba
 		return request;
 	}
 }
-
-void gpuFlush();
 
 void
 cUmdReadQueue::Finish(bool active, bool all) // 0x2214B8

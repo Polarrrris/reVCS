@@ -128,7 +128,7 @@ WaitForDisc() // 0x40dc98
 			continue;
 		}
 		sceCdDiskReady(0);
-		if (sceCdGetDiskType() == 20)
+		if (sceCdGetDiskType() == SCECdPS2DVD)
 			break;
 		DelayThread(1000);
 	}

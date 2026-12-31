@@ -3,8 +3,6 @@
 // their own files)
 #include "pathsearch.h"
 
-extern "C" void *memset(void *p, int value, size_t size);
-
 CPathSearch::CPathSearch(const tSearchNodePool &pool, CSearchGraph *graph)
 {
 	m_graph = graph;

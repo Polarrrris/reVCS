@@ -21,9 +21,6 @@
 
 #define ASSOC_HIDDEN_BY_PARTIAL 0x80000 // a partial animation of its own plays over this one
 
-int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
-void FightAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x1D6D48
-
 bool
 CheckDirection(int32 dir, int32 condition)
 {

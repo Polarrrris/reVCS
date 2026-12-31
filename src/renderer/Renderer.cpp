@@ -29,27 +29,10 @@
 #include "mattrenderer.h"
 #include "coronas.h"
 #include "picture.h"
+#include "rsllib.h"
 
 static void FindBuildingsWithEffects();
 
-bool DrawVertices2D(
-	uint32 type, uint32 flags, uint32 num, uint16 *indices, cVertex2D *vertices, int32 context, int32 inPixels);
-
-RslElement *RslElementSetGeometry(RslElement *element, RslGeometry *geometry, uint32 flags);
-RslV2 *RslCameraGetViewWindow(const RslCamera *camera);
-RslNode *RslCameraGetNode(const RslCamera *camera);
-void ActivateDirectional();
-void DeActivateDirectional();
-void SetAmbientColours();
-void SetFullAmbient();
-void SetAmbientColoursForPedsCarsAndObjects();
-void SetAmbientAndDirectionalColours(float mult);
-void ReSetAmbientAndDirectionalColours();
-void WorldReplaceNormalLightsWithScorched(float level);
-// another function than the one for RslV3 (stride 16)
-CVector *RslV3TransformPoints(CVector *out, const CVector *in, int num, const RslMatrix *matrix);
-void PS2VehicleAlphaFunc(); // 0x35CD78, name from the table; draws the environment map of the vehicles
-void AlphaFuncReset(); // 0x23E498, name ours
 void *VehicleType(); // 0x470C20, name ours: returns its own address, which stands for the type
 struct sEntityOwner {
 	uint8 unk_0[0x84];
@@ -915,7 +898,7 @@ CRenderer::ScanWorld()
 	static CVector prevPos;
 	static CVector prevFwd;
 
-	RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
+	const RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
 	REPLAY(RslV2 wide = { ReplayWiden(vw->x), ReplayWiden(vw->y) }; vw = &wide;)
 	float f = RslCameraGetFarClipPlane(TheCamera.m_pRslCamera);
 	CVector vectors[9] = { CVector(0.0f, 0.0f, 0.0f), CVector(-vw->x * f, vw->y * f, f),
@@ -1380,7 +1363,7 @@ CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
 void
 CRenderer::RequestObjectsInFrustum()
 {
-	RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
+	const RslV2 *vw = RslCameraGetViewWindow(TheCamera.m_pRslCamera);
 	REPLAY(RslV2 wide = { ReplayWiden(vw->x), ReplayWiden(vw->y) }; vw = &wide;)
 	float f = RslCameraGetFarClipPlane(TheCamera.m_pRslCamera);
 	RslV3 vectors[9] = { { 0.0f, 0.0f, 0.0f }, { -vw->x * f, vw->y * f, f }, { vw->x * f, vw->y * f, f },

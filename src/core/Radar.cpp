@@ -32,6 +32,18 @@
 #include "netped.h"
 #include "weaponeffects.h"
 
+// colours of the marks as GetRadarTraceColour gives them, bright and dark; names ours
+#define BLIPCOLOUR_RED 0xFF484DFF
+#define BLIPCOLOUR_RED_DARK 0x7F0000FF
+#define BLIPCOLOUR_GREEN 0x5FA06AFF
+#define BLIPCOLOUR_GREEN_DARK 0x007F00FF
+#define BLIPCOLOUR_BLUE 0x484DFFFF
+#define BLIPCOLOUR_BLUE_DARK 0x00007FFF
+#define BLIPCOLOUR_WHITE 0xE1E1E1FF
+#define BLIPCOLOUR_WHITE_DARK 0x7F7F7FFF
+#define BLIPCOLOUR_YELLOW 0xFFFF00FF
+#define BLIPCOLOUR_YELLOW_DARK 0x7F7F00FF
+
 #define NUM_MAP_LEGENDS 75
 #define RADAR_NUM_TILES 8
 #define RADAR_TILE_SIZE 500.0f
@@ -49,8 +61,6 @@
 #include "native.h"
 static RslTexList *gNativeRadarTiles[4]; // made from gRadarTiles
 #endif
-RslTexture *GetFirstTexture(RslTexList *texList);
-void RslTextureDestroyDispList(RslTexture *texture, void *data);
 // 49a808, 49a810, 49a818, 49a820, names ours
 extern const RslRGBA gCylinderMarkerColour;
 extern const RslRGBA gCarBlipMarkerColour, gCarBlipMarkerColour2, gObjectBlipMarkerColour;
@@ -570,11 +580,12 @@ CRadar::DrawLegend(int32 x, int32 y, sLegend legend)
 	} else {
 		color = legend.colour;
 		argb = ((color.r << 24) + (color.g << 16) + (color.b << 8) + color.a) | 0xFF;
-		if (!((legend.sprite == RADAR_SPRITE_COORD_BLIP && bLegendBlue && (argb == 0x484DFFFF || argb == 0x7FFF)) ||
+		if (!((legend.sprite == RADAR_SPRITE_COORD_BLIP && bLegendBlue &&
+				  (argb == BLIPCOLOUR_BLUE || argb == BLIPCOLOUR_BLUE_DARK)) ||
 				(legend.sprite == RADAR_SPRITE_ENTITY_BLIP &&
-					((bLegendRed && (argb == 0xFF484DFF || argb == 0x7F0000FF)) ||
-						(bLegendGreen && (argb == 0x5FA06AFF || argb == 0x7F00FF)) ||
-						(bLegendBlue && (argb == 0x484DFFFF || argb == 0x7FFF)))))) {
+					((bLegendRed && (argb == BLIPCOLOUR_RED || argb == BLIPCOLOUR_RED_DARK)) ||
+						(bLegendGreen && (argb == BLIPCOLOUR_GREEN || argb == BLIPCOLOUR_GREEN_DARK)) ||
+						(bLegendBlue && (argb == BLIPCOLOUR_BLUE || argb == BLIPCOLOUR_BLUE_DARK)))))) {
 			static uint32 lastChange = 0;
 			static uint8 blipMode = 0;
 			if (CTimer::m_snTimeInMillisecondsPauseMode - lastChange > 600) {
@@ -650,16 +661,16 @@ CRadar::DrawLegend(int32 x, int32 y, sLegend legend)
 	case RADAR_SPRITE_BALLOON: text = TheText.Get("MO_HP"); break;
 	case RADAR_SPRITE_COORD_BLIP:
 		text = TheText.Get("LG_50");
-		if (argb == 0x484DFFFF || argb == 0x7FFF) {
+		if (argb == BLIPCOLOUR_BLUE || argb == BLIPCOLOUR_BLUE_DARK) {
 			text = TheText.Get("LG_52");
 			bLegendBlue = true;
 		}
 		break;
 	case RADAR_SPRITE_ENTITY_BLIP:
-		if (argb == 0xFF484DFF || argb == 0x7F0000FF) {
+		if (argb == BLIPCOLOUR_RED || argb == BLIPCOLOUR_RED_DARK) {
 			text = TheText.Get("LG_51");
 			bLegendRed = true;
-		} else if (argb == 0x5FA06AFF || argb == 0x7F00FF) {
+		} else if (argb == BLIPCOLOUR_GREEN || argb == BLIPCOLOUR_GREEN_DARK) {
 			text = TheText.Get("LG_53");
 			bLegendGreen = true;
 		} else {
@@ -1364,11 +1375,11 @@ uint32
 CRadar::GetRadarTraceColour(uint32 color, uint8 bright)
 {
 	switch (color) {
-	case 0: color = bright ? 0xFF484DFF : 0x7F0000FF; break;
-	case 1: color = bright ? 0x5FA06AFF : 0x007F00FF; break;
-	case 2: color = bright ? 0x484DFFFF : 0x00007FFF; break;
-	case 3: color = bright ? 0xE1E1E1FF : 0x7F7F7FFF; break;
-	case 4: color = bright ? 0xFFFF00FF : 0x7F7F00FF; break;
+	case 0: color = bright ? BLIPCOLOUR_RED : BLIPCOLOUR_RED_DARK; break;
+	case 1: color = bright ? BLIPCOLOUR_GREEN : BLIPCOLOUR_GREEN_DARK; break;
+	case 2: color = bright ? BLIPCOLOUR_BLUE : BLIPCOLOUR_BLUE_DARK; break;
+	case 3: color = bright ? BLIPCOLOUR_WHITE : BLIPCOLOUR_WHITE_DARK; break;
+	case 4: color = bright ? BLIPCOLOUR_YELLOW : BLIPCOLOUR_YELLOW_DARK; break;
 	case 5: color = bright ? 0xFFA5C9FF : 0x6E103CFF; break;
 	case 6: color = bright ? 0x1EFFFFFF : 0x005858FF; break;
 	case 7: color = 0x6E103CFF; break;

@@ -25,9 +25,8 @@
 #include "preferences.h"
 #include "fontface.h"
 #include "game.h"
+#include "main.h"
 
-void CdStreamUpdate();
-void unk_21C258(); // empty
 extern "C" void DelayThread(int32 microseconds);
 
 cMusicManager MusicManager;

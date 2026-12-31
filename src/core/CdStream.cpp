@@ -6,6 +6,7 @@
 #include "text.h"
 #include "timer.h"
 #include "sifrpc.h"
+#include "main.h"
 
 int32 CdStreamGetError();
 enum { CDSTREAM_RPC_ID = 0x65686577 };
@@ -132,8 +133,6 @@ CdStreamGetLastPosn()
 	SetDiscError(gCdStreamResult.error);
 	return gCdStreamResult.value;
 }
-
-void CdStreamUpdate(); // 0x1F4B58, in Main.cpp
 
 extern "C" int32
 CdStreamSync(int32 channel)

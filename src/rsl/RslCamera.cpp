@@ -4,6 +4,7 @@
 #include "display.h"
 #include "render.h"
 #include "inifile.h"
+#include "picture.h"
 
 struct RslCamera { // size 0x90
 	RslObject object; // 0x00
@@ -23,11 +24,6 @@ static float gMipmapBiasScaleOpaque = 1.0f; // 0x3CEF1C
 static float gProjectionFarPlane = 2000.0f; // 0x3CEF20
 float gMipmapBiasTransparent;  // 0x3D9414
 int32 gFreeTextureMemory;  // 0x3D9418
-void gpuReleaseReferences();  // 0x31EBA0
-void SetEnvironmentVectors();  // 0x2E8248
-void SetPositionRange(float x, float y, float z); // 0x2A1A58
-void UpdateViewProjection();  // 0x2A17E0
-void EnablePicture(int32 on);  // 0x2D9A60
 void PrepareNonBuildingProjMatrix(RslCamera *camera);
 float RslCameraGetFogDistance(const RslCamera *camera);
 

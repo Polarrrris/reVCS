@@ -210,3 +210,4 @@ struct CCollision {
 		CColPoint *spherepoints, CColPoint *linepoints, float *linedists);
 };
 extern CColModel nullCollision;
+void LoadCollisionAtCamera(); // 0x3E5CF8, name ours

@@ -14,6 +14,8 @@
 #include "vertexformats.h"
 #include "inifile.h"
 #include "main.h"
+#include "render.h"
+#include "worldstream.h"
 
 // The geometry as the converter wrote it, from the bounding sphere on. Names ours
 struct sGeometryMesh { // size 0x30
@@ -43,7 +45,6 @@ struct sGeometryData { // 0x20 of RslGeometry
 // 0x07 texture, colour and normals; 0x0D texture and colour; 0x17 with weights of bones, 0x27 and 0x47 for environment
 // maps
 bool gbForceEnvOff = false, gGlassCarsCheat = false;
-void gpuAddReference(CBaseModelInfo *mi); // 0x31EAB0, name ours: keeps the model until the frame is drawn
 
 RslElement *
 RslElementCreate()
@@ -177,7 +178,6 @@ RslElementDuplicate(RslElement *source, bool copyGeometry)
 }
 
 bool gbUseDepthOffset = false; // 0x489EB8
-void PS2SetDepthOffset(float offset); // WorldStream.cpp
 static uint32 sEnvironmentFrame; // 0x3D9AC8
 static CVector sEnvironmentRight(1.0f, 0.0f, 0.0f); // 0x62CCF0
 static CVector sEnvironmentUp(0.0f, 0.0f, -1.0f); // 0x62CD00

@@ -1,7 +1,6 @@
 // 0x17C528 - 0x17C9DC: helpers for elements, skins and TAnim trees (RwHelper.cpp in Vice City, "TAnim" is HAnim there)
 #include "animblend.h"
-
-RslTexList *RslTexListForAllTextures(const RslTexList *list, RslTexture *(*callback)(RslTexture *, void *), void *data);
+#include "render.h"
 
 static RslElement *
 GetFirstElementCallback(RslElement *element, void *data)

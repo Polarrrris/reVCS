@@ -186,3 +186,5 @@ extern float gfUnk486520; // 0x486520
 extern RslPixelData *gpWaterWakePixelData;
 extern float fWaveWindOffset;
 extern RslPixelData *gpBoatWakePixelData;
+void SetWaterLevel(int32 unk, CWaterLevel *water);
+void unk_26FF38(); // empty in the game

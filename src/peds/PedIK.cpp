@@ -4,7 +4,6 @@
 #include "camera.h"
 #include "pedmisc.h"
 #include "general.h"
-RslTAnimTree *GetAnimTreeFromSkinElementGroup(RslElementGroup *group);
 extern const RslV3 XaxisIK, YaxisIK, ZaxisIK;
 
 // 0x393568

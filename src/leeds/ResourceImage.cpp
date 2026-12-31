@@ -45,6 +45,8 @@
 #include "inifile.h"
 #include "pathfind.h"
 #include "pedfight.h"
+#include "occlusion.h"
+#include "pedmisc.h"
 
 enum { RESOURCE_IMAGE_SIZE = 0x68B000, CHUNK_GAME = 0x47544147 /* 'GTAG' */ };
 struct CPedAnimInfo;
@@ -113,13 +115,6 @@ struct sResourceImage { // all names ours
 
 extern cParticleSystemMgr *gpParticleSystemMgr;
 // one line each: they set the pointer of their file
-void SetVehicleModelInfoData(void *data);
-void SetPedAnimInfo(CPedAnimInfo *info); // 0x305FF8
-void SetPedTypes(CPedType **types); // 0x3DA438
-void SetPedStats(CPedStats **stats); // 0x3DA460
-void SetOccluders(void *a, void *b);
-void SetWaterLevel(int32 unk, CWaterLevel *water);
-void SetWeaponTables(CWeaponTables *tables);
 
 // The original copies the object as one block; our CVector has an operator=, which keeps the compiler from that
 struct sTimeCycleCopy {

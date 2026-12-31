@@ -101,7 +101,7 @@ CHeli::ProcessControl()
 	CEntity *target;
 	if (!bRenderScorched && !CCullZones::PlayerNoRain()) {
 		// Whom does the search light follow?
-		if (AutoPilot.GetCarMission() == MISSION_27 &&
+		if (AutoPilot.GetCarMission() == MISSION_HELI_ATTACKTARGETCAR &&
 			(!FindPlayerVehicle() ||
 				FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_HELI &&
 					FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_PLANE)) {
@@ -231,7 +231,7 @@ CHeli::ProcessControl()
 	} else
 		m_fSearchLightIntensity = 0.0f;
 
-	if (AutoPilot.GetCarMission() == MISSION_27 && m_numSwat)
+	if (AutoPilot.GetCarMission() == MISSION_HELI_ATTACKTARGETCAR && m_numSwat)
 		SendDownSwat();
 
 	// Drop Swat from helicopter
@@ -709,9 +709,9 @@ CHeli::UpdateHelis()
 	for (int32 i = 0; i < NUM_HELIS; i++)
 		if (pHelis[i]) {
 			if (pHelis[i]->bRenderScorched || pHelis[i]->bIsDrowning) {
-				pHelis[i]->AutoPilot.SetCarMission(MISSION_30);
+				pHelis[i]->AutoPilot.SetCarMission(MISSION_HELI_FLEEPLAYER);
 				pHelis[i] = nil;
-			} else if (pHelis[i]->AutoPilot.GetCarMission() == MISSION_30 &&
+			} else if (pHelis[i]->AutoPilot.GetCarMission() == MISSION_HELI_FLEEPLAYER &&
 				AbsRef((FindPlayerCoors() - pHelis[i]->GetPosition()).Magnitude()) > 170.0f) {
 				CWorld::Remove(pHelis[i]);
 				delete pHelis[i];
@@ -722,11 +722,11 @@ CHeli::UpdateHelis()
 	// Find police helis to send away
 	int32 numHelisLeft = numHelisRequired;
 	for (int32 i = 0; i < NUM_HELIS; i++)
-		if (pHelis[i] && pHelis[i]->AutoPilot.GetCarMission() != MISSION_30) {
+		if (pHelis[i] && pHelis[i]->AutoPilot.GetCarMission() != MISSION_HELI_FLEEPLAYER) {
 			if (numHelisLeft > 0)
 				numHelisLeft--;
 			else {
-				pHelis[i]->AutoPilot.SetCarMission(MISSION_30);
+				pHelis[i]->AutoPilot.SetCarMission(MISSION_HELI_FLEEPLAYER);
 				pHelis[i]->m_fTargetHeight = pHelis[i]->m_fMinHeightAboveGround = 100.0f;
 			}
 		}
@@ -788,7 +788,7 @@ GenerateHeli(CEntity *target, bool catalina)
 		heli->AutoPilot.SetTargetCar(heli, (CVehicle *)FindPlayerPed());
 		heli->AutoPilot.SetCruiseSpeed(35);
 	} else {
-		heli->AutoPilot.SetCarMission(MISSION_27);
+		heli->AutoPilot.SetCarMission(MISSION_HELI_ATTACKTARGETCAR);
 		heli->AutoPilot.SetCruiseSpeed(70);
 	}
 	heli->m_fTargetHeight = 20.0f;
@@ -911,9 +911,9 @@ CHeli::BlowUpCar(CEntity *culprit, bool unk)
 		return;
 
 	// an AI pilot loses control first
-	if (GetStatus() != STATUS_PLAYER && AutoPilot.GetCarMission() != MISSION_28 && GetModelIndex() != MI_RCRAIDER &&
-		GetModelIndex() != MI_RCGOBLIN) {
-		AutoPilot.SetCarMission(MISSION_28);
+	if (GetStatus() != STATUS_PLAYER && AutoPilot.GetCarMission() != MISSION_HELI_OUTOFCONTROL &&
+		GetModelIndex() != MI_RCRAIDER && GetModelIndex() != MI_RCGOBLIN) {
+		AutoPilot.SetCarMission(MISSION_HELI_OUTOFCONTROL);
 		m_fHealth = 0.0f;
 		return;
 	}

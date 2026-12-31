@@ -50,3 +50,7 @@ enum {
 	CHUNK_AREA = 0x41524541 /* "AREA" */
 };
 extern const char gLevelName[]; // 4b8038, "PS2", name ours: also used by CStreaming
+namespace base {
+uint32 CalcHashKey(const char *name);
+void RegisterRelocatableChunkFunc(const void *func);
+}

@@ -2456,9 +2456,9 @@ CCarCtrl::SteerAICarWithPhysics_OnlyMission(
 	case MISSION_BLOCKPLAYER_FORWARDANDBACK:
 		SteerAICarBlockingPlayerForwardAndBack(pVehicle, pSwerve, pAccel, pBrake, pHandbrake);
 		return;
-	case MISSION_27: SteerAIHeliAttackingTargetCar((CAutomobile *)pVehicle); return;
-	case MISSION_30: SteerAIHeliFleeingPlayer((CAutomobile *)pVehicle); return;
-	case MISSION_LAST: return;
+	case MISSION_HELI_ATTACKTARGETCAR: SteerAIHeliAttackingTargetCar((CAutomobile *)pVehicle); return;
+	case MISSION_HELI_FLEEPLAYER: SteerAIHeliFleeingPlayer((CAutomobile *)pVehicle); return;
+	case MISSION_PLANE_FLYPAST: return;
 	}
 }
 
@@ -3611,7 +3611,7 @@ CCarCtrl::SteerAIHeliAttackingTargetCar(CAutomobile *pVehicle)
 	pHeli->GetAutoPilot()->SetDestinationCoors(pHeli, pHeli->GetAutoPilot()->m_pTargetCar->GetPosition());
 	SteerAIHeliToHeading(pHeli, true, angle, distance);
 	if (pHeli->m_fHealth < 230.0f)
-		pHeli->GetAutoPilot()->SetCarMission(MISSION_30);
+		pHeli->GetAutoPilot()->SetCarMission(MISSION_HELI_FLEEPLAYER);
 }
 
 void

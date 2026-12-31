@@ -17,10 +17,6 @@
 #include "world.h"
 #include "worldstream.h"
 
-extern "C" void *memset(void *dst, int c, size_t size);
-CPlayerPed *FindPlayerPed();
-CVector FindPlayerCoors();
-bool Draw3DLine(int v0, int v1);
 #include "audiomanager.h"
 #include "sampman.h"
 enum { SFX_CRANE_PICKUP = 97 }; // name ours

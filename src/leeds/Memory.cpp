@@ -2,8 +2,6 @@
 #include "types.h"
 #include "heap.h"
 
-void HeapDumpPrintf(const char *format, ...); // 3561b8, name ours: formats into a buffer
-
 // The memory of the game: everything between the end of the program and the stack
 extern uint8 gProgramEnd[]; // 0x673168, a symbol of the linker script (name ours)
 extern uint8 gStackEnd[]; // 0x1FE0000, the same

@@ -10,8 +10,7 @@
 #include "menu.h"
 #include "pad.h"
 #include "text.h"
-
-void DefinedState();
+#include "main.h"
 
 struct sCreditLine {
 	int32 y;

@@ -15,7 +15,6 @@
 #else
 extern "C" {
 char *strstr(const char *, const char *);
-int strncmp(const char *, const char *, size_t);
 }
 #endif
 
@@ -293,7 +292,6 @@ static RslObjectNameIdAssocation quadIds[] = { // 0x489C48
 	{ "extra6", 0, VEHICLE_FLAG_DUMMY | VEHICLE_FLAG_COMP | VEHICLE_FLAG_DRAWLAST }, { nil, 0, 0 }
 };
 
-RslNode *FindNodeFromIdCB(RslNode *node, void *data);
 // 0x489E38, by vehicle type
 RslObjectNameIdAssocation *CVehicleModelInfo::ms_vehicleDescs[] = { carIds, boatIds, jetskiIds, trainIds, heliIds,
 	planeIds, bikeIds, ferryIds, bicycleIds, quadIds };

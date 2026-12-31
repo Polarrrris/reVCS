@@ -142,3 +142,6 @@ public:
 	int8 m_sexiness;  // 0x19 ok (CPed::LookForSexyPeds)
 	static CPedStats **ms_apPedStats;
 };
+void unk_2E2A58(); // empty
+void SetPedTypes(CPedType **types); // 0x3DA438
+void SetPedStats(CPedStats **stats); // 0x3DA460

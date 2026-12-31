@@ -295,6 +295,7 @@ leeds/image.h
 leeds/inflate.h
 leeds/linklist.h
 leeds/palette.h
+leeds/resourceimage.h
 leeds/singleton.h
 leeds/slist.h
 leeds/stl.h
@@ -536,6 +537,7 @@ renderer/specialfx.h
 renderer/sprite2d.h
 renderer/texlist.h
 renderer/timecycle.h
+renderer/waterborder.h
 renderer/watercannon.h
 renderer/waterlevel.h
 renderer/waterwake.h
@@ -593,6 +595,7 @@ rsl/VuUpload.cpp
 rsl/VuVector.cpp
 rsl/VuVectorOps.cpp
 rsl/display.h
+rsl/dma.h
 rsl/drawtarget.h
 rsl/rsl.h
 rsl/rsllib.h
@@ -629,6 +632,7 @@ skel/ps2/MovieMemory.cpp
 skel/ps2/MoviePlayer.cpp
 skel/ps2/LuaFile.cpp
 skel/ps2/LuaFile.h
+skel/ps2/iopmodules.h
 skel/ps2/StrFile.cpp
 skel/ps2/ViBuffer.cpp
 skel/ps2/VideoDecoder.cpp

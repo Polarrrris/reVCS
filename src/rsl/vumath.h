@@ -46,3 +46,4 @@ public: // name ours; in the space of the camera
 } __attribute__((aligned(16)));
 CVuVector Min(const CVuVector &a, const CVuVector &b); // 0x2BADB4, 0x2BADC8: by component, name ours
 CVuVector Max(const CVuVector &a, const CVuVector &b);
+void ScaleV4(RslV4 *v, float scale); // 0x2BB658, names of these ours

@@ -57,10 +57,6 @@
 #include "pedfight.h"
 
 extern "C" void FlushCache(int32);
-bool unk_199b68(CPed *ped); // a ped of a mission with one of certain models
-int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir
-CPad *GetPadFromPlayer(CPlayerPed *player); // PlayerPed.cpp
-bool unk_199bb8(); // 0x199BB8: TheCamera.m_WideScreenOn, a function without this
 PedOnGroundState CheckForPedsOnGroundToAttack(CPed *attacker, CPhysical **pedOnGround);
 
 static inline CPed *
@@ -1946,7 +1942,7 @@ ArmourHelpsAgainst(eWeaponType method)
 static inline bool
 IsAlliedGang(int32 type)
 {
-	return type == 13 || type == 15;
+	return type == PEDTYPE_GANG7 || type == PEDTYPE_GANG9;
 }
 
 bool

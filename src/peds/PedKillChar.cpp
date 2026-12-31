@@ -2,8 +2,7 @@
 #include "camera.h"
 #include "script.h"
 #include "pedmisc.h"
-
-bool unk_199bb8(); // 0x199BB8: TheCamera.m_WideScreenOn, a function without this
+#include "world.h"
 
 // A ped of a mission gets a target or shoots: does it stand upright?
 void

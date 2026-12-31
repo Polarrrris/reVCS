@@ -49,3 +49,10 @@ void DrawRectangle(
 	const sDisplayRect *source, const sDisplayRect *dest, uint32 x, uint32 y, uint64 primitive, CRGBA colour);
 sGsList *CreateTexturedRectangleList(
 	const sDisplayRect *source, const sDisplayRect *dest, uint32 x, uint32 y, uint64 primitive, CRGBA colour);
+void CreateOffscreenTextures(int32 interlace, int32 kind, int16 displayWidth, int16 displayHeight, int16 displayFormat,
+	int16 width, int16 height, int16 format, int16 depthFormat);
+bool DestroyOffscreenTextures(); // 0x2D95E8, name ours
+int32 GetVBlankCount(); // 0x2D9350, name ours
+void WaitForVBlank();
+void SwapPictures();
+void EnablePicture(int32 on); // 0x2D9A60

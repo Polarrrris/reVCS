@@ -24,11 +24,8 @@
 // copy, so in this file CVector had no copy constructor of its own. Likewise a CRGBA here is not aligned to 4 as in the
 // other files. texture coordinates scale and offset. Names ours
 #include "texturematrix.h"
-void Draw3DPrimitive(uint32 type);
-void DefinedState();
+#include "main.h"
 RslCamera *RslCameraGetCurrent();
-RslNode *RslCameraGetNode(const RslCamera *camera);
-RslMatrix *RslNodeGetLTM(RslNode *node);
 
 WaterBlock *CWaterLevel::msWavyWaterModel = nil;
 CNoise *gpWaterNoise = nil; // name ours

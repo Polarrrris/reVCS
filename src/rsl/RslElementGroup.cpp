@@ -2,8 +2,6 @@
 #include "rsllib.h"
 #include "visibility.h"
 
-bool DefaultElementGroupVisibilityCB(RslElementGroup *group); // 2d7a10, name ours
-
 RslElementGroup *
 RslElementGroupCreate()
 {

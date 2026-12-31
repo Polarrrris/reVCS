@@ -2025,7 +2025,7 @@ int32
 CRunningScript::CommandGetRadioChannel(int32 command)
 {
 	uint32 channel = DMAudio.GetRadioInCar();
-	if (channel < 9 || channel == 111)
+	if (channel < NUM_RADIOS || channel == STREAMED_SOUND_CUSTOM_TRACK)
 		ScriptParams[0] = channel;
 	else
 		ScriptParams[0] = -1;

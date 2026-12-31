@@ -36,8 +36,6 @@
 #define GAME_SPEED_TO_CARAI_SPEED 60.0f
 #define DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE 35000
 #define DAMAGE_HEALTH_TO_CATCH_FIRE 250.0f
-RslGeometry *RslGeometryForAllMaterials(
-	RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
 
 float fWheelspinOnGround = 1.0f; // 0x3D88A4
 float fWheelspinInAir = 10.0f; // 0x3D88A8

@@ -1,6 +1,5 @@
 // HashKey.cpp: hash value of a text (Jenkins, "one at a time")
 #include "types.h"
-extern "C" size_t strlen(const char *s);
 namespace base {
 
 uint32 CalcHashKey(const uint8 *data, uint32 length); // 0x24DCD0, not in the tables

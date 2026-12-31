@@ -1,10 +1,10 @@
 // The layer between libpad and cJoyPad (0x2aadc8-0x2ab508). Names ours
 #include "paddata.h"
 #include "pad.h"
+#include "iopmodules.h"
 
 // 0x448D98, 0x449148
 extern "C" {
-bool LoadIOPModule(const char *name, int32 unk1, const char *arg, int32 unk2);
 int scePadInit(int mode);
 int scePadPortOpen(int port, int slot, void *buffer);
 }

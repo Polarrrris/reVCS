@@ -1,7 +1,7 @@
+#include "render.h"
 // TexListStore.cpp
 #define ISLOWER_FUNCTION
 #include "types.h"
-extern "C" int islower(int c);
 #include "texlist.h"
 #include "pools.h"
 #include "general.h"
@@ -14,11 +14,6 @@ extern "C" int islower(int c);
 #endif
 
 #define TEXLISTSTORESIZE 2000
-RslTexList *RslTexListGetCurrent();
-void RslTexListSetCurrent(RslTexList *list);
-RslTexList *RslTexListForAllTextures(const RslTexList *list, RslTexture *(*callback)(RslTexture *, void *), void *data);
-RslTexture *RslTextureDestroyDispList(RslTexture *texture, void *data); // 0x3506A8, empty
-extern "C" int strncasecmp(const char *a, const char *b, size_t n);
 
 CPool<TexListDef, TexListDef> *CTexListStore::ms_pTexListPool = nil;
 RslTexList *CTexListStore::ms_pStoredTexList = nil;

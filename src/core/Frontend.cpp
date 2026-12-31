@@ -5,6 +5,7 @@
 #include "menu.h"
 #include "script.h"
 #include "inifile.h"
+#include "main.h"
 
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
@@ -34,18 +35,6 @@
 #include "timer.h"
 #include "world.h"
 #include "worldstream.h"
-extern "C" int strcmp(const char *a, const char *b);
-extern "C" int strcasecmp(const char *a, const char *b);
-extern "C" char *strcpy(char *a, const char *b);
-extern "C" char *strcat(char *a, const char *b);
-
-bool DoRslStuffBeginFrame(
-	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
-void DoRslStuffEndFrame(bool flip);
-void DefinedState();
-void LoadingScreen(const char *text1, const char *text2, const char *splash, int32 final);
-void setLoadingScreenMsg(int32 msg);
-void ClearLoadBuffer();
 
 #define MENU_TEXLIST "frontend1"
 #define NO_PAGE ""
@@ -124,7 +113,8 @@ cMenu::SwitchOn(bool sound)
 		if (sound) {
 			m_bRadioChanged = false;
 			m_nMusicMode = MusicManager.m_nUpcomingMusicMode;
-			if (MusicManager.m_nPlayingTrack == 110 || MusicManager.m_nFrontendTrack == 110)
+			if (MusicManager.m_nPlayingTrack == STREAMED_SOUND_110 ||
+				MusicManager.m_nFrontendTrack == STREAMED_SOUND_110)
 				m_nMusicMode = 1;
 			MusicManager.SaveRadioPosition();
 			m_nRadioStation = cPreferences::Instance()->GetRadioStation();

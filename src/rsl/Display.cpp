@@ -6,17 +6,11 @@
 #include "matrix.h"
 #include "rsl.h"
 #include "pixelformats.h"
+#include "textureupload.h"
 
 void WaitForVU1();
-extern "C" int strncmp(const char *a, const char *b, size_t n);
 // 0x20CC38, copies the tags for 128 bytes; names ours
-void UploadTexture(
-	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address);
 // 0x321CB0, 32 bytes
-void UploadTextureQueued(
-	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address);
-void InitTextureQueue(uint32 size); // 0x321C28
-void InitCharTables();  // 0x332FF8, in BlendTables.cpp
 
 // Programs and data of the vector units; all addresses are relative to the first one, in 8 bytes (programs) or 16 bytes
 // (data)
@@ -40,12 +34,6 @@ extern uint8 vuPackedPart1, vuPackedPart2, vuPackedPart3, vuPackedPart3End, vuFl
 	vuFloatPositionPart3, vuFloatPositionPart3End, vuFloatPart1, vuFloatPart2, vuFloatPart3, vuFloatPart3End;
 void EnableBackFaceCulling(bool on);
 void SetFacing(float facing); // which triangles show their back: 1 or -1
-void ScaleV4(RslV4 *v, float f); // 0x2BB658
-void VuSetData(uint32 address); // 0x2E3E88: address of the planes in the memory of vector unit 0
-void VuTestSphere(uint32 program, const CVuVector *sphere, int32 *outside, int32 *inside); // 0x2E3DB8
-void VuTestBox(uint32 program, const CVuVector *box, int32 *outside, int32 *inside); // 0x2E3DE4
-void VuSetPlanes(uint32 program, const cVuMatrix *planes); // 0x2E3E10
-void VuSetMatrix(uint32 program, const cVuMatrix *matrix); // 0x2E3E50
 
 #define VIF_FLUSHE 0x10000000
 #define VIF_FLUSHA 0x13000000

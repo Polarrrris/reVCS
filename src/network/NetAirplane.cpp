@@ -17,8 +17,6 @@
 #include "effects.h"
 #include "surface.h"
 
-RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
-
 // the skirt of the hovercraft, the same numbers as in Airplane.cpp
 float NET_SKIRT_SPEED_MULT = 2.0f; // 0x481948
 float NET_SKIRT_SPEED_LIMIT = 0.3f; // 0x48194C

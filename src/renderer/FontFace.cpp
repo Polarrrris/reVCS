@@ -4,8 +4,6 @@
 #include "fontface.h"
 #include "preferences.h"
 
-float floorf(float x);
-
 int32 gFontRedTokens = 0; // 0x487480
 
 cFontMetrics *

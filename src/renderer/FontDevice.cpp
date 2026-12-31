@@ -8,7 +8,6 @@
 #include "heap.h"
 #include "volatileram.h"
 
-float floorf(float x);
 void SetScissor(int32 x, int32 y, int32 w, int32 h); // 0x175408
 
 #ifndef LCS_LIBRW

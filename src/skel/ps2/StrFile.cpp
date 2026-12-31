@@ -9,8 +9,6 @@
 	})
 extern "C" {
 char *index(const char *s, int c);
-int sprintf(char *buf, const char *format, ...);
-char *strncpy(char *dst, const char *src, unsigned int n);
 }
 
 int32

@@ -51,3 +51,5 @@ public:
 	static void RequestObjectsInFrustum();
 	static void InsertEntityIntoList(CEntity *ent); // inline in the callers
 };
+void unk_2C9700(); // calls MakeEnvironmentTexture
+void MakeEnvironmentTexture();

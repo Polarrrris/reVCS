@@ -28,8 +28,6 @@ static CVector vecNET_DAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 static CVector vecNET_DAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 static float fDamagePosSpeedShift = 0.4f;
 
-RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
-
 inline tNetDamage::tNetDamage(CDamageManager &damage)
 {
 	m_fWheelDamageEffect = damage.m_fWheelDamageEffect;

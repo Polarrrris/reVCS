@@ -10,11 +10,6 @@
 #include "main.h"
 #include "onscreentimer.h"
 
-extern "C" int sprintf(char *str, const char *format, ...);
-extern "C" size_t strlen(const char *str);
-extern "C" void *memset(void *dst, int value, size_t size);
-char *UnicodeToAscii(uint16 *str);
-
 void
 CMessages::Init()
 {

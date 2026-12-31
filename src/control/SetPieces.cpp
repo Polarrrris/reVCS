@@ -10,8 +10,6 @@
 #include "wanted.h"
 #include "world.h"
 
-CPlayerPed *FindPlayerPed();
-CVehicle *FindPlayerVehicle();
 #define DotProduct2D(speed, pos, from) ((pos.x - from.x) * speed.x + (pos.y - from.y) * speed.y)
 
 bool CSetPieces::bDebug;

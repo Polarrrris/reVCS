@@ -9,8 +9,6 @@
 #include "playerinfo.h"
 #include "world.h"
 
-RslObject *GetCurrentElementObjectCB(RslObject *object, void *data);
-
 float gNetHeliRotorSpeedMult = 1.66f; // 0x48A4BC, name ours
 
 cNetHeliState::cNetHeliState() {}

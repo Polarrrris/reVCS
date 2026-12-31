@@ -10,17 +10,6 @@
 #include "pad.h"
 #include "main.h"
 
-bool DoRslStuffBeginFrame(
-	int16 topRed, int16 topGreen, int16 topBlue, int16 bottomRed, int16 bottomGreen, int16 bottomBlue, int16 alpha);
-void DoRslStuffEndFrame(bool flip);
-void unk_21C258(); // empty
-extern "C" {
-int sprintf(char *to, const char *format, ...);
-size_t strlen(const char *s);
-void *memset(void *to, int value, size_t size);
-void *memcpy(void *to, const void *from, size_t size);
-}
-
 enum { NUM_NOTES = 20, NOTE_SIZE = 128, NUM_FRAMES = 4 };
 static int32 sNumNotes = 0; // 0x4818A8
 class cMemoryScreen {

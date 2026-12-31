@@ -2,10 +2,9 @@
 // Nothing in the game calls it; names ours. The same steps as LoadTexture and LoadClut in Display.cpp
 #include "display.h"
 #include "pixelformats.h"
+#include "textureupload.h"
 
 // 0x266608
-void UploadTexture(
-	uint8 *list, uint32 format, uint32 logWidth, uint32 logHeight, uint32 size, const void *data, uint32 address);
 
 struct sGifTag {
 	uint64 tag, regs;

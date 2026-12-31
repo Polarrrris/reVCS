@@ -1381,7 +1381,6 @@ SetGangAccuracy(CPed *ped, CGangInfo *gang)
 {
 	ped->m_wepAccuracy = MinF((uint8)gang->m_nAccuracy * 1.25f, 100.0f);
 }
-bool IsBikerGang(ePedType pedType); // 0x219A68, the fourth gang
 
 void
 CPopulation::PlaceGangMembersInFormation(ePedType pedType, int32 pedAmount, const CVector &coors)

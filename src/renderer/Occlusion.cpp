@@ -20,8 +20,6 @@ CVector gOccluderCoors[8];  // 43ba60
 CVector gCenterOnScreen;  // 43bae0
 CVector gOccluderCoorsOnScreen[8]; // 43baf0
 
-bool DoesInfiniteLineTouchScreen(float lineX, float lineY, float lineDX, float lineDY);
-
 void
 SetOccluders(void *num, void *occluders) // 0x275690; the first is a number, not a pointer
 {

@@ -4,8 +4,6 @@
 #include "rsl.h"
 #include "lights.h"
 
-extern "C" void *memcpy(void *, const void *, size_t);
-
 extern uint8 vuSkinCode, vuSkinCodeEnd; // 0x153110, 0x153AF0
 extern uint8 vuSkinMultiply;   // 0x1531A8
 extern void *gSkinFunctions[];   // 0x392740

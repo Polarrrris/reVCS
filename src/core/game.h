@@ -98,3 +98,4 @@ enum {
 #include "pad.h"
 #include "darkel.h"
 #include "credits.h"
+void DoSettingsBeforeStartingAGame(); // 0x3BAD28, the tables have it in CMenuManager

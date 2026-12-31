@@ -8,8 +8,8 @@
 #include "heap.h"
 #include "display.h"
 #include "chunk.h"
-
-void EnsureAsMuchOfStreamingMemIsAsMovableAsPossible();
+#include "debug.h"
+#include "render.h"
 
 cSmallHeap::cSmallHeap()
 {
@@ -36,15 +36,11 @@ cSmallHeap::Initialise()
 
 cSmallHeap cSmallHeap::msInstance;
 
-void DebugBreak(int32 data); // Stubs.cpp
 inline TexListDef *
 GetTexList(int32 slot)
 {
 	return CTexListStore::ms_pTexListPool->GetSlot(slot);
 } // name ours
-void gpuFlush(); // name ours
-RslTexList *RslTexListForAllTextures(
-	const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
 // name ours: a class of its own, the lookups make a temporary
 struct sPointerKey {
 	uintptr address;

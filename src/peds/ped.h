@@ -611,6 +611,13 @@ public: // size 0x900 ok
 	int16 m_routePointsPassed; // 0x478
 	int16 m_routeType; // 0x47A
 	int16 m_routePointsBeingPassed; // 0x47C
+	enum { // names ours: the corner of the thing that is blocked
+		WALKAROUND_ANY,
+		WALKAROUND_BOTTOM_RIGHT,
+		WALKAROUND_BOTTOM_LEFT,
+		WALKAROUND_TOP_LEFT,
+		WALKAROUND_TOP_RIGHT
+	};
 	uint16 m_walkAroundType; // 0x47E
 	CVehicle *m_pMyVehicle; // 0x480 ok
 	CVehicle *m_carInObjective; // 0x484 ok
@@ -1724,3 +1731,5 @@ GetPedMidPosition(CPed *ped, CVector &pos)
 {
 	ped->m_pedIK.GetComponentPosition(pos, PED_MID);
 } // name ours
+void VehicleAimAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x2161F8
+bool IsBikerGang(ePedType pedType); // 0x219A68, the fourth gang

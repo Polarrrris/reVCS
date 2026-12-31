@@ -6,15 +6,6 @@
 
 RslGlobalType RslGlobal;
 
-RslCamera *RslCameraBeginUpdate(RslCamera *camera);
-bool RslEngineInit(uint32 unk);
-bool RslEngineOpen(bool offscreenTextures); // 0x1449E0, the table calls it CMenuManager::DeferredApplySettings
-bool RslEngineStart();
-int32 RslEngineStop(); // 0x144DA8, name after RwEngineStop, returns 0
-int32 RslEngineClose(); // 0x144DB0
-int32 RslEngineTerm(); // 0x144DB8
-RslCamera *RslCameraShowPixelData(RslCamera *camera, void *window, uint32 flags);
-
 void
 RsCameraShowPixelData(RslCamera *camera)
 {

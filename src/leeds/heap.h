@@ -158,3 +158,4 @@ public:
 	static void Init(void *memory, uint32 size); // 0x14F358, name ours
 };
 extern char gHeapDumpText[]; // HeapDumpText.cpp
+void HeapDumpPrintf(const char *format, ...); // 3561b8, name ours: formats into a buffer

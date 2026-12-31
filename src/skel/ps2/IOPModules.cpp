@@ -4,9 +4,6 @@
 #include "general.h"
 
 extern "C" {
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
-size_t strlen(const char *s);
 int32 sceOpen(const char *path, int32 flags, ...); // 0x46BD30
 int32 sceClose(int32 fd); // 0x46BFC0
 int32 sceCdInit(int32 mode); // 0x44E860

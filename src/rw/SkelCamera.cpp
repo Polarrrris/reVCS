@@ -2,9 +2,7 @@
 #include "types.h"
 #include "rsl.h"
 #include "skeleton.h"
-RslCamera *RslCameraCreate();
-RslCamera *RslCameraSetNode(RslCamera *camera, RslNode *node);
-RslCamera *RslCameraSetViewWindow(RslCamera *camera, const RslV2 *window);
+#include "render.h"
 
 void
 CameraSize(RslCamera *camera, void *r, float viewWindow, float aspectRatio)

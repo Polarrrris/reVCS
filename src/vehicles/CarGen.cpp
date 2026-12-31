@@ -22,8 +22,6 @@
 #include "plane.h"
 #include "newvehicles.h"
 
-CVehicle *FindPlayerTrain(); // PlayerInfo.cpp
-
 void
 CCarGenerator::SwitchOff()
 {

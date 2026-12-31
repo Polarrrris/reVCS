@@ -4,9 +4,6 @@
 #include "colourquantizer.h"
 #include "image.h"
 
-extern "C" float powf(float, float);
-extern "C" float floorf(float);
-
 namespace base {
 
 // A colour of the picture

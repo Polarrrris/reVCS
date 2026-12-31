@@ -272,3 +272,4 @@ inline void
 debugstub(const char *format, ...)
 {
 }
+void unk_18B718(int32); // empty

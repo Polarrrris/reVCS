@@ -3,7 +3,6 @@
 #include "tinyxml.h"
 #include "commands.h"
 
-void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp
 #include "menu.h"
 
 // 28 CREATE_PLAYER
@@ -1131,7 +1130,7 @@ CRunningScript::CommandIsPlayerAimingSniperRifle(int32 command)
 	CPlayerPed *pPed = (CPlayerPed *)CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	pPed->GetPlayerInfoForThisPlayerPed();
 	bool bResult = false;
-	if (TheCamera.PlayerWeaponMode.Mode == 7) {
+	if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER) {
 		if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE ||
 			pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_LASERSCOPE)
 			bResult = true;

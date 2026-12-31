@@ -33,16 +33,10 @@
 #include "gamelogic.h"
 #include "musicmanager.h"
 #include "timestep.h"
+#include "render.h"
 #ifdef LCS_LIBRW
 #include "../extras/settings.h"
 #endif
-
-extern "C" {
-char *strncat(char *dst, const char *src, size_t n);
-int strncmp(const char *, const char *, size_t);
-char *strcat(char *, const char *);
-}
-void RsSetScreenOffset(int32 x, int32 y); // 100448, name ours
 
 #define SAVE_BUFFER_SIZE 0x18000 // size of the file
 

@@ -198,3 +198,5 @@ IsInWorld(float x, float y)
 {
 	return x > -2400.0f && x < 1600.0f && y > -2000.0f && y < 2000.0f;
 }
+bool unk_199b68(CPed *ped); // a ped of a mission with one of certain models
+bool unk_199bb8(); // 0x199BB8: TheCamera.m_WideScreenOn, a function without this

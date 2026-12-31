@@ -230,6 +230,7 @@ enum eModelID {
 	MI_PLR14,
 
 	// vehicles
+	MI_FIRST_VEHICLE = 170, // the special vehicles stand before it
 	MI_6ATV = 170,
 	MI_ADMIRAL,
 	MI_CHEETAH,

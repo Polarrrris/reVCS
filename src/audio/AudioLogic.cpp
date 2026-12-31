@@ -38,8 +38,6 @@
 #include "plane.h"
 #include "newvehicles.h"
 
-extern "C" void *memmove(void *dst, const void *src, size_t n);
-
 // two sample numbers that no table has: a remainder of the comments of the player
 enum { MISSION_AUDIO_PLAYER_COMMENT = 7, PLAYER_COMMENTS_START = 99998, PLAYER_COMMENTS_END = 99999 };
 
@@ -451,7 +449,7 @@ cAudioManager::ProcessVehicle(CPhysical *phys)
 		params.m_pTransmission = &veh->pHandling->Transmission;
 	else
 		params.m_pTransmission = nil;
-	params.m_nIndex = veh->m_modelIndex - 170;
+	params.m_nIndex = veh->m_modelIndex - MI_FIRST_VEHICLE;
 	if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE)
 		params.m_fVelocityChange = params.m_pVehicle->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
 	else
@@ -1840,7 +1838,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 						*gasPedalAudioPtr *= 0.6f;
 					freqModifier = 0;
 					wheelSpinFreq = 0;
-					if (engineSoundType == 22 || engineSoundType == 23)
+					if (engineSoundType == SFX_BANK_HONDA250 || engineSoundType == SFX_BANK_SPORTS_BIKE)
 						freq = (uint32)(*gasPedalAudioPtr * 15000.0f) + 14000;
 					else
 						freq = (uint32)(*gasPedalAudioPtr * 25000.0f) + 14000;
@@ -1897,7 +1895,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams &params, CVehicle *veh
 				if (engineSoundType == SFX_BANK_TRUCK) {
 					int32 baseFreq = wheelSpinFreq + 22050;
 					freq = (freqModifier + baseFreq + GearFreqAdj[CurrentPretendGear]) >> 1;
-				} else if (engineSoundType == 15) {
+				} else if (engineSoundType == SFX_BANK_GOLF_CART) {
 					int32 baseFreq = wheelSpinFreq + 4270;
 					freq = freqModifier + baseFreq + GearFreqAdj[CurrentPretendGear];
 				} else {
@@ -2195,7 +2193,7 @@ cAudioManager::UsesSiren(const cVehicleParams &params)
 bool
 cAudioManager::UsesSirenSwitching(const cVehicleParams &params)
 {
-	if (params.m_nIndex == 194 - 170 || params.m_nIndex == 244 - 170)
+	if (params.m_nIndex == MI_FIRETRUCK - MI_FIRST_VEHICLE || params.m_nIndex == MI_MRWHOOP - MI_FIRST_VEHICLE)
 		return false;
 	return params.m_pVehicle->UsesSiren() != false;
 }
@@ -2226,15 +2224,15 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams &params)
 			if (UsesSiren(params)) {
 				if (params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
 					return true;
-				if (params.m_pVehicle->m_nCarHornTimer > 0 && params.m_nIndex != 194 - 170 &&
-					params.m_nIndex != 244 - 170) {
+				if (params.m_pVehicle->m_nCarHornTimer > 0 && params.m_nIndex != MI_FIRETRUCK - MI_FIRST_VEHICLE &&
+					params.m_nIndex != MI_MRWHOOP - MI_FIRST_VEHICLE) {
 					m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
-					if (params.m_nIndex == 193 - 170)
+					if (params.m_nIndex == MI_FBICAR - MI_FIRST_VEHICLE)
 						m_sQueueSample.m_nFrequency = 12668;
 					else
 						m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
 					m_sQueueSample.m_nCounter = 60;
-				} else if (params.m_nIndex == 204 - 170) {
+				} else if (params.m_nIndex == MI_VICECHEE - MI_FIRST_VEHICLE) {
 					m_sQueueSample.m_nSampleIndex = SFX_POLICE_SIREN_SLOW;
 					m_sQueueSample.m_nFrequency = 11440;
 				} else {
@@ -2265,13 +2263,13 @@ bool
 cAudioManager::UsesReverseWarning(uint32 model)
 {
 	switch (model) {
-	case 194 - 170:
-	case 216 - 170:
-	case 220 - 170:
-	case 237 - 170:
-	case 241 - 170:
-	case (uint32)(-999 - 170):
-	case (uint32)(-966 - 170): return true;
+	case MI_FIRETRUCK - MI_FIRST_VEHICLE:
+	case MI_LINERUN - MI_FIRST_VEHICLE:
+	case MI_FLATBED - MI_FIRST_VEHICLE:
+	case MI_COACH - MI_FIRST_VEHICLE:
+	case MI_TRASH - MI_FIRST_VEHICLE:
+	case (uint32)(MI_TRUCK_999 - MI_FIRST_VEHICLE):
+	case (uint32)(MI_BUS - MI_FIRST_VEHICLE): return true;
 	default: return false;
 	}
 }
@@ -2388,8 +2386,8 @@ cAudioManager::HasAirBrakes(uint32 model)
 	case MI_BFYPR:
 	case MI_WMOBE:
 	case MI_WFYLG:
-	case -999 - 170:
-	case -966 - 170: return true;
+	case MI_TRUCK_999 - MI_FIRST_VEHICLE:
+	case MI_BUS - MI_FIRST_VEHICLE: return true;
 	default: return false;
 	}
 }
@@ -8042,5 +8040,3 @@ cAudioManager::GetPhrase(uint32 &phrase, uint32 &prevPhrase, uint32 sample, uint
 	}
 	prevPhrase = phrase;
 }
-
-extern "C" float sinf(float x);

@@ -74,7 +74,7 @@ int32
 cFightStyles::GetStyle(int32 pedStat)
 {
 	for (int32 i = 0; i < m_numStyles; i++)
-		if (m_styles[i].m_pedStat == pedStat || m_styles[i].m_pedStat == 42)
+		if (m_styles[i].m_pedStat == pedStat || m_styles[i].m_pedStat == NUM_PEDSTATS)
 			return i;
 	return -1;
 }

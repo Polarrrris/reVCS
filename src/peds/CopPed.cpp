@@ -281,7 +281,8 @@ CCopPed::ProcessControl()
 					SetArrestPlayer(CWorld::Players[CWorld::PlayerInFocus].m_pPed);
 				} else if (GetSeekPos().z < GetPosition().z + 1.5f && GetSeekPos().z > GetPosition().z - 0.3f) {
 					if (FindPlayerVehicle() && FindPlayerVehicle()->CanPedEnterCar() &&
-						FindPlayerVehicle()->m_nNumGettingIn == 0 && FindPlayerVehicle()->m_vehType != 3)
+						FindPlayerVehicle()->m_nNumGettingIn == 0 &&
+						FindPlayerVehicle()->m_vehType != VEHICLE_TYPE_TRAIN)
 						SetCarJack(FindPlayerVehicle());
 				} else
 					SetMoveState(PEDMOVE_STILL);

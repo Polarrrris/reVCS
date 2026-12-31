@@ -3,6 +3,7 @@
 #include "commands.h"
 
 #include "ferriswheel.h"
+#include "main.h"
 
 // 1 WAIT
 int32

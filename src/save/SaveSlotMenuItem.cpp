@@ -10,11 +10,6 @@
 #include "timer.h"
 #include "memorycard.h"
 #include "inifile.h"
-extern "C" char *strcpy(char *dst, const char *src);
-extern "C" char *strcat(char *dst, const char *src);
-extern "C" int strncmp(const char *a, const char *b, size_t n);
-extern "C" size_t strlen(const char *s);
-extern "C" int sprintf(char *s, const char *format, ...);
 
 #define NO_SLOT 255
 #define MESSAGE_TIME 1500

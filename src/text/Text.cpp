@@ -12,8 +12,6 @@
 #include "../extras/menurows.h"
 #endif
 
-extern "C" int strncmp(const char *, const char *, size_t);
-
 uint16 WideErrorString[25];
 
 // 0x331F30

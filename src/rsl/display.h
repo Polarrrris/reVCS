@@ -417,3 +417,12 @@ public:
 	int32 unk_0[6];
 	cGuList();
 }; // 0x192E80
+void InitCharTables(); // 0x332FF8, in BlendTables.cpp
+void VuSetData(uint32 address); // 0x2E3E88: address of the planes in the memory of vector unit 0
+void VuTestSphere(uint32 program, const CVuVector *sphere, int32 *outside, int32 *inside); // 0x2E3DB8
+void VuTestBox(uint32 program, const CVuVector *box, int32 *outside, int32 *inside); // 0x2E3DE4
+class cVuMatrix;
+void VuSetPlanes(uint32 program, const cVuMatrix *planes); // 0x2E3E10
+void VuSetMatrix(uint32 program, const cVuMatrix *matrix); // 0x2E3E50
+void InitDisplay(); // 0x29CF80
+void RepeatPicture(); // 0x2B5370, DisplayList.cpp

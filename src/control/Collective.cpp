@@ -2,8 +2,6 @@
 #include "collective.h"
 #include "timer.h"
 
-extern "C" void *memset(void *p, int c, size_t n);
-
 enum { MAX_NEAR = 4, NO_INDEX = 255 };
 
 static inline bool

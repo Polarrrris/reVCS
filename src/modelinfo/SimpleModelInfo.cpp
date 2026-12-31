@@ -4,13 +4,10 @@
 #include "heap.h"
 #include "camera.h"
 #include "chunkclassinfo.h"
+#include "animblend.h"
 #ifdef LCS_LIBRW
 #include "native.h"
 #endif
-RslElement *RslElementDuplicate(RslElement *element, bool copyGeometry = false);
-RslElement *RslElementSetNode(RslElement *element, RslNode *node);
-RslNode *RslNodeCreate();
-void LoadResource(RslElement *element);
 
 RslElement *
 CSimpleModelInfo::GetElementFromDistance(float dist)

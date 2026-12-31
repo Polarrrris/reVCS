@@ -7,8 +7,6 @@
 #include "rgba.h"
 #include "waterlevel.h"
 
-extern "C" void *memset(void *, int, size_t);
-
 float gWaterWakeSpeedDampingXY = 0.9f; // 0x486048
 float gWaterWakeEdgeSpeedDamping = 0.4f; // 0x48604C
 float gWaterWakeGravity = 2.0f; // 0x486050

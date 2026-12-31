@@ -447,3 +447,6 @@ CVehicleModelInfo::GetAnimFileIndex()
 }
 extern bool gbBlackCars;
 extern bool gbPinkCars;
+void unk_1A7D60();
+void SetVehicleModelInfoData(void *data);
+RslNode *FindNodeFromIdCB(RslNode *node, void *data);

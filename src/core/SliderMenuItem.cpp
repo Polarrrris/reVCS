@@ -3,7 +3,6 @@
 #include "menuitem.h"
 #include "rsl.h"
 #include "display.h"
-extern "C" int atoi(const char *s);
 
 cSliderMenuItem::cSliderMenuItem() : m_position(0.0f), m_min(0), m_max(0), m_numSteps(0) {}
 

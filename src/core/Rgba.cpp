@@ -4,8 +4,6 @@
 #include "hsv.h"
 #include "math_vu.h"
 
-float floorf(float);
-
 static void HSVToRGB(float &r, float &g, float &b, float h, float s, float v); // 2b9f30, name ours
 // 2b9e30, name ours; the tables call it cHSV::operator=(CRGBA const&)
 static void RGBToHSV(float r, float g, float b, float &h, float &s, float &v);

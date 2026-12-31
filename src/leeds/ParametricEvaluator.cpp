@@ -2,11 +2,7 @@
 #include "tostring.h"
 #include "types.h"
 
-float floorf(float);
-float sinf(float);
-float cosf(float);
 float tanf(float);
-float powf(float, float);
 
 namespace base {
 

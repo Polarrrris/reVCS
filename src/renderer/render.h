@@ -244,3 +244,39 @@ cVertex3D::SetPosition(float x_, float y_, float z_)
 {
 	SetPos(x_, y_, z_);
 } // 0x473318
+void gpuFlush(); // 0x31ED18, name ours
+RslCamera *RslCameraClear(RslCamera *camera, void *colour, int32 mode); // 0x100740, empty; name after RenderWare
+RslCamera *RslCameraSetFogDistance(RslCamera *camera, float distance); // 0x100748, empty
+RslCamera *RslCameraBeginUpdate(RslCamera *camera);
+RslCamera *RslCameraEndUpdate(RslCamera *camera);
+RslTexList *RslTexListSetCurrent(RslTexList *list);
+RslTexture *TextureDefaultFind(const char *name);
+RslTexture *RslTexListFindNamedTexture(RslTexList *list, const char *name);
+void RsSetScreenOffset(int32 x, int32 y); // 100448, name ours
+const RslTexList *RslTexListForAllTextures(
+	const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
+void
+gpuReleaseReferences(); // 0x31EBA0, name ours: gives up those of the finished display lists to models and texture lists
+RslTexture *RslTexListFindHashNamedTexture(RslTexList *texList, uint32 key);
+void DrawVertices2D(
+	uint32 type, uint32 flags, uint32 num, uint16 *indices, cVertex2D *vertices, int32 context, int32 inPixels);
+const RslV2 *RslCameraGetViewWindow(const RslCamera *camera);
+bool Draw3DPrimitive(uint32 type);
+RslMaterial *RslMaterialSetColor(RslMaterial *material, const RslRGBA *color);
+void SetViewOffset(const CVector &offset); // 0x100000, name ours
+void SetEnvironmentVectors(); // 0x2E8248
+class CBaseModelInfo;
+void gpuAddReference(CBaseModelInfo *mi); // 0x31EAB0, name ours: keeps the model until the frame is drawn
+void InitDrawVertBuffers();
+RslCamera *RslCameraCreate();
+RslCamera *RslCameraSetNode(RslCamera *camera, RslNode *node);
+RslCamera *RslCameraSetViewWindow(RslCamera *camera, const RslV2 *window);
+RslTexList *RslTexListGetCurrent();
+bool RslEngineInit(uint32 unk);
+bool RslEngineOpen(bool offscreenTextures); // 0x1449E0, the table calls it CMenuManager::DeferredApplySettings
+bool RslEngineStart();
+int32 RslEngineStop(); // 0x144DA8, name after RwEngineStop, returns 0
+int32 RslEngineClose(); // 0x144DB0
+int32 RslEngineTerm(); // 0x144DB8
+RslCamera *RslCameraShowPixelData(RslCamera *camera, void *window, uint32 flags);
+RslTexture *RslTextureDestroyDispList(RslTexture *texture, void *data); // 0x3506A8, empty

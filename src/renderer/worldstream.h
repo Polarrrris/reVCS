@@ -378,3 +378,7 @@ public:
 	bool IsCancelled() const { return m_cancel != 0; }
 };
 #define WorldStream (*cWorldStream::Instance())
+void PS2AlphaFunc(int32 func, int32 ref, int32 mask, bool writeColour); // WorldStream.cpp
+void PS2VehicleAlphaFunc(); // 0x35CD78, name from the table; draws the environment map of the vehicles
+void AlphaFuncReset(); // 0x23E498, name ours
+void PS2SetDepthOffset(float offset); // WorldStream.cpp

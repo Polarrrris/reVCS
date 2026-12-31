@@ -909,7 +909,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 				int32 i = pool->GetSize();
 				while (i--) {
 					CVehicle *veh = pool->GetSlot(i);
-					if (veh && veh->AutoPilot.GetCarMission() == 33)
+					if (veh && veh->AutoPilot.GetCarMission() == MISSION_PLANE_ATTACKPLAYER)
 						numAttacking++;
 				}
 				if (numAttacking <= 0 || numAttacking < 2 && FindPlayerPed()->m_Wanted.m_nWantedLevel >= 5) {
@@ -972,7 +972,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			heli->m_aWheelSpeed[1] = 0.22f;
 			heli->SetStatus(STATUS_PHYSICS);
 			CWorld::Add(heli);
-			heli->AutoPilot.SetCarMission(32);
+			heli->AutoPilot.SetCarMission(MISSION_32);
 			heli->m_fCreationHeading = heading;
 			heli->m_fTargetHeight = height;
 			heli->m_fMinHeightAboveGround = height;
@@ -996,7 +996,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 			CCarCtrl::JoinCarWithRoadSystem(plane);
 			plane->SetStatus(STATUS_PHYSICS);
 			CWorld::Add(plane);
-			plane->AutoPilot.SetCarMission(35);
+			plane->AutoPilot.SetCarMission(MISSION_PLANE_FLYPAST);
 			plane->m_fPlaneHeading = heading;
 			plane->m_fPlaneHeadingPrev = heading;
 			plane->m_fMaxAltitude = height;
@@ -1011,7 +1011,7 @@ CAirplane::DoPlaneGenerationAndRemoval()
 				plane->m_nExtendedRemovalRange = 150;
 			if (GenPlane_ModelIndex == MI_HARRIER) {
 				plane->m_hydraulicState = 0;
-				plane->AutoPilot.SetCarMission(33);
+				plane->AutoPilot.SetCarMission(MISSION_PLANE_ATTACKPLAYER);
 			}
 			plane->SetGearUp();
 			if (!plane->bEngineBroken)
@@ -1034,8 +1034,9 @@ CAirplane::BlowUpCar(CEntity *culprit, bool unk)
 		return;
 
 	// an AI pilot loses control first
-	if (GetStatus() != STATUS_PLAYER && AutoPilot.GetCarMission() != 34 && GetModelIndex() != MI_RCBARON) {
-		AutoPilot.SetCarMission(34);
+	if (GetStatus() != STATUS_PLAYER && AutoPilot.GetCarMission() != MISSION_PLANE_OUTOFCONTROL &&
+		GetModelIndex() != MI_RCBARON) {
+		AutoPilot.SetCarMission(MISSION_PLANE_OUTOFCONTROL);
 		m_fHealth = 0.0f;
 		return;
 	}

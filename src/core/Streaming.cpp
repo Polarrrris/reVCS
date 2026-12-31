@@ -34,29 +34,19 @@
 #include "mattrenderer.h"
 #include "gamelogic.h"
 #include "main.h"
-
-void DebugBreak(int32 data); // Stubs.cpp
+#include "render.h"
 
 inline TexListDef *
 GetTexList(int32 slot)
 {
 	return CTexListStore::ms_pTexListPool->GetSlot(slot);
 } // name ours
-const char *GetLevelSplashScreen(int level);
-void LoadSplash(const char *name);
-void LoadingIslandScreen(const char *name);
-void gpuFlush(); // name ours
-extern "C" int sprintf(char *str, const char *fmt, ...);
 #ifdef LCS_64
 #include "../rw/DiscObjects.h"
 #define CHUNK_ADDRESS(p) cDiscObjects::Address(p) // a pointer as it stands in a chunk
 #else
 #define CHUNK_ADDRESS(p) (uint32)(p)
 #endif
-RslTexList *RslTexListForAllTextures(
-	const RslTexList *texList, RslTexture *(*callback)(RslTexture *, void *), void *data);
-// name ours: gives up the references of the finished display lists to models and texture lists
-void gpuReleaseReferences();
 
 // std::fill
 template<class T> inline void

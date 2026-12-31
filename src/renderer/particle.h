@@ -294,3 +294,4 @@ extern RslTexture *gpSwimWake2Tex;
 extern RslRaster *gpSwimWake2Raster;
 extern RslTexture *gpFlashMixTex[3];
 extern RslRaster *gpFlashMixRaster[3];
+void unk_1EC068(int32 type, const CVector &from, const CVector &step, float length, float size);

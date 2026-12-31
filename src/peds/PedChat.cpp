@@ -87,7 +87,7 @@ CPed::ServiceTalking()
 					CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nFixedDelayTime +
 					CGeneral::GetRandomNumberInRange(
 						0, CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nOverrideFixedDelayTime);
-				if (m_speech.m_queuedSound == 127 && IsPlayer())
+				if (m_speech.m_queuedSound == SOUND_PED_PLAYER_BEFORESEX && IsPlayer())
 					m_speech.m_soundStart += 2000;
 				if (index < ARRAY_SIZE(CommentWaitTime))
 					CommentWaitTime[m_speech.m_queuedSound - SOUND_PED_DEATH].m_nNextTime =

@@ -185,3 +185,4 @@ public:
 	static void PlacePhysicalRelativeToOtherPhysical(CPhysical *other, CPhysical *phys, CVector localPos);
 	CVector &GetTurnSpeed() { return m_vecTurnSpeed; }
 };
+int32 GetDirection(const CMatrix &matrix, const CVector &dir); // 0x3561C0, eFightDir

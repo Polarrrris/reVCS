@@ -6,16 +6,11 @@
 #include "modelinfo.h"
 #include "camera.h"
 #include "render.h"
+#include "rsllib.h"
+#include "chunk.h"
 
 namespace base {
-void RegisterRelocatableChunkFunc(const void *func);
 }
-RslElement *ElementDefaultRenderCallBack(RslElement *element);
-RslElement *RslElementSetGeometry(RslElement *element, RslGeometry *geometry, uint32 flags);
-RslMatrix *RslNodeGetLTM(RslNode *node);
-RslNode *RslCameraGetNode(const RslCamera *camera);
-RslGeometry *RslGeometryForAllMaterials(
-	RslGeometry *geometry, RslMaterial *(*callback)(RslMaterial *, void *), void *data);
 
 #define RENDERCALLBACK ElementDefaultRenderCallBack
 #define SQR(x) ((x) * (x))

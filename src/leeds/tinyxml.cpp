@@ -3,8 +3,6 @@
 #include "tinyxml.h"
 #include "cdfile.h"
 
-extern "C" int sprintf(char *, const char *, ...);
-
 bool TiXmlBase::condenseWhiteSpace = true; // 0x489160
 
 // 0x3874A0

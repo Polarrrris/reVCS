@@ -402,3 +402,4 @@ sFightMove::GetHold_()
 }
 extern const float gfHoldDistance; // 0x4AC864, PedFight.cpp
 extern const int32 aKeyFlags[]; // PedFightNames.cpp
+void FightAnimCB(CAnimBlendAssociation *assoc, void *arg); // 0x1D6D48

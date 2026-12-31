@@ -8,9 +8,6 @@
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
 #endif
-extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" int strcasecmp(const char *a, const char *b);
-extern "C" int strcmp(const char *a, const char *b);
 
 static inline const char *
 GetLanguageFolder() // name ours

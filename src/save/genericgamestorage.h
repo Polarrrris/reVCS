@@ -66,3 +66,4 @@ bool OpenSlotFileForLoad(int32 *file, int32 *size); // 2f6f38, name ours
 extern int32 unk_489F0C;
 extern bool b_FoundRecentSavedGameWantToLoad;
 extern int32 unk_489F08;
+void unk_3AE8F8(CVector pos, bool flag, int32 value); // GenericGameStorage.cpp

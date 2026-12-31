@@ -2,8 +2,6 @@
 #include "types.h"
 #include "colourquantizer.h"
 
-extern "C" float powf(float, float);
-
 namespace base {
 
 static inline double

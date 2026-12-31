@@ -2,18 +2,10 @@
 #include "types.h"
 #include "filemgr.h"
 #include "inifile.h"
+#include "rsllib.h"
 
 // loads the first modules of the second processor (0x112E60, SDK level: left out). mode 2: from the DVD
 extern "C" void InitIOPModules(int32 mode, int32 reset, const char *directory, int32 unk);
-
-extern "C" {
-void SkySetDirectory(const char *dir);
-char *strcat(char *, const char *);
-}
-void *RslfOpen(const char *name, const char *mode); // the table has a third argument (int), which nobody passes
-int32 RslfRead(void *buf, uint32 size, uint32 count, void *file); // 2daa90
-int32 RslfSeek(void *file, long offset, int32 whence);
-int32 RslfClose(void *file);
 
 static char ms_rootDirName[] = "cdrom0:/";
 char CFileMgr::ms_dirName[128];

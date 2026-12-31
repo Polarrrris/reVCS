@@ -42,7 +42,6 @@ CPermanentShadow CShadows::aPermanentShadows[MAX_PERMAMENTSHADOWS];
 CVector gCurrentViewOffs(0.0f, 0.0f, 0.0f);
 uint16 CShadows::ShadowsStoredToBeRendered;
 
-bool Draw3DPrimitive(uint32 type);
 sVertexLong gShadowVertexBuffer[2048];  // 0x6FE998
 static CSphere gShadowSphere;   // 0x7089A0, name ours; while vertices are stored the radius is squared
 sVertexLong *gpFirstStoredVert, *gpNextStoredVert;

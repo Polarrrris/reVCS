@@ -7,8 +7,6 @@ extern "C" {
 extern char _ctype_[];
 char *strchr(const char *s, int c);
 char *strstr(const char *s, const char *what);
-char *strcat(char *to, const char *from);
-int sprintf(char *to, const char *format, ...);
 void sceSifInitRpc(int mode);
 int sceSifLoadFileReset();
 int sceFsReset();

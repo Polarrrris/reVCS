@@ -4,8 +4,7 @@
 #include "animation.h"
 #include "timer.h"
 #include "world.h"
-RslTAnimTree *GetAnimTreeFromElementGroup(RslElementGroup *group);
-RslMatrix *RslNodeGetLTM(RslNode *node);
+#include "animblend.h"
 
 CCutsceneObject::CCutsceneObject() : m_vecOffset(0.0f, 0.0f, 0.0f), m_vecMoved(0.0f, 0.0f, 0.0f)
 {
@@ -24,7 +23,7 @@ void
 CCutsceneObject::SetModelIndex(uint32 id)
 {
 	CEntity::SetModelIndex(id);
-	if (RslObjectGetType(m_rslObject) == 2) {
+	if (RslObjectGetType(m_rslObject) == rslELEMENTGROUP) {
 		RslAnimBlendElementGroupInit((RslElementGroup *)m_rslObject);
 		RslElementGroupGetAnimBlend((RslElementGroup *)m_rslObject)->velocity3d = &m_vecMoveSpeed;
 		RslElementGroupGetAnimBlend((RslElementGroup *)m_rslObject)->nodes->flag |=
@@ -82,7 +81,7 @@ CCutsceneObject::PreRender()
 		} else
 			GetMatrix() = CMatrix(RslNodeGetLTM(m_pAttachNode), false);
 	}
-	if (RslObjectGetType(m_rslObject) == 2)
+	if (RslObjectGetType(m_rslObject) == rslELEMENTGROUP)
 		UpdateRslTAnim();
 
 	CVector pos = GetPosition();

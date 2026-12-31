@@ -8,8 +8,6 @@
 #include "dmaudio.h"
 #include "preferences.h"
 
-extern "C" char *strncpy(char *dst, const char *src, size_t n);
-
 #define NUMONSCREENCLOCKS 1
 #define SCRIPTVAR(offset) ((int32 *)&CTheScripts::ScriptSpace[offset])
 #define COLOUR_SET(c) (*(uint32 *)&(c) != 0xFFFFFFFF)

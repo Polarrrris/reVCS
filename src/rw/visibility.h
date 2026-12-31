@@ -88,3 +88,4 @@ public:
 	static float GetDistanceSquaredFromCamera(RslNode *node);
 	static float GetDistanceSquaredFromCamera(RslV3 *pos);
 };
+bool DefaultElementGroupVisibilityCB(RslElementGroup *group); // 2d7a10, name ours

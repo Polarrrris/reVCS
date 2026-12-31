@@ -1,10 +1,9 @@
 // cVu0Program: a program for vector unit 0. Names ours, see stages.h
 #include "vumath.h"
 #include "stages.h"
+#include "dma.h"
 
-void DmaWaitVu0();   // 0x18A100
 void DmaWait();    // 0x18A120
-void DmaStartChain(void *list, uint32 flags); // 0x18A140
 
 cVu0Program::cVu0Program(void *start, void *end, uint32 address) : cVuUpload(start, end, address, 1)
 {

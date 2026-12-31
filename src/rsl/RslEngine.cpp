@@ -3,12 +3,10 @@
 #include "rsllib.h"
 #include "render.h"
 #include "display.h"
+#include "picture.h"
 
 static int32 gSrcBlend = rslBLENDSRCALPHA; // 0x3D0240, names ours
 static int32 gDestBlend = rslBLENDINVSRCALPHA; // 0x3D0244
-void InitDrawVertBuffers();
-void CreateOffscreenTextures(int32 interlace, int32 kind, int16 displayWidth, int16 displayHeight, int16 displayFormat,
-	int16 width, int16 height, int16 format, int16 depthFormat);
 
 uint32 gFogColour; // 0x3D96C8
 bool

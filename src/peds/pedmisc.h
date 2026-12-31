@@ -22,7 +22,6 @@ RslTAnimTree *GetAnimTreeFromSkinElementGroup(RslElementGroup *group);
 #include "heli.h"
 #include "weaponeffects.h"
 float tanf(float);
-float powf(float, float);
 typedef RslRGBA CRGBA_;
 #define TIMECYCLE pTimeCycle
 #include "audiomanager.h"
@@ -30,7 +29,6 @@ typedef RslRGBA CRGBA_;
 #define NUMPEDS 71 // ok (IsPedPointerValid_NotInWorld)
 extern int16 nThreatReactionRangeMultiplier, nEnterCarRangeMultiplier;
 bool RslElementDestroy(RslElement *element);
-bool RslNodeDestroy(RslNode *node);
 void FinishTalkingOnMobileCB(CAnimBlendAssociation *assoc, void *arg);
 void StartTalkingOnMobileCB(CAnimBlendAssociation *assoc, void *arg);
 void RemoveAnimsFromAnimationBlock(RslElementGroup *group, const char *block);
@@ -127,6 +125,7 @@ extern float fReloadAnimSampleFraction[5]; // 0x3939F8
 extern float fPlayerAimScaleDist, fPlayerAimScale, fSeaSparrowAimingAngle, fHunterAimingAngle;
 #include "tempcolmodels.h"
 #include "audioscriptobject.h"
+class CCamera;
 void CamShakeNoPos(CCamera *cam, float strength);
 // 24 bytes
 inline bool
@@ -146,8 +145,6 @@ extern int32 idleAnimBlockIndex; // 0x3D902C
 #define SCREEN_STRETCH_X(a) (a)
 int32 ConvertPedNode2BoneTag(int32 node); // 0x2F45E0, name from Vice City
 RslMatrix *RslMatrixScale(RslMatrix *matrix, const RslV3 *scale, RslOpCombineType op);
-RslNode *RslNodeUpdateObjects(RslNode *node);
-RslElement *ElementDefaultRenderCallBack(RslElement *element);
 struct tElementGroupAnimData { // CAnimBlendClumpData of Vice City
 	CAnimBlendAssociation *firstAssoc; // 0x00 ok
 	CAnimBlendAssociation *lastAssoc; // name ours, not used
@@ -168,3 +165,5 @@ Distance(const CVector &a, const CVector &b)
 	CVector dist = a - b;
 	return dist.Magnitude();
 }
+void SetPedAnimInfo(CPedAnimInfo *info); // 0x305FF8
+CPad *GetPadFromPlayer(CPlayerPed *player); // PlayerPed.cpp

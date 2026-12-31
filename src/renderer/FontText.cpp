@@ -3,8 +3,6 @@
 #include "font.h"
 #include "volatileram.h"
 
-float floorf(float x);
-
 static sFontList *gFonts = nil; // 0x48A1D8
 static int32 gStyle = 0; // 0x48A1DC
 static cColour gColour(255, 255, 255, 255); // 0x711F30

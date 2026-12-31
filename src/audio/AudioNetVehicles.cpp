@@ -85,11 +85,11 @@ cAudioManager::ProcessNetVehicle(CPhysical *phys)
 	params.m_bDistanceCalculated = FALSE;
 	params.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 	params.m_pVehicle = veh;
-	params.m_nIndex = veh->m_modelIndex - 170;
+	params.m_nIndex = veh->m_modelIndex - MI_FIRST_VEHICLE;
 	params.m_pTransmission = nil;
 	if (handling)
 		params.m_pTransmission = &handling->Transmission;
-	params.m_nIndex = veh->m_modelIndex - 170;
+	params.m_nIndex = veh->m_modelIndex - MI_FIRST_VEHICLE;
 	params.m_fVelocityChange = params.m_pVehicle->GetState()->m_vecMoveSpeed.Magnitude();
 	if (params.m_pVehicle->m_pStates->IsA(AutomobileType))
 		params.m_VehicleType = VEHICLE_TYPE_CAR;
@@ -789,15 +789,16 @@ cAudioManager::ProcessNetVehicleSiren(cNetVehicleParams &params)
 				if (NetVehicleUsesSiren(params)) {
 					if (params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
 						return true;
-					if (params.m_pVehicle->GetState()->m_nCarHornTimer > 0 && params.m_nIndex != 194 - 170 &&
-						params.m_nIndex != 244 - 170) {
+					if (params.m_pVehicle->GetState()->m_nCarHornTimer > 0 &&
+						params.m_nIndex != MI_FIRETRUCK - MI_FIRST_VEHICLE &&
+						params.m_nIndex != MI_MRWHOOP - MI_FIRST_VEHICLE) {
 						m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
-						if (params.m_nIndex == 193 - 170)
+						if (params.m_nIndex == MI_FBICAR - MI_FIRST_VEHICLE)
 							m_sQueueSample.m_nFrequency = 12668;
 						else
 							m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
 						m_sQueueSample.m_nCounter = 60;
-					} else if (params.m_nIndex == 204 - 170) {
+					} else if (params.m_nIndex == MI_VICECHEE - MI_FIRST_VEHICLE) {
 						m_sQueueSample.m_nSampleIndex = SFX_POLICE_SIREN_SLOW;
 						m_sQueueSample.m_nFrequency = 11440;
 					} else {

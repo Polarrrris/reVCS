@@ -14,17 +14,13 @@
 #include "render.h"
 #include "display.h"
 #include "lights.h"
+#include "picture.h"
 
 inline void
 SetLighting(bool on)
 {
 	gbLighting = on;
 }
-
-// 263fd8, name ours: sets the frame buffer (inverted mask) and depth buffer registers of the contexts
-void ClearDepthBuffer(int32 contexts, uint32 mask, bool zwrite);
-void DrawFullScreenAlpha(uint32 colour); // 2640e8, name ours: draws a rectangle over the screen
-void unk_26FF38(); // empty in the game
 
 void
 MattRenderScene()
