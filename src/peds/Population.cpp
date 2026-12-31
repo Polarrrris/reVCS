@@ -28,6 +28,7 @@
 #include "pedmisc.h"
 #include "pedfight.h"
 #include "zones.h"
+#include "carctrlext.h"
 enum { MAX_COLLISION_POINTS = 32 }; // also in CollisionVu.cpp and Physical.cpp
 
 #define MIN_CREATION_DIST 35.0f // not for the start of the game (see GeneratePedsAtStartOfGame)
@@ -36,11 +37,6 @@ enum { MAX_COLLISION_POINTS = 32 }; // also in CollisionVu.cpp and Physical.cpp
 #define OFFSCREEN_CREATION_DIST 20.0f
 #define PED_REMOVE_DIST 51.0f
 #define PED_REMOVE_DIST_SPECIAL 65.0f // for peds with bCullExtraFarAway
-
-class CIniFile {
-public:
-	static float PedNumberMultiplier;
-};
 
 float CPopulation::PedDensityMultiplier = 1.0f;
 int32 CPopulation::m_AllRandomPedsThisType = -1;

@@ -148,28 +148,139 @@ _Destroy(T **, T **)
 {
 }
 
-struct __node_alloc {
-	static void *_M_allocate(uint32 n); // 0x100A28
-	static void _M_deallocate(void *p, uint32 n); // 0x100A80
-	static void *allocate(uint32 n) { return n > 256 ? ::operator new(n) : _M_allocate(n); }
+// The allocator for small pieces: up to 256 bytes in steps of 16, each size with its own list of free pieces
+enum { _ALIGN = 16, _MAX_BYTES = 256, _NFREELISTS = 16 };
+union _Node_alloc_obj {
+	_Node_alloc_obj *_M_free_list_link;
+};
+template<bool threads, int inst> struct _Node_Alloc_Lock {
+	_Node_Alloc_Lock() {}
+	~_Node_Alloc_Lock() {}
+}; // empty: no threads here
+template<bool threads, int inst> class __node_alloc {
+	typedef _Node_alloc_obj _Obj;
+	static uint32 _S_round_up(uint32 size) { return (size + _ALIGN - 1) & ~(_ALIGN - 1); }
+	static uint32 _S_freelist_index(uint32 size) { return (size - 1) / _ALIGN; }
+	static void *_S_refill(uint32 size);
+	static char *_S_chunk_alloc(uint32 size, int32 &num);
+	static _Obj *_S_free_list[_NFREELISTS];
+	static char *_S_start_free;
+	static char *_S_end_free;
+	static uint32 _S_heap_size;
+	static void *_M_allocate(uint32 n);
+	static void _M_deallocate(void *p, uint32 n);
+
+public:
+	static void *allocate(uint32 n) { return n > _MAX_BYTES ? ::operator new(n) : _M_allocate(n); }
 	static void deallocate(void *p, uint32 n)
 	{
-		if (n > 256)
+		if (n > _MAX_BYTES)
 			::operator delete(p);
 		else
 			_M_deallocate(p, n);
 	}
 };
+template<bool threads, int inst> void *
+__node_alloc<threads, inst>::_M_allocate(uint32 n)
+{
+	_Node_Alloc_Lock<threads, inst> lock;
+	_Obj **list = _S_free_list + _S_freelist_index(n);
+	void *result = *list;
+	if (result != nil)
+		*list = ((_Obj *)result)->_M_free_list_link;
+	else
+		result = _S_refill(n);
+	return result;
+}
+template<bool threads, int inst> void
+__node_alloc<threads, inst>::_M_deallocate(void *p, uint32 n)
+{
+	_Node_Alloc_Lock<threads, inst> lock;
+	_Obj **list = _S_free_list + _S_freelist_index(n);
+	((_Obj *)p)->_M_free_list_link = *list;
+	*list = (_Obj *)p;
+}
+template<bool threads, int inst> char *
+__node_alloc<threads, inst>::_S_chunk_alloc(uint32 size, int32 &num)
+{
+	uint32 total = size * num;
+	uint32 left = _S_end_free - _S_start_free;
+	char *result;
+	if (left >= total) {
+		result = _S_start_free;
+		_S_start_free += total;
+		return result;
+	}
+	if (left >= size) {
+		num = left / size;
+		total = size * num;
+		result = _S_start_free;
+		_S_start_free += total;
+		return result;
+	}
+	uint32 wanted = 2 * total + _S_round_up(_S_heap_size >> 4);
+	if (left > 0) { // the rest goes into the list of its size
+		_Obj **list = _S_free_list + _S_freelist_index(left);
+		((_Obj *)_S_start_free)->_M_free_list_link = *list;
+		*list = (_Obj *)_S_start_free;
+	}
+	_S_start_free = (char *)::operator new(wanted);
+	if (_S_start_free == nil) {
+		for (uint32 i = size; i <= _MAX_BYTES; i += _ALIGN) {
+			_Obj **list = _S_free_list + _S_freelist_index(i);
+			_Obj *p = *list;
+			if (p) {
+				*list = p->_M_free_list_link;
+				_S_start_free = (char *)p;
+				_S_end_free = _S_start_free + i;
+				return _S_chunk_alloc(size, num);
+			}
+		}
+		_S_end_free = nil;
+		_S_start_free = (char *)::operator new(wanted);
+	}
+	_S_heap_size += wanted;
+	_S_end_free = _S_start_free + wanted;
+	return _S_chunk_alloc(size, num);
+}
+template<bool threads, int inst> void *
+__node_alloc<threads, inst>::_S_refill(uint32 size)
+{
+	size = _S_round_up(size);
+	int32 num = 20;
+	char *chunk = _S_chunk_alloc(size, num);
+	if (num == 1)
+		return chunk;
+	_Obj **list = _S_free_list + _S_freelist_index(size);
+	_Obj *next;
+	*list = next = (_Obj *)(chunk + size);
+	for (int32 i = 1;; i++) {
+		_Obj *current = next;
+		next = (_Obj *)((char *)next + size);
+		if (num - 1 == i) {
+			current->_M_free_list_link = nil;
+			break;
+		}
+		current->_M_free_list_link = next;
+	}
+	return chunk;
+}
+template<bool threads, int inst> _Node_alloc_obj *__node_alloc<threads, inst>::_S_free_list[_NFREELISTS] = { nil, nil,
+	nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil };
+template<bool threads, int inst> char *__node_alloc<threads, inst>::_S_start_free = nil;
+template<bool threads, int inst> char *__node_alloc<threads, inst>::_S_end_free = nil;
+template<bool threads, int inst> uint32 __node_alloc<threads, inst>::_S_heap_size = 0;
+typedef __node_alloc<true, 0> node_alloc;
 template<class T> struct allocator {
 	allocator() {}
 	template<class U> allocator(const allocator<U> &) {}
 	allocator(const allocator<T> &) {}
 	~allocator() {}
-	T *allocate(uint32 n) { return n != 0 ? (T *)__node_alloc::allocate(n * sizeof(T)) : 0; }
+	T *allocate(uint32 n) { return n != 0 ? (T *)node_alloc::allocate(n * sizeof(T)) : 0; }
 	void deallocate(T *p, uint32 n)
 	{
 		if (p)
-			__node_alloc::deallocate(p, n * sizeof(T));
+			node_alloc::deallocate(p, n * sizeof(T));
 	}
 };
 template<class T, class U> inline allocator<U>

@@ -308,17 +308,4 @@ cGSDevice::FlushTextures()
 	ResetGSState();
 }
 
-struct sQuad {
-	uint64 a, b;
-};
-
-uint32
-sDisplayList::GetUsed() // 0x1D0318
-{
-	uint8 *buffer = m_buffers[m_building];
-	sQuad *beforeStart = (sQuad *)(buffer - sizeof(sQuad));
-	uint8 *end = buffer + BUFFERSIZE;
-	return ((sQuad *)m_current - beforeStart) * sizeof(sQuad) + (end - m_end);
-}
-
 // sDisplayList::GetFree (0x478628) is inline in display.h; its copy is made here

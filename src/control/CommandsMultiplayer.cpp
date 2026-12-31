@@ -5,18 +5,6 @@
 
 int32 gUnk487414 = 0; // 0x487414, name ours
 
-#ifndef LCS_PC // the PC program has the template in singleton.h
-namespace base {
-template<class T> void
-cSingleton<T>::CreateInstance()
-{
-	mspInstance = new T;
-	cResidentList::Instance()->Add(mspInstance);
-}
-template void cSingleton<cUnk48F520>::CreateInstance(); // 0x471860
-}
-#endif
-
 // 3C8 RETURN_FALSE_1569
 // name: Sanny Builder library
 int32

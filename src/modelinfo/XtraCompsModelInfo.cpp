@@ -2,24 +2,20 @@
 // instance for the chunks and the virtual functions exist
 #include "modelinfo.h"
 #include "animblend.h"
-
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
+#include "chunkclassinfo.h"
 
 class CXtraCompsModelInfo : public CElementGroupModelInfo {
 public: // size 0x30
 	int32 unk_2C;
 	CXtraCompsModelInfo() : CElementGroupModelInfo(MITYPE_XTRACOMPS) { unk_2C = 0; }
-	virtual void Shutdown() {}   // 0x29CEB0
-	virtual RslObject *CreateInstance() { return nil; } // 0x29CF58
-	// 0x29CE90
-	virtual RslObject *CreateInstance(RslMatrix *matrix) { return CElementGroupModelInfo::CreateInstance(matrix); }
+	virtual void Shutdown();
+	virtual RslObject *CreateInstance() { return nil; }
 };
+
+void
+CXtraCompsModelInfo::Shutdown()
+{
+}
 
 static CXtraCompsModelInfo sInstance; // 0x43D970
 static base::cRelocatableChunkClassInfo sClassInfo("CXtraCompsModelInfo", &sInstance, 0x28); // 0x43D9A0

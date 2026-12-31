@@ -22,22 +22,10 @@
 #include "darkel.h"
 #include "netped.h"
 #include "weaponeffects.h"
-class CMessages {
-public:
-	static void AddBigMessage(uint16 *text, uint32 time, uint16 style);
-};
-class CCranes {
-public:
-	static bool IsThisCarBeingCarriedByAnyCrane(CVehicle *car);
-};
-class CRemote {
-public:
-	static void TakeRemoteControlledCarFromPlayer(bool blowUp);
-};
-class CGameLogic {
-public:
-	static CVehicle *pShortCutTaxi;
-};
+#include "cranes.h"
+#include "gamelogic.h"
+#include "messages.h"
+#include "remote.h"
 
 void
 CPlayerInfo::Clear()

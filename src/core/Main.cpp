@@ -910,7 +910,7 @@ ProcessSlowMode()
 inline bool
 DisplayListHasRoom()
 {
-	return sDisplayList::BUFFERSIZE - gDisplayList.GetUsed() >= 0x12C00;
+	return gDisplayList.GetFree() >= 0x12C00;
 } // name ours
 
 // returns false when the game is to be started again

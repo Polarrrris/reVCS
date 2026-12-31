@@ -271,7 +271,7 @@ Less(const sUsedColour *a, const sUsedColour *b)
 
 // The quicksort of the GNU C library as a template: parts of up to four elements are left to the insertion sort at the
 // end
-template<class T> static void
+template<class T> void
 Sort(T *base, int32 count)
 {
 	struct sPart {

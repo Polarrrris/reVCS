@@ -6,10 +6,6 @@
 #include "heap.h"
 #include "streaming.h"
 
-namespace base {
-template<> void cSingleton<cUmdReadQueue>::CreateInstance();
-}
-
 enum { MAX_DISC_FILES = 512, MAX_OPEN_FILES = 32, DISC_NAMES_SIZE = 16384 };
 enum { FIO_S_IFMT = 0xF000, FIO_S_IFDIR = 0x1000, FIO_S_IFREG = 0x2000 };
 
@@ -465,16 +461,6 @@ void
 UmdFinish(bool active, bool all) // 0x221548
 {
 	cUmdReadQueue::Instance()->Finish(active, all);
-}
-
-namespace base {
-template<> cUmdReadQueue *cSingleton<cUmdReadQueue>::mspInstance = nil; // 0x490158
-template<> void
-cSingleton<cUmdReadQueue>::CreateInstance() // 0x477300
-{
-	mspInstance = new cUmdReadQueue;
-	cResidentList::Instance()->Add(mspInstance);
-}
 }
 
 // Data that other files use (values and addresses from the original program)

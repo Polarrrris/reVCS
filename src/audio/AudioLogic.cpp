@@ -28,10 +28,7 @@
 #include "text.h"
 #include "pools.h"
 #include "preferences.h"
-class CGame {
-public:
-	static int32 currArea;
-}; // see MusicManager.cpp
+#include "game.h"
 
 void
 cAudioManager::PostInitialiseGameSpecificSetup()

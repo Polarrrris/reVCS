@@ -289,15 +289,6 @@ PrepareNonBuildingProjMatrix(RslCamera *camera) // the result is not used
 	matrix[3][3] = 0.0f;
 }
 
-void
-RslObjectInitialize(RslObject *object, int32 type) // 0x100AE8
-{
-	object->type = type;
-	object->privateFlags = 0;
-	object->flags = 0;
-	object->parent = nil;
-}
-
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 int32 gVideoMemoryStart; // 0x3D9404
 int32 gVideoMemoryStart2; // 0x4E4884, name ours: the same address, read by 0x32D880

@@ -2102,12 +2102,6 @@ CPad::GetLeftStickY()
 	return NewState.LeftStickY;
 }
 
-bool
-CPad::GetSwapNippleAndDPad()
-{
-	return m_bSwapNippleAndDPad;
-} // 0x3300D0
-
 // 286e90: the message that no controller, or the wrong one, is in port 1; behind it stays only a dark box
 bool gbControllerMessageShown; // 0x487A60, name ours
 void

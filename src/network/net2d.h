@@ -33,7 +33,11 @@ public: // vtable 0x4908D0
 	void Compare(cNet2dState *state, cNet2dState *old, uint16 *changes); // 0x2E0270
 	void WriteState(cNetWriter *writer, cNet2dState *state, uint32 changes); // 0x2E0420
 };
-void *Net2dType(); // 0x479D68
+inline void *
+Net2dType()
+{
+	return (void *)Net2dType;
+}
 inline void *
 cNet2dStates::GetType()
 {
@@ -50,7 +54,11 @@ struct tNet2dChanges {
 	tNet2dChanges(uint32 value) { memset(this, value, sizeof(*this)); }
 };
 
-void *TextSpriteType(); // 0x478918
+inline void *
+TextSpriteType()
+{
+	return (void *)TextSpriteType;
+}
 class cNetTextSpriteState : public cNet2dState {
 public: // vtable 0x490428, size 0x54
 	base::cStringT<char> m_text; // 0x20
@@ -102,7 +110,11 @@ public:
 	int32 GetFlash(); // 0x24C3A0
 };
 
-void *MeterType(); // 0x47F9F8
+inline void *
+MeterType()
+{
+	return (void *)MeterType;
+}
 class cNetMeterState : public cNet2dState {
 public: // vtable 0x491DD8, size 0x34
 	uint8 m_nAlpha; // 0x20

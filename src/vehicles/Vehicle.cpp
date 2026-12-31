@@ -3227,12 +3227,6 @@ CVehicle::GetNumPassengers()
 	return num;
 }
 
-float
-CVehicle::GetHeightAboveRoad()
-{
-	return -CModelInfo::ms_modelInfoPtrs[GetModelIndex()]->GetColModel()->boundingBox.min.z;
-}
-
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 float fWheelspinDecay = 0.7f; // 0x3D88B0
 float fWheelspinInAir = 10.0f; // 0x3D88A8

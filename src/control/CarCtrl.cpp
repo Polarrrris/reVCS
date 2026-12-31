@@ -3451,7 +3451,7 @@ SetScriptControlsMpCarLimit(bool on)
 	gbScriptControlsMpCarLimit = on;
 }
 
-void
+inline void
 CCarCtrl::WeaveForOtherCar(
 	CEntity *pOtherEntity, CVehicle *pVehicle, float *pAngleToWeaveLeft, float *pAngleToWeaveRight)
 {
@@ -3500,7 +3500,7 @@ CCarCtrl::WeaveForOtherCar(
 		*pAngleToWeaveRight = CGeneral::LimitRadianAngle(angleBetweenVehicles + lengthToEvade);
 }
 
-void
+inline void
 CCarCtrl::WeaveForPed(CEntity *pOtherEntity, CVehicle *pVehicle, float *pAngleToWeaveLeft, float *pAngleToWeaveRight)
 {
 	if (pVehicle->GetAutoPilot()->m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed())
@@ -3524,7 +3524,7 @@ CCarCtrl::WeaveForPed(CEntity *pOtherEntity, CVehicle *pVehicle, float *pAngleTo
 		*pAngleToWeaveRight = CGeneral::LimitRadianAngle(angleBetweenVehicleAndPed + lengthToEvade);
 }
 
-void
+inline void
 CCarCtrl::WeaveForObject(CEntity *pOtherEntity, CVehicle *pVehicle, float *pAngleToWeaveLeft, float *pAngleToWeaveRight)
 {
 	int16 model = pOtherEntity->GetModelIndex();

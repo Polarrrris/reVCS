@@ -157,21 +157,6 @@ const char _ctype_[257] = {
 	0x20,
 };
 
-namespace _STL {
-// 0x45F180 prints it, then 0x4604F0 ends the program
-void
-__stl_throw_length_error(const char *what)
-{
-	PlatformPending(what);
-}
-// 0x470F88
-template<class T> void
-_String_base<T>::_M_throw_length_error() const
-{
-	__stl_throw_length_error("basic_string");
-}
-template void _String_base<char>::_M_throw_length_error() const;
-}
 CTrainNode *
 CTrain::GetNearestTrainNode(CVector pos)
 {

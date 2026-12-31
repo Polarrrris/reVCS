@@ -5,22 +5,6 @@
 extern float gSeekReplaceDistance; // 0x4C79E4
 
 void
-CPathFind::GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
-{
-	nodes->nodeId2 = ConnectedNode(node->firstLink + num);
-	nodes->node2 = &m_pathNodes[nodes->nodeId2];
-	nodes->node1 = node;
-	nodes->nodeId1 = node - m_pathNodes;
-}
-inline void
-CPathFind::GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
-{
-	GetNodesOfLink(node, num, nodes);
-	nodes->linkId = m_carPathConnections[node->firstLink + num];
-	nodes->link = &m_carPathLinks[nodes->linkId];
-}
-
-void
 GetNextNodeLink(CSeekTargetNode *target, sSeekNodeLink *link)
 {
 	link->m_found = true;

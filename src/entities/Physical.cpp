@@ -14,27 +14,14 @@
 #include "surface.h"
 #include "pedfight.h"
 #include "script.h"
-
-class CCarCtrl {
-public:
-	static void JoinCarWithRoadSystem(CVehicle *vehicle);
-	static void SwitchVehicleToRealPhysics(CVehicle *vehicle);
-};
+#include "carctrl.h"
+#include "pathfind.h"
 
 float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
 float gMaxSpringDamping = 0.25f, gMaxDampingImpulse = 0.999f; // names not known: 3d7518, 3d751c
 
 #define MAX_SPEED 4.0f
 int32 gGravityCheat = 0;
-enum { PATH_CAR, PATH_PED };
-class CPathFind {
-public:
-	int32 FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled,
-		bool ignoreBetweenLevels, bool ignoreFlagB4, bool bWaterPath);
-	CVector FindNodeCoorsForScript(int32 id);
-	float FindNodeOrientationForCarPlacement(uint32 id);
-};
-extern CPathFind *gpThePaths;
 enum { MAX_COLLISION_POINTS = 32 };
 float HIGHSPEED_ELASTICITY_MULT_PED = 2.0f, HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 // how many steps of at most x units the distance of this frame makes

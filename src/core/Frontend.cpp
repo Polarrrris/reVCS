@@ -60,13 +60,6 @@ int32 gMemoryCardAnswer; // 0x48A674: 1 yes, 2 no
 int32 gLastHelpBar; // 0x70F310
 uint8 gLastTab;  // 0x70F308
 
-cMenu *
-cMenu::Instance() // 0x471400
-{
-	static cMenu instance; // 0x729480
-	return &instance;
-}
-
 // Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this
 // compiler build cannot be made to do that
 cMenu::cMenu()

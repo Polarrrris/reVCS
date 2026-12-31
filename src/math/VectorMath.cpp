@@ -2,23 +2,6 @@
 #include "matrix.h"
 #include "rsl.h"
 
-void
-CQuaternion::Set(float x_, float y_, float z_, float w_)
-{
-	x = x_;
-	y = y_;
-	z = z_;
-	w = w_;
-}
-
-void
-CMatrix::SetTranslateOnly(float x, float y, float z) // 0x104568
-{
-	px = x;
-	py = y;
-	pz = z;
-}
-
 // n points of 12 bytes, stride bytes apart, to vectors of 16 bytes: assembler for vector unit 0 in the original. Its w
 // is what an earlier vector program has left in the register; the C++ for other machines does not touch it
 #ifndef LCS_PC

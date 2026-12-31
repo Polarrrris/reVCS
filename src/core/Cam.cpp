@@ -3529,7 +3529,9 @@ CCam::FixSourceAboveWaterLevel(const CVector &targetCoors)
 }
 
 // 4792c0, name ours: empty in VCS
-void
+
+// behind its callers, which therefore call it
+inline void
 CCam::ClampSourceInArea()
 {
 }

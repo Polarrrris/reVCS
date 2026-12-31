@@ -10,6 +10,7 @@
 #include "menu.h"
 #include "sprite2d.h"
 #include "hud.h"
+#include "stats.h"
 #ifdef LCS_LIBRW
 #include "../extras/settings.h"
 #include "../extras/menurows.h"
@@ -17,31 +18,11 @@
 
 extern "C" int sprintf(char *, const char *, ...);
 // In VCS it returns a string by value (0x28a6b0); stats.h of the group `world` still has the LCS form
-class CStats {
-public:
-	static _STL::string FindCriminalRatingString();
-};
-
-namespace base {
-template<> void
-cSingleton<cPreferences>::CreateInstance() // 0x470fa8
-{
-	mspInstance = new cPreferences;
-	cResidentList::Instance()->Add(mspInstance);
-}
-}
 
 cLanguage::cLanguage()
 {
 	unk_0 = 0;
 	language = AMERICAN;
-}
-
-cLanguage *
-cLanguage::Instance() // 0x4769a0
-{
-	static cLanguage instance; // 0x4CD178
-	return &instance;
 }
 
 cPreferences::cPreferences() { SetDefaults(); }

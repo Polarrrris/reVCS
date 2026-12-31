@@ -131,11 +131,7 @@ extern int32 unk_3CF0EC;
 extern bool gDeveloperFlag;
 extern bool gbEmergencyVehiclesEnabled;
 
-class CSetPieces {
-public:
-	static void AddOne(uint8 type, CVector2D areaMin, CVector2D areaMax, CVector2D spawnCar1, CVector2D dirCar1,
-		CVector2D spawnCar2, CVector2D dirCar2);
-};
+#include "setpieces.h"
 
 inline void
 BeforeScriptFade()

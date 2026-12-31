@@ -25,10 +25,7 @@
 #include "animblend.h"
 
 #include "plane.h"
-class CMattRenderer : public base::cSingleton<CMattRenderer> {
-public:
-	void ResetRenderStates();
-};
+#include "mattrenderer.h"
 RslElement *RslElementSetGeometry(RslElement *element, RslGeometry *geometry, uint32 flags);
 RslV2 *RslCameraGetViewWindow(const RslCamera *camera);
 RslNode *RslCameraGetNode(const RslCamera *camera);

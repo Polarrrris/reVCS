@@ -7,11 +7,11 @@ template<class T> class cStringT {
 public:
 	uint32 m_length; // 0x0
 	T *m_data; // 0x4, in the main heap, a multiple of 32 bytes
-	static T msEmptyString[];
+	static const T msEmptyString[1];
 	cStringT()
 	{
 		m_length = 0;
-		m_data = msEmptyString;
+		m_data = (T *)msEmptyString;
 	}
 	cStringT(const T *s, uint32 length) { Init(s, length); }
 	cStringT(const T *s) { Init(s, strlen(s)); } // CommandAddEmpireHudTextElementWithNumbers
@@ -74,4 +74,68 @@ cStringT<T>::resize(uint32 length, T fill)
 	m_length = length;
 	m_data[length] = 0;
 }
+template<class T> void
+cStringT<T>::Init(const T *s, uint32 length)
+{
+	m_length = length;
+	if (length == 0)
+		m_data = (T *)msEmptyString;
+	else {
+		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+		memcpy(m_data, s, m_length);
+		m_data[m_length] = 0;
+	}
+}
+
+template<class T> void
+cStringT<T>::SetImpl(const T *s, uint32 length)
+{
+	if (length != 0) {
+		if (m_data != msEmptyString) {
+			if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
+				m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+		} else {
+			m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+			m_data[0] = 0;
+		}
+		memcpy(m_data, s, length + 1); // the zero as well
+		m_length = length;
+	} else if (m_data != msEmptyString) {
+		cMainMemoryManager::Instance()->Free(m_data);
+		m_data = (T *)msEmptyString;
+		m_length = 0;
+	}
+}
+
+template<class T>
+cStringT<T>::cStringT(const T *a, uint32 lengthA, const T *b, uint32 lengthB)
+{
+	uint32 length = lengthA + lengthB;
+	m_length = length;
+	if (length == 0)
+		m_data = (T *)msEmptyString;
+	else {
+		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+		memcpy(m_data, a, lengthA);
+		memcpy(m_data + lengthA, b, lengthB);
+		m_data[m_length] = 0;
+	}
+}
+
+template<class T> void
+cStringT<T>::operator+=(const T *s)
+{
+	uint32 add = strlen(s);
+	uint32 length = m_length + add;
+	if (m_data != msEmptyString) {
+		if (cMainMemoryManager::Instance()->GetUsableSize(m_data) < length + 1)
+			m_data = (T *)cMainMemoryManager::Instance()->Reallocate(m_data, (length + 32) & ~31, true);
+	} else {
+		m_data = (T *)cMainMemoryManager::Instance()->Allocate(GetSize(length));
+		m_data[0] = 0;
+	}
+	memcpy(m_data + m_length, s, add + 1); // the zero as well
+	m_length += add;
+}
+template<class T> const T cStringT<T>::msEmptyString[1] = { 0 };
 }

@@ -55,9 +55,3 @@ CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float
 		return true;
 	return false;
 }
-
-void
-CPlaceable::SetRotation(float x, float y, float z)
-{
-	SetOrientation(x, y, z);
-}

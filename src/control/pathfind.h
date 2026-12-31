@@ -70,7 +70,7 @@ public:
 	bool GeneratePedCreationCoors(
 		const CVector &, bool, float, float, float, float, CVector *, int32 *, int32 *, float *, CMatrix *);
 	void FindNodesOfLink(CCarPathLink *, uint16 *, CCarPathLinkNodes *); // 0x26A2B0, name ours
-	void GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes); // inline in SeekTargetNode.cpp, name ours
+	void GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes); // name ours
 	void GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes); // 0x472730, name ours
 	void GetNodesToCheck(CVector, uint8, float, CRect *);
 	// waterPath: 0 roads, 1 water, 2 both
@@ -96,3 +96,21 @@ public:
 	static void TakeWidthIntoAccountForCoors(CPathNode *, CPathNode *, uint16, float *, float *);
 };
 extern CPathFind *gpThePaths;
+
+// before GetNodesOfLink, which is therefore not inline in it
+inline void
+CPathFind::GetLinkNodes(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
+{
+	GetNodesOfLink(node, num, nodes);
+	nodes->linkId = m_carPathConnections[node->firstLink + num];
+	nodes->link = &m_carPathLinks[nodes->linkId];
+}
+
+inline void
+CPathFind::GetNodesOfLink(CPathNode *node, uint16 num, CCarPathLinkNodes *nodes)
+{
+	nodes->nodeId2 = ConnectedNode(node->firstLink + num);
+	nodes->node2 = &m_pathNodes[nodes->nodeId2];
+	nodes->node1 = node;
+	nodes->nodeId1 = node - m_pathNodes;
+}

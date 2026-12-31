@@ -309,7 +309,11 @@ public: // vtable 0x48F200, size 0x294
 	bool IsDrivenByPlayer() { return bDrivenByPlayer; }
 	bool GetSkidmarkFlag(int32 bit) { return (m_wheelSkidmarkFlags >> bit) & 1; }
 };
-void *StatesType(); // 0x47E1C0
+inline void *
+StatesType()
+{
+	return (void *)StatesType;
+}
 class cNetPedStates {
 public: // queue of the received states
 	typedef _STL::pair<tNetTime, cNetState *> tEntry;
@@ -453,7 +457,11 @@ public: // vtable 0x491650
 	virtual void AddPlayers(); // 0x3AA438
 	void AddMissingPlayers(); // 0x3AA4C8
 };
-void *ObjectType(); // 0x470B98
+inline void *
+ObjectType()
+{
+	return (void *)ObjectType;
+}
 class cNetObjectStates : public cNetPedStates {
 public: // vtable 0x48F310
 	class CNetEntity *m_pNetEntity; // 0x88, what stands in the world for it
@@ -469,7 +477,11 @@ public: // vtable 0x48F310
 	virtual void unk_vt50() {}
 	virtual void unk_vt58() {}
 };
-void *VehicleType(); // 0x470C20: the entity stands for a vehicle
+inline void *
+VehicleType()
+{
+	return (void *)VehicleType;
+}
 class cNetVehicleStates : public cNetObjectStates {
 public: // IsA(VehicleType); its vtable is not in the program
 	CEntity *m_pHitPed; // 0x98, the ped it has hit? (ProcessCollisionSectorList)
@@ -627,7 +639,11 @@ public:
 	void Read(base::cStringT<char> &s); // 0x1B2010
 	void Read(CRGBA &colour); // 0x1B20A0
 };
-void *FourWheelerType(); // 0x47E598
+inline void *
+FourWheelerType()
+{
+	return (void *)FourWheelerType;
+}
 struct tNetDoorState { // size 0x20, the start of CDoor
 	float m_fAngle, m_fPrevAngle, m_fAngVel;
 	CVector m_vecSpeed; // 0x10
@@ -681,7 +697,6 @@ public: // vtable 0x491548
 	virtual ~cNetFourWheelerStates(); // 0x3A3710
 	virtual void SetTime(tNetTime t); // 0x3A3C68
 	virtual void SetOwner(int32 player, int32 number, tNetTime t); // 0x3A3C88
-	virtual void Extrapolate(cNetState *state, int32 dt) {}  // vtable 0x3C, name ours
 	virtual int32 unk_vt48(); // 0x3A4200
 	virtual void unk_vt4C(); // 0x3A41F8
 	virtual void InitModel(); // vtable 0x5C, 0x3A3738
@@ -705,7 +720,11 @@ public:
 	virtual bool Equals(cNetState *a, cNetState *b) { return *(STATE *)a == *(STATE *)b; }
 	virtual int32 GetKind() { return KIND; } // vtable 0x24, name ours
 };
-void *AirplaneType(); // 0x472510
+inline void *
+AirplaneType()
+{
+	return (void *)AirplaneType;
+}
 class CAirplane;
 class cNetAirplaneState : public cNetFourWheelerState {
 public: // vtable 0x48F658, size 0x390
@@ -750,10 +769,26 @@ struct tNetBikeChanges {
 	uint32 flags;
 	tNetBikeChanges(uint32 value) { memset(this, value, sizeof(*this)); }
 };
-void *BoatType();
-void *BicycleType();
-void *BikeType();
-void *AutomobileType(); // the last 0x47B310
+inline void *
+BoatType()
+{
+	return (void *)BoatType;
+}
+inline void *
+BicycleType()
+{
+	return (void *)BicycleType;
+}
+inline void *
+BikeType()
+{
+	return (void *)BikeType;
+}
+inline void *
+AutomobileType()
+{
+	return (void *)AutomobileType;
+}
 class CBoat;
 class CBicycle;
 class CBike;
@@ -821,7 +856,11 @@ public: // vtable 0x491300
 	virtual void PreRender(); // 0x399FA0
 	virtual void Render() {} // 0x47E2C0
 };
-void *QuadType(); // 0x0
+inline void *
+QuadType()
+{
+	return (void *)QuadType;
+}
 class CQuad;
 class cNetQuadState : public cNetFourWheelerState {
 public: // vtable 0x4907C8, size 0x370
@@ -844,7 +883,11 @@ public:
 	void Compare(cNetQuadState *state, cNetQuadState *old, int32 dt, uint32 *changes); // 0x2B6360
 	void WriteState(cNetWriter *writer, cNetQuadState *state, uint32 *changes); // 0x2B6398
 };
-void *HeliType(); // 0x0
+inline void *
+HeliType()
+{
+	return (void *)HeliType;
+}
 class CHeli;
 class cNetHeliState : public cNetFourWheelerState {
 public: // vtable 0x491CA0, size 0x370
@@ -963,7 +1006,11 @@ public: // vtable 0x491BC0
 	virtual void PreRender(); // 0x404170
 	virtual void Render(); // 0x404078
 };
-void *PedType(); // 0x474108: the entity stands for a ped
+inline void *
+PedType()
+{
+	return (void *)PedType;
+}
 inline cNetVehicleStates *
 GetNetVehicle(CEntity *entity)
 {

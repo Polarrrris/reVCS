@@ -664,6 +664,14 @@ CMatrix::RotateZ(float z)
 	py = r[3][1];
 }
 
+// before the one with two arguments, which is therefore not inline in it (0x472818)
+inline CMatrix
+Invert(const CMatrix &matrix)
+{
+	CMatrix inv;
+	return Invert(matrix, inv);
+}
+
 inline CMatrix &
 Invert(const CMatrix &src, CMatrix &dst)
 {
@@ -732,13 +740,6 @@ CMatrix::operator*=(const CMatrix &rhs)
 	return *this = *this * rhs;
 }
 
-inline CMatrix
-Invert(const CMatrix &matrix)
-{
-	CMatrix inv;
-	return Invert(matrix, inv);
-}
-
 inline CVector
 Multiply3x3(const CMatrix &m, const CVector &v)
 {
@@ -787,7 +788,7 @@ public:
 	CQuaternion(float x, float y, float z, float w) { Set(x, y, z, w); }
 	// proved by GetMirroredRotation (0x2F1D38): the result is made with a call of Copy
 	CQuaternion(const CQuaternion &q) { Copy(q); }
-	// a real function in the original (no constructor: it does not return this)
+	// behind the constructor, which therefore calls it
 	void Set(float x, float y, float z, float w);
 	void Set(CVector *axis, float angle);
 	void Get(RslMatrix *matrix);
@@ -801,7 +802,23 @@ public:
 	const CQuaternion &operator-=(const CQuaternion &right);
 	void Copy(const CQuaternion &q);
 };
+
+inline void
+CQuaternion::Set(float x_, float y_, float z_, float w_)
+{
+	x = x_;
+	y = y_;
+	z = z_;
+	w = w_;
+}
+
 float DotProduct(const CQuaternion &q1, const CQuaternion &q2);
 void RotateVector(CQuaternion *q, CVector *v); // 0x404BE0, name ours
-// 0x472818, name ours: the copy of the inline Invert that is not inline
-CMatrix &InvertMatrix(const CMatrix &src, CMatrix &dst);
+
+inline void
+CMatrix::SetTranslateOnly(float x, float y, float z)
+{
+	px = x;
+	py = y;
+	pz = z;
+}

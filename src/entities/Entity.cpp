@@ -10,13 +10,9 @@
 #include "ped.h"
 #include "world.h"
 #include "netped.h"
+#include "collective.h"
 
 // until collective.h of the scripts group is here
-class CCollectives {
-public:
-	static CCollectives *GetInstance();
-	void RemovePedFromAll(CPed *ped);
-};
 
 extern float gGroundHeight; // TempColModels.cpp
 int32 gBuildings = 0; // number of buildings with an RSL object

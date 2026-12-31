@@ -8,10 +8,7 @@
 #include "vehicle.h"
 #include "modelinfo.h"
 #include "playerinfo.h"
-class CGameLogic {
-public:
-	static CVehicle *pShortCutTaxi;
-}; // a header of its own is being written elsewhere
+#include "gamelogic.h"
 
 #define PLAYERINFO CWorld::Players[CWorld::PlayerInFocus]
 

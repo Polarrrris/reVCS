@@ -10,10 +10,7 @@
 #include "netped.h"
 #include "surface.h"
 #include "vehicle.h"
-class CGame {
-public:
-	static int32 currArea;
-}; // see MusicManager.cpp
+#include "game.h"
 extern const bool8 HornPattern[8][44]; // AudioVehicles.cpp
 
 // not 0: on the ground

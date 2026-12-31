@@ -21,6 +21,8 @@
 #include "glass.h"
 #include "object.h"
 #include "animation.h"
+#include "antennas.h"
+#include "remote.h"
 enum { RADIO_OFF = 9, V_ROCK = 4 };
 #include "weather.h"
 #include "pad.h"
@@ -68,14 +70,6 @@ TestSphereBox(const CSphere &sph, const CBox &box)
 #include "ropes.h"
 #include "colstore.h"
 
-class CAntennas {
-public:
-	static void RegisterOne(uint32 id, CVector dir, CVector position, float length);
-};
-class CRemote {
-public:
-	static void TakeRemoteControlledCarFromPlayer(bool blowUp);
-};
 enum { NUMTEMPOBJECTS = 40 };
 extern bool gMultiplayerSuperBrakeOnPause;
 

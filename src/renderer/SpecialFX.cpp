@@ -18,17 +18,10 @@
 #include "timer.h"
 #include "vehicle.h"
 #include "world.h"
+#include "colstore.h"
 
-class cNavArrow {
-public:
-	static void Initialise();
-	static void AddToScene();
-};
 #include "flyingdollars.h"
-class CColStore {
-public:
-	static bool HasCollisionLoaded(const CVector &pos);
-};
+#include "navarrow.h"
 bool FredIsInFirstPersonCam();
 void EnableTextureMapping(int32 on); // 200788, name ours: writes state 0x10 of the renderer
 void ActivateDirectional();
@@ -551,14 +544,6 @@ CMuzzleFlashes::Render()
 	NumFlashes = 0;
 }
 
-static inline void
-SetVertex(cVertex3D &vert, float x, float y, float z, float u, float v, const RslRGBA &colour)
-{
-	vert.SetUV(u, v);
-	vert.SetColour(colour);
-	vert.SetPosition(x, y, z);
-}
-
 // two crossed quads along the barrel and one across it
 void
 CMuzzleFlashes::RenderFlash(int32 i, float width, float length)
@@ -590,7 +575,7 @@ CMuzzleFlashes::RenderFlash(int32 i, float width, float length)
 #define SET_FLASH(vert, u, v, p) \
 	{ \
 		vertPos = p; \
-		SetVertex(vert, vertPos.x, vertPos.y, vertPos.z, u, v, colour); \
+		vert.Set(vertPos.x, vertPos.y, vertPos.z, u, v, colour); \
 	}
 	SET_FLASH(verts[0], 1.0f, 1.0f, pos - dir + up)
 	SET_FLASH(verts[1], 1.0f, 0.0f, pos - dir - up)

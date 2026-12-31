@@ -236,3 +236,9 @@ public: // size 0x1C ok
 	void SetWeaponState(eWeaponState state) { m_eWeaponState = state; } // name ours
 };
 void FireOneInstantHitRound(CVector *source, CVector *target, int32 damage);
+
+inline void
+CWeapon::SetAddRotOffset(bool set)
+{
+	m_bAddRotOffset = set;
+} // 0x1F1A78

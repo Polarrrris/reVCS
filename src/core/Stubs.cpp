@@ -17,11 +17,6 @@
 
 // output for the developers. Error, debug and debugstub are three separate empty functions
 // 0x104530
-void
-debug(const char *format, ...)
-{
-	PC_ONLY(__builtin_va_list a; __builtin_va_start(a, format); PlatformDebugPrint(format, a); __builtin_va_end(a);)
-}
 // 0x104BA0
 int
 DebugPrintf(const char *format, ...)
@@ -30,16 +25,6 @@ DebugPrintf(const char *format, ...)
 	return 0;
 }
 // 0x1530B0
-void
-Error(const char *format, ...)
-{
-	PC_ONLY(__builtin_va_list a; __builtin_va_start(a, format); PlatformDebugPrint(format, a); __builtin_va_end(a);)
-}
-void
-debugstub(const char *format, ...)
-{
-} // 0x192AA8, name ours
-
 void
 CMemoryHeap::RegisterMemPointer(void *ptr)
 {

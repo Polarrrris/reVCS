@@ -18,9 +18,6 @@
 #include "menu.h"
 #include "general.h"
 
-namespace base {
-template<> void cSingleton<cWorldStream>::CreateInstance();
-}
 #ifdef LCS_LIBRW
 #include "worldmodels.h" // fakersl: native objects in sResource::allocation instead of display lists
 #undef FLT_MAX
@@ -45,7 +42,6 @@ void AreaCallback(cUmdRequest *request); // 0x2413F8, names of these ours
 void SectorCallback(cUmdRequest *request); // 0x241440
 void ScaleV4(RslV4 *v, float scale); // 0x2BB658, names of these ours
 void SetTextureScale(float u, float v); // 0x1FE3C8
-uint16 FloatToHalf(float value); // 0x145A28, name ours
 class cGuList {
 public:
 	int32 unk_0[6];
@@ -1213,9 +1209,7 @@ struct sUnalignedMatrix {
 void
 cWorldStream::Render(int32 pass)
 {
-	cVolatileRam *volatileRam = &cVolatileRam::msInstance;
-	while (!volatileRam->IsLocked())
-		volatileRam->Lock(false);
+	cVolatileRam::msInstance.WaitForLock();
 	if (pass == 0) {
 		m_scroll1 += 0.05f;
 		if (m_scroll1 >= 1.0f)
@@ -2144,18 +2138,6 @@ cWorldStream::ProcessLightsForEntities()
 				m_level->swapBuildings[i].building->unk_32E750();
 }
 
-namespace base {
-template<> cWorldStream *cSingleton<cWorldStream>::mspInstance = nil; // behind its first use, as in MattRenderer.cpp
-
-// 0x100AB0, far from the class: a template of the header in the original, kept from the first file that uses it
-template<> void
-cSingleton<cWorldStream>::CreateInstance()
-{
-	mspInstance = new cWorldStream;
-	cResidentList::Instance()->Add(mspInstance);
-}
-}
-
 cGuList::cGuList()
 {
 	unk_0[0] = 0;
@@ -2168,3 +2150,5 @@ cGuList::cGuList()
 //! GUESS: vectors of the C++ library, of what is not known: nothing reads them, only the constructors are left
 _STL::vector<CEntity *> gUnk50ABC0;
 _STL::vector<CEntity *> gUnk50ABD0;
+
+#include "compressedfloat.h" // behind the functions of this file, which call its functions

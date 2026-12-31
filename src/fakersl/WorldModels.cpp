@@ -4,6 +4,7 @@
 // lists in a memory of their own (gLevelMemory), on which nothing else depends, and gives them up when it is full
 // (FreeLevelModels). So unlike LCS no block of the size of the original's list is taken here: an object lives until its
 // resource leaves or the level changes, and a while longer (sKeptObject).
+#include "compressedfloat.h"
 #include "rsllib.h"
 #include "camera.h"
 #include "worldstream.h"

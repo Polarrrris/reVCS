@@ -29,6 +29,7 @@
 #include "timer.h"
 #include "weapon.h"
 #include "world.h"
+#include "tempcolmodels.h"
 #ifdef LCS_64
 #include "../rw/DiscObjects.h"
 #endif
@@ -41,10 +42,6 @@ IsCutsceneModel(int32 id)
 } // name ours
 
 // 4e63d0, 10 models (TempColModels.cpp). The code has the address of model 0 (4dd550)
-class CTempColModels {
-public:
-	static CColModel ms_colModelCutObj[];
-};
 // in this form the subtraction goes into the address, as in the original
 #define CUTOBJ_COLMODEL(id) (CTempColModels::ms_colModelCutObj - MI_CUTOBJ01)[id]
 extern char gString[];
@@ -687,14 +684,6 @@ CCutsceneMgr::StartCutscene()
 	}
 }
 
-inline void
-GetTranslation(CVector &v, const CompressedAnimVector &c)
-{
-	v.x = CompressedFloatToFloat(c.x);
-	v.y = CompressedFloatToFloat(c.y);
-	v.z = CompressedFloatToFloat(c.z);
-}
-
 // 0x428200
 bool
 CCutsceneMgr::SetupCutsceneToStart()
@@ -709,7 +698,7 @@ CCutsceneMgr::SetupCutsceneToStart()
 				assoc->flags &= ~ASSOC_HAS_TRANSLATION;
 			else {
 				CVector trans;
-				GetTranslation(trans, ((KeyFrameTrans *)assoc->hierarchy->sequences->GetKeyFrame(0))->translation);
+				UncompressVector(trans, ((KeyFrameTrans *)assoc->hierarchy->sequences->GetKeyFrame(0))->translation);
 				m_pData->m_pCutsceneObjects[i]->SetTranslateOnly(m_cutsceneOffset + trans);
 				m_pData->m_pCutsceneObjects[i]->m_vecOffset = m_cutsceneOffset + trans;
 			}

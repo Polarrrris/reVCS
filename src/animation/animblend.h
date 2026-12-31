@@ -8,32 +8,8 @@
 #include "streaming.h"
 #include "modelinfo.h"
 #include "animation.h"
-float HalfToFloat(uint16 half); // 0x1459D8, name ours
-uint16 FloatToHalf(float f); // 0x145A28, name ours
-struct CompressedFloat { // name ours
-	uint16 v;
-	CompressedFloat() {}
-	// makes the compiler keep the temporaries in memory, as in the original
-	CompressedFloat(const CompressedFloat &f) { v = f.v; }
-	CompressedFloat(float f) { v = FloatToHalf(f); }
-	operator float() const { return HalfToFloat(v); }
-};
-// 0x145AC0, name ours (the table: operator-(CompressedAnimVector const&, CompressedAnimVector const&))
-uint16 SubtractHalf(uint16 a, uint16 b);
-inline CompressedFloat
-operator-(const CompressedFloat &a, const CompressedFloat &b)
-{
-	CompressedFloat r(a);
-	r.v = SubtractHalf(r.v, b.v);
-	return r;
-}
-inline CompressedFloat
-operator-(const CompressedFloat &a)
-{
-	CompressedFloat r(0.0f);
-	r.v = SubtractHalf(r.v, a.v);
-	return r;
-}
+#include "compressedfloat.h"
+
 struct CompressedAnimVector { // the name is in the symbol tables
 	CompressedFloat x, y, z;
 	CompressedAnimVector() {}
@@ -171,4 +147,20 @@ struct AnimBlendUpdateData {
 };
 extern "C" {
 char *strncpy(char *, const char *, size_t);
+}
+
+// before the one it calls, which is therefore not inline in it
+// returns nothing in the original ($2 is not set) and stores each part before the next call
+inline void
+UncompressVector(CVector &v, const CompressedAnimVector &c)
+{
+	v.x = CompressedFloatToFloat(c.x);
+	v.y = CompressedFloatToFloat(c.y);
+	v.z = CompressedFloatToFloat(c.z);
+}
+
+inline float
+CompressedFloatToFloat(CompressedFloat f)
+{
+	return f;
 }

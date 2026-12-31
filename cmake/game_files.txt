@@ -27,7 +27,6 @@ audio/DMAudio.cpp
 audio/MusicManager.cpp
 audio/PolRadio.cpp
 audio/SampMan.cpp
-audio/UserTracks.cpp
 audio/audio_enums.h
 audio/audiocollision.h
 audio/audiomanager.h
@@ -266,7 +265,6 @@ leeds/HashKey.cpp
 leeds/Image.cpp
 leeds/LevelMemory.cpp
 leeds/Memory.cpp
-leeds/NodeAlloc.cpp
 leeds/ParametricEvaluator.cpp
 leeds/QuantColour.cpp
 leeds/Random.cpp
@@ -275,9 +273,7 @@ leeds/RelocatableChunk.cpp
 leeds/ResidentList.cpp
 leeds/ResourceData.cpp
 leeds/ResourceImage.cpp
-leeds/Singletons.cpp
 leeds/SmallHeap.cpp
-leeds/String.cpp
 leeds/VolatileRam.cpp
 leeds/ZlibAlloc.cpp
 leeds/basestring.h
@@ -361,7 +357,6 @@ network/NetStates.cpp
 network/NetStream.cpp
 network/NetMeter.cpp
 network/NetTextSprite.cpp
-network/NetTypes.cpp
 network/NetWaypoints.cpp
 network/multiplayer.h
 network/net2d.h

@@ -76,6 +76,14 @@ float cachedSin, cachedCos, cachedAngle; // 4d3e70, 4d3e74, 4d3e78
 // 4d3e80, name ours: the unpacked tiles around the player, each one a chunk with a texture dictionary
 uint8 gRadarTiles[4][0x2200] __attribute__((aligned(16)));
 
+//! GUESS: some inline function that uses the instance stood in front of the table, inferred from the registers of the
+//! initialiser of this file; nothing calls it
+inline CRadar *
+GetRadar()
+{
+	return CRadar::Instance();
+}
+
 #define RADARSPRITE(NAME) &CRadar::Instance()->NAME
 CSprite2d *pRadarSprites[] = {
 	// 4d3d88

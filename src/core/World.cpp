@@ -29,13 +29,9 @@
 #include "empire.h"
 #include "empirehud.h"
 #include "pedfight.h"
+#include "collective.h"
 
 // the scripts group has the whole class
-class CCollectives {
-public:
-	static CCollectives *GetInstance();
-	void Update();
-};
 extern CColPoint gaTempSphereColPoints[];
 
 CSector *CWorld::ms_aSectors = nil;

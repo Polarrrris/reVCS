@@ -1,4 +1,5 @@
 // CWaterLevel (Vice City: renderer/WaterLevel.cpp)
+#include "stl.h"
 #include "waterlevel.h"
 #include "camera.h"
 #include "render.h"
@@ -72,12 +73,6 @@ public: // base::cCallBack1<void, eVolatileCallbackState>
 	}
 	void operator()(eVolatileCallbackState state) const { m_pImpl->Call(state); }
 };
-// STLport __node_alloc, names ours
-class cNodeAlloc {
-public:
-	static void *Allocate(unsigned int size);
-	static void Deallocate(void *p, unsigned int size);
-};
 struct cFalseType {};
 template<class T> inline const T &
 StlMax(const T &a, const T &b)
@@ -102,17 +97,11 @@ public:
 		T *data;
 	} m_end; // 0x8, 0xC
 	uint32 size() const { return uint32(m_pFinish - m_pStart); }
-	static void *NodeAllocate(uint32 bytes) { return bytes > 256 ? __builtin_new(bytes) : cNodeAlloc::Allocate(bytes); }
-	static T *allocate(uint32 n) { return n != 0 ? (T *)NodeAllocate(n * sizeof(T)) : 0; }
+	static T *allocate(uint32 n) { return n != 0 ? (T *)_STL::node_alloc::allocate(n * sizeof(T)) : 0; }
 	static void deallocate(T *p, uint32 n)
 	{
-		if (p) {
-			uint32 bytes = n * sizeof(T);
-			if (bytes > 256)
-				__builtin_delete(p);
-			else
-				cNodeAlloc::Deallocate(p, bytes);
-		}
+		if (p)
+			_STL::node_alloc::deallocate(p, n * sizeof(T));
 	}
 	static T *UninitializedCopy(T *first, T *last, T *result)
 	{

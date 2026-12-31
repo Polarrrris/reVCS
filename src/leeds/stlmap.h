@@ -341,7 +341,7 @@ public:
 	void _M_delete_node(_Link_type n)
 	{
 		if (n)
-			__node_alloc::deallocate(n, sizeof(*n));
+			node_alloc::deallocate(n, sizeof(*n));
 	}
 	void erase(iterator pos)
 	{
@@ -395,7 +395,7 @@ public:
 	static const K &_S_key(_Rb_tree_node_base *x) { return _KeyOfValue()(_S_value((_Link_type)x)); }
 	_Link_type _M_create_node(const value_type &v)
 	{
-		_Link_type n = (_Link_type)__node_alloc::allocate(sizeof(*n));
+		_Link_type n = (_Link_type)node_alloc::allocate(sizeof(*n));
 		_Construct(&n->_M_value_field, v);
 		return n;
 	}

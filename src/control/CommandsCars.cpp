@@ -2381,7 +2381,7 @@ CRunningScript::CommandSetCarRotation(int32 command)
 	vec.x = DEGTORAD(GET_FLOAT_PARAM(2));
 	vec.y = DEGTORAD(GET_FLOAT_PARAM(1));
 	vec.z = DEGTORAD(GET_FLOAT_PARAM(3));
-	car->SetRotation(vec);
+	car->CPlaceable::SetOrientation(vec);
 	return 0;
 }
 

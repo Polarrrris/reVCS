@@ -1,16 +1,10 @@
 #include "collision.h"
 #include "game.h"
+#include "tempcolmodels.h"
 // Collision models that are built in code, for peds lying down, loose car parts, body parts and a flat ground
 
 #include "surface.h"
 
-struct CTempColModels {
-	static CColModel ms_colModelCutObj[10], ms_colModelPed2, ms_colModelPedGroundHit, ms_colModelDoor1,
-		ms_colModelBumper1, ms_colModelPanel1;
-	static CColModel ms_colModelBonnet1, ms_colModelBoot1, ms_colModelWheel1, ms_colModelBodyPart1,
-		ms_colModelBodyPart2, ms_colModelGround;
-	static void Initialise();
-};
 CColModel CTempColModels::ms_colModelCutObj[10];
 CColModel CTempColModels::ms_colModelPed2;
 CColModel CTempColModels::ms_colModelPedGroundHit;

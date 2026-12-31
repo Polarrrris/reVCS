@@ -3533,7 +3533,7 @@ CPed::ProcessBeingJacked()
 		matrix.SetRotateZ(heading);
 		delta = matrix * delta;
 		CVector pos = GetPosition() + delta;
-		SetTranslateOnly(pos.x, pos.y, pos.z);
+		SetTranslateOnly(pos);
 	}
 }
 

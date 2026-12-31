@@ -37,9 +37,3 @@ cVolatileRam::Unlock(bool resume) // 0x2AACB8
 	cMainMemoryManager::Instance()->Free(memory);
 	m_memory = nil;
 }
-
-int32
-cVolatileRam::IsLocked()
-{
-	return m_locked;
-} // 0x205558

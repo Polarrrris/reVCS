@@ -44,12 +44,6 @@ TransformPointUnaligned(CVector &out, const CMatrix &m, const CVector &in)
 	VuTransform(out, m, in, 1.0f);
 }
 #endif
-static inline CMatrix
-InvertCopy(const CMatrix &matrix)
-{
-	CMatrix inv;
-	return InvertMatrix(matrix, inv);
-}
 
 const char *GetLevelSplashScreen(int level);
 void LoadSplash(const char *name);
@@ -1351,7 +1345,7 @@ CCamera::UpdatePlayerVehicleSpeedBlur()
 void
 CCamera::CalculateDerivedValues()
 {
-	m_cameraMatrix = InvertCopy(GetMatrix());
+	m_cameraMatrix = Invert(GetMatrix());
 
 	float hfov = CDraw::GetFOV() * 0.5f * 3.1415f / 180.0f;
 	float c = cosf(hfov);

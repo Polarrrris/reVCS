@@ -19,9 +19,10 @@ struct tSearchNodePool {
 	tSearchNodePool(tSearchNode *nodes, uint16 num); // 0x403798
 };
 
-class CSearchNodeList {
-public: // size 0x14 ok; ten lists by the last digit of the number
-	uint16 first[10];
+// a template: its functions are never inline and stand behind the code of all files
+template<int32 N> class CSearchNodeList {
+public: // size 0x14 ok with ten lists; by the last digit of the number
+	uint16 first[N];
 	CSearchNodeList(); // 0x471F08
 	void Insert(tSearchNode *node, tSearchNode *pool); // 0x471F38
 	void Remove(int32 list, tSearchNode *node, tSearchNode *prev, tSearchNode *pool); // 0x471F80
@@ -29,6 +30,88 @@ public: // size 0x14 ok; ten lists by the last digit of the number
 	bool Find(uint16 id, tSearchNode *pool, tSearchNode **node, tSearchNode **prev, int32 *list); // 0x472080
 	void Clear(tSearchNode *pool); // 0x472100
 };
+
+template<int32 N> CSearchNodeList<N>::CSearchNodeList() { memset(first, 0, sizeof(first)); }
+
+template<int32 N> void
+CSearchNodeList<N>::Insert(tSearchNode *node, tSearchNode *pool)
+{
+	int32 list = node->id % (uint32)N;
+	if (first[list] != 0) {
+		uint16 head = first[list];
+		node->next = head;
+	}
+	first[list] = node - pool;
+}
+
+template<int32 N> void
+CSearchNodeList<N>::Remove(int32 list, tSearchNode *node, tSearchNode *prev, tSearchNode *pool)
+{
+	if (prev)
+		prev->next = node->next;
+	else
+		first[list] = node->next;
+	node->next = 0;
+}
+
+template<int32 N> tSearchNode *
+CSearchNodeList<N>::RemoveBest(tSearchNode *pool)
+{
+	tSearchNode *best = nil, *bestPrev;
+	int32 bestList;
+	float bestDist = 1.0e23f;
+	for (int32 i = 0; i < N; i++) {
+		if (first[i] == 0)
+			continue;
+		tSearchNode *prev = nil;
+		for (tSearchNode *node = &pool[first[i]]; pool != node; node = &pool[node->next]) {
+			float dist = node->estimate + node->dist;
+			if (dist < bestDist) {
+				bestDist = dist;
+				bestPrev = prev;
+				best = node;
+				bestList = i;
+			}
+			prev = node;
+		}
+	}
+	if (best != nil) {
+		Remove(bestList, best, bestPrev, pool);
+		return best;
+	}
+	return nil;
+}
+
+template<int32 N> bool
+CSearchNodeList<N>::Find(uint16 id, tSearchNode *pool, tSearchNode **node, tSearchNode **prev, int32 *list)
+{
+	*list = id % (uint32)N;
+	*prev = nil;
+	if (first[*list] == 0)
+		return false;
+	*node = &pool[first[*list]];
+	while (pool != *node) {
+		if ((*node)->id == id)
+			return true;
+		*prev = *node;
+		*node = &pool[(*node)->next];
+	}
+	return false;
+}
+
+template<int32 N> void
+CSearchNodeList<N>::Clear(tSearchNode *pool)
+{
+	for (int32 i = 0; i < N; i++) {
+		if (first[i] != 0) {
+			tSearchNode *node = &pool[first[i]];
+			tSearchNode *last = node->GetLast(pool);
+			last->next = pool->next;
+			pool->next = node - pool;
+			first[i] = 0;
+		}
+	}
+}
 
 class CPathGraph : public CSearchGraph {
 public: // size 0x8 ok, vtable 0x491F48
@@ -61,7 +144,7 @@ struct tPathRequest { // size 0x14 ok
 class CPathSearch {
 public: // size 0x34 ok
 	tSearchNode *m_pool; // 0x0
-	CSearchNodeList m_open, m_closed; // 0x4, 0x18
+	CSearchNodeList<10> m_open, m_closed; // 0x4, 0x18
 	CSearchGraph *m_graph; // 0x2C
 	tSearchNode *m_current; // 0x30, for walking back
 	CPathSearch(const tSearchNodePool &pool, CSearchGraph *graph); // 0x11C9E0

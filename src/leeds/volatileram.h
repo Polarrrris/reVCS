@@ -85,6 +85,17 @@ public:
 		if (m_locked)
 			(*callback.m_callback)(VOLATILE_SUSPEND);
 	}
-	int32 IsLocked(); // 0x205558, name ours
+	int32 IsLocked(); // name ours
+	void WaitForLock() // name ours
+	{
+		while (!IsLocked())
+			Lock(false);
+	}
 	bool IsLockWanted(); // 0x346628 (behind the menu functions), name ours
 };
+
+inline int32
+cVolatileRam::IsLocked()
+{
+	return m_locked;
+}

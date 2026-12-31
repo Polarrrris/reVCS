@@ -2,6 +2,7 @@
 #include "streaming.h"
 #include "heap.h"
 #include "camera.h"
+#include "chunkclassinfo.h"
 #ifdef LCS_LIBRW
 #include "native.h"
 #endif
@@ -104,19 +105,6 @@ CSimpleModelInfo::DeleteRslObject()
 	}
 }
 
-RslObject *
-CSimpleModelInfo::GetRslObject()
-{
-	return m_elements ? (RslObject *)m_elements[0] : nil;
-}
-
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 // registers the class so that the vtable pointers inside a loaded resource chunk can be set.
 // Not solved: ours also registers a destructor call for sInstance, the original (2e9648) has none
 static CSimpleModelInfo sInstance;

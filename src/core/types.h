@@ -272,3 +272,20 @@ template<class T> struct InStruct {
 };
 
 #define HALFPI 1.57079633f
+
+inline void
+debug(const char *format, ...)
+{
+	PC_ONLY(__builtin_va_list a; __builtin_va_start(a, format); PlatformDebugPrint(format, a); __builtin_va_end(a);)
+}
+
+inline void
+Error(const char *format, ...)
+{
+	PC_ONLY(__builtin_va_list a; __builtin_va_start(a, format); PlatformDebugPrint(format, a); __builtin_va_end(a);)
+}
+
+inline void
+debugstub(const char *format, ...)
+{
+} // 0x192AA8, name ours

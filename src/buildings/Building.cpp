@@ -4,6 +4,7 @@
 #include "streaming.h"
 #include "world.h"
 #include "game.h"
+#include "chunkclassinfo.h"
 
 CBuilding::CBuilding()
 {
@@ -42,13 +43,6 @@ IsBuildingPointerValid(CBuilding *building)
 	}
 }
 
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 // for the address of the virtual table in relocatable chunks
 static CBuilding sInstance; // 60bea0
 static base::cRelocatableChunkClassInfo sClassInfo("CBuilding", &sInstance, 0x60); // 60bf00

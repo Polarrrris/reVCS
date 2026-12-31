@@ -3,6 +3,7 @@
 #include "ped.h"
 #include "surface.h"
 #include "menu.h"
+#include "chunkclassinfo.h"
 #ifdef LCS_LIBRW
 #include "native.h"
 #endif
@@ -242,12 +243,5 @@ CPedModelInfo::GetScriptColour(int32 set, int32 n)
 	return result;
 }
 
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 static CPedModelInfo sInstance; // 426eb0, see SimpleModelInfo.cpp
 static base::cRelocatableChunkClassInfo sClassInfo("CPedModelInfo", &sInstance, 0x28); // 426ef8

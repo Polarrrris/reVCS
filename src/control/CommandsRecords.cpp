@@ -1,42 +1,8 @@
 // Commands of the scripts: Records. See Script.cpp for the table
 #include "commands.h"
 #include "empire.h"
+#include "modelpoints.h"
 
-// The places that belong to a model (beds, chairs, tables and the like, each with a type, a number and a letter); names
-// ours
-struct sModelPoint { // size 0x30
-	uint8 type, number;
-	int8 letter;
-	CVector pos; // 0x10
-	float heading; // 0x20
-};
-class cModelPoints : public base::cSingleton<cModelPoints> {
-public: // pointer 0x48FF48, CreateInstance 0x475FA0
-	struct sList {
-		int32 num;
-		sModelPoint *points;
-		sModelPoint *GetPoint(uint8 i) { return &points[i]; }
-	};
-	struct sData {
-		int32 unk_0;
-		sList lists[64];
-	} *data; // 0xC
-	sModelPoint *Find(int32 list, int32 nth, int32 type, int32 number, int32 letter); // 0x1B5158, -1: any
-	int32 Count(int32 list, int32 type, int32 number); // -1: any
-	int32 Count(int32 list, int32 type, int32 number, const char *letter);
-	cModelPoints(); // 0x1B50F0 (ResourceImage.cpp)
-};
-#ifndef LCS_PC // the PC program has the template in singleton.h
-namespace base {
-template<class T> void
-cSingleton<T>::CreateInstance()
-{
-	mspInstance = new T;
-	cResidentList::Instance()->Add(mspInstance);
-}
-template void cSingleton<cModelPoints>::CreateInstance(); // 0x475FA0
-}
-#endif
 #ifdef LCS_LIBRW
 static inline int32
 ToLower(int32 c)

@@ -1569,7 +1569,8 @@ GetTextureScissor()
 	return gTextureSpace[0].address;
 }
 
-void
+// inline, but behind its callers
+inline void
 SetTextureMipmaps(int32 stage, int32 num)
 {
 	uint32 flags[2] = { DIRTY_TEX1, DIRTY_TEX1_2 };

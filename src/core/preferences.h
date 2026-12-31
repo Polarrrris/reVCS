@@ -173,3 +173,10 @@ public: // 3 bytes
 		m_count = count;
 	}
 };
+
+inline cLanguage *
+cLanguage::Instance() // 0x4769a0
+{
+	static cLanguage instance; // 0x4CD178
+	return &instance;
+}

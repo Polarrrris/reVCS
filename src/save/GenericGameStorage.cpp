@@ -28,6 +28,8 @@
 #include "script.h"
 #include "garages.h"
 #include "preferences.h"
+#include "gamelogic.h"
+#include "musicmanager.h"
 #ifdef LCS_LIBRW
 #include "../extras/settings.h"
 #endif
@@ -41,14 +43,6 @@ void RsSetScreenOffset(int32 x, int32 y); // 100448, name ours
 class CTimeStep {
 public:
 	static float ms_fTimeStep;
-};
-class CGameLogic {
-public:
-	static void PassTime(uint32 time);
-};
-class cMusicManager {
-public:
-	void ResetMusicAfterReload();
 };
 extern cMusicManager MusicManager;
 

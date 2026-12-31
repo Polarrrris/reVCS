@@ -211,12 +211,3 @@ RslCameraShowPixelData(RslCamera *camera, void *window, uint32 flags)
 	gpuReleaseReferences();
 	return camera;
 }
-
-void
-RslObjectInitialize(RslObject *object, int32 type)
-{
-	object->type = type;
-	object->parent = nil;
-	object->privateFlags = 0;
-	object->flags = 0;
-}

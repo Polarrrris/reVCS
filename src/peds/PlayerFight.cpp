@@ -39,7 +39,7 @@ cPedFightPlayer::StartMove(uint8 move, CPed *ped, int32 dir, bool unk1, CPed *at
 	else
 		phase = ChoosePhase(ped, &index, m_move, &dir);
 	if (gpFightMoves->GetMove(m_move)->GetNeedsOpponent() && !m_opponent) {
-		if (!attacker || (attacker->IsPed() && !GetFight(attacker)->GetFightMove().GetHold_()))
+		if (!attacker || (attacker->IsPed() && !GetFight(attacker)->IsInHoldMove()))
 			SetSpecialMove(SPECIALMOVE_IDLE, ped, false);
 	}
 	ResetMove(false);

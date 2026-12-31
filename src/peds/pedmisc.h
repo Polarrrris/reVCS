@@ -70,12 +70,7 @@ struct CPedCommentTime {
 };
 extern CColPoint gaTempSphereColPoints[];
 extern RslTexture *gpBloodPoolTex;
-class CRopes {
-public:
-	static bool FindCoorsAlongRope(uint32 id, float t, CVector *coors);
-	static void SetSpeedOfTopNode(uint32 id, CVector speed);
-	static bool RegisterRope(uint32 id, CVector pos, bool moveUp);
-};
+#include "ropes.h"
 #include "routenode.h"
 #define CHECK_NEARBY_THINGS_MAX_DIST 15.0f
 #define ENTER_CAR_MAX_DIST 50.0f // 30 in Vice City and LCS

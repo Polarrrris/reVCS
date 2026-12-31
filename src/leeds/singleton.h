@@ -47,24 +47,12 @@ public: // 0x10 bytes
 	static cResidentList *Instance(); // 330030
 	void Add(base::cResident *p); // 330070, the tables call it OS_HasVibrator
 };
-// the PS2 program has these for every class; the files that do it in their own way have a specialisation, declared here
-PC_ONLY(class cPreferences; class cUmdReadQueue; class cDeviceManager; class CMattRenderer; class cUserTracks;
-	class cWorldStream; namespace base {
-		template<class T> T *cSingleton<T>::mspInstance = nil;
-		template<class T> void cSingleton<T>::CreateInstance()
-		{
-			mspInstance = new T;
-			cResidentList::Instance()->Add(mspInstance);
-		}
-		template<> void cSingleton<cPreferences>::CreateInstance();
-		template<> cUmdReadQueue *cSingleton<cUmdReadQueue>::mspInstance;
-		template<> void cSingleton<cUmdReadQueue>::CreateInstance();
-		template<> cDeviceManager *cSingleton<cDeviceManager>::mspInstance;
-		template<> void cSingleton<cDeviceManager>::CreateInstance();
-		template<> CMattRenderer *cSingleton<CMattRenderer>::mspInstance;
-		template<> void cSingleton<CMattRenderer>::CreateInstance();
-		template<> cUserTracks *cSingleton<cUserTracks>::mspInstance;
-		template<> void cSingleton<cUserTracks>::CreateInstance();
-		template<> cWorldStream *cSingleton<cWorldStream>::mspInstance;
-		template<> void cSingleton<cWorldStream>::CreateInstance();
-	})
+namespace base {
+template<class T> void
+cSingleton<T>::CreateInstance()
+{
+	mspInstance = new T;
+	cResidentList::Instance()->Add(mspInstance);
+}
+template<class T> T *cSingleton<T>::mspInstance = nil;
+}

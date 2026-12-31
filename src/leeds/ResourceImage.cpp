@@ -39,6 +39,7 @@
 #include "palette.h"
 #include "radar.h"
 #include "escalator.h"
+#include "modelpoints.h"
 
 // not pathfind.h and pedfight.h: the two CPathNode in pathnode.h and ped.h clash
 class CPathFind;
@@ -124,18 +125,11 @@ void SetPedStats(CPedStats **stats); // 0x3DA460
 void SetOccluders(void *a, void *b);
 void SetWaterLevel(int32 unk, CWaterLevel *water);
 void SetWeaponTables(CWeaponTables *tables);
-// also in CommandsRecords.cpp, name of the scripts group; the pointer is at 0x48FF48
-class cModelPoints : public base::cSingleton<cModelPoints> {
-public:
-	void *data; // 0xC
-	cModelPoints(); // 0x1B50F0
-	void SetData(void *p); // 0x1B5150
-};
 cModelPoints::cModelPoints() { data = nil; }
 void
 cModelPoints::SetData(void *p)
 {
-	data = p;
+	data = (sData *)p;
 }
 // These stand in the files of their classes
 void

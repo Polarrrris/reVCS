@@ -27,7 +27,7 @@ public:
 	size_t max_size() const { return size_t(-1) / sizeof(T) - 1; }
 	void _M_allocate_block(size_t n); // 0x470ff0
 	void _M_deallocate_block() { _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start); }
-	void _M_throw_length_error() const; // 0x470f88
+	void _M_throw_length_error() const;
 };
 template<class T> void
 _String_base<T>::_M_allocate_block(size_t n)
@@ -38,6 +38,12 @@ _String_base<T>::_M_allocate_block(size_t n)
 		_M_end_of_storage._M_data = _M_start + n;
 	} else
 		_M_throw_length_error();
+}
+template<class T> void
+_String_base<T>::_M_throw_length_error() const
+{
+	puts("basic_string");
+	abort();
 }
 template<class T> class basic_string : protected _String_base<T> {
 public:

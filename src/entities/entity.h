@@ -9,9 +9,9 @@ public:
 	CPlaceable();
 	CMatrix &GetMatrix() { return *this; }
 	void SetHeading(float angle);
-	void SetRotation(float x, float y, float z); // 2748b0, name ours: the same as SetOrientation, a function of its own
-	void SetRotation(const CVector &rotation) { SetRotation(rotation.x, rotation.y, rotation.z); } // name ours
 	float GetHeading() { return Atan2(-fx, fy); } // name ours
+	// before the one it calls, which is therefore not inline in it
+	void SetOrientation(const CVector &rotation) { SetOrientation(rotation.x, rotation.y, rotation.z); } // name ours
 	void SetOrientation(float x, float y, float z)
 	{
 		CVector pos = GetPosition();
@@ -174,7 +174,7 @@ public:
 		py = y;
 		pz = z;
 	} // ok: CCrane::SetHookMatrix
-	void SetPosition(const CVector &v) { SetTranslateOnly(v.x, v.y, v.z); }
+	void SetPosition(const CVector &v) { SetTranslateOnly(v); }
 	uint16 GetScanCode() const { return m_scanCode; }
 	int32 GetModelIndex() const { return m_modelIndex; }
 	CColModel *GetColModel();

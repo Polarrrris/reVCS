@@ -17,10 +17,7 @@
 #include "weather.h"
 #include "world.h"
 #include "ZoneCull.h"
-class CGame {
-public:
-	static int32 currArea;
-}; // see MusicManager.cpp
+#include "game.h"
 extern "C" float sinf(float x);
 #define Clamp2(v, center, radius) ((v) > (center) ? Min(v, (center) + (radius)) : Max(v, (center) - (radius)))
 static inline bool

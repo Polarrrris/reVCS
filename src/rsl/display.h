@@ -354,3 +354,16 @@ PackGifTag(uint32 num, uint32 eop, uint32 numRegs = 1)
 {
 	return (uint64)num | (uint64)numRegs << 60 | (uint64)eop << 15;
 }
+
+struct sQuad {
+	uint64 a, b;
+};
+
+inline uint32
+sDisplayList::GetUsed() // 0x1D0318
+{
+	uint8 *buffer = m_buffers[m_building];
+	sQuad *beforeStart = (sQuad *)(buffer - sizeof(sQuad));
+	uint8 *end = buffer + BUFFERSIZE;
+	return ((sQuad *)m_current - beforeStart) * sizeof(sQuad) + (end - m_end);
+}

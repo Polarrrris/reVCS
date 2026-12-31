@@ -324,6 +324,7 @@ struct ColNodeInfo {
 class CPedModelInfo : public CElementGroupModelInfo {
 public: // from the ped code
 	CPedModelInfo() : CElementGroupModelInfo(MITYPE_PED) { m_hitColModel = nil; }
+	virtual ~CPedModelInfo() { delete m_hitColModel; }
 	int32 m_animGroup; // 0x30 ok
 	int32 m_pedType; // 0x34
 	int32 m_pedStatType; // 0x38 ok
@@ -407,4 +408,28 @@ inline float
 CEntity::GetBoundRadius()
 {
 	return GetColModel()->boundingSphere.radius;
+}
+
+inline RslObject *
+CElementGroupModelInfo::GetRslObject()
+{
+	return (RslObject *)m_group;
+}
+
+inline int
+CElementGroupModelInfo::GetAnimFileIndex()
+{
+	return m_animFileIndex;
+}
+
+inline RslObject *
+CSimpleModelInfo::GetRslObject()
+{
+	return m_elements ? (RslObject *)m_elements[0] : nil;
+}
+
+inline int
+CVehicleModelInfo::GetAnimFileIndex()
+{
+	return m_vehAnimFileIndex;
 }

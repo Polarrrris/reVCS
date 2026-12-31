@@ -1,6 +1,7 @@
 // Dummy.cpp
 #include "pools.h"
 #include "world.h"
+#include "chunkclassinfo.h"
 
 CDummy::CDummy() { m_type = ENTITY_TYPE_DUMMY; }
 CDummy::~CDummy() {}
@@ -77,13 +78,6 @@ IsDummyPointerValid_NotInWorld(CDummy *dummy)
 	return index >= 0 && index <= CPools::GetDummyPool()->GetSize();
 }
 
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 // see SimpleModelInfo.cpp
 static CDummy sInstance;
 static base::cRelocatableChunkClassInfo sClassInfo("CDummy", &sInstance, 0x60);

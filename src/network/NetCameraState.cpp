@@ -204,13 +204,6 @@ cNetPlayerStates::RemoveEffects()
 {
 }
 
-static inline CMatrix
-Inverse(const CMatrix &matrix) // name ours; Invert that is not inline
-{
-	CMatrix inv;
-	return InvertMatrix(matrix, inv);
-}
-
 // Also makes the matrix of the camera and the numbers that tell what this player sees
 void
 cNetPlayerStates::SetTime(tNetTime t)
@@ -230,7 +223,7 @@ cNetPlayerStates::SetTime(tNetTime t)
 	m_view.px = STATE->m_source.x;
 	m_view.py = STATE->m_source.y;
 	m_view.pz = STATE->m_source.z;
-	m_view = Inverse(m_view);
+	m_view = Invert(m_view);
 	float angle = DEGTORAD(STATE->m_fov / 2.0f);
 	m_cos = Cos(angle);
 	m_sin = Sin(angle);

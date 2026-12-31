@@ -26,8 +26,9 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 ROOT = os.path.dirname(HERE)
 LOCAL = os.path.join(HERE, "local")
 PROGRAM_SHA256 = "3b43be57d60a29df35e41504d67bbf728d5ce2fc5aab6bbf928cbbc5963fe547"
-# -g: the labels of the source lines decide where the assembler puts nops
-FLAGS = "-O2 -g -G0 -ffast-math -fno-exceptions -fno-rtti -fopt-stack -fno-static-dtors -fvtable-thunks".split()
+# -g: the labels of the source lines decide where the assembler puts nops. -fforce-link-once: with -g too, inline
+# functions get sections of their own; the linker put them behind the code of all files, at 0x46F8C0
+FLAGS = "-O2 -g -fforce-link-once -G0 -ffast-math -fno-exceptions -fno-rtti -fopt-stack -fno-static-dtors -fvtable-thunks".split()
 INITIALISER = (
     "__static_initialization_and_destruction_0"  # GCC's name for the function that sets up the globals of a file
 )
@@ -341,6 +342,8 @@ class File:
                     self.compare_code_pointer(symbol.section, to, value, function, number, o)
                 o += 4
                 continue
+            if own is not None and not self.objects(number):
+                return  # behind the table of the switch
             ours = section.data[o] if section.type != elf.NOBITS else 0
             if ours != original[o - start]:
                 a = section.data[o : min(end, o + 8)].hex() if section.type != elf.NOBITS else "zero"

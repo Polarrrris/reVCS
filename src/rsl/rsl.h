@@ -447,3 +447,12 @@ RslTAnimTreeClearAnim(RslTAnimTree *tree)
 	tree->currentAnim = nil;
 }
 #endif
+
+inline void
+RslObjectInitialize(RslObject *object, int32 type) // 0x100AE8
+{
+	object->type = type;
+	object->privateFlags = 0;
+	object->flags = 0;
+	object->parent = nil;
+}

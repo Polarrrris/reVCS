@@ -7,6 +7,7 @@
 #include "handling.h"
 #include "modelindices.h"
 #include "palette.h"
+#include "chunkclassinfo.h"
 #ifdef LCS_LIBRW
 #include "native.h"
 #else
@@ -1050,18 +1051,5 @@ CVehicleModelInfo::GetAlternateColour2(uint8 n)
 	return cColourPalette::Instance()->GetColour(c + 0x80);
 }
 
-int
-CVehicleModelInfo::GetAnimFileIndex()
-{
-	return m_vehAnimFileIndex;
-}
-
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 static CVehicleModelInfo sInstance; // 60bc40, see SimpleModelInfo.cpp
 static base::cRelocatableChunkClassInfo sClassInfo("CVehicleModelInfo", &sInstance, 0x28); // 60bdd0

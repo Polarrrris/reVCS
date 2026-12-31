@@ -7,7 +7,7 @@ CEntity::AddSteamsFromGround(CVector *unused)
 	int i;
 	CBaseModelInfo *mi = CModelInfo::GetModelInfo(GetModelIndex());
 	for (i = 0; i < mi->m_num2dEffects; i++) {
-		C2dEffect *effect = Get2dEffect(mi, i);
+		C2dEffect *effect = mi->Get2dEffect(i);
 		if (effect->type != EFFECT_PARTICLE)
 			continue;
 		CVector pos = *this * effect->pos;
@@ -99,7 +99,7 @@ CEntity::ProcessLightsForEntity()
 
 	mi = CModelInfo::GetModelInfo(GetModelIndex());
 	for (i = 0; i < mi->m_num2dEffects; i++) {
-		C2dEffect *effect = Get2dEffect(mi, i);
+		C2dEffect *effect = mi->Get2dEffect(i);
 
 		switch (effect->type) {
 		case EFFECT_LIGHT:

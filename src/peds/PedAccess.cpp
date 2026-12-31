@@ -657,7 +657,7 @@ CPed::MoveToRootBone()
 	CMatrix matrix(mat, false);
 	CVector pos = matrix.GetPosition();
 	pos.z = GetPosition().z;
-	SetTranslateOnly(pos.x, pos.y, pos.z);
+	SetTranslateOnly(pos);
 }
 
 void

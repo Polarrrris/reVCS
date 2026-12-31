@@ -1,6 +1,7 @@
 // CElementGroupModelInfo (CClumpModelInfo in Vice City)
 #include "animblend.h"
 #include "visibility.h"
+#include "chunkclassinfo.h"
 #ifdef LCS_LIBRW
 #include "native.h"
 #endif
@@ -136,24 +137,6 @@ CElementGroupModelInfo::LoadModel(void *group, const void *chunk)
 	CStreaming::RegisterPointer(&m_group, 2, true);
 }
 
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 // see SimpleModelInfo.cpp
 static CElementGroupModelInfo sInstance; // 43ab08
 static base::cRelocatableChunkClassInfo sClassInfo("CElementGroupModelInfo", &sInstance, 0x28); // 43ab38
-
-RslObject *
-CElementGroupModelInfo::GetRslObject()
-{
-	return (RslObject *)m_group;
-}
-int
-CElementGroupModelInfo::GetAnimFileIndex()
-{
-	return m_animFileIndex;
-}

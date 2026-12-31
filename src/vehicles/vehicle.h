@@ -1143,3 +1143,9 @@ GetRelativeMatrix(RslMatrix *mat, RslNode *node, RslNode *end)
 			node = nil;
 	}
 }
+
+inline float
+CVehicle::GetHeightAboveRoad()
+{
+	return -CModelInfo::ms_modelInfoPtrs[GetModelIndex()]->GetColModel()->boundingBox.min.z;
+}

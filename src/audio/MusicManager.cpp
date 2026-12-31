@@ -20,11 +20,7 @@
 #include "statlines.h"
 #include "preferences.h"
 #include "fontface.h"
-
-class CGame {
-public:
-	static int32 currArea;
-}; // the full class is in game.h, which clashes with script.h
+#include "game.h"
 
 void CdStreamUpdate();
 void unk_21C258(); // empty

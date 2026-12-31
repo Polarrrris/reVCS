@@ -3300,12 +3300,6 @@ CWeapon::ProcessLineOfSight(CVector const &point1, CVector const &point2, CColPo
 		checkObjects, checkDummies, false, ignoreSomeObjects, true, unk);
 }
 
-void
-CWeapon::SetAddRotOffset(bool set)
-{
-	m_bAddRotOffset = set;
-} // 0x1F1A78
-
 // Data that is declared elsewhere; values from the original executable (pc/data.py)
 float fReloadAnimSampleFraction[5] = { 0.5f, 0.7f, 0.75f, 0.75f, 0.7f }; // 0x3939F8
 // clang-format off

@@ -1,5 +1,6 @@
 // DummyObject.cpp
 #include "object.h"
+#include "chunkclassinfo.h"
 
 CDummyObject::CDummyObject() {}
 
@@ -15,13 +16,6 @@ CDummyObject::CDummyObject(CObject *obj)
 
 CDummyObject::~CDummyObject() {}
 
-namespace base {
-class cRelocatableChunkClassInfo {
-public:
-	uint8 unk_0[4 * sizeof(void *)];
-	cRelocatableChunkClassInfo(const char *name, const void *instance, int size);
-};
-}
 // see SimpleModelInfo.cpp
 static CDummyObject sInstance;
 static base::cRelocatableChunkClassInfo sClassInfo("CDummyObject", &sInstance, 0x60);

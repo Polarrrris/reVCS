@@ -893,7 +893,7 @@ CRunningScript::CommandSetObjectRotationDegrees(int32 command)
 	vec.x = DEGTORAD(GET_FLOAT_PARAM(2));
 	vec.y = DEGTORAD(GET_FLOAT_PARAM(1));
 	vec.z = DEGTORAD(GET_FLOAT_PARAM(3));
-	object->SetRotation(vec);
+	object->CPlaceable::SetOrientation(vec);
 	return 0;
 }
 

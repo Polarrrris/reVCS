@@ -1164,7 +1164,7 @@ cPedFight::PlaySound(CPed *ped, int32 move, eWeaponType type, bool hit)
 			count++;
 	if (count == 0)
 		return;
-	if (hit && m_opponent && m_opponent->IsPed() && GetFight((CPed *)m_opponent)->GetFightMove().GetBlock()) {
+	if (hit && m_opponent && m_opponent->IsPed() && GetFight((CPed *)m_opponent)->IsBlocking()) {
 		DMAudio.PlayOneShot(ped->m_audioEntityId, 0xE4, 3.0f);
 		return;
 	}
@@ -1293,18 +1293,6 @@ cPedFight::Start(CPed *ped)
 			ped->ClearDuck(false);
 	} else if (ped->bIsDucking)
 		ped->bIsDucking = false;
-}
-
-bool
-sFightMove::GetBlock()
-{
-	return bBlock;
-}
-
-bool
-sFightMove::GetHold_()
-{
-	return bHold;
 }
 
 //! GUESS: a table of colours that nothing reads, only the values are certain; the last eleven are not set

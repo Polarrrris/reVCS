@@ -68,7 +68,8 @@ struct sDynamic { // size 0x30 ok: where a movable object of the level stands fo
 	uint16 resource2; // 0x1E, transparent part
 	int32 unk_20[4]; // 0x20
 };
-float HalfToFloat(uint16 half); // 0x1459D8, name ours
+float HalfToFloat(uint16 half); // compressedfloat.h
+uint16 FloatToHalf(float f);
 struct sInstance { // size 0x50 ok
 	union {
 		uint16 idBits; // 0x00

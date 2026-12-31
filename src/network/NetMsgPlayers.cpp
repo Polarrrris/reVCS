@@ -542,7 +542,7 @@ ProcessSetPosition(const tNetPositionMessage &message, int32 player, const tNetT
 	CVector pos = message.m_pos;
 	pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, nil) + 1.0f;
 	if (ped->InVehicle() && ped->m_pMyVehicle)
-		ped->m_pMyVehicle->GetMatrix().SetTranslateOnly(pos.x, pos.y, pos.z);
+		ped->m_pMyVehicle->GetMatrix().SetTranslateOnly(pos);
 	else
 		ped->Teleport(pos);
 }

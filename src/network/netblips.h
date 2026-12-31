@@ -10,7 +10,11 @@ public: // vtable 0x490F00, size 0x40
 	cNetBlipState(const sRadarTrace &trace); // 0x330898
 	bool operator==(const cNetBlipState &other) const; // 0x330938
 };
-void *BlipType(); // 0x47B288
+inline void *
+BlipType()
+{
+	return (void *)BlipType;
+}
 // vtable 0x490E40; its base 0x490EA0
 class cNetBlipStates : public tNetStates<cNetPedStates, cNetBlipState, 5, BlipType> {
 public:

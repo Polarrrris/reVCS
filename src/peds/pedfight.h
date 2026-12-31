@@ -263,6 +263,8 @@ public: // size 0x2C, vtable 0x48F6E0
 	bool unk_125F78();
 	bool IsBusy(CPed *ped); // 0x125FC0
 	void LimitSpeed(CPed *ped, CVector2D &speed); // 0x126060
+	bool IsBlocking(); // name ours
+	bool IsInHoldMove(); // name ours
 	void FadeOutAnim(); // 0x32C298, called by CCopPed::SetArrestPlayer
 };
 class cPedFightAI : public cPedFight {
@@ -356,3 +358,28 @@ public:
 };
 extern cFightStyles *gpFightStyles; // 0x4860E0
 #include "ped.h" // at the end: CPed has a cPedFightAI as a member
+
+// before the two of sFightMove, which are therefore not inline in them
+inline bool
+cPedFight::IsBlocking()
+{
+	return GetFightMove().GetBlock();
+}
+
+inline bool
+cPedFight::IsInHoldMove()
+{
+	return GetFightMove().GetHold_();
+}
+
+inline bool
+sFightMove::GetBlock()
+{
+	return bBlock;
+}
+
+inline bool
+sFightMove::GetHold_()
+{
+	return bHold;
+}

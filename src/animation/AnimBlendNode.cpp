@@ -289,18 +289,3 @@ GetMirroredRotation(CAnimBlendSequence *sequence, KeyFrame *frame)
 	q.w = -q.w;
 	return q;
 }
-
-// returns nothing in the original ($2 is not set) and stores each part before the next call
-void
-UncompressVector(CVector &v, const CompressedAnimVector &c)
-{
-	v.x = CompressedFloatToFloat(c.x);
-	v.y = CompressedFloatToFloat(c.y);
-	v.z = CompressedFloatToFloat(c.z);
-}
-
-float
-CompressedFloatToFloat(CompressedFloat f)
-{
-	return HalfToFloat(f.v);
-}

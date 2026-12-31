@@ -59,7 +59,7 @@ public: // size 0x8C, the only object is at 0x729480
 
 	cMenu();
 	~cMenu(); // 0x3B4958
-	static cMenu *Instance(); // 0x471400, the tables call it CFont::Shutdown
+	static cMenu *Instance();
 	void SuspendHandler(eVolatileCallbackState state); // 0x3B4A48
 	void SwitchOn(bool sound); // 0x3B4B30
 	void SwitchOff(); // 0x3B4E00
@@ -119,4 +119,10 @@ public: // size 0x8C, the only object is at 0x729480
 	bool SetPageChoice(const char *page, const char *item, uint8 choice); // 0x3B8698
 	uint8 GetPageChoice(const char *page, const char *item); // 0x3B89C8
 };
+inline cMenu *
+cMenu::Instance()
+{
+	static cMenu instance;
+	return &instance;
+}
 extern bool gbOpenSaveMenu; // 0x48A65C, name ours

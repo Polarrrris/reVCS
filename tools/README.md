@@ -12,7 +12,7 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 
 ## What is compared
 
-- **Instructions** of the 8,584 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
+- **Instructions** of the 8,607 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
 - **Addresses.** A call has to go to the right function, and a name has to stand for the same address in all files.
 - **Data that these functions use**: constants, strings, tables of `switch`, first values of variables.
 
@@ -41,6 +41,6 @@ The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Bu
 | Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 10, and 8 in those files with it |
 | A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `cc1plus.exe`, 1 byte | 5 |
 
-The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places.
+The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places. `-fforce-link-once` gives each inline function and each function of a template that is needed on its own a section of its own, also with `-g`; the linker kept one copy of each and put these 669 functions behind the code of all files, at 0x46F8C0. Their file in `functions.csv` is the first one that contains them.
 
 The repository contains no part of the compiler and none of the game.

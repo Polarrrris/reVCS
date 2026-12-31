@@ -27,7 +27,7 @@ CPathFind *gpThePaths = nil;
 
 uint8 aSpawnRates[] = { 0, 4, 7, 15 }; // 0x487498, name ours: the four values of CPathNode::spawnRate
 
-static int32 RandomIndex(int32 n);
+inline int32 RandomIndex(int32 n);
 
 void
 CPathFind::FindNodesOfLink(CCarPathLink *link, uint16 *i, CCarPathLinkNodes *result)
@@ -987,7 +987,7 @@ CCarPathLink::OneWayLaneOffset()
 	return 0.5f + GetLaneOffset();
 }
 
-static int32
+inline int32
 RandomIndex(int32 n)
 {
 	return CGeneral::GetRandomNumberInRange(0, n);

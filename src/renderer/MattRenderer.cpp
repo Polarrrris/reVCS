@@ -25,10 +25,6 @@ void ClearDepthBuffer(int32 contexts, uint32 mask, bool zwrite);
 void DrawFullScreenAlpha(uint32 colour); // 2640e8, name ours: draws a rectangle over the screen
 void unk_26FF38(); // empty in the game
 
-namespace base {
-template<> void cSingleton<CMattRenderer>::CreateInstance();
-}
-
 void
 MattRenderScene()
 {
@@ -139,18 +135,6 @@ CMattRenderer::Render()
 	CRenderer::RenderRoads();
 	CRenderer::RenderEverythingBarRoads();
 	CRenderer::RenderFadingInEntities();
-}
-
-namespace base {
-// behind its first use; perhaps a template of the header in the original
-template<> CMattRenderer *cSingleton<CMattRenderer>::mspInstance = nil;
-
-template<> void
-cSingleton<CMattRenderer>::CreateInstance()
-{
-	mspInstance = new CMattRenderer;
-	cResidentList::Instance()->Add(mspInstance);
-}
 }
 
 //! GUESS: some object whose constructor stores nothing stood here, of which kind is not known

@@ -206,3 +206,9 @@ int scePadSetActAlign(int port, int slot, const unsigned char *data); // 360d48
 int scePadInfoPressMode(int port, int slot); // 360ed0
 int scePadEnterPressMode(int port, int slot); // 360f50
 }
+
+inline bool
+CPad::GetSwapNippleAndDPad()
+{
+	return m_bSwapNippleAndDPad;
+} // 0x3300D0

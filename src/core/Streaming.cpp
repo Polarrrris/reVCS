@@ -29,20 +29,11 @@
 #include "menu.h"
 #include "worldstream.h"
 #include "entityext.h"
+#include "colstore.h"
+#include "mattrenderer.h"
 
 void DebugBreak(int32 data); // Stubs.cpp
 
-class CColStore {
-public:
-	static void LoadColCHK(int32 slot, void *data, void *chunk);
-	static void RemoveCol(int32 slot);
-	static void AddCollisionNeededAtPosn(const CVector &pos);
-	static void LoadCollision(const CVector &pos, eLevelName level = LEVEL_GENERIC);
-};
-class CMattRenderer : public base::cSingleton<CMattRenderer> {
-public:
-	void Reset();
-};
 inline TexListDef *
 GetTexList(int32 slot)
 {

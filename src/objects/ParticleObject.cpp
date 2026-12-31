@@ -105,7 +105,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	pobj->m_nState = POBJECTSTATE_UPDATE_CLOSE;
 	pobj->m_Type = (eParticleObjectType)type;
 
-	pobj->SetTranslateOnly(pos.x, pos.y, pos.z);
+	pobj->SetTranslateOnly(pos);
 	pobj->m_vecTarget = target;
 
 	pobj->m_nNumEffectCycles = 1;

@@ -16,7 +16,7 @@ CEntity::unk_32E750()
 
 	mi = CModelInfo::GetModelInfo(GetModelIndex());
 	for (i = 0; i < mi->m_num2dEffects; i++) {
-		C2dEffect *effect = Get2dEffect(mi, i);
+		C2dEffect *effect = mi->Get2dEffect(i);
 
 		switch (effect->type) {
 		case EFFECT_LIGHT:

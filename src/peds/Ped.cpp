@@ -8181,7 +8181,7 @@ CPed::LookForInterestingNodes()
 				numEffects = model->GetNum2dEffects();
 				if (numEffects)
 					for (int16 e = 0; e < numEffects; e++) {
-						effect = model->m_2dEffectsID >= 0 ? &Get2dEffects()[model->m_2dEffectsID + e] : NULL;
+						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							float distSq = (entity->GetMatrix() * effect->pos - GetPosition()).MagnitudeSqr();
 							if (distSq < maxDistSq) {
@@ -8199,7 +8199,7 @@ CPed::LookForInterestingNodes()
 				numEffects = model->GetNum2dEffects();
 				if (numEffects)
 					for (int16 e = 0; e < numEffects; e++) {
-						effect = model->m_2dEffectsID >= 0 ? &Get2dEffects()[model->m_2dEffectsID + e] : NULL;
+						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							float distSq = (entity->GetMatrix() * effect->pos - GetPosition()).MagnitudeSqr();
 							if (distSq < maxDistSq) {
@@ -8217,7 +8217,7 @@ CPed::LookForInterestingNodes()
 				numEffects = model->GetNum2dEffects();
 				if (numEffects)
 					for (int16 e = 0; e < numEffects; e++) {
-						effect = model->m_2dEffectsID >= 0 ? &Get2dEffects()[model->m_2dEffectsID + e] : NULL;
+						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							float distSq = (entity->GetMatrix() * effect->pos - GetPosition()).MagnitudeSqr();
 							if (distSq < maxDistSq) {
@@ -8235,7 +8235,7 @@ CPed::LookForInterestingNodes()
 				numEffects = model->GetNum2dEffects();
 				if (numEffects)
 					for (int16 e = 0; e < numEffects; e++) {
-						effect = model->m_2dEffectsID >= 0 ? &Get2dEffects()[model->m_2dEffectsID + e] : NULL;
+						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							float distSq = (entity->GetMatrix() * effect->pos - GetPosition()).MagnitudeSqr();
 							if (distSq < maxDistSq) {

@@ -62,6 +62,7 @@ struct cVertex3D {
 	// not inline: 0x4732f8 and 0x473318, names ours (muzzle flashes)
 	void SetColour(struct RslRGBA colour);
 	void SetPosition(float x_, float y_, float z_);
+	void Set(float x, float y, float z, float u, float v, const struct RslRGBA &colour); // name ours
 	void SetU(float u_) { u = u_; }
 	void SetV(float v_) { v = v_; }
 };
@@ -219,3 +220,27 @@ MakeColour(int32 r, int32 g, int32 b, int32 a)
 {
 	return a << 24 | b << 16 | g << 8 | r;
 }
+
+// before the two it calls, which are therefore not inline in it
+inline void
+cVertex3D::Set(float x, float y, float z, float u, float v, const RslRGBA &colour)
+{
+	SetUV(u, v);
+	SetColour(colour);
+	SetPosition(x, y, z);
+}
+
+inline void
+cVertex3D::SetColour(RslRGBA colour)
+{
+	r = colour.r;
+	g = colour.g;
+	b = colour.b;
+	a = colour.a;
+}
+
+inline void
+cVertex3D::SetPosition(float x_, float y_, float z_)
+{
+	SetPos(x_, y_, z_);
+} // 0x473318
