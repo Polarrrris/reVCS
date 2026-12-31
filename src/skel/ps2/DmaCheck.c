@@ -1,36 +1,8 @@
 // The check of DMA chains of Sony's DMA debugger (0x391FB8-0x392BFC): looks at one tag, writes what it does to the
-// output module (DebugText.cpp) and goes on to the next one. Nothing in the released game calls it; all names are ours
-#include "types.h"
-#include "general.h"
+// output module (renderer/DebugText.c) and goes on to the next one. Nothing in the released game calls it; all names
+// are ours
+#include "sonydebug.h"
 
-#ifndef LCS_LIBRW
-extern "C" {
-int printf(const char *format, ...);
-int puts(const char *string);
-int sprintf(char *to, const char *format, ...);
-size_t strlen(const char *s);
-char *strcat(char *to, const char *from);
-void Exit(int code); // 0x46D928, of the kernel library
-}
-#else
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#define Exit exit
-#endif
-
-#define ESC "\x1B"
-// with the line of the original
-#define DEBUG_ERROR(line, text) \
-	{ \
-		printf("Line %d: ", line); \
-		printf text; \
-		printf("\n"); \
-		Exit(1); \
-	}
-
-enum { DEBUG_FATAL = 2, DEBUG_EXIT = 4, DEBUG_WARNING = 8 };
-enum { FIELD_NAME, FIELD_VALUE, FIELD_LINE }; // types of DEBUG_addField
 enum {
 	CHECK_TAG_REFE,
 	CHECK_TAG_CNT,
@@ -56,16 +28,12 @@ enum {
 	NUM_DMA_CHANNELS
 };
 
-int32 DebugAddLine(char *text);
-int32 DebugMessage(int32 number, int32 kind, const char *text);
-void DEBUG_addField(uint32 type, char *line, char *format, ...);
-
-struct sDmaTag {
+typedef struct {
 	uint32 m_words[4];
-}; // REFE to END and the size in the first word, the address in the second
+} sDmaTag; // REFE to END and the size in the first word, the address in the second
 
 // Registers of a channel
-struct sDmaCheckRegisters {
+typedef struct {
 	// 0x00
 	uint32 m_direction : 1, unk_0 : 1, m_mode : 2, m_stackDepth : 2, m_transferTag : 1, m_interrupt : 1, m_started : 1,
 		unk_0b : 7, m_tag : 16;
@@ -73,7 +41,7 @@ struct sDmaCheckRegisters {
 	uint32 m_size; // 0x08: in units of 16 bytes
 	uint32 m_tagAddress; // 0x0C
 	uint32 m_stack[2]; // 0x10
-};
+} sDmaCheckRegisters;
 
 const char *gDmaTagNames[NUM_DMA_TAGS] = { "REFE", "CNT", "NEXT", "REF", "REFS", "CALL", "RET", "END" }; // 0x4891B8
 // 0x4891D8
@@ -84,26 +52,27 @@ uint32 gLastMainAddress = 0x7FFFFFF; // 0x489210
 int32 gDmaNotVU1 = 0; // 0x489214: other end of the last area
 int32 gDmaPrintLines = 1; // 0x489218
 uint32 gDmaChannel; // 0x4CD5F4
-char gDmaMessage[1024]; // 0x7089B0
-char gDmaLine[1024]; // 0x708DB0
-sDmaCheckRegisters *gDmaRegisters; // 0x7091B0
-uint32 gNextDmaTag; // 0x7091B4
-int32 gNumDmaTags[NUM_DMA_TAGS]; // 0x7091B8
-int32 gNumDmaQuads[NUM_DMA_TAGS]; // 0x7091D8
-extern char gDebugInitError[256]; // 0x72CDF8
+static char gDmaMessage[1024]; // 0x7089B0
+static char gDmaLine[1024]; // 0x708DB0
+static sDmaCheckRegisters *gDmaRegisters; // 0x7091B0
+static uint32 gNextDmaTag; // 0x7091B4
+static int32 gNumDmaTags[NUM_DMA_TAGS]; // 0x7091B8
+static int32 gNumDmaQuads[NUM_DMA_TAGS]; // 0x7091D8
 
 uint32 DmaToMemoryAddress(uint32 address);
 
 // Not in the program, but its texts are: the linker took it out. How it wrote them is a guess
 void
-PrintDmaStatistics()
+PrintDmaStatistics(void)
 {
 	int32 numTags = 0;
 	int32 numQuads = 0;
+	int32 i;
+
 	puts("==== DMA STATISTICS ====");
 	puts("  Tags      # Tags    QWords Txfr'd");
 	puts("  ----      ------    -------------");
-	for (int32 i = 0; i < NUM_DMA_TAGS; i++) {
+	for (i = 0; i < NUM_DMA_TAGS; i++) {
 		printf("  %-12s%4d%6s%6d", gDmaTagNames[i], gNumDmaTags[i], "", gNumDmaQuads[i]);
 		numTags += gNumDmaTags[i];
 		numQuads += gNumDmaQuads[i];
@@ -132,13 +101,16 @@ DmaMessage(int32 number, int32 kind, uint32 tag, const char *text)
 }
 
 // In the main memory, the scratchpad or the memories of the vector units
-bool
+int32
 IsDmaAddress(uint32 address)
 {
+	uint32 last;
+	int32 valid;
+
 	if (address >> 28 == 2 || address >> 28 == 3)
 		address &= 0xFFFFFFF;
-	uint32 last = gDmaNotVU1 ? 0x11007FFF : 0x11004FFF;
-	bool valid = false;
+	last = gDmaNotVU1 ? 0x11007FFF : 0x11004FFF;
+	valid = false;
 	if ((address >= 0x100000 && address <= gLastMainAddress) || (address >= 0x70000000 && address < 0x70004000) ||
 		(address >= 0x11000000 && address < 0x11001000) || (address >= 0x11004000 && address <= last) ||
 		(address >= 0x1100C000 && address < 0x11010000) || (address >= 0x11008000 && address < 0x1100C000))
@@ -194,7 +166,7 @@ CheckDmaData(uint32 address)
 }
 
 int32
-CheckDmaTag()
+CheckDmaTag(void)
 {
 	uint32 first[4], end[4];
 	int32 i;
@@ -205,13 +177,15 @@ CheckDmaTag()
 	uint32 tagAddress = tag->m_words[1];
 	uint32 address;
 	int32 transferTag = gDmaRegisters->m_transferTag;
+	int32 size, interrupt, priority, depth, numAreas;
+
 	id = word >> 28 & 7;
-	int32 size = word & 0xFFFF;
-	int32 interrupt = word >> 31;
-	int32 priority = word >> 26 & 3;
+	size = word & 0xFFFF;
+	interrupt = word >> 31;
+	priority = word >> 26 & 3;
 
 	address = tagAddress;
-	int32 depth = gDmaRegisters->m_stackDepth;
+	depth = gDmaRegisters->m_stackDepth;
 
 	gDmaLine[0] = '\0';
 	DEBUG_addField(FIELD_NAME, gDmaLine, ESC "[42m" ESC "[30mDMA %s%s %-4s" ESC "[0m [" ESC "[36m%08x" ESC "[0m]",
@@ -247,7 +221,7 @@ CheckDmaTag()
 	}
 
 	// what is transferred
-	int32 numAreas = 0;
+	numAreas = 0;
 	if (id == CHECK_TAG_REF || id == CHECK_TAG_REFE || id == CHECK_TAG_REFS) {
 		if (transferTag) {
 			first[numAreas] = (uint32)tag;
@@ -332,8 +306,9 @@ CheckDmaTag()
 			gDmaRegisters->m_address = MemoryToDmaAddress((uint32)(tag + 1));
 			break;
 		case CHECK_TAG_CALL: {
+			uint8 calls;
 			gNextDmaTag = MemoryToDmaAddress(address);
-			uint8 calls = gDmaRegisters->m_stackDepth;
+			calls = gDmaRegisters->m_stackDepth;
 			if (calls == 0) {
 				gDmaRegisters->m_stack[0] = (uint32)(tag + (size + 1));
 				gDmaRegisters->m_stackDepth++;

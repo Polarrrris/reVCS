@@ -61,8 +61,6 @@ extern int32 gMemoryCardAnswer;
 int32 gLastHelpBar; // 0x70F310
 uint8 gLastTab;  // 0x70F308
 
-// Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this
-// compiler build cannot be made to do that
 cMenu::cMenu()
 	: m_nPage(-1), m_nHelpBar(-1), m_bTabsHaveFocus(true), m_bDisabled(false), m_bActive(false),
 	  m_bCompressedTexturesLoaded(false), m_bTexturesLoaded(false), m_nDrawState(DRAW_NORMAL), m_bCloseWanted(false),
@@ -628,8 +626,6 @@ cMenu::AddBackAction(int32 type, const _STL::string &target, const _STL::string 
 }
 
 // an error of the multiplayer game: the button goes back to its page or closes the menu
-// Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this
-// compiler build cannot be made to do that
 void
 cMenu::ShowErrorPage(int32 message, bool restart)
 {

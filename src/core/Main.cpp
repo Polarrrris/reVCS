@@ -742,6 +742,10 @@ UnloadSplash() // name ours
 	}
 }
 
+uint8 gSplashScreens[6][2] = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 10, 11 } };
+int32 gNextSplashScreen = -1; // 486e4c, name ours
+int32 unk_486E50 = 0; // not used
+
 const char *
 GetRandomSplashScreen()
 {
@@ -756,6 +760,12 @@ GetRandomSplashScreen()
 	sprintf(gSplashName, "loadsc%d", splash);
 	return gSplashName;
 }
+
+const char *gLevelSplashScreen = "splash1";
+const char *unk_486E58 = "splash1"; // not used
+const char *unk_486E5C = "splash1"; // not used
+const char *unk_486E60 = "splash1"; // not used
+int32 gLoadingScreenMsg = 0; // 486e64, name ours: 0 none, 1 loading, 2 loading the last saved game, 3 loading failed
 
 const char *
 GetLevelSplashScreen(int32 level)
@@ -1294,14 +1304,6 @@ Inflate(void *dst, void *src, uint32 dstSize, uint32 *size)
 	return result;
 }
 
-uint8 gSplashScreens[6][2] = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 10, 11 } };
-int32 gNextSplashScreen = -1; // 486e4c, name ours
-int32 unk_486E50 = 0; // not used
-const char *gLevelSplashScreen = "splash1";
-const char *unk_486E58 = "splash1"; // not used
-const char *unk_486E5C = "splash1"; // not used
-const char *unk_486E60 = "splash1"; // not used
-int32 gLoadingScreenMsg = 0; // 486e64, name ours: 0 none, 1 loading, 2 loading the last saved game, 3 loading failed
 CRGBA gColourTop;
 CRGBA unk_4FF860; // not used
 CSprite2d gSplashSprite;

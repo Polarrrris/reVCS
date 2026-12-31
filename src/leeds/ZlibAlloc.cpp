@@ -3,7 +3,7 @@
 #include "types.h"
 
 void *MainMemoryAllocate(uint32 size);
-void MainMemoryFree2(void *p);
+extern "C" void MainMemoryFree2(void *p);
 
 extern "C" void *
 zcalloc(void *, uint32 items, uint32 size)

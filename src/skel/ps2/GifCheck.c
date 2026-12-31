@@ -1,24 +1,8 @@
 // The dump of GIF data of Sony's DMA debugger (0x171E98-0x174818): writes a register of the GS with all its fields to
-// the text of a line. It belongs to skel/ps2/DmaCheck.cpp and renderer/DebugText.cpp; nothing in the released game
+// the text of a line. It belongs to skel/ps2/DmaCheck.c and renderer/DebugText.c; nothing in the released game
 // calls it. The name disassembleRegister is in the program, the others are ours
-#include "types.h"
-#include "general.h"
+#include "sonydebug.h"
 
-#ifndef LCS_LIBRW
-extern "C" {
-int printf(const char *format, ...);
-int sprintf(char *to, const char *format, ...);
-char *strcat(char *to, const char *from);
-void Exit(int code); // 0x46D928, of the kernel library
-}
-#else
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#define Exit exit
-#endif
-
-#define ESC "\x1B"
 #define GREEN(text) ESC "[32m" text ESC "[0m"
 #define PURPLE(text) ESC "[35m" text ESC "[0m"
 #define CYAN(text) ESC "[36m" text ESC "[0m"
@@ -39,36 +23,22 @@ void Exit(int code); // 0x46D928, of the kernel library
 #define CSM_FIELD "%s=" GREEN("CSM%d")
 #define CSA_FIELD WHITE("%s") "=" GREEN("0x%02x") " [CSA*16=" GREEN("0x%04x") "]"
 
-// with the line of the original
-#define DEBUG_ERROR(line, text) \
-	{ \
-		printf("Line %d: ", line); \
-		printf text; \
-		printf("\n"); \
-		Exit(1); \
-	}
-
-enum { DEBUG_FATAL = 2 }; // kinds of DebugMessage
-enum { FIELD_NAME, FIELD_VALUE, FIELD_LINE }; // types of DEBUG_addField
 enum { NUM_GS_REGISTERS = 72, MAX_GS_FIELDS = 12, FIELD_NAME_LENGTH = 96 };
 
-int32 DebugMessage(int32 number, int32 kind, const char *text);
-void DEBUG_addField(uint32 type, char *line, char *format, ...);
-
-struct sGsField {
+typedef struct {
 	const char *m_name;
 	const char *m_text;
 	int32 m_first;
 	int32 m_size; // in bits
-};
+} sGsField;
 
-struct sGsRegister {
+typedef struct {
 	uint8 m_id;
 	const char *m_name;
 	const char *m_text;
 	int32 m_numFields;
 	sGsField m_fields[MAX_GS_FIELDS];
-};
+} sGsRegister;
 
 // 0x481FB0: those of the drawing environment, then the privileged ones (0x80 to 0xC8: their address), then three for
 // what the GIF does itself
@@ -326,8 +296,7 @@ const char *gPrimFlagNames[] = { "IIP", "TME", "FGE", "ABE", "AA1", "FST", "CTXT
 const char *gPrimFlagTexts[] = { "Gouraud", "Textured", "Fog", "Alpha Blending", "AntiAliasing", "UV is used",
 	"Context 2", "Fragment control fixed" };
 uint32 gGifAddress; // 0x4CD170, of the data that is written
-char gPrimText[240]; // 0x4E1A40, the size is not known
-extern char gDebugInitError[256]; // 0x72CDF8
+static char gPrimText[240]; // 0x4E1A40, the size is not known
 
 float
 GifFixedToFloat(uint32 value, int32 hasSign, int32 whole, int32 fraction)
@@ -349,6 +318,9 @@ GifMessage(int32 number, int32 kind, const char *text)
 char *
 GetPrimText(uint32 prim, int32 withType, int32 verbose)
 {
+	uint32 flags;
+	int32 i;
+
 	gPrimText[0] = '\0';
 	if (withType) {
 		uint32 type = prim & 7;
@@ -360,8 +332,8 @@ GetPrimText(uint32 prim, int32 withType, int32 verbose)
 		}
 		strcat(gPrimText, ESC "[0m: ");
 	}
-	uint32 flags = prim >> 3;
-	for (int32 i = 0; i < 9; i++)
+	flags = prim >> 3;
+	for (i = 0; i < 9; i++)
 		if (flags & (1 << i)) {
 			if (verbose)
 				DEBUG_addField(
@@ -696,19 +668,22 @@ disassembleRegister(uint32 id, uint32 *data, char *line)
 			result |= GifMessage(5030, DEBUG_FATAL, "Reserved value used in alpha formula!");
 		break;
 	}
-	case 0x44:
-		for (uint32 y = 0; y < 4; y++)
-			for (uint32 x = 0; x < 4; x++) {
+	case 0x44: {
+		uint32 x, y;
+		for (y = 0; y < 4; y++)
+			for (x = 0; x < 4; x++) {
 				int32 row = y >= 2 ? data[1] : data[0];
+				int32 value;
 				if (y & 1)
 					row >>= 16;
-				int32 value = row >> (x * 4) & 7;
+				value = row >> (x * 4) & 7;
 				if (row >> (x * 4) & 4)
 					value |= 0xFFFFFFF8;
 				sprintf(gDebugInitError, GREEN("%2.3f"), (float)value);
 				DEBUG_addField(FIELD_VALUE, line, gDebugInitError);
 			}
 		break;
+	}
 	case 0x45: DEBUG_addField(FIELD_VALUE, line, TEXT_FIELD, names[0], values[0] ? "ON" : "OFF"); break;
 	case 0x46: DEBUG_addField(FIELD_VALUE, line, TEXT_FIELD, names[0], values[0] ? "CLAMP" : "MASK"); break;
 	case 0x47:
@@ -956,8 +931,9 @@ DisassemblePacked(uint32 reg, uint32 *data, char *line)
 	case 13:
 	case 15: result = disassembleRegister(id, data, line); break;
 	case 1: {
+		int32 i;
 		words[0] = 0;
-		for (int32 i = 0; i < 4; i++)
+		for (i = 0; i < 4; i++)
 			words[0] |= ((uint8 *)data)[i * 4] << (i * 8);
 		words[1] = gGifQ;
 		result = disassembleRegister(id, words, line);

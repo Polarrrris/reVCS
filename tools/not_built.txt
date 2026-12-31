@@ -1,5 +1,10 @@
-# files of src/ that tools/compare.py compares but the build does not contain: the Lua functions of the network game.
-# Nothing calls them, and they need the Lua library
+# files of src/ that tools/compare.py compares but the build does not contain, because nothing calls them.
+# Sony's DMA debugger, in C:
+renderer/DebugText.c
+skel/ps2/DmaCheck.c
+skel/ps2/GifCheck.c
+skel/ps2/sonydebug.h
+# The Lua functions of the network game, which need the Lua library:
 network/NetLuaCommon.cpp
 network/NetLuaEntities.cpp
 network/NetLuaRunner.cpp

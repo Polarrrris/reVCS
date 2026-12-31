@@ -59,7 +59,7 @@ int32 gCardFile = -1; // 0x487748
 int32 gNumDirectoriesToRead = 0; // 0x48774C
 int32 gNumDirectoriesRead = 0; // 0x487750
 int32 gContinueDirectory = 0; // 0x487754
-const sCardRequest gNoCardRequest = { -1, -1 }; // 0x4B0328
+extern const sCardRequest gNoCardRequest = { -1, -1 }; // 0x4B0328
 sCardResult gCardResults[NUM_CARD_COMMANDS]; // 0x510EC0
 char gCardRegion[8]; // 0x510F50
 char gCardProduct[16]; // 0x510F58

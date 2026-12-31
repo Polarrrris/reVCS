@@ -430,14 +430,14 @@ ClampColour(const T &value, const T &low, const T &high)
 	return value < low ? low : high < value ? high : value;
 }
 
+// The last row stands for the row of the picture that is being changed, the ones before for the rows above
+static const int32 FloydSteinberg[2][3] = { { 3, 5, 1 }, { 7, 0, 0 } };
+static const int32 Jarvis[3][5] = { { 1, 3, 5, 3, 1 }, { 3, 5, 7, 5, 3 }, { 5, 7, 0, 0, 0 } };
+
 // False if the picture has too many colours for the new format
 bool
 cImage::ChangeFormat(eFormat format, eDitherTypes dither, cColourQuantizer *quantizer, float ditherAmount)
 {
-	// The last row stands for the row of the picture that is being changed, the ones before for the rows above
-	static const int32 FloydSteinberg[2][3] = { { 3, 5, 1 }, { 7, 0, 0 } };
-	static const int32 Jarvis[3][5] = { { 1, 3, 5, 3, 1 }, { 3, 5, 7, 5, 3 }, { 5, 7, 0, 0, 0 } };
-
 	if (m_format == format)
 		return true;
 	if (IsPalettised(format)) {

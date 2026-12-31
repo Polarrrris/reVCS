@@ -13,6 +13,10 @@ extern const char _ctype_[]; // ctype.h of newlib: 1 capital letter, 2 small let
 #define isupper(c) ((_ctype_ + 1)[c] & 1)
 
 // clang-format off
+TiXmlBase::Entity TiXmlBase::entity[NUM_ENTITY] = { // 0x486B10
+	{ "&amp;", 5, '&' }, { "&lt;", 4, '<' }, { "&gt;", 4, '>' }, { "&quot;", 6, '\"' }, { "&apos;", 6, '\'' }
+};
+
 const int TiXmlBase::utf8ByteTable[256] = { // 0x4AA110, length of a character by its first byte
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 0x00
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 0x10
@@ -32,44 +36,6 @@ const int TiXmlBase::utf8ByteTable[256] = { // 0x4AA110, length of a character b
 	4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 // 0xF0
 };
 // clang-format on
-
-TiXmlBase::Entity TiXmlBase::entity[NUM_ENTITY] = { // 0x486B10
-	{ "&amp;", 5, '&' }, { "&lt;", 4, '<' }, { "&gt;", 4, '>' }, { "&quot;", 6, '\"' }, { "&apos;", 6, '\'' }
-};
-
-// The place in the text while it is read
-class TiXmlParsingData {
-public: // size 0x10
-	TiXmlCursor cursor;
-	const char *stamp; // 0x8: up to here cursor is right
-	int tabsize; // 0xC
-	TiXmlParsingData(const char *start, int _tabsize, int row, int col)
-	{
-		TIXML_ASSERT("tinyxml/tinyxmlparser.cpp", 171, start);
-		stamp = start;
-		tabsize = _tabsize;
-		cursor.row = row;
-		cursor.col = col;
-	}
-	void Stamp(const char *now, TiXmlEncoding encoding);
-	const TiXmlCursor &Cursor() { return cursor; }
-};
-
-inline bool
-TiXmlBase::IsWhiteSpace(char c)
-{
-	return isspace((unsigned char)c) || c == '\n' || c == '\r';
-}
-inline int
-TiXmlBase::ToLower(int v, TiXmlEncoding encoding)
-{
-	if (encoding == TIXML_ENCODING_UTF8) {
-		if (v < 128)
-			return isupper(v) ? v - 'A' + 'a' : v;
-		return v;
-	}
-	return isupper(v) ? v - 'A' + 'a' : v;
-}
 
 // 0x1E3918
 void
@@ -108,6 +74,40 @@ TiXmlBase::ConvertUTF32ToUTF8(unsigned long input, char *output, int *length)
 		input >>= 6;
 	case 1: --output; *output = (char)(input | FIRST_BYTE_MARK[*length]);
 	}
+}
+
+// The place in the text while it is read
+class TiXmlParsingData {
+public: // size 0x10
+	TiXmlCursor cursor;
+	const char *stamp; // 0x8: up to here cursor is right
+	int tabsize; // 0xC
+	TiXmlParsingData(const char *start, int _tabsize, int row, int col)
+	{
+		TIXML_ASSERT("tinyxml/tinyxmlparser.cpp", 171, start);
+		stamp = start;
+		tabsize = _tabsize;
+		cursor.row = row;
+		cursor.col = col;
+	}
+	void Stamp(const char *now, TiXmlEncoding encoding);
+	const TiXmlCursor &Cursor() { return cursor; }
+};
+
+inline bool
+TiXmlBase::IsWhiteSpace(char c)
+{
+	return isspace((unsigned char)c) || c == '\n' || c == '\r';
+}
+inline int
+TiXmlBase::ToLower(int v, TiXmlEncoding encoding)
+{
+	if (encoding == TIXML_ENCODING_UTF8) {
+		if (v < 128)
+			return isupper(v) ? v - 'A' + 'a' : v;
+		return v;
+	}
+	return isupper(v) ? v - 'A' + 'a' : v;
 }
 
 // 0x1E3A68

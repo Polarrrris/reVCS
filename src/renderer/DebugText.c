@@ -1,75 +1,40 @@
 // The output module of Sony's DMA debugger (0x3A6CC8-0x3A79E4): warnings, errors and fields go to a buffer, with
 // colours by escape sequences. Only the dump of GIF tags and the check of DMA chains use it, and nothing in the
 // released game calls those. The name of DEBUG_addField is in the program, the others are ours
-#include "types.h"
-#include "general.h"
-#include "varargs.h"
+#include "sonydebug.h"
 
-#ifndef LCS_LIBRW
-extern "C" {
-int printf(const char *format, ...);
-int puts(const char *string);
-int sprintf(char *to, const char *format, ...);
-size_t strlen(const char *s);
-char *strcat(char *to, const char *from);
-char *strchr(const char *s, int c);
-char *strstr(const char *s, const char *what);
-void *memmove(void *to, const void *from, size_t size);
-void Exit(int code); // 0x46D928, of the kernel library
-}
-#else
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#define Exit exit
-#endif
 void *MainMemoryAllocateAligned2(uint32 alignment, uint32 size);
 void MainMemoryFree2(void *p);
 
-#ifndef LCS_LIBRW
+extern const char _ctype_[];
 #define isdigit(c) ((_ctype_ + 1)[c] & 4)
-#else
-#undef isdigit
-#define isdigit(c) ((c) >= '0' && (c) <= '9')
-#endif
-#ifndef va_arg
-#ifndef LCS_PC
-#define va_arg(list, type) (list = (va_list)((char *)list + 8), *(type *)((char *)list - 8))
-#else
-#define va_arg(list, type) __builtin_va_arg(list, type)
-#endif
-#endif
-#define ESC "\x1B"
-// with the line of the original
-#define DEBUG_ERROR(line, text) \
-	{ \
-		printf("Line %d: ", line); \
-		printf text; \
-		printf("\n"); \
-		Exit(1); \
-	}
 
-enum { DEBUG_WARNING = 8, DEBUG_EXIT = 4 }; // results of DebugMessage
-enum { FIELD_NAME, FIELD_VALUE, FIELD_LINE }; // types of DEBUG_addField
+// The part of stdarg.h that is needed: in this ABI all optional arguments lie one after another on the stack, 8 bytes
+// each
+typedef void *va_list;
+#define va_start(list, last) (list = (va_list)((char *)__builtin_next_arg(last) - (8 - __builtin_args_info(2)) * 8))
+#define va_arg(list, type) (list = (va_list)((char *)list + 8), *(type *)((char *)list - 8))
+#define va_end(list)
+
 enum { MAX_WARNING_MASKS = 100, MIN_LINE_WIDTH = 26, MAX_WARNINGS = 25, FIELD_WIDTH = 24 };
 
 int32 gDebugInitialised = 0; // 0x489ED4
 int32 gNumWarningMasks = 0; // 0x489ED8, -1: no warnings
 char *gDebugBuffer = nil; // 0x489EDC
 int32 gDebugScroll = 1;  // 0x489EE0
-int32 gDebugLineWidth;  // 0x70CF80
-int32 gDebugNoColours;  // 0x70CF84
-int32 gDebugMaxErrors;  // 0x70CF88
-int32 gWarningsAreErrors; // 0x70CF8C
-int32 gNumDebugErrors;  // 0x70CF90
-int32 gNumDebugWarnings; // 0x70CF94
-int32 gWarningMasks[MAX_WARNING_MASKS]; // 0x70CF98
-char gDebugMessage[1024]; // 0x70D128
-char *gDebugOut;  // 0x70D528, end of the text in the buffer
+static int32 gDebugLineWidth;  // 0x70CF80
+static int32 gDebugNoColours;  // 0x70CF84
+static int32 gDebugMaxErrors;  // 0x70CF88
+static int32 gWarningsAreErrors; // 0x70CF8C
+static int32 gNumDebugErrors;  // 0x70CF90
+static int32 gNumDebugWarnings; // 0x70CF94
+static int32 gWarningMasks[MAX_WARNING_MASKS]; // 0x70CF98
+static char gDebugMessage[1024]; // 0x70D128
+static char *gDebugOut;  // 0x70D528, end of the text in the buffer
 char gDebugInitError[256]; // 0x72CDF8, the size is not known
 int32 gDebugBufferSize;  // 0x4CD604, in KB
 
-void DebugReset();
+void DebugReset(void);
 
 // A number in the options
 int32
@@ -170,7 +135,7 @@ DebugRemoveColours(char *text)
 }
 
 void
-DebugNotInitialised()
+DebugNotInitialised(void)
 {
 	DebugInit("-S");
 	puts(
@@ -182,7 +147,7 @@ DebugNotInitialised()
 }
 
 void
-DebugReset()
+DebugReset(void)
 {
 	if (!gDebugInitialised)
 		DebugNotInitialised();
@@ -194,17 +159,21 @@ DebugReset()
 int32
 DebugAddLine(char *text)
 {
+	int32 length;
+	char *from;
+	int32 lines;
+
 	if (!gDebugInitialised)
 		DebugNotInitialised();
 	DebugRemoveColours(text);
-	int32 length = strlen(text);
+	length = strlen(text);
 	if (gDebugOut + length + 100 > gDebugBuffer + gDebugBufferSize * 1024) {
 		if (!gDebugScroll) {
 			strcat(gDebugOut, "\n\n" ESC "[41m" ESC "[30m" ESC "[5mDEBUG MODULE - OUTPUT BUFFER FULL" ESC "[0m\n");
 			return DEBUG_EXIT;
 		}
-		char *from = gDebugBuffer;
-		int32 lines = 20;
+		from = gDebugBuffer;
+		lines = 20;
 		do {
 			if (lines <= 0)
 				break;
@@ -229,13 +198,14 @@ int32
 DebugMessage(int32 number, int32 kind, const char *text)
 {
 	int32 result = kind;
+	int32 i;
 
 	if (!gDebugInitialised)
 		DebugNotInitialised();
 	if (result == DEBUG_WARNING) {
 		if (gNumWarningMasks == -1)
 			return 0;
-		for (int32 i = 0; i < gNumWarningMasks; i++)
+		for (i = 0; i < gNumWarningMasks; i++)
 			if (gWarningMasks[i] == number)
 				return 0;
 		sprintf(gDebugMessage, ESC "[43m" ESC "[30m" ESC "[5mwarning (%d) : %s" ESC "[0m", number, text);

@@ -47,7 +47,7 @@ GameLetter(uint8 c)
 } // from Latin-1 to the letters of the fonts
 int32 AddInterruptHandler(int32 cause, int32 (*handler)(int32), int32 next, void *arg); // Timer.cpp
 int32 RemoveInterruptHandler(int32 cause, int32 id);
-void MainMemoryFree2(void *p);
+extern "C" void MainMemoryFree2(void *p);
 inline void
 FreeGameMemory(void *p)
 {

@@ -98,7 +98,7 @@ RestoreCamera(lua_State *L)
 	return 1;
 }
 
-extern const luaL_reg gCameraFunctions[] = {
+static const luaL_reg gCameraFunctions[] = {
 	// 0x4AAC74
 	{ "CameraFadeIn", CameraFadeIn },
 	{ "CameraFadeOut", CameraFadeOut },

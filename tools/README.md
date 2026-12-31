@@ -1,18 +1,19 @@
 # Comparing the source with the original program
 
-`compare.py` compiles the files of the game with the PS2 compiler of that time and compares every function with the executable of the disc. You need Linux on x86-64, Python 3.8 or newer, GCC's `cpp`, and `SLUS_215.90` from your own copy of the American version.
+`compare.py` compiles the files of the game with the PS2 compiler of that time and compares every function with the executable of the disc. `join.py` puts all of them together into the whole executable. You need Linux on x86-64, Python 3.8 or newer, GCC's `cpp`, and `SLUS_215.90` from your own copy of the American version.
 
 ```sh
-tools/setup.py                               # once: downloads compiler, assembler and wibo to tools/local
+tools/setup.py                               # once: downloads compilers, assembler and wibo to tools/local
 tools/compare.py path/to/SLUS_215.90         # everything, well under a minute
 tools/compare.py path/to/SLUS_215.90 Ped -v  # one file, with the instructions that differ
+tools/join.py path/to/SLUS_215.90            # the whole executable, byte by byte
 ```
 
 With the Python package `capstone`, `-v` shows the instructions as text and not only as numbers. The exit code is 0 only if nothing differs.
 
 ## What is compared
 
-- **Instructions** of the 8,607 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
+- **Instructions** of the 8,608 functions in `functions.csv` and of the 124 functions that the compiler makes to set up global variables. The `nop`s that the assembler adds have to stand at the same places too: they show where a line of the source ends, which small functions are inline, and where a macro was empty.
 - **Addresses.** A call has to go to the right function, and a name has to stand for the same address in all files.
 - **Data that these functions use**: constants, strings, tables of `switch`, first values of variables.
 
@@ -24,15 +25,31 @@ With the Python package `capstone`, `-v` shows the instructions as text and not 
 | `NOT COMPILED` | the file has an error for this compiler |
 | `ADDRESS/DATA` | the instructions are the same, but a call, a variable or a value is another one |
 
-Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, the places of variables in the executable, and variables that no compared function uses. So the result is not a byte-identical executable yet. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`); this is so in the original and is an exception in the tool.
+Not compared: the libraries (Sony's, the C library, Lua, zlib), some instances of templates that nothing calls, and variables that no compared function uses; `join.py` looks at the variables too. The program passes `AudioManager` + 0x10000 in one place (`DisplayRadioStationName`): two instructions share the lower half of the address, and the linker of the original made one of the two upper halves too large by 1. Both tools have an exception for it.
 
-About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions; they need the Lua library, so the build leaves them out and only `compare.py` compiles them.
+About 450 of the functions are called by nothing in the released game, most of them remainders of the network game of the PSP version. The files listed in `not_built.txt` hold only such functions, so the build leaves them out and only the tools here compile them: the Lua functions of the network game and Sony's DMA debugger. The debugger is C and not C++: the strings of its tables stand behind the tables and in reverse order, and its variables lie with those of the libraries.
 
 `functions.csv` holds address, number of instructions, file and name (as GCC 2.95 writes it) of each function. The names of files follow GTA III and Vice City where the executable doesn't show them.
 
 Every source file is one piece of the executable without gaps, and its functions stand in the order of their addresses. Three things show where a file of the original ended: the function that initialises its global variables is always the last one, the order of its constants is that of its functions, and the linker sorts inline functions by the first file that uses them. Where neighbouring files leave no such trace, the border is a judgement of ours. Inline functions lie behind the code of all files; their order is right for 601 of 669 so far; the others depend on inline functions that the linker removed.
 
-Variables stand in the order of the original too, file by file. The compiler writes a variable with a first value where it is defined, and the variables without one at the end of the file, in the order in which they are first declared: that is why some files declare a variable with `extern` far above its definition. A variable called `unk_` and its address, with the note `not used`, is there because the executable has it at this place and nothing reads it. A few files contain only variables. What is still unknown are some bytes between the variables of two files, about 1,000 of them in the area of the first values.
+Variables stand in the order of the original too, file by file. The compiler writes a variable with a first value where it is defined, and the variables without one at the end of the file, in the order in which they are first declared: that is why some files declare a variable with `extern` far above its definition. A variable called `unk_` and its address, with the note `not used`, is there because the executable has it at this place and nothing reads it. A few files contain only variables. What is still unknown is some bytes between the variables of two files, about 1,000 of them in the area of the first values.
+
+## The whole executable
+
+`join.py` does the work of the linker: it takes everything that the compiler makes from the source, puts it at its place, fills in all addresses and compares each byte. **The joined file is identical to the original.** That says that nothing of what the source gives is wrong; it does not say that the source is complete. What is missing is copied from your `SLUS_215.90`, and the tool counts it:
+
+| Part | Bytes | From the source |
+|---|---|---|
+| `.text`, code | 3,671,368 | 90.8 % |
+| `.vutext`, `.vudata`, programs of the vector units and their data | 33,376 | 0 % |
+| `.data`, variables with a first value | 67,448 | 71.5 % |
+| `.rodata`, constants and strings | 213,160 | 54.0 % |
+| together | 3,985,352 | 87.7 % |
+
+What is copied: Sony's libraries and the C library (182,000 bytes at the end of the code), Lua and zlib, the programs of the vector units, the remains of functions that the linker removed (their last instruction and their strings), and the strings that the headers of the original left in nearly every file, `bad_alloc` for example. `-v` lists each place, `-o FILE` writes the joined file.
+
+`layout.csv` says where each piece of the variables and constants stands: address, size, offset in the section of the object file, section, file. `symbols.csv` holds the addresses of the names that the source only uses: functions of the libraries, and variables without a first value that the linker put together from all files.
 
 ## The compiler
 
@@ -44,6 +61,8 @@ The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Bu
 | Functions with arguments on the stack save registers with 16 bytes each and not 8 | `stackframe.py`, in the assembly text | 49 |
 | Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 10, and 8 in those files with it |
 | A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `cc1plus.exe`, 1 byte | 5 |
+
+The C compiler of the same build, for the three files in C, needs only the first change (`cc1.exe`, 3 bytes).
 
 The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places. `-fforce-link-once` gives each inline function and each function of a template that is needed on its own a section of its own, also with `-g`; the linker kept one copy of each and put these 669 functions behind the code of all files, at 0x46F8C0. Their file in `functions.csv` is the first one that contains them.
 

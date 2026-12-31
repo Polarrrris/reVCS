@@ -61,11 +61,7 @@ int32 unk_4818CC = 0; // not used
 int32 unk_4818D0 = 256; // not used
 int32 unk_4818D4 = 0; // not used
 int32 unk_4818D8 = 0; // not used
-static int32
-DefaultLoadCallback(int32)
-{
-	return 1;
-} // 0x10AFA8
+int32 DefaultLoadCallback(int32);
 int32 (*gIOPLoadCallback)(int32) = DefaultLoadCallback; // 0x4818DC
 
 int32 CallIOPLoadCallback(int32 arg); // 0x10B500
@@ -156,11 +152,11 @@ FindIOPModule(const char *name, char *path)
 	return false;
 }
 
-bool
-unk_10AFA8()
+int32
+DefaultLoadCallback(int32)
 {
-	return true;
-} // not called by anything
+	return 1;
+} // 0x10AFA8, name ours
 
 extern "C" void
 InitIOPModules(int32 mode, int32 reboot, const char *directories, const char *device)

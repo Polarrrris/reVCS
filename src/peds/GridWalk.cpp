@@ -2,7 +2,7 @@
 #include "gridwalk.h"
 
 // 0x4A9628, row and column
-static const int32 aGridDirs[8 * 2] = { 0, 1, -1, 1, -1, 0, -1, -1, 0, -1, 1, -1, 1, 0, 1, 1 };
+extern const int32 aGridDirs[8 * 2] = { 0, 1, -1, 1, -1, 0, -1, -1, 0, -1, 1, -1, 1, 0, 1, 1 };
 
 bool
 CGridWalk::GetNeighbour(uint16 cell, int32 dir, uint16 *next)

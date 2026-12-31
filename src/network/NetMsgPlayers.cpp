@@ -1134,7 +1134,7 @@ extern const luaL_reg gPlayerMethods[] = {
 	{ "SetCenterBlipVisible", SetCenterBlipVisible },
 	{ nil, nil },
 };
-extern const luaL_reg gPlayerFunctions[] = {
+static const luaL_reg gPlayerFunctions[] = {
 	// 0x4B3E18
 	{ "AllPlayers", AllPlayers },
 	{ "AllPlayersExceptMe", AllPlayersExceptMe },

@@ -9966,6 +9966,14 @@ CPed::Undress(char *name)
 	CWorld::Remove(this, 2);
 }
 
+// 0x4ABEB0, name ours; two model numbers were never filled in
+struct sBikeSeatOffset {
+	int32 model;
+	float y, z;
+};
+extern const sBikeSeatOffset aBikeSeatOffsets[6] = { { 212, 0.16f, 0.025f }, { 205, 0.11f, 0.099f },
+	{ 229, 0.11f, 0.095f }, { -968, 0.11f, 0.095f }, { -969, 0.11f, 0.095f }, { 0, 0.0f, 0.0f } };
+
 void
 CPed::Dress()
 {
@@ -9990,12 +9998,6 @@ CPed::Say(uint16 audio, int32 time)
 	}
 }
 
-// 0x4ABEB0, name ours; two model numbers were never filled in
-static const struct {
-	int32 model;
-	float y, z;
-} aBikeSeatOffsets[6] = { { 212, 0.16f, 0.025f }, { 205, 0.11f, 0.099f }, { 229, 0.11f, 0.095f },
-	{ -968, 0.11f, 0.095f }, { -969, 0.11f, 0.095f }, { 0, 0.0f, 0.0f } };
 uint16
 CPed::GetTeam()
 {

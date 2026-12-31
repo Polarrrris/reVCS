@@ -188,7 +188,7 @@ PointInActivityZone(lua_State *L)
 	return 1;
 }
 
-extern const luaL_reg gRoadFunctions[] = {
+static const luaL_reg gRoadFunctions[] = {
 	// 0x4B3070
 	{ "EnableRoads", EnableRoads },
 	{ "CheckObjectSpawnPosition", CheckObjectSpawnPosition },

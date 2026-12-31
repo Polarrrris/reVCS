@@ -1,7 +1,7 @@
 // Film player: its memory (0x1e37c0, 0x1e3860). Names ours
 #include "movie.h"
 #include "heap.h"
-void MainMemoryFree2(void *p); // 0x150FE8, Memory.cpp
+extern "C" void MainMemoryFree2(void *p); // 0x150FE8, Memory.cpp
 sMovie *gMovie = nil; // 0x486B08
 
 void

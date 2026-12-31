@@ -45,6 +45,13 @@ class Program:
         start, count = struct.unpack_from("<I", self.data, 28)[0], struct.unpack_from("<H", self.data, 44)[0]
         parts = [struct.unpack_from("<8I", self.data, start + 32 * i) for i in range(count)]
         self.parts = [(p[2], p[4], p[5], p[1]) for p in parts if p[0] == 1]  # address, in file, in memory, offset
+        raw, text, names = _sections(self.data)
+        # name, address, offset, size of the sections with contents that are loaded
+        self.sections = [(text(names, h[0]), h[3], h[4], h[5]) for h in raw if h[3] and h[5] and h[1] != NOBITS]
+
+    def offset(self, address):
+        """where an address of the memory stands in the file"""
+        return next(address - start + offset for start, stored, _, offset in self.parts if start <= address < start + stored)
 
     def bytes(self, address, n):
         """n bytes of the memory after loading, None outside of the program"""

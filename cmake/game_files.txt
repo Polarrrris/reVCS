@@ -458,7 +458,6 @@ renderer/ClearDepth.cpp
 renderer/Clouds.cpp
 renderer/Coronas.cpp
 renderer/Credits.cpp
-renderer/DebugText.cpp
 renderer/Draw.cpp
 renderer/EmpireHud.cpp
 renderer/Fluff.cpp
@@ -622,8 +621,6 @@ save/genericgamestorage.h
 save/memorycard.h
 skel/Skeleton.cpp
 skel/ps2/AudioDecoder.cpp
-skel/ps2/DmaCheck.cpp
-skel/ps2/GifCheck.cpp
 skel/ps2/IOPModules.cpp
 skel/ps2/Interrupts.cpp
 skel/ps2/MovieCallbacks.cpp

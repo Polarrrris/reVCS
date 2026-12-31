@@ -112,8 +112,6 @@ uint32 gMinLevelList = 256;  // 0x487010, shorter display lists are not kept
 int32 gFadeForever = false; // 0x487014, names of these ours: the two sectors are faded to and fro
 int32 gFadeSpeed = 6; // 0x487018
 
-// Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this
-// compiler build cannot be made to do that
 cWorldStream::cWorldStream()
 	: unk_10(0), m_levelSize(0), m_level(nil), m_levelBuffer(nil), m_interior(nil), mFade(0), m_swapsRequested(0),
 	  m_cancel(0), m_request(nil)

@@ -19,7 +19,7 @@ static const char *EmpireModelNames[NUM_EMPIRE_BUSINESSES][2 * NUM_EMPIRE_SIZES]
 	{ "eb_smug_1_a", "eb_smug_2_a", "eb_smug_3_a", "eb_smug_1_b", "eb_smug_2_b", "eb_smug_3_b" },
 	{ "eb_rob_1_a", "eb_rob_2_a", "eb_rob_3_a", "eb_rob_1_b", "eb_rob_2_b", "eb_rob_3_b" },
 };
-char unk_488110[] = "eb_cons_a"; // not used, name ours
+char gConstructionSiteModel[] = "eb_cons_a"; // 0x488110, name ours
 static const char *EmpireLodModelNames[NUM_EMPIRE_BUSINESSES][NUM_EMPIRE_SIZES] = {
 	// 488120
 	{ "", "", "" },
@@ -53,7 +53,7 @@ cEmpireManager::cEmpireManager() : m_numSites(0)
 		}
 	}
 	m_modelIndices[0] = -1;
-	CModelInfo::GetModelInfo("eb_cons_a", &m_modelIndices[0]);
+	CModelInfo::GetModelInfo(gConstructionSiteModel, &m_modelIndices[0]);
 
 	AddSite(CVector(-933.378f, -1102.33f, 13.828f), 0.0f, 0.0f, -1.0f, 7.54979e-08f);
 	AddSite(CVector(-1208.717f, -649.096f, 10.711f), 0.0f, 0.0f, -0.74865276f, 0.6629624f);

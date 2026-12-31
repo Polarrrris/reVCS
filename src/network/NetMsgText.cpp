@@ -468,7 +468,7 @@ IsModelIdHeli(lua_State *L)
 	return 1;
 }
 
-extern const luaL_reg gVehicleFunctions[] = {
+static const luaL_reg gVehicleFunctions[] = {
 	// 0x4C9380
 	{ "CreateVehicle", CreateVehicle },
 	{ "VehicleAdd3dMarker", VehicleAdd3dMarker },
@@ -725,7 +725,7 @@ extern const luaL_reg gTextSpriteMethods[] = {
 	{ nil, nil },
 };
 
-extern const luaL_reg gTextFunctions[] = {
+static const luaL_reg gTextFunctions[] = {
 	// 0x4C95C0
 	{ "PrintNow", PrintNow },
 	{ "TextSprite", TextSprite },

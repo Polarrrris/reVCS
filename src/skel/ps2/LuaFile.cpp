@@ -66,6 +66,13 @@ AddLuaFile(int32 id)
 	}
 }
 
+// Files of the disc have a version number
+static inline void
+AddFileVersion(char *path)
+{
+	strcat(path, ";1");
+}
+
 int32
 LuaFileOpen(const char *name, const char *mode, bool)
 {
@@ -93,7 +100,7 @@ LuaFileOpen(const char *name, const char *mode, bool)
 		} else {
 			strcpy(path, name);
 		}
-		strcat(path, ";1");
+		AddFileVersion(path);
 		for (p = path + 7; *p; p++) {
 			int32 c = *p;
 			c = (char)toupper(c);

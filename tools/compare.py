@@ -29,6 +29,7 @@ PROGRAM_SHA256 = "3b43be57d60a29df35e41504d67bbf728d5ce2fc5aab6bbf928cbbc5963fe5
 # -g: the labels of the source lines decide where the assembler puts nops. -fforce-link-once: with -g too, inline
 # functions get sections of their own; the linker put them behind the code of all files, at 0x46F8C0
 FLAGS = "-O2 -g -fforce-link-once -G0 -ffast-math -fno-exceptions -fno-rtti -fopt-stack -fno-static-dtors -fvtable-thunks".split()
+C_FLAGS = "-O2 -g -G0 -ffast-math -fopt-stack".split()
 INITIALISER = (
     "__static_initialization_and_destruction_0"  # GCC's name for the function that sets up the globals of a file
 )
@@ -55,7 +56,7 @@ WIDTH = {
     62: 16,
 }
 
-# the original itself has an odd address here: the function passes AudioManager + 0x10000
+# the original itself has an odd address here: the function passes AudioManager + 0x10000 (a fault of its linker)
 ODD = {("DisplayRadioStationName__13cMusicManager", "AudioManager"): 0x524A90}
 
 Result = collections.namedtuple("Result", "file error functions references definitions problems others")
@@ -67,14 +68,15 @@ Result = collections.namedtuple("Result", "file error functions references defin
 def compile_file(source, folders, count, work):
     """source -> object file, by the steps of the original: preprocessor, compiler, assembler"""
     include = [x for f in folders for x in ("-I", f)]
-    r = subprocess.run(
-        ["cpp", "-nostdinc", *include, "-x", "c++", source, work + "/a.ii"], capture_output=True, text=True
-    )
+    c = source.endswith(".c")
+    language = ["-x", "c", "-std=gnu89", "-undef"] if c else ["-x", "c++"]
+    r = subprocess.run(["cpp", "-nostdinc", *include, *language, source, work + "/a.ii"], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr)
     wibo = LOCAL + "/wibo"
     r = subprocess.run(
-        [wibo, LOCAL + "/cc1plus-%d.exe" % count, *FLAGS, "-quiet", "a.ii", "-o", "a.s"],
+        [wibo, LOCAL + ("/cc1.exe" if c else "/cc1plus-%d.exe" % count), *(C_FLAGS if c else FLAGS), "-quiet"]
+        + ["a.ii", "-o", "a.s"],
         cwd=work,
         capture_output=True,
         text=True,
@@ -475,6 +477,34 @@ def over_all(results, program, table):
     return problems
 
 
+def read_program(path):
+    """The bytes of the executable, if it is the right one"""
+    if not os.path.exists(LOCAL + "/wibo"):
+        sys.exit("first: tools/setup.py")
+    with open(path, "rb") as f:
+        data = f.read()
+    if hashlib.sha256(data).hexdigest() != PROGRAM_SHA256:
+        sys.exit("%s is not SLUS_215.90 of the American version" % path)
+    return data
+
+
+def read_lists():
+    """name -> source file, folders of all files, files of register_count_64.txt, file -> functions of functions.csv"""
+    listed = []
+    for name in ("/cmake/game_files.txt", "/tools/not_built.txt"):
+        with open(ROOT + name) as f:
+            listed += [ROOT + "/src/" + l.strip() for l in f if l.strip() and l[0] != "#"]
+    folders = sorted({os.path.dirname(f) for f in listed})
+    sources = {os.path.splitext(os.path.basename(f))[0]: f for f in listed if f.endswith((".cpp", ".c"))}
+    with open(HERE + "/register_count_64.txt") as f:
+        count_64 = {l.strip() for l in f}
+    tables = collections.defaultdict(dict)
+    with open(HERE + "/functions.csv") as f:
+        for r in csv.DictReader(f):
+            tables[r["file"]][r["name"]] = int(r["address"], 16), int(r["instructions"])
+    return sources, folders, count_64, tables
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("program")
@@ -492,23 +522,8 @@ def main():
         help="show up to N different instructions of every function (names of the instructions: with the Python package capstone)",
     )
     a = p.parse_args()
-    if not os.path.exists(LOCAL + "/wibo"):
-        sys.exit("first: tools/setup.py")
-    if hashlib.sha256(open(a.program, "rb").read()).hexdigest() != PROGRAM_SHA256:
-        sys.exit("%s is not SLUS_215.90 of the American version" % a.program)
-
-    listed = []
-    for name in ("/cmake/game_files.txt", "/tools/not_built.txt"):
-        with open(ROOT + name) as f:
-            listed += [ROOT + "/src/" + l.strip() for l in f if l.strip() and l[0] != "#"]
-    folders = sorted({os.path.dirname(f) for f in listed})
-    sources = {os.path.basename(f)[:-4]: f for f in listed if f.endswith(".cpp")}
-    with open(HERE + "/register_count_64.txt") as f:
-        count_64 = {l.strip() for l in f}
-    tables = collections.defaultdict(dict)
-    with open(HERE + "/functions.csv") as f:
-        for r in csv.DictReader(f):
-            tables[r["file"]][r["name"]] = int(r["address"], 16), int(r["instructions"])
+    read_program(a.program)
+    sources, folders, count_64, tables = read_lists()
     names = a.files or sorted(sources)
     for n in names:
         if n not in sources:

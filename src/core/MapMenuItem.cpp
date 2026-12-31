@@ -509,8 +509,6 @@ cMapMenuItem::DrawCross()
 	CSprite2d::DrawRect(CRect(x - 1.0f, 0.0f, x + 1.0f, 401.0f), CRGBA(255, 139, 194, 180), true);
 }
 
-// Not identical: the original reads an 8-byte struct that is passed by value as two words (lwu, lwu, dsll32, or); this
-// compiler build cannot be made to do that
 void
 cMapMenuItem::DrawLegend()
 {

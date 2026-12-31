@@ -876,7 +876,7 @@ MainMemoryAllocate(uint32 size)
 	return cMainMemoryManager::Instance()->Allocate(size);
 } // 0x150EF8
 // 0x150F30, as memalign
-void *
+extern "C" void *
 MainMemoryAllocateAligned2(uint32 alignment, uint32 size)
 {
 	return cMainMemoryManager::Instance()->AllocateAligned(size, alignment);
@@ -903,7 +903,7 @@ ZlibAllocate(void *opaque, uint32 num, uint32 size)
 {
 	return MainMemoryAllocateCleared(num, size);
 } // 0x150FC8
-void
+extern "C" void
 MainMemoryFree2(void *p)
 {
 	cMainMemoryManager::Instance()->Free(p);

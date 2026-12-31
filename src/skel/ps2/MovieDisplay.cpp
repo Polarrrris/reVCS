@@ -20,8 +20,8 @@ enum {
 #define VRAM_MOVIE 0x1B00
 #define VRAM_MOVIE_WIDTH 12
 
-void *MainMemoryAllocateAligned2(uint32 alignment, uint32 size);
-void MainMemoryFree2(void *p);
+extern "C" void *MainMemoryAllocateAligned2(uint32 alignment, uint32 size);
+extern "C" void MainMemoryFree2(void *p);
 struct sGifTagWords {
 	uint64 value, registers;
 };
