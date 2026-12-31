@@ -23,7 +23,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: tools/local
-          key: compiler-${{ hashFiles('tools/setup.py') }}
+          key: compiler-${{ hashFiles('tools/setup.py', 'tools/compiler.patch') }}
       - if: steps.compiler.outputs.cache-hit != 'true'
-        run: python3 tools/setup.py
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy bison gcc-multilib
+          python3 tools/setup.py
       - run: python3 tools/join.py

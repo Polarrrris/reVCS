@@ -75,9 +75,17 @@ def compile_file(source, folders, count, work):
     if r.returncode:
         raise RuntimeError(r.stderr)
     wibo = LOCAL + "/wibo"
+    built = os.path.exists(LOCAL + "/ps2eeas")  # from source, or the Windows programs: setup.py
+    if built:
+        compiler = [LOCAL + "/cc1"] if c else [LOCAL + "/cc1plus"]
+        if c or count == 64:
+            compiler.append("-floop-registers-64")
+        assembler = [LOCAL + "/ps2eeas"]
+    else:
+        compiler = [wibo, LOCAL + ("/cc1.exe" if c else "/cc1plus-%d.exe" % count)]
+        assembler = [wibo, LOCAL + "/Ps2EeAs.exe"]
     r = subprocess.run(
-        [wibo, LOCAL + ("/cc1.exe" if c else "/cc1plus-%d.exe" % count), *(C_FLAGS if c else FLAGS), "-quiet"]
-        + ["a.ii", "-o", "a.s"],
+        [*compiler, *(C_FLAGS if c else FLAGS), "-quiet", "a.ii", "-o", "a.s"],
         cwd=work,
         capture_output=True,
         text=True,
@@ -85,14 +93,15 @@ def compile_file(source, folders, count, work):
     )
     if r.returncode:
         raise RuntimeError(r.stdout + r.stderr)
-    with open(work + "/a.s", encoding="latin1") as f:
-        assembly = stackframe.rewrite(f.read())
-    with open(work + "/a.s", "w", encoding="latin1") as f:
-        f.write(assembly)
+    if not built:
+        with open(work + "/a.s", encoding="latin1") as f:
+            assembly = stackframe.rewrite(f.read())
+        with open(work + "/a.s", "w", encoding="latin1") as f:
+            f.write(assembly)
     for _ in range(3):  # the assembler hangs now and then in wibo
         try:
             r = subprocess.run(
-                [wibo, LOCAL + "/Ps2EeAs.exe", "-G0", "-o", "a.o", "a.s"],
+                [*assembler, "-G0", "-o", "a.o", "a.s"],
                 cwd=work,
                 capture_output=True,
                 text=True,
@@ -479,7 +488,7 @@ def over_all(results, program, table):
 
 
 def need_compiler():
-    if not os.path.exists(LOCAL + "/wibo"):
+    if not os.path.exists(LOCAL + "/ps2eeas") and not os.path.exists(LOCAL + "/wibo"):
         sys.exit("first: tools/setup.py")
 
 

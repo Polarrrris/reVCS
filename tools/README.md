@@ -1,9 +1,9 @@
 # Comparing the source with the original program
 
-`compare.py` compiles the files of the game with the PS2 compiler of that time and compares every function with the executable of the disc. `join.py` puts all of them together into the whole executable. You need Linux on x86-64, Python 3.8 or newer, GCC's `cpp`, and `SLUS_215.90` from your own copy of the American version.
+`compare.py` compiles the files of the game with the PS2 compiler of that time, built from source, and compares every function with the executable of the disc. `join.py` puts all of them together into the whole executable. You need Linux on x86-64, Python 3.8 or newer, and `SLUS_215.90` from your own copy of the American version. Building the compiler needs Git, Make, Bison and a GCC for C and C++ that can also build 32-bit programs: `sudo apt install git make bison g++ gcc-multilib` on Debian and Ubuntu.
 
 ```sh
-tools/setup.py                               # once: downloads compilers, assembler and wibo to tools/local
+tools/setup.py                               # once: builds compiler and assembler in tools/local, 1 to 5 minutes
 tools/compare.py path/to/SLUS_215.90         # everything, well under a minute
 tools/compare.py path/to/SLUS_215.90 Ped -v  # one file, with the instructions that differ
 tools/join.py path/to/SLUS_215.90            # the whole executable, byte by byte
@@ -86,18 +86,24 @@ Beside its main processor the PS2 has two vector units with instructions of thei
 
 ## The compiler
 
-The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. Build 1.36 is the nearest one we know of. It differs in five things, and `setup.py` and `stackframe.py` make up for them. The last column says how many functions were not the same without the change:
+The game was built with a build of GCC 2.95.3 for the PS2 that we don't have. SN Systems' build 1.36 is the nearest one we know of. Joseph DiGiovanni has reconstructed its source ([ps2-gcc](https://github.com/Joseph-DiGiovanni/ps2-gcc)) and written an assembler that follows SN's ([ps2eeas](https://github.com/Joseph-DiGiovanni/ps2eeas)). `setup.py` downloads one fixed commit of each, applies `compiler.patch` to the compiler and builds both as Linux programs. The assembler stays as it is: it already fills short loops with `nop`s like the one of the game.
 
-| Difference | Where it is changed | Functions |
+The patch makes up for five differences between build 1.36 and the compiler of the game. The last column says how many functions were not the same without the change:
+
+| Difference | Where | Functions |
 |---|---|---|
-| One rule about which memory accesses may touch the same variable (a plain variable and a structure whose address changes) is not used | `cc1plus.exe`, 3 bytes | 415 |
-| Functions with arguments on the stack save registers with 16 bytes each and not 8 | `stackframe.py`, in the assembly text | 50 |
-| Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` are compiled without this change; why the game has both is not known | `cc1plus.exe`, 6 bytes | 9, and 8 in those files with it |
-| A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `cc1plus.exe`, 1 byte | 5 |
-| Two equal constants of different width (a byte and a word, for example) are not moved out of a loop as one | `cc1plus.exe`, 5 bytes | 2 |
+| One rule about which memory accesses may touch the same variable (a plain variable and a structure whose address changes) is not used | `alias.c` | 415 |
+| Functions with arguments on the stack save registers with 16 bytes each and not 8 | `mips.c` | 50 |
+| Constants are moved out of loops a little less often, as if one register fewer were free. The files in `register_count_64.txt` and the nine files in C are compiled without this change (`-floop-registers-64`); why the game has both is not known | `loop.c` | 9, and 8 in those files with it |
+| A structure of 8 bytes that is only aligned to 4 is loaded in two halves | `mips.md` | 5 |
+| Two equal constants of different width (a byte and a word, for example) are not moved out of a loop as one | `loop.c` | 2 |
 
-The C compiler of the same build, for the nine files in C, gets the first and the last change (`cc1.exe`, 8 bytes).
+These changes are what the code of the game shows, not SN's own source, which we don't have. The patch also corrects one place in `mips.c` that used a value of the function before.
 
-The assembler (ps2eeas 1.9.25.758) differs in one thing: it fills short loops with `nop`s up to 6 instructions before the delay slot, the original one up to 5. `setup.py` changes 2 bytes of `Ps2EeAs.exe` for it. The game was compiled with `-g`; without it 517 functions have their `nop`s at other places. `-fforce-link-once` gives each inline function and each function of a template that is needed on its own a section of its own, also with `-g`; the linker kept one copy of each and put these 669 functions behind the code of all files, at 0x46F8C0. Their file in `functions.csv` is the first one that contains them.
+The game was compiled with `-g`; without it 517 functions have their `nop`s at other places. `-fforce-link-once` gives each inline function and each function of a template that is needed on its own a section of its own, also with `-g`; the linker kept one copy of each and put these 669 functions behind the code of all files, at 0x46F8C0. Their file in `functions.csv` is the first one that contains them.
 
-The repository contains no part of the compiler and none of the game.
+### With the programs of that time
+
+`tools/setup.py --binaries` takes SN's own Windows programs instead and gives the same result. It downloads them and `wibo`, which runs them on Linux, and makes the same changes in a few bytes of the programs, except for the saved registers: `stackframe.py` changes those in the assembly text. SN's assembler (ps2eeas 1.9.25.758) fills short loops with `nop`s up to 6 instructions before the delay slot, the one of the game up to 5, so 2 bytes of it are changed too. `tools/setup.py` without the option goes back to the programs built from source.
+
+The repository contains none of the game, and of the compiler only the patch, which is under the GPL like GCC itself.

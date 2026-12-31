@@ -1,4 +1,5 @@
-"""Rewrites the stack frames of functions that take arguments on the stack.
+"""Rewrites the stack frames of functions that take arguments on the stack. Only for setup.py --binaries: the compiler
+built from source does it itself.
 
 The compiler of the game saves s0-s7 and fp with sq/lq (16 bytes) instead of sd/ld (8 bytes) in every function with
 arguments on the stack; the build that is left does not. The layout, measured in the original program:
