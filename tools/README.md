@@ -33,6 +33,24 @@ Lua is compiled as C++, zlib as C, like in the original. `src/lua/README.md` and
 
 `functions.csv` holds address, number of instructions, file and name (as GCC 2.95 writes it) of each function. The names of files follow GTA III and Vice City where the executable doesn't show them.
 
+### Where the names come from
+
+The executable contains no list of its functions. `names.csv` says for each of them where the name in this source comes from:
+
+| `source` | Functions | Meaning |
+|---|---|---|
+| `LCS` | 3,508 | The Android version of Liberty City Stories, the game before this one on the same engine, still has the names of its functions with class and parameters. Ours has the same class and name there, or a class that it is derived from (`note`) |
+| `LCS, other class` | 65 | The same, but there the function belongs to another class (`note`) |
+| `executable` | 195 | The name stands in this game: nearly all are names under which the scripts of the network game call the function, two are from error messages |
+| `library` | 771 | Lua, zlib, TinyXML and STLport, from their public source |
+| `reVC` | 865 | From re3/reVC. 756 of them are script commands, whose names were known from GTA III and Vice City |
+| `Sanny Builder` | 256 | Script commands, named by the community |
+| `compiler` | 137 | Made or named by the compiler |
+| `ours` | 3,415 | Named by us after what the function does. The original name is not known |
+| `none` | 98 | No name yet, only the address |
+
+`class` says the same for the name of the class; constructors and destructors are named after it. An original name says what the programmers called a function, but that it belongs to this one is our conclusion from the code: "other parameters there" marks where the parameters are not those of Liberty City Stories. Names of variables and members are not listed.
+
 Every source file is one piece of the executable without gaps, and its functions stand in the order of their addresses. Three things show where a file of the original ended: the function that initialises its global variables is always the last one, the order of its constants is that of its functions, and the linker sorts inline functions by the first file that uses them. Where neighbouring files leave no such trace, the border is a judgement of ours. Inline functions lie behind the code of all files; their order is right for 601 of 669 so far; the others depend on inline functions that the linker removed.
 
 Variables stand in the order of the original too, file by file. The compiler writes a variable with a first value where it is defined, and the variables without one at the end of the file, in the order in which they are first declared: that is why some files declare a variable with `extern` far above its definition. A variable called `unk_` and its address, with the note `not used`, is there because the executable has it at this place and nothing reads it. A few files contain only variables. What is still unknown is some bytes between the variables of two files, about 1,000 of them in the area of the first values.

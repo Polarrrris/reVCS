@@ -586,6 +586,12 @@ def main():
         for n in sorted(others):
             print("NOT IN TABLE", n)
     print("%d functions of the source are not in functions.csv" % len(others))
+    tables = []
+    for name, column in ("functions.csv", "name"), ("names.csv", "function"):
+        with open(os.path.join(HERE, name), newline="") as f:
+            tables.append({(r["address"], r[column]) for r in csv.DictReader(f)})
+    if tables[0] != tables[1]:
+        print("names.csv is out of date: %d entries differ from functions.csv" % len(tables[0] ^ tables[1]))
     print("%d differences in addresses and data" % len(problems))
     sys.exit(bad or bool(problems))
 
