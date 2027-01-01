@@ -63,7 +63,8 @@ void WindowInit();
 // window was closed
 void WindowPicture();
 void WindowExit(); // before the program ends
-bool WindowPad(int port, sPadState *state); // keyboard, mouse and game controllers as one pad. false: nothing there
+// keyboard, mouse and game controllers as one pad. again: as the last time. false: nothing there
+bool WindowPad(int port, sPadState *state, bool again);
 unsigned short WindowControllers(); // buttons held on the game controllers alone
 void WindowShake(int port, bool small, unsigned char large); // the two motors of the pad
 unsigned long long WindowClock(); // real time in cycles, from any start

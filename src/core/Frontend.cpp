@@ -676,7 +676,7 @@ cMenu::LoadTextures()
 	AddPage("CtrlPg");
 	AddPage("AudPg");
 	AddPage("DspPg_US");
-	REPLAY(for (int32 i = 0; i < NUM_GRAPHICS_PAGES; i++) if (cMenuPage *own = MakeOwnPage(i)) m_pages.push_back(own);)
+	REPLAY(for (int32 i = 0; i < NUM_OWN_PAGES; i++) if (cMenuPage *own = MakeOwnPage(i)) m_pages.push_back(own);)
 	AddPage("CtrlPgW");
 	AddPage("MC1", "MCLdGS");
 	AddPage("MC1", "MCSNG");

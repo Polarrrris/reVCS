@@ -54,7 +54,9 @@ mkdir -p ~/reVCS/saves
 VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves RW_VK_CACHE_DIR=~/reVCS/cache build/reVCS
 ```
 
-Controllers work through SDL2; keyboard and mouse are laid out as in the PC version of Vice City. Alt + Enter switches to full screen.
+Controllers work through SDL2. Alt + Enter switches to full screen.
+
+Keyboard and mouse are laid out as in the PC version of Vice City. The mouse turns the view and aims by itself, not as a copy of the right stick, and it works in the menu: click, wheel, right button to go back; on the map it moves and enlarges, and a click sets the marker. The texts of the game name your keys and not the buttons of the PS2 as soon as you use the keyboard. Controls, KEYBOARD AND MOUSE in the pause menu has the sensitivity, the direction, the way of aiming and all keys. The keys are kept in `keys.txt` beside the saves, which can be edited too: up to three for each action.
 
 The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, the frame rate, the scaling, the shaders, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
@@ -75,6 +77,9 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `colours16bit` | `VCS_COLOURS16BIT` | 16 bit colours with dithering |
 | `sharpscaling` | `VCS_SHARPSCALING` | hard pixels when a smaller picture is enlarged |
 | `fullscreen` | `VCS_FULLSCREEN` | |
+| `mousesensitivity` | `VCS_MOUSESENSITIVITY` | percent |
+| `mouseinvert` | `VCS_MOUSEINVERT` | on: the mouse forward looks down |
+| `mouseaim` | `VCS_MOUSEAIM` | on: the mouse aims freely with every weapon that can be aimed. Off: the sight locks on to a person, as with a controller |
 | `simpleshaders` | `VCS_SIMPLE` | the short way of drawing, for handhelds; from the next start |
 
 ## Folders
@@ -89,7 +94,7 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `src/rsl/vu`, `src/math/VuCollision.dsm` | Programs of the vector units in assembly language, as in the original, only for the comparison |
 | `src/lua`, `src/zlib` | Lua 5.0.2 and zlib 1.2.2 as in the original, only for the comparison |
 | `src/skel` | window, input, sound, files and memory card for the PC |
-| `src/extras` | settings of the PC version |
+| `src/extras` | settings, menu pages and mouse of the PC version |
 | `pc/` | small helpers for the build: floating point as on the PS2 |
 | `vendor/` | librw and glslang |
 

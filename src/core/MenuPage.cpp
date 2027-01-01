@@ -7,6 +7,7 @@
 #include "preferences.h"
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
+#include "../extras/menupointer.h"
 #endif
 
 static inline const char *
@@ -93,6 +94,7 @@ void
 cMenuPage::HandleInput()
 {
 	int32 input;
+	REPLAY(if (HandlePointer(this)) return;)
 	if (!cMenu::Instance()->GetInput(&input))
 		m_bButtonDown = false;
 	else if (!m_bButtonDown) {

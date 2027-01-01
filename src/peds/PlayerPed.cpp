@@ -28,6 +28,9 @@
 #include "particle.h"
 #include "script.h"
 #include "carctrl.h"
+#ifdef LCS_LIBRW
+#include "../extras/mouselook.h"
+#endif
 #include "radar.h"
 #include "waterlevel.h"
 #include "pointlights.h"
@@ -1389,6 +1392,7 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 	cameraMat.Translate(camOffset);
 	Invert(cameraMat, invCamera);
 
+	REPLAY(MouseMovesTarget(this, camPos, minAngle, maxAngle);)
 	aimPos = m_pFreeAimTarget->GetPosition();
 
 	// up and down: the height changes with the distance, the angle against the axis of the player stays between the two
@@ -2517,6 +2521,7 @@ CPlayerPed::StartFreeAim()
 	unk_788 = -1;
 	m_bFreeAim = true;
 	m_pFreeAimTarget->SetPosition(GetInitialFreeAimPosition());
+	REPLAY(MouseBeginsAiming(this);)
 	CVector dist =
 		m_pFreeAimTarget->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].GetFreeAimPositionAbovePlayer(this);
 	float targetAngle = CGeneral::GetAngleBetweenPoints(dist.x, dist.y, 0.0f, 0.0f);

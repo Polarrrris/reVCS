@@ -18,6 +18,9 @@
 #include "waterlevel.h"
 #include "ZoneCull.h"
 #include "preferences.h"
+#ifdef LCS_LIBRW
+#include "../extras/mouselook.h"
+#endif
 
 #define MS(t) (uint32)((t) * 1000.0f)
 
@@ -831,6 +834,7 @@ CCam::Process_1stPerson(const CVector &cameraTarget, float targetOrientation, fl
 		AlphaInput = a * FOV;
 		Beta += BetaInput;
 		Alpha += AlphaInput;
+		REPLAY(MouseTurns(FOV, &Beta, &Alpha);)
 		Beta = CGeneral::LimitRadianAngle(Beta);
 		if (Beta < 0.0f)
 			Beta += TWOPI;
@@ -1245,6 +1249,7 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 			else
 				Beta = ((CPed *)CamTargetEntity)->m_fRotationCur + HALFPI;
 			Alpha = 0.0f;
+			REPLAY(if (!isAttached) TakeMouseView(VIEW_WALKING | VIEW_AIMING, &Beta, &Alpha);)
 			m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fRotationCur + HALFPI;
 			ResetStatics = false;
 			m_bCollisionChecksOn = true;
@@ -1324,6 +1329,7 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 		AlphaSpeed = Damping * AlphaSpeed + (1.0f - Damping) * AlphaInput * SpeedInput;
 		Beta += BetaSpeed;
 		Alpha += AlphaSpeed;
+		REPLAY(MouseTurns(FOV, &Beta, &Alpha);)
 
 		if (!isAttached) {
 			Beta = CGeneral::LimitRadianAngle(Beta);
@@ -1444,6 +1450,7 @@ CCam::Process_M16_1stPerson(const CVector &cameraTarget, float, float, float)
 	ShrinkCamUntilItFits(0.1f);
 	Front = target - Source;
 	Front.Normalise();
+	REPLAY(SeeMouseView(VIEW_AIMING, Front);)
 	GetVectorsReadyForRsl();
 }
 
@@ -1937,6 +1944,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 			LockPos = f * LockPos + (1.0f - f) * AimPos;
 		}
 
+		REPLAY(const bool AtOnce = IsMouseUsed() && ((CPlayerPed *)player)->GetFreeAim(); if (AtOnce) LockPos = AimPos;)
 		CVector ToTarget = LockPos - TargetCoors;
 		float TargetBeta = ToTarget.Heading();
 		TargetBeta -= HALFPI;
@@ -1965,6 +1973,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		float Delta;
 		if (ResetStatics)
 			Speed = 1000.0f;
+		REPLAY(if (AtOnce) Speed = 1000.0f;)
 
 		Delta = TargetAlpha - Alpha;
 		if (Abs(Delta) < Speed)
@@ -2006,6 +2015,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		AlphaSpeed = Damping * AlphaSpeed + (1.0f - Damping) * AlphaSpeedInput;
 		Beta += BetaSpeed;
 		Alpha += AlphaSpeed;
+		REPLAY(MouseTurns(FOV, &Beta, &Alpha);)
 	}
 
 	Beta = CGeneral::LimitRadianAngle(Beta);
@@ -2026,6 +2036,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		Dist += gAimCamData[type].distAlpha * Cos(Alpha);
 
 	Front = CVector(-Cos(Beta) * Cos(Alpha), -Sin(Beta) * Cos(Alpha), Sin(Alpha));
+	REPLAY(SeeMouseView(VIEW_AIMING, Front);)
 	Source = TargetCoors - Dist * Front;
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
 
@@ -2186,6 +2197,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 	if (pad->NewState.LeftShoulder1 ||
 		(int16)Abs(pad->NewState.RightStickX) + (int16)Abs(pad->NewState.RightStickY) > 0)
 		StickMoved = true;
+	REPLAY(if (IsMouseUsed()) StickMoved = true;)
 	bool Moving = player->m_vecMoveSpeed.Magnitude() > 0.0f ? true : false;
 
 	if (!StickMoved && gFollowPedAvoidTimer == 0) {
@@ -2287,6 +2299,12 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		if (!TheCamera.m_bJustCameOutOfGarage)
 			Alpha = -AlphaOver;
 	}
+#ifdef LCS_LIBRW
+	if (ResetStatics && !TheCamera.m_bCamDirectlyBehind && !TheCamera.m_bCamDirectlyInFront &&
+		TakeMouseView(VIEW_AIMING, &Beta, &Alpha))
+		Beta += PI;
+	const float OldBeta = Beta, OldAlpha = Alpha;
+#endif
 
 	Front = TargetCoors - m_aTargetHistoryPos[0];
 	Front.Normalise();
@@ -2442,6 +2460,22 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 		AlphaSpeed = 0.0f;
 	}
 
+#ifdef LCS_LIBRW
+	// with the mouse the camera stays where the player has turned it, also while he walks
+	if (IsMouseUsed() && HasMouseMoved() && !pad->ForceCameraBehindPlayer())
+		gFollowPedGoBehind = false;
+	if (IsMouseUsed() && !gFollowPedGoBehind && pad->LookAroundLeftRight() == 0 && pad->LookAroundUpDown() == 0) {
+		Beta = OldBeta;
+		Alpha = OldAlpha;
+		MouseTurns(FOV, &Beta, &Alpha);
+		Beta = CGeneral::LimitRadianAngle(Beta);
+		if (Beta < 0.0f)
+			Beta += TWOPI;
+		Alpha = Clamp(Alpha, -AlphaMin, AlphaMax);
+		TargetAlpha = Alpha;
+		AlphaSpeed = BetaSpeed = 0.0f;
+	}
+#endif
 	if (Abs(gFollowPedLastAlpha - Alpha) < 0.0001f)
 		Alpha = gFollowPedLastAlpha;
 	gFollowPedLastAlpha = Alpha;
@@ -2450,6 +2484,7 @@ CCam::Process_FollowPed_SA(const CVector &cameraTarget, float, float, float)
 	gFollowPedLastBeta = Beta;
 
 	Front = CVector(-Cos(Beta) * Cos(Alpha), -Sin(Beta) * Cos(Alpha), Sin(Alpha));
+	REPLAY(SeeMouseView(VIEW_WALKING, Front);)
 	GetVectorsReadyForRsl();
 	TheCamera.m_bCamDirectlyBehind = false;
 	TheCamera.m_bCamDirectlyInFront = false;
@@ -2652,6 +2687,7 @@ CCam::Process_FollowCar_SA(const CVector &cameraTarget, float, float, float)
 		if (!TheCamera.m_bJustCameOutOfGarage)
 			Alpha = -AlphaOver;
 	}
+	REPLAY(const float OldBeta = Beta, OldAlpha = Alpha;)
 
 	Front = TargetCoors - m_aTargetHistoryPos[0];
 	Front.Normalise();
@@ -2828,6 +2864,19 @@ CCam::Process_FollowCar_SA(const CVector &cameraTarget, float, float, float)
 		AlphaSpeed = 0.0f;
 	}
 
+#ifdef LCS_LIBRW
+	if (DoesMouseHoldCarCamera() && DirectionWasLooking == LOOKING_FORWARD) {
+		Beta = OldBeta;
+		Alpha = OldAlpha;
+		MouseTurns(FOV, &Beta, &Alpha);
+		Beta = CGeneral::LimitRadianAngle(Beta);
+		if (Beta < 0.0f)
+			Beta += TWOPI;
+		Alpha = Clamp(Alpha, -gFollowCarData[index].alphaMin, AlphaMax);
+		TargetAlpha = Alpha;
+		AlphaSpeed = BetaSpeed = 0.0f;
+	}
+#endif
 	if (car->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI && car->GetHeightAboveGroundOrWater() < 1.5f &&
 		Alpha > 0.18f) {
 		Alpha = 0.18f;

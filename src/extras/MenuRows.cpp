@@ -1,16 +1,22 @@
 // The pages "GRAPHICS" and "PS2 GRAPHICS", like that of reVC: what the PC program lets the player choose about the
-// picture. The PS2 has nothing like it. The pages are files of the disc and stay as they are; (In this folder and not
-// in fakersl: the game frees the rows, so they have to come from its heap.) ours take the place, the letters and the
-// colours of their rows from the page for the display, which gets two rows that lead to them
+// picture; "KEYBOARD AND MOUSE" and the pages with the keys. The PS2 has nothing like it. The pages are files of the
+// disc and stay as they are; (In this folder and not in fakersl: the game frees the rows, so they have to come from its
+// heap.) ours take the place, the letters and the colours of their rows from the page for the display, which gets two
+// rows that lead to them, that for the controller gets one
 #include "menupage.h"
 #include "menuitem.h"
 #include "menu.h"
 #include "preferences.h"
 #include "dmaudio.h"
+#include "font.h"
+#include "text.h"
 #include "settings.h"
 #include "menurows.h"
+#include "keyrows.h"
+#include "../skel/keys.h"
 
-static const char DISPLAY[] = "DISPLAY_PAGE", LAST[] = "screen_pos_MI";
+static const char DISPLAY[] = "DISPLAY_PAGE", LAST[] = "screen_pos_MI", CONTROLS[] = "CONTROLS_PAGE",
+				  VIBRATION[] = "VibrationMode";
 
 class cOwnMenuItem : public cMultiStateMenuItem {
 public:
@@ -28,12 +34,44 @@ public:
 		}
 	}
 
+	// two names of keys can be longer than their place
+	void DrawFittingChoice(const CRGBA &colour)
+	{
+		const float normal = m_fontScale;
+		uint16 *text = CText::GetInstance()->Get(m_choices[m_choice].c_str());
+		const cTextRect rect(m_x, m_y, m_x + m_width, m_y + m_height);
+		for (SetTextState(); m_fontScale > normal * 0.6f && CFont::GetNumberLines(text, m_x, rect, true) > 1;
+			SetTextState())
+			m_fontScale -= normal * 0.05f;
+		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
+		DrawChoice();
+		m_fontScale = normal;
+	}
+	virtual void Draw()
+	{
+		cMenuItem::Draw();
+		DrawFittingChoice(m_colour);
+	}
+	virtual void DrawFocused()
+	{
+		cMenuItem::DrawFocused();
+		DrawFittingChoice(m_focusColour);
+	}
+
 	virtual void HandleInput(int32 input)
 	{
 		if (m_option == OWN_ORIGINAL && input == TRIGGER_OK_PRESSED) {
 			LikeTheOriginal();
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 			cMenu::Instance()->GetPageWithFocus()->UpdateValues();
+			return;
+		}
+		if (input == TRIGGER_OK_PRESSED && (m_option == OWN_STANDARDKEYS || m_option >= OWN_KEY)) {
+			if (m_option == OWN_STANDARDKEYS)
+				KeysStandard();
+			else
+				KeysWait(m_option - OWN_KEY);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 			return;
 		}
 		cMultiStateMenuItem::HandleInput(input);
@@ -75,14 +113,38 @@ FindRow(cMenuPage *page, const char *name)
 }
 
 static const char *
-RowOfPage(int32 page)
+RowName(int32 page, int32 i)
 {
-	return page == PAGE_GRAPHICS ? "graphics_MI" : "ps2_graphics_MI";
+	static char names[NUM_OWN_PAGES][MAX_GRAPHICS_ROWS][16];
+	char *name = names[page][i];
+	if (name[0] == 0)
+		sprintf(name, "own_row_%d_%d", page, i);
+	return name;
 }
+
 static const char *
 NameOfPage(int32 page)
 {
-	return page == PAGE_GRAPHICS ? "GRAPHICS_PAGE" : "PS2_GRAPHICS_PAGE";
+	static const char *const names[NUM_OWN_PAGES] = { "GRAPHICS_PAGE", "PS2_GRAPHICS_PAGE", "MOUSE_PAGE", "KEYS_PAGE_0",
+		"KEYS_PAGE_1", "KEYS_PAGE_2", "KEYS_PAGE_3" };
+	return names[page];
+}
+static const char *
+ParentOfPage(int32 page)
+{
+	return page < NUM_GRAPHICS_PAGES ? DISPLAY : page == PAGE_MOUSE ? CONTROLS : NameOfPage(PAGE_MOUSE);
+}
+static const char *
+RowOfPage(int32 page) // there
+{
+	static const char *const names[] = { "graphics_MI", "ps2_graphics_MI", "mouse_MI" };
+	if (page < PAGE_KEYS)
+		return names[page];
+	const sGraphicsPage &mouse = GetOwnPage(PAGE_MOUSE);
+	int32 i = 0;
+	while (i < mouse.num - 1 && mouse.rows[i].option != OWN_LINK + page)
+		i++;
+	return RowName(PAGE_MOUSE, i);
 }
 
 static void
@@ -106,6 +168,42 @@ GoUpAndDown(cMenuItem *item, const char *up, const char *down)
 	Go(item, TRIGGER_DOWN_PRESSED, ACTION_HIGHLIGHT_ELEMENT_BY_NAME, down);
 }
 
+static cMultiStateMenuItem *
+MakeEntry(int32 which, const cMultiStateMenuItem *like)
+{
+	cMultiStateMenuItem *entry = new cMultiStateMenuItem;
+	CopyLook(entry, like);
+	entry->m_name = _STL::string(RowOfPage(which));
+	entry->m_numChoices = 1;
+	entry->m_choices.push_back(_STL::string(GetOwnPage(which).entry));
+	Go(entry, TRIGGER_OK_PRESSED, ACTION_SET_ACTIVE_PAGE, NameOfPage(which));
+	Go(entry, TRIGGER_CANCEL_PRESSED, ACTION_FOCUS_TO_MASTER_PAGE, "");
+	return entry;
+}
+
+// Below the other rows, above the picture of the controller
+static void
+AddMouseRow(cMenuPage *page)
+{
+	enum { SPACING = 13 };
+	static const char *const others[] = { "Config_MI", "Controller_Display_MI", "Invert_MI", VIBRATION };
+	cMultiStateMenuItem *rows[ARRAY_SIZE(others)];
+	for (uint32 i = 0; i < ARRAY_SIZE(others); i++)
+		if ((rows[i] = FindRow(page, others[i])) == nil)
+			return;
+	const char *name = RowOfPage(PAGE_MOUSE);
+	cMultiStateMenuItem *entry = MakeEntry(PAGE_MOUSE, rows[3]);
+	entry->m_x = 0;
+	entry->m_width = page->m_width;
+	entry->m_justify = 1;
+	entry->m_bLabel = false;
+	entry->m_y += SPACING;
+	page->AddItem(entry);
+	GoUpAndDown(rows[3], others[2], name);
+	GoUpAndDown(entry, others[3], others[0]);
+	GoUpAndDown(rows[0], name, others[1]);
+}
+
 // Two rows that lead to our pages. Those of the game for the wide screen and the trails are in these pages, so they go.
 // The first and the last row stay where they were
 void
@@ -114,6 +212,8 @@ AddOwnRows(cMenuPage *page)
 	static const char *const rows[] = { "Brightness_MI", "Subtitles_MI", "RADAR_MODE_MI", "HUD_MODE_MI",
 		RowOfPage(PAGE_GRAPHICS), RowOfPage(PAGE_PS2GRAPHICS), LAST };
 	enum { NUM_KEPT = 4, NUM = ARRAY_SIZE(rows) };
+	if (strncmp(page->m_name.c_str(), CONTROLS, sizeof(CONTROLS) - 1) == 0) // and ..._WIDE
+		AddMouseRow(page);
 	if (strcmp(page->m_name.c_str(), DISPLAY) != 0)
 		return;
 	const cMultiStateMenuItem *last = FindRow(page, LAST);
@@ -122,16 +222,8 @@ AddOwnRows(cMenuPage *page)
 			return;
 	if (last == nil)
 		return;
-	for (int32 i = 0; i < NUM_GRAPHICS_PAGES; i++) {
-		cMultiStateMenuItem *entry = new cMultiStateMenuItem;
-		CopyLook(entry, last);
-		entry->m_name = _STL::string(RowOfPage(i));
-		entry->m_numChoices = 1;
-		entry->m_choices.push_back(_STL::string(gGraphicsPages[i].entry));
-		Go(entry, TRIGGER_OK_PRESSED, ACTION_SET_ACTIVE_PAGE, NameOfPage(i));
-		Go(entry, TRIGGER_CANCEL_PRESSED, ACTION_FOCUS_TO_MASTER_PAGE, "");
-		page->AddItem(entry);
-	}
+	for (int32 i = 0; i < NUM_GRAPHICS_PAGES; i++)
+		page->AddItem(MakeEntry(i, last));
 	RemoveRow(page, "wide_scr_MI");
 	RemoveRow(page, "Trails_MI");
 	const int32 top = page->FindItem(_STL::string(rows[0]))->m_y, height = last->m_y - top;
@@ -142,21 +234,11 @@ AddOwnRows(cMenuPage *page)
 		}
 }
 
-static const char *
-RowName(int32 page, int32 i)
-{
-	static char names[NUM_GRAPHICS_PAGES][MAX_GRAPHICS_ROWS][16];
-	char *name = names[page][i];
-	if (name[0] == 0)
-		sprintf(name, "own_row_%d_%d", page, i);
-	return name;
-}
-
 cMenuPage *
 MakeOwnPage(int32 which)
 {
 	enum { TOP = 44, BOTTOM = 192, WIDTH = 220 };
-	const sGraphicsPage &g = gGraphicsPages[which];
+	const sGraphicsPage &g = GetOwnPage(which);
 	cMenuPage *page = new cMenuPage("DspPg_US");
 	cMultiStateMenuItem *normal = FindRow(page, "Subtitles_MI"), *centred = FindRow(page, LAST),
 						*title = FindRow(page, "UnNamed Asset4");
@@ -181,15 +263,19 @@ MakeOwnPage(int32 which)
 			strcpy(label, r.label);
 			memcpy(label, "own_", 4); // with a colon, see FindOwnText
 			row->m_label = _STL::string(label);
+		}
+		if (r.label && r.option < OWN_KEY) {
 			Go(row, TRIGGER_LEFT_PRESSED, ACTION_PREV_MENU_STATE, RowName(which, i));
 			Go(row, TRIGGER_RIGHT_PRESSED, ACTION_NEXT_MENU_STATE, RowName(which, i));
 		}
+		if (r.option >= OWN_LINK && r.option < OWN_KEY)
+			Go(row, TRIGGER_OK_PRESSED, ACTION_SET_ACTIVE_PAGE, NameOfPage(r.option - OWN_LINK));
 		for (uint32 k = 0; k < ARRAY_SIZE(r.choices) && r.choices[k]; k++) {
 			row->m_choices.push_back(_STL::string(r.choices[k]));
 			row->m_numChoices++;
 		}
 		GoUpAndDown(row, RowName(which, (i + g.num - 1) % g.num), RowName(which, (i + 1) % g.num));
-		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_SET_ACTIVE_PAGE, DISPLAY);
+		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_SET_ACTIVE_PAGE, ParentOfPage(which));
 		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_HIGHLIGHT_ELEMENT_BY_NAME, RowOfPage(which));
 	}
 	title->SetChoice(0, _STL::string(g.title));

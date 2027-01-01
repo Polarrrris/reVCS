@@ -16,6 +16,9 @@
 #include "pad.h"
 #include "dmaudio.h"
 #include "empire.h"
+#ifdef LCS_LIBRW
+#include "../extras/menupointer.h"
+#endif
 
 const char *pMapTextureName = "gta3_pause_map"; // 4874a0
 const char *pMapTexListName = "frontend1"; // 4874a4
@@ -225,14 +228,16 @@ cMapMenuItem::Move()
 				m_optionRow = 0;
 		}
 		float speed = 0.0f;
-		if (CPad::GetPad(0)->GetSquareJustDown()) {
+		REPLAY(CVector2D clicked;
+			const bool click = MovePointerOnMap(this, move.x == 0.0f && move.y == 0.0f, &clicked);)
+		if (CPad::GetPad(0)->GetSquareJustDown() REPLAY(|| click)) {
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
 			if (cPreferences::Instance()->GetMapTargetSet()) {
 				cPreferences::Instance()->SetMapTargetSet(false);
 				CRadar::Instance()->ClearBlip(cPreferences::Instance()->GetMapTargetBlip());
 				cPreferences::Instance()->SetMapTargetBlip(0);
 			} else {
-				CRadar::Instance()->TransformScreenSpaceToRadarPoint(radar, CROSS_HAIR);
+				CRadar::Instance()->TransformScreenSpaceToRadarPoint(radar, REPLAY(click ? clicked :) CROSS_HAIR);
 				CRadar::Instance()->TransformRadarPointToRealWorldSpace(point, radar, 1.0f);
 				cPreferences::Instance()->SetMapTarget(CVector2D(point.x, point.y));
 				cPreferences::Instance()->SetMapTargetBlip(
