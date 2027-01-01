@@ -106,14 +106,23 @@ uint16 *
 TextWithKeys(uint16 *text)
 {
 	static uint16 result[256];
-	if (!IsMouseUsed())
+	const bool keys = IsMouseUsed(), pc = IsPcMenu();
+	if (!keys && !pc)
 		return text;
 	int32 sign;
 	SignOfPicture("btn_cross_PSP", false, &sign);
+	if (pc)
+		sign = KeysFind(SITUATION_PCMAP, SKELPAD_CROSS);
 	uint16 *to = result;
 	while (*text && to < result + ARRAY_SIZE(result) - 4) {
 		if (text[0] == '~' && text[1] == 'X' && text[2] == '~') {
-			to = AddKeySign(to, sign);
+			if (keys)
+				to = AddKeySign(to, sign);
+			else { // the other button: see AsInPcMenu in SdlInput.cpp
+				*to++ = '~';
+				*to++ = 'S';
+				*to++ = '~';
+			}
 			text += 3;
 		} else
 			*to++ = *text++;

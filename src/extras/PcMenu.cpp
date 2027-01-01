@@ -157,6 +157,14 @@ PcMenuOpened()
 }
 
 bool
+IsPcMapOpen()
+{
+	cMenu *menu = cMenu::Instance();
+	return IsPcMenu() && !menu->TabsHaveFocus() && menu->m_nPage >= 0 &&
+		strcmp(menu->m_pages[menu->m_nPage]->m_name.c_str(), "MAP_PAGE") == 0;
+}
+
+bool
 PcMenuInside()
 {
 	return IsPcMenu() && cMenu::Instance()->TabsHaveFocus() && gList != LIST_MAIN;

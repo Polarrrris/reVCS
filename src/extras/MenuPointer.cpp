@@ -1,6 +1,7 @@
 #include "custommenuitems.h"
 #include "menu.h"
 #include "pad.h"
+#include "timer.h"
 #include "menupointer.h"
 #include "pcmenu.h"
 #include "graphicsrows.h"
@@ -16,7 +17,7 @@ enum { SCREEN_W = 480, SCREEN_H = 272, ROW_MIDDLE = 7, ROW_HALF = 10, TABS_TOP =
 bool
 GetMenuPointer(sPointer *p)
 {
-	if (gbControllerMessageShown || !SkelInputPointer(&p->x, &p->y, &p->moved, &p->down, &p->clicked))
+	if (gbControllerMessageShown || !SkelInputPointer(&p->x, &p->y, &p->moved, &p->down, &p->clicked, &p->clickedRight))
 		return false;
 	WindowToPicture(&p->x, &p->y);
 	p->x *= SCREEN_W;
@@ -91,14 +92,61 @@ Focus(cMenuPage *page, cMenuItem *item)
 	action.Execute();
 }
 
+enum { BOX = 10 }; // of a slider
+static cSliderMenuItem *gHeld; // the left button was pressed on it and is still down
+static bool
+PullSlider(cMenuPage *page, const sPointer &p)
+{
+	if (gHeld && (!p.down || gHeld != page->m_focus))
+		gHeld = nil;
+	if (gHeld == nil)
+		return false;
+	const int32 step = Clamp((int32)floorf((p.x - gHeld->m_x) / BOX) + 1, 0, (int32)gHeld->m_numSteps);
+	if (step != (int32)(gHeld->m_position * gHeld->m_numSteps + 0.5f)) {
+		gHeld->m_position = (float)step / gHeld->m_numSteps;
+		gHeld->SetValue(gHeld->m_position * (gHeld->m_max - gHeld->m_min) + gHeld->m_min);
+	}
+	return true;
+}
+
+// As in the menus of the PC versions: the wheel changes what is chosen, and a slider goes on as long as left or right
+// is held
+static void
+ChangeValue(cMenuItem *row, int32 steps)
+{
+	if (!Does(row, TRIGGER_LEFT_PRESSED) && !Does(row, TRIGGER_RIGHT_PRESSED))
+		return;
+	const int32 times = MenuCast<cSliderMenuItem>(row) ? Abs(steps) : Min(Abs(steps), 1);
+	for (int32 i = 0; i < times; i++)
+		row->HandleInput(steps > 0 ? TRIGGER_RIGHT_PRESSED : TRIGGER_LEFT_PRESSED);
+}
+static void
+RepeatSlider(cMenuPage *page)
+{
+	enum { STICK = 64, FIRST = 300, NEXT = 100 }; // ms
+	static int32 last;
+	static uint32 next;
+	CPad *pad = CPad::GetPad(0);
+	const int32 stick = pad->GetAnalogueLeftRight();
+	const int32 way = (pad->NewState.DPadRight || stick > STICK) - (pad->NewState.DPadLeft || stick < -STICK);
+	const uint32 now = CTimer::GetTimeInMillisecondsPauseMode();
+	if (way != last || MenuCast<cSliderMenuItem>(page->m_focus) == nil) {
+		last = way;
+		next = now + FIRST;
+	} else if (way && now >= next) {
+		next = now + NEXT;
+		ChangeValue(page->m_focus, way);
+	}
+}
+
 static void
 Click(cMenuItem *item, const sPointer &p)
 {
-	enum { BOX = 10 };
 	if (cSliderMenuItem *slider = MenuCast<cSliderMenuItem>(item)) {
 		const float steps = (p.x - slider->m_x) / BOX;
 		if (steps <= -1.0f || steps >= slider->m_numSteps)
 			return;
+		gHeld = IsPcMenu() ? slider : nil;
 		// one step up or down for the sound, then to the place
 		slider->HandleInput(TRIGGER_RIGHT_PRESSED);
 		slider->m_position = steps < 0.0f ? 0.0f : ((int32)steps + 1.0f) / slider->m_numSteps;
@@ -137,6 +185,8 @@ HandlePointer(cMenuPage *page)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 		return true;
 	}
+	if (!tabs && IsPcMenu() && page->m_focus)
+		RepeatSlider(page);
 	sPointer p;
 	if (!GetMenuPointer(&p))
 		return false;
@@ -154,8 +204,12 @@ HandlePointer(cMenuPage *page)
 		if (cMenu::Instance()->TabsHaveFocus())
 			return true;
 		page = cMenu::Instance()->GetPageWithFocus();
-	} else
+	} else if (IsPcMenu() && page->m_focus && IsRow(page->m_focus))
+		ChangeValue(page->m_focus, SkelInputWheel());
+	else
 		RunTexts(page, SkelInputWheel());
+	if (PullSlider(page, p))
+		return true;
 	if (page->m_focus && !IsRow(page->m_focus))
 		return false;
 	cMenuItem *row = p.moved || p.clicked ? FindRowAt(page, p) : nil;
@@ -178,6 +232,7 @@ MovePointerOnMap(cMapMenuItem *map, bool free, CVector2D *place)
 	enum { CLICK = 3, WHEEL = 40 };
 	static bool pulling;
 	static float last[2], way;
+	const bool pc = IsPcMenu();
 	sPointer p;
 	bool click = false;
 	if (!GetMenuPointer(&p) || !free) {
@@ -203,9 +258,13 @@ MovePointerOnMap(cMapMenuItem *map, bool free, CVector2D *place)
 		last[1] = p.y;
 		if (!p.down) {
 			pulling = false;
-			click = way <= CLICK;
+			click = way <= CLICK && !pc;
 			*place = CVector2D(p.x, p.y);
 		}
+	}
+	if (pc && p.clickedRight && p.y < map->m_y + map->m_height) {
+		click = true;
+		*place = CVector2D(p.x, p.y);
 	}
 	if (const int32 steps = SkelInputWheel()) { // what is under the pointer stays there
 		const float size = Clamp(map->m_mapSize + steps * WHEEL, map->m_minSize, map->m_maxSize);

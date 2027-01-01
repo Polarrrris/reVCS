@@ -5,6 +5,7 @@ void PcMenuOpened(); // the menu begins with its first list
 bool PcMenuInside(); // a list below the first one is shown: "back" does not leave the menu
 bool HandlePcMenu(); // instead of the names of the pages below the picture. false: that of the PS2 is chosen
 bool DrawPcMenu();
+bool IsPcMapOpen(); // the page with the map has the focus
 // PcPages.cpp
 class cMenuPage;
 class cMenuItem;
