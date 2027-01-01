@@ -1153,7 +1153,7 @@ Link()
 	const sRadar &from = gOld->radar, &to = gNew->radar;
 	gRadarMoves = from.there && to.there && memcmp(from.centre, to.centre, sizeof(to.centre)) == 0 &&
 		memcmp(from.half, to.half, sizeof(to.half)) == 0 && fabsf(from.origin[0] - to.origin[0]) < CAMERA_JUMP &&
-		fabsf(from.origin[1] - to.origin[1]) < CAMERA_JUMP && cosf(to.angle - from.angle) > CAMERA_TURN;
+		fabsf(from.origin[1] - to.origin[1]) < CAMERA_JUMP && cosf(to.angle - from.angle) > cosf(MOUSE_TURN_MOST);
 	LinkKeys(&gMeshLinks, gNew->meshes.size(), gNew->meshKeys, gOld->meshKeys, false,
 		[](int32 a, int32 b) { return DistanceSqr(&MeshPosition(*gNew, a).x, &MeshPosition(*gOld, b).x); });
 	LinkOtherModels();
