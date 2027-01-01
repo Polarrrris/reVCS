@@ -9,6 +9,7 @@
 
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
+#include "../extras/menukeys.h"
 #endif
 #include "multiplayer.h"
 #include "camera.h"
@@ -265,7 +266,8 @@ cMenu::Draw()
 		uint8 num = m_pages.size();
 		if (num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Draw();
-		if (m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
+		if (m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() &&
+			m_helpBars[m_nHelpBar] REPLAY(&&!DrawHelpBarWithKeys(m_helpBars[m_nHelpBar])))
 			m_helpBars[m_nHelpBar]->Draw();
 		// a black bar behind the menu for the position of the screen
 		if (strcmp(m_pages[m_nPage]->m_name.c_str(), "DISPLAY_PAGE") == 0 ||
@@ -282,7 +284,8 @@ cMenu::Draw()
 		if (num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Draw();
 		m_pMaster->Draw();
-		if (m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() && m_helpBars[m_nHelpBar])
+		if (m_helpBars.size() && m_nHelpBar >= 0 && m_nHelpBar < m_helpBars.size() &&
+			m_helpBars[m_nHelpBar] REPLAY(&&!DrawHelpBarWithKeys(m_helpBars[m_nHelpBar])))
 			m_helpBars[m_nHelpBar]->Draw();
 		break;
 	}
@@ -676,7 +679,7 @@ cMenu::LoadTextures()
 	AddPage("CtrlPg");
 	AddPage("AudPg");
 	AddPage("DspPg_US");
-	REPLAY(for (int32 i = 0; i < NUM_OWN_PAGES; i++) if (cMenuPage *own = MakeOwnPage(i)) m_pages.push_back(own);)
+	REPLAY(for (int32 i = 0; i < PAGE_RETRY; i++) if (cMenuPage *own = MakeOwnPage(i)) m_pages.push_back(own);)
 	AddPage("CtrlPgW");
 	AddPage("MC1", "MCLdGS");
 	AddPage("MC1", "MCSNG");

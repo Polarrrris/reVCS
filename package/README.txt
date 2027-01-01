@@ -9,5 +9,6 @@ Steam Deck: unpack this in Desktop Mode, add play.sh in Steam with "Add a Non-St
 
 You need a Vulkan driver and glibc 2.38 or newer (Ubuntu 24.04, Debian 13, SteamOS 3.7, or newer ones).
 Controllers work as they are; keyboard and mouse are laid out as in the PC version of Vice City. Alt + Enter: full screen. Keys and mouse can be changed in the pause menu: Controls, Keyboard and Mouse.
+After a failed mission the game asks whether to try again; Mission Retry in Display turns that off. Smooth edges: Display, Graphics, Anti-aliasing. The cheats of the PC version of Vice City can be typed.
 Saves and settings are in saves/, the log of the last start is log.txt. To update, unpack the new version over this one.
 Something is wrong? https://github.com/Polarrrris/reVCS/issues - please add log.txt.

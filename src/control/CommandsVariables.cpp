@@ -1,6 +1,9 @@
 // Commands of the scripts: Variables. See Script.cpp for the table
 #include "formats.h"
 #include "commands.h"
+#ifdef LCS_LIBRW
+#include "missionretry.h"
+#endif
 
 // 0 NOP
 int32
@@ -402,6 +405,7 @@ CRunningScript::CommandLoadAndLaunchMissionInternal(int32 command)
 			return 0;
 		ScriptParams[0] = 65535 - ScriptParams[0];
 	}
+	REPLAY(SaveBeforeMission(ScriptParams[0]);)
 	CTimer::Suspend();
 	int32 offset = CTheScripts::MultiScriptArray[ScriptParams[0]] + 8;
 	int32 size = CTheScripts::MultiScriptArray[ScriptParams[0] + 1] - CTheScripts::MultiScriptArray[ScriptParams[0]];

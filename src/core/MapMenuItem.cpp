@@ -18,6 +18,7 @@
 #include "empire.h"
 #ifdef LCS_LIBRW
 #include "../extras/menupointer.h"
+#include "../extras/menukeys.h"
 #endif
 
 const char *pMapTextureName = "gta3_pause_map"; // 4874a0
@@ -529,6 +530,7 @@ cMapMenuItem::DrawLegend()
 		CRGBA colour = m_colour;
 		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
 		uint16 *note = TheText.Get("MAP_OMM");
+		REPLAY(note = TextWithKeys(note);)
 		int32 x = 43, y = 59;
 		int32 skipped = 0;
 		float height =
@@ -551,7 +553,7 @@ cMapMenuItem::DrawLegend()
 			}
 		}
 		memset(&CRadar::Instance()->bLegendRed, 0, 4); // all three of them in one word
-		CFont::PrintString(TheText.Get("MAP_OMM"), 43, bottom + 45.0f - height + 8.0f - 8.0f);
+		CFont::PrintString(REPLAY(TextWithKeys)(TheText.Get("MAP_OMM")), 43, bottom + 45.0f - height + 8.0f - 8.0f);
 	}
 
 	// the zone under the cross

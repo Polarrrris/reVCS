@@ -86,6 +86,10 @@
 #include "skeleton.h"
 #include "debug.h"
 #include "memorycard.h"
+#ifdef LCS_LIBRW
+#include "../extras/missionretry.h"
+#include "../extras/typedcheats.h"
+#endif
 
 // 1f5270, the tables call it CMenuManager::MessageScreen
 void DmaWait();    // 18a120, name ours
@@ -366,7 +370,7 @@ CGame::InitialiseWhenRestarting()
 		DoRslStuffEndFrame(true);
 		if (gbGameRestarted || b_FoundRecentSavedGameWantToLoad) {
 			RestoreForStartLoad();
-			for (int32 i = 0; i < 40; i++)
+			for (int32 i = 0; i < 40 REPLAY(&&!IsRetryLoading()); i++)
 				cMenu::Instance()->DrawLoadingText("FELD_WR", true);
 		} else {
 			for (int32 i = 0; i < 40; i++)
@@ -389,7 +393,7 @@ CGame::InitialiseWhenRestarting()
 			DoRslStuffEndFrame(true);
 			DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255);
 			DoRslStuffEndFrame(true);
-			while (i < 70) {
+			while (i < 70 REPLAY(&&!IsRetryLoading())) {
 				cMenu::Instance()->DrawLoadingText("FESZ_LS", true);
 				i++;
 			}
@@ -519,6 +523,7 @@ CGame::Process()
 	if (!gbGameRestarted && !gbWantToRestart)
 		TheCamera.Process();
 	CGameLogic::Update();
+	REPLAY(ProcessMissionRetry(); ProcessTypedCheats();)
 	CFerrisWheel::Update();
 	if (!gbGameRestarted) {
 		CCoronas::DoSunAndMoon();

@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "menurows.h"
 #include "keyrows.h"
+#include "missionretry.h"
 #include "../skel/keys.h"
 
 static const char DISPLAY[] = "DISPLAY_PAGE", LAST[] = "screen_pos_MI", CONTROLS[] = "CONTROLS_PAGE",
@@ -74,6 +75,18 @@ public:
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
 			return;
 		}
+		if (m_option == OWN_TRYAGAIN || m_option == OWN_GOON) {
+			if (input != TRIGGER_OK_PRESSED && input != TRIGGER_CANCEL_PRESSED) {
+				cMultiStateMenuItem::HandleInput(input);
+				return;
+			}
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
+			if (m_option == OWN_TRYAGAIN && input == TRIGGER_OK_PRESSED)
+				RetryMission();
+			else
+				cMenu::Instance()->m_bCloseWanted = true;
+			return;
+		}
 		cMultiStateMenuItem::HandleInput(input);
 	}
 };
@@ -126,7 +139,7 @@ static const char *
 NameOfPage(int32 page)
 {
 	static const char *const names[NUM_OWN_PAGES] = { "GRAPHICS_PAGE", "PS2_GRAPHICS_PAGE", "MOUSE_PAGE", "KEYS_PAGE_0",
-		"KEYS_PAGE_1", "KEYS_PAGE_2", "KEYS_PAGE_3" };
+		"KEYS_PAGE_1", "KEYS_PAGE_2", "KEYS_PAGE_3", RETRY_PAGE };
 	return names[page];
 }
 static const char *
@@ -145,6 +158,33 @@ RowOfPage(int32 page) // there
 	while (i < mouse.num - 1 && mouse.rows[i].option != OWN_LINK + page)
 		i++;
 	return RowName(PAGE_MOUSE, i);
+}
+
+static cOwnMenuItem *
+MakeRow(const sGraphicsRow &r, const char *name, const cMultiStateMenuItem *like)
+{
+	cOwnMenuItem *row = new cOwnMenuItem;
+	CopyLook(row, like);
+	row->m_row = &r;
+	row->m_bright = row->m_colour;
+	row->m_brightFocus = row->m_focusColour;
+	row->m_name = _STL::string(name);
+	row->m_option = r.option;
+	if (r.label) {
+		char label[16];
+		strcpy(label, r.label);
+		memcpy(label, "own_", 4); // with a colon, see FindOwnText
+		row->m_label = _STL::string(label);
+	}
+	if (r.label && r.option < OWN_KEY) {
+		Go(row, TRIGGER_LEFT_PRESSED, ACTION_PREV_MENU_STATE, name);
+		Go(row, TRIGGER_RIGHT_PRESSED, ACTION_NEXT_MENU_STATE, name);
+	}
+	for (uint32 k = 0; k < ARRAY_SIZE(r.choices) && r.choices[k]; k++) {
+		row->m_choices.push_back(_STL::string(r.choices[k]));
+		row->m_numChoices++;
+	}
+	return row;
 }
 
 static void
@@ -210,7 +250,7 @@ void
 AddOwnRows(cMenuPage *page)
 {
 	static const char *const rows[] = { "Brightness_MI", "Subtitles_MI", "RADAR_MODE_MI", "HUD_MODE_MI",
-		RowOfPage(PAGE_GRAPHICS), RowOfPage(PAGE_PS2GRAPHICS), LAST };
+		"mission_retry_MI", RowOfPage(PAGE_GRAPHICS), RowOfPage(PAGE_PS2GRAPHICS), LAST };
 	enum { NUM_KEPT = 4, NUM = ARRAY_SIZE(rows) };
 	if (strncmp(page->m_name.c_str(), CONTROLS, sizeof(CONTROLS) - 1) == 0) // and ..._WIDE
 		AddMouseRow(page);
@@ -224,6 +264,9 @@ AddOwnRows(cMenuPage *page)
 		return;
 	for (int32 i = 0; i < NUM_GRAPHICS_PAGES; i++)
 		page->AddItem(MakeEntry(i, last));
+	cMultiStateMenuItem *retry = MakeRow(gMissionRetryRow, rows[NUM_KEPT], FindRow(page, rows[1]));
+	Go(retry, TRIGGER_CANCEL_PRESSED, ACTION_FOCUS_TO_MASTER_PAGE, "");
+	page->AddItem(retry);
 	RemoveRow(page, "wide_scr_MI");
 	RemoveRow(page, "Trails_MI");
 	const int32 top = page->FindItem(_STL::string(rows[0]))->m_y, height = last->m_y - top;
@@ -237,7 +280,7 @@ AddOwnRows(cMenuPage *page)
 cMenuPage *
 MakeOwnPage(int32 which)
 {
-	enum { TOP = 44, BOTTOM = 192, WIDTH = 220 };
+	enum { TOP = 44, BOTTOM = 192, WIDTH = 220, SPACING = 24 };
 	const sGraphicsPage &g = GetOwnPage(which);
 	cMenuPage *page = new cMenuPage("DspPg_US");
 	cMultiStateMenuItem *normal = FindRow(page, "Subtitles_MI"), *centred = FindRow(page, LAST),
@@ -247,34 +290,18 @@ MakeOwnPage(int32 which)
 		return nil;
 	}
 	cOwnMenuItem *rows[MAX_GRAPHICS_ROWS];
+	const int32 height = which == PAGE_RETRY ? SPACING : BOTTOM - TOP, top = (TOP + BOTTOM - height) / 2;
 	for (int32 i = 0; i < g.num; i++) {
 		const sGraphicsRow &r = g.rows[i];
-		cOwnMenuItem *row = rows[i] = new cOwnMenuItem;
-		CopyLook(row, r.label ? normal : centred);
-		row->m_row = &r;
-		row->m_bright = row->m_colour;
-		row->m_brightFocus = row->m_focusColour;
-		row->m_name = _STL::string(RowName(which, i));
-		row->m_y = TOP + (BOTTOM - TOP) * i / (g.num - 1);
-		row->m_option = r.option;
-		if (r.label) {
+		cOwnMenuItem *row = rows[i] = MakeRow(r, RowName(which, i), r.label ? normal : centred);
+		row->m_y = top + height * i / (g.num - 1);
+		if (r.label)
 			row->m_width = WIDTH;
-			char label[16];
-			strcpy(label, r.label);
-			memcpy(label, "own_", 4); // with a colon, see FindOwnText
-			row->m_label = _STL::string(label);
-		}
-		if (r.label && r.option < OWN_KEY) {
-			Go(row, TRIGGER_LEFT_PRESSED, ACTION_PREV_MENU_STATE, RowName(which, i));
-			Go(row, TRIGGER_RIGHT_PRESSED, ACTION_NEXT_MENU_STATE, RowName(which, i));
-		}
 		if (r.option >= OWN_LINK && r.option < OWN_KEY)
 			Go(row, TRIGGER_OK_PRESSED, ACTION_SET_ACTIVE_PAGE, NameOfPage(r.option - OWN_LINK));
-		for (uint32 k = 0; k < ARRAY_SIZE(r.choices) && r.choices[k]; k++) {
-			row->m_choices.push_back(_STL::string(r.choices[k]));
-			row->m_numChoices++;
-		}
 		GoUpAndDown(row, RowName(which, (i + g.num - 1) % g.num), RowName(which, (i + 1) % g.num));
+		if (which == PAGE_RETRY)
+			continue;
 		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_SET_ACTIVE_PAGE, ParentOfPage(which));
 		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_HIGHLIGHT_ELEMENT_BY_NAME, RowOfPage(which));
 	}
@@ -294,5 +321,7 @@ MakeOwnPage(int32 which)
 		page->AddItem(rows[i]);
 	page->m_name = _STL::string(NameOfPage(which));
 	page->m_firstItem = _STL::string(RowName(which, 0));
+	if (which == PAGE_RETRY)
+		page->m_helpBar = 0; // with "select"
 	return page;
 }
