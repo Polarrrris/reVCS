@@ -125,12 +125,15 @@ cMapMenuItem::DrawMap()
 	RslRenderStateSet(rslRENDERSTATETEXTUREFILTER, (void *)rslFILTERLINEAR);
 	RslRenderStateSet(rslRENDERSTATETEXTUREADDRESS, (void *)1);
 	float scale = WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) ? 1.0f : 4.0f / 3.0f;
+	REPLAY(ReplayMap(); cVertex2D::finePos = gReplaying; ReplayKey(0x5D0);)
 	m_sprite.Draw(CRect(m_centreX - scale * m_mapSize, m_centreY - m_mapSize, m_centreX + scale * m_mapSize,
 					  m_centreY + m_mapSize),
 		CRGBA(255, 255, 255, 255));
 	unk_26DCE8();
+	REPLAY(ReplayKey(0x5D2);)
 	if (HasFocus())
 		DrawCross();
+	REPLAY(ReplayKey(0);)
 	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed) {
 		if (cPreferences::Instance()->GetShownSpots() != -1)
 			CRadar::Instance()->DrawPath(cPreferences::Instance()->GetShownSpots(),
@@ -143,10 +146,12 @@ cMapMenuItem::DrawMap()
 			SetScissor(m_x, m_y, m_width, m_height);
 			CRadar::Instance()->DrawBlips();
 		}
+		REPLAY(cVertex2D::finePos = false;)
 		DrawLegend();
 		if (cPreferences::Instance()->GetMapOptions())
 			DrawOptions();
 	}
+	REPLAY(cVertex2D::finePos = false;)
 	CRadar::Instance()->unk_1112B8();
 	gGSDevice.SetWrap(0, 0);
 }

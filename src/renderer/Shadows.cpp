@@ -64,6 +64,8 @@ StoreShadowVert(const CVector &texture, const CVector &pos)
 	gpNextStoredVert->v = texture.y;
 	gpNextStoredVert->x = pos.x + gCurrentViewOffs.x;
 	gpNextStoredVert->y = pos.y + gCurrentViewOffs.y;
+	//! @bug probably: 5 cm above the collision is too little where the grass that is drawn lies 10 to 20 cm above it
+	//! or more, as beside the river at 256, 840: lights and shadows are hidden there, with a sharp edge
 	gpNextStoredVert->z = pos.z + gCurrentViewOffs.z + 0.05f;
 	gpNextStoredVert++;
 }
@@ -754,7 +756,8 @@ CShadows::RenderStoredShadows()
 									(nearest - asShadowsStored[j].m_fZDistance * 0.75f) /
 										(asShadowsStored[j].m_fZDistance * 0.23f)));
 					}
-					REPLAY(ReplayMoves((uintptr)asShadowsStored[j].m_pTexture, &shadowPos.x);)
+					REPLAY(ReplayMoves((uintptr)asShadowsStored[j].m_pTexture, &shadowPos.x);
+						ReplayGround(asShadowsStored[j]);)
 					FinishStoringShadowAndRender(asShadowsStored[j].m_nIntensity << 24 |
 							asShadowsStored[j].m_nBlue << 16 | asShadowsStored[j].m_nGreen << 8 |
 							asShadowsStored[j].m_nRed,
@@ -768,6 +771,36 @@ CShadows::RenderStoredShadows()
 	RestoreShadowRenderStates();
 	ShadowsStoredToBeRendered = 0;
 }
+
+#ifdef LCS_LIBRW
+// The shadow or the light of a lamp at a place between two ticks, a: 0 the first, 1 the second. Moved with its thing in
+// one piece it would sink into the ground where that rises. Gives the number of vertices, as RenderShadow takes them
+uint32
+CShadows::CastBetween(const CStoredShadow &from, const CStoredShadow &to, float a, const sVertexLong **vertices)
+{
+	CVector pos = from.m_vecPos + (to.m_vecPos - from.m_vecPos) * a;
+	const CVector2D front = from.m_vecFront + (to.m_vecFront - from.m_vecFront) * a;
+	const CVector2D side = from.m_vecSide + (to.m_vecSide - from.m_vecSide) * a;
+	const float width = Abs(front.x) + Abs(side.x), height = Abs(front.y) + Abs(side.y);
+	const float startX = pos.x - width, endX = pos.x + width, startY = pos.y - height, endY = pos.y + height;
+	const int32 firstX = Max(CWorld::SectorIndexX(startX), 0), firstY = Max(CWorld::SectorIndexY(startY), 0);
+	const int32 lastX = Min(CWorld::SectorIndexX(endX), NUMSECTORS_X - 1);
+	const int32 lastY = Min(CWorld::SectorIndexY(endY), NUMSECTORS_Y - 1);
+	CWorld::AdvanceCurrentScanCode();
+	StartStoringShadow(pos);
+	for (int32 y = firstY; y <= lastY; y++)
+		for (int32 x = firstX; x <= lastX; x++) {
+			CSector *sector = CWorld::GetSector(x, y);
+			const int32 kinds[2] = { ENTITYLIST_BUILDINGS, ENTITYLIST_BUILDINGS_OVERLAP };
+			for (int32 i = 0; i < 2; i++)
+				(to.bDrawOnBuildings ? CastPlayerShadowSectorList : CastShadowSectorList)(sector->m_lists[kinds[i]],
+					startX, startY, endX, endY, &pos, front.x, front.y, side.x, side.y, to.m_fZDistance);
+		}
+	*vertices = gpFirstStoredVert;
+	const uint32 num = gpNextStoredVert - gpFirstStoredVert;
+	return num < 1024 ? num : 0; // RenderShadow does not draw more either
+}
+#endif
 
 void
 CShadows::RenderStaticShadows()

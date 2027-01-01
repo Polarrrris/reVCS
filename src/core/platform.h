@@ -199,6 +199,8 @@ void ReplayPart(uintptr key, int32 first, int32 list = 0);
 void ReplayPartList(int32 list); // what is drawn next consists of the things of this list
 // the vertices that follow move with this point; several things may have the same key
 void ReplayMoves(uintptr key, const float *position);
+// after ReplayMoves: it lies on the ground, so between the ticks it is laid there again and not moved
+void ReplayGround(const struct CStoredShadow &shadow);
 // cWorldStream: the model that follows can move (street lights, garage doors, bridges). matrix: of the model, 4 x 4;
 // nil: the next ones cannot
 void ReplayMover(const void *thing, const float *matrix, const float *centre, const float *scale);
@@ -207,6 +209,7 @@ void ReplayMover(const void *thing, const float *matrix, const float *centre, co
 void ReplayFlare(float factor);
 void ReplayRadar(const float *origin, float angle, float range); // CRadar: this is shown; its mask is drawn next
 void ReplayRadarTile(const float *world); // the next draw is a tile of the map with these four corners (x, y)
+void ReplayMap(); // the map of the menu is drawn: pictures between the ticks for it too
 void ReplayBlip(int32 blip, uint32 version); // as ReplayKey, for what lies on the map
 void ReplayFlat(uintptr key); // the next sprite moves on the screen and not in the world (rain). key: as for ReplayKey
 void ReplayFixed(); // the next sprite belongs to the screen (HUD) and to no point of the world

@@ -856,8 +856,10 @@ CRadar::DrawBlips()
 		}
 		LimitRadarPoint(pos);
 		TransformRadarPointToScreenSpace(out, pos);
+		REPLAY(ReplayKey(0x5D3);)
 		if (FindPlayerPed() && m_bShowPlayer)
 			DrawYouAreHereSprite(out.x, out.y, FindPlayerPed()->GetForward().Heading());
+		REPLAY(ReplayKey(0);)
 	}
 }
 
@@ -1715,8 +1717,10 @@ CRadar::DrawPath(int32 path, uint32 sprite)
 	for (int32 i = 0; !(end == m_paths[path][i]) && i < 101; i++) {
 		TransformRealWorldPointToRadarSpace(in, m_paths[path][i], 1.0f);
 		TransformRadarPointToScreenSpace(out, in);
+		REPLAY(ReplayKey((uintptr)i << 16 | 0x5D4);)
 		DrawRadarSprite(sprite, out.x, out.y, 255, 255, 255, 255);
 	}
+	REPLAY(ReplayKey(0);)
 }
 void
 CRadar::AddPathPoint(int32 path, const CVector2D *point)
@@ -1769,6 +1773,7 @@ CRadar::DrawEmpireMap(
 		TransformRealWorldPointToRadarSpace(in, CVector2D(site->m_pos), 1.0f);
 		TransformRadarPointToScreenSpace(out, in);
 		CRGBA col = site->GetColour();
+		REPLAY(ReplayKey((uintptr)i << 16 | 0x5D5);)
 		if (site->m_state == EMPIRE_SITE_NO_BUSINESS)
 			DrawRadarSprite(RADAR_SPRITE_EMPIRE_CON, out.x, out.y, col.a, col.r, col.g, col.b);
 		else if (site->m_bDamaged)
@@ -1797,6 +1802,7 @@ CRadar::DrawEmpireMap(
 			}
 		}
 	}
+	REPLAY(ReplayKey(0);)
 	SetScissor(left, top, width, height);
 	DrawBlips();
 	if (sel < 0)
