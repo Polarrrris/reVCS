@@ -7,7 +7,7 @@ This is a decompilation of the original executable, not a modification of reVC. 
 - **Vulkan** through [librw](https://github.com/aap/librw), with the Vulkan backend of [librw-vulkan](https://github.com/Polarrrris/librw-vulkan)
 - **The game at its original 30 Hz, the picture at the rate of the screen**: camera, people, vehicles and moving parts are interpolated
 - **Wide screen**, or the original 4:3
-- Two ways of drawing: one that follows the PS2's graphics chip closely, and a short one for handhelds
+- **Mouse and keyboard** as in a PC game, controllers, and settings for the picture, the draw distance, people and traffic
 - Sound, radio and saving as in the PS2 version
 
 No game files, executables or saves are included. You need your own disc of the American PS2 version.
@@ -73,7 +73,7 @@ The cheats of the PC version of Vice City can be typed while playing:
 | `BIGBANG` `GREENLIGHT` `MIAMITRAFFIC` `IWANTITPAINTEDBLACK` `GRIPISEVERYTHING` `GLASSCARS` `UPSIDEDOWN` | cars |
 | `FIGHTFIGHTFIGHT` `NOBODYLIKESME` `OURGODGIVENRIGHTTOBEARARMS` `HOPINGIRL` `FANNYMAGNET` `ICANTTAKEITANYMORE` | people |
 
-The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, anti-aliasing, the frame rate, the scaling, the shaders, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
+The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, anti-aliasing, the frame rate, the scaling, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
 | Entry | Variable | |
 |---|---|---|
@@ -97,7 +97,6 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `mouseinvert` | `VCS_MOUSEINVERT` | on: the mouse forward looks down |
 | `mouseaim` | `VCS_MOUSEAIM` | on: the mouse aims freely with every weapon that can be aimed. Off: the sight locks on to a person, as with a controller |
 | `missionretry` | `VCS_MISSIONRETRY` | on: after a mission has failed, the game asks whether to try again |
-| `simpleshaders` | `VCS_SIMPLE` | the short way of drawing, for handhelds; from the next start |
 
 ## Folders
 

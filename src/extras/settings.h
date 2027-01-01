@@ -10,9 +10,6 @@ enum eSetting {
 	// of the screen
 	SETTING_FRAMERATE,
 	SETTING_FULLSCREEN, // changed with Alt + Enter
-	// short shaders for slow graphics chips, not the last bit of the PS2 (rw/gfx.cpp). At the next start. The
-	// environment only says what it is until the player chooses in the menu
-	SETTING_SIMPLE,
 	// what the PS2 does to the whole picture, all of it drawn by librw. Off: none of the ones below that say (PS2), and
 	// no trails
 	SETTING_PS2GRAPHICS,
@@ -56,11 +53,6 @@ inline bool
 SettingHighRate()
 {
 	return GetSetting(SETTING_FRAMERATE) != 30;
-}
-inline bool
-SettingSimple()
-{
-	return GetSetting(SETTING_SIMPLE) != 0;
 }
 inline int
 SettingPs2(eSetting which)

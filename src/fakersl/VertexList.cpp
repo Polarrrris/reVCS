@@ -69,7 +69,7 @@ cMatrixState::SetModelMatrix(CMatrix &matrix)
 }
 
 static gfx::Mesh *gMesh; // of the part that is set
-// or this one: drawn at all of its places at once, in world space (short shaders, without reflection)
+// or this one: drawn at all of its places at once, in world space (without reflection)
 static const sPart *gJoinedPart;
 static std::vector<gfx::WaterVertex> gJoinedVertices;
 
@@ -137,7 +137,7 @@ SetPart(void *part)
 	gJoinedPart = nil;
 	if (((sPart *)part)->numVertices <= 2)
 		return;
-	if (gfx::IsSimple() && ((sPart *)part)->normals == nil)
+	if (((sPart *)part)->normals == nil)
 		gJoinedPart = (sPart *)part;
 	else
 		gMesh = MakeMesh((sPart *)part);

@@ -114,7 +114,7 @@ struct SkinVertex {
 struct WaterVertex {
 	float position[3], uv[2], normal[3];
 }; // normal: 1.0 is 1.0
-// the real s, t: v.uv and the matrix of the constants are not used. For IsSimple
+// the real s, t: v.uv and the matrix of the constants are not used.
 struct PlainVertex {
 	MeshVertex v;
 	float uv[2];
@@ -164,7 +164,7 @@ struct Constants { // matrices: four columns with x, y, z, w
 	Word numBones;
 };
 void DrawMesh(const State &state, Word stages, const Constants &constants, Mesh *mesh, Word part);
-// For lists that are drawn several times (Replay.cpp), with the short shaders: several parts of a mesh as one draw
+// For lists that are drawn several times (Replay.cpp): several parts of a mesh as one draw
 // low, high: box around the vertices, as they are stored
 struct Range {
 	Word firstIndex, numIndices, group;
@@ -203,17 +203,15 @@ void DrawLookOfPage(int look, const float *toScreen, const float (*rows)[4], Mes
 enum Effect { EFFECT_BLOOM = 1, EFFECT_LAYERS = 2, EFFECT_TRAILS = 4 };
 bool HasEffect(Effect which);
 void SetEffects(Word effects); // from the next draw on
-// registerPlugins: plugins of the objects of librw, or nil; simple: short shaders for slow cards; effects: Effect, what
-// the player wants of the effects over the whole picture
+// registerPlugins: plugins of the objects of librw, or nil; effects: Effect, what the player wants of the effects over
+// the whole picture
 struct InitParams {
 	const char *title;
 	Word width, height;
 	void (*registerPlugins)();
-	bool simple;
 	Word effects;
 };
 bool Init(const InitParams &params);
-bool IsSimple(); // InitParams::simple
 void Shutdown();
 // How the finished picture gets into the window; without a call it fills the window. The softening and the 16 bit are
 // those of librw (PS2 mode, only its output)

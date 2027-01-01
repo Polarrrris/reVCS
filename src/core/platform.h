@@ -219,6 +219,7 @@ bool WideLayoutFits();
 #define WIDE_LAYOUT(wanted) ((wanted) && WideLayoutFits())
 void HudClip(float *left, float *top, float *width, float *height); // the same for a clipping rectangle
 float PictureAspect(); // of the wide picture
+class CRect FitToSplash(const class CRect &rect); // the place of a loading picture of 4:3, and of what lies on it
 #endif
 #define PC_NAME(symbol) __asm__(symbol)
 #define BREAKPOINT() __builtin_trap()

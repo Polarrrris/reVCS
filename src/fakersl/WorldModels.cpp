@@ -177,7 +177,7 @@ MakeModel(const sModelData *model, const void *const *textures)
 	const sModelStrip *strip = model->strips;
 	const uint8 *data = (const uint8 *)strip + model->stripsSize;
 	const int32 num = model->numStrips;
-	bool plain = gfx::IsSimple(); // a texture that moves needs its matrix: such a model stays as it is on the disc
+	bool plain = true; // a texture that moves needs its matrix: such a model stays as it is on the disc
 	for (int32 i = 0; i < num; i++)
 		plain = plain && !IsMoving(textures[i]);
 	gfx::MeshData all;
@@ -453,8 +453,8 @@ PrepareNextSector() // once a tick
 	gTick++;
 	cWorldStream *stream = cWorldStream::Instance();
 	const sStreamedSector *next = stream->m_next;
-	if (!gfx::IsSimple() || stream->m_level == nil || stream->mFade != 0 || next == nil || next->x <= 0 ||
-		!next->loaded || next->active || next->numSectors == 0 || next->sectors[0] == nil ||
+	if (stream->m_level == nil || stream->mFade != 0 || next == nil || next->x <= 0 || !next->loaded || next->active ||
+		next->numSectors == 0 || next->sectors[0] == nil ||
 		// its area was given up after a jump: the level has the resources of another one
 		!stream->IsAreaAvailable(next->x / WORLDSTREAM_AREA_SIZE, next->y / WORLDSTREAM_AREA_SIZE)) {
 		gJobs.clear();
@@ -510,7 +510,7 @@ PrepareNextSector() // once a tick
 	DropUnused();
 }
 
-// ----- the strips of a model, for cWorldStream::RenderModel. With the short shaders those after the first one need no
+// ----- the strips of a model, for cWorldStream::RenderModel. Those after the first one need no
 // state of their own (Replay.cpp)
 sWorldStrips::sWorldStrips(gfx::Mesh *m) : mesh(m), state(0), skipped(nil), done(false) {}
 

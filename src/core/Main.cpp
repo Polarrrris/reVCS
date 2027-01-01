@@ -77,6 +77,9 @@
 #ifdef LCS_LIBRW
 #include "native.h"
 #include "../extras/settings.h"
+#define ON_SPLASH(...) FitToSplash(__VA_ARGS__)
+#else
+#define ON_SPLASH(...) __VA_ARGS__
 #endif
 
 // Functions of the platform code and of files that are not written, only what is called here
@@ -509,7 +512,7 @@ DoFade()
 		colour.g = 255;
 		colour.b = 255;
 		colour.a = CDraw::FadeValue;
-		splash->Draw(CRect(0.0f, 0.0f, 480.0f, 272.0f), colour, colour, colour, colour);
+		splash->Draw(ON_SPLASH(CRect(0.0f, 0.0f, 480.0f, 272.0f)), colour, colour, colour, colour);
 	} else
 		requestSplashScreen = false;
 }
@@ -749,10 +752,11 @@ void
 DrawLoadingBar(float progress)
 {
 	gHalfColours2D = 0;
-	CSprite2d::DrawRect(CRect(34.0f, 248.0f, 151.0f, 258.0f), CRGBA(0, 0, 0, 204), true);
-	CSprite2d::DrawRect(CRect(31.0f, 245.0f, 148.0f, 255.0f), CRGBA(0, 0, 0, 255), true);
-	CSprite2d::DrawRect(CRect(32.0f, 246.0f, 147.0f, 254.0f), CRGBA(255, 255, 255, 255), true);
-	CSprite2d::DrawRect(CRect(32.0f, 246.0f, 32.0f + progress * 115.0f, 254.0f), CRGBA(237, 130, 180, 255), true);
+	CSprite2d::DrawRect(ON_SPLASH(CRect(34.0f, 248.0f, 151.0f, 258.0f)), CRGBA(0, 0, 0, 204), true);
+	CSprite2d::DrawRect(ON_SPLASH(CRect(31.0f, 245.0f, 148.0f, 255.0f)), CRGBA(0, 0, 0, 255), true);
+	CSprite2d::DrawRect(ON_SPLASH(CRect(32.0f, 246.0f, 147.0f, 254.0f)), CRGBA(255, 255, 255, 255), true);
+	CSprite2d::DrawRect(
+		ON_SPLASH(CRect(32.0f, 246.0f, 32.0f + progress * 115.0f, 254.0f)), CRGBA(237, 130, 180, 255), true);
 	gHalfColours2D = 1;
 }
 
@@ -804,7 +808,7 @@ LoadingScreen(const char *text1, const char *text2, const char *splash, int32 fi
 	WaitForVU1();
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)false);
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)false);
-	splashSprite->Draw(rect, white);
+	splashSprite->Draw(ON_SPLASH(rect), white);
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)true);
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)true);
 	SetTextureScissor(scissor);
@@ -854,7 +858,7 @@ LoadingIslandScreen(const char *)
 	CRect rect(0.0f, 0.0f, 480.0f, 272.0f);
 	CRGBA white(255, 255, 255, 255);
 	CSprite2d::DrawRect(CRect(0.0f, 0.0f, 480.0f, 272.0f), CRGBA(0, 0, 0, 255), true);
-	splashSprite->Draw(rect, white, white, white, white);
+	splashSprite->Draw(ON_SPLASH(rect), white, white, white, white);
 	DoRslStuffEndFrame(false);
 	if (!DoRslStuffBeginFrame(0, 0, 0, 0, 0, 0, 255))
 		return;
