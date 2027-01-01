@@ -63,7 +63,7 @@ void DrawWorldVertices(
 gfx::Surface *GetSurface(uint32 address, uint32 width, uint32 height, bool make);
 uint32 WantedEffects(); // gfx::Effect, from the settings
 // pixels of the window for the 640 x 448 of the game: large pictures are made with as many
-void SetPictureRaster(uint32 width, uint32 height);
+void SetPictureRaster(uint32 width, uint32 height, uint32 samples);
 
 // ----- a frame. Owner: fakersl/DisplayList.cpp -----
 // sDisplayList::BeginFrame opens it, EndFrame shows it. gDisplayList is only memory that lives until the end of the

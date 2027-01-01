@@ -80,7 +80,7 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `widescreen` | `VCS_WIDE` | the picture fills the window; off: 4:3 |
 | `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2), 40, 60, 90, 120, or 0: as many as the screen shows. `highrate` of older versions is taken over |
 | `scale` | `VCS_SCALE` | the size at which the picture is drawn: 0: half, 1: three quarters, 2: all pixels that are shown |
-| `antialiasing` | `VCS_ANTIALIASING` | smooth edges: the picture is drawn with more pixels than are shown. 0: off, 1: twice as many, 2: four times |
+| `smoothedges` | `VCS_ANTIALIASING` | anti-aliasing: smooth edges; without it distant poles, railings and fences flicker. 0: off (the default on handhelds with ARM processors), 1: 4 samples for each pixel, 2: 8 samples, 3: as many as the graphics card can do at this size. `antialiasing` of older versions is taken over |
 | `wholecity` | `VCS_WHOLECITY` | on: houses and cars keep their full models at every distance, and nothing changes while one drives past. Off: simple models from about 150 m on, as on the PS2; the default on handhelds |
 | `drawdistance` | `VCS_DRAWDISTANCE` | percent, 50 to 200: up to where objects, people and cars are drawn |
 | `pedestrians` | `VCS_PEDESTRIANS` | percent, 50 to 200: how many people are in the streets |
