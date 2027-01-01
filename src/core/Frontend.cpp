@@ -202,7 +202,6 @@ cMenu::EndPause()
 	SampleManager.SetEffectsFadeVolume(m_nEffectsVolume);
 	for (uint32 i = 0; i < m_pages.size(); i++)
 		m_pages[i]->Close();
-	REPLAY(PcMenuClosed();)
 	m_bActive = false;
 	CHud::Instance()->m_ZoneState = 1;
 }

@@ -34,10 +34,11 @@ public:
 			m_numChoices = NumResolutions();
 		if (m_option == OWN_RESOLUTION || m_option == OWN_SCREENMODE) // not only the menu changes them
 			m_choice = GetOwnPreference(m_option);
-		m_colour = m_bright;
+		const CRGBA bright = m_ps2.kept ? gPcColour : m_bright;
+		m_colour = bright;
 		m_focusColour = m_ps2.kept ? CRGBA(255, 255, 255, 255) : m_brightFocus;
 		if (dark) {
-			m_colour = CRGBA(m_bright.r / 3, m_bright.g / 3, m_bright.b / 3, m_bright.a);
+			m_colour = CRGBA(bright.r / 3, bright.g / 3, bright.b / 3, bright.a);
 			m_focusColour = CRGBA(m_focusColour.r / 2, m_focusColour.g / 2, m_focusColour.b / 2, m_focusColour.a);
 		}
 	}

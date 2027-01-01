@@ -133,7 +133,7 @@ struct sPs2Look { // PcPages.cpp: the place in the files of the game while the m
 	int32 x, y, width, height, justify;
 	uint16 font;
 	float fontScale;
-	CRGBA focusColour;
+	CRGBA colour, focusColour;
 	int32 labelWidth = 0; // 0: the label stands beside the item, as in the files
 };
 #endif

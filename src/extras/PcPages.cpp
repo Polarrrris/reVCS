@@ -22,6 +22,7 @@ static int32 gLeft = 40, gRight = 440;
 // Its letters are wider than the game draws them here
 float gLetterWidth = 1.0f;
 static const float WIDER = 1.3f, LETTERS = 0.38f;
+const CRGBA gPcColour(237, 130, 180, 255); // that of the titles in the files of the game's menu
 
 static bool
 IsPage(const cMenuPage *page, const char *name) // and ..._WIDE
@@ -72,6 +73,7 @@ Keep(cMenuItem *item)
 	k.justify = item->m_justify;
 	k.font = item->m_font;
 	k.fontScale = item->m_fontScale;
+	k.colour = item->m_colour;
 	k.focusColour = item->m_focusColour;
 }
 
@@ -90,6 +92,7 @@ Restore(cMenuItem *item)
 	item->m_justify = k.justify;
 	item->m_font = k.font;
 	item->m_fontScale = k.fontScale;
+	item->m_colour = k.colour;
 	item->m_focusColour = k.focusColour;
 }
 
@@ -195,6 +198,14 @@ SetPcLook(cMenuPage *page)
 	Move(page, "Stats_Scroll_Titles", 0, BAR);
 	Move(page, "Stats_Scroll_values", 0, BAR);
 	Move(page, "Map_AE", 0, 272 - 224);
+	for (uint32 i = 0; i < page->m_items.size(); i++) { // one colour for all texts
+		cMenuItem *item = MenuCast<cMenuItem>(page->m_items[i]);
+		const CRGBA blue(30, 255, 255, 255);
+		if (item == nil || MenuCast<cImageMenuItem>(item) || memcmp(&item->m_colour, &blue, 3) != 0)
+			continue;
+		Keep(item);
+		item->m_colour = gPcColour;
+	}
 	if (cMenuItem *picture = PictureOf(page))
 		picture->m_bVisible = false; // DrawPcPage draws it
 }
@@ -210,23 +221,47 @@ LinkRows(cMenuPage *page)
 }
 
 // ----- the drawing
-// Behind what is chosen. Not quite a rectangle, as in Vice City
+// Behind what is chosen
 void
 DrawPcBar(float left, float right, float y, float scale)
 {
 	const float middle = y + 17.5f * scale, half = 19.5f * scale;
-	CSprite2d::Draw2DPolygon(left, middle - half + 1.0f, right - 2.0f, middle - half - 1.0f, left - 4.0f, middle + half,
-		right + 3.0f, middle + half - 1.0f, CRGBA(255, 60, 160, 255));
+	CSprite2d::DrawRect(CRect(left, middle - half, right, middle + half), CRGBA(255, 255, 255, 80), true);
+}
+
+// The lower part of the picture is the black bar for the help. What is above it fills the screen in the same
+// proportions
+static void
+DrawPicture(const cImageMenuItem *picture)
+{
+	const float part = 0.82f, left = 1.0f - part;
+	const CRGBA c = picture->m_colour;
+	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, picture->m_image->raster);
+	gGSDevice.SetWrap(1, 1);
+	CSprite2d::SetVertices(
+		CRect(0.0f, 0.0f, 480.0f, 272.0f), c, c, c, c, left, 0.0f, 1.0f, 0.0f, left, part, 1.0f, part);
+	Draw2DPrimitive(rslPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+}
+
+// For the lists: any page has it
+void
+DrawPcBackground()
+{
+	cMenu *menu = cMenu::Instance();
+	for (uint32 i = 0; i < menu->m_pages.size(); i++)
+		if (cImageMenuItem *picture = PictureOf(menu->m_pages[i])) {
+			DrawPicture(picture);
+			return;
+		}
 }
 
 void
 DrawPcPage(cMenuPage *page)
 {
-	if (!IsPcMenu() || PictureOf(page) == nil)
+	cImageMenuItem *picture = PictureOf(page);
+	if (!IsPcMenu() || picture == nil)
 		return;
-	DrawPcBackground(0.8f);
-	if (!IsPage(page, "MAP_PAGE"))
-		CSprite2d::Draw2DPolygon(34.0f, 42.0f, 452.0f, 35.0f, 24.0f, 264.0f, 442.0f, 258.0f, CRGBA(0, 0, 0, 140));
+	DrawPicture(picture);
 	cMenuItem *row = page->m_focus;
 	if (cMenu::Instance()->GetPageWithFocus() != page || row == nil || !row->m_bVisible || row->m_font != FONT_HEADING)
 		return;

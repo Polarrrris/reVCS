@@ -1,20 +1,17 @@
 // The menu in the way of III and Vice City on the PC: a list of everything in the middle, another one with the options,
-// and the end of the program. What it looks like comes from this game: one of its loading pictures in the colour of its
-// menu, its handwriting for the titles and the two colours of its texts. The pages are the same as in the menu of the
-// PS2, which has their names below the picture; SETTING_MENUSTYLE chooses between the two
+// and the end of the program. What it looks like comes from this game: the picture behind its menu, its handwriting for
+// the titles and their colour, which all texts have. The pages are the same as in the menu of the PS2, which has their
+// names below the picture; SETTING_MENUSTYLE chooses between the two
 #include "menupage.h"
 #include "menuitem.h"
 #include "custommenuitems.h"
 #include "menu.h"
-#include "pools.h"
 #include "dmaudio.h"
 #include "font.h"
 #include "pad.h"
 #include "render.h"
 #include "sprite2d.h"
-#include "streaming.h"
 #include "text.h"
-#include "texlist.h"
 #include "graphicsrows.h"
 #include "menupointer.h"
 #include "menurows.h"
@@ -66,79 +63,8 @@ static const sList gLists[NUM_LISTS] = {
 };
 static int32 gList, gFocus[NUM_LISTS];
 
-// ----- one of the loading pictures behind the lists, every time another, and the name of the game. Both are files of
-// the disc that the game reads for other purposes
-struct sPicture {
-	const char *slot;
-	CSprite2d sprite;
-};
-static sPicture gPeople = { "pcmenu1" }, gLogo = { "pcmenu2" };
-
-static void
-Unload(sPicture &p)
-{
-	const int32 slot = CTexListStore::FindTexListSlot(p.slot);
-	if (p.sprite.m_pTexture == nil || slot == -1)
-		return;
-	CStreaming::UnregisterPointer(&p.sprite, 1);
-	p.sprite.m_pTexture = nil;
-	CTexListStore::RemoveTexList(slot);
-}
-
-static void
-Load(sPicture &p, const char *name)
-{
-	char file[64];
-	Unload(p);
-	sprintf(file, "cdrom0:/RUNDATA/SPLASH/%s.XTX", name);
-	int32 slot = CTexListStore::FindTexListSlot(p.slot);
-	if (slot == -1)
-		slot = CTexListStore::AddTexListSlot(p.slot);
-	CTexListStore::PushCurrentTexList();
-	CTexListStore::LoadFile(file, slot);
-	if (RslTexList *list = CTexListStore::ms_pTexListPool->GetSlot(slot)->texList) {
-		p.sprite.m_pTexture = RslTexListFindNamedTexture(list, name);
-		CStreaming::RegisterPointer(&p.sprite, 1, true);
-	}
-	CTexListStore::PopCurrentTexList();
-}
-
-// Those with the face in the part that is shown, and the colours of what is behind them: at the top, in the middle and
-// at the bottom of the picture
-struct sPeople {
-	const char *name;
-	uint8 behind[3][3];
-};
-static const sPeople gAllPeople[] = {
-	{ "loadsc9", { { 148, 219, 243 }, { 160, 220, 243 }, { 168, 231, 250 } } },
-	{ "loadsc7", { { 10, 83, 120 }, { 9, 63, 87 }, { 4, 35, 51 } } },
-	{ "loadsc5", { { 255, 94, 112 }, { 255, 180, 165 }, { 26, 122, 162 } } },
-	{ "loadsc4", { { 249, 165, 215 }, { 190, 140, 165 }, { 103, 152, 174 } } },
-	{ "loadsc11", { { 150, 243, 225 }, { 140, 195, 232 }, { 132, 162, 237 } } },
-	{ "loadsc2", { { 87, 191, 219 }, { 67, 165, 182 }, { 140, 195, 200 } } },
-	{ "loadsc6", { { 77, 142, 207 }, { 60, 100, 177 }, { 7, 46, 103 } } },
-	{ "loadsc1", { { 174, 231, 231 }, { 49, 100, 110 }, { 0, 57, 59 } } },
-	{ "loadsc10", { { 202, 255, 255 }, { 190, 255, 249 }, { 170, 175, 129 } } },
-};
-static int32 gShown = -1;
-
-static void
-LoadPictures()
-{
-	gShown = (gShown + 1) % ARRAY_SIZE(gAllPeople);
-	Load(gPeople, gAllPeople[gShown].name);
-	Load(gLogo, "splash2");
-}
-
-static void
-UnloadPictures()
-{
-	Unload(gPeople);
-	Unload(gLogo);
-}
-
 // ----- where things are
-enum { MIDDLE = 240, SPACING = 18, HALF_WIDTH = 100, HEIGHT = 272, PEOPLE_TOP = 72 };
+enum { MIDDLE = 240, SPACING = 18, HALF_WIDTH = 100 };
 static float
 TopOfList(const sList &list)
 {
@@ -228,13 +154,6 @@ PcMenuOpened()
 	gList = LIST_MAIN;
 	gFocus[LIST_MAIN] = 0;
 	LayOutPages();
-	LoadPictures();
-}
-
-void
-PcMenuClosed()
-{
-	UnloadPictures();
 }
 
 bool
@@ -308,19 +227,14 @@ void
 MenuStyleChanged()
 {
 	LayOutPages();
-	if (!IsPcMenu()) {
-		UnloadPictures();
+	if (!IsPcMenu())
 		return;
-	}
 	gList = LIST_OPTIONS; // the page for the display, where this is chosen
 	while (strcmp(gLists[gList].entries[gFocus[gList]].tab, "Display_t") != 0)
 		gFocus[gList] = (gFocus[gList] + 1) % (gLists[gList].num - 1);
-	LoadPictures();
 }
 
 // ----- the drawing
-static const CRGBA BLUE(30, 255, 255, 255), PINK(237, 130, 180, 255); // as in the files of the game's menu
-
 static void
 Print(const char *key, int32 font, float scale, float x, float y, float width, uint32 justify, const CRGBA &c)
 {
@@ -349,86 +263,6 @@ WidthOf(const char *key, int32 font, float scale)
 	return width;
 }
 
-// How bright the picture is, and what is behind it: the letters have to be read on both
-enum { BRIGHT = 128 };
-static CRGBA
-Behind(int32 place, float bright)
-{
-	const uint8 *c = gAllPeople[gShown].behind[place];
-	return CRGBA((uint8)(c[0] * bright), (uint8)(c[1] * bright), (uint8)(c[2] * bright), 255);
-}
-
-static void
-SetBlending()
-{
-	RslRenderStateSet(rslRENDERSTATEVERTEXALPHAENABLE, (void *)1);
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATESHADEMODE, (void *)rslSHADEMODEGOURAUD);
-}
-
-// The colours of the picture over the whole screen. SetVertices takes the lower corners first, for colours
-void
-DrawPcBackground(float bright)
-{
-	const float heights[4] = { 0.0f, PEOPLE_TOP, (PEOPLE_TOP + HEIGHT) / 2, HEIGHT };
-	SetBlending();
-	RslRenderStateSet(rslRENDERSTATETEXTURERASTER, nil);
-	for (int32 i = 0; i < 3; i++) {
-		const CRGBA above = Behind(Max(i - 1, 0), bright), below = Behind(i, bright);
-		CSprite2d::SetVertices(CRect(0.0f, heights[i], 480.0f, heights[i + 1]), below, below, above, above, 0.0f, 0.0f,
-			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-		Draw2DPrimitive(rslPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
-	}
-}
-
-// At the lower right; to the left and to the top it fades out
-static void
-DrawPeople()
-{
-	const float name = 0.34f; // left of it the name of the game stands in the picture
-	const float shape = FitToSplash(CRect(0.0f, 272.0f, 480.0f, 0.0f)).right / 240.0f - 1.0f; // 1: 4:3, less: wider
-	const float tall = HEIGHT - PEOPLE_TOP, whole = 480.0f * shape * tall / HEIGHT,
-				left = 480.0f - whole * (1.0f - name);
-	const float x[3] = { left, left + 60.0f, 480.0f }, y[3] = { PEOPLE_TOP, PEOPLE_TOP + 8.0f, HEIGHT };
-	SetBlending();
-	gPeople.sprite.SetRenderState();
-	for (int32 i = 0; i < 2; i++)
-		for (int32 k = 0; k < 2; k++) {
-			const CRGBA clear(BRIGHT, BRIGHT, BRIGHT, 0), full(BRIGHT, BRIGHT, BRIGHT, 255);
-			const float u0 = 1.0f - (480.0f - x[i]) / whole, u1 = 1.0f - (480.0f - x[i + 1]) / whole;
-			const float v0 = (y[k] - PEOPLE_TOP) / tall, v1 = (y[k + 1] - PEOPLE_TOP) / tall;
-			CSprite2d::SetVertices(CRect(x[i], y[k], x[i + 1], y[k + 1]), i ? full : clear, full, i && k ? full : clear,
-				k ? full : clear, u0, v0, u1, v0, u0, v1, u1, v1);
-			Draw2DPrimitive(rslPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
-		}
-}
-
-// It stands on black: added to what is there
-static void
-DrawLogo()
-{
-	enum { LEFT = 58, WIDTH = 66, TALL = 85, TOP = 140 - TALL / 2 }; // beside the middle of the list
-	const float u0 = 0.25f, u1 = 0.75f, v0 = 0.11f, v1 = 0.89f;
-	SetBlending();
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDONE);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDONE);
-	gLogo.sprite.Draw(
-		CRect(LEFT, TOP, LEFT + WIDTH, TOP + TALL), CRGBA(230, 230, 230, 255), u0, v0, u1, v0, u0, v1, u1, v1);
-	RslRenderStateSet(rslRENDERSTATESRCBLEND, (void *)rslBLENDSRCALPHA);
-	RslRenderStateSet(rslRENDERSTATEDESTBLEND, (void *)rslBLENDINVSRCALPHA);
-}
-
-static void
-DrawBackground()
-{
-	DrawPcBackground(1.0f);
-	if (gPeople.sprite.m_pTexture)
-		DrawPeople();
-	if (gList == LIST_MAIN && gLogo.sprite.m_pTexture)
-		DrawLogo();
-}
-
 bool
 DrawPcMenu()
 {
@@ -438,23 +272,22 @@ DrawPcMenu()
 	enum { FONT = FONT_HEADING };
 	const float scale = 0.39f, textTop = 6.5f;
 	const sList &list = gLists[gList];
-	DrawBackground();
+	DrawPcBackground();
 	if (gList != LIST_MAIN)
-		Print(list.title, FONT_BANK, 1.2f, 20.0f, 10.0f, 440.0f, TEXT_LEFT, PINK);
+		Print(list.title, FONT_BANK, 1.2f, 20.0f, 10.0f, 440.0f, TEXT_LEFT, gPcColour);
 	if (list.question)
-		Print(list.question, FONT_STANDARD, 0.6f, 135.0f, 92.0f, 210.0f, TEXT_CENTRE, BLUE);
+		Print(list.question, FONT_STANDARD, 0.6f, 135.0f, 92.0f, 210.0f, TEXT_CENTRE, gPcColour);
+	float half = 50.0f; // of the bar, the same for all
+	for (int32 i = 0; i < list.num; i++)
+		half = Max(half, WidthOf(list.entries[i].text, FONT, scale) / 2 + 10.0f);
 	for (int32 i = 0; i < list.num; i++) {
 		const float y = TopOfList(list) + i * SPACING;
 		const char *text = list.entries[i].text;
 		const bool focused = i == gFocus[gList];
-		if (focused) {
-			const float half = WidthOf(text, FONT, scale) / 2 + 10.0f;
+		if (focused)
 			DrawPcBar(MIDDLE - half, MIDDLE + half, y - textTop, scale);
-		}
-		Print(text, FONT, scale, MIDDLE - HALF_WIDTH + 0.5f, y - textTop + 0.5f, 2 * HALF_WIDTH, TEXT_CENTRE,
-			CRGBA(0, 0, 0, 255));
 		Print(text, FONT, scale, MIDDLE - HALF_WIDTH, y - textTop, 2 * HALF_WIDTH, TEXT_CENTRE,
-			focused ? CRGBA(255, 255, 255, 255) : BLUE);
+			focused ? CRGBA(255, 255, 255, 255) : gPcColour);
 	}
 	return true;
 }
