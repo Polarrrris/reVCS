@@ -1012,6 +1012,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
 	//! @bug vecPlayerPos is set in the block below only, but used outside of it
 	CVector vecPlayerPos, pos;
+	PC_ONLY(vecPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);)
 	if (!IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked && pVehicle->CanBeDeleted() &&
 		!CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle)) {
 		if (pVehicle->bFadeOut &&

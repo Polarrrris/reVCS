@@ -1613,7 +1613,9 @@ CHud::DrawRadar()
 					GetRadarPosY() + GetRadarSizeY() + 4.0f),
 				CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255),
 				CRGBA(255, 255, 255, 255));
+			REPLAY(cVertex2D::finePos = gReplaying;) // what turns would go from pixel to pixel
 			CRadar::Instance()->DrawBlips();
+			REPLAY(cVertex2D::finePos = false;)
 		}
 		CRadar::Instance()->m_bSubtitleShown = 0;
 	}

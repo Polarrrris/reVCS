@@ -377,6 +377,7 @@ CRadar::DrawCoordBlip(int32 blipId)
 			;
 		else
 			return;
+		REPLAY(ReplayBlip(blipId, ms_RadarTrace[blipId].m_BlipIndex);)
 		if (ms_RadarTrace[blipId].m_eRadarSprite == 0) {
 			float blipz = pos.z;
 			CVector player = centre;
@@ -526,6 +527,7 @@ CRadar::DrawEntityBlip(int32 blipId)
 		TransformRadarPointToScreenSpace(out, in);
 		if (ms_RadarTrace[blipId].m_flags.m_bShortRange && dist > 1.0f && !m_bMenuMap)
 			return;
+		REPLAY(ReplayBlip(blipId, ms_RadarTrace[blipId].m_BlipIndex);)
 		if (ms_RadarTrace[blipId].m_eRadarSprite == 0) {
 			CVector pos = blipPos;
 			float blipz = pos.z;
@@ -704,6 +706,7 @@ CRadar::DrawBlips()
 	if (!m_bMenuMap) {
 		CRGBA col(255, 255, 255, m_RadarAlpha);
 		if (FindPlayerPed()->m_bCentreBlipVisible) {
+			REPLAY(ReplayBlip(NUMRADARBLIPS, 0);)
 			if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
 				DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle + PI, m_RadarAlpha, col.r, col.g, col.b);
 			else
@@ -717,6 +720,7 @@ CRadar::DrawBlips()
 		TransformRealWorldPointToRadarSpace(pos, in, 1.0f);
 		LimitRadarPoint(pos);
 		TransformRadarPointToScreenSpace(out, pos);
+		REPLAY(ReplayBlip(NUMRADARBLIPS + 1, 0);)
 		DrawRadarSprite(RADAR_SPRITE_NORTH, out.x, out.y, m_RadarAlpha, 255, 255, 255);
 	}
 	int32 blipId;
@@ -818,6 +822,7 @@ CRadar::DrawBlips()
 		}
 		}
 	}
+	REPLAY(ReplayKey(0);)
 	CRect rect;
 	rect.left = vec2DRadarOrigin.x - m_radarRange * 1.4142135f;
 	rect.right = vec2DRadarOrigin.x + m_radarRange * 1.4142135f;
@@ -1558,6 +1563,11 @@ CRadar::DrawRadarSection(int32 x, int32 y)
 		RslRenderStateSet(rslRENDERSTATETEXTURERASTER, RslTextureGetRaster(texture));
 		CSprite2d::SetVertices(4, (float *)screenPoly, (float *)texCoords, CRGBA(255, 255, 255, m_RadarAlpha));
 	}
+#ifdef LCS_LIBRW
+	for (i = 0; i < 4; i++) // without the small shift of the tiles
+		TransformRadarPointToRealWorldSpace(worldPoly[i], radarPoly[i], 1.0f);
+	ReplayRadarTile(&worldPoly[0].x);
+#endif
 	if (numVertices > 2)
 		Draw2DPrimitive(rslPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
 }
@@ -1612,6 +1622,7 @@ CRadar::DrawRadarMap()
 	CRect rect(CHud::Instance()->GetRadarPosX(), CHud::Instance()->GetRadarPosY(),
 		CHud::Instance()->GetRadarPosX() + CHud::Instance()->GetRadarSizeX(),
 		CHud::Instance()->GetRadarPosY() + CHud::Instance()->GetRadarSizeY());
+	REPLAY(ReplayRadar(&vec2DRadarOrigin.x, cachedAngle, m_radarRange);)
 	DrawRadarMask();
 	CVector2D unk1; // never used, but its 16 bytes stand in the frame
 	CVector2D out[4];
@@ -1665,10 +1676,12 @@ CRadar::DrawRadarMap()
 	int32 h = (int32)(corners[0].y - corners[1].y - 1.0f);
 	int32 w = (int32)(corners[1].x - corners[0].x - 1.0f);
 	SetScissor(left, top, w, h);
+	REPLAY(cVertex2D::finePos = gReplaying;) // not the mask: it has to fit the scissors
 	DrawRadarSection(x, iy);
 	DrawRadarSection(x + 1, iy);
 	DrawRadarSection(x, iy + 1);
 	DrawRadarSection(x + 1, iy + 1);
+	REPLAY(cVertex2D::finePos = false;)
 	SetScissor(0, 0, 640, 448);
 	RslRenderStateSet(rslRENDERSTATEZTESTENABLE, (void *)FALSE);
 	RslRenderStateSet(rslRENDERSTATEZWRITEENABLE, (void *)FALSE);

@@ -194,7 +194,9 @@ void ReplayScene(); // from here to the end of the picture the world is drawn
 void ReplayKey(uintptr key);
 // many things in one draw: the corners from place first of the index list on are this thing, until the next call. 0, 0:
 // none any more
-void ReplayPart(uintptr key, int32 first);
+// list: 0 or 1, if two draws are filled at the same time
+void ReplayPart(uintptr key, int32 first, int32 list = 0);
+void ReplayPartList(int32 list); // what is drawn next consists of the things of this list
 // the vertices that follow move with this point; several things may have the same key
 void ReplayMoves(uintptr key, const float *position);
 // cWorldStream: the model that follows can move (street lights, garage doors, bridges). matrix: of the model, 4 x 4;
@@ -203,6 +205,10 @@ void ReplayMover(const void *thing, const float *matrix, const float *centre, co
 // the next sprite lies on the line from the centre of the picture to the last projected point; 1: beside this point and
 // moves with it
 void ReplayFlare(float factor);
+void ReplayRadar(const float *origin, float angle, float range); // CRadar: this is shown; its mask is drawn next
+void ReplayRadarTile(const float *world); // the next draw is a tile of the map with these four corners (x, y)
+void ReplayBlip(int32 blip, uint32 version); // as ReplayKey, for what lies on the map
+void ReplayFlat(uintptr key); // the next sprite moves on the screen and not in the world (rain). key: as for ReplayKey
 void ReplayFixed(); // the next sprite belongs to the screen (HUD) and to no point of the world
 void ReplayProjected(const float *world, const float *screen); // CSprite: this point lies there (x, y, distance)
 // CSprite: number index of the buffer has its centre there; -1: is drawn at once

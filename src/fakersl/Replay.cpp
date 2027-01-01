@@ -2,7 +2,8 @@
 // the PS2; it is not told about this. What it draws in a tick is kept as a list. At the end of the tick the list is
 // drawn several times, each time a little further on the way from the last tick to this one: the camera, the models
 // with their bones, shadows, lights, particles, the horizon. So the picture is one tick late, as in every game that
-// does this (the user's reVC: docs/fixed30.md there). The displays (HUD) are the same in all pictures of a tick.
+// does this (the user's reVC: docs/fixed30.md there). The displays (HUD) are the same in all pictures of a tick,
+// except for the radar.
 // How things of two ticks find each other: a model by its element and mesh; what the game draws from vertices by a key
 // that it gives (ReplayKey ..., platform.h); without one it only follows the camera. Whatever jumps is not moved in
 // between, and with a cut of the camera nothing is.
@@ -12,6 +13,7 @@
 #include "../skel/skel.h"
 #include "../skel/situation.h"
 #include "../extras/settings.h"
+#include "../extras/mouselook.h"
 #include <vector>
 #include <unordered_map>
 #include <algorithm>
@@ -33,7 +35,8 @@ struct sMeshDraw {
 	gfx::Mesh *mesh;
 	uint32 stages, part, key;
 	int32 view, bones, from;
-	float pivot[3];
+	float pivot[3], scale[3]; // scale: 0: not known
+	uintptr thing;
 };
 // a part of the world that does not move
 struct sCityDraw {
@@ -56,9 +59,17 @@ struct sScreenDraw {
 	gfx::State state;
 	gfx::Primitive primitive;
 	uint32 first, num, firstIndex, numIndices, key;
-	int32 sprites;
+	int32 sprites, tile; // tile: of the map on the radar, -1
 	uint32 perSprite;
 	bool indexed;
+};
+// what the radar shows (ReplayRadar), and where its circle lies in the picture. half: y goes down
+struct sRadar {
+	bool there;
+	float origin[2], angle, range, centre[2], half[2];
+};
+struct sRadarTile {
+	float world[4][2];
 };
 // before: the same vertices in the last tick, from this one of sTick::points on; -1: see the links
 struct sWorldDraw {
@@ -74,8 +85,8 @@ struct sClearing {
 	gfx::Surface *surface;
 	bool colour, depth;
 };
-// a point of the world and where it lies on the screen; w 0: none. flare 1: the sprite goes with it. visible: see
-// FadeCloud
+// a point of the world and where it lies on the screen; w 0: none, w -1: only x and y count (ReplayFlat). flare 1: the
+// sprite goes with it. visible: see FadeCloud
 struct sSprite {
 	float world[3], x, y, w, flare, visible;
 	uintptr key;
@@ -109,6 +120,10 @@ struct sKeptUse {
 	const sKeptModel *model;
 	int32 place, constants;
 };
+struct sWater {
+	gfx::Mesh *mesh;
+	uint32 first, num;
+}; // of sTick::waterVertices
 struct sCommand {
 	uint32 kind, index;
 };
@@ -135,6 +150,10 @@ struct sTick {
 	std::vector<uint16> indices;
 	std::vector<cVertex3D> points;
 	std::vector<sSprite> sprites;
+	std::vector<sWater> water;
+	std::vector<gfx::WaterVertex> waterVertices;
+	std::vector<sRadarTile> tiles;
+	sRadar radar;
 	std::vector<sEntry> meshKeys, screenKeys, worldKeys, spriteKeys; // sorted, for the next tick
 	int32 camera; // view of the world, -1: none was drawn
 	void Clear()
@@ -155,6 +174,10 @@ struct sTick {
 		indices.clear();
 		points.clear();
 		sprites.clear();
+		water.clear();
+		waterVertices.clear();
+		tiles.clear();
+		radar.there = false;
 		meshKeys.clear();
 		screenKeys.clear();
 		worldKeys.clear();
@@ -168,7 +191,9 @@ static bool gRecording, gCut;
 bool gReplaying;
 
 static const float JUMP = 5.0f; // units in a tick (150 a second): not a movement
-static const float CAMERA_JUMP = 20.0f, CAMERA_TURN = 0.9f; // the same for the camera; cosine
+static const float CAMERA_JUMP = 20.0f, CAMERA_TURN = 0.45f; // the same for the camera; radians
+// The player can turn it faster with the mouse. That is no cut, but half a turn has no way between
+static const float MOUSE_TURN_MOST = 2.2f;
 
 static float
 DistanceSqr(const float *a, const float *b)
@@ -222,16 +247,19 @@ static sSprite gProjected[2], gBuffered[256];
 static uint32 gNumWaiting, gFirstWaiting; // of gBuffered: belong to the next draws
 static float gFlare;
 static bool gFixed;
+static uintptr gFlat;
 
-static float gPivot[3];
+static float gPivot[3], gScale[3];
 static int32 gFrom = -1; // the model that is drawn now, of gNew->movers
 
 void
 SetDrawnThing(const void *element, const float *position, const float *scale)
 {
 	gThing = (uintptr)element;
-	for (int32 i = 0; i < 3; i++)
+	for (int32 i = 0; i < 3; i++) {
 		gPivot[i] = position && scale[i] != 0.0f ? -position[i] / scale[i] : 0.0f;
+		gScale[i] = position ? scale[i] : 0.0f;
+	}
 }
 void
 ReplayKey(uintptr key)
@@ -252,9 +280,46 @@ ReplayFlare(float factor)
 	gFlare = factor;
 }
 void
+ReplayFlat(uintptr key)
+{
+	gFlat = key;
+}
+void
 ReplayFixed()
 {
 	gFixed = true;
+}
+
+// The radar turns with the camera. Its map is drawn again for each picture, from the whole tiles; what lies on it goes
+// from its old place to the new one (ReplayKey)
+const uintptr KEY_BLIPS = 0x700, NUM_BLIP_KEYS = 0x80; // and the number of the blip, see ReplayBlip
+static bool gRadarNext, gTileNext, gRadarMoves;
+void
+ReplayRadar(const float *origin, float angle, float range)
+{
+	if (!gRecording)
+		return;
+	sRadar &r = gNew->radar;
+	r.origin[0] = origin[0];
+	r.origin[1] = origin[1];
+	r.angle = angle;
+	r.range = range;
+	gRadarNext = true;
+}
+void
+ReplayRadarTile(const float *world)
+{
+	if (!gRecording || !gNew->radar.there)
+		return;
+	sRadarTile t;
+	memcpy(t.world, world, sizeof(t.world));
+	gNew->tiles.push_back(t);
+	gTileNext = true;
+}
+void
+ReplayBlip(int32 blip, uint32 version)
+{
+	ReplayKey(version << 16 | (KEY_BLIPS + blip));
 }
 
 void
@@ -281,6 +346,18 @@ void
 ReplaySprite(float x, float y, int32 index)
 {
 	sSprite &s = gBuffered[index < 0 ? 0 : index];
+	if (gFlat) {
+		memset(&s, 0, sizeof(s));
+		s.x = x;
+		s.y = y;
+		s.w = -1.0f;
+		s.key = gFlat;
+		gFlat = 0;
+		gFlare = 0.0f;
+		if (index < 0)
+			ReplayFlush(1);
+		return;
+	}
 	if (gFixed) {
 		gFixed = false;
 		gFlare = 0.0f;
@@ -377,8 +454,20 @@ SubmitScreen(const gfx::State &state, gfx::Primitive primitive, const gfx::Scree
 	d.firstIndex = gNew->indices.size();
 	d.numIndices = numIndices;
 	d.indexed = indices != nil;
-	d.sprites = -1;
+	d.sprites = d.tile = -1;
 	d.perSprite = 0;
+	if (gRadarNext && numVertices == 8) { // the corner at the lower right: (1, -1), (1, 0) ... (0, -1)
+		sRadar &r = gNew->radar;
+		r.centre[0] = vertices[7].x;
+		r.centre[1] = vertices[1].y;
+		r.half[0] = vertices[0].x - r.centre[0];
+		r.half[1] = vertices[0].y - r.centre[1];
+		r.there = true;
+	}
+	gRadarNext = false;
+	if (gTileNext)
+		d.tile = gNew->tiles.size() - 1;
+	gTileNext = false;
 	gNew->vertices.insert(gNew->vertices.end(), vertices, vertices + numVertices);
 	if (indices)
 		gNew->indices.insert(gNew->indices.end(), indices, indices + numIndices);
@@ -718,6 +807,8 @@ SubmitMesh(const gfx::State &state, uint32 stages, const gfx::Constants &constan
 	d.part = part;
 	d.world = GetWorldMatrix();
 	memcpy(d.pivot, gPivot, sizeof(d.pivot));
+	memcpy(d.scale, gScale, sizeof(d.scale));
+	d.thing = gThing;
 	d.view = CurrentView();
 	d.key = gThing && gFrom < 0 ? (gThing * 31 + (uintptr)mesh) * 31 + (part << 8 | stages) | 1 : 0;
 	d.bones = -1;
@@ -729,44 +820,52 @@ SubmitMesh(const gfx::State &state, uint32 stages, const gfx::Constants &constan
 	AddCommand(DRAW_MESH, gNew->meshes.size() - 1);
 }
 
-// Many small things that move by themselves in one draw (paper in the wind). first: the corner in the list of the draw,
-// not the vertex: DrawVertices3D has already written out the indices when the draw comes here (a sheet: 4 vertices, 6
-// corners)
+// Many small things that move by themselves in one draw (paper in the wind, broken glass, rain). first: the corner in
+// the list of the draw, not the vertex: DrawVertices3D has already written out the indices when the draw comes here (a
+// sheet: 4 vertices, 6 corners). There are two lists because the game fills two draws at the same time for glass
+const uint32 MOST_CORNERS = 12;
 struct sPart {
 	uintptr key;
 	uint32 first;
 };
 struct sPartBefore {
 	uint32 tick, num;
-	cVertex3D now[6];
+	cVertex3D now[MOST_CORNERS];
 };
-static std::vector<sPart> gParts;
+static std::vector<sPart> gParts[2];
+static int32 gPartList;
 static std::unordered_map<uintptr, sPartBefore> gPartsBefore;
 
 void
-ReplayPart(uintptr key, int32 first)
+ReplayPart(uintptr key, int32 first, int32 list)
 {
 	if (first == 0)
-		gParts.clear();
+		gParts[list].clear();
 	if (key && gRecording) {
 		const sPart p = { key, (uint32)first };
-		gParts.push_back(p);
+		gParts[list].push_back(p);
 	}
+}
+void
+ReplayPartList(int32 list)
+{
+	gPartList = list;
 }
 
 // Where the vertices of the draw were in the last tick
 static void
-GetPartsBefore(std::vector<cVertex3D> *out, const cVertex3D *vertices, uint32 numVertices)
+GetPartsBefore(
+	std::vector<cVertex3D> *out, const std::vector<sPart> &parts, const cVertex3D *vertices, uint32 numVertices)
 {
 	const uint32 tick = CityTick();
 	out->assign(vertices, vertices + numVertices);
 	if (gPartsBefore.size() > 1024)
 		gPartsBefore.clear();
-	for (uint32 i = 0; i < gParts.size(); i++) {
-		const uint32 first = gParts[i].first, num = (i + 1 < gParts.size() ? gParts[i + 1].first : numVertices) - first;
-		if (first >= numVertices || num > 6)
+	for (uint32 i = 0; i < parts.size(); i++) {
+		const uint32 first = parts[i].first, num = (i + 1 < parts.size() ? parts[i + 1].first : numVertices) - first;
+		if (first >= numVertices || num > MOST_CORNERS)
 			continue;
-		sPartBefore &b = gPartsBefore[gParts[i].key];
+		sPartBefore &b = gPartsBefore[parts[i].key];
 		const bool known =
 			b.tick + 1 == tick && b.num == num && DistanceSqr(&b.now[0].x, &vertices[first].x) < JUMP * JUMP;
 		if (known)
@@ -801,15 +900,25 @@ SubmitWorld(const gfx::State &state, const gfx::Constants &constants, uint32 pri
 	for (uint32 i = 0; i < d.num; i++)
 		gNew->points.push_back(vertices[indices ? indices[i] : i]);
 	d.before = -1;
-	if (!gParts.empty() && indices == nil) {
+	if (!gParts[gPartList].empty() && indices == nil) {
 		static std::vector<cVertex3D> before;
-		GetPartsBefore(&before, vertices, numVertices);
+		GetPartsBefore(&before, gParts[gPartList], vertices, numVertices);
 		d.before = gNew->points.size();
 		for (uint32 i = 0; i < d.num; i++)
 			gNew->points.push_back(before[i]);
 	}
 	gNew->worlds.push_back(d);
 	AddCommand(DRAW_WORLD, gNew->worlds.size() - 1);
+}
+
+void
+KeepWater(gfx::Mesh *mesh, const gfx::WaterVertex *vertices, uint32 num)
+{
+	if (!gReplaying)
+		return;
+	const sWater w = { mesh, (uint32)gNew->waterVertices.size(), num };
+	gNew->water.push_back(w);
+	gNew->waterVertices.insert(gNew->waterVertices.end(), vertices, vertices + num);
 }
 
 static void
@@ -863,8 +972,9 @@ IsCut(const sView &from, const sView &to)
 	sPose a, b;
 	GetPose(&a, from);
 	GetPose(&b, to);
-	return DistanceSqr(a.position, b.position) > CAMERA_JUMP * CAMERA_JUMP ||
-		Dot3(a.axes.at, b.axes.at) < CAMERA_TURN || Dot3(a.axes.up, b.axes.up) < CAMERA_TURN;
+	const float most = cosf(Min(CAMERA_TURN + GetMouseTurn() * 1.2f, MOUSE_TURN_MOST));
+	return DistanceSqr(a.position, b.position) > CAMERA_JUMP * CAMERA_JUMP || Dot3(a.axes.at, b.axes.at) < most ||
+		Dot3(a.axes.up, b.axes.up) < most;
 }
 
 // The game leaves out what its camera does not see. In between the camera still looks a little to where it came from,
@@ -975,18 +1085,49 @@ MeshPosition(const sTick &t, int32 i)
 	return d.bones >= 0 ? *(const CVuVector *)&t.bones[d.bones + 12] : d.world.pos;
 }
 
+// A thing that is drawn with another model than in the last tick (a wheel at 20 m) still goes on from its old place.
+// Without it the wheel stands for a tick where its car is only at the end of it
+static void
+LinkOtherModels()
+{
+	static std::vector<std::pair<uintptr, int32> > before;
+	before.clear();
+	for (uint32 i = 0; i < gNew->meshes.size(); i++) {
+		const sMeshDraw &d = gNew->meshes[i];
+		if (d.key == 0 || gMeshLinks[i] >= 0 || d.bones >= 0 || d.scale[0] * d.scale[1] * d.scale[2] == 0.0f)
+			continue;
+		if (before.empty()) {
+			for (uint32 k = 0; k < gOld->meshes.size(); k++) {
+				const sMeshDraw &old = gOld->meshes[k];
+				if (old.key && old.bones < 0 && old.scale[0] * old.scale[1] * old.scale[2] != 0.0f)
+					before.push_back(std::make_pair(old.thing, (int32)k));
+			}
+			std::sort(before.begin(), before.end());
+		}
+		const auto at = std::lower_bound(before.begin(), before.end(), std::make_pair(d.thing, (int32)0));
+		if (at != before.end() && at->first == d.thing)
+			gMeshLinks[i] = at->second;
+	}
+}
+
 static void
 Link()
 {
 	SortKeys(&gNew->meshKeys, gNew->meshes, [](const sMeshDraw &d) { return d.key; });
 	SortKeys(&gNew->screenKeys, gNew->screens, [](const sScreenDraw &d) { return d.key; });
 	SortKeys(&gNew->worldKeys, gNew->worlds, [](const sWorldDraw &d) { return d.key; });
-	SortKeys(&gNew->spriteKeys, gNew->sprites, [](const sSprite &s) { return s.w > 0.0f ? s.key : (uintptr)0; });
+	SortKeys(&gNew->spriteKeys, gNew->sprites, [](const sSprite &s) { return s.w != 0.0f ? s.key : (uintptr)0; });
+	gRadarMoves = false;
 	gCut = gNew->camera < 0 || gOld->camera < 0 || IsCut(gOld->views[gOld->camera], gNew->views[gNew->camera]);
 	if (gCut)
 		return;
+	const sRadar &from = gOld->radar, &to = gNew->radar;
+	gRadarMoves = from.there && to.there && memcmp(from.centre, to.centre, sizeof(to.centre)) == 0 &&
+		memcmp(from.half, to.half, sizeof(to.half)) == 0 && fabsf(from.origin[0] - to.origin[0]) < CAMERA_JUMP &&
+		fabsf(from.origin[1] - to.origin[1]) < CAMERA_JUMP && cosf(to.angle - from.angle) > CAMERA_TURN;
 	LinkKeys(&gMeshLinks, gNew->meshes.size(), gNew->meshKeys, gOld->meshKeys, false,
 		[](int32 a, int32 b) { return DistanceSqr(&MeshPosition(*gNew, a).x, &MeshPosition(*gOld, b).x); });
+	LinkOtherModels();
 	LinkKeys(&gScreenLinks, gNew->screens.size(), gNew->screenKeys, gOld->screenKeys, false,
 		[](int32, int32) { return 1e30f; });
 	LinkKeys(&gSpriteLinks, gNew->sprites.size(), gNew->spriteKeys, gOld->spriteKeys, false,
@@ -1181,6 +1322,22 @@ SetScreenMatrix(gfx::Constants *c, int32 view, const cVuMatrix &world)
 	MultiplyScreen(c->toScreen, gViewMatrices[view], world);
 }
 
+// A camera that turns about the player goes along an arc. On the straight way between two ticks it would come closer to
+// him and go away again with every quick turn. How far along its axis is the point that it turns about? 0: straight
+static float
+GetTurningDistance(const sPose &p, const sPose &q)
+{
+	static const float LEAST = 0.01f, FAREST = 15.0f; // 0.01: 6 degrees
+	float turned = 0.0f, moved = 0.0f;
+	for (int32 i = 0; i < 3; i++) {
+		const float d = (&q.axes.at.x)[i] - (&p.axes.at.x)[i];
+		turned += d * d;
+		moved += d * (q.position[i] - p.position[i]);
+	}
+	const float distance = turned > LEAST ? -moved / turned : 0.0f;
+	return fabsf(distance) < FAREST ? distance : 0.0f;
+}
+
 static void
 MoveViews(float a)
 {
@@ -1189,8 +1346,11 @@ MoveViews(float a)
 	GetPose(&p, from);
 	GetPose(&q, to);
 	MixRotation(&r.axes, p.axes, q.axes, a);
+	const float distance = GetTurningDistance(p, q);
 	for (int32 i = 0; i < 3; i++)
-		r.position[i] = Mix(p.position[i], q.position[i], a);
+		r.position[i] =
+			Mix(p.position[i] + (&p.axes.at.x)[i] * distance, q.position[i] + (&q.axes.at.x)[i] * distance, a) -
+			(&r.axes.at.x)[i] * distance;
 	for (uint32 i = 0; i < gViews.size(); i++) {
 		sView &v = gViews[i];
 		sPose own;
@@ -1228,6 +1388,64 @@ GetPivot(float *out, const cVuMatrix &world, const float *p)
 	out[2] = world.right.z * p[0] + world.up.z * p[1] + world.at.z * p[2] + world.pos.z;
 }
 
+// The place of the old draw for the model of the new one: models have their own scale and middle
+static cVuMatrix
+GetOldWorld(const sMeshDraw &old, const sMeshDraw &d)
+{
+	cVuMatrix world = old.world;
+	if (old.mesh == d.mesh || d.bones >= 0)
+		return world;
+	CVuVector *columns[3] = { &world.right, &world.up, &world.at };
+	for (int32 i = 0; i < 3; i++) {
+		const float factor = d.scale[i] / old.scale[i];
+		columns[i]->x *= factor;
+		columns[i]->y *= factor;
+		columns[i]->z *= factor;
+	}
+	float from[3], to[3];
+	GetPivot(from, old.world, old.pivot);
+	GetPivot(to, world, d.pivot);
+	world.pos.x += from[0] - to[0];
+	world.pos.y += from[1] - to[1];
+	world.pos.z += from[2] - to[2];
+	return world;
+}
+
+// The waves between two ticks. mesh: of this tick; any other one is returned as it is
+static std::vector<gfx::Mesh *> gWaterNow; // those of the picture that is drawn, for each of gNew->water
+static gfx::Mesh *
+WaterBetween(gfx::Mesh *mesh, float a)
+{
+	uint32 n = 0;
+	while (n < gNew->water.size() && gNew->water[n].mesh != mesh)
+		n++;
+	if (n == gNew->water.size() || gOld->water.size() != gNew->water.size() || gOld->water[n].num != gNew->water[n].num)
+		return mesh;
+	if (gWaterNow[n])
+		return gWaterNow[n];
+	static std::vector<gfx::WaterVertex> vertices;
+	const uint32 num = gNew->water[n].num;
+	const gfx::WaterVertex *from = &gOld->waterVertices[gOld->water[n].first],
+						   *to = &gNew->waterVertices[gNew->water[n].first];
+	float shift[2];
+	for (int32 k = 0; k < 2; k++) { // the texture goes on by a little, and back by 1 from time to time
+		const float step = to->uv[k] - from->uv[k];
+		shift[k] = (step - roundf(step)) * (a - 1.0f);
+	}
+	vertices.assign(to, to + num);
+	for (uint32 i = 0; i < num; i++) {
+		for (int32 k = 0; k < 3; k++) {
+			vertices[i].position[k] = Mix(from[i].position[k], to[i].position[k], a);
+			vertices[i].normal[k] = Mix(from[i].normal[k], to[i].normal[k], a);
+		}
+		for (int32 k = 0; k < 2; k++)
+			vertices[i].uv[k] += shift[k];
+	}
+	gWaterNow[n] = MakeWaterMesh(&vertices[0], num);
+	LaterDestroyMesh(gWaterNow[n]); // after this tick
+	return gWaterNow[n];
+}
+
 static void
 ReplayMesh(sMeshDraw &d, int32 link, float a)
 {
@@ -1242,7 +1460,7 @@ ReplayMesh(sMeshDraw &d, int32 link, float a)
 		cVuMatrix world = d.world;
 		if (link >= 0 || d.from >= 0) {
 			const sMeshDraw &old = d.from >= 0 ? d : gOld->meshes[link];
-			const cVuMatrix &oldWorld = d.from >= 0 ? gNew->movers[d.from] : old.world;
+			const cVuMatrix oldWorld = d.from >= 0 ? gNew->movers[d.from] : GetOldWorld(old, d);
 			const CVuVector &offset = d.from >= 0 ? view.offset : gOld->views[old.view].offset;
 			// the origin of the coordinates may have changed
 			const float shift[3] = { view.offset.x - offset.x, view.offset.y - offset.y, view.offset.z - offset.z };
@@ -1277,7 +1495,16 @@ ReplayMesh(sMeshDraw &d, int32 link, float a)
 		}
 		SetScreenMatrix(&c, d.view, world);
 	}
-	gfx::DrawMesh(d.state, d.stages, c, d.mesh, d.part);
+	gfx::DrawMesh(d.state, d.stages, c, !gCut && a < 1.0f && d.key == 0 ? WaterBetween(d.mesh, a) : d.mesh, d.part);
+}
+
+static void
+MixColour(cVertex3D *out, const cVertex3D &from, const cVertex3D &to, float a)
+{
+	out->r = (uint8)(Mix(from.r, to.r, a) + 0.5f);
+	out->g = (uint8)(Mix(from.g, to.g, a) + 0.5f);
+	out->b = (uint8)(Mix(from.b, to.b, a) + 0.5f);
+	out->a = (uint8)(Mix(from.a, to.a, a) + 0.5f);
 }
 
 static void
@@ -1295,6 +1522,7 @@ ReplayWorld(const sWorldDraw &d, int32 link, float a)
 				moved[i].x = Mix(from[i].x, points[i].x, a);
 				moved[i].y = Mix(from[i].y, points[i].y, a);
 				moved[i].z = Mix(from[i].z, points[i].z, a);
+				MixColour(&moved[i], from[i], points[i], a);
 			}
 			points = &moved[0];
 		} else if (link >= 0) {
@@ -1324,6 +1552,7 @@ ReplayWorld(const sWorldDraw &d, int32 link, float a)
 					moved[i].x = Mix(from[i].x, points[i].x, a);
 					moved[i].y = Mix(from[i].y, points[i].y, a);
 					moved[i].z = Mix(from[i].z, points[i].z, a);
+					MixColour(&moved[i], from[i], points[i], a);
 				}
 			}
 			points = &moved[0];
@@ -1338,8 +1567,19 @@ static void
 MoveSprite(gfx::ScreenVertex *v, uint32 num, const sSprite &s, int32 link, const cVuMatrix &toScreen, float limit,
 	float factor, float a)
 {
+	if (s.w < 0.0f) {
+		if (link < 0 || gOld->sprites[link].w >= 0.0f)
+			return;
+		const float x = gOld->sprites[link].x - s.x, y = gOld->sprites[link].y - s.y;
+		if (fabsf(x) < 100.0f && fabsf(y) < 100.0f) // else another drop in the same place of the memory
+			for (uint32 i = 0; i < num; i++) {
+				v[i].x += x * (1.0f - a);
+				v[i].y += y * (1.0f - a);
+			}
+		return;
+	}
 	float p[3] = { s.world[0], s.world[1], s.world[2] };
-	if (link >= 0) {
+	if (link >= 0 && gOld->sprites[link].w > 0.0f) {
 		const float *from = gOld->sprites[link].world;
 		if (DistanceSqr(from, p) < JUMP * JUMP)
 			for (int32 i = 0; i < 3; i++)
@@ -1364,6 +1604,34 @@ MoveSprite(gfx::ScreenVertex *v, uint32 num, const sSprite &s, int32 link, const
 	}
 }
 
+// Where a point of the map lies on the screen, as CRadar::TransformRealWorldPointToRadarSpace
+static void
+GetPlaceOnRadar(float *out, const float *world, const sRadar &from, const sRadar &to, float a)
+{
+	const float turn = to.angle - from.angle, angle = to.angle - atan2f(sinf(turn), cosf(turn)) * (1.0f - a);
+	const float s = sinf(angle), c = cosf(angle), scale = 1.0f / Mix(from.range, to.range, a);
+	const float x = (world[0] - Mix(from.origin[0], to.origin[0], a)) * scale;
+	const float y = (world[1] - Mix(from.origin[1], to.origin[1], a)) * scale;
+	out[0] = to.centre[0] + (c * x + s * y) * to.half[0];
+	out[1] = to.centre[1] - (-s * x + c * y) * to.half[1];
+}
+
+// The mask and the clipping rectangle of the radar cut the tile, as in the game
+static void
+ReplayTile(const sScreenDraw &d, float a)
+{
+	gfx::ScreenVertex vertices[4];
+	for (int32 i = 0; i < 4; i++) {
+		float now[2], then[2];
+		GetPlaceOnRadar(now, gNew->tiles[d.tile].world[i], gOld->radar, gNew->radar, a);
+		GetPlaceOnRadar(then, gNew->tiles[d.tile].world[i], gOld->radar, gNew->radar, 1.0f);
+		vertices[i] = gNew->vertices[d.first + i];
+		vertices[i].x += now[0] - then[0];
+		vertices[i].y += now[1] - then[1];
+	}
+	gfx::DrawScreen(d.state, d.primitive, vertices, 4, nil, 0);
+}
+
 // how often the sprites cover the whole picture, all pictures of the tick together, for Report
 static float gSpriteLayers;
 
@@ -1372,6 +1640,13 @@ ReplayScreen(const sScreenDraw &d, int32 link, float a, const cVuMatrix &toScree
 {
 	static std::vector<gfx::ScreenVertex> moved;
 	const gfx::ScreenVertex *vertices = &gNew->vertices[d.first];
+	if (link >= 0 && (d.key & 0xFFFF) >= KEY_BLIPS && (d.key & 0xFFFF) < KEY_BLIPS + NUM_BLIP_KEYS) {
+		const sScreenDraw &old = gOld->screens[link];
+		const float *half = gNew->radar.half;
+		if (!gRadarMoves || fabsf(gOld->vertices[old.first].x - vertices->x) > 0.5f * half[0] ||
+			fabsf(gOld->vertices[old.first].y - vertices->y) > 0.5f * half[1]) // has got another target
+			link = -1;
+	}
 	const bool clouds =
 		d.sprites >= 0 && gNew->sprites[d.sprites].key >= KEY_CLOUDS && gNew->sprites[d.sprites].key < KEY_CLOUDS_END;
 	const bool moves = !gCut && a < 1.0f && (d.sprites >= 0 || link >= 0);
@@ -1381,7 +1656,7 @@ ReplayScreen(const sScreenDraw &d, int32 link, float a, const cVuMatrix &toScree
 		if (d.sprites >= 0) {
 			for (uint32 i = 0; i < d.num / d.perSprite; i++) {
 				const sSprite &s = gNew->sprites[d.sprites + i];
-				if (s.w > 0.0f)
+				if (s.w != 0.0f)
 					MoveSprite(&moved[i * d.perSprite], d.perSprite, s, gSpriteLinks[d.sprites + i], toScreen, limit,
 						factor, a);
 			}
@@ -1703,6 +1978,7 @@ Replay(float a)
 	if (gNew->camera >= 0)
 		GetPointMatrix(&toScreen, &limit, &factor, gViews[gNew->camera]);
 	const bool linked = !gCut && a < 1.0f;
+	gWaterNow.assign(gNew->water.size(), nil);
 	static std::vector<float> gPlaces; // 16 for each
 	gPlaces.resize(gNew->places.size() * 16);
 	for (uint32 i = 0; i < gNew->places.size(); i++)
@@ -1731,12 +2007,17 @@ Replay(float a)
 			const sCityDraw &d = gNew->city[n];
 			if (IsOutside(gEdges[d.place], d.centre, d.half))
 				break;
-			gfx::DrawLook(d.look, &gPlaces[d.place * 16], gNew->cityConstants[d.constants].rows, d.mesh, d.range);
+			gfx::DrawLook(d.look, &gPlaces[d.place * 16], gNew->cityConstants[d.constants].rows,
+				linked && d.at.page < 0 ? WaterBetween(d.mesh, a) : d.mesh, d.range);
 			break;
 		}
 		case DRAW_MESH: ReplayMesh(gNew->meshes[n], linked ? gMeshLinks[n] : -1, a); break;
 		case DRAW_WORLD: ReplayWorld(gNew->worlds[n], linked ? gWorldLinks[n] : -1, a); break;
 		case DRAW_SCREEN:
+			if (linked && gRadarMoves && gNew->screens[n].tile >= 0) {
+				ReplayTile(gNew->screens[n], a);
+				break;
+			}
 			ReplayScreen(gNew->screens[n], linked ? gScreenLinks[n] : -1, a, toScreen, limit, factor);
 			break;
 		case CLEAR: Clear(gNew->clears[n]); break;
@@ -1783,6 +2064,8 @@ BeginRecording()
 	gFrom = -1;
 	gMoves = false;
 	gNumWaiting = 0;
+	gRadarNext = gTileNext = false;
+	gFlat = 0;
 	gFlare = 0.0f;
 	memset(gProjected, 0, sizeof(gProjected));
 	gRecording = SettingHighRate() && (gRealTime || TestParts() > 0);
