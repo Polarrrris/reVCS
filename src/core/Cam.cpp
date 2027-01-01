@@ -1913,6 +1913,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 		m_vecAimTarget = TargetCoors;
 		m_bResetAimTarget = false;
 	}
+	REPLAY(GoAlongWithAim(&m_vecAimTarget);)
 	if (!FindPlayerPed() || !FindPlayerPed()->bForcedFreeAim || !FindPlayerPed()->m_attachedTo) {
 		float f = MinF((TargetCoors - m_vecAimTarget).Magnitude() * 0.2f, 1.0f);
 		TargetCoors = (1.0f - f) * m_vecAimTarget + f * TargetCoors;
@@ -1946,6 +1947,7 @@ CCam::Process_AimWeapon(const CVector &cameraTarget, float, float, float)
 
 		REPLAY(const bool AtOnce = IsMouseUsed() && ((CPlayerPed *)player)->GetFreeAim(); if (AtOnce) LockPos = AimPos;)
 		CVector ToTarget = LockPos - TargetCoors;
+		REPLAY(LookAlongAim(&ToTarget);)
 		float TargetBeta = ToTarget.Heading();
 		TargetBeta -= HALFPI;
 		float TargetAlpha = 0.0f;

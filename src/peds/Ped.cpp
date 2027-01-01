@@ -62,6 +62,9 @@ extern "C" void FlushCache(int32 mode);
 #include "gridwalk.h"
 #include "gangs.h"
 #include "netped.h"
+#ifdef LCS_LIBRW
+#include "../extras/mouselook.h"
+#endif
 
 bool IsBikerGang(ePedType type); // 0x219A68
 // variables of this file (read through $gp)
@@ -1478,7 +1481,8 @@ CPed::CalculateNewVelocity()
 		m_moved *= 0.5f;
 	else
 		m_moved *= 1.0f / CTimer::GetTimeStep();
-	if (!TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() && !TheCamera.Cams[0].Using3rdPersonMouseCam())
+	if (!TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() &&
+		!TheCamera.Cams[0].Using3rdPersonMouseCam() REPLAY(&&!WalksWhileAiming(this)))
 		return;
 	if (this != FindPlayerPed() || !CanStrafeOrMouseControl())
 		return;

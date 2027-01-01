@@ -563,7 +563,7 @@ CPlayerPed::ProcessControl()
 			} else if (m_bFreeAim &&
 				(GetPedState() == PED_AIM_GUN || GetPedState() == PED_ATTACK || GetPedState() == PED_PASSENGER ||
 					GetPedState() == PED_UNK_50 ||
-					GetPedState() == PED_IDLE && bForcedFreeAim && m_attachedTo &&
+					REPLAY(WalksWhileAiming(this) ||) GetPedState() == PED_IDLE && bForcedFreeAim && m_attachedTo &&
 						(GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING ||
 							GetWeapon()->m_eWeaponState == WEAPONSTATE_READY))) {
 				if (padUsed)
@@ -1355,6 +1355,7 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 	float minAngle = 50.0f;
 	float maxAngle = 110.0f;
 	CVector aimPos;
+	REPLAY(if (WalksWhileAiming(this)) StickMovesTarget(padUsed, &leftRight, &upDown);)
 
 	// the target moves along with the vehicle or the entity to which the player is attached
 	if (AimsFreelyFromVehicle()) {
@@ -1369,11 +1370,13 @@ CPlayerPed::PlayerControlFreeAim(CPad *padUsed)
 		}
 		minAngle = 70.0f;
 		maxAngle = 95.0f;
-	} else {
-		m_fMoveSpeed = 0.0f;
-		SetMoveState(PEDMOVE_STILL);
-		SetRealMoveAnim();
-	}
+	} else
+		REPLAY(if (!WalkWhileAiming(this, padUsed)))
+		{
+			m_fMoveSpeed = 0.0f;
+			SetMoveState(PEDMOVE_STILL);
+			SetRealMoveAnim();
+		}
 	if (m_attachedTo && bForcedFreeAim) {
 		aimPos = m_pFreeAimTarget->GetPosition();
 		CVector attachedPos = m_attachedTo->GetPosition();
@@ -2029,6 +2032,7 @@ CPlayerPed::MakeChangesForNewWeapon(eWeaponType weapon)
 void
 CPlayerPed::ProcessAnimGroups()
 {
+	REPLAY(if (SetAimWalkGroup(this)) return;)
 	atan2f(-TheCamera.GetForward().x, TheCamera.GetForward().y);
 	float padHeading = atan2f(-CPad::GetPad(0)->GetAnalogueLeftRight(), -(float)CPad::GetPad(0)->GetAnalogueUpDown());
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
