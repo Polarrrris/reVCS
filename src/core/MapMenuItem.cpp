@@ -24,13 +24,18 @@
 const char *pMapTextureName = "gta3_pause_map"; // 4874a0
 const char *pMapTexListName = "frontend1"; // 4874a4
 
+#ifdef LCS_LIBRW
+#define MIDDLE_Y (m_height / 2 + 2.0f) // it is higher in the PC style
+#else
+#define MIDDLE_Y 114.0f // the map stays around it
+#endif
 #define CROSS_HAIR CVector2D(m_width / 2 + m_cursorX + 1.0f, m_height / 2 + m_cursorY) // on the screen
 #define CEIL(x) ((int32) - floorf(-(x)))
 
 cMapMenuItem::cMapMenuItem() : m_optionRow(0)
 {
 	m_centreX = 240.0f;
-	m_centreY = 115.0f;
+	m_centreY = MIDDLE_Y + 1.0f;
 	m_mapSize = 110.0f;
 	m_cursorSpeed = 4.0f;
 	m_zoomSpeed = 8.0f;
@@ -89,7 +94,7 @@ cMapMenuItem::Open()
 {
 	m_mapSize = 110.0f;
 	m_centreX = 240.0f;
-	m_centreY = 115.0f;
+	m_centreY = MIDDLE_Y + 1.0f;
 	m_cursorSpeed = 4.0f;
 	m_zoomSpeed = 8.0f;
 	m_minSize = 100.0f;
@@ -258,8 +263,8 @@ cMapMenuItem::Move()
 				m_mapSize += step;
 				float minX = 240.0f - (m_mapSize - m_minSize);
 				float maxX = 240.0f + (m_mapSize - m_minSize);
-				float minY = 114.0f - (m_mapSize - m_minSize);
-				float maxY = 114.0f + (m_mapSize - m_minSize);
+				float minY = MIDDLE_Y - (m_mapSize - m_minSize);
+				float maxY = MIDDLE_Y + (m_mapSize - m_minSize);
 				if (m_cursorY != 0.0f && fabsf(m_cursorY) > 0.01f) {
 					if (m_cursorY < 0.0f)
 						m_centreY = maxY;
@@ -267,8 +272,8 @@ cMapMenuItem::Move()
 						m_centreY = minY;
 					movedY = true;
 				} else {
-					if (m_centreY > 114.0f || m_centreY < 114.0f)
-						m_centreY = (m_centreY - 114.0f) * ((m_mapSize + m_zoomSpeed) / m_mapSize) + 114.0f;
+					if (m_centreY > MIDDLE_Y || m_centreY < MIDDLE_Y)
+						m_centreY = (m_centreY - MIDDLE_Y) * ((m_mapSize + m_zoomSpeed) / m_mapSize) + MIDDLE_Y;
 				}
 				if (m_cursorX != 0.0f && fabsf(m_cursorX) > 0.01f) {
 					if (m_cursorX < 0.0f)
@@ -309,8 +314,8 @@ cMapMenuItem::Move()
 				m_mapSize += step;
 				float minX = 240.0f - (m_mapSize - m_minSize);
 				float maxX = 240.0f + (m_mapSize - m_minSize);
-				float minY = 114.0f - (m_mapSize - m_minSize);
-				float maxY = 114.0f + (m_mapSize - m_minSize);
+				float minY = MIDDLE_Y - (m_mapSize - m_minSize);
+				float maxY = MIDDLE_Y + (m_mapSize - m_minSize);
 				if (m_cursorY != 0.0f && fabsf(m_cursorY) > 0.01f) {
 					if (m_cursorY < 0.0f)
 						m_centreY = maxY;
@@ -318,8 +323,8 @@ cMapMenuItem::Move()
 						m_centreY = minY;
 					movedY = true;
 				} else {
-					if (m_centreY > 114.0f || m_centreY < 114.0f)
-						m_centreY = (m_centreY - 114.0f) * ((m_mapSize - m_zoomSpeed) / m_mapSize) + 114.0f;
+					if (m_centreY > MIDDLE_Y || m_centreY < MIDDLE_Y)
+						m_centreY = (m_centreY - MIDDLE_Y) * ((m_mapSize - m_zoomSpeed) / m_mapSize) + MIDDLE_Y;
 					if (m_centreY > maxY || m_centreY < minY) {
 						m_centreY = FMin(maxY, FMax(minY, m_centreY));
 						movedY = true;
@@ -371,7 +376,7 @@ cMapMenuItem::Move()
 					speed = CPad::GetPad(0)->GetAnalogueUpDown() / -16.0f;
 			}
 			moved = true;
-			float limit = 114.0f + (m_mapSize - m_minSize);
+			float limit = MIDDLE_Y + (m_mapSize - m_minSize);
 			float cursor = m_cursorY;
 			if (cursor == 0.0f || fabsf(cursor) < 0.01f) {
 				if (m_centreY < limit)
@@ -398,7 +403,7 @@ cMapMenuItem::Move()
 					speed = CPad::GetPad(0)->GetAnalogueUpDown() / 16.0f;
 			}
 			moved = true;
-			float limit = 114.0f - (m_mapSize - m_minSize);
+			float limit = MIDDLE_Y - (m_mapSize - m_minSize);
 			float cursor = m_cursorY;
 			if (cursor == 0.0f || fabsf(cursor) < 0.01f) {
 				if (m_centreY > limit)

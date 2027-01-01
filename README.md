@@ -56,7 +56,7 @@ VCS_DATA=~/reVCS/disc VCS_SAVE=~/reVCS/saves RW_VK_CACHE_DIR=~/reVCS/cache build
 
 Controllers work through SDL2. Alt + Enter switches to full screen.
 
-Keyboard and mouse are laid out as in the PC version of Vice City. The mouse turns the view and aims by itself, not as a copy of the right stick; while aiming, the keys for walking still walk, which the PS2 version does not have. It works in the menu too: click, wheel, right button to go back; on the map it moves and enlarges, and a click sets the marker. The texts of the game and the bar below the menu show pictures of your keys and not the buttons of the PS2 as soon as you use the keyboard; with a controller they show the buttons. Controls, KEYBOARD AND MOUSE in the pause menu has the sensitivity, the direction, the way of aiming and all keys, up to three for each action: Enter changes one, Delete clears it, and the menu says which action has lost a key. They are kept in `keys.txt` beside the saves, which can be edited too.
+Keyboard and mouse are laid out as in the PC version of Vice City. The mouse turns the view and aims by itself, not as a copy of the right stick; while aiming, the keys for walking still walk, which the PS2 version does not have. It works in the menu too: click, wheel, right button to go back; on the map it moves and enlarges, and a click sets the marker. The texts of the game and the bar below the menu of the PS2 show pictures of your keys and not the buttons of the PS2 as soon as you use the keyboard; with a controller they show the buttons. Left Alt walks slowly. KEYBOARD AND MOUSE in the pause menu (Options; with the menu of the PS2: Controls) has the sensitivity, the direction, the way of aiming and all keys, up to three for each action: Enter changes one, Delete clears it, and the menu says which action has lost a key. They are kept in `keys.txt` beside the saves, which can be edited too.
 
 When a mission has failed, the game asks whether you want to try again. As in reVC, it is saved by itself when the mission begins, and this save is loaded: place, weapons, armour, money and clock are as they were. It is a file of its own, `mission.retry`, and never replaces one of your saves. Missions that begin in a vehicle (taxi, ambulance ...) do not have this. MISSION RETRY in Display turns it off.
 
@@ -73,13 +73,16 @@ The cheats of the PC version of Vice City can be typed while playing:
 | `BIGBANG` `GREENLIGHT` `MIAMITRAFFIC` `IWANTITPAINTEDBLACK` `GRIPISEVERYTHING` `GLASSCARS` `UPSIDEDOWN` | cars |
 | `FIGHTFIGHTFIGHT` `NOBODYLIKESME` `OURGODGIVENRIGHTTOBEARARMS` `HOPINGIRL` `FANNYMAGNET` `ICANTTAKEITANYMORE` | people |
 
-The pause menu has two pages for the picture, both in Display. GRAPHICS: the shape of the screen, the resolution, anti-aliasing, the frame rate, the scaling, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
+The pause menu is laid out as in the PC versions of III and Vice City: one list with everything, another one with the options, and the end of the program; on the pages the names stand on the left and the values on the right. MENU STYLE in Display changes to the menu of the PS2, with the names of the pages below the picture (and back). Two pages are for the picture, in Options or, with the menu of the PS2, in Display. GRAPHICS: window or full screen, the aspect ratio, the resolutions of this aspect ratio (in a window: its size; on the full screen: up to that of the screen), the render scale (the picture is drawn larger or smaller than it is shown), anti-aliasing, the frame rate, vsync, the scaling, how far and how fully the city is drawn, and how many people and cars there are. PS2 GRAPHICS: what the picture of the PS2 has; "Like the original PS2" sets this page as it was. Changes work at once and are kept in `settings.txt` beside the saves (1 = on, 0 = off; the variable has priority):
 
 | Entry | Variable | |
 |---|---|---|
 | `widescreen` | `VCS_WIDE` | the picture fills the window; off: 4:3 |
-| `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2), 40, 60, 90, 120, or 0: as many as the screen shows. `highrate` of older versions is taken over |
-| `scale` | `VCS_SCALE` | the size at which the picture is drawn: 0: half, 1: three quarters, 2: all pixels that are shown |
+| `shape` | `VCS_SHAPE` | the aspect ratio: 0: that of the screen or the window, 1: 4:3, 2: 5:4, 3: 16:10, 4: 16:9, 5: 21:9. What is left of the window stays black |
+| `framerate` | `VCS_FRAMERATE` | pictures a second: 30 (as on the PS2) up to 240, 0: as many as the screen shows, -1: without a limit. The game itself always runs at 30 steps a second, what is between them is worked out. `highrate` of older versions is taken over |
+| `vsync` | `VCS_VSYNC` | on: the picture waits for the screen. Off: it does not, and it can tear |
+| `screenwidth` `screenheight` | `VCS_SCREENWIDTH` `VCS_SCREENHEIGHT` | full screen: the resolution; 0: that of the screen |
+| `picturescale` | `VCS_SCALE` | render scale: the size at which the picture is drawn, in percent of the resolution, 33 to 200. More than 100 is smoother and slower. `scale` of older versions is taken over |
 | `smoothedges` | `VCS_ANTIALIASING` | anti-aliasing: smooth edges; without it distant poles, railings and fences flicker. 0: off (the default on handhelds with ARM processors), 1: 4 samples for each pixel, 2: 8 samples, 3: as many as the graphics card can do at this size. `antialiasing` of older versions is taken over |
 | `wholecity` | `VCS_WHOLECITY` | on: houses and cars keep their full models at every distance, and nothing changes while one drives past. Off: simple models from about 150 m on, as on the PS2; the default on handhelds |
 | `drawdistance` | `VCS_DRAWDISTANCE` | percent, 50 to 200: up to where objects, people and cars are drawn |
@@ -93,10 +96,12 @@ The pause menu has two pages for the picture, both in Display. GRAPHICS: the sha
 | `colours16bit` | `VCS_COLOURS16BIT` | 16 bit colours with dithering |
 | `sharpscaling` | `VCS_SHARPSCALING` | hard pixels when a smaller picture is enlarged |
 | `fullscreen` | `VCS_FULLSCREEN` | |
+| `windowwidth` `windowheight` | `VCS_WINDOWWIDTH` `VCS_WINDOWHEIGHT` | the size of the window; it is also kept when you pull the window |
 | `mousesensitivity` | `VCS_MOUSESENSITIVITY` | percent |
 | `mouseinvert` | `VCS_MOUSEINVERT` | on: the mouse forward looks down |
 | `mouseaim` | `VCS_MOUSEAIM` | on: the mouse aims freely with every weapon that can be aimed. Off: the sight locks on to a person, as with a controller |
 | `missionretry` | `VCS_MISSIONRETRY` | on: after a mission has failed, the game asks whether to try again |
+| `menustyle` | `VCS_MENUSTYLE` | 0: the menu of the PC versions, 1: that of the PS2 |
 
 ## Folders
 

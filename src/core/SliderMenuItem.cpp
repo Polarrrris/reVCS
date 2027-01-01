@@ -3,6 +3,9 @@
 #include "menuitem.h"
 #include "rsl.h"
 #include "display.h"
+#ifdef LCS_LIBRW
+#include "../extras/pcmenu.h"
+#endif
 
 cSliderMenuItem::cSliderMenuItem() : m_position(0.0f), m_min(0), m_max(0), m_numSteps(0) {}
 
@@ -61,6 +64,7 @@ cSliderMenuItem::Load(TiXmlElement *element)
 int32
 cSliderMenuItem::DrawBar(float x, float y, float position)
 {
+	REPLAY(if (DrawPcSlider(this, position)) return 0;)
 	int32 last = 0;
 	y += 4.0f;
 	for (int32 i = 0; i < m_numSteps; i++) {

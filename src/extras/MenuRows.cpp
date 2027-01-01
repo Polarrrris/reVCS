@@ -15,6 +15,8 @@
 #include "keyrows.h"
 #include "keysigns.h"
 #include "missionretry.h"
+#include "windowrows.h"
+#include "pcmenu.h"
 #include "../skel/keys.h"
 
 static const char DISPLAY[] = "DISPLAY_PAGE", LAST[] = "screen_pos_MI", CONTROLS[] = "CONTROLS_PAGE",
@@ -28,26 +30,32 @@ public:
 	virtual void Update()
 	{
 		const bool dark = IsRowDark(*m_row);
+		if (m_option == OWN_RESOLUTION)
+			m_numChoices = NumResolutions();
+		if (m_option == OWN_RESOLUTION || m_option == OWN_SCREENMODE) // not only the menu changes them
+			m_choice = GetOwnPreference(m_option);
 		m_colour = m_bright;
-		m_focusColour = m_brightFocus;
+		m_focusColour = m_ps2.kept ? CRGBA(255, 255, 255, 255) : m_brightFocus;
 		if (dark) {
 			m_colour = CRGBA(m_bright.r / 3, m_bright.g / 3, m_bright.b / 3, m_bright.a);
-			m_focusColour = CRGBA(m_brightFocus.r / 2, m_brightFocus.g / 2, m_brightFocus.b / 2, m_brightFocus.a);
+			m_focusColour = CRGBA(m_focusColour.r / 2, m_focusColour.g / 2, m_focusColour.b / 2, m_focusColour.a);
 		}
 	}
 
 	// The three places for keys, and below all rows what can be done
-	enum { HINT_Y = 208, HINT_MIDDLE = 240, HINT_WIDTH = 440 };
+	enum { HINT_Y = 208, HINT_Y_PC = 232, HINT_MIDDLE = 240, HINT_WIDTH = 440 };
 	void PrintFitting(uint16 *text, float left, float y, float width, uint32 justify, const CRGBA &c)
 	{
 		const cTextRect rect(left, y, left + width, y + m_height);
-		float scale = m_fontScale;
+		const float normal = m_ps2.kept ? 0.48f : m_fontScale; // not the bold letters of the other rows
+		float scale = normal;
 		int32 length;
-		CFont::SetFontStyle(m_font);
+		CFont::SetFontStyle(FONT_STANDARD);
 		CFont::Reset();
 		CFont::SetScale(scale);
-		while (scale > m_fontScale * 0.4f && CFont::GetLineWidth(text, &length, left, rect, false) > width)
-			CFont::SetScale(scale -= m_fontScale * 0.05f);
+		gLetterWidth = 1.0f;
+		while (scale > normal * 0.4f && CFont::GetLineWidth(text, &length, left, rect, false) > width)
+			CFont::SetScale(scale -= normal * 0.05f);
 		CFont::SetJustify(justify);
 		CFont::PrintString(text, left, y, cColour(c.r, c.g, c.b, c.a), rect, false);
 	}
@@ -71,22 +79,29 @@ public:
 		if (focused) {
 			uint16 hint[200];
 			GetKeyHint(hint);
-			PrintFitting(
-				hint, HINT_MIDDLE - HINT_WIDTH / 2, HINT_Y, HINT_WIDTH, TEXT_CENTRE, CRGBA(255, 255, 255, 255));
+			PrintFitting(hint, HINT_MIDDLE - HINT_WIDTH / 2, m_ps2.kept ? HINT_Y_PC : HINT_Y, HINT_WIDTH, TEXT_CENTRE,
+				CRGBA(255, 255, 255, 255));
 		}
 	}
 
-	// some texts are longer than their place
+	// Some texts are longer than their place. The bold letters have no "%"
 	void DrawFittingChoice(const CRGBA &colour)
 	{
 		const float normal = m_fontScale;
-		uint16 *text = CText::GetInstance()->Get(m_choices[m_choice].c_str());
+		uint16 text[100];
+		const uint16 *from = CText::GetInstance()->Get(m_choices[m_choice].c_str());
+		uint32 n = 0;
+		while (from[n] && n < ARRAY_SIZE(text) - 1 && !(m_ps2.kept && from[n] == ' ' && from[n + 1] == '%')) {
+			text[n] = from[n];
+			n++;
+		}
+		text[n] = 0;
 		const cTextRect rect(m_x, m_y, m_x + m_width, m_y + m_height);
 		for (SetTextState(); m_fontScale > normal * 0.6f && CFont::GetNumberLines(text, m_x, rect, true) > 1;
 			SetTextState())
 			m_fontScale -= normal * 0.05f;
-		CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
-		DrawChoice();
+		CFont::SetJustify(1 << m_justify);
+		CFont::PrintString(text, m_x, m_y, cColour(colour.r, colour.g, colour.b, colour.a), rect, true);
 		m_fontScale = normal;
 	}
 	virtual void Draw()
@@ -108,6 +123,15 @@ public:
 
 	virtual void HandleInput(int32 input)
 	{
+		if (input == TRIGGER_CANCEL_PRESSED && ReturnToPcMenu())
+			return;
+		if ((m_option == OWN_RESOLUTION || m_option == OWN_SCREENMODE) && IsRowDark(*m_row) &&
+			(input == TRIGGER_LEFT_PRESSED || input == TRIGGER_RIGHT_PRESSED))
+			return;
+		if (m_option == OWN_BACK && input == TRIGGER_OK_PRESSED) {
+			HandleInput(TRIGGER_CANCEL_PRESSED);
+			return;
+		}
 		if (m_option == OWN_ORIGINAL && input == TRIGGER_OK_PRESSED) {
 			LikeTheOriginal();
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
@@ -257,7 +281,7 @@ RemoveRow(cMenuPage *page, const char *name)
 		}
 }
 
-static void
+void
 GoUpAndDown(cMenuItem *item, const char *up, const char *down)
 {
 	item->ClearActions(TRIGGER_UP_PRESSED);
@@ -279,60 +303,153 @@ MakeEntry(int32 which, const cMultiStateMenuItem *like)
 	return entry;
 }
 
+static const char BACK[] = "own_back";
+
+// The help below the picture says how to go back in the style of the PS2, and there is none in that of the PC
+static void
+AddBackRow(cMenuPage *page, const cMultiStateMenuItem *like)
+{
+	static const sGraphicsRow back = { OWN_BACK, nil, { "FEM_BCK" }, NUM_SETTINGS, false };
+	if (like == nil)
+		return;
+	cOwnMenuItem *row = MakeRow(back, BACK, like);
+	row->m_bLabel = row->m_bVisible = false;
+	row->m_y = 272; // the last one
+	for (uint32 i = 0; i < like->m_actions[TRIGGER_CANCEL_PRESSED].size(); i++) {
+		const cMenuAction *action = like->m_actions[TRIGGER_CANCEL_PRESSED][i];
+		row->AddAction(TRIGGER_CANCEL_PRESSED, action->m_type, action->m_target, action->m_value);
+	}
+	page->AddItem(row);
+}
+
+// In the menu of the PC style its lists lead to our pages (PcMenu.cpp), not these rows
+static void
+ShowRows(cMenuPage *page, const char *const *rows, int32 num, int32 top, int32 height)
+{
+	cMenuItem *shown[16];
+	int32 n = 0;
+	for (int32 i = 0; i < num; i++) {
+		cMenuItem *e = MenuCast<cMenuItem>(page->FindItem(_STL::string(rows[i])));
+		if (e == nil)
+			continue;
+		bool leads = false;
+		for (int32 k = 0; k <= PAGE_MOUSE; k++)
+			leads |= strcmp(rows[i], RowOfPage(k)) == 0;
+		e->m_bVisible = !leads || !IsPcMenu();
+		if (e->m_bVisible)
+			shown[n++] = e;
+	}
+	for (int32 i = 0; i < n; i++) {
+		if (height)
+			shown[i]->m_y = top + (height * i + (n - 1) / 2) / (n - 1);
+	}
+}
+
+static const char *const gControlRows[] = { "Config_MI", "Controller_Display_MI", "Invert_MI", VIBRATION,
+	RowOfPage(PAGE_MOUSE) };
+enum { NUM_CONTROL_ROWS = ARRAY_SIZE(gControlRows) };
+
+static void
+LayOutControls(cMenuPage *page)
+{
+	ShowRows(page, gControlRows, NUM_CONTROL_ROWS, 0, 0);
+}
+
 // Below the other rows, above the picture of the controller
 static void
 AddMouseRow(cMenuPage *page)
 {
 	enum { SPACING = 13 };
-	static const char *const others[] = { "Config_MI", "Controller_Display_MI", "Invert_MI", VIBRATION };
-	cMultiStateMenuItem *rows[ARRAY_SIZE(others)];
-	for (uint32 i = 0; i < ARRAY_SIZE(others); i++)
-		if ((rows[i] = FindRow(page, others[i])) == nil)
+	for (int32 i = 0; i < NUM_CONTROL_ROWS - 1; i++)
+		if (FindRow(page, gControlRows[i]) == nil)
 			return;
-	const char *name = RowOfPage(PAGE_MOUSE);
-	cMultiStateMenuItem *entry = MakeEntry(PAGE_MOUSE, rows[3]);
+	cMultiStateMenuItem *entry = MakeEntry(PAGE_MOUSE, FindRow(page, VIBRATION));
 	entry->m_x = 0;
 	entry->m_width = page->m_width;
 	entry->m_justify = 1;
 	entry->m_bLabel = false;
 	entry->m_y += SPACING;
 	page->AddItem(entry);
-	GoUpAndDown(rows[3], others[2], name);
-	GoUpAndDown(entry, others[3], others[0]);
-	GoUpAndDown(rows[0], name, others[1]);
 }
 
-// Two rows that lead to our pages. Those of the game for the wide screen and the trails are in these pages, so they go.
+static const char *const gDisplayRows[] = { "Brightness_MI", "Subtitles_MI", "RADAR_MODE_MI", "HUD_MODE_MI",
+	"mission_retry_MI", "menu_style_MI", RowOfPage(PAGE_GRAPHICS), RowOfPage(PAGE_PS2GRAPHICS), LAST };
+enum { NUM_KEPT = 4, NUM_DISPLAY_ROWS = ARRAY_SIZE(gDisplayRows) };
+
 // The first and the last row stay where they were
+static void
+LayOutDisplay(cMenuPage *page)
+{
+	const int32 top = page->FindItem(_STL::string(gDisplayRows[0]))->m_y;
+	ShowRows(page, gDisplayRows, NUM_DISPLAY_ROWS, top, page->FindItem(_STL::string(LAST))->m_y - top);
+}
+
+// Every page for the style that is chosen
+static void
+SetLook(cMenuPage *page)
+{
+	if (strcmp(page->m_name.c_str(), "MASTER") == 0) // the names of the pages, only there on the PS2
+		return;
+	SetPs2Look(page);
+	if (FindRow(page, RowOfPage(PAGE_MOUSE)))
+		LayOutControls(page);
+	else if (FindRow(page, gDisplayRows[NUM_KEPT]))
+		LayOutDisplay(page);
+	cMenuElement *back = page->FindItem(_STL::string(BACK));
+	if (back)
+		back->m_bVisible = IsPcMenu();
+	if (IsPcMenu())
+		SetPcLook(page);
+	if (back)
+		LinkRows(page);
+}
+
+// Two rows that lead to our pages and two that only the PC program has. Those of the game for the wide screen and the
+// trails are in our pages, so they go
 void
 AddOwnRows(cMenuPage *page)
 {
-	static const char *const rows[] = { "Brightness_MI", "Subtitles_MI", "RADAR_MODE_MI", "HUD_MODE_MI",
-		"mission_retry_MI", RowOfPage(PAGE_GRAPHICS), RowOfPage(PAGE_PS2GRAPHICS), LAST };
-	enum { NUM_KEPT = 4, NUM = ARRAY_SIZE(rows) };
-	if (strncmp(page->m_name.c_str(), CONTROLS, sizeof(CONTROLS) - 1) == 0) // and ..._WIDE
+	const char *name = page->m_name.c_str();
+	if (strcmp(name, "LOAD_PAGE") == 0)
+		AddBackRow(page, FindRow(page, "LoadGame_MI"));
+	else if (strncmp(name, "AUDIO_PAGE", 10) == 0) // and ..._WIDE
+		AddBackRow(page, FindRow(page, "MONO_STEREO"));
+	else if (strncmp(name, CONTROLS, sizeof(CONTROLS) - 1) == 0) {
 		AddMouseRow(page);
-	if (strcmp(page->m_name.c_str(), DISPLAY) != 0)
+		AddBackRow(page, FindRow(page, VIBRATION));
+	}
+	if (strcmp(name, DISPLAY) != 0) {
+		SetLook(page);
 		return;
+	}
 	const cMultiStateMenuItem *last = FindRow(page, LAST);
 	for (int32 i = 0; i < NUM_KEPT; i++)
-		if (page->FindItem(_STL::string(rows[i])) == nil)
+		if (page->FindItem(_STL::string(gDisplayRows[i])) == nil)
 			return;
 	if (last == nil)
 		return;
 	for (int32 i = 0; i < NUM_GRAPHICS_PAGES; i++)
 		page->AddItem(MakeEntry(i, last));
-	cMultiStateMenuItem *retry = MakeRow(gMissionRetryRow, rows[NUM_KEPT], FindRow(page, rows[1]));
-	Go(retry, TRIGGER_CANCEL_PRESSED, ACTION_FOCUS_TO_MASTER_PAGE, "");
-	page->AddItem(retry);
+	static const sGraphicsRow *const own[] = { &gMissionRetryRow, &gMenuStyleRow };
+	for (uint32 i = 0; i < ARRAY_SIZE(own); i++) {
+		cMultiStateMenuItem *row = MakeRow(*own[i], gDisplayRows[NUM_KEPT + i], FindRow(page, gDisplayRows[1]));
+		Go(row, TRIGGER_CANCEL_PRESSED, ACTION_FOCUS_TO_MASTER_PAGE, "");
+		page->AddItem(row);
+	}
 	RemoveRow(page, "wide_scr_MI");
 	RemoveRow(page, "Trails_MI");
-	const int32 top = page->FindItem(_STL::string(rows[0]))->m_y, height = last->m_y - top;
-	for (int32 i = 0; i < NUM; i++)
-		if (cMenuItem *e = MenuCast<cMenuItem>(page->FindItem(_STL::string(rows[i])))) {
-			e->m_y = top + (height * i + (NUM - 1) / 2) / (NUM - 1);
-			GoUpAndDown(e, rows[(i + NUM - 1) % NUM], rows[(i + 1) % NUM]);
-		}
+	AddBackRow(page, FindRow(page, gDisplayRows[1]));
+	SetLook(page);
+}
+
+void
+LayOutPages()
+{
+	cMenu *menu = cMenu::Instance();
+	for (uint32 i = 0; i < menu->m_pages.size(); i++) {
+		cMenuPage *page = menu->m_pages[i];
+		SetLook(page);
+	}
 }
 
 cMenuPage *
@@ -341,6 +458,7 @@ MakeOwnPage(int32 which)
 	enum { TOP = 44, BOTTOM = 192, WIDTH = 220, SPACING = 24 };
 	const sGraphicsPage &g = GetOwnPage(which);
 	cMenuPage *page = new cMenuPage("DspPg_US");
+	SetPs2Look(page); // AddOwnRows was there already
 	cMultiStateMenuItem *normal = FindRow(page, "Subtitles_MI"), *centred = FindRow(page, LAST),
 						*title = FindRow(page, "UnNamed Asset4");
 	if (normal == nil || centred == nil || title == nil) {
@@ -381,5 +499,8 @@ MakeOwnPage(int32 which)
 	page->m_firstItem = _STL::string(RowName(which, 0));
 	if (which == PAGE_RETRY)
 		page->m_helpBar = 0; // with "select"
+	else if (which != PAGE_STANDARDKEYS) // has a row for it
+		AddBackRow(page, rows[g.num - 1]);
+	SetLook(page);
 	return page;
 }

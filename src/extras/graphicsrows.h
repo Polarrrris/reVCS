@@ -23,14 +23,19 @@ enum {
 	OWN_PEDESTRIANS,
 	OWN_TRAFFIC,
 	OWN_ANTIALIASING,
-	OWN_MISSIONRETRY, // not in one of our pages but in that for the display
+	OWN_MISSIONRETRY, // these two are not in one of our pages but in that for the display
+	OWN_MENUSTYLE,
 	OWN_TRYAGAIN, // the two answers after a mission
-	OWN_GOON
+	OWN_GOON,
+	OWN_SCREENMODE,
+	OWN_VSYNC,
+	OWN_RENDERSCALE,
+	OWN_BACK // the last row of the pages in the PC style
 };
 struct sGraphicsRow {
 	int32 option;
 	const char *label; // keys of texts, see FindOwnText. nil: one word in the middle that is pressed
-	const char *choices[7];
+	const char *choices[14];
 	eSetting setting; // NUM_SETTINGS: not simply the value of one
 	bool needsPs2;  // dark and without effect while PS2 graphics are off
 };
@@ -43,7 +48,7 @@ enum {
 	PAGE_STANDARDKEYS = PAGE_KEYS + 4, // really?
 	PAGE_RETRY, // made when it is needed (MissionRetry.cpp)
 	NUM_OWN_PAGES,
-	MAX_GRAPHICS_ROWS = 10
+	MAX_GRAPHICS_ROWS = 12
 };
 struct sGraphicsPage {
 	const char *title, *entry; // entry: the row that leads there, in the page for the display
@@ -51,7 +56,7 @@ struct sGraphicsPage {
 	int32 num;
 };
 extern const sGraphicsPage gGraphicsPages[NUM_GRAPHICS_PAGES];
-extern const sGraphicsRow gMissionRetryRow;
+extern const sGraphicsRow gMissionRetryRow, gMenuStyleRow;
 const sGraphicsPage &GetOwnPage(int32 page); // of all
 const sGraphicsRow *FindGraphicsRow(int32 id); // nil: not one of ours
 void ApplyWorldSettings(); // World.cpp, after the draw distance or the number of people or cars was changed

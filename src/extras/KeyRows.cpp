@@ -130,6 +130,7 @@ ActionText(int32 action, eKeyLanguage language)
 		{ "walk_back", { "BACK", "RECULER", "R\334CKW\304RTS", "INDIETRO", "ATR\301S" } },
 		{ "walk_left", { "LEFT", "GAUCHE", "LINKS", "SINISTRA", "IZQUIERDA" } },
 		{ "walk_right", { "RIGHT", "DROITE", "RECHTS", "DESTRA", "DERECHA" } },
+		{ "walk_slowly", { "WALK SLOWLY", "MARCHER", "LANGSAM GEHEN", "CAMMINA", "CAMINAR" } },
 		{ "sprint", { "SPRINT", "SPRINTER", "SPRINTEN", "SCATTO", "CORRER" } },
 		{ "jump", { "JUMP", "SAUTER", "SPRINGEN", "SALTO", "SALTAR" } },
 		{ "enter_vehicle", { "ENTER VEHICLE", "MONTER", "EINSTEIGEN", "ENTRA NEL VEICOLO", "SUBIR AL VEH\315CULO" } },

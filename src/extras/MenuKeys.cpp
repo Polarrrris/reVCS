@@ -6,6 +6,7 @@
 #include "keysigns.h"
 #include "mouselook.h"
 #include "graphicsrows.h"
+#include "pcmenu.h"
 #include "../skel/keys.h"
 #include "../skel/sdlinput.h"
 
@@ -45,6 +46,8 @@ HeightOfRow(cMenuPage *bar, const cMenuItem *picture) // the pictures are a litt
 bool
 DrawHelpBarWithKeys(cMenuPage *bar)
 {
+	if (IsPcMenu()) // has none
+		return true;
 	if (!IsMouseUsed())
 		return false;
 	const bool map = bar->FindItem(_STL::string("LegendOnOff")) != nil;

@@ -62,6 +62,7 @@ void WindowInit();
 // a picture is complete: show it (when the render layer has not done it), take the events. Ends the program when the
 // window was closed
 void WindowPicture();
+void WindowQuit(); // as if the player had closed the window
 void WindowExit(); // before the program ends
 // keyboard, mouse and game controllers as one pad. again: as the last time. false: nothing there
 bool WindowPad(int port, sPadState *state, bool again);

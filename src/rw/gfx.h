@@ -230,6 +230,9 @@ float GetScreenRate(); // pictures a second that the screen shows, 0: not known
 void EndFrame(Surface *picture, bool vsync = false); // shows it. vsync: waits for the screen
 void GetWindowSize(Word *width, Word *height); // in pixels
 void SetFullscreen(bool on);
+bool HasDesktop(); // false: there is no window, the program has the screen for itself
+void GetDesktopSize(Word *width, Word *height); // what a window can have
+void SetWindowSize(Word width, Word height); // in the middle of the screen
 bool IsFullscreen();
 // copies: whole pictures; marks: MarkAlpha; targets: changes of the target; complete: draws that the short shaders
 // could not do

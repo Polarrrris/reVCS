@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "pad.h"
 #include "menupointer.h"
+#include "pcmenu.h"
 #include "graphicsrows.h"
 #include "keyrows.h"
 #include "dmaudio.h"
@@ -11,13 +12,9 @@
 void WindowToPicture(float *x, float *y); // PictureManager.cpp
 
 enum { SCREEN_W = 480, SCREEN_H = 272, ROW_MIDDLE = 7, ROW_HALF = 10, TABS_TOP = 222 };
-struct sPointer {
-	float x, y; // as the items of the menu have them
-	bool moved, down, clicked;
-};
 
-static bool
-GetPointer(sPointer *p)
+bool
+GetMenuPointer(sPointer *p)
 {
 	if (gbControllerMessageShown || !SkelInputPointer(&p->x, &p->y, &p->moved, &p->down, &p->clicked))
 		return false;
@@ -58,7 +55,9 @@ FindRowAt(cMenuPage *page, const sPointer &p)
 		cMenuItem *item = MenuCast<cMenuItem>(page->m_items[i]);
 		if (!IsRow(item))
 			continue;
-		const float left = item->m_bLabel ? item->m_x + item->m_labelX - LABEL_WIDTH : item->m_x;
+		const float left = item->m_ps2.labelWidth ? item->m_x - item->m_ps2.labelWidth
+			: item->m_bLabel                      ? item->m_x + item->m_labelX - LABEL_WIDTH
+												  : item->m_x;
 		const float distance = fabsf(p.y - (item->m_y + ROW_MIDDLE));
 		if (p.x >= left && p.x < item->m_x + item->m_width && distance < nearest) {
 			nearest = distance;
@@ -116,6 +115,8 @@ RunTexts(cMenuPage *page, int32 steps)
 {
 	enum { STEP = 24 };
 	bool any = false;
+	if (steps)
+		StopTexts();
 	for (uint32 i = 0; i < page->m_items.size(); i++)
 		if (cScrollingMenuItem *text = MenuCast<cScrollingMenuItem>(page->m_items[i])) {
 			text->m_offset += steps * (text->m_scrollType == SCROLL_UP ? -STEP : STEP);
@@ -137,7 +138,7 @@ HandlePointer(cMenuPage *page)
 		return true;
 	}
 	sPointer p;
-	if (!GetPointer(&p))
+	if (!GetMenuPointer(&p))
 		return false;
 	if (tabs) {
 		cMenuItem *tab = FindTabAt(page, p);
@@ -179,7 +180,7 @@ MovePointerOnMap(cMapMenuItem *map, bool free, CVector2D *place)
 	static float last[2], way;
 	sPointer p;
 	bool click = false;
-	if (!GetPointer(&p) || !free) {
+	if (!GetMenuPointer(&p) || !free) {
 		pulling = false;
 		return false;
 	}
@@ -189,7 +190,7 @@ MovePointerOnMap(cMapMenuItem *map, bool free, CVector2D *place)
 		last[0] = p.x;
 		last[1] = p.y;
 	}
-	const float middleX = map->m_width / 2, middleY = 114.0f; // Move: the map stays around it
+	const float middleX = map->m_width / 2, middleY = map->m_height / 2 + 2.0f; // Move: the map stays around it
 	if (pulling) {
 		const float x = p.x - last[0], y = p.y - last[1];
 		way += fabsf(x) + fabsf(y);

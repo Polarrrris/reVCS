@@ -10,6 +10,7 @@
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
 #include "../extras/menukeys.h"
+#include "../extras/pcmenu.h"
 #endif
 #include "multiplayer.h"
 #include "camera.h"
@@ -111,6 +112,7 @@ cMenu::SwitchOn(bool sound)
 		OpenPages();
 		LoadCompressedTextures();
 		LoadPageTextures();
+		REPLAY(PcMenuOpened();)
 		if (sound) {
 			m_bRadioChanged = false;
 			m_nMusicMode = MusicManager.m_nUpcomingMusicMode;
@@ -200,6 +202,7 @@ cMenu::EndPause()
 	SampleManager.SetEffectsFadeVolume(m_nEffectsVolume);
 	for (uint32 i = 0; i < m_pages.size(); i++)
 		m_pages[i]->Close();
+	REPLAY(PcMenuClosed();)
 	m_bActive = false;
 	CHud::Instance()->m_ZoneState = 1;
 }
@@ -217,8 +220,8 @@ cMenu::Process()
 	if ((!TheCamera.m_WideScreenOn || gPlayerWasted) && !m_bInputBlocked && !gbControllerMessageShown &&
 		((!(CPad::GetPad(0)->DisablePlayerControls & PLAYERCONTROL_CHANGE_LANGUAGE) &&
 			 CPad::GetPad(0)->GetStartJustDown()) ||
-			(CPad::GetPad(0)->GetTriangleJustUp() && m_bTabsHaveFocus && IsActive()) || gbOpenSaveMenu ||
-			m_bControllerMessage)) {
+			(CPad::GetPad(0)->GetTriangleJustUp() && m_bTabsHaveFocus && IsActive() REPLAY(&&!PcMenuInside())) ||
+			gbOpenSaveMenu || m_bControllerMessage)) {
 		if (!IsActive()) {
 			m_bControllerMessage = false;
 			SwitchOn(true);
@@ -247,6 +250,7 @@ cMenu::Process()
 void
 cMenu::HandleInput()
 {
+	REPLAY(if (m_bTabsHaveFocus && HandlePcMenu()) return;)
 	if (m_bTabsHaveFocus)
 		m_pMaster->HandleInput();
 	else {
@@ -280,6 +284,7 @@ cMenu::Draw()
 		break;
 	}
 	case DRAW_NORMAL: {
+		REPLAY(if (DrawPcMenu()) break;)
 		uint8 num = m_pages.size();
 		if (num && m_nPage >= 0 && m_nPage <= m_pages.size() && m_pages[m_nPage])
 			m_pages[m_nPage]->Draw();

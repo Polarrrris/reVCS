@@ -26,6 +26,7 @@ static const sKeyAction gActions[] = {
 	{ "walk_left", KEYS_FOOT, WALK, LS_LEFT, { SDL_SCANCODE_A, SDL_SCANCODE_LEFT } },
 	{ "walk_right", KEYS_FOOT, WALK, LS_RIGHT, { SDL_SCANCODE_D, SDL_SCANCODE_RIGHT } },
 	{ "sprint", KEYS_FOOT, FOOT, SKELPAD_CROSS, { SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT } },
+	{ "walk_slowly", KEYS_FOOT, FOOT, WALK_SLOWLY, { SDL_SCANCODE_LALT } }, // as in the PC version of San Andreas
 	{ "jump", KEYS_FOOT, FOOT, SKELPAD_SQUARE, { SDL_SCANCODE_SPACE, SDL_SCANCODE_RCTRL } },
 	{ "enter_vehicle", KEYS_FOOT, WALK, SKELPAD_TRIANGLE, { SDL_SCANCODE_F, SDL_SCANCODE_RETURN } },
 	// L1: camera behind the player, take a weapon, answer the phone

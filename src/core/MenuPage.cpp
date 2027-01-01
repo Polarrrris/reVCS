@@ -8,6 +8,7 @@
 #ifdef LCS_LIBRW
 #include "../extras/menurows.h"
 #include "../extras/menupointer.h"
+#include "../extras/pcmenu.h"
 #endif
 
 static inline const char *
@@ -79,6 +80,7 @@ cMenuPage::Open()
 void
 cMenuPage::Draw()
 {
+	REPLAY(DrawPcPage(this);)
 	for (uint32 i = 0; i < m_items.size(); i++) {
 		cMenuItem *item = (cMenuItem *)m_items[i];
 		if (item->m_bVisible) {
@@ -88,6 +90,7 @@ cMenuPage::Draw()
 				item->Draw();
 		}
 	}
+	REPLAY(gLetterWidth = 1.0f;)
 }
 
 void

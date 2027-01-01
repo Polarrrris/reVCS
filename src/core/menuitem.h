@@ -127,6 +127,17 @@ public: // size 0x2C ok, vtable 0x490630
 	virtual void LoadTextures() {} // 0x478d10
 };
 
+#ifdef LCS_LIBRW
+struct sPs2Look { // PcPages.cpp: the place in the files of the game while the menu has the PC style
+	bool kept = false;
+	int32 x, y, width, height, justify;
+	uint16 font;
+	float fontScale;
+	CRGBA focusColour;
+	int32 labelWidth = 0; // 0: the label stands beside the item, as in the files
+};
+#endif
+
 class cMenuItem : public cMenuElement {
 public: // size 0xDC ok, vtable 0x491EB8
 	int32 m_option; // 0x2C, a number for cPreferences::Get and Set, 0: none
@@ -142,6 +153,7 @@ public: // size 0xDC ok, vtable 0x491EB8
 	int32 m_justifyVertical; // 0x64
 	uint16 m_font; // 0x68
 	_STL::vector<cMenuAction *> m_actions[NUM_TRIGGERS]; // 0x6C
+	PC_ONLY(sPs2Look m_ps2;)
 
 	cMenuItem();
 	MENU_CLASS_FROM(cMenuItem, cMenuElement)

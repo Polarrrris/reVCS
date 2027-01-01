@@ -9,6 +9,9 @@
 #include "messages.h"
 #include "menunames.h"
 #include "pad.h"
+#ifdef LCS_LIBRW
+#include "../extras/pcmenu.h"
+#endif
 
 #define STICK_LIMIT 5.0f
 
@@ -43,7 +46,7 @@ cScrollingMenuItem::Update()
 		for (uint16 i = 0; i < m_numLines; i++)
 			wraps += m_wraps[i];
 	}
-	if (cMenu::Instance()->TabsHaveFocus() == true) {
+	if (cMenu::Instance()->TabsHaveFocus() == true REPLAY(|| DoTextsRun())) {
 		if (m_scrollType == SCROLL_BY_HAND)
 			m_offset = (int32)(m_height + m_spacing - (m_numLines * (m_spacing + m_fontHeight) + wraps * m_fontHeight));
 		else

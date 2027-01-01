@@ -5,6 +5,7 @@
 #include "preferences.h"
 #ifdef LCS_LIBRW
 #include "../extras/keysigns.h"
+#include "../extras/pcmenu.h"
 #endif
 
 int32 gFontRedTokens = 0; // 0x487480
@@ -240,7 +241,7 @@ cFontFace::GetScale()
 float
 cFontFace::GetAspectScale()
 {
-	return WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) == false ? 1.0f : 0.75f;
+	return REPLAY(gLetterWidth *)(WIDE_LAYOUT(cPreferences::Instance()->GetWidescreen()) == false ? 1.0f : 0.75f);
 }
 void
 cFontFace::SetProportional(bool on)

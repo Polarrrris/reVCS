@@ -127,6 +127,7 @@ cMenuAction::FocusToMasterPage()
 {
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_BACK, 0);
 	cMenu::Instance()->FocusTabs();
+	//! @bug ChangeLanguage deletes the item that is going through its actions now (the American disc has no such row)
 	if (cPreferences::Instance()->GetLanguageChanged())
 		cMenu::Instance()->ChangeLanguage();
 	CPad::GetPad(0)->OldState = CPad::GetPad(0)->NewState;

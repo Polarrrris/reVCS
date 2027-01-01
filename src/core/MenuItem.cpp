@@ -8,6 +8,9 @@
 #include "text.h"
 #include "preferences.h"
 #include "onscreentimer.h"
+#ifdef LCS_LIBRW
+#include "../extras/pcmenu.h"
+#endif
 
 CRGBA COnscreenTimer::ms_nextColour(255, 255, 255, 255); // 0x356220, no colour set
 CRGBA COnscreenTimer::ms_nextColour2(255, 255, 255, 255);
@@ -199,6 +202,7 @@ cMenuItem::SetTextState()
 	CRGBA colour = m_colour;
 	CFont::SetColour(cColour(colour.r, colour.g, colour.b, colour.a));
 	CFont::SetScale(m_fontScale);
+	REPLAY(SetPcLetters(this);)
 	if (m_justify == 2)
 		CFont::SetJustify(TEXT_RIGHT);
 	else if (m_justify == 1)
@@ -215,6 +219,7 @@ cMenuItem::HandleInput(int32 input)
 void
 cMenuItem::DrawLabel()
 {
+	REPLAY(if (DrawPcLabel(this)) return;)
 	CFont::SetFontStyle(m_font);
 	CFont::SetJustify(TEXT_RIGHT);
 	float top = m_y + m_labelY;

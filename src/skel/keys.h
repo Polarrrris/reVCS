@@ -23,7 +23,8 @@ enum { // directions of the sticks, above the 16 bits of the buttons
 	RS_UP = 0x400000,
 	RS_DOWN = 0x800000,
 	LOOK_UP = 0x1000000, // the stick that looks; which way depends on the setting of the game
-	LOOK_DOWN = 0x2000000
+	LOOK_DOWN = 0x2000000,
+	WALK_SLOWLY = 0x8000000 // the left stick goes only half the way
 };
 enum { // what can be pressed: the scancodes of SDL, then the mouse
 	KEY_NONE,
