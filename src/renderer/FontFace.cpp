@@ -3,6 +3,9 @@
 #include "tinyxml.h"
 #include "fontface.h"
 #include "preferences.h"
+#ifdef LCS_LIBRW
+#include "../extras/keysigns.h"
+#endif
 
 int32 gFontRedTokens = 0; // 0x487480
 
@@ -158,6 +161,10 @@ cFontFace::Render(uint16 *str, int32 x, int32 y, const cColour &colour, const cT
 				y += GetLineHeight();
 				break;
 			default:
+				REPLAY(if (token >= FIRST_KEY_SIGN) {
+					x = DrawKeySign(this, token, x, y, shadow);
+					break;
+				})
 				if (GetMetrics()->FindButton(token))
 					x = RenderButton(token, x, y, cColour(255, 255, 255, GetColour().a), rect);
 				break;

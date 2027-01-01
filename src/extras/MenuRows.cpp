@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "menurows.h"
 #include "keyrows.h"
+#include "keysigns.h"
 #include "missionretry.h"
 #include "../skel/keys.h"
 
@@ -35,7 +36,47 @@ public:
 		}
 	}
 
-	// two names of keys can be longer than their place
+	// The three places for keys, and below all rows what can be done
+	enum { HINT_Y = 208, HINT_MIDDLE = 240, HINT_WIDTH = 440 };
+	void PrintFitting(uint16 *text, float left, float y, float width, uint32 justify, const CRGBA &c)
+	{
+		const cTextRect rect(left, y, left + width, y + m_height);
+		float scale = m_fontScale;
+		int32 length;
+		CFont::SetFontStyle(m_font);
+		CFont::Reset();
+		CFont::SetScale(scale);
+		while (scale > m_fontScale * 0.4f && CFont::GetLineWidth(text, &length, left, rect, false) > width)
+			CFont::SetScale(scale -= m_fontScale * 0.05f);
+		CFont::SetJustify(justify);
+		CFont::PrintString(text, left, y, cColour(c.r, c.g, c.b, c.a), rect, false);
+	}
+	void DrawKeys(bool focused)
+	{
+		const int32 action = m_option - OWN_KEY;
+		const float width = (float)m_width / MAX_KEYS;
+		for (int32 i = 0; i < MAX_KEYS; i++) {
+			const bool chosen = focused && i == ChosenKey();
+			const float left = m_x + i * width;
+			if (chosen)
+				CSprite2d::DrawRect(CRect(left - 3.0f, m_y - 1.0f, left + width - 5.0f, m_y + 14.0f),
+					CRGBA(m_focusColour.r, m_focusColour.g, m_focusColour.b, 90), true);
+			uint16 text[8] = { '-', 0 };
+			if (chosen && KeysWaiting() == action)
+				text[0] = '?';
+			else if (const int32 key = KeysOf(action, i))
+				AddKeySign(text, key);
+			PrintFitting(text, left, m_y, width - 8.0f, TEXT_LEFT, focused ? m_focusColour : m_colour);
+		}
+		if (focused) {
+			uint16 hint[200];
+			GetKeyHint(hint);
+			PrintFitting(
+				hint, HINT_MIDDLE - HINT_WIDTH / 2, HINT_Y, HINT_WIDTH, TEXT_CENTRE, CRGBA(255, 255, 255, 255));
+		}
+	}
+
+	// some texts are longer than their place
 	void DrawFittingChoice(const CRGBA &colour)
 	{
 		const float normal = m_fontScale;
@@ -51,12 +92,18 @@ public:
 	virtual void Draw()
 	{
 		cMenuItem::Draw();
-		DrawFittingChoice(m_colour);
+		if (m_option >= OWN_KEY)
+			DrawKeys(false);
+		else
+			DrawFittingChoice(m_colour);
 	}
 	virtual void DrawFocused()
 	{
 		cMenuItem::DrawFocused();
-		DrawFittingChoice(m_focusColour);
+		if (m_option >= OWN_KEY)
+			DrawKeys(true);
+		else
+			DrawFittingChoice(m_focusColour);
 	}
 
 	virtual void HandleInput(int32 input)
@@ -67,13 +114,24 @@ public:
 			cMenu::Instance()->GetPageWithFocus()->UpdateValues();
 			return;
 		}
-		if (input == TRIGGER_OK_PRESSED && (m_option == OWN_STANDARDKEYS || m_option >= OWN_KEY)) {
-			if (m_option == OWN_STANDARDKEYS)
-				KeysStandard();
-			else
-				KeysWait(m_option - OWN_KEY);
+		if (m_option == OWN_STANDARDKEYS && input == TRIGGER_OK_PRESSED) {
+			KeysStandard();
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
+			cMenuItem::HandleInput(TRIGGER_CANCEL_PRESSED); // back to the page before
 			return;
+		}
+		if (m_option >= OWN_KEY) {
+			if (input == TRIGGER_OK_PRESSED) {
+				AskForKey(m_option - OWN_KEY);
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
+				return;
+			}
+			if (input == TRIGGER_LEFT_PRESSED || input == TRIGGER_RIGHT_PRESSED) {
+				ChooseKey(ChosenKey() + (input == TRIGGER_LEFT_PRESSED ? -1 : 1));
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_ENTER_OR_ADJUST, 0);
+				return;
+			}
+			KeysWait(-1); // another row or page: what was said about the last key goes
 		}
 		if (m_option == OWN_TRYAGAIN || m_option == OWN_GOON) {
 			if (input != TRIGGER_OK_PRESSED && input != TRIGGER_CANCEL_PRESSED) {
@@ -139,7 +197,7 @@ static const char *
 NameOfPage(int32 page)
 {
 	static const char *const names[NUM_OWN_PAGES] = { "GRAPHICS_PAGE", "PS2_GRAPHICS_PAGE", "MOUSE_PAGE", "KEYS_PAGE_0",
-		"KEYS_PAGE_1", "KEYS_PAGE_2", "KEYS_PAGE_3", RETRY_PAGE };
+		"KEYS_PAGE_1", "KEYS_PAGE_2", "KEYS_PAGE_3", "STANDARD_KEYS_PAGE", RETRY_PAGE };
 	return names[page];
 }
 static const char *
@@ -290,7 +348,7 @@ MakeOwnPage(int32 which)
 		return nil;
 	}
 	cOwnMenuItem *rows[MAX_GRAPHICS_ROWS];
-	const int32 height = which == PAGE_RETRY ? SPACING : BOTTOM - TOP, top = (TOP + BOTTOM - height) / 2;
+	const int32 height = g.num == 2 ? SPACING : BOTTOM - TOP, top = (TOP + BOTTOM - height) / 2;
 	for (int32 i = 0; i < g.num; i++) {
 		const sGraphicsRow &r = g.rows[i];
 		cOwnMenuItem *row = rows[i] = MakeRow(r, RowName(which, i), r.label ? normal : centred);

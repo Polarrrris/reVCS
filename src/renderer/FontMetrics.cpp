@@ -1,6 +1,9 @@
 // FontMetrics.cpp: sizes and places of the glyphs of a font. New in VCS, file name and all names ours
 #include "formats.h"
 #include "fontface.h"
+#ifdef LCS_LIBRW
+#include "../extras/keysigns.h"
+#endif
 
 uint16
 cFontMetrics::GetNumGlyphs()
@@ -43,6 +46,7 @@ cFontMetrics::FindGlyph(uint16 character)
 sFontGlyph *
 cFontMetrics::FindButton(uint16 button)
 {
+	REPLAY(if (button >= FIRST_KEY_SIGN) return FindKeySign(this, button);)
 	for (int32 i = 0; i < GetNumButtons(); i++)
 		if (m_buttons[i].character == button)
 			return &m_buttons[i];

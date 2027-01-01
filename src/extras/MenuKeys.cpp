@@ -3,46 +3,30 @@
 #include "font.h"
 #include "text.h"
 #include "menukeys.h"
-#include "keyrows.h"
+#include "keysigns.h"
 #include "mouselook.h"
 #include "graphicsrows.h"
-#include "../fakersl/gameside.h"
 #include "../skel/keys.h"
 #include "../skel/sdlinput.h"
 
-enum { LONGEST = 40, GAP = 7 };
-static const CRGBA gKeyColour(30, 255, 255, 255);
+enum { GAP = 5 };
 
-// The arrows are keys too: they stay
+// The arrows are keys too: they stay. 0: nothing in this place
 static bool
-NameOfPicture(const char *texture, bool map, char *name)
+SignOfPicture(const char *texture, bool map, int32 *sign)
 {
-	// the mouse does these two in the map, which its keys would be too long for
-	static const char *const wheel[] = { "WHEEL", "MOLETTE", "MAUSRAD", "ROTELLA", "RUEDA" };
-	static const char *const click[] = { "CLICK", "CLIC", "KLICK", "CLIC", "CLIC" };
-	const eKeyLanguage language = KeyLanguage(GameLanguage());
-	name[0] = 0;
+	*sign = 0;
 	if (strcmp(texture, "btn_cross_PSP") == 0)
-		KeyName(KeysFind(SITUATION_MENU, SKELPAD_CROSS), language, name, LONGEST);
+		*sign = KeysFind(SITUATION_MENU, SKELPAD_CROSS);
 	else if (strcmp(texture, "btn_triangle_PSP") == 0)
-		KeyName(KeysFind(SITUATION_MENU, SKELPAD_TRIANGLE), language, name, LONGEST);
-	else if (map && strcmp(texture, "btn_square_PSP") == 0)
-		strcpy(name, click[language]);
+		*sign = KeysFind(SITUATION_MENU, SKELPAD_TRIANGLE);
+	else if (map && strcmp(texture, "btn_square_PSP") == 0) // the mouse does these two in the map
+		*sign = KEY_MOUSE_LEFT;
 	else if (map && strcmp(texture, "btn_L_PSP") == 0)
-		strcpy(name, wheel[language]);
+		*sign = SIGN_WHEEL;
 	else
 		return map && strcmp(texture, "btn_R_PSP") == 0;
 	return true;
-}
-
-static uint16 *
-Letters(const char *s, uint16 *to)
-{
-	uint16 *p = to;
-	while (*s)
-		*p++ = GameLetter((uint8)*s++);
-	*p = 0;
-	return to;
 }
 
 enum { SAME_ROW = 10, BESIDE = 24 };
@@ -75,24 +59,25 @@ DrawHelpBarWithKeys(cMenuPage *bar)
 	uint32 num = 0;
 	for (uint32 i = 0; i < bar->m_items.size(); i++) {
 		cImageMenuItem *picture = MenuCast<cImageMenuItem>(bar->m_items[i]);
-		char name[LONGEST];
+		int32 sign;
 		if (picture == nil || !picture->m_bVisible)
 			continue;
-		if (!NameOfPicture(picture->m_texture.c_str(), map, name)) {
+		if (!SignOfPicture(picture->m_texture.c_str(), map, &sign)) {
 			picture->Draw();
 			continue;
 		}
-		uint16 text[LONGEST];
-		Letters(name, text);
+		if (sign == 0)
+			continue;
+		uint16 text[4];
+		AddKeySign(text, sign);
 		CFont::SetFontStyle(look->m_font);
 		CFont::Reset();
 		CFont::SetScale(look->m_fontScale);
 		CFont::SetJustify(TEXT_LEFT);
 		const int32 y = HeightOfRow(bar, picture);
 		const cTextRect rect(picture->m_x, y, 480.0f, y + 20.0f);
-		const CRGBA c = gKeyColour;
 		int32 length;
-		CFont::PrintString(text, picture->m_x, y, cColour(c.r, c.g, c.b, c.a), rect, false);
+		CFont::PrintString(text, picture->m_x, y, cColour(255, 255, 255, 255), rect, false);
 		if (num < ARRAY_SIZE(keys)) {
 			keys[num] = picture;
 			ends[num++] = picture->m_x + CFont::GetLineWidth(text, &length, picture->m_x, rect, false);
@@ -120,14 +105,12 @@ TextWithKeys(uint16 *text)
 	static uint16 result[256];
 	if (!IsMouseUsed())
 		return text;
-	char name[LONGEST];
-	NameOfPicture("btn_cross_PSP", false, name);
+	int32 sign;
+	SignOfPicture("btn_cross_PSP", false, &sign);
 	uint16 *to = result;
-	while (*text && to < result + ARRAY_SIZE(result) - LONGEST) {
+	while (*text && to < result + ARRAY_SIZE(result) - 4) {
 		if (text[0] == '~' && text[1] == 'X' && text[2] == '~') {
-			Letters(name, to);
-			while (*to)
-				to++;
+			to = AddKeySign(to, sign);
 			text += 3;
 		} else
 			*to++ = *text++;

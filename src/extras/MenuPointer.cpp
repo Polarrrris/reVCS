@@ -3,6 +3,8 @@
 #include "pad.h"
 #include "menupointer.h"
 #include "graphicsrows.h"
+#include "keyrows.h"
+#include "dmaudio.h"
 #include "../skel/sdlinput.h"
 #include "../skel/keys.h"
 
@@ -129,6 +131,11 @@ HandlePointer(cMenuPage *page)
 		return true;
 	const bool tabs = page == cMenu::Instance()->m_pMaster.Get();
 	SkelInputTakeWheel(!tabs && page->m_focus && !IsRow(page->m_focus));
+	if (!tabs && page->m_focus && page->m_focus->m_option >= OWN_KEY && CPad::GetPad(0)->GetSquareJustDown()) {
+		ClearKey(page->m_focus->m_option - OWN_KEY);
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_HIGHLIGHT_OPTION, 0);
+		return true;
+	}
 	sPointer p;
 	if (!GetPointer(&p))
 		return false;
@@ -153,7 +160,11 @@ HandlePointer(cMenuPage *page)
 	cMenuItem *row = p.moved || p.clicked ? FindRowAt(page, p) : nil;
 	if (row == nil)
 		return false;
+	if (row != page->m_focus)
+		KeysWait(-1);
 	Focus(page, row);
+	if (row->m_option >= OWN_KEY && p.x >= row->m_x)
+		ChooseKey((p.x - row->m_x) * MAX_KEYS / row->m_width);
 	if (!p.clicked)
 		return false;
 	Click(row, p);

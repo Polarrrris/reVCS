@@ -31,6 +31,7 @@ static bool gTapped[NUM_KEYS]; // went down since the last tick: a short press b
 // has the pad again
 enum { BLOCKED = 1, BLOCKED_BY_SCRIPT };
 static uint8_t gBlocked[NUM_KEYS];
+static uint8_t gPressedIn[NUM_KEYS]; // the situation when it went down: see KeysSame
 static int32_t gWheel[2]; // up, down: steps that wait
 static int32_t gWheelTicks[2]; // so long a step is still pressed
 static float gMouse[2], gSensitivity = 1.0f; // gMouse: since the last tick
@@ -115,6 +116,7 @@ Press(int32_t input, bool down)
 	}
 	if (down && !gDown[input]) {
 		gTapped[input] = true;
+		gPressedIn[input] = gSituation;
 		if (input < SDL_NUM_SCANCODES && gSituation != SITUATION_MENU && gNumLetters < (int32_t)sizeof(gLetters)) {
 			const SDL_Keycode letter = SDL_GetKeyFromScancode((SDL_Scancode)input);
 			if (letter >= 'a' && letter <= 'z')
@@ -315,7 +317,8 @@ MouseStick(uint8_t &axis, float &moved, float scale)
 	moved = rest / (scale * gSensitivity);
 }
 
-// Another situation: what is held may mean something else there
+// Another situation: what is held may mean something else there. Between those of the game KeysSame looks after it:
+// what is held then does nothing else, and goes on if the old situation comes back
 static void
 ChangeSituation(eSkelSituation situation)
 {
@@ -375,6 +378,7 @@ SkelInputRead()
 		} else if (!gDown[key] && gWheel[i] > 0) {
 			gWheel[i]--;
 			gDown[key] = true;
+			gPressedIn[key] = gSituation;
 			gWheelTicks[i] = gSituation == SITUATION_FIRSTPERSON || gSituation == SITUATION_AIM ? ZOOM_TICKS : 1;
 		}
 	}
@@ -382,7 +386,8 @@ SkelInputRead()
 		ReadPad(i);
 	bool pressed[NUM_KEYS];
 	for (int32_t i = 0; i < NUM_KEYS; i++)
-		pressed[i] = (gDown[i] || gTapped[i]) && !gBlocked[i] && KeysWaiting() < 0;
+		pressed[i] =
+			(gDown[i] || gTapped[i]) && !gBlocked[i] && KeysWaiting() < 0 && KeysSame(i, gPressedIn[i], gSituation);
 	memset(gTapped, 0, sizeof(gTapped));
 	uint32_t keys = KeysPressed(gSituation, pressed);
 	if (gSituation == SITUATION_MENU)
