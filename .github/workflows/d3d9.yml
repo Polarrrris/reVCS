@@ -1,0 +1,27 @@
+name: Windows native D3D9
+on:
+  push:
+    branches: [native-d3d9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native Direct3D 9
+        env:
+          LCS_RENDERER: D3D9
+        run: JOBS=$(nproc) package/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-d3d9-x86_64
+          path: reVCS*-d3d9-windows-x86_64.zip
+          if-no-files-found: error
+  shaders:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile HLSL variants with Microsoft's SM3 compiler
+        run: python tools/test_gs9_shaders.py
