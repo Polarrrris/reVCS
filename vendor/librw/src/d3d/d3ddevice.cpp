@@ -398,12 +398,30 @@ evictD3D9Raster(Raster *raster)
 		for(i = 0; i < MAXNUMRENDERTARGETS; i++)
 			if(deviceCache.renderTargets[i] == natras->texture)
 				setRenderTarget(i, i == 0 ? d3d9Globals.defaultRenderTarget : nil);
+#ifdef LCS_NATIVE_D3D9
+		// renderTargets store surfaces, not IDirect3DTexture9 pointers.
+		if(natras->texture){
+			IDirect3DSurface9 *surface = nil;
+			if(SUCCEEDED(((IDirect3DTexture9*)natras->texture)->GetSurfaceLevel(0, &surface))){
+				for(i = 0; i < MAXNUMRENDERTARGETS; ++i)
+					if(deviceCache.renderTargets[i] == surface){
+						setDepthSurface(nil);
+						setRenderTarget(i, i == 0 ? d3d9Globals.defaultRenderTarget : nil);
+					}
+				surface->Release();
+			}
+		}
+#endif
 		// fall through
 	case Raster::NORMAL:
 	case Raster::TEXTURE:
 		for(i = 0; i < MAXNUMSTAGES; i++)
-			if(rwStateCache.texstage[i].raster == raster)
+			if(rwStateCache.texstage[i].raster == raster){
 				rwStateCache.texstage[i].raster = nil;
+#ifdef LCS_NATIVE_D3D9
+				d3ddevice->SetTexture(i, whiteTex);
+#endif
+			}
 		break;
 	case Raster::ZBUFFER:
 		if(natras->texture == deviceCache.depthSurface)
@@ -941,6 +959,9 @@ destroyPixelShader(void *shader)
 static void
 setRenderSurfaces(Camera *cam)
 {
+#ifdef LCS_NATIVE_D3D9
+	setDepthSurface(nil);
+#endif
 	Raster *fbuf = cam->frameBuffer;
 	assert(fbuf);
 	{
@@ -1299,6 +1320,9 @@ beginUpdate(Camera *cam)
 	GetClientRect(d3d9Globals.window, &r);
 	BOOL icon = IsIconic(d3d9Globals.window);
 	if(!icon &&
+#ifdef LCS_NATIVE_D3D9
+	   cam->frameBuffer->type == Raster::CAMERA &&
+#endif
 	   (r.right != d3d9Globals.present.BackBufferWidth || r.bottom != d3d9Globals.present.BackBufferHeight)){
 
 		d3d9Globals.present.BackBufferWidth = r.right;
@@ -1325,19 +1349,16 @@ endUpdate(Camera *cam)
 static void
 clearCamera(Camera *cam, RGBA *col, uint32 mode)
 {
-	int flags = 0;
-	if(mode & Camera::CLEARIMAGE)
-		mode |= D3DCLEAR_TARGET;
-	if(mode & Camera::CLEARZ)
-		mode |= D3DCLEAR_ZBUFFER;
-	if(mode & Camera::CLEARSTENCIL)
-		mode |= D3DCLEAR_STENCIL;
+	DWORD flags = 0;
+	if(mode & Camera::CLEARIMAGE) flags |= D3DCLEAR_TARGET;
+	if(mode & Camera::CLEARZ) flags |= D3DCLEAR_ZBUFFER;
+	if(mode & Camera::CLEARSTENCIL) flags |= D3DCLEAR_STENCIL;
 	D3DCOLOR c = D3DCOLOR_RGBA(col->red, col->green, col->blue, col->alpha);
 
 	setRenderSurfaces(cam);
 
 	setViewport(cam->frameBuffer);	// need to set this for the clear to work correctly
-	d3ddevice->Clear(0, nil, mode, c, 1.0f, 0);
+	d3ddevice->Clear(0, nil, flags, c, 1.0f, 0);
 }
 
 static void

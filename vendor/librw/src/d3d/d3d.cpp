@@ -499,9 +499,12 @@ rasterCreateZbuffer(Raster *raster)
 	RECT rect;
 	GetClientRect(d3d9Globals.window, &rect);
 	// This check is done by RW but it's rather strange...
+#ifndef LCS_NATIVE_D3D9
 	if(rect.right == raster->width && rect.bottom == raster->height)
 		natras->texture = d3d9Globals.defaultDepthSurf;
-	else{
+	else
+#endif
+	{
 		IDirect3DSurface9 *surf = nil;
 		d3ddevice->CreateDepthStencilSurface(raster->width, raster->height, (D3DFORMAT)natras->format,
 			d3d9Globals.present.MultiSampleType, d3d9Globals.present.MultiSampleQuality,
@@ -603,12 +606,16 @@ rasterLock(Raster *raster, int32 level, int32 lockMode)
 		D3DSURFACE_DESC desc;
 		rt->GetDesc(&desc);
 		HRESULT res = d3ddevice->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &surf, nil);
-		if(res != D3D_OK)
+		if(res != D3D_OK){
+			if(raster->type != Raster::CAMERA) rt->Release();
 			return nil;
-		d3ddevice->GetRenderTargetData(rt, surf);
+		}
+		res = d3ddevice->GetRenderTargetData(rt, surf);
+		if(raster->type != Raster::CAMERA) rt->Release();
+		if(FAILED(res)){ surf->Release(); return nil; }
 		natras->lockedSurf = surf;
 		res = surf->LockRect(&lr, 0, flags);
-		assert(res == D3D_OK);
+		if(FAILED(res)){ surf->Release(); natras->lockedSurf = nil; return nil; }
 		break;
 		}
 

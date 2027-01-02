@@ -1,7 +1,21 @@
 // gfx.cpp : the state of the Graphics Synthesizer on librw (Vulkan). The only file with the shader programs, the tests
 // and the blending
+#ifdef LCS_NATIVE_D3D9
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#define WITH_D3D
+#include <windows.h>
+#include <d3d9.h>
+#include <SDL_syswm.h>
+#endif
 #include <rw.h>
 #include <SDL.h>
+#ifdef LCS_NATIVE_D3D9
+#include "gs9.h"
+namespace gsbackend = rw::gs9;
+#else
+namespace gsbackend = rw::gl3;
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,7 +51,7 @@ static void DrawWaiting(); // see DrawMesh
 static SDL_Window *gWindow;
 static Camera *gWindowCamera;
 static Surface *gTarget;  // between beginUpdate and endUpdate
-static gl3::Shader *gScreenShader, *gExactShader, *gCopyShader, *gMeshShaders[256];
+static gsbackend::Shader *gScreenShader, *gExactShader, *gCopyShader, *gMeshShaders[256];
 enum {
 	SIMPLE_TEXTURED = 1,
 	SIMPLE_TEST = 2,
@@ -46,7 +60,7 @@ enum {
 	SIMPLE_SHINE = 8,
 	NUM_SIMPLE_MESH = 16
 };
-static gl3::Shader *gFlatShader, *gSimpleScreenShaders[NUM_SIMPLE], *gSimpleMeshShaders[256][NUM_SIMPLE_MESH];
+static gsbackend::Shader *gFlatShader, *gSimpleScreenShaders[NUM_SIMPLE], *gSimpleMeshShaders[256][NUM_SIMPLE_MESH];
 static int32 gTextureInfoOffset;
 static int32 u_pixel, u_target, u_vertex, u_bones, u_copy, u_simple, u_place, u_shine;
 
@@ -120,7 +134,18 @@ CreateTexture(Word width, Word height, Word numLevels, const Word *const *levels
 					small[y * w + x] = (even >> 2 & two) | (odd >> 2 & two) << 8;
 				}
 		}
+#ifdef LCS_NATIVE_D3D9
+		// RW D3D9 C8888 is BGRA and LockRect pitch may be padded.
+		if (!to) abort();
+		for (Word y = 0; y < h; ++y)
+			for (Word x = 0; x < w; ++x) {
+				Word c = small[y * w + x];
+				Word bgra = (c & 0xFF00FF00u) | ((c & 0xFFu) << 16) | ((c >> 16) & 0xFFu);
+				memcpy(to + y * r->stride + x * 4, &bgra, 4);
+			}
+#else
 		memcpy(to, small.data(), w * h * 4);
+#endif
 		r->unlock(i);
 	}
 	gCounters.uploads++;
@@ -162,8 +187,12 @@ SetTarget(Surface *s)
 		gTarget->camera->endUpdate();
 	gTarget = s;
 	gCounters.targets++;
-	if (s)
+	if (s) {
+#ifdef LCS_NATIVE_D3D9
+		gsbackend::invalidateConstants();
+#endif
 		s->camera->beginUpdate();
+	}
 }
 
 static Camera *
@@ -197,6 +226,9 @@ CreateSurface(Word width, Word height, bool half, Word rasterWidth, Word rasterH
 	s->half = half;
 	s->width = width;
 	s->height = height;
+	#ifdef LCS_NATIVE_D3D9
+	samples = 1;
+#endif
 	s->samples = samples;
 	s->rasterWidth = rasterWidth ? rasterWidth : width;
 	s->rasterHeight = rasterHeight ? rasterHeight : height;
@@ -204,8 +236,12 @@ CreateSurface(Word width, Word height, bool half, Word rasterWidth, Word rasterH
 	s->scaleY = (float)s->rasterHeight / height;
 	s->raster = Raster::create(s->rasterWidth, s->rasterHeight, 32, Raster::CAMERATEXTURE | Raster::C8888);
 	s->depth = Raster::create(s->rasterWidth, s->rasterHeight, 0, Raster::ZBUFFER);
+#ifndef LCS_NATIVE_D3D9
 	if (samples > 1)
-		gl3::setMultisampling(s->depth, samples);
+		gsbackend::setMultisampling(s->depth, samples);
+#else
+
+#endif
 	s->camera = CreateCamera(s->raster, s->depth);
 	s->copy = nil;
 	s->spare = nil;
@@ -325,9 +361,18 @@ ReadSurface(Surface *s, Word *pixels)
 	uint8 *from = s->raster->lock(0, Raster::LOCKREAD);
 	if (from == nil)
 		return false;
+#ifdef LCS_NATIVE_D3D9
+	for (Word y = 0; y < s->rasterHeight; ++y)
+		for (Word x = 0; x < s->rasterWidth; ++x) {
+			const uint8 *b = from + y * s->raster->stride + x * 4;
+			pixels[y * s->rasterWidth + x] = b[2] | b[1] << 8 | b[0] << 16 |
+				(Word)((b[3] * 128 + 127) / 255) << 24;
+		}
+#else
 	for (Word i = 0; i < s->rasterWidth * s->rasterHeight; i++)
 		pixels[i] = from[i * 4] | from[i * 4 + 1] << 8 | from[i * 4 + 2] << 16 |
 			(Word)((from[i * 4 + 3] * 128 + 127) / 255) << 24;
+#endif
 	s->raster->unlock(0);
 	return true;
 }
@@ -342,7 +387,7 @@ SetModelFilter(const State &st)
 		st.texture && GetTextureInfo(st.texture)->numLevels == 1 && !many ? rw::Texture::LINEAR
 																		  : rw::Texture::LINEARMIPLINEAR);
 	if (many)
-		gl3::setAnisotropy(8);
+		gsbackend::setAnisotropy(8);
 }
 static int gLastLook = -1;  // what DrawLook has set and nobody changed since
 
@@ -355,7 +400,7 @@ ResetState() // for draws that do not come from the game
 	SetRenderState(CULLMODE, CULLNONE);
 	SetRenderState(STENCILENABLE, 0);
 	SetRenderState(FOGENABLE, 0);
-	gl3::setAlphaReplace(0);
+	gsbackend::setAlphaReplace(0);
 }
 
 static void
@@ -365,7 +410,7 @@ SetBlend(bool on, uint32 source, uint32 dest) // after the texture: librw switch
 		SetRenderState(SRCBLEND, source);
 		SetRenderState(DESTBLEND, dest);
 	}
-	gl3::setAlphaBlend(on);
+	gsbackend::setAlphaBlend(on);
 }
 
 struct CopyVertex {
@@ -373,19 +418,19 @@ struct CopyVertex {
 };
 // into the target that is set; x, y: the part of it, around the centre
 static void
-DrawCopy(Raster *source, float mode, int filter, float x = 1.0f, float y = 1.0f, gl3::Shader *shader = nil)
+DrawCopy(Raster *source, float mode, int filter, float x = 1.0f, float y = 1.0f, gsbackend::Shader *shader = nil)
 {
 	CopyVertex vertices[4] = { { -x, y, 0, 0 }, { x, y, 1, 0 }, { -x, -y, 0, 1 }, { x, -y, 1, 1 } };
 	static uint16 indices[6] = { 0, 1, 2, 2, 1, 3 };
-	gl3::AttribDesc a = { 0, gl3::ATTRIBTYPE_FLOAT, 0, 4, sizeof(CopyVertex), 0 };
+	gsbackend::AttribDesc a = { 0, gsbackend::ATTRIBTYPE_FLOAT, 0, 4, sizeof(CopyVertex), 0 };
 	float copy[4] = { mode, 0, 0, 0 };
-	gl3::setUniform(u_copy, copy);
+	gsbackend::setUniform(u_copy, copy);
 	SetRenderStatePtr(TEXTURERASTER, source);
 	SetRenderState(TEXTUREFILTER, filter);
 	SetRenderState(TEXTUREADDRESS, rw::Texture::CLAMP);
-	gl3::im2dOverrideShader = shader ? shader : gCopyShader;
-	gl3::im2DRenderIndexedPrimitiveCustom(PRIMTYPETRILIST, &a, 1, vertices, 4, indices, 6);
-	gl3::im2dOverrideShader = nil;
+	gsbackend::im2dOverrideShader = shader ? shader : gCopyShader;
+	gsbackend::im2DRenderIndexedPrimitiveCustom(PRIMTYPETRILIST, &a, 1, vertices, 4, indices, 6);
+	gsbackend::im2dOverrideShader = nil;
 }
 
 // LCS_DRAWLIST=n: every draw of picture n in the log: what, shader (stages, short one), triangles, passes, and which
@@ -420,7 +465,7 @@ CopyOf(Surface *s) // a picture cannot be read while it is drawn to
 	ClearSurface(s->copy, 0, true); // nothing of the old one is read
 	SetTarget(s->copy);
 	ResetState();
-	gl3::setAlphaBlend(0);
+	gsbackend::setAlphaBlend(0);
 	SetRenderStatePtr(TEXTURERASTER, s->raster);
 	SetBlend(false, 0, 0);
 	DrawCopy(s->raster, 0, rw::Texture::NEAREST);
@@ -772,7 +817,7 @@ Prepare(const State &st, bool cut, float nearZ, float farZ, Prepared *p, bool ex
 		t[2] = 0.50001f;
 	memcpy(p->place, t, sizeof(t));
 	if (!dry)
-		gl3::setUniform(u_target, t);
+		gsbackend::setUniform(u_target, t);
 	return true;
 }
 
@@ -784,7 +829,7 @@ SetPass(Prepared *p, int i)
 	p->pixel[5][2] = pass.test;
 	p->pixel[5][3] = pass.split;
 	SetRenderState(ZWRITEENABLE, pass.depth);
-	gl3::setAlphaReplace(pass.colour && p->replaceAlpha);
+	gsbackend::setAlphaReplace(pass.colour && p->replaceAlpha);
 	if (pass.colour)
 		SetBlend(p->blend, p->source, p->dest);
 	else
@@ -851,7 +896,7 @@ SimplePass(const State &st, const Prepared &p, int i, float (*out)[4] = nil)
 			return -1;
 		memcpy(gSimplePlace, place, sizeof(place));
 		if (out == nil)
-			gl3::setUniform(u_place, place);
+			gsbackend::setUniform(u_place, place);
 		how |= SIMPLE_TEXTURED;
 		s[1][0] = f[0][1] == 0.0f;
 		s[1][1] = f[0][1] != 0.0f ? f[4][2] / 128.0f : 0.0f;
@@ -879,7 +924,7 @@ SimplePass(const State &st, const Prepared &p, int i, float (*out)[4] = nil)
 	if (out)
 		memcpy(out, s, sizeof(s));
 	else
-		gl3::setUniform(u_simple, s);
+		gsbackend::setUniform(u_simple, s);
 	return how;
 }
 
@@ -894,8 +939,8 @@ ExactBlending(const State &state)
 		(state.frame >> 32 & 0xFFFFFF) == 0;
 }
 
-static gl3::Shader *GetSimpleScreenShader(int how);
-static gl3::Shader *GetFlatShader();
+static gsbackend::Shader *GetSimpleScreenShader(int how);
+static gsbackend::Shader *GetFlatShader();
 
 static bool
 IsSameState(const State &a, const State &b)
@@ -1043,24 +1088,24 @@ DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *verti
 		indices = count.data();
 		numIndices = numVertices;
 	}
-	gl3::AttribDesc a[3] = { { 0, gl3::ATTRIBTYPE_FLOAT, 0, 4, sizeof(ScreenVertex), 0 },
-		{ 1, gl3::ATTRIBTYPE_FLOAT, 0, 3, sizeof(ScreenVertex), offsetof(ScreenVertex, s) },
-		{ 2, gl3::ATTRIBTYPE_UBYTE, 0, 4, sizeof(ScreenVertex), offsetof(ScreenVertex, colour) } };
+	gsbackend::AttribDesc a[3] = { { 0, gsbackend::ATTRIBTYPE_FLOAT, 0, 4, sizeof(ScreenVertex), 0 },
+		{ 1, gsbackend::ATTRIBTYPE_FLOAT, 0, 3, sizeof(ScreenVertex), offsetof(ScreenVertex, s) },
+		{ 2, gsbackend::ATTRIBTYPE_UBYTE, 0, 4, sizeof(ScreenVertex), offsetof(ScreenVertex, colour) } };
 	if (p.before) {
 		if (gBeforeName == nil)
 			gBeforeName = rw::Texture::create(nil);
 		gBeforeName->raster = p.before;
 		gBeforeName->filterAddressing = rw::Texture::NEAREST | rw::Texture::CLAMP << 8 | rw::Texture::CLAMP << 12;
-		gl3::setTexture(1, gBeforeName);
+		gsbackend::setTexture(1, gBeforeName);
 	}
-	gl3::im2dOverrideShader = p.before ? gExactShader : gScreenShader;
+	gsbackend::im2dOverrideShader = p.before ? gExactShader : gScreenShader;
 	for (int i = 0; i < p.numPasses; i++) {
 		SetPass(&p, i);
 		int how = SimplePass(state, p, i);
 		gCounters.complete += how < 0;
 		if (how < 0)
-			gl3::setUniform(u_pixel, p.pixel);
-		gl3::im2dOverrideShader = how < 0        ? (p.before ? gExactShader : gScreenShader)
+			gsbackend::setUniform(u_pixel, p.pixel);
+		gsbackend::im2dOverrideShader = how < 0        ? (p.before ? gExactShader : gScreenShader)
 			: IsFlat(how, vertices, numVertices) ? GetFlatShader()
 												 : GetSimpleScreenShader(how);
 		ListDraw("screen", state, nil, 0, how, numIndices, i);
@@ -1080,7 +1125,7 @@ DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *verti
 				vertices[0].colour[1], vertices[0].colour[2], vertices[0].colour[3], vertices[0].z,
 				(void *)state.textureSurface);
 		}
-		gl3::im2DRenderIndexedPrimitiveCustom(
+		gsbackend::im2DRenderIndexedPrimitiveCustom(
 			types[primitive], a, 3, (void *)vertices, numVertices, (void *)indices, numIndices);
 	}
 	// one alpha everywhere (the game does this before the waves)
@@ -1097,9 +1142,9 @@ DrawScreenNow(const State &given, Primitive primitive, const ScreenVertex *verti
 			state.target->allOne = one;
 		}
 	}
-	gl3::im2dOverrideShader = nil;
+	gsbackend::im2dOverrideShader = nil;
 	if (p.before)
-		gl3::setTexture(1, nil);
+		gsbackend::setTexture(1, nil);
 }
 
 // The blur and the colour filter of the original lay one picture over the target four times, each time a part of a
@@ -1299,6 +1344,9 @@ AddToEffect(const State &st, Primitive primitive, const ScreenVertex *v, Word nu
 static void
 DrawEffect() // what AddToEffect has taken
 {
+#ifdef LCS_NATIVE_D3D9
+	gEffect.shrunk = false;
+#else
 	auto e = gEffect;
 	gEffect.shrunk = false;  // first: drawing comes back here
 	if (e.numLayers == 0) {
@@ -1317,7 +1365,7 @@ DrawEffect() // what AddToEffect has taken
 	s->camera->clear(&c, Camera::CLEARIMAGE | (e.clearDepth ? Camera::CLEARZ : 0));
 	SetTarget(s);
 	ResetState();
-	gl3::PS2Final f;
+	gsbackend::PS2Final f;
 	memset(&f, 0, sizeof(f));
 	f.numLayers = e.numLayers;
 	for (int i = 0; i < e.numLayers; i++) {
@@ -1334,16 +1382,20 @@ DrawEffect() // what AddToEffect has taken
 	}
 	if (e.trail)
 		f.trailFactor = BITS(e.trailState.alpha, 32, 8) / 128.0f;
-	gl3::drawPS2Final(from, e.trail ? e.trailState.textureSurface->raster : nil, &f);
+	gsbackend::drawPS2Final(from, e.trail ? e.trailState.textureSurface->raster : nil, &f);
 	ListDraw("effects", e.shrink, nil, e.numLayers, e.trail | e.clearDepth << 1, 6, 0);
 	s->alphaVersion++;
 	s->sameVersion = s->alphaVersion;
 	s->allOne = false;
+#endif
 }
 
 static void
 DrawBlur(const State &st, const ScreenVertex *v) // BLUR in gfx.h
 {
+#ifdef LCS_NATIVE_D3D9
+	(void)st; (void)v;
+#else
 	Surface *s = st.target, *from = st.textureSurface;
 	if (s == nil || from == nil || s == from)
 		return;
@@ -1353,7 +1405,7 @@ DrawBlur(const State &st, const ScreenVertex *v) // BLUR in gfx.h
 	RGBA c = makeRGBA(0, 0, 0, 0);
 	s->camera->clear(&c, Camera::CLEARIMAGE);
 	ResetState();
-	gl3::PS2Bloom b;
+	gsbackend::PS2Bloom b;
 	for (int i = 0; i < 4; i++) {
 		b.moves[i][0] = v[i].s;
 		b.moves[i][1] = v[i].t;
@@ -1361,11 +1413,12 @@ DrawBlur(const State &st, const ScreenVertex *v) // BLUR in gfx.h
 	b.brightness = v[0].colour[0] / 128.0f;
 	b.limit = v[0].z;
 	b.width = s->width;
-	gl3::drawPS2Bloom(from->raster, &b);
+	gsbackend::drawPS2Bloom(from->raster, &b);
 	ListDraw("blur", st, nil, 0, 0, 6, 0);
 	s->alphaVersion++;
 	s->sameVersion = s->alphaVersion;
 	s->allOne = true;
+#endif
 }
 
 // Two draws over the whole target that show nothing: the game clears the depth with one, and sets the alpha of all
@@ -1413,7 +1466,7 @@ static struct {
 	Word stages;
 	Constants constants;
 	Mesh *mesh;
-	gl3::InstanceData inst;
+	gsbackend::InstanceData inst;
 	bool shines;
 	State shine;
 } gWaiting;
@@ -1616,8 +1669,12 @@ DrawScreen(const State &state, Primitive primitive, const ScreenVertex *vertices
 		DrawBlur(state, vertices);
 		return;
 	}
+#ifndef LCS_NATIVE_D3D9
 	if (AddToEffect(state, primitive, vertices, numVertices, indices))
 		return;
+#else
+
+#endif
 	if (const Reflection how = IsReflection(state, vertices, numVertices, indices)) {
 		if (how == REFLECTION_NOW && gEffect.shrunk) {
 			gHold = true;
@@ -1686,13 +1743,13 @@ Boxes(const Mesh *m)
 }
 
 static Mesh *
-MakeMesh(const void *vertices, gl3::AttribDesc *a, int numAttribs, Word numVertices, const Half *indices,
+MakeMesh(const void *vertices, gsbackend::AttribDesc *a, int numAttribs, Word numVertices, const Half *indices,
 	Word numIndices, const Part *parts, Word numParts)
 {
-	Mesh *m = gl3::createInstanceData(PRIMTYPETRILIST, a, numAttribs, vertices, numVertices, indices, numIndices);
+	Mesh *m = gsbackend::createInstanceData(PRIMTYPETRILIST, a, numAttribs, vertices, numVertices, indices, numIndices);
 	// the boxes lie behind them
-	m->inst = (gl3::InstanceData *)rwResize(
-		m->inst, numParts * (sizeof(gl3::InstanceData) + sizeof(Box)), MEMDUR_EVENT | ID_GEOMETRY);
+	m->inst = (gsbackend::InstanceData *)rwResize(
+		m->inst, numParts * (sizeof(gsbackend::InstanceData) + sizeof(Box)), MEMDUR_EVENT | ID_GEOMETRY);
 	m->numMeshes = numParts;
 	for (Word i = 0; i < numParts; i++) {
 		memset(&m->inst[i], 0, sizeof(m->inst[i]));
@@ -1710,14 +1767,14 @@ static Mesh *
 MakeModel(const void *vertices, Word stride, bool skin, Word numVertices, const Half *indices, Word numIndices,
 	const Part *parts, Word numParts, bool plain = false)
 {
-	gl3::AttribDesc a[6] = { { 0, gl3::ATTRIBTYPE_SHORT, 0, 4, stride, offsetof(MeshVertex, position) },
-		{ 1, gl3::ATTRIBTYPE_UBYTE, 0, 2, stride, offsetof(MeshVertex, uv) },
-		{ 2, gl3::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(MeshVertex, colour) },
-		{ 3, gl3::ATTRIBTYPE_BYTE, 0, 4, stride, offsetof(MeshVertex, normal) },
-		{ 4, gl3::ATTRIBTYPE_FLOAT, 0, 4, stride, offsetof(SkinVertex, weights) },
-		{ 5, gl3::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(SkinVertex, bones) } };
+	gsbackend::AttribDesc a[6] = { { 0, gsbackend::ATTRIBTYPE_SHORT, 0, 4, stride, offsetof(MeshVertex, position) },
+		{ 1, gsbackend::ATTRIBTYPE_UBYTE, 0, 2, stride, offsetof(MeshVertex, uv) },
+		{ 2, gsbackend::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(MeshVertex, colour) },
+		{ 3, gsbackend::ATTRIBTYPE_BYTE, 0, 4, stride, offsetof(MeshVertex, normal) },
+		{ 4, gsbackend::ATTRIBTYPE_FLOAT, 0, 4, stride, offsetof(SkinVertex, weights) },
+		{ 5, gsbackend::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(SkinVertex, bones) } };
 	if (plain) {
-		a[1].type = gl3::ATTRIBTYPE_FLOAT;
+		a[1].type = gsbackend::ATTRIBTYPE_FLOAT;
 		a[1].offset = offsetof(PlainVertex, uv);
 	}
 	Mesh *m = MakeMesh(vertices, a, skin ? 6 : 4, numVertices, indices, numIndices, parts, numParts);
@@ -1772,10 +1829,10 @@ Mesh *
 CreateMesh(const WaterVertex *vertices, Word numVertices, const Half *indices, Word numIndices, const Part *parts,
 	Word numParts)
 {
-	gl3::AttribDesc a[3] = { // three attributes: this is how DrawMesh knows them
-		{ 0, gl3::ATTRIBTYPE_FLOAT, 0, 3, sizeof(WaterVertex), offsetof(WaterVertex, position) },
-		{ 1, gl3::ATTRIBTYPE_FLOAT, 0, 2, sizeof(WaterVertex), offsetof(WaterVertex, uv) },
-		{ 3, gl3::ATTRIBTYPE_FLOAT, 0, 3, sizeof(WaterVertex), offsetof(WaterVertex, normal) }
+	gsbackend::AttribDesc a[3] = { // three attributes: this is how DrawMesh knows them
+		{ 0, gsbackend::ATTRIBTYPE_FLOAT, 0, 3, sizeof(WaterVertex), offsetof(WaterVertex, position) },
+		{ 1, gsbackend::ATTRIBTYPE_FLOAT, 0, 2, sizeof(WaterVertex), offsetof(WaterVertex, uv) },
+		{ 3, gsbackend::ATTRIBTYPE_FLOAT, 0, 3, sizeof(WaterVertex), offsetof(WaterVertex, normal) }
 	};
 	return MakeMesh(vertices, a, 3, numVertices, indices, numIndices, parts, numParts);
 }
@@ -1786,23 +1843,28 @@ DestroyMesh(Mesh *m)
 	if (gWaiting.any && gWaiting.mesh == m)
 		DrawWaitingMesh();
 	if (m)
-		gl3::destroyInstanceData(m);
+		gsbackend::destroyInstanceData(m);
 }
 
-static gl3::Shader *
+static gsbackend::Shader *
 MakeShader(const char *defines, const char *vertex, const char *fragment)
 {
+#ifdef LCS_NATIVE_D3D9
+	return gsbackend::Shader::create(defines, vertex == gCopyVertexSource ? 0 : vertex == gScreenVertexSource ? 1 : 2,
+		fragment == gCopyFragmentSource ? 0 : fragment == gFlatFragmentSource ? 1 : fragment == gSimpleFragmentSource ? 2 : 3);
+#else
 #ifdef __aarch64__
 	const char *fine = ""; // handhelds: not measured there
 #else
 	const char *fine = "#define FINE\n"; // see gSimpleFragmentSource
 #endif
-	const char *vs[] = { gl3::shaderDecl, fine, defines, vertex, nil },
-			   *fs[] = { gl3::shaderDecl, fine, defines, fragment, nil };
-	gl3::Shader *s = gl3::Shader::create(vs, fs);
+	const char *vs[] = { gsbackend::shaderDecl, fine, defines, vertex, nil },
+			   *fs[] = { gsbackend::shaderDecl, fine, defines, fragment, nil };
+	gsbackend::Shader *s = gsbackend::Shader::create(vs, fs);
 	if (s == nil)
 		fprintf(stderr, "gfx: a shader cannot be made: %s\n", defines);
 	return s;
+#endif
 }
 
 // vertices are WaterVertex, PlainVertex, WorldVertex
@@ -1817,7 +1879,7 @@ SimpleDefines(int how)
 	return text;
 }
 
-static gl3::Shader *
+static gsbackend::Shader *
 GetSimpleScreenShader(int how)
 {
 	if (gSimpleScreenShaders[how] == nil) {
@@ -1828,7 +1890,7 @@ GetSimpleScreenShader(int how)
 	return gSimpleScreenShaders[how];
 }
 
-static gl3::Shader *
+static gsbackend::Shader *
 GetFlatShader()
 {
 	if (gFlatShader == nil)
@@ -1842,15 +1904,19 @@ static const char *
 GetShaderList()
 {
 	static char name[512];
-	snprintf(name, sizeof(name), "%s/shaders.txt", gl3::vkCacheDir());
+#ifndef LCS_NATIVE_D3D9
+	snprintf(name, sizeof(name), "%s/shaders.txt", gsbackend::vkCacheDir());
+#else
+	snprintf(name, sizeof(name), "shaders-d3d9.txt");
+#endif
 	return name;
 }
 
-static gl3::Shader *
+static gsbackend::Shader *
 GetMeshShader(Word stages, int how = -1) // how: SimplePass
 {
 	stages &= 255;
-	gl3::Shader *&shader = how < 0 ? gMeshShaders[stages] : gSimpleMeshShaders[stages][how];
+	gsbackend::Shader *&shader = how < 0 ? gMeshShaders[stages] : gSimpleMeshShaders[stages][how];
 	if (shader == nil) {
 		char defines[300] = "";
 		if (how >= 0) {
@@ -1891,9 +1957,13 @@ MakeUsedShaders()
 	for (int how = 0; how < NUM_SIMPLE; how++)
 		GetSimpleScreenShader(how);
 	GetFlatShader();
+#ifndef LCS_NATIVE_D3D9
 	if (getenv(GAME_ENV "NOPIPELINES") == nil) // see pc/record_pipelines.sh
 		for (auto &s : pipeShaders)
 			GetMeshShader(s[0], s[1]);
+#else
+
+#endif
 	if (FILE *f = fopen(GetShaderList(), "r")) {
 		unsigned stages;
 		int how;
@@ -1908,7 +1978,7 @@ MakeUsedShaders()
 static bool
 IsPlain(const Mesh *mesh)
 {
-	return mesh->numAttribs == 4 && mesh->attribDesc[1].type == gl3::ATTRIBTYPE_FLOAT;
+	return mesh->numAttribs == 4 && mesh->attribDesc[1].type == gsbackend::ATTRIBTYPE_FLOAT;
 }
 
 // The reflection for a part that is drawn anyway, on the second texture. False: it is not one of the usual cases
@@ -1924,13 +1994,13 @@ SetShine(const State &state, const Constants &c)
 		return false;
 	const float shine[3][4] = { { gSimplePlace[0], gSimplePlace[1], gSimplePlace[2], gSimplePlace[3] },
 		{ s[0][0], s[1][2], (float)(p.pixel[0][0] == 1.0f), 0.0f }, { s[1][0], s[1][1], 0.0f, 0.0f } };
-	gl3::setUniform(u_shine, shine);
+	gsbackend::setUniform(u_shine, shine);
 	static rw::Texture *texture = rw::Texture::create(nil);
 	texture->raster = p.raster;
 	texture->setFilter(p.linear ? rw::Texture::LINEARMIPLINEAR : rw::Texture::NEAREST);
 	texture->setAddressU(p.pixel[1][2] == 0.0f ? rw::Texture::WRAP : rw::Texture::CLAMP);
 	texture->setAddressV(p.pixel[1][3] == 0.0f ? rw::Texture::WRAP : rw::Texture::CLAMP);
-	gl3::setTexture(1, texture);
+	gsbackend::setTexture(1, texture);
 	texture->raster = nil;
 	return true;
 }
@@ -1938,7 +2008,7 @@ SetShine(const State &state, const Constants &c)
 // false: nothing was drawn
 static bool
 DrawMeshNow(
-	const State &state, Word stages, const Constants &c, Mesh *mesh, gl3::InstanceData *inst, const State *shine = nil)
+	const State &state, Word stages, const Constants &c, Mesh *mesh, gsbackend::InstanceData *inst, const State *shine = nil)
 {
 	WriteAlpha(state);
 	Prepared p;
@@ -1977,14 +2047,14 @@ DrawMeshNow(
 	memcpy(v[23], c.reflection, 48);
 	memcpy(v[26], c.fadeColour, 16);
 	memcpy(v[27], c.fade, 16);
-	gl3::setUniform(u_vertex, v);
+	gsbackend::setUniform(u_vertex, v);
 	if (stages & STAGE_SKIN) {
 		static float bones[MAX_BONES][16];
 		Word n = c.numBones < (Word)MAX_BONES ? c.numBones : (Word)MAX_BONES;
 		memcpy(bones, c.bones, n * 64);
-		gl3::setUniform(u_bones, bones);
+		gsbackend::setUniform(u_bones, bones);
 	}
-	gl3::setupVertexInput(mesh);
+	gsbackend::setupVertexInput(mesh);
 	for (int i = 0; i < p.numPasses; i++) {
 		SetPass(&p, i);
 		int how = SimplePass(state, p, i);
@@ -1995,13 +2065,13 @@ DrawMeshNow(
 			how |= SIMPLE_SHINE;
 		}
 		if (how < 0)
-			gl3::setUniform(u_pixel, p.pixel);
-		gl3::Shader *shader = GetMeshShader(shine ? stages | STAGE_REFLECTION : stages, how);
+			gsbackend::setUniform(u_pixel, p.pixel);
+		gsbackend::Shader *shader = GetMeshShader(shine ? stages | STAGE_REFLECTION : stages, how);
 		if (shader == nil)
 			return false;
 		ListDraw("mesh", state, mesh, stages, how, inst->numIndex, i);
 		shader->use();
-		gl3::drawInst_simple(mesh, inst);
+		gsbackend::drawInst_simple(mesh, inst);
 	}
 	return true;
 }
@@ -2046,7 +2116,7 @@ DrawWaitingMesh() // only this, the sky waits on
 // that knows that nothing shines through leaves out the pixels behind; so where the smallest alpha of the texture and
 // the vertices is enough, mixing and test are switched off. Same picture
 static void
-FindOpaque(State *st, Word stages, const Constants &c, const Mesh *mesh, const gl3::InstanceData *inst)
+FindOpaque(State *st, Word stages, const Constants &c, const Mesh *mesh, const gsbackend::InstanceData *inst)
 {
 	if (stages & STAGE_FADE)
 		return;
@@ -2092,7 +2162,7 @@ IsDepthSolid(const State &st) // covers what is behind it: neither mixed, nor wi
 Range
 GetRange(State *state, Word stages, const Constants &c, Mesh *mesh, Word part)
 {
-	const gl3::InstanceData *inst = &mesh->inst[part];
+	const gsbackend::InstanceData *inst = &mesh->inst[part];
 	if (inst->numIndex)
 		FindOpaque(state, stages, c, mesh, inst);
 	Range r = { (Word)(inst->offset / sizeof(Half)), (Word)inst->numIndex, (Word)inst->minVert, IsDepthSolid(*state),
@@ -2148,7 +2218,7 @@ struct Look {
 	float place[4];
 	int numPasses;
 	struct {
-		gl3::Shader *shader, *world;
+		gsbackend::Shader *shader, *world;
 		bool depth;
 		float simple[4][4];
 	} passes[2];
@@ -2256,7 +2326,7 @@ FindPart(Mesh *mesh, Word part, int base, Texture *texture, int *look, Range *r)
 		const auto &k = box.kept[i];
 		if (k.serial == 0 || k.base != base || k.texture != texture || gLooks[k.look].serial != k.serial)
 			continue;
-		const gl3::InstanceData *inst = &mesh->inst[part];
+		const gsbackend::InstanceData *inst = &mesh->inst[part];
 		r->firstIndex = inst->offset / sizeof(Half);
 		r->numIndices = inst->numIndex;
 		r->group = inst->minVert;
@@ -2410,12 +2480,12 @@ DrawLook(
 		if (last == nil || last->zTest != l.zTest)
 			SetRenderState(ZTESTENABLE, l.zTest);
 		if (last == nil || last->replaceAlpha != l.replaceAlpha)
-			gl3::setAlphaReplace(l.replaceAlpha);
+			gsbackend::setAlphaReplace(l.replaceAlpha);
 		if (last == nil) {
 			SetRenderState(CULLMODE, CULLNONE);
 			SetRenderState(STENCILENABLE, 0);
-			gl3::setUniform(u_target, l.place);
-			gl3::setUniform(u_place, one);
+			gsbackend::setUniform(u_target, l.place);
+			gsbackend::setUniform(u_place, one);
 		}
 	}
 	const bool newRows = gLastLook < 0 || rows != lastRows || page != lastPage;
@@ -2423,27 +2493,27 @@ DrawLook(
 	if (newRows || toScreen != lastToScreen) {
 		memcpy(vertex[0], toScreen, 64);
 		memcpy(vertex[4], rows, LOOK_ROWS * 16);
-		gl3::setUniform(u_vertex, vertex);
+		gsbackend::setUniform(u_vertex, vertex);
 		lastToScreen = toScreen;
 		lastRows = rows;
 	}
-	gl3::InstanceData inst;
+	gsbackend::InstanceData inst;
 	inst.offset = firstIndex * sizeof(Half);
 	inst.numIndex = numIndices;
 	if (!page)
-		gl3::setupVertexInput(mesh);
+		gsbackend::setupVertexInput(mesh);
 	for (int i = 0; i < l.numPasses; i++) {
 		if (gLastLook != number || l.numPasses > 1 || newRows) {
 			memcpy(l.passes[i].simple[3], rows[LOOK_ROWS], 12); // the last one belongs to the pass
 			SetRenderState(ZWRITEENABLE, l.passes[i].depth);
-			gl3::setUniform(u_simple, l.passes[i].simple);
+			gsbackend::setUniform(u_simple, l.passes[i].simple);
 			(page ? l.passes[i].world : l.passes[i].shader)->use();
 		}
 		ListDraw(l.solid ? "city" : "city-mixed", l.state, mesh, 1, 1, numIndices, i);
 		if (page)
-			gl3::drawInstIndexedBy(mesh, gIndexBuffers[gIndexBuffer], firstIndex, numIndices);
+			gsbackend::drawInstIndexedBy(mesh, gIndexBuffers[gIndexBuffer], firstIndex, numIndices);
 		else
-			gl3::drawInst_simple(mesh, &inst);
+			gsbackend::drawInst_simple(mesh, &inst);
 		gCounters.draws++;
 	}
 	gLastLook = number;
@@ -2464,15 +2534,15 @@ Mesh *
 CreateWorldPage(Word numVertices)
 {
 	const int32 stride = sizeof(WorldVertex);
-	gl3::AttribDesc a[3] = { { 0, gl3::ATTRIBTYPE_FLOAT, 0, 3, stride, offsetof(WorldVertex, position) },
-		{ 1, gl3::ATTRIBTYPE_FLOAT, 0, 2, stride, offsetof(WorldVertex, uv) },
-		{ 2, gl3::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(WorldVertex, colour) } };
-	return gl3::createInstanceData(PRIMTYPETRILIST, a, 3, nil, numVertices, nil, 0);
+	gsbackend::AttribDesc a[3] = { { 0, gsbackend::ATTRIBTYPE_FLOAT, 0, 3, stride, offsetof(WorldVertex, position) },
+		{ 1, gsbackend::ATTRIBTYPE_FLOAT, 0, 2, stride, offsetof(WorldVertex, uv) },
+		{ 2, gsbackend::ATTRIBTYPE_UBYTE, 0, 4, stride, offsetof(WorldVertex, colour) } };
+	return gsbackend::createInstanceData(PRIMTYPETRILIST, a, 3, nil, numVertices, nil, 0);
 }
 void
 SetWorldVertices(Mesh *page, Word first, const WorldVertex *vertices, Word num)
 {
-	gl3::updateInstanceVertices(page, first * sizeof(WorldVertex), num * sizeof(WorldVertex), vertices);
+	gsbackend::updateInstanceVertices(page, first * sizeof(WorldVertex), num * sizeof(WorldVertex), vertices);
 }
 
 void
@@ -2481,21 +2551,21 @@ SetWorldIndices(const Half *indices, Word num)
 	gIndexBuffer = (gIndexBuffer + 1) % 5;
 	Mesh *&m = gIndexBuffers[gIndexBuffer];
 	if (m && m->totalNumIndex < num) {
-		gl3::destroyInstanceData(m);
+		gsbackend::destroyInstanceData(m);
 		m = nil;
 	}
 	if (m == nil) {
-		gl3::AttribDesc a = { 0, gl3::ATTRIBTYPE_FLOAT, 0, 3, 12, 0 };
-		m = gl3::createInstanceData(PRIMTYPETRILIST, &a, 1, nil, 1, nil, (num + num / 4 + 0x7FFF) & ~0x7FFFu);
+		gsbackend::AttribDesc a = { 0, gsbackend::ATTRIBTYPE_FLOAT, 0, 3, 12, 0 };
+		m = gsbackend::createInstanceData(PRIMTYPETRILIST, &a, 1, nil, 1, nil, (num + num / 4 + 0x7FFF) & ~0x7FFFu);
 	}
-	gl3::updateInstanceIndices(m, 0, num * sizeof(Half), indices);
+	gsbackend::updateInstanceIndices(m, 0, num * sizeof(Half), indices);
 }
 
 // The game draws a part that reflects twice, the second time with what the car reflects added. Is that the second one
 // of the part that waits? Not for glass: the alpha that stays in the picture is the one of the reflection. Where two
 // faces lie at the same depth the reflection is added once, as in reVC
 static bool
-IsShineOfWaiting(const State &state, Word stages, const Constants &c, const Mesh *mesh, const gl3::InstanceData *inst)
+IsShineOfWaiting(const State &state, Word stages, const Constants &c, const Mesh *mesh, const gsbackend::InstanceData *inst)
 {
 	const State &base = gWaiting.state;
 	const Long both = 1ull << 14 | 1; // tests of alpha
@@ -2512,7 +2582,7 @@ IsShineOfWaiting(const State &state, Word stages, const Constants &c, const Mesh
 void
 DrawMesh(const State &given, Word stages, const Constants &c, Mesh *mesh, Word part)
 {
-	gl3::InstanceData *inst = &mesh->inst[part];
+	gsbackend::InstanceData *inst = &mesh->inst[part];
 	if (inst->numIndex == 0)
 		return;
 	State state = given;
@@ -2550,12 +2620,20 @@ DrawMesh(const State &given, Word stages, const Constants &c, Mesh *mesh, Word p
 float
 PipelineTime()
 {
-	return gl3::pipelineTime;
+#ifndef LCS_NATIVE_D3D9
+	return gsbackend::pipelineTime;
+#else
+	return 0.0f;
+#endif
 }
 bool
 HasOwnMemory()
 {
-	return gl3::hasOwnMemory != 0;
+#ifndef LCS_NATIVE_D3D9
+	return gsbackend::hasOwnMemory != 0;
+#else
+	return false; // default to low-end settings
+#endif
 }
 
 // handhelds: no desktop, the program has the screen for itself, and only in a size that the screen knows
@@ -2582,58 +2660,101 @@ Init(const InitParams &given)
 	setenv("RW_VK_ASTC", "0", 0); // textures stay exact
 #endif
 	memset(&open, 0, sizeof(open));
+#ifdef LCS_NATIVE_D3D9
+	gWindow = SDL_CreateWindow(params.title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+		params.width, params.height, SDL_WINDOW_RESIZABLE);
+	if (!gWindow) return false;
+	SDL_SysWMinfo info = {};
+	SDL_VERSION(&info.version);
+	if (!SDL_GetWindowWMInfo(gWindow, &info) || info.subsystem != SDL_SYSWM_WINDOWS)
+		return false;
+	open.window = info.info.win.window;
+#else
 	open.window = &gWindow;
 	open.width = params.width;
 	open.height = params.height;
 	open.windowtitle = params.title;
+#endif
 	if (!Engine::init())
 		return false;
 	gTextureInfoOffset = Raster::registerPlugin(sizeof(TextureInfo), 0x4C4353, nil, nil, nil);
 	if (params.registerPlugins)
 		params.registerPlugins();
+#ifndef LCS_NATIVE_D3D9
 	if (getenv(GAME_ENV "NOPIPELINES") == nil)
-		gl3::setPipelineList(pipeDefaults, sizeof(pipeDefaults) / sizeof(pipeDefaults[0]));
+		gsbackend::setPipelineList(pipeDefaults, sizeof(pipeDefaults) / sizeof(pipeDefaults[0]));
+#else
+
+#endif
 	if (!Engine::open(&open) || !Engine::start()) {
 		fprintf(stderr, "gfx: %s\n", SDL_GetError());
 		return false;
 	}
+#ifdef LCS_NATIVE_D3D9
+	if (!gsbackend::init()) return false;
+	gWindowCamera = CreateCamera(Raster::create(params.width, params.height, 0, Raster::CAMERA), nil);
+#else
 	gWindowCamera = CreateCamera(Raster::create(params.width, params.height, 0, Raster::CAMERA),
 		Raster::create(params.width, params.height, 0, Raster::ZBUFFER));
-	u_pixel = gl3::registerUniform("u_pixel", gl3::UNIFORM_VEC4, 12);
-	u_target = gl3::registerUniform("u_target", gl3::UNIFORM_VEC4, 1);
-	u_vertex = gl3::registerUniform("u_vertex", gl3::UNIFORM_VEC4, 28);
-	u_bones = gl3::registerUniform("u_bones", gl3::UNIFORM_MAT4, MAX_BONES);
-	u_copy = gl3::registerUniform("u_copy", gl3::UNIFORM_VEC4, 1);
-	u_simple = gl3::registerUniform("u_simple", gl3::UNIFORM_VEC4, 4);
-	u_place = gl3::registerUniform("u_place", gl3::UNIFORM_VEC4, 1);
-	u_shine = gl3::registerUniform("u_shine", gl3::UNIFORM_VEC4, 3);
+#endif
+	u_pixel = gsbackend::registerUniform("u_pixel", gsbackend::UNIFORM_VEC4, 12);
+	u_target = gsbackend::registerUniform("u_target", gsbackend::UNIFORM_VEC4, 1);
+	u_vertex = gsbackend::registerUniform("u_vertex", gsbackend::UNIFORM_VEC4, 28);
+	u_bones = gsbackend::registerUniform("u_bones", gsbackend::UNIFORM_MAT4, MAX_BONES);
+	u_copy = gsbackend::registerUniform("u_copy", gsbackend::UNIFORM_VEC4, 1);
+	u_simple = gsbackend::registerUniform("u_simple", gsbackend::UNIFORM_VEC4, 4);
+	u_place = gsbackend::registerUniform("u_place", gsbackend::UNIFORM_VEC4, 1);
+	u_shine = gsbackend::registerUniform("u_shine", gsbackend::UNIFORM_VEC4, 3);
 	gScreenShader = MakeShader("", gScreenVertexSource, gFragmentSource);
 	gExactShader = MakeShader("#define EXACT\n", gScreenVertexSource, gFragmentSource);
 	gCopyShader = MakeShader("", gCopyVertexSource, gCopyFragmentSource);
-	gl3::setPS2Effects(params.effects);
-	if (!gl3::openPS2Effects())
+#ifndef LCS_NATIVE_D3D9
+	gsbackend::setPS2Effects(params.effects);
+	if (!gsbackend::openPS2Effects())
 		return false;
+#else
+	fprintf(stderr, "D3D9: single-sample targets; PS2 bloom, colour layers, trails and TV output disabled.\n");
+#endif
+	if (!gScreenShader || !gExactShader || !gCopyShader) return false;
 	MakeUsedShaders();
-	return gScreenShader && gExactShader && gCopyShader;
+#ifdef LCS_NATIVE_D3D9
+	for (int i = 0; i < NUM_SIMPLE; ++i)
+		if (!gSimpleScreenShaders[i]) return false;
+	if (!gFlatShader) return false;
+#endif
+	return true;
 }
 
 void
 SetEffects(Word effects)
 {
-	gl3::setPS2Effects(effects);
+#ifndef LCS_NATIVE_D3D9
+	gsbackend::setPS2Effects(effects);
+#else
+	(void)effects;
+#endif
 }
 bool
 HasEffect(Effect which)
 {
-	return (gl3::getPS2Effects() & which) != 0;
+#ifndef LCS_NATIVE_D3D9
+	return (gsbackend::getPS2Effects() & which) != 0;
+#else
+	(void)which;
+	return false;
+#endif
 }
 
 void
 Shutdown()
 {
 	// what pipelines.inc and the cache did not prevent
+#ifndef LCS_NATIVE_D3D9
 	if (getenv(GAME_ENV "RATE"))
-		fprintf(stderr, "pipelines: %.1f ms while drawing\n", gl3::pipelineTime);
+		fprintf(stderr, "pipelines: %.1f ms while drawing\n", gsbackend::pipelineTime);
+#else
+
+#endif
 	DrawWaiting();
 	SetTarget(nil);
 	for (int i = 0; i < 256; i++)
@@ -2647,9 +2768,14 @@ Shutdown()
 	for (int i = 0; i < NUM_SIMPLE; i++)
 		if (gSimpleScreenShaders[i])
 			gSimpleScreenShaders[i]->destroy();
-	gScreenShader->destroy();
-	gCopyShader->destroy();
-	gl3::closePS2Effects();
+	if (gScreenShader) gScreenShader->destroy();
+	if (gExactShader) gExactShader->destroy();
+	if (gCopyShader) gCopyShader->destroy();
+#ifndef LCS_NATIVE_D3D9
+	gsbackend::closePS2Effects();
+#else
+	gsbackend::shutdown();
+#endif
 	if (gFlatShader)
 		gFlatShader->destroy();
 	// the engine destroys the textures, and with them their rasters, which are gone or have another owner
@@ -2659,6 +2785,10 @@ Shutdown()
 	Engine::stop();
 	Engine::close();
 	Engine::term();
+#ifdef LCS_NATIVE_D3D9
+	SDL_DestroyWindow(gWindow);
+	gWindow = nil;
+#endif
 }
 
 sWork gWork;
@@ -2671,16 +2801,20 @@ static bool gOutputByLibrw;
 void
 SetOutput(const Output &o)
 {
-	static gl3::PS2Options plain;
+#ifdef LCS_NATIVE_D3D9
+	gOutput = o;
+	gOutputByLibrw = false;
+#else
+	static gsbackend::PS2Options plain;
 	static bool first = true;
 	if (memcmp(&o, &gOutput, sizeof(o)) == 0)
 		return;
 	if (first)
-		gl3::getPS2Options(&plain);
+		gsbackend::getPS2Options(&plain);
 	first = false;
 	gOutput = o;
 	gOutputByLibrw = o.softening || o.colours16;
-	gl3::PS2Options options = plain;
+	gsbackend::PS2Options options = plain;
 	if (gOutputByLibrw) {
 		options.enabled = 1;
 		options.width = o.width;
@@ -2692,8 +2826,9 @@ SetOutput(const Output &o)
 		options.lines = o.lines;
 		options.aspect = o.shownWidth && o.shownHeight ? (float)o.shownWidth / o.shownHeight : 0.0f;
 	}
-	gl3::setPS2OutputOnly(1); // the shaders here do the sums of the GS
-	gl3::setPS2Options(&options);
+	gsbackend::setPS2OutputOnly(1); // the shaders here do the sums of the GS
+	gsbackend::setPS2Options(&options);
+#endif
 }
 
 float
@@ -2723,8 +2858,20 @@ EndFrame(Surface *picture, bool vsync)
 		}
 	}
 	RGBA black = makeRGBA(0, 0, 0, 255);
+#ifdef LCS_NATIVE_D3D9
+	Word w, h;
+	GetWindowSize(&w, &h);
+	if (!w || !h) return;
+	gWindowCamera->frameBuffer->width = w;
+	gWindowCamera->frameBuffer->height = h;
+	gsbackend::invalidateConstants();
+	// beginUpdate performs backbuffer resize before clear.
+	gWindowCamera->beginUpdate();
+	gWindowCamera->clear(&black, Camera::CLEARIMAGE);
+#else
 	gWindowCamera->clear(&black, Camera::CLEARIMAGE | Camera::CLEARZ);
 	gWindowCamera->beginUpdate();
+#endif
 	if (picture) {
 		ResetState();
 		SetRenderStatePtr(TEXTURERASTER, picture->raster);

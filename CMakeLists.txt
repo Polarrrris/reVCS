@@ -90,4 +90,7 @@ target_compile_definitions(reVCS PRIVATE LCS_SDL)
 if(LCS_FAKERSL)
 	target_compile_definitions(reVCS PRIVATE LCS_LIBRW SDL_MAIN_HANDLED)
 endif()
-target_link_libraries(reVCS PRIVATE sound headless_wsi librw::librw z)	# z: the saved pictures of the menu
+target_link_libraries(reVCS PRIVATE sound librw::librw SDL2::SDL2 z)
+if(TARGET headless_wsi)
+	target_link_libraries(reVCS PRIVATE headless_wsi)
+endif()	# z: the saved pictures of the menu
