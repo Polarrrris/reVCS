@@ -1353,7 +1353,14 @@ clearCamera(Camera *cam, RGBA *col, uint32 mode)
 	if(mode & Camera::CLEARIMAGE) flags |= D3DCLEAR_TARGET;
 	if(mode & Camera::CLEARZ) flags |= D3DCLEAR_ZBUFFER;
 	if(mode & Camera::CLEARSTENCIL) flags |= D3DCLEAR_STENCIL;
-	D3DCOLOR c = D3DCOLOR_RGBA(col->red, col->green, col->blue, col->alpha);
+	// A depth/stencil-only clear does not have a colour. GS replay
+	// deliberately passes nil for this case (gfx::IsWithoutColour).
+	// Match the Vulkan backend: only consume colour for CLEARIMAGE.
+	D3DCOLOR c = 0;
+	if((flags & D3DCLEAR_TARGET) && col)
+		c = D3DCOLOR_RGBA(col->red, col->green, col->blue, col->alpha);
+	if(!flags)
+		return;
 
 	setRenderSurfaces(cam);
 

@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Regression test for camera clears
+        run: python3 tools/test_d3d9_clear.py
       - name: Build native Direct3D 9
         env:
           LCS_RENDERER: D3D9
